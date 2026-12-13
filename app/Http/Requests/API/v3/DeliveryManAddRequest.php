@@ -37,9 +37,9 @@ class DeliveryManAddRequest extends Request
     public function messages(): array
     {
         return [
-            'f_name.required' => translate('First name is required!'),
-            'l_name.required' => translate('Last name is required!'),
-            'identity_image.*.mimes' => translate('The image must be a file of type.'). getFileUploadFormats(skip: ['.svg'], asMessage: true),
+            'f_name.required' => translate('first_name_is_required'),
+            'l_name.required' => translate('last_name_is_required'),
+            'identity_image.*.mimes' => translate('The_image_must_be_a_file_of_type:'). getFileUploadFormats(skip: ['.svg'], asMessage: true),
             'identity_image.*.max'   => translate('The image must not exceed '). getFileUploadMaxSize() . ' MB.',
 
         ];

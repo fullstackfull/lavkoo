@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>{{ translate('Order Placed') }}</title>
+    <title>{{ translate('order_placed') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>
@@ -62,7 +62,7 @@ if ($order->is_guest) {
         <tr>
             <td>
                 <h2>{{ translate('thanks_for_the_order') }}</h2>
-                <h3 class="color-green">{{ translate('Your_order_ID') }} : {{$id}}</h3>
+                <h3 class="color-green">{{ translate('Your_Order_ID') }} : {{$id}}</h3>
             </td>
             <td>
                 <div class="text-end me-1">
@@ -94,7 +94,7 @@ if ($order->is_guest) {
                     @else
                         <div class="d-flex align-items-center mt-1">
                         <span>
-                            {{ translate('inhouse_products') }}
+                            {{ translate('Inhouse_Products') }}
                         </span>
                         </div>
                     @endif
@@ -137,7 +137,7 @@ if ($order->is_guest) {
                 <tr class="table-header-items">
                     <th>{{ translate('SL') }}</th>
                     <th>{{ translate('Ordered_Items') }}</th>
-                    <th>{{ translate('Unit_price') }}</th>
+                    <th>{{ translate('unit_price') }}</th>
                     <th>{{ translate('QTY') }}</th>
                     <th>{{ translate('Total') }}</th>
                 </tr>

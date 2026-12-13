@@ -18,6 +18,7 @@ use App\Models\Product;
 use App\Models\Seller;
 use App\Models\Shop;
 use App\Models\User;
+use App\Services\Admin\Reports\ExpenseReportService;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View as ViewResponse;
@@ -33,6 +34,7 @@ class ExpenseTransactionReportController extends Controller
     public function __construct(
         private readonly VendorRepositoryInterface   $vendorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
+        private readonly ExpenseReportService        $expenseReportService,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -53,36 +55,16 @@ class ExpenseTransactionReportController extends Controller
         );
     }
 
-    private static function getExpenseTransactionSummary($query): array
+    private function getExpenseTransactionSummary($query): array
     {
-        $freeDeliveryAmount = 0;
-        $freeDeliveryOverAmount = 0;
-        $couponDiscountAmount = 0;
-        $referralDiscountAmount = 0;
-
-        if ($query) {
-            foreach ($query as $calculate) {
-                $referralDiscountAmount += $calculate->refer_and_earn_discount;
-                if (isset($calculate->coupon->coupon_type) && $calculate->coupon_discount_bearer == 'inhouse' && $calculate->coupon->coupon_type == 'free_delivery') {
-                    $freeDeliveryAmount += $calculate->discount_amount;
-                }
-
-                if ($calculate->coupon_discount_bearer == 'inhouse' || ($calculate->coupon_discount_bearer == 'seller' && $calculate->seller_is == 'admin')) {
-                    $couponDiscountAmount += $calculate->discount_amount;
-                }
-
-                if ($calculate->is_shipping_free && $calculate->free_delivery_bearer == 'admin') {
-                    $freeDeliveryOverAmount += $calculate->extra_discount;
-                }
-            }
-        }
+        $expense = $this->expenseReportService->expenseBorneBy(orders: $query ?: [], couponBearer: 'inhouse');
 
         return [
-            'total_expense' => $freeDeliveryAmount + $couponDiscountAmount + $referralDiscountAmount + $freeDeliveryOverAmount,
-            'total_free_delivery' => $freeDeliveryAmount,
-            'total_free_delivery_over_amount' => $freeDeliveryOverAmount,
-            'total_coupon_discount' => $couponDiscountAmount,
-            'total_referral_discount' => $referralDiscountAmount,
+            'total_expense' => $expense['total_expense'],
+            'total_free_delivery' => $expense['free_delivery_coupon'],
+            'total_free_delivery_over_amount' => $expense['free_over_amount_discount'],
+            'total_coupon_discount' => $expense['coupon_discount'],
+            'total_referral_discount' => $expense['referral_discount'],
         ];
     }
 
@@ -162,7 +144,7 @@ class ExpenseTransactionReportController extends Controller
 
         $expenseTransactionsTable = self::getExpenseTransactionTable(request: $request, query: $baseQuery->get());
 
-        $expenseTransactionSummary = self::getExpenseTransactionSummary(query: $baseQuery->get());
+        $expenseTransactionSummary = $this->getExpenseTransactionSummary(query: $baseQuery->get());
 
         $expenseTransactionChart = self::getExpenseTransactionChartFilter($request);
 
@@ -234,7 +216,7 @@ class ExpenseTransactionReportController extends Controller
 
         $baseQuery = self::getBaseQueryForExpenseTransactionQuery(request: $request);
         $baseQuery = self::getFormatDateWiseQueryFilter(query: $baseQuery, dateType: $date_type, from: $from, to: $to)->get();
-        $expenseTransactionSummary = self::getExpenseTransactionSummary(query: $baseQuery);
+        $expenseTransactionSummary = $this->getExpenseTransactionSummary(query: $baseQuery);
 
         $data = [
             'total_expense' => $expenseTransactionSummary['total_expense'],

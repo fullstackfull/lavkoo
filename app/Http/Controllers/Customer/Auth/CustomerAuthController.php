@@ -596,7 +596,7 @@ class CustomerAuthController extends Controller
             Toastr::success(translate('Update_successfully'));
             return redirect($authAttemptRedirectUrl);
         } else {
-            Toastr::error(translate('User_not_found'));
+            Toastr::error(translate('user_not_found'));
             return back();
         }
     }
@@ -605,7 +605,7 @@ class CustomerAuthController extends Controller
     {
         $user = $this->customerRepo->getFirstWhere(params: ['phone' => $this->identityFrom($request)]);
         if (!$user) {
-            Toastr::error(translate('User_not_found'));
+            Toastr::error(translate('user_not_found'));
             return back();
         }
         $token = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $user['phone']]);

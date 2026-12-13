@@ -61,16 +61,9 @@ trait BuildsApiConfigWorld
             $table->timestamps();
         });
         // Guarded: more than one world builder creates this table, and a test that builds two of them raised "table already exists" before a single assertion ran.
-        if (!Schema::hasTable('system_tax_setups')) {
-            Schema::create('system_tax_setups', function (Blueprint $table): void {
-            $table->id();
-            $table->string('tax_type')->nullable();
-            $table->boolean('is_included')->default(false);
-            $table->boolean('is_active')->default(false);
-            $table->boolean('is_default')->default(false);
-            $table->timestamps();
-            });
-        }
+        // Through the one owner: this declared five of the eight columns, with `tax_type` nullable and no default and `is_active`
+        // defaulting FALSE where production defaults true, so a row inserted here read as inactive and would not have in production.
+        SystemTaxSetupsTable::createOnceAndWiden();
         Schema::create('ai_settings', function (Blueprint $table): void {
             $table->id();
             $table->boolean('status')->default(false);

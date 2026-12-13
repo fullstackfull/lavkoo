@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $url
  * @property string $redirect_url
  * @property string $redirect_status
+ * @property string|null $storefront_country The market the address was asked for in, NULL for the default storefront's (A1-V2)
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @package App\Models
@@ -28,6 +29,7 @@ class ErrorLogs extends Model
         'hit_counts',
         'redirect_url',
         'redirect_status',
+        'storefront_country',
         'created_at',
         'updated_at',
     ];
@@ -38,5 +40,6 @@ class ErrorLogs extends Model
         'hit_counts' => 'integer',
         'redirect_url' => 'string',
         'redirect_status' => 'string',
+        'storefront_country' => 'string',
     ];
 }

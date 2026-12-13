@@ -209,7 +209,7 @@ class BlogController extends Controller
             ->where('id', $request->id)
             ->first();
         if (!$blog) {
-            return response()->json(['status' => 0, 'message' => translate('Blog not found')]);
+            return response()->json(['status' => 0, 'message' => translate('Blog_not_found')]);
         }
 
         if ($request->clear_draft == 1) {
@@ -234,8 +234,8 @@ class BlogController extends Controller
             'status' => 1,
             'redirect' => route('admin.blog.view'),
             'message' => $request->is_draft
-                ? translate('Blog drafted successfully')
-                : translate('Blog published successfully'),
+                ? translate('Blog_drafted_successfully')
+                : translate('Blog_published_successfully'),
         ]);
     }
 
@@ -349,7 +349,7 @@ class BlogController extends Controller
         $blog->update(['status' => $request->status ?? 0]);
 
         return response()->json([
-            'message' => translate('Status update successfully')
+            'message' => translate('status_update_successfully')
         ]);
     }
 
@@ -380,7 +380,7 @@ class BlogController extends Controller
     {
         $blog = $this->blog->find($request->id);
         if (!$blog) {
-            Toastr::error(translate('Blog not found.'));
+            Toastr::error(translate('Blog_not_found'));
             return back();
         }
         $this->deleteFile(filePath: 'blog/image/' . $blog['image']);

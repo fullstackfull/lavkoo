@@ -5,7 +5,9 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
+use App\Models\StockClearanceSetup;
 use App\Services\ClearanceSaleService;
 use App\Services\ProductService;
 use App\Services\StockClearanceProductService;
@@ -14,6 +16,7 @@ use App\Utils\Helpers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ClearanceSaleController extends Controller
 {
@@ -40,7 +43,12 @@ class ClearanceSaleController extends Controller
                     return $query;
                 }]);
             }],
-            dataLimit: $request['limit'] ?? getWebConfig(name: 'pagination_limit')
+            // `int|string $dataLimit` is not nullable and `getWebConfig()` answers null for a setting never written, so this
+            // was a TypeError on a shop that has not configured a page size (PagedList). The page was not passed at all, and
+            // the seller app sends it as `offset` (`clearance_sale_repository.dart`: `?limit=10&offset=$offset`), which
+            // Laravel's own resolver does not read: every scroll was answered page 1.
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']),
+            offset: PagedList::pageCountedFromOne($request['offset']),
         );
 
         $stockClearanceProducts->map(function ($item) {
@@ -49,8 +57,8 @@ class ClearanceSaleController extends Controller
 
         return response()->json([
             'total_size' => $stockClearanceProducts->total(),
-            'limit' => (int)($request['limit'] ?? getWebConfig(name: 'pagination_limit')),
-            'offset' => (int)$request['offset'],
+            'limit' => PagedList::sizeOrTheShopsDefault($request['limit']),
+            'offset' => PagedList::pageCountedFromOne($request['offset']),
             'products' => $stockClearanceProducts->items()
         ], 200);
     }
@@ -211,12 +219,22 @@ class ClearanceSaleController extends Controller
         }
         return response()->json([
             'status' => 0,
-            'message' => translate('Please_setup_the_configuration_first'),
+            'message' => translate('please_setup_the_configuration_first'),
         ]);
     }
 
     public function updateConfigData(Request $request): JsonResponse
     {
+        // The third writer of stock_clearance_setups.discount_type, and the only one that asked for nothing. The seller app sends
+        // exactly the two words of StockClearanceSetup::DISCOUNT_TYPES from its own radio pair, so this bound costs the app nothing
+        // and is what both panels' ClearanceSaleSetupRequest has always asked -- as is the figure's own rule beside it, which this
+        // route lacked while the panels had it: the amount below goes into stock_clearance_setups.discount_amount and, under a flat
+        // setup, into every clearance product's row. The rest of this route's shape is still unchecked.
+        $request->validate([
+            'discount_type' => ['required', Rule::in(StockClearanceSetup::DISCOUNT_TYPES)],
+            'discount_amount' => ['numeric', 'min:0'],
+        ]);
+
         $seller = $request->seller;
         $data = $this->clearanceSaleService->getConfigData(request: $request, setupBy: 'vendor', vendorId: $seller->id, shopId: $seller?->shop?->id);
         $config = $this->stockClearanceSetupRepo->updateOrCreate(params: ['setup_by' => 'vendor', 'user_id' => $seller->id], value: $data);

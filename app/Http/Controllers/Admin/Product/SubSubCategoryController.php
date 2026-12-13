@@ -91,7 +91,7 @@ class SubSubCategoryController extends BaseController
         $this->categoryRepo->update(id: $request['id'], data: $dataArray);
         $this->translationRepo->update(request: $request, model: 'App\Models\Category', id: $request['id']);
 
-        ToastMagic::success(translate('Sub_Sub_Category_Updated_Successfully'));
+        ToastMagic::success(translate('Sub_Sub_Category_updated_successfully'));
         return response()->json();
     }
 

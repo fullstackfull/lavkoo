@@ -14,8 +14,12 @@ use Tests\TestCase;
  *
  * No call site can be reached, because each one stands inside a frame holding a list that `getAppliedTaxIds()` or
  * `getAppliedShippingTaxIds()` produced, and both answer `[]` when there is no setup, so every loop that would write a row has nothing to
- * iterate. That is an argument about the shape of six call sites, and the next call site written without it would be a rolled-back sale on
- * every installation that has not published the add-on. This test is what makes the argument hold: it refuses a seventh.
+ * iterate. That is an argument about the shape of five call sites, and the next call site written without it would be a rolled-back sale on
+ * every installation that has not published the add-on. This test is what makes the argument hold: it refuses a sixth.
+ *
+ * Five, where it was six until the two panel tills' sale was collapsed into `App\Services\Pos\TillSaleWriter`: two of the six were the
+ * same call in two copies of the same method, and the collapse left one. Nothing about the argument changed -- the floor below is a
+ * self-check against this test reading a name nothing calls, not a claim that the application needs five of them.
  */
 final class NoTaxRowIsWrittenWithoutASetupTest extends TestCase
 {
@@ -79,7 +83,7 @@ final class NoTaxRowIsWrittenWithoutASetupTest extends TestCase
         $calls = $this->everyPlaceATaxRowIsWritten();
 
         $this->assertGreaterThanOrEqual(
-            6,
+            5,
             count($calls),
             'the tax-row writer is called nowhere, so this test is reading the wrong name and is proving nothing',
         );

@@ -82,7 +82,7 @@ class ClearanceSaleController extends BaseController
         }
         return response()->json([
             'status' => 0,
-            'message' => translate('Please_setup_the_configuration_first'),
+            'message' => translate('please_setup_the_configuration_first'),
         ]);
     }
 
@@ -112,7 +112,7 @@ class ClearanceSaleController extends BaseController
 
             ToastMagic::success(translate('Meta_updated_successfully'));
         } else {
-            ToastMagic::error(translate('Please_setup_the_configuration_first'));
+            ToastMagic::error(translate('please_setup_the_configuration_first'));
         }
         return back();
     }

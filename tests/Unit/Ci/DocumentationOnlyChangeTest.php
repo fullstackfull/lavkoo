@@ -29,6 +29,15 @@ class DocumentationOnlyChangeTest extends TestCase
 
     private const CONDITION = "needs.decide.outputs.documentation_only != 'true'";
 
+    /**
+     * The jobs that start a database without the condition, each with its reason. The condition exists so a pull request that rewrites one
+     * Markdown file does not pay for the engines; a job that cannot run on a pull request at all has nothing to skip. Every entry must
+     * therefore be a job that runs only when it is asked for, which is checked below rather than taken on trust.
+     */
+    private const DATABASE_JOBS_THAT_NO_PULL_REQUEST_CAN_START = [
+        'alter-time-measurement' => 'inputs.measure_alter_time',
+    ];
+
     #[DataProvider('changes')]
     public function test_only_a_change_that_is_documentation_to_the_last_path_may_skip_the_engines(bool $documentationOnly, array $paths, string $why): void
     {
@@ -87,9 +96,24 @@ class DocumentationOnlyChangeTest extends TestCase
             $code = implode("\n", array_filter($block, static fn (string $line): bool => !str_starts_with(ltrim($line), '#')));
             $startsADatabase = str_contains($code, 'mysql:8.0') || str_contains($code, 'mariadb:11.4.2') || str_contains($code, '${{ matrix.image }}');
 
-            if ($startsADatabase && !str_contains($code, self::CONDITION)) {
-                $unconditional[] = $name;
+            if (!$startsADatabase || str_contains($code, self::CONDITION)) {
+                continue;
             }
+
+            $onlyWhenAskedFor = self::DATABASE_JOBS_THAT_NO_PULL_REQUEST_CAN_START[$name] ?? null;
+            if ($onlyWhenAskedFor === null) {
+                $unconditional[] = $name;
+
+                continue;
+            }
+
+            // The declaration's teeth: the job must really be one a dispatch has to ask for. A job that lost that condition would
+            // otherwise sit here reading as exempt while running on every pull request.
+            $this->assertMatchesRegularExpression(
+                '/^\s*if:\s*' . preg_quote($onlyWhenAskedFor, '/') . '\s*$/m',
+                $code,
+                "{$name} is declared here as a job no pull request can start, and its only condition is no longer `{$onlyWhenAskedFor}`.",
+            );
         }
 
         $this->assertSame(

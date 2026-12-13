@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\View;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\SystemTaxSetupsTable;
 use Tests\TestCase;
 
 /**
@@ -77,13 +78,8 @@ class StaffBulkImportTest extends TestCase
             Schema::dropIfExists($table);
         }
         // Guarded: more than one world builder creates this table, and a test that builds two of them raised "table already exists" before a single assertion ran.
-        if (!Schema::hasTable('system_tax_setups')) {
-            Schema::create('system_tax_setups', function (Blueprint $table) {
-            $table->id();
-            $table->boolean('is_default')->default(false);
-            $table->boolean('is_active')->default(true);
-            });
-        }
+        // Through the one owner: this declared three of the table's eight columns.
+        SystemTaxSetupsTable::createOnceAndWiden();
         Schema::create('taxes', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);

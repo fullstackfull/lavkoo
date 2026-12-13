@@ -48,6 +48,18 @@ final class StaffOrderRouteScanner extends StaffRouteScanner
         return $this->markers();
     }
 
+    /**
+     * As the products' survey, and for the same reason: a read a service performs is still that route's read. `order id in the request` is left behind because it is a
+     * bare string, and `relation` because its pattern is two halves in one -- `->orders` names a call, but `['"]orders['"]\s*(?:=>|,|\))` matched `translate('orders')`
+     * in a spreadsheet heading, `'orders'` in a theme block's option list and `'orders' => $shipments->count()` in view data. It can go through the hop once it is split.
+     *
+     * @return list<string>
+     */
+    protected function markersThroughOneDelegationHop(): array
+    {
+        return ['model', 'repository', 'table', 'service', 'wallet'];
+    }
+
     protected function nameReasons(RoutingRoute $route): array
     {
         $reasons = [];

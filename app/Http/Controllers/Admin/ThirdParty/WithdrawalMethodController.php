@@ -120,7 +120,7 @@ class WithdrawalMethodController extends BaseController
     {
         $withdrawalMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['method_name' => $request['method_name']]);
         if(!isset($withdrawalMethod)) {
-            ToastMagic::error(translate('withdrawal_method_not_found'));
+            ToastMagic::error(translate('Withdrawal_method_not_found'));
             return back();
         }
         $count = $this->withdrawalMethodRepo->getListWhere(dataLimit: 'all')->count();

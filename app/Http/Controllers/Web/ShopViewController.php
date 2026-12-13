@@ -15,6 +15,7 @@ use App\Models\Seller;
 use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Models\StockClearanceSetup;
+use App\Services\Catalogue\PriceFilter;
 use App\Utils\CartManager;
 use App\Utils\CategoryManager;
 use App\Utils\ProductManager;
@@ -252,15 +253,17 @@ class ShopViewController extends Controller
 
     public function filterProductsAjaxResponse(Request $request): JsonResponse
     {
-        if ($request->has('min_price') && $request['min_price'] != '' && $request->has('max_price') && $request['max_price'] != '' && $request['min_price'] > $request['max_price']) {
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => 0,
-                    'message' => translate('Minimum_price_should_be_less_than_or_equal_to_maximum_price.'),
-                ]);
-            }
-            Toastr::error(translate('Minimum_price_should_be_less_than_or_equal_to_maximum_price.'));
-            redirect()->back();
+        // One reader for the two ends of the range (PriceFilter): a word is not a price, and `'banana' > '5'` is TRUE as a string
+        // comparison, so this used to tell a customer who typed a word that their minimum exceeded their maximum. The redirect is
+        // RETURNED: it was built and thrown away here, so the toast appeared and the page then rendered the range it had just refused.
+        // This method answers JSON and nothing else -- every other return in it is a `response()->json()`, and its signature says so.
+        // The copy it was made from carried a Toastr-and-redirect branch for a caller that did not send the AJAX header; a toast on a
+        // response nobody renders is invisible, and the redirect would not satisfy the declared return type, so the refusal is JSON.
+        if (PriceFilter::isTheWrongWayRound($request['min_price'] ?? null, $request['max_price'] ?? null)) {
+            return response()->json([
+                'success' => 0,
+                'message' => translate('Minimum_price_should_be_less_than_or_equal_to_maximum_price.'),
+            ]);
         }
 
         $singlePageProductCount = $request['per_page_product'] ?? 25;

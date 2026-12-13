@@ -589,7 +589,7 @@ class CartController extends Controller
             Cart::where(['id' => $cart['id']])->update($cartArray);
             return [
                 'status' => 1,
-                'message' => translate('successfully_update!'),
+                'message' => translate('Successfully_Update'),
                 'price' => webCurrencyConverter($price),
                 'discount' => webCurrencyConverter($getProductDiscount),
                 'data' => view(VIEW_FILE_NAMES['products_cart_details_partials'], compact('request'))->render()
@@ -611,6 +611,11 @@ class CartController extends Controller
         $product = Product::active()->where(['id' => $request['product_id']])->first();
         if (!$product || !StorefrontCatalog::offers(product: $product)) {
             return ['status' => 0, 'message' => translate('Product_is_unavailable')];
+        }
+        // This screen writes cart rows through its own copies of the two add methods below, so the judge
+        // CartManager::add_to_cart() asks has to be asked here too: the copies carry the same holes.
+        if (CartManager::wholeUnitsACustomerMayOrder($request['quantity']) === null) {
+            return ['status' => 0, 'message' => CartManager::theQuantityIsNotUnits($product)];
         }
         if ($product['product_type'] == 'digital') {
             return self::addToCartDigitalProduct($request, $product);

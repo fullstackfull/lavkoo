@@ -121,8 +121,9 @@ class OrderCreatorsAreAccountedForTest extends TestCase
      * a differently named property, a static call or an instance the container hands over is no longer invisible.
      *
      * The two censuses stay DIFFERENT where they are meant to: see {@see THE_SHARED_CREATOR} for why the file that makes the row for both
-     * panel tills is not an entry and the tills are. On the tree as it stands the two agree exactly -- this method answers the same five
-     * files the patterns did, which is what makes the change safe to make as well as worth making.
+     * panel tills is not an entry and the writer that asks it for one is. On the tree as it stands the two agree exactly -- this method
+     * answered the same five files the patterns did when it replaced them, and answers four now that one writer serves both panel tills,
+     * which is what makes the change safe to make as well as worth making.
      *
      * @return list<string>
      */
@@ -238,10 +239,9 @@ class OrderCreatorsAreAccountedForTest extends TestCase
         }
 
         $this->assertSame([
-            'app/Http/Controllers/Admin/POS/POSOrderController.php',
-            'app/Http/Controllers/Vendor/POS/POSOrderController.php',
-        ], $askers, 'The code that asks the shared creator for an order row is not the two panel tills any more. Whatever asks it now has '
-            . 'to say what it does about the market it sold in, like every other creator in this register.');
+            'app/Services/Pos/TillSaleWriter.php',
+        ], $askers, 'The code that asks the shared creator for an order row is not the one writer of both panel tills any more. Whatever '
+            . 'asks it now has to say what it does about the market it sold in, like every other creator in this register.');
 
         foreach ($askers as $asker) {
             $this->assertArrayHasKey($asker, OrderCreatorRegister::CREATORS, $asker . ' asks ' . self::THE_SHARED_CREATOR
@@ -282,13 +282,15 @@ class OrderCreatorsAreAccountedForTest extends TestCase
         }
     }
 
-    /** The five creators the criterion names, each accounted for -- which is the criterion read back as an assertion. */
+    /**
+     * The five creators the criterion names, each accounted for -- which is the criterion read back as an assertion. They are four
+     * FILES, because the two panel tills are written by one.
+     */
     public function test_the_creators_the_criterion_names_are_each_accounted_for(): void
     {
         $this->assertSame([
-            'app/Http/Controllers/Admin/POS/POSOrderController.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
             'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
-            'app/Http/Controllers/Vendor/POS/POSOrderController.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
+            'app/Services/Pos/TillSaleWriter.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
             'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php' => OrderCreatorRegister::EXEMPT,
             'app/Utils/OrderManager.php' => OrderCreatorRegister::RECORDS_ITS_MARKET,
         ], collect(OrderCreatorRegister::CREATORS)->map(fn (array $creator): string => $creator['state'])->sortKeys()->all());
@@ -311,7 +313,8 @@ class OrderCreatorsAreAccountedForTest extends TestCase
     {
         $tills = OrderCreatorRegister::thatAskTheSaleRule();
 
-        $this->assertCount(3, $tills, 'the three tills are the creators no storefront serves, so they are the ones that ask the rule');
+        $this->assertCount(2, $tills, 'the three tills are the creators no storefront serves, so they are the ones that ask the rule, '
+            . 'and two files write their sales: one for both panels, one for the seller app');
 
         foreach (array_keys($tills) as $file) {
             $code = $this->withoutComments((string) file_get_contents(base_path($file)));

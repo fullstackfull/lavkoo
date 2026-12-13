@@ -69,10 +69,21 @@ class TranslateDoesNotRewriteALanguageFileTest extends TestCase
      *
      * Measured on 2026-11-25: `sa` answered 229 of its 8,879 defined keys in Latin and `ae` 8,124 of its 10,864 -- 75% of the Emirati
      * catalogue, on a market that is approved and not yet switched on. 6,085 of the Emirati ones and 175 of the Saudi ones were replaced
-     * with the Arabic the OTHER Arabic locales of this repository already held for the same key, which is why the baselines are 54 and
+     * with the Arabic the OTHER Arabic locales of this repository already held for the same key, which is why the baselines were 54 and
      * 2,039. Nothing was translated by machine and nothing was copied from `en`.
+     *
+     * **The Emirati figure moved to 2,057 on 2026-12-09, and not because a reader sees more English.** The scan above matches
+     * `translate('a_key_shaped_literal')` and cannot match `translate('A sentence with spaces')`, so a call written as a sentence is
+     * invisible to it -- even though `translate()` turns that sentence INTO the same key by replacing its spaces. Commit 58d16830
+     * ("Ask for a word in the punctuation the translators wrote it in too") rewrote 266 such calls into the spelling the language files
+     * hold, and 40 of the keys it made visible are answered in English by `ae`. `translate('Add Vendor')` always rendered
+     * `ae/new-messages.php['Add_Vendor'] = 'Add Vendor'`; the commit changed which of the two spellings the source asks for, and nothing
+     * a reader sees. Of those 40, 22 were given the Arabic `sa` already held for the SAME key -- the identical move this docblock records
+     * above -- which took the count from 2,079 to 2,057. The remaining 18 (`Add_Vendor`, `Top_Featured_Deals`,
+     * `Please_upload_the_xlsx_or_excel_file` and fifteen more, all of them admin and vendor screens) have Arabic in NO locale of this
+     * repository, so they are the native reader's wording and not a branch's to invent. That is the whole of the rise.
      */
-    private const LATIN_BASELINE = ['sa' => 54, 'ae' => 2039];
+    private const LATIN_BASELINE = ['sa' => 54, 'ae' => 2057];
 
     /**
      * The surfaces this programme wrote or extended, which must hold no such key at all.

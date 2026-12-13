@@ -303,6 +303,14 @@ class SellerApiPosOwnershipTest extends TestCase
     }
 
     /**
+     * `extra_discount_type` is a closed pair of two values and nothing else. The seller app's till offers them from a
+     * literal list -- `DropdownButton<String>(items: <String>['amount','percent'] ...)` in
+     * `lavkooappseller/lib/features/pos/widgets/extra_discount_and_coupon_dialog_widget.dart:49`, defaulting to
+     * `'amount'` in `coupon_discount_controller.dart:30` -- and hands whatever the seller picked to
+     * `PlaceOrderBody.extraDiscountType` (`pos_screen.dart:823`), which is the body of this very endpoint. The panel's
+     * own till offers the same two in a `<select>` (`_add-discount.blade.php:14,18`, admin and vendor alike). This
+     * fixture said `'flat'` while nothing was validated, and `2f3e669b` then wrote the pair down as a rule.
+     *
      * @param list<int> $productIds
      * @return array<string, mixed>
      */
@@ -310,7 +318,7 @@ class SellerApiPosOwnershipTest extends TestCase
     {
         return [
             'cart' => array_map(fn (int $productId) => $this->line($productId, quantity: 1), $productIds),
-            'coupon_discount_amount' => 0, 'extra_discount' => 0, 'extra_discount_type' => 'flat',
+            'coupon_discount_amount' => 0, 'extra_discount' => 0, 'extra_discount_type' => 'amount',
         ];
     }
 

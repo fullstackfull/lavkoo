@@ -875,6 +875,40 @@ class CartManager
         ];
     }
 
+    /**
+     * The whole number of units a customer is asking for, or null when what was posted is not one.
+     *
+     * The add path had no such question. It had two checks that happened to refuse SOME non-quantities, and both are string
+     * comparisons: `$product['current_stock'] < $request['quantity']` and `$product['minimum_order_qty'] > $request['quantity']`.
+     * PHP 8 compares an integer with a non-numeric string as TEXT, so whether a word was refused depended on how the shelf
+     * figure's digits sorted against the word's. Measured against one in-house product, quantity `'1abc'`: a shelf of 10
+     * answered "Out of stock!", a shelf of 2 and a shelf of 4 accepted the line. A shelf of 40 accepted `'3abc'`, a shelf of 7
+     * accepted `'5abc'`. The digital add path has no stock check at all, so `'abc'` was accepted there whatever the shelf said.
+     *
+     * The row that reaches the carts table is then a quantity nobody can act on. `carts.quantity` is an integer column, so on
+     * MySQL and MariaDB in strict mode the INSERT is refused outright; on SQLite the string is stored as it stands, the cast on
+     * `Cart` reads it back as 0, and `cart_grand_total()` prices the line at nothing. A fraction is worse because it is accepted
+     * everywhere: `2.5` was stored as 2.5, read back as 2, and priced at 200.0 against a unit price of 100 -- the money and the
+     * units disagree, and the engine decides by how much.
+     *
+     * `update_cart_qty()` has asked this question since the round that found a line edited to -50 (two items totalling 6,100
+     * became -276,950). Its comment reasoned that `add_to_cart()` was safe because `1 > -50` refuses a negative, which is true
+     * of a NEGATIVE and not of a word or a fraction. Both paths now ask the same question of the same figure, in the same place:
+     * before anything is compared, stored or multiplied.
+     */
+    public static function wholeUnitsACustomerMayOrder(mixed $quantity): ?int
+    {
+        $units = filter_var($quantity, FILTER_VALIDATE_INT);
+
+        return $units === false || $units < 1 ? null : $units;
+    }
+
+    /** The refusal all three cart writers make when the posted quantity is not a number of units, in the shape each already answers in. */
+    public static function theQuantityIsNotUnits(?Product $product): string
+    {
+        return translate('Minimum_order_quantity') . ' ' . max(1, (int) $product?->minimum_order_qty);
+    }
+
     public static function add_to_cart($request, $from_api = false): array
     {
         cacheRemoveByType(type: 'carts');
@@ -885,6 +919,10 @@ class CartManager
 
         if (!$product || !StorefrontCatalog::offers(product: $product)) {
             return ['status' => 0, 'message' => translate('Product_is_unavailable')];
+        }
+
+        if (self::wholeUnitsACustomerMayOrder($request['quantity']) === null) {
+            return ['status' => 0, 'message' => self::theQuantityIsNotUnits($product)];
         }
 
         $authorType = $product['added_by'] == 'admin' ? 'inhouse' : ($product['added_by'] == 'seller' ? 'vendor' : null);
@@ -952,14 +990,14 @@ class CartManager
         // became -276,950 once one line was set to -50. The customer controls the sign, and
         // therefore the total.
         //
-        // add_to_cart() was never exposed: its minimum_order_qty check (1 > -50) already refused
-        // these. Only the update path was missing the guard.
-        $requestedQuantity = filter_var($request->quantity, FILTER_VALIDATE_INT);
-        if ($requestedQuantity === false || $requestedQuantity < 1) {
+        // add_to_cart() asks the same question now, through the same judge: its own minimum_order_qty
+        // check refused a negative by accident of PHP's string comparison and let a word through.
+        $requestedQuantity = self::wholeUnitsACustomerMayOrder($request->quantity);
+        if ($requestedQuantity === null) {
             return [
                 'status' => 0,
                 'qty' => $cart['quantity'],
-                'message' => translate('Minimum_order_quantity') . ' ' . max(1, (int) $product?->minimum_order_qty),
+                'message' => self::theQuantityIsNotUnits($product),
             ];
         }
 

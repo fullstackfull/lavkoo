@@ -29,7 +29,7 @@ class UploadDigitalFileAfterSellRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'digital_file_after_sell.required' => 'Digital file upload after sell is required',
+            'digital_file_after_sell.required' => translate('Digital file upload after sell is required'),
         ];
     }
 

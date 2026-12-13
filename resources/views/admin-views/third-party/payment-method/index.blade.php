@@ -7,7 +7,7 @@
         <div class="mb-4 pb-2">
             <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/3rd-party.png') }}" alt="">
-                {{ translate('Payment & Withdraw Methods Setup') }}
+                {{ translate('Payment_&_Withdraw_Methods_Setup') }}
             </h2>
         </div>
 
@@ -95,7 +95,7 @@
                     {{ translate('page') }}
                 </li>
                 <li>
-                    {{ translate('If the last payment method is turned off, the auction entry fee will be disabled and customers can bid for free.') }}
+                    {{ translate('If_the_last_payment_method_is_turned_off,_the_auction_entry_fee_will_be_disabled_and_customers_can_bid_for_free.') }}
                 </li>
             </ul>
         </div>

@@ -24,7 +24,7 @@
             <th></th>
             <th> {{translate('total_Earning').' '.'-'.' '.setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_earn'] ?? 0)) }} </th>
             <th></th>
-            <th> {{translate('withdrawable_Balance').' '.'-'.' '. setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['withdrawable_balance'] ?? 0)) }}</th>
+            <th> {{translate('withdrawable_balance').' '.'-'.' '. setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['withdrawable_balance'] ?? 0)) }}</th>
             <th></th>
             <th> {{translate('already_Withdrawn').' '.'-'.' '. setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['delivery_man']?->wallet?->total_withdraw ?? 0)) }}</th>
         @else
@@ -38,7 +38,7 @@
         <td> {{translate('order_ID')}}</td>
         <td> {{translate('order_Date')}}</td>
         @if ($data['type'] != 'earn')
-        <td> {{translate('total_Item')}}</td>
+        <td> {{translate('Total_Item')}}</td>
         @endif
         @if ($data['type'] == 'earn')
             <td> {{translate('earnings')}}</td>

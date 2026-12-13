@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Enums\PagedList;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Http\Controllers\Controller;
 use App\Models\LoyaltyPointTransaction;
@@ -21,8 +22,10 @@ class UserLoyaltyController extends Controller
     public function list(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'limit' => 'required',
-            'offset' => 'required',
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES. Asked for alone, both reach
+            // ->paginate() unchecked, where a word is a TypeError and a page size below zero is a bare OFFSET no engine parses.
+            'limit' => PagedList::SIZE_RULES,
+            'offset' => PagedList::PAGE_RULES,
         ]);
 
         if ($validator->errors()->count() > 0) {

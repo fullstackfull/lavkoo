@@ -133,15 +133,15 @@ class OrderIdPickerTest extends TestCase
      * No till picks an id by arithmetic of its own any more.
      *
      * The seller app's till carried a copy of the old rule for as long as it did because nothing said it must not. This
-     * is what says it: the four files that create an order ask `OrderManager` for the number, and none of them contains
-     * the shape `100000 +` that the old rule was written in.
+     * is what says it: the three files that create an order ask `OrderManager` for the number, and none of them contains
+     * the shape `100000 +` that the old rule was written in. Three files for four creators: both panel tills are written
+     * by one.
      */
     public function test_no_order_writer_picks_an_id_by_counting_the_rows(): void
     {
         $tills = [
             'app/Http/Controllers/RestAPI/v3/seller/POSController.php',
-            'app/Http/Controllers/Admin/POS/POSOrderController.php',
-            'app/Http/Controllers/Vendor/POS/POSOrderController.php',
+            'app/Services/Pos/TillSaleWriter.php',
             'app/Utils/OrderManager.php',
         ];
 

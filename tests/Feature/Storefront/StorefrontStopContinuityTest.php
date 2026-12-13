@@ -802,7 +802,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
         $byOffline = $this->asTheApp(customer: $customer, country: $country)->postJson(self::DUE_BY_OFFLINE, [
             'order_id' => $orderId, 'payment_method' => 'offline_payment', 'method_id' => 1, 'order_due_payment_note' => 'Paid by transfer', 'method_informations' => base64_encode(json_encode(['transaction_id' => 'TR-1'])),
         ])->assertOk();
-        $this->assertSame(translate('Payment_Method_Updated'), $byOffline->json('message'));
+        $this->assertSame(translate('payment_method_updated'), $byOffline->json('message'));
         $history = OrderEditHistory::where('order_id', $orderId)->firstOrFail();
         $this->assertSame(['offline_payment', 'Paid by transfer', ['method_id' => 1, 'method_name' => 'Bank transfer', 'transaction_id' => 'TR-1']], [$history->order_due_payment_method, $history->order_due_payment_note, $history->order_due_payment_info]);
         $this->assertANewSaleFollowsTheStop(shopper: $shopper, country: $country, mode: $mode);

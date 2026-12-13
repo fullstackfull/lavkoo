@@ -26,7 +26,7 @@
                         @elseif($history->status == 'processing')
                             {{translate('packaging')}}
                         @elseif($history->status == 'out_for_delivery')
-                            {{translate('out_for_Delivery')}}
+                            {{translate('out_for_delivery')}}
                         @elseif($history->status == 'delivered')
                             {{translate('delivered')}}
                         @elseif($history->status == 'returned')

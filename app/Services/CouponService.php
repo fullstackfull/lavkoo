@@ -124,7 +124,7 @@ class CouponService
             Toastr::error(translate('The_minimum_purchase_amount_must_be_greater_than_discount_amount'));
             return false;
         } elseif ($request['discount_type'] == 'percentage' && $request['discount'] >= 100) {
-            Toastr::error(translate('when_discount_type percentage,discount_amount_will_be_less_than_100'));
+            Toastr::error(translate('when_discount_type_percentage,discount_amount_will_be_less_than_100'));
             return false;
         }
         return true;

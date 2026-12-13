@@ -1,0 +1,14 @@
+# What the knowledge graph is for: this project's own source and tests.
+# Everything below is third-party or generated, and indexing it made the graph
+# 170 MB of mostly minified library symbols -- too heavy to carry in the repository
+# and no help in answering a question about LAVKOO's own code.
+public/assets/
+public/packages/
+resources/assets/
+resources/themes/*/assets/
+resources/themes/*/public/
+*.min.js
+*.min.css
+storage/
+installation/
+graphify-out/

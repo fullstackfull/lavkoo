@@ -46,7 +46,16 @@ const SHIPPED_TOP_LEVEL = ['app', 'bootstrap', 'config', 'database', 'resources'
  * what it cannot do is decide on its own that a release meant to change the document root.
  */
 const OUTSIDE_TOP_LEVEL = ['Modules', 'public'];
-const DEV_ONLY = ['tests/', 'docs/', '.github/', 'scripts/', '.claude/', 'CLAUDE.md', '.gitignore', '.env.example', 'phpunit.xml', 'phpunit.mysql.xml', 'README.md'];
+/**
+ * Paths a deployment never hears about, because nothing in them runs on the server: this repository's tests, its documentation,
+ * its CI definitions, its own tools, and the configuration of the tools a developer runs here. They are not excluded from a
+ * package -- they are not a deployment's business at all, so a change confined to them asks a deployment for nothing and
+ * `--check-only` says so (`test_a_change_of_only_documentation_and_tests_is_not_a_finding`). The test of whether a path belongs
+ * on this list is that one question: can the running application read it? `graphify-out/` is the knowledge graph of this
+ * repository, written by `graphify` for a reading session and committed so the next one need not rebuild it, and
+ * `.graphifyignore` tells that tool what to leave out -- neither is reachable from any route, command or view.
+ */
+const DEV_ONLY = ['tests/', 'docs/', '.github/', 'scripts/', '.claude/', 'graphify-out/', 'CLAUDE.md', '.gitignore', '.graphifyignore', '.env.example', 'phpunit.xml', 'phpunit.mysql.xml', 'README.md'];
 const LANGUAGE_FILE = '#^resources/lang/[a-z_]+/new-messages\.php$#';
 const TOOLS = ['backup.sh', 'verify-backup.sh', 'mysql-defaults.php'];
 /** Data files whose licence is not settled: no package carries them, whoever builds it. The store reads its own copy from the source (`php artisan address:fetch-spl`). */

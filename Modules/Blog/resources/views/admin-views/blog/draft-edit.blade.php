@@ -40,7 +40,7 @@
                                     <label for="name" class="form-label mb-0">
                                         {{ translate('Category') }}
                                         <span class="tooltip-icon" data-bs-toggle="tooltip" data-placement="right" title=""
-                                              data-bs-title="{{ translate('select_a_category_from_the_dropdown_menu_to_assign_this_blog.') }} {{ translate('if_no_categories_are_available_or_want_to_add_a_new_category_please_add_it_from_the_manage_category_section') }}">
+                                              data-bs-title="{{ translate('select_a_category_from_the_dropdown_menu_to_assign_this_blog') }} {{ translate('if_no_categories_are_available_or_want_to_add_a_new_category_please_add_it_from_the_manage_category_section') }}">
                                               <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>

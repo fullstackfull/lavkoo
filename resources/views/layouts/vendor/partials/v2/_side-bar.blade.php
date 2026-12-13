@@ -374,7 +374,7 @@
                 <a class="v2-nav-item {{ Request::is('vendor/auction/reports/transaction-history*') ? 'v2-is-active' : '' }}" data-item="v-auction-transaction-history" href="{{ route('vendor.auction.reports.transaction-history') }}">
                     <span class="v2-nav-btn">
                         <span class="v2-nav-label">
-                            {{ translate('Transaction with Admin') }}
+                            {{ translate('Transaction_with_Admin') }}
                         </span>
                     </span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-auction-transaction-history" aria-label="Pin"></button></div>

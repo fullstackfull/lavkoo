@@ -26,6 +26,9 @@ final class SaudiLiteralScanner
     /** Saudi Arabia's ISO 3166 country code, in the two spellings the code uses, matched exactly. */
     public const COUNTRY_CODES = ['SA', 'sa'];
 
+    /** The dialling code plus the shortest Saudi national number there is: an eight-digit landline. Anything shorter is not a number. */
+    public const SHORTEST_SAUDI_NUMBER = 11;
+
     /**
      * Whether a value the platform STORED carries the Saudi dialling code as a dialling code.
      *
@@ -37,15 +40,30 @@ final class SaudiLiteralScanner
      * scan crying wolf at its own fixture.
      *
      * A dialling code is the START of a phone number, so that is what is matched: every run of digits in the value, with one leading `00`
-     * allowed, and the run must BEGIN with 966. `+966501234567`, `00966501234567` and a bare `966` are each still found; `9966-...` is not,
-     * because there the 966 is the tail of a different number.
+     * allowed. Beginning with 966 is not enough on its own, because `9667-NTeo6-1797085156` begins with it and is an order group id --
+     * that one failed CI on MySQL 8 after `9966-bkJmw-1796389904`, whose 966 was the TAIL of the same four random digits, had already been
+     * fixed. Both halves of the coincidence are the same mistake: a run of four digits is not a telephone number.
+     *
+     * So the run must be a phone number, or be the dialling code and nothing else. A Saudi number is 966 and then a national number of
+     * eight digits (landline) or nine (mobile), so a run that carries the code is 3 digits or at least 11. `+966501234567`,
+     * `00966501234567`, `966501234567` and a bare `966` are each still found; a 4-to-10-digit run beginning 966 is not.
+     *
+     * What the bound costs, stated rather than hidden: a TRUNCATED Saudi number stored as, say, `9665012345` is no longer read as one.
+     * Nothing inside a bare run of digits tells that apart from a generated identifier, and `rand(1000, 9999)` produces a run beginning
+     * 966 about once in nine hundred checkouts, which is often enough to have cried wolf at this platform's own fixture twice.
      */
     public function carriesTheDiallingCode(string $value): bool
     {
         preg_match_all('/\d+/', $value, $runs);
 
         foreach ($runs[0] as $run) {
-            if (str_starts_with((string) preg_replace('/^00/', '', $run), self::DIALLING_CODE)) {
+            $digits = (string) preg_replace('/^00/', '', $run);
+
+            if ($digits === self::DIALLING_CODE) {
+                return true;
+            }
+
+            if (str_starts_with($digits, self::DIALLING_CODE) && strlen($digits) >= self::SHORTEST_SAUDI_NUMBER) {
                 return true;
             }
         }

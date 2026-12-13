@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
+use App\Enums\PagedList;
 use App\Exceptions\StorefrontNotSellableException;
 use App\Http\Resources\Seller\PosCustomerResource;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
@@ -139,8 +140,8 @@ class POSController extends Controller
             'zip_code' => 'required',
             'address' => 'required',
         ], [
-            'f_name.required' => 'First name is required!',
-            'l_name.required' => 'Last name is required!'
+            'f_name.required' => translate('first_name_is_required'),
+            'l_name.required' => translate('last_name_is_required')
         ]);
 
         if ($validator->fails()) {
@@ -172,7 +173,7 @@ class POSController extends Controller
             'message' => translate('thank_you_for_joining') . ' ' . getWebConfig(name: 'company_name') . '.' . translate('if_you_want_to_become_a_registered_customer_then_reset_your_password_below_by_using_this_phone') . ' ' . ($request['phone']) . '.' . translate('then_you’ll_be_able_to_explore_the_website_and_app_as_a_registered_customer') . '.',
         ];
         event(new CustomerRegistrationEvent(email: $request['email'], data: $data));
-        return response()->json(['message' => translate('customer added successfully!')], 200);
+        return response()->json(['message' => translate('customer_added_successfully')], 200);
     }
 
     public function customers(Request $request):JsonResponse
@@ -248,6 +249,17 @@ class POSController extends Controller
 
     public function product_list(Request $request): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $search = $request['name'];
         $categoryIds = $request->has('category_id') && $request['category_id'] != 0 ? json_decode($request['category_id'], true) : [];
@@ -545,16 +557,26 @@ class POSController extends Controller
 
         if ($isDigitalProduct) {
             $order = Order::with(['details.productAllStatus', 'customer'])->find($generateOrderID);
-            $data = [
-                'userName' => $order->customer->f_name,
-                'userType' => 'customer',
-                'templateName' => 'digital-product-download',
-                'order' => $order,
-                'subject' => translate('download_Digital_Product'),
-                'title' => translate('Congratulations') . '!',
-                'emailId' => $order->customer['email'],
-            ];
-            event(new DigitalProductDownloadEvent(email: $order->customer['email'], data: $data));
+            $customerEmail = $order?->customer?->email;
+
+            // The sale is committed by now, so a customer who has no e-mail address may not raise: `$order->customer->f_name` on null
+            // is an ErrorException and DigitalProductDownloadEvent's $email is typed `string`, so a customer row without an address
+            // was a 500 answered for a sale that went through -- the app showing the seller a failure for a receipt the books hold.
+            // users.email is nullable in production (2024_08_25_130313_modify_email_column_as_nullable_in_users_table), which is what a
+            // customer registered by telephone has. The download e-mail is sent when there is an address to send it to, and the sale is
+            // reported either way.
+            if ($customerEmail) {
+                $data = [
+                    'userName' => $order?->customer?->f_name ?? '',
+                    'userType' => 'customer',
+                    'templateName' => 'digital-product-download',
+                    'order' => $order,
+                    'subject' => translate('download_Digital_Product'),
+                    'title' => translate('congratulations') . '!',
+                    'emailId' => $customerEmail,
+                ];
+                event(new DigitalProductDownloadEvent(email: $customerEmail, data: $data));
+            }
         }
         return response()->json(['order_id' => $generateOrderID], 200);
     }

@@ -57,9 +57,9 @@ class UpdateProfileApiRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'f_name.required' => translate('First name is required!'),
-            'l_name.required' => translate('Last name is required!'),
-            'phone.required' => translate('Phone is required!'),
+            'f_name.required' => translate('first_name_is_required'),
+            'l_name.required' => translate('last_name_is_required'),
+            'phone.required' => translate('phone_is_required'),
             'phone.unique' => translate('Phone_already_exists'),
             'email.email' => translate('Invalid_email_format'),
             'email.unique' => translate('Email_already_exists'),

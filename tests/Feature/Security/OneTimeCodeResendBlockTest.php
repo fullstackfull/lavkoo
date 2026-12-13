@@ -164,11 +164,23 @@ class OneTimeCodeResendBlockTest extends CustomerAuthTestCase
      */
     public function test_current_behaviour_a_block_lasts_as_many_seconds_as_the_setting_names_minutes(): void
     {
-        $gate = app(OneTimeCodeBlock::class);
-        $justBlocked = PhoneOrEmailVerification::query()->findOrFail($this->aBlockedCode(self::PHONE));
-        $blockedSixSecondsAgo = PhoneOrEmailVerification::query()->findOrFail($this->aBlockedCode(self::EMAIL, secondsAgo: self::BLOCK_LENGTH + 1));
+        // The clock is frozen at a whole second here, and that is not tidiness. With a live clock the row is written in one second and
+        // read in the next whenever the runner is loaded, so `remainingSeconds` answers 4 where this case asks for 5: it did exactly
+        // that on `05e728af` in `Fulfillment + security tests, MySQL 8` (job 147879955064 of run 48179846798, 1 failure of 7,733
+        // tests), green on the MariaDB job beside it and green here, with nothing about the product different between them. The second
+        // flake of this family in this file -- the comment above records the first -- and the lesson is the same: what this case pins
+        // is the UNIT confusion, five seconds from a setting that says five minutes, and a frozen clock states it without a race.
+        $this->travelTo(now()->startOfSecond());
 
-        $this->assertSame(self::BLOCK_LENGTH, $gate->remainingSeconds($justBlocked), 'five SECONDS, from a setting that says five minutes');
-        $this->assertSame(0, $gate->remainingSeconds($blockedSixSecondsAgo), 'and six seconds later it is over');
+        try {
+            $gate = app(OneTimeCodeBlock::class);
+            $justBlocked = PhoneOrEmailVerification::query()->findOrFail($this->aBlockedCode(self::PHONE));
+            $blockedSixSecondsAgo = PhoneOrEmailVerification::query()->findOrFail($this->aBlockedCode(self::EMAIL, secondsAgo: self::BLOCK_LENGTH + 1));
+
+            $this->assertSame(self::BLOCK_LENGTH, $gate->remainingSeconds($justBlocked), 'five SECONDS, from a setting that says five minutes');
+            $this->assertSame(0, $gate->remainingSeconds($blockedSixSecondsAgo), 'and six seconds later it is over');
+        } finally {
+            $this->travelBack();
+        }
     }
 }

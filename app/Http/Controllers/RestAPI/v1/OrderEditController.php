@@ -194,7 +194,7 @@ class OrderEditController extends Controller
             'order_due_payment_note' => $request['order_due_payment_note'] ?? '',
         ]);
 
-        return response()->json(['message' => translate('Payment_Method_Updated')], 200);
+        return response()->json(['message' => translate('payment_method_updated')], 200);
     }
 
     public function duePaymentByDigitalPayment(Request $request): JsonResponse

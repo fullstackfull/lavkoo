@@ -1,0 +1,304 @@
+<?php
+
+namespace Tests\Unit\Architecture;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/**
+ * Every product read of the seller API's product surface carries the market bound, in the source (K-09).
+ *
+ * The companion of two tests that cannot see this. {@see \Tests\Feature\Security\SellerMarketGateCoversTheWholeSellerApiTest}
+ * censuses the ROUTING TABLE, so it is green while a route inside the `seller_market` group answers every market: the gate on a
+ * route refuses a request that NAMES an ungranted market and does not narrow one that names none.
+ * {@see \Tests\Feature\Security\SellerMarketRowBoundTest} drives the answers, which is the proof that matters -- but a read can
+ * only be driven once its screen can be reached with rows in it, and that is how fourteen of this controller's twenty-three
+ * product reads stayed unbound through two rounds of work on the other eight.
+ *
+ * So this is the cheap half: it reads the source and asks, of every method that reaches a product, whether the one narrowing is
+ * in it. It cannot tell a bound that is in the right place from one that is not -- only the driven tests can -- and it is not a
+ * substitute for them. What it does is make the next unbound read red in the commit that writes it.
+ *
+ * `Product` carries a global market scope, and it is NOT a backstop here: {@see \App\Models\Scopes\SellerMarketProductScope}
+ * narrows the vendor WEB PANEL and says so in its own words -- "It does nothing for a request ... of the seller APIs: the API
+ * narrows query by query". `ProductRepository` holds no market narrowing at all. This API's bound is where this test looks for
+ * it: at the call site.
+ *
+ * Comments are stripped before anything is matched. Without that, a method is "bound" because the docblock of the method BELOW it
+ * mentions a narrowing, which is exactly what the first run of this census reported.
+ */
+class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCase
+{
+    private const DIRECTORY = 'app/Http/Controllers/RestAPI/v3/seller';
+
+    private const PRODUCTS = self::DIRECTORY . '/ProductController.php';
+
+    /** Reaching a product: the model, the repository, the shop scope, and the helper that answers ownership. */
+    private const A_PRODUCT_READ = ['Product::', 'productRepo->', 'ofSeller(', 'ownsProduct(', 'restockProductRepo->'];
+
+    /**
+     * The one narrowing, in each of the shapes this API asks it in. Every one of them ends in
+     * {@see \App\Services\Marketplace\SellerMarketScope::narrowQuery()} or in the grant it reads, which is why a new shape has to
+     * be added here deliberately rather than invented at a call site.
+     */
+    private const THE_NARROWINGS = [
+        'productOfThisShop(', 'narrowQuery(', 'narrowToTheWorkingMarket(', 'narrowByOrder(', 'ownsProduct(',
+        'productIdsInTheGrant(', 'theGrantAsAWhereIn(', 'marketGuard(', 'anyProductOutsideTheGrant(',
+    ];
+
+    /**
+     * Each product-reading method of the product controller and the narrowing it carries, so removing one is red and NAMED
+     * rather than red as a count. The three narrowings themselves are in the list because each is a product read too, and the
+     * one that stops narrowing is the one every other entry here then trusts for nothing.
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function everyProductReadOfTheProductController(): array
+    {
+        return array_map(static fn (array $pair): array => $pair, [
+            'the product list' => ['getProductList', 'narrowToTheWorkingMarket('],
+            'the shop\'s own catalogue' => ['theShopsOwnCatalogue', 'narrowToTheWorkingMarket('],
+            'one product\'s detail' => ['details', 'productOfThisShop('],
+            'one product\'s images' => ['getProductImages', 'productOfThisShop('],
+            'the stock-out list' => ['stock_out_list', 'narrowQuery('],
+            'a new product' => ['add_new', 'marketGuard('],
+            'the edit form' => ['edit', 'productOfThisShop('],
+            'the update' => ['updateProduct', 'productOfThisShop('],
+            'the stock write' => ['updateProductQuantity', 'productOfThisShop('],
+            'the status switch' => ['status_update', 'productOfThisShop('],
+            'the delete' => ['delete', 'productOfThisShop('],
+            'the barcode sheet' => ['barcode_generate', 'productOfThisShop('],
+            'the top sellers' => ['top_selling_products', 'theGrantAsAWhereIn('],
+            'the most popular' => ['most_popular_products', 'theGrantAsAWhereIn('],
+            'the review list' => ['review_list', 'productOfThisShop('],
+            'the image delete' => ['deleteImage', 'productOfThisShop('],
+            'the stock-limit status' => ['getStockLimitStatus', 'narrowQuery('],
+            'the preview-file delete' => ['deletePreviewFile', 'productOfThisShop('],
+            'the digital-file delete' => ['deleteDigitalProduct', 'ownsProduct('],
+            'the restock-request list' => ['getRestockRequestList', 'productIdsInTheGrant('],
+            'the restock-request delete' => ['deleteRestockRequest', 'ownsProduct('],
+            'the restock stock write' => ['updateRestockQuantity', 'productOfThisShop('],
+            'the restock brand list' => ['getRestockRequestBrands', 'productIdsInTheGrant('],
+            'the finder itself' => ['productOfThisShop', 'narrowQuery('],
+            'the ownership question' => ['ownsProduct', 'narrowQuery('],
+            'the ids a repository is given' => ['productIdsInTheGrant', 'narrowQuery('],
+        ]);
+    }
+
+    #[DataProvider('everyProductReadOfTheProductController')]
+    public function test_every_product_read_of_the_product_controller_carries_the_bound(string $method, string $narrowing): void
+    {
+        $body = $this->bodyOf(file: self::PRODUCTS, method: $method);
+
+        $this->assertNotNull($body, "ProductController::{$method}() is not in the file: this census names a method that moved");
+        $this->assertStringContainsString(
+            $narrowing,
+            $body,
+            "ProductController::{$method}() must reach a product through {$narrowing}: the market bound of this API is at the call site, "
+            . 'and neither the route gate nor the model\'s global scope puts one on a seller API read',
+        );
+    }
+
+    public function test_the_product_controller_has_no_product_read_left_without_a_bound(): void
+    {
+        $this->assertSame(
+            [],
+            $this->unboundReadsIn(file: self::PRODUCTS),
+            'every product read of the seller product API is narrowed to the markets the token holds',
+        );
+    }
+
+    /**
+     * The rest of the surface, as measured rather than as hoped. Nineteen methods of ten other controllers reach a product, an
+     * order line or a row that hangs off one with the shop clause alone, and they are a separate increment: each needs its own
+     * driven case, some read rows that carry no market of their own, and one (`ProductBarcodeSheetController::show`) is reached
+     * by a signed link rather than by a token, so what should bound it is a different question.
+     *
+     * The list is a ratchet and not a blessing. It fails when it GROWS, so the next unbound read anywhere on this surface is red
+     * in the commit that writes it; and it fails when it shrinks, so closing one means editing this list in the same commit.
+     *
+     * Measured 2026-12-13 on this branch.
+     *
+     * @return list<string>
+     */
+    private const STILL_UNBOUND_ELSEWHERE = [
+        'ClearanceSaleController::addClearanceProduct',
+        'ClearanceSaleController::updateClearanceProductDiscount',
+        'OrderController::details',
+        'OrderController::shipmentHolds',
+        'POSCartController::getTaxAmountCart',
+        'POSController::isDigitalProductExist',
+        'POSController::ownedCartProduct',
+        'ProductBarcodeSheetController::show',
+        'SellerAnalyticsController::activities',
+        'SellerController::close_withdraw_request',
+        'SellerController::getSellerInfo',
+        'SellerController::shopProductReviewReply',
+        'SellerController::shop_info',
+        'SellerController::shop_product_reviews',
+        'SellerController::shop_product_reviews_status',
+        'SellerController::withdraw_request_update',
+        'SellerFinanceControlController::pricingPolicy',
+        'SellerInventoryController::overview',
+        'SellerReturnController::productNames',
+    ];
+
+    public function test_no_unbound_read_is_added_anywhere_else_on_the_seller_api(): void
+    {
+        $measured = [];
+
+        foreach (glob(base_path(self::DIRECTORY) . '/*.php') ?: [] as $file) {
+            $relative = self::DIRECTORY . '/' . basename($file);
+
+            if ($relative === self::PRODUCTS) {
+                continue;
+            }
+
+            foreach ($this->unboundReadsIn(file: $relative) as $method) {
+                $measured[] = str_replace('.php', '', basename($file)) . '::' . $method;
+            }
+        }
+
+        sort($measured);
+
+        $this->assertSame(
+            self::STILL_UNBOUND_ELSEWHERE,
+            $measured,
+            'the unbound reads of the seller API are exactly the nineteen this test records: a new one is a gap of this commit, '
+            . 'and one that is gone is a line to delete from the list in the commit that closed it',
+        );
+    }
+
+    /**
+     * The bound is asked of the scope and never written out by hand. A `where('storefront_country', ...)` at a call site is a
+     * second rule that cannot be changed in one place, and the market column's own name is only ever read from StorefrontCatalog.
+     */
+    public function test_the_product_controller_never_writes_the_market_bound_out_by_hand(): void
+    {
+        $source = $this->sourceOf(file: self::PRODUCTS);
+
+        foreach (['storefront_country', 'StorefrontCatalog::COLUMN'] as $byHand) {
+            $this->assertStringNotContainsString(
+                $byHand,
+                $source,
+                "ProductController must not name the market column itself ({$byHand}): the bound is SellerMarketScope's, asked of it",
+            );
+        }
+    }
+
+    /**
+     * `getTopSellList()` declared `array $whereIn` and applied it nowhere, so a caller that asked it to narrow was answered the
+     * unbounded list. That is the one failure shape a narrowing parameter must never have, and it is what the two dashboard lists
+     * of this API now depend on, so both methods are held to applying it.
+     */
+    public function test_the_two_dashboard_lists_apply_the_where_in_they_declare(): void
+    {
+        $source = $this->sourceOf(file: 'app/Repositories/ProductRepository.php');
+
+        foreach (['getTopSellList', 'getTopRatedList'] as $method) {
+            $body = $this->bodyOf(file: 'app/Repositories/ProductRepository.php', method: $method);
+
+            $this->assertNotNull($body, "ProductRepository::{$method}() is not in the file");
+            $this->assertStringContainsString('$whereIn', $body, "ProductRepository::{$method}() must take a whereIn");
+            $this->assertStringContainsString(
+                'keepOnly(',
+                $body,
+                "ProductRepository::{$method}() must APPLY the whereIn it declares: a narrowing parameter that is ignored answers "
+                . 'the unbounded list to a caller that asked for a bound',
+            );
+        }
+
+        $this->assertStringContainsString(
+            'whereIn($query->qualifyColumn($column), $values)',
+            $source,
+            'the one place the whereIn is applied names the column on its own table',
+        );
+    }
+
+    /** One method of a file, comments stripped, or null when the file has no such method. */
+    private function bodyOf(string $file, string $method): ?string
+    {
+        return $this->methodsOf(file: $file)[$method] ?? null;
+    }
+
+    /** @return list<string> the methods of this file that reach a product and carry no narrowing */
+    private function unboundReadsIn(string $file): array
+    {
+        $unbound = [];
+
+        foreach ($this->methodsOf(file: $file) as $method => $body) {
+            if (!$this->containsAnyOf(haystack: $body, needles: self::A_PRODUCT_READ)) {
+                continue;
+            }
+
+            if ($this->containsAnyOf(haystack: $body, needles: self::THE_NARROWINGS)) {
+                continue;
+            }
+
+            $unbound[] = $method;
+        }
+
+        sort($unbound);
+
+        return $unbound;
+    }
+
+    private function containsAnyOf(string $haystack, array $needles): bool
+    {
+        foreach ($needles as $needle) {
+            if (str_contains($haystack, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array<string, string> each method of the file, comments stripped, as far as the next method's signature */
+    private function methodsOf(string $file): array
+    {
+        $lines = explode("\n", $this->sourceOf(file: $file));
+        $signatures = [];
+
+        foreach ($lines as $number => $line) {
+            if (preg_match('/^    (?:public|private|protected|final|static|abstract)[\w |?]*function (\w+)/', $line, $found) === 1) {
+                $signatures[] = [$number, $found[1]];
+            }
+        }
+
+        $methods = [];
+
+        foreach ($signatures as $index => [$from, $name]) {
+            $to = $signatures[$index + 1][0] ?? count($lines);
+            $methods[$name] = implode("\n", array_slice($lines, $from, $to - $from));
+        }
+
+        return $methods;
+    }
+
+    /**
+     * The file with every comment and docblock replaced by the newlines it held, so only code is matched and every line keeps its
+     * place. Dropping a `//` comment outright would take its trailing newline with it and join the next line onto it, which hides
+     * a method signature from the line-by-line reading below.
+     */
+    private function sourceOf(string $file): string
+    {
+        $path = base_path($file);
+
+        $this->assertFileExists($path, "{$file} is not in the tree");
+
+        $code = '';
+
+        foreach (token_get_all((string) file_get_contents($path)) as $token) {
+            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                $code .= str_repeat("\n", substr_count($token[1], "\n"));
+
+                continue;
+            }
+
+            $code .= is_array($token) ? $token[1] : $token;
+        }
+
+        return $code;
+    }
+}

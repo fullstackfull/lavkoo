@@ -12,6 +12,7 @@ use App\Models\ProviderProductMapping;
 use App\Models\ProviderSyncState;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\Data\ReadinessReport;
+use App\Services\Fulfillment\CatalogStagingService;
 use App\Services\Fulfillment\FieldMapStore;
 use App\Services\Fulfillment\InventorySyncService;
 use App\Services\Fulfillment\ProductFulfillmentPanel;
@@ -27,6 +28,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\FakeM5aznAdapter;
 
@@ -945,6 +947,63 @@ class TorodStockOwnershipTest extends TorodTestCase
         $this->assertStringContainsString('$dataArray = app(ProviderStockOwnership::class)->keepProviderStock(update: $dataArray, product: $product);', $controller);
         $this->assertStringContainsString('if ($dataArray !== $submitted) {', $controller, 'and the page says that the typed figure was ignored');
         $this->assertStringContainsString('if (app(ProviderStockOwnership::class)->controllingProvider((int) $request[\'product_id\']) !== null) {', $controller, 'and so does the Update stock action');
+    }
+
+    /**
+     * The five seller-side stock writers carry no warehouse guard, and this is what makes that safe.
+     *
+     * `Admin/Product/ProductController::update` and `::updateQuantity` refuse a typed figure for a product the warehouse controls; the
+     * vendor panel's `update` and `updateQuantity`, the seller API v3's `updateProduct` and its quantity update, and the seller API v2's
+     * `update` all write `current_stock` with no such check. That asymmetry is reported by `docs/gcc/tools/which_refusals_one_side_makes_alone.php`
+     * every time it is run, and it is NOT a gap: `controllingProvider()` needs an approved mapping, and `approve()` refuses -- under the
+     * product's own lock -- any product that is not admin-owned and physical. A seller's product therefore has no mapping, so the warehouse
+     * never sets its stock and there is nothing for those five to protect.
+     *
+     * The invariant is enforced in one place and was tested nowhere, which is why this exists: relax it and this case fails before an
+     * oversell can happen, instead of the five writers quietly becoming the hole.
+     */
+    public function test_a_sellers_product_cannot_be_mapped_to_the_warehouse_so_its_stock_stays_its_own(): void
+    {
+        $this->makeProduct(1, ProviderCode::TorodPoint, ['added_by' => 'seller', 'user_id' => 7]);
+        $ownership = app(ProviderStockOwnership::class);
+
+        try {
+            app(ProviderMappingService::class)->approve(provider: ProviderCode::TorodPoint, productId: 1, variantKey: '', externalId: '1');
+            $this->fail('a seller-owned product must not be mapped to the warehouse');
+        } catch (InvalidArgumentException $refused) {
+            $this->assertSame('Only an admin-owned physical product can be mapped to a provider.', $refused->getMessage());
+        }
+
+        $this->assertSame(0, ProviderProductMapping::count(), 'and nothing was written before the refusal');
+        $this->assertNull($ownership->controllingProvider(1), 'so the warehouse sets nothing of a seller product');
+        $this->assertSame(
+            99,
+            $ownership->keepProviderStock(['current_stock' => 99, 'variation' => '[]'], DB::table('products')->where('id', 1)->first())['current_stock'],
+            'and a figure typed for it is kept, which is what the five unguarded seller writers do'
+        );
+    }
+
+    public function test_a_digital_product_cannot_be_mapped_either_whoever_owns_it(): void
+    {
+        $this->makeProduct(1, ProviderCode::TorodPoint, ['product_type' => 'digital']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Only an admin-owned physical product can be mapped to a provider.');
+
+        app(ProviderMappingService::class)->approve(provider: ProviderCode::TorodPoint, productId: 1, variantKey: '', externalId: '1');
+    }
+
+    public function test_the_matching_screen_does_not_even_offer_a_sellers_product_to_be_mapped(): void
+    {
+        $this->makeProduct(1, null, ['code' => 'SKU-SHARED', 'barcode' => 'BC-SHARED']);
+        $this->makeProduct(2, null, ['code' => 'SKU-SHARED', 'barcode' => 'BC-SHARED', 'added_by' => 'seller', 'user_id' => 7]);
+        app(CatalogStagingService::class)->stage(ProviderCode::TorodPoint, 'api', [[
+            'external_id' => '555', 'name' => 'Serum', 'sku' => 'SKU-SHARED', 'barcode' => 'BC-SHARED', 'stock' => 4, 'payload' => ['id' => 555],
+        ]]);
+
+        $suggested = app(ProviderMappingService::class)->suggestionsFor(ProviderCatalogItem::where('external_id', '555')->firstOrFail());
+
+        $this->assertSame([1], array_column($suggested, 'product_id'), 'the twin a seller added is not a candidate, so nobody can approve it by mistake');
     }
 
     public function test_nothing_in_this_flow_sends_a_write_to_the_provider(): void

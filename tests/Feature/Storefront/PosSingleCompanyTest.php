@@ -45,17 +45,21 @@ class PosSingleCompanyTest extends ApiAddressTestCase
     }
 
     /**
-     * Two of the three tills sell only the signed-in seller's own products -- the vendor panel filters the session cart by
-     * `added_by = seller, seller_id = <the vendor>` and the seller app's till reads every line through Product::ofSeller -- so the shared
-     * fixture's in-house rows are re-owned here. Without this both tills refuse every sale for want of ownership, which is a refusal of
-     * its own and would hide the rule these cases are about. The admin till filters nothing, so it sells the same two rows either way.
+     * Each till sells the goods of its OWN shop, and no row can belong to two shops at once, so the fixture's two rows are re-owned for
+     * the till a case is about.
+     *
+     * The vendor panel filters the session cart by `added_by = seller, seller_id = <the vendor>` and the seller app's till reads every
+     * line through `Product::ofSeller`, so this is what those two are driven over. The ADMIN till used to filter nothing and sold the
+     * same rows either way; it asks `TillProductScope::of(Admin)` now -- `added_by = in_house` -- so a case that drives it calls
+     * {@see ownTheProductsInHouse()} first. Without that the admin till refuses every sale for want of ownership, which is a refusal of
+     * its own: it would hide the rule these cases are about, and it would make the two-country cases pass for the wrong reason.
      */
     private function ownTheProductsBy(int $sellerId): void
     {
         DB::table('products')->whereIn('id', [1, 2])->update(['added_by' => 'seller', 'user_id' => $sellerId]);
     }
 
-    /** The fixture's own ownership, for the cases that are about the customer's checkout rather than a till: its cart rows name this seller. */
+    /** The in-house shop's goods: what the admin till may sell, and what the customer's own checkout reads. */
     private function ownTheProductsInHouse(): void
     {
         DB::table('products')->whereIn('id', [1, 2])->update(['added_by' => 'admin', 'user_id' => 1]);
@@ -216,6 +220,8 @@ class PosSingleCompanyTest extends ApiAddressTestCase
 
     public function test_the_admin_till_refuses_a_sale_of_two_countries_before_it_takes_anything(): void
     {
+        $this->ownTheProductsInHouse();
+
         $response = $this->sellAtTheAdminTill([$this->sessionLine(1, 'Paracetamol SA', 100), $this->sessionLine(2, 'Paracetamol AE', 250)], 350);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -270,9 +276,11 @@ class PosSingleCompanyTest extends ApiAddressTestCase
         DB::table('products')->where('id', 1)->update([StorefrontCatalog::ENTITY_COLUMN => 1]);
         DB::table('products')->where('id', 2)->update([StorefrontCatalog::ENTITY_COLUMN => 2]);
 
+        $this->ownTheProductsInHouse();
         $this->sellAtTheAdminTill([$this->sessionLine(1, 'One company', 100), $this->sessionLine(2, 'Another company', 250)], 350);
         $this->assertSame(['error'], $this->toastTypes());
 
+        $this->ownTheProductsBy(self::SELLER_ID);
         $this->expectException(OrderMixesSellingCompaniesException::class);
         $this->sellAtTheSellerAppTill([$this->payloadLine(1, 100), $this->payloadLine(2, 250)], 350);
     }
@@ -292,7 +300,9 @@ class PosSingleCompanyTest extends ApiAddressTestCase
 
     public function test_one_saudi_line_is_still_sold_at_every_till_for_the_same_money(): void
     {
+        $this->ownTheProductsInHouse();
         $this->sellAtTheAdminTill([$this->sessionLine(1, 'Paracetamol SA', 100)], 100);
+        $this->ownTheProductsBy(self::SELLER_ID);
         $this->sellAtTheVendorTill([$this->sessionLine(1, 'Paracetamol SA', 100)], 100);
         $this->sellAtTheSellerAppTill([$this->payloadLine(1, 100)], 100);
 
@@ -344,6 +354,16 @@ class PosSingleCompanyTest extends ApiAddressTestCase
      *     eager-loads `storage` and was fetching a relation nobody looks at. The same change is why the seller app is up one and not two.
      *
      * So a rise is still worth looking at, and this one was looked at: it is a query traded for not reading a table.
+     *
+     * **Re-measured when the ADMIN till's goods became the in-house shop's,** which is what its own screens offer and what
+     * `TillProductScope::of(Admin)` asks for. 26/25/26 became 25/26/26, and the two figures that moved are not a like-for-like
+     * comparison: the earlier ones were measured with the admin till selling a SELLER's product, which it no longer may, so what is
+     * pinned here now is the first measurement of each till selling what it is allowed to sell.
+     *
+     * What the admin's sale does NOT do, measured by listing both sales' statements side by side: `select * from sellers`. An in-house
+     * sale has no seller to look up, and that is the admin's one query fewer. The vendor's sale carries that read and also
+     * `select id from orders order by id desc limit 1`, the order-id picker's read, which costs a statement once the orders table has
+     * a row in it -- the admin's order, written a moment earlier in the same case. The sum of the three is 77 either way.
      */
     public function test_one_saudi_line_costs_each_till_the_queries_it_costs_today(): void
     {
@@ -354,11 +374,13 @@ class PosSingleCompanyTest extends ApiAddressTestCase
             }
         });
 
+        $this->ownTheProductsInHouse();
         $admin = $this->countingQueries($queries, fn () => $this->sellAtTheAdminTill([$this->sessionLine(1, 'Paracetamol SA', 100)], 100));
+        $this->ownTheProductsBy(self::SELLER_ID);
         $vendor = $this->countingQueries($queries, fn () => $this->sellAtTheVendorTill([$this->sessionLine(1, 'Paracetamol SA', 100)], 100));
         $sellerApp = $this->countingQueries($queries, fn () => $this->sellAtTheSellerAppTill([$this->payloadLine(1, 100)], 100));
 
-        $this->assertSame([26, 25, 26], [$admin, $vendor, $sellerApp], 'a till reads what this head reads, and the rule adds nothing to it');
+        $this->assertSame([25, 26, 26], [$admin, $vendor, $sellerApp], 'a till reads what this head reads, and the rule adds nothing to it');
     }
 
     // ---- the state the company backfill must pass through ------------------------------------------------
@@ -374,7 +396,9 @@ class PosSingleCompanyTest extends ApiAddressTestCase
         $this->addTheSellingCompanyColumn();
         DB::table('products')->where('id', 1)->update([StorefrontCatalog::ENTITY_COLUMN => 1]);
 
+        $this->ownTheProductsInHouse();
         $this->sellAtTheAdminTill([$this->sessionLine(1, 'Backfilled', 100), $this->sessionLine(2, 'Not yet reached', 250)], 350);
+        $this->ownTheProductsBy(self::SELLER_ID);
         $this->sellAtTheVendorTill([$this->sessionLine(1, 'Backfilled', 100), $this->sessionLine(2, 'Not yet reached', 250)], 350);
         $this->sellAtTheSellerAppTill([$this->payloadLine(1, 100), $this->payloadLine(2, 250)], 350);
 
@@ -405,6 +429,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
     {
         $customerId = $this->customerWithAFullWallet();
 
+        $this->ownTheProductsInHouse();
         $this->sellAtTheAdminTill(
             [$this->sessionLine(1, 'Paracetamol SA', 100, $customerId), $this->sessionLine(2, 'Paracetamol AE', 250, $customerId)],
             350, 'wallet', 'saved-customer-' . $customerId,
@@ -462,6 +487,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
     {
         $customerId = $this->customerWithAFullWallet();
 
+        $this->ownTheProductsInHouse();
         $this->sellAtTheAdminTill([$this->sessionLine(1, 'Paracetamol SA', 100, $customerId)], 100, 'wallet', 'saved-customer-' . $customerId);
 
         $this->assertSame(['success'], $this->toastTypes());

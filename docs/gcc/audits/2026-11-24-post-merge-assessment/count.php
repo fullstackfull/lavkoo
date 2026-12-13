@@ -3,7 +3,13 @@
 /**
  * Every number in this audit's README, printed from the tracker files it is counted from.
  *
- * `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`
+ * `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php [--tracker=<directory>]`
+ *
+ * Every figure of this programme comes from this script, and for a long while nothing checked the SCRIPT. The eight cases of
+ * `ExecutiveAssessmentIsCurrentTest` each compare the DOCUMENT against what this prints, so a counter that stopped recognising a tag, or
+ * counted a criterion twice, or skipped an axis file, would move every published figure together and all eight would stay green.
+ * `--tracker` is how that is closed: `TheCounterEveryFigureComesFromCountsWhatItSaysItDoesTest` runs this over a small tracker whose
+ * numbers can be counted by eye, and asserts them. It defaults to the real tracker, so every other caller is unchanged.
  *
  * The report used to carry figures typed by hand beside figures counted by a script, and they drifted apart within one file: a headline of
  * 911 met criteria over a paragraph that still said 893, and 259 open decisions in prose against 261 in the table. A number nobody can
@@ -19,8 +25,21 @@
  *  - it WAITS ON A REVIEW when its State line's `reviews:` field names anything at all;
  *  - DEVELOPMENT is (met + coded) / criteria, and PROVEN is met / criteria.
  */
-$axes = glob(dirname(__DIR__, 2) . '/tracker/axis-*.md');
+$options = getopt('', ['tracker::']) ?: [];
+$tracker = isset($options['tracker']) ? rtrim((string) $options['tracker'], '/') : dirname(__DIR__, 2) . '/tracker';
+
+if (!is_dir($tracker)) {
+    fwrite(STDERR, "--tracker={$tracker}: no such directory\n");
+    exit(2);
+}
+
+$axes = glob($tracker . '/axis-*.md');
 sort($axes);
+
+if ($axes === [] || $axes === false) {
+    fwrite(STDERR, "--tracker={$tracker}: holds no axis-*.md file to count\n");
+    exit(2);
+}
 
 $letterOf = static fn (string $path): string => strtoupper(substr(basename($path), strlen('axis-'), 1));
 $totals = array_fill_keys(['requirements', 'criteria', 'met', 'coded', 'missing', 'proven', 'codedReqs', 'partial', 'notStarted', 'decisions', 'reviews', 'launchReady'], 0);

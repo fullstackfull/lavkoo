@@ -44,7 +44,7 @@
                             <label for="" class="title-color">
                                 {{ translate('Start_Date') }}
                                 <span class="cursor-pointer text-muted" data-toggle="tooltip"
-                                      data-title="{{ translate('Choose the date to start showing orders from') }}">
+                                      data-title="{{ translate('Choose_the_date_to_start_showing_orders_from') }}">
                                     <i class="fi fi-sr-info"></i>
                                 </span>
                             </label>
@@ -55,7 +55,7 @@
                             <label for="" class="title-color">
                                 {{ translate('End_Date') }}
                                 <span class="cursor-pointer text-muted" data-toggle="tooltip"
-                                      data-title="{{ translate('Choose the date to show orders up to') }}">
+                                      data-title="{{ translate('Choose_the_date_to_show_orders_up_to') }}">
                                     <i class="fi fi-sr-info"></i>
                                 </span>
                             </label>

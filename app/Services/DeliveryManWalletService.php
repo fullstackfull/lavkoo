@@ -54,7 +54,12 @@ class DeliveryManWalletService
         string $creditedBy,
         int|string|null $creditorId = null,
     ): void {
-        $charge = is_numeric($chargeInBaseMoney) ? (string) $chargeInBaseMoney : '0';
+        // A charge of zero or less pays nothing: the balance does not move and no row is filed. Before this, a negative charge was ADDED to
+        // the balance -- a debit -- and the `<= 0` return below then skipped the ledger ROW and not the money, so a courier lost what a
+        // delivery said it owed them with nothing in the books naming the delivery. The five screens that set `orders.deliveryman_charge`
+        // refuse a negative figure now (`Order::DELIVERY_CHARGE_RULES`); this is the backstop in the one place that moves the balance, and
+        // the discipline `collect()` below has always followed. The cash taken at the door is judged on its own and is untouched by this.
+        $charge = is_numeric($chargeInBaseMoney) && self::compare((string) $chargeInBaseMoney, '0') > 0 ? (string) $chargeInBaseMoney : '0';
         $cashInHand = is_numeric($cashInHandInBaseMoney) ? (string) $cashInHandInBaseMoney : '0';
 
         DeliverymanWallet::query()->firstOrCreate(

@@ -107,7 +107,7 @@ class RobotsMetaContentController extends BaseController
         $getOldData = $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => $request['page_name']]);
         $getContentData = $this->SEOSettingsService->getRobotsMetaContentData(request: $request, oldData: $getOldData ?? null, businessPages: $businessPages);
         $this->robotsMetaContentRepo->updateOrInsert(params: ['page_name' => $request['page_name']], data: $getContentData);
-        ToastMagic::success(translate('successfully_update'));
+        ToastMagic::success(translate('Successfully_Update'));
         return redirect()->route('admin.seo-settings.robots-meta-content.index');
     }
 

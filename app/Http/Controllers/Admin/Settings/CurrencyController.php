@@ -123,7 +123,11 @@ class CurrencyController extends BaseController
 
     public function update(Request $request): RedirectResponse
     {
-        if ($request['exchange_rate'] <= 0) {
+        // What the guard was always trying to say. PHP 8 compares a non-numeric string with an integer by casting the INTEGER to a
+        // string, so `'abc' <= 0` is `'abc' <= '0'` -- false, because `'a'` sorts after `'0'` -- and a word was written as the figure
+        // every price on the storefront is multiplied by. `exchange_rate_cannot_be_zero` already covered a negative rate, which is not
+        // zero either, so the message is the one this screen has always shown for a rate it will not take.
+        if (!is_numeric($request['exchange_rate']) || $request['exchange_rate'] <= 0) {
             ToastMagic::error(translate('exchange_rate_cannot_be_zero'));
             return back();
         }

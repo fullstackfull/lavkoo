@@ -35,10 +35,6 @@ class SellerSurfacesCountryTest extends TestCase
 
         $this->rememberLanguageFiles();
         $this->buildCatalogTables();
-        Schema::table('products', function ($table) {
-            $table->string('code')->nullable();
-            $table->string('barcode')->nullable();
-        });
         $this->addStorefrontCountryColumn();
         DB::table('currencies')->insert(['id' => 1, 'name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR', 'exchange_rate' => 1]);
         DB::table('business_settings')->insert([

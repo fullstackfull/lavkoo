@@ -2,6 +2,7 @@
 
 namespace App\Services\Staff;
 
+use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
@@ -57,8 +58,8 @@ use Illuminate\Support\Facades\Schema;
  *  - a ROUTING RULE is judged by the product or the country it names, and a rule that names neither decides for every market, so it stays on
  *    the list -- it has no market to be hidden by -- and every write of it is refused. That is the rule a global commission rule follows.
  *
- * Three screens are settled by a REFUSAL (`unavailable`, the vocabulary slices 3, 4 and 5 use), each for a reason that is a fact about the
- * data and not a preference:
+ * Several screens are settled by a REFUSAL (`unavailable`, the vocabulary slices 3, 4 and 5 use), each for a reason that is a fact about
+ * the data and not a preference:
  *
  *  - the M5AZN catalogue and the TOROD matching are one provider's own catalogue with no market column at all, and what they import or match
  *    becomes a product of the DEFAULT storefront. So they belong to the default market and to no other (`default_market`), which is a
@@ -67,7 +68,12 @@ use Illuminate\Support\Facades\Schema;
  *    order does not exist yet when the attempt is made. So no attempt can be told apart by market, while the actions on that screen
  *    REFUND money and re-run webhooks. Every action is refused to a restricted employee rather than letting an employee of one market take
  *    money back on another market's payment;
- *  - the PROVIDER API LOGS are the provider's traffic for the whole platform.
+ *  - the PROVIDER API LOGS are the provider's traffic for the whole platform;
+ *  - the INTEGRATION CENTER hub holds a provider's one connection for the whole installation -- its credentials, its webhook secret,
+ *    its field maps and its syncs -- and its readiness report counts the products assigned to the provider in every market. The four
+ *    screens that hang off it were scoped when the slice was written and the hub itself was not, so until this it was the one way a
+ *    restricted employee reached a provider's settings form and rotated its webhook secret;
+ *  - ODOO, the fourth of the four, for the reason its own comment below gives.
  */
 final class StaffIntegrationRoutes
 {
@@ -168,6 +174,24 @@ final class StaffIntegrationRoutes
         LiveVerificationController::class => [
             'run' => ['unavailable'],
             'download' => ['unavailable'],
+        ],
+        // The Integration Center itself: the hub that holds a provider's CONNECTION. There is one connection per provider for the whole
+        // installation -- one set of credentials, one webhook secret, one field map, one sync -- so there is nothing here to tell apart by
+        // market, and the readiness report counts the products assigned to the provider across EVERY market. The four screens that hang off
+        // this hub (M5azn's catalogue, the Torod matching, the provider shipments and the live verification) each carry this middleware
+        // already; the hub did not, so an employee restricted to one market reached the settings form, the webhook-secret rotation, the
+        // syncs, the field maps and the platform's provider logs. Refused, as the Odoo connection below is refused and for the same reason.
+        IntegrationCenterController::class => [
+            'index' => ['unavailable'],
+            'show' => ['unavailable'],
+            'update' => ['unavailable'],
+            'test' => ['unavailable'],
+            'rotateSecret' => ['unavailable'],
+            'sync' => ['unavailable'],
+            'fieldMapSample' => ['unavailable'],
+            'fieldMapSave' => ['unavailable'],
+            'confirmInvoiceRoundTrip' => ['unavailable'],
+            'withdrawInvoiceRoundTrip' => ['unavailable'],
         ],
         // M5azn's own catalogue: no market column, and an import becomes a product of the default storefront.
         M5aznProductsController::class => [

@@ -4,6 +4,7 @@ namespace Tests\Support\Concurrency;
 
 use PHPUnit\Framework\Assert;
 use RuntimeException;
+use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Process;
 
 /**
@@ -78,17 +79,36 @@ final class ConcurrentRunner
     {
         $reports = [];
         foreach ($processes as $index => $process) {
-            $process->wait();
+            $howItEnded = self::waitFor($process);
             $lines = array_values(array_filter(array_map('trim', explode("\n", $process->getOutput()))));
             $last = $lines === [] ? '' : $lines[array_key_last($lines)];
             $decoded = json_decode($last, true);
             if (!is_array($decoded)) {
-                throw new RuntimeException("Worker {$index} gave no report. Exit code {$process->getExitCode()}. Output: " . substr($process->getOutput(), 0, 500) . ' Errors: ' . substr($process->getErrorOutput(), 0, 1500));
+                throw new RuntimeException("Worker {$index} gave no report. {$howItEnded}. Output: " . substr($process->getOutput(), 0, 500) . ' Errors: ' . substr($process->getErrorOutput(), 0, 1500));
             }
             $reports[] = $decoded;
         }
 
         return $reports;
+    }
+
+    /**
+     * Waits for one worker and says how it ended, in words that fit a worker killed by a signal as well as one that returned.
+     *
+     * Symfony refuses to report an exit code for a signalled process -- `getExitCode()` and `wait()` both raise
+     * `ProcessSignaledException` -- and a test that kills a worker ON PURPOSE still needs the report that worker printed
+     * before it died (AReminderIsNotRepeatedAfterARunThatDiedTest kills one with SIGKILL between a claim and a send). A worker
+     * killed by anything else printed no report line at all, so the caller fails on the missing report, naming the signal.
+     */
+    private static function waitFor(Process $process): string
+    {
+        try {
+            $process->wait();
+
+            return 'Exit code ' . $process->getExitCode();
+        } catch (ProcessSignaledException $signalled) {
+            return 'Killed by signal ' . $signalled->getSignal();
+        }
     }
 
     /** A directory of this run's own for the marks the processes hold each other at (Rendezvous), so one run cannot release the processes of another. */

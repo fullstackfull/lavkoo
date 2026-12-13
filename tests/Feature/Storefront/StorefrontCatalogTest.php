@@ -326,18 +326,24 @@ class StorefrontCatalogTest extends TestCase
 
     /**
      * And the copy tool the card says does not exist: a sync between markets has to read a price and name the market column, so the
-     * files that do both are the only place one could live. There are nine, and each writes or reads a product of ONE market. The
+     * files that do both are the only place one could live. There are eight, and each writes or reads a product of ONE market. The
      * channel dispatch's materializer stamps the order with the market of the marketplace ACCOUNT the order came from and writes each
      * line's price from that marketplace's own order line, so it reads no other market's price and converts nothing.
      *
-     * The eighth is the one file on this list that really does copy a product from one market to another, and it is here deliberately:
+     * `Admin/Product/ProductController` was the ninth until the clearance check moved off it. Its only mention of a product price was
+     * `$minimumPrice = $product['unit_price']` inside `updateStockClearanceProduct()`, one of three byte-identical copies of that method,
+     * which now lives once on `StockClearanceProductService` -- a file that names no market column, so nothing joined this list in its
+     * place. The controller still names `storefront_country`, and names no price at all.
+     *
+     * `ProductCopyToCountry` is the one file on this list that really does copy a product from one market to another, and it is here
+     * deliberately:
      * `ProductCopyToCountry` names the market column because it WRITES the target country on the new row, and it names the price columns
      * because it writes them to ZERO -- `NOT_CARRIED` holds `unit_price`, `purchase_price` and `discount` at 0, which is the opposite of
      * the dangerous feature this register exists to catch. No rate is read, no source price is carried, and
      * `ProductCopyToCountryTest::test_the_copy_carries_no_stock_and_no_price` is the measurement of that. It joined this list in round 12
      * when the copy stopped carrying the selling company, which added the market column's own constant to the file.
      *
-     * `M5aznProductImporter` is the ninth, added in round 17 when the importer stopped creating a Kuwaiti warehouse's item as a SAUDI
+     * `M5aznProductImporter` joined in round 17, when the importer stopped creating a Kuwaiti warehouse's item as a SAUDI
      * product (C-01). It names both columns for two unrelated reasons and neither is a sync: the price it writes is M5AZN's OWN retail
      * price, read off the provider's payload and put into the platform's stored units by `ProviderCurrency::toStored()`, and the market it
      * writes is the one the CONNECTION serves, read by `ProviderStorefrontCountry`. So it reads no product of ours in any market and
@@ -348,7 +354,6 @@ class StorefrontCatalogTest extends TestCase
     public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_ones_on_record(): void
     {
         $this->assertSame([
-            'app/Http/Controllers/Admin/Product/ProductController.php',
             'app/Http/Controllers/RestAPI/v3/seller/OrderController.php',
             'app/Http/Requests/ProductAddRequest.php',
             'app/Models/Product.php',

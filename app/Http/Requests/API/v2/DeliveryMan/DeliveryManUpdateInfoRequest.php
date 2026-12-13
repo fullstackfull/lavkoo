@@ -35,8 +35,8 @@ class DeliveryManUpdateInfoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'f_name.required' => 'The first name field is required.',
-            'l_name.required' => 'The last name field is required.',
+            'f_name.required' => translate('The first name field is required.'),
+            'l_name.required' => translate('The last name field is required.'),
             'image.mimes' => translate('The_image_type_must_be') . getFileUploadFormats(skip: '.svg,.gif,.webp',asMessage: 'true'),
         ];
     }

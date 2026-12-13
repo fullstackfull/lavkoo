@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Experience_Health'))
+@section('title', translate('experience_health'))
 
 @section('content')
     <div class="content container-fluid">

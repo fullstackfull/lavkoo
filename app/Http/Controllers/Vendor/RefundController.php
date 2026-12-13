@@ -105,7 +105,7 @@ class RefundController extends BaseController
             relations: ['order.details'],
         );
         if (!$refund || !$refund?->orderDetails || !$refund->order || (count($refund?->order?->details) <= 0)) {
-            ToastMagic::error(translate('Refund Details not found'));
+            ToastMagic::error(translate('Refund_Details_not_found'));
             return back();
         }
         $order = $refund->order;

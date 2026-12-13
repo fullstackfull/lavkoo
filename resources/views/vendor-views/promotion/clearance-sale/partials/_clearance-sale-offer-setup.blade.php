@@ -46,7 +46,7 @@
                 @if($clearanceConfig)
                     <div class="text-primary fw-bold d-flex align-items-center gap-2 cursor-pointer"
                         data-toggle="offcanvas" data-target=".clearanceSaleMetaSetupOffcanvas">
-                        {{ translate('Meta Data Setup') }}
+                        {{ translate('Meta_Data_Setup') }}
                         <i class="fi fi-rr-arrow-right"></i>
                     </div>
                 @endif

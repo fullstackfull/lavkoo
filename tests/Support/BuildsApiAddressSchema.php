@@ -43,17 +43,7 @@ trait BuildsApiAddressSchema
         // The tax module's setup row, which OrderManager reads at placement through StorefrontTax: the query names
         // tax_payer and country_code, so the shape has to be the migration's and not a shorter stand-in. Without it a
         // wallet checkout dies on "Base table or view not found" before any money is judged.
-        $this->createTableOnce('system_tax_setups', function (Blueprint $table) {
-            $table->id();
-            $table->string('tax_type', 100)->default('order_wise');
-            $table->string('country_code', 20)->nullable()->index();
-            $table->string('tax_payer', 20)->nullable()->default('vendor');
-            $table->tinyText('tax_ids')->nullable();
-            $table->boolean('is_default')->default(false);
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_included')->default(false);
-            $table->timestamps();
-        });
+        SystemTaxSetupsTable::createOnceAndWiden();
 
         $this->createTableOnce('tax_additional_setups', function (Blueprint $table) {
             $table->id();

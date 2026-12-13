@@ -33,7 +33,7 @@
                          {{ translate('if_the_order_is_too_low,_the_customer_cant_buy_it.') }}
                     </p>
                     <p class="fs-12">
-                         {{ translate('turning_on_"show_billing_address"_means_customers_will_be_asked_to_fill_in_their_billing_address_when_they_place_an_order.') }}
+                         {{ translate('turning_on_show_billing_address_means_customers_will_be_asked_to_fill_in_their_billing_address_when_they_place_an_order.') }}
                     </p>
                 </div>
             </div>
@@ -53,7 +53,7 @@
             <div class="collapse mt-3" id="collapseOrderSettings_02">
                 <div class="card card-body">
                    <p class="fs-12">
-                         {{ translate('turn_on/off_free_delivery"_lets_you_decide_if_customers_get_free_shipping.') }}
+                         {{ translate('turn_on/off_free_delivery_lets_you_decide_if_customers_get_free_shipping.') }}
                          {{ translate('if_you_turn_it_on,_free_delivery_will_be_available_for_orders_over_a_specific_amount_that_you_choose.') }}
 
                    </p>

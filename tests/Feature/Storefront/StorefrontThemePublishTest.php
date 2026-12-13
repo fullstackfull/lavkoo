@@ -213,6 +213,30 @@ class StorefrontThemePublishTest extends TestCase
         $this->assertSame($emirati->id, $this->auditContext('theme.published')['theme_id']);
     }
 
+    /**
+     * The activation line of a theme that is NOT the default storefront's.
+     *
+     * The case above activates the Emirati theme and then the Saudi one, and reads the LAST line, so what it asserts of
+     * `theme.activated` is the default storefront's `SA` -- which is also what the context would say if the line named the
+     * storefront of the REQUEST rather than of the theme, because a test runs in no storefront and the default is what that
+     * resolves to. This activates one theme, in another market, and nothing else: the line has to name `AE`, and it has to name
+     * the theme, because "which theme went live in which market" is the whole question an audit trail is read with (F-02, G1-08).
+     */
+    public function test_the_audit_line_of_an_activation_in_another_storefront_names_that_storefront(): void
+    {
+        $emirati = $this->giveTheme(name: 'Emirati', country: 'AE');
+        $this->giveTheme(name: 'Saudi');
+
+        app(ThemeManager::class)->activate($emirati);
+
+        $line = DB::table('audit_logs')->where('action', 'theme.activated')->orderByDesc('id')->first();
+
+        $this->assertNotNull($line, 'an activation wrote no audit line at all');
+        $this->assertSame(['storefront' => 'AE'], (array) json_decode((string) $line->context, true));
+        $this->assertSame((string) $emirati->id, (string) $line->subject_id, 'the line names no theme, so it cannot say what went live');
+        $this->assertSame(Theme::class, $line->subject_type);
+    }
+
     public function test_the_audit_lines_are_what_they_were_while_themes_are_not_kept_by_storefront(): void
     {
         config(['gcc.storefronts.themes.enabled' => false]);

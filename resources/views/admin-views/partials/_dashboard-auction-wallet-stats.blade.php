@@ -11,7 +11,7 @@
             'image'  => 'public/assets/back-end/img/ttc.png',
         ],
         [
-            'label'  => translate('Commission Collected'),
+            'label'  => translate('Commission_Collected'),
             'amount' => $data['auction_total_commission_earned'] ?? 0,
             'image'  => 'public/assets/back-end/img/tcg.png',
         ],

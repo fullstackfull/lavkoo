@@ -71,7 +71,7 @@ class ForgotPasswordController extends Controller
 
         $customer = $this->customerPasswordResetService->findCustomer(identity: RequestText::of($request['identity']), kind: CustomerPasswordResetService::PHONE);
         if (!$customer) {
-            Toastr::error(translate('No_such_user_found'));
+            Toastr::error(translate('no_such_user_found'));
             return back();
         }
 
@@ -148,7 +148,7 @@ class ForgotPasswordController extends Controller
                     ]);
                     $this->customerPasswordResetService->issueCode(customer: $customer, kind: CustomerPasswordResetService::EMAIL, code: $token);
                     event(new PasswordResetEvent(email: $customer['email'], data: $data));
-                    Toastr::success(translate('Check_your_email') . ' ' . translate('Password_reset_url_sent'));
+                    Toastr::success(translate('check_your_email') . ' ' . translate('Password_reset_url_sent'));
                 } catch (\Exception $exception) {
                     Toastr::error(translate('email_is_not_configured') . '. ' . translate('contact_with_the_administrator'));
                 }

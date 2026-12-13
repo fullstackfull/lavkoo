@@ -13,7 +13,7 @@
                         <img src="{{ dynamicAsset('public/assets/new/back-end/img/modal/delete.png') }}" alt=""
                              width="90" />
                     </div>
-                    <h3 class="mb-1 fs-18">{{ translate('Are you sure to delete this Brand?') }}</h3>
+                    <h3 class="mb-1 fs-18">{{ translate('Are_you_sure_to_delete_this_brand') }}</h3>
                     <p class="modal-title mb-20 fw-normal brand-title-message"></p>
                 </div>
                 <form action="{{ route('admin.brand.delete') }}" method="post"
@@ -34,7 +34,7 @@
                     <div class="d-flex justify-content-center gap-3">
                         <button type="button" class="btn btn-secondary min-w-120"
                                 data-bs-dismiss="modal">{{ translate('No') }}</button>
-                        <button type="submit" class="btn btn-danger min-w-120">{{ translate('Shift & Delete') }}</button>
+                        <button type="submit" class="btn btn-danger min-w-120">{{ translate('Shift_&_Delete') }}</button>
                     </div>
                 </form>
             </div>

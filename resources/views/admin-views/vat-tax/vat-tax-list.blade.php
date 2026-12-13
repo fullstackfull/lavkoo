@@ -31,7 +31,7 @@
             <div class="card-body d-flex flex-column gap-20">
                 <div class="d-flex justify-content-between align-items-center gap-20 flex-wrap">
                     <h3 class="mb-0">
-                        {{ translate('List_of_VAT/TAX') }}
+                        {{ translate('List_of_VAT_TAX') }}
                         <span class="badge text-dark bg-body-secondary fw-semibold rounded-50">23</span>
                     </h3>
                     <div class="d-flex flex-wrap gap-3 align-items-center justify-content-sm-end flex-grow-1">
@@ -247,8 +247,8 @@
                 <div class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
                     <i class="fi fi-sr-info text-warning"></i>
                     <span>
-                        {{ translate('recheck_your_changes_&_make_sure_before_update._when_you_change_it_will_effect_on_all_related') }}
-                        <span class="fw-semibold">{{ translate('vat/tax_calculation.') }}</span>
+                        {{ translate('Recheck_your_changes_&_make_sure_before_update._When_you_change_it_will_effect_on_all_related') }}
+                        <span class="fw-semibold">{{ translate('VAT/TAX_calculation.') }}</span>
                     </span>
                 </div>
             </div>

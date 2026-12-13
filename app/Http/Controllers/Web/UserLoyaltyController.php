@@ -8,6 +8,7 @@ use App\Http\Requests\Web\LoyaltyExchangeCurrencyRequest;
 use App\Mail\AddFundToWallet;
 use App\Models\LoyaltyPointTransaction;
 use App\Services\Loyalty\PointsToWalletConversion;
+use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\CustomerTrait;
 use Brian2694\Toastr\Facades\Toastr;
@@ -37,7 +38,9 @@ class UserLoyaltyController extends Controller
             // customer's row holds for every other market and for every request no storefront serves (E-01).
             $totalLoyaltyPoint = app(MarketBalanceReader::class)->points(auth('customer')->user());
             $loyaltyPointMinimumPoint = getWebConfig(name: 'loyalty_point_minimum_point');
-            $loyaltyPointExchangeRate = getWebConfig(name: 'loyalty_point_exchange_rate');
+            // The one place that reads this setting, so the legend beside the box gets a number or nothing: the admin field is nullable,
+            // and the raw empty string reached a float|null parameter in the view, which is a TypeError before the helper is entered.
+            $loyaltyPointExchangeRate = WhatAPointIsWorth::pointsPerUnit();
             $transactionTypes = $this->getSelectTransactionTypes(types: $request->get('types', []));
             $loyaltyPointList = $this->getLoyaltyPointTransactionList(request: $request, types: $transactionTypes);
             $filterCount = count($transactionTypes) + (int)!empty($request['transaction_range']) + (int)!empty($request['filter_by']);
@@ -155,11 +158,18 @@ class UserLoyaltyController extends Controller
         return back();
     }
 
+    /**
+     * What the points a customer is typing are worth, for the screen beside the box.
+     *
+     * The figure comes from WhatAPointIsWorth, which is the one place that knows: this method used to carry its own copy of
+     * loyaltyPointToLocalCurrency()'s multi-currency branch, which quoted 4 SAR for 100 points on a single-currency store where the
+     * wallet receives 1 SAR. Points that are not a number of points are worth nothing rather than a TypeError -- the box is a free-text
+     * field on a GET route with no validator, and `float * 'abc'` was a 500.
+     */
     public function getLoyaltyCurrencyAmount(Request $request): JsonResponse
     {
-        $loyaltyPointExchangeRate = getWebConfig(name: 'loyalty_point_exchange_rate');
-        $value = ((session('currency_exchange_rate') * 1) / $loyaltyPointExchangeRate) * $request['amount'];
-        $amount = setCurrencySymbol(amount: $value, currencyCode: session('currency_code'), type: 'web');
-        return response()->json($amount);
+        $points = is_numeric($request['amount']) ? max(0, (float) $request['amount']) : 0.0;
+
+        return response()->json(WhatAPointIsWorth::quoteInTheCurrencyInForce($points));
     }
 }

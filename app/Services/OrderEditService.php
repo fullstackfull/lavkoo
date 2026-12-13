@@ -329,7 +329,7 @@ class OrderEditService
         if ($currentStock <= 0 || $currentStock < $product['minimum_order_qty']) {
             return [
                 'status' => 'error',
-                'message' => translate('Out of stock'),
+                'message' => translate('out_of_stock'),
             ];
         }
 
@@ -482,7 +482,7 @@ class OrderEditService
         if (($order->order_type != 'default_type') || (!in_array($order->order_status, ['pending', 'confirmed']) && in_array($order->order_status, ['processing', 'out_for_delivery', 'delivered', 'returned', 'failed', 'canceled']))) {
             return [
                 'status' => false,
-                'message' => translate('Order can only be edited when the order status is Pending or Confirmed.'),
+                'message' => translate('Order_can_only_be_edited_when_the_order_status_is_Pending_or_Confirmed.'),
             ];
         }
 
@@ -497,7 +497,7 @@ class OrderEditService
         if (!$physicalProductExist) {
             return [
                 'status' => false,
-                'message' => translate('Orders containing only digital products cannot be edited.'),
+                'message' => translate('Orders_containing_only_digital_products_cannot_be_edited.'),
             ];
         }
 
@@ -511,7 +511,7 @@ class OrderEditService
         if ($type == 'vendor' && getWebConfig('vendor_can_edit_order') != 1) {
             return [
                 'status' => false,
-                'message' => translate('Vendors are not allowed to edit orders now.'),
+                'message' => translate('Vendors_are_not_allowed_to_edit_orders_now.'),
             ];
         }
 
@@ -530,7 +530,7 @@ class OrderEditService
 
         return [
             'status' => true,
-            'message' => translate('Order is editable'),
+            'message' => translate('Order_is_editable'),
         ];
     }
 
@@ -713,7 +713,7 @@ class OrderEditService
             }
 
             if ($currentStock <= 0 || $currentStock < $product['minimum_order_qty']) {
-                $errors[] = [translate('Out of stock')];
+                $errors[] = [translate('out_of_stock')];
                 return [
                     'status' => 'error',
                     'message' => translate('Order_Edit_Failed'),

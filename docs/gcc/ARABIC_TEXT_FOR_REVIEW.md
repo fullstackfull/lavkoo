@@ -626,6 +626,65 @@ each of pull requests 218 and 219, whose text reached `main` by a squash merge t
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
+## This branch's unpushed work, read from the working tree
+
+Read on 2026-12-12 by `php scripts/ci/arabic-review-guard.php --base=origin/main` in the checkout of `gcc/r19-finish-the-remaining-code` at 2f3e669b: every
+Arabic line the branch adds to `resources/lang` that the list above does not already hold.
+
+This section exists because part 3 above cannot see these lines, and the reason is worth stating rather than working around.
+`docs/gcc/tools/list_arabic_strings.py` reads the remote's **pull request refs**, so a line is on the list only once its head has been
+pushed -- and a line added in the commit being prepared is in no pull request ref yet, by definition, so a regeneration before the push
+cannot hold it. The guard, which reads the LOCAL diff, is therefore the only instrument that can see it, and it is red until the line is
+here. That is the gate doing its job, so the lines are listed from the guard's own output rather than the gate being loosened.
+
+**The first eight rows under the 2026-12-09 reading were listed for a different reason, which is now out of date**: this branch could not
+push at all when that reading was made (GitHub refused this account from its 61st commit), so part 3 regenerated without ANY of its work.
+The push was restored on 2026-12-12 and the branch is pull request 228, so part 3 will carry these lines under that number at the next
+regeneration, and this section can go then. Until it does, a line added in the working tree still lands here first.
+
+34 line(s), in 2 locales.
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `yes_delete_it` | نعم احذفه |
+| `resources/lang/ae/new-messages.php` | `update_attribute` | سمة التحديث |
+| `resources/lang/ae/new-messages.php` | `denial_note` | مذكرة الرفض |
+| `resources/lang/ae/new-messages.php` | `payment_Note` | ملاحظة الدفع |
+| `resources/lang/ae/new-messages.php` | `registration_approved` | تمت الموافقة على التسجيل |
+| `resources/lang/ae/new-messages.php` | `scroll_down_to_the_Facebook_Login_section_and_click_on_Set_Up_to_configure_your_Facebook_login_settings` | قم بالتمرير لأسفل إلى قسم تسجيل الدخول إلى Facebook وانقر على  إعداد  لتكوين إعدادات تسجيل الدخول إلى Facebook |
+| `resources/lang/ae/new-messages.php` | `total_Shop_Earnings` | إجمالي أرباح المتجر |
+| `resources/lang/ae/new-messages.php` | `Already_Approved` | تمت الموافقة عليه بالفعل |
+| `resources/lang/ae/new-messages.php` | `Amount_cannot_be_empty_or_zero` | لا يمكن أن يكون المبلغ فارغًا أو صفرًا |
+| `resources/lang/ae/new-messages.php` | `Choose_the_date_to_show_orders_up_to` | اختر التاريخ لإظهار الطلبات حتى |
+| `resources/lang/ae/new-messages.php` | `Choose_the_date_to_start_showing_orders_from` | اختر التاريخ لبدء عرض الطلبات منه |
+| `resources/lang/ae/new-messages.php` | `Daily_Spotlight_Deal` | صفقة الأضواء اليومية |
+| `resources/lang/ae/new-messages.php` | `Edit_Log` | تحرير السجل |
+| `resources/lang/ae/new-messages.php` | `Go_to_Facebook_Configuration` | انتقل إلى تكوين الفيسبوك |
+| `resources/lang/ae/new-messages.php` | `Manage_Brand_status_And_deletion` | إدارة حالة العلامة التجارية وحذفها |
+| `resources/lang/ae/new-messages.php` | `Mega_Flash_Sale` | بيع فلاش ميجا |
+| `resources/lang/ae/new-messages.php` | `Order_Amount_Calculation_Success` | نجاح حساب مبلغ الطلب |
+| `resources/lang/ae/new-messages.php` | `Order_Edited_by` | تم تحرير الطلب بواسطة |
+| `resources/lang/ae/new-messages.php` | `Order_is_editable` | الطلب قابل للتحرير |
+| `resources/lang/ae/new-messages.php` | `Refund_Details_not_found` | لم يتم العثور على تفاصيل استرداد الأموال |
+| `resources/lang/ae/new-messages.php` | `Select_Deliveryman` | اختر مندوب التوصيل |
+| `resources/lang/ae/new-messages.php` | `The_quantity_cannot_be_updated_because_the_product_has_been_modified` | لا يمكن تحديث الكمية لأنه تم تعديل المنتج |
+| `resources/lang/ae/new-messages.php` | `payment_status_must_be_paid_or_unpaid` | حالة الدفع يجب أن تكون مدفوعة أو غير مدفوعة |
+| `resources/lang/ae/new-messages.php` | `unsupported_order_status` | حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل |
+| `resources/lang/ae/new-messages.php` | `delivery_charge_cannot_be_less_than_zero` | رسوم التوصيل لا يمكن أن تكون أقل من صفر |
+| `resources/lang/ae/new-messages.php` | `please_enter_from_1_to_270` | الرجاء إدخال من 1 إلى 270 |
+| `resources/lang/ae/new-messages.php` | `Files_with_extensions_like` | الملفات ذات الامتدادات مثل |
+| `resources/lang/ae/new-messages.php` | `are_not_supported` | غير مدعومة |
+| `resources/lang/ae/new-messages.php` | `The_uploaded_file_type_is_not_supported` | نوع الملف الذي تم تحميله غير مدعوم |
+| `resources/lang/ae/new-messages.php` | `Uploading_ZIP_files_is_currently_unavailable_in_demo_mode` | تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية |
+| `resources/lang/sa/new-messages.php` | `payment_status_must_be_paid_or_unpaid` | حالة الدفع يجب أن تكون مدفوعة أو غير مدفوعة |
+| `resources/lang/sa/new-messages.php` | `unsupported_order_status` | حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل |
+| `resources/lang/sa/new-messages.php` | `delivery_charge_cannot_be_less_than_zero` | رسوم التوصيل لا يمكن أن تكون أقل من صفر |
+| `resources/lang/sa/new-messages.php` | `please_enter_from_1_to_270` | الرجاء إدخال من 1 إلى 270 |
+| `resources/lang/sa/new-messages.php` | `Files_with_extensions_like` | الملفات ذات الامتدادات مثل |
+| `resources/lang/sa/new-messages.php` | `are_not_supported` | غير مدعومة |
+| `resources/lang/sa/new-messages.php` | `The_uploaded_file_type_is_not_supported` | نوع الملف الذي تم تحميله غير مدعوم |
+| `resources/lang/sa/new-messages.php` | `Uploading_ZIP_files_is_currently_unavailable_in_demo_mode` | تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية |
+
 ## The Flutter apps
 
 Generated by `docs/gcc/tools/list_arabic_strings.py --apps`. An app has no pull request refs in an ordinary clone, so this half is read from the REMOTE

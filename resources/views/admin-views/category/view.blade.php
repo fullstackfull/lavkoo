@@ -145,8 +145,8 @@
                                                             data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-status-off.png') }}"
                                                             data-on-title="{{ translate('Want_to_Turn_ON').' '.$category['defaultname'].' '.translate('Auction').' '. translate('status') }}"
                                                             data-off-title="{{ translate('Want_to_Turn_OFF').' '.$category['defaultname'].' '.translate('Auction').' '.translate('status') }}"
-                                                            data-on-message="<p>{{ translate('This category will be visible in the auction category wise section on the website.') }}</p>"
-                                                            data-off-message="<p>{{ translate('This category will be hidden from the auction category wise section on the website.') }}</p>"
+                                                            data-on-message="<p>{{ translate('This_category_will_be_visible_in_the_auction_category_wise_section_on_the_website.') }}</p>"
+                                                            data-off-message="<p>{{ translate('This_category_will_be_hidden_from_the_auction_category_wise_section_on_the_website.') }}</p>"
                                                             data-on-button-text="{{ translate('turn_on') }}"
                                                             data-off-button-text="{{ translate('turn_off') }}">
                                                         <span class="switcher_control"></span>

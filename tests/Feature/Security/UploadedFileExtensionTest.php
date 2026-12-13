@@ -5,11 +5,11 @@ namespace Tests\Feature\Security;
 use App\Http\Requests\API\v3\DigitalProductFileUploadAfterSell;
 use App\Utils\ImageManager;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsFulfillmentSchema;
+use Tests\Support\DigitalProductVariationsTable;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -34,11 +34,8 @@ class UploadedFileExtensionTest extends TestCase
         $this->rememberLanguageFiles();
         $this->buildCoreSchema();
         // A file under product/digital-product/ is deleted only when no product or variation holds it, so the replacement asks the variations.
-        Schema::create('digital_product_variations', static function ($table) {
-            $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->string('file')->nullable();
-        });
+        // This test had declared three columns and no timestamps; the sweep it drives reads only `file`.
+        DigitalProductVariationsTable::createOnceAndWiden();
     }
 
     protected function tearDown(): void

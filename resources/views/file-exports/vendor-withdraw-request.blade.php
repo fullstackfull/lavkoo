@@ -35,7 +35,7 @@
         @if(isset($data['data-from']) && $data['data-from'] == 'admin')
         <td> {{translate('name')}}</td>
         @endif
-        <td> {{translate('request_Time')}}</td>
+        <td> {{translate('request_time')}}</td>
         <td> {{translate('status')}}</td>
     </tr>
     @foreach ($data['withdraw_request'] as $key=>$item)

@@ -251,9 +251,9 @@ use Illuminate\Support\Facades\Session;
                         <thead>
                         <tr>
                             <th>{{translate('SL')}}</th>
-                            <th>{{translate('Order ID')}}</th>
-                            <th>{{translate('Order Date')}}</th>
-                            <th>{{translate('Customer info')}}</th>
+                            <th>{{translate('order_id')}}</th>
+                            <th>{{translate('order_Date')}}</th>
+                            <th>{{translate('customer_info')}}</th>
                             <th class="k-table__num">{{translate('Total_Amount')}}</th>
                             <th>{{ translate('order_Status') }}</th>
                             <th></th>
@@ -346,7 +346,7 @@ use Illuminate\Support\Facades\Session;
                                     <div class="k-table__actions">
                                         @if($order->edited_status == 1 && $order?->edit_return_amount > 0)
                                             <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                                    title="{{ translate('return_amount') }}"
+                                                    title="{{ translate('Return_Amount') }}"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#returnDueAmountModal-{{$order['id']}}">
                                                 <x-k.icon name="refresh" :size="15" />

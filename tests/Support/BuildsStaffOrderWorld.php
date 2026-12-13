@@ -161,15 +161,8 @@ trait BuildsStaffOrderWorld
             $table->string('order_return_payment_status')->nullable();
             $table->timestamps();
         });
-        Schema::create('digital_product_variations', function (Blueprint $table) {
-            $table->id();
-            $table->integer('product_id')->nullable();
-            $table->string('variant_key')->nullable();
-            $table->decimal('price', 40, 20)->default(0);
-            $table->string('sku')->nullable();
-            $table->string('file')->nullable();
-            $table->timestamps();
-        });
+        // This world had declared `price` as `decimal(40, 20)->default(0)` and `product_id` nullable; production leaves both null.
+        DigitalProductVariationsTable::createOnceAndWiden();
         Schema::create('colors', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();

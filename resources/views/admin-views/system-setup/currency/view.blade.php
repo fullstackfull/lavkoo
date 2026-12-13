@@ -210,8 +210,8 @@
                                             <span>{{ $currency->name }}</span>
                                             @if(in_array($currency->id, [1, 2, 3, 4, 5, 6, 7]))
                                                 <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                                      aria-label="{{ translate('This currency cannot be deleted as it associated with some features.') .' '. translate('If you wish to remove it from the website, please disable its status instead.') }}"
-                                                      data-bs-title="{{ translate('This currency cannot be deleted as it associated with some features.') .' '. translate('If you wish to remove it from the website, please disable its status instead.') }}"
+                                                      aria-label="{{ translate('This_currency_cannot_be_deleted_as_it_associated_with_some_features.') .' '. translate('If_you_wish_to_remove_it_from_the_website,_please_disable_its_status_instead.') }}"
+                                                      data-bs-title="{{ translate('This_currency_cannot_be_deleted_as_it_associated_with_some_features.') .' '. translate('If_you_wish_to_remove_it_from_the_website,_please_disable_its_status_instead.') }}"
                                                 >
                                                     <img width="15" src="{{ dynamicAsset(path: 'public/assets/backend/media/icons/default-currency-icon.svg') }}" alt="">
                                                 </span>
@@ -329,7 +329,7 @@
 
     <span id="get-currency-warning-message"
           data-title="{{ translate('Warning') }}!"
-          data-message="{{ translate('This currency currently set as the system default currency.').' '. translate('To delete this currency, please assign another currency as a default first.') }}"></span>
+          data-message="{{ translate('This_currency_currently_set_as_the_system_default_currency.').' '. translate('To_delete_this_currency,_please_assign_another_currency_as_a_default_first.') }}"></span>
 
     <span id="get-delete-currency-message" data-success="{{ translate('currency_removed_successfully').'!' }}"
           data-warning="{{ translate('this_Currency_cannot_be_removed_due_to_payment_gateway_dependency').'!' }}"></span>

@@ -11,7 +11,7 @@
       data-confirm="{{translate('yes')}}" data-cancel="{{translate('no')}}"></span>
 <span id="get-confirm-and-cancel-button-text-for-delete" data-sure ="{{translate('are_you_sure_you_want_to_delete_this').'?'}}"
       data-text="{{translate('you_will_not_be_able_to_revert_this').'!'}}"
-      data-confirm="{{translate('Yes, Delete it')}}" data-cancel="{{translate('cancel')}}"></span>
+      data-confirm="{{translate('yes_delete_it')}}" data-cancel="{{translate('cancel')}}"></span>
 <span id="get-confirm-and-cancel-button-text-for-blog-category-delete" data-sure ="{{translate('are_you_sure_to_delete_this_category').'?'}}"
       data-image = "{{dynamicAsset(path: 'public/assets/back-end/img/delete-blog-category.png')}}"
       data-text="{{translate('once_you_delete_it_this_will_permanently_remove_it_from_the_Category_list_and_cannot_be_accessed').'!'}}"

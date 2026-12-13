@@ -57,7 +57,7 @@
                                     </th>
                                     <th>{{ Str::limit($product->name, 20) }}</th>
                                     <th>
-                                        <input id="limit" class="form-control" type="number" name="limit" min="1"
+                                        <input id="limit" class="form-control" type="number" name="limit" min="1" max="270"
                                                value="{{ request('limit') ?? 4 }}">
                                         <span class="text-danger mt-1 d-block">
                                             {{ translate('maximum_quantity_270') }}

@@ -165,7 +165,7 @@
                     </div>
                     <div class="d-flex justify-content-center gap-2 mb-3">
                         <button type="button" class="btn btn--primary min-w-120 font-weight-bold" data-bs-dismiss="modal">
-                            {{ translate('okay') }}, {{ translate('got_it') }}
+                            {{ translate('Okay') }}, {{ translate('got_it') }}
                         </button>
                     </div>
                 </div>

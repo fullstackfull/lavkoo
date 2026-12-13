@@ -48,7 +48,7 @@
             <div class="dev-callout dev-callout--warn">
                 <strong>{{ translate('deprecated') }}@if ($endpoint['deprecated_since']) — {{ translate('since') }} {{ $endpoint['deprecated_since'] }}@endif</strong>
                 @if ($endpoint['replaced_by'])
-                    <p>{{ translate('use') }} <code>{{ $endpoint['replaced_by'] }}</code> {{ translate('instead') }}.</p>
+                    <p>{{ translate('Use') }} <code>{{ $endpoint['replaced_by'] }}</code> {{ translate('instead') }}.</p>
                 @endif
                 @if ($endpoint['sunset_at'])
                     <p>{{ translate('scheduled_for_removal_on') }} {{ $endpoint['sunset_at'] }}.</p>

@@ -66,7 +66,7 @@ class shippingController extends Controller
         }
 
         return response()->json([
-            'message' => translate('successfully updated')
+            'message' => translate('successfully_updated')
         ]);
     }
 
@@ -118,9 +118,13 @@ class shippingController extends Controller
         $seller_id = $seller['id'];
 
         $validator = Validator::make($request->all(), [
-            'ids' => 'required',
-            'cost' => 'required',
-            'multiply_qty' => 'required',
+            'ids' => ['required', 'array'],
+            'cost' => ['required', 'array'],
+            'multiply_qty' => ['required', 'array'],
+            // The figure is money, and this route asked only that the field be there: CategoryShippingCost::COST_RULES. `array` is part of
+            // the check -- without it the element rules match nothing and `$request->cost[$key]` reads a scalar "50" as its first character.
+            'cost.*' => CategoryShippingCost::COST_RULES,
+            'multiply_qty.*' => CategoryShippingCost::MULTIPLY_QUANTITY_RULES,
         ]);
 
         if ($validator->errors()->count() > 0) {

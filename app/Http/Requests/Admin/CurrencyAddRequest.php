@@ -38,7 +38,8 @@ class CurrencyAddRequest extends FormRequest
 
         $currencyModel = getWebConfig(name: 'currency_model');
         if ($currencyModel == 'multi_currency') {
-            $result['exchange_rate'] = 'required';
+            // The storefront multiplies every price by this, so a word is a TypeError on every page of that market and zero empties them.
+            $result['exchange_rate'] = ['required', 'numeric', 'gt:0'];
         }
 
         return $result;

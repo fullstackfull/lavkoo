@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Services\Platform\PasswordPolicy;
 use App\Http\Requests\API\v3\DeliveryManAddRequest;
@@ -49,6 +50,17 @@ class DeliveryManController extends Controller
 
     public function list(Request $request): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $delivery_men = DeliveryMan::with(['rating', 'orders' => function ($query) {
             // GROUP BY, because this select counts. Without it the statement mixes COUNT() with a plain column and no grouping,
@@ -103,7 +115,7 @@ class DeliveryManController extends Controller
             'password' => bcrypt($request->password),
         ]);
 
-        return response()->json(['message' => translate('Delivery-man_added_successfully!')], 200);
+        return response()->json(['message' => translate('delivery_man_added_successfully')], 200);
 
     }
 
@@ -118,8 +130,8 @@ class DeliveryManController extends Controller
             'phone' => 'required',
             'country_code' => 'required',
         ], [
-            'f_name.required' => 'First name is required!',
-            'l_name.required' => 'Last name is required!'
+            'f_name.required' => translate('first_name_is_required'),
+            'l_name.required' => translate('last_name_is_required')
         ]);
 
         if ($request->password) {
@@ -171,7 +183,7 @@ class DeliveryManController extends Controller
         $delivery_man->password = strlen($request->password) > 1 ? bcrypt($request->password) : $delivery_man['password'];
         $delivery_man->save();
 
-        return response()->json(['message' => translate('Delivery_man_updated_successfully!')], 200);
+        return response()->json(['message' => translate('delivery_man_updated_successfully')], 200);
     }
 
     public function details(Request $request, $id): JsonResponse
@@ -211,6 +223,17 @@ class DeliveryManController extends Controller
 
     public function reviews(Request $request, $id): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
 
         $delivery_man = DeliveryMan::where(['seller_id' => $seller->id])->with(['review'])->find($id);
@@ -237,6 +260,17 @@ class DeliveryManController extends Controller
 
     public function order_list(Request $request, $id): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $orders = $this->ordersOfTheShopsDeliveryMan(deliveryManId: $id, sellerId: $seller->id)
             ->latest('updated_at')
@@ -266,6 +300,17 @@ class DeliveryManController extends Controller
 
     public function earning(Request $request, $id): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $delivery_man = DeliveryMan::with('wallet')->where('seller_id', $seller->id)->find($id);
         $total_earn = 0;

@@ -23,7 +23,18 @@ class PaymentInfoApiRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * A shop's payout label has to be unique AMONG ITS OWN, which is the question the vendor panel asks
+     * (`PaymentInfoRequest::after()` scopes its check on `user_id`).
+     *
+     * This asked the whole table, so a shop was refused "Bank" because another vendor had used it -- and told that the name "has already
+     * been taken", which is a fact about somebody else's account. One shop still cannot use one label twice.
+     *
+     * The `id` rule is deliberately NOT scoped to the shop, though the row it names is the shop's. Scoping it moves the refusal for
+     * another shop's id out of the controller's `payment_method_not_found` (404) and into this class, which answers 200 with an `errors`
+     * body -- and the seller app is built against the 404. The answer an app reads is not changed to narrow a rule that refuses nothing
+     * extra: the controller's ownership check is what stops the write, and `SellerApiPayoutOwnershipTest` pins that it answers 404. What
+     * is left is that an id belonging to nobody is refused here and an id belonging to another shop there, which tells a caller whether
+     * an id exists and nothing more.
      *
      * @return array<string, ValidationRule|array|string>
      */
@@ -34,7 +45,9 @@ class PaymentInfoApiRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('vendor_withdraw_method_infos', 'method_name')->ignore($this->input('id')),
+                Rule::unique('vendor_withdraw_method_infos', 'method_name')
+                    ->where('user_id', $this['seller']?->id)
+                    ->ignore($this->input('id')),
             ],
             'withdraw_method_id' => 'required|exists:withdrawal_methods,id',
         ];

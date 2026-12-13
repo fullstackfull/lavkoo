@@ -5,7 +5,7 @@
 
         <div class="offcanvas-content bg-white d-flex flex-column">
             <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
-                <h3 class="text-capitalize m-0">{{ translate('Product Details') }}</h3>
+                <h3 class="text-capitalize m-0">{{ translate('product_details') }}</h3>
                 <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-dismiss="offcanvas" aria-label="Close">
                     <i class="fi fi-rr-cross d-flex"></i>
                 </button>

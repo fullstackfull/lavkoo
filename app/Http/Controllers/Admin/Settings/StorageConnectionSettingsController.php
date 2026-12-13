@@ -45,7 +45,7 @@ class StorageConnectionSettingsController extends BaseController
         if (config('app.mode') == 'demo') {
             if ($request->ajax()) {
                 return response()->json([
-                    'message' => translate('you_can_not_update_this_on_demo_mode.')
+                    'message' => translate('you_can_not_update_this_on_demo_mode')
                 ]);
             } else {
                 ToastMagic::warning(translate('you_can_not_update_this_on_demo_mode'));
@@ -73,7 +73,7 @@ class StorageConnectionSettingsController extends BaseController
         if ($request->ajax()) {
             return response()->json([
                 'status' => 1,
-                'message' => translate('storage_connection_type_successfully_changed.')
+                'message' => translate('storage_connection_type_successfully_changed')
             ]);
         }
 

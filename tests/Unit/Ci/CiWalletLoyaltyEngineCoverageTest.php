@@ -16,6 +16,15 @@ class CiWalletLoyaltyEngineCoverageTest extends TestCase
 {
     private const DATABASE_GUARD = 'tests/Feature/CiDatabaseTest.php';
 
+    /**
+     * The jobs that start a database and deliberately run no test suite, each with its reason. Every OTHER database job must run one:
+     * a test job whose suite has gone missing looks exactly like a job that never had one, which is why the absence is a failure here
+     * rather than a skip, and why this list is a declaration and not a filter.
+     */
+    private const DATABASE_JOBS_THAT_RUN_NO_SUITE = [
+        'alter-time-measurement' => 'it times the ALTER that adds products.storefront_country on each engine in use (M2-V4) and runs no test',
+    ];
+
     /** @return array<string, array{0: string, 1: string}> */
     public static function directoriesAndEngines(): array
     {
@@ -75,6 +84,14 @@ class CiWalletLoyaltyEngineCoverageTest extends TestCase
             if ($image === null) {
                 continue;
             }
+            if (array_key_exists($jobId, self::DATABASE_JOBS_THAT_RUN_NO_SUITE)) {
+                $this->assertNull(
+                    $this->suiteCommandOf($job),
+                    "{$jobId} is declared here as running no test suite, and it now runs one. Take it off the list, so its engine is read like every other.",
+                );
+
+                continue;
+            }
             $command = $this->phpunitCommand($job);
             foreach ($this->matrixCombinations($job['strategy']['matrix'] ?? []) as $combination) {
                 $runs[] = [
@@ -93,12 +110,19 @@ class CiWalletLoyaltyEngineCoverageTest extends TestCase
 
     private function phpunitCommand(array $job): string
     {
+        return $this->suiteCommandOf($job) ?? $this->fail('a job with a database service runs no phpunit step');
+    }
+
+    /** The job's phpunit step, or null where it has none. */
+    private function suiteCommandOf(array $job): ?string
+    {
         foreach ($job['steps'] as $step) {
             if (str_contains((string) ($step['run'] ?? ''), 'vendor/bin/phpunit')) {
                 return (string) $step['run'];
             }
         }
-        $this->fail('a job with a database service runs no phpunit step');
+
+        return null;
     }
 
     /**

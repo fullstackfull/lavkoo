@@ -39,6 +39,11 @@ class CouponMinimumPurchaseBoundaryTest extends StorefrontTestCase
     private const LARGER_THAN_THE_ITEMS = "This coupon's discount is more than the items it applies to, so it cannot be used on this cart.";
     private const APPLIED = 'Coupon applied successfully!';
 
+    /** The two sentences a coupon carrying a figure below zero is refused with; see the two cases that name them. */
+    private const NOT_VALID = 'Coupon not valid';
+
+    private const NOT_VALID_FOR_THIS_USER = 'Sorry this coupon is not valid for this user!';
+
     /** @var array<string, string> */
     private array $languageFileDigests = [];
 
@@ -161,6 +166,46 @@ class CouponMinimumPurchaseBoundaryTest extends StorefrontTestCase
         $this->assertFalse($result['status']);
         $this->assertSame(self::LARGER_THAN_THE_ITEMS, $result['messages'], 'the cart meets the minimum, so the minimum is not what refused it');
         $this->assertNotSame(self::NOT_REACHED, $result['messages'], 'and it is no longer blamed on the minimum');
+    }
+
+    /**
+     * A coupon whose DISCOUNT is below zero, which until this round every one of the six screens that write a coupon would store as typed
+     * (`Coupon::MONEY_FIGURE_RULES`, the six writers of `coupons.discount`).
+     *
+     * It is not a discount the customer is given and it is not money lost: `getTotalCouponAmount()` files nothing and moves nothing unless
+     * `$discount > 0`, so the cart falls past that condition to `coupon_not_valid`. What the operator had made was a coupon the panel lists
+     * as live, which every customer who types its code is refused -- and the sentence they get names nothing they can act on. This is the
+     * consequence the writers' new rules exist to prevent, pinned here in the one place that decides it.
+     */
+    public function test_a_coupon_whose_discount_is_below_zero_is_refused_at_every_cart(): void
+    {
+        $this->shopperWithCart(subtotal: 120);
+        $this->saudiCouponOfTenRiyals(overrides: ['discount' => -10]);
+
+        $result = OrderManager::getTotalCouponAmount(request: request(), couponCode: self::COUPON_CODE);
+
+        $this->assertFalse($result['status'], 'a coupon that takes less than nothing off was applied');
+        $this->assertSame(self::NOT_VALID, $result['messages']);
+        $this->assertFalse(session()->has('coupon_discount'), 'and nothing was put in the session for the checkout to read');
+    }
+
+    /**
+     * And a coupon whose per-customer LIMIT is below zero, the fourth of the four figures those screens wrote unchecked
+     * (`Coupon::USES_PER_CUSTOMER_RULES`).
+     *
+     * The eligibility read is `limit > uses so far`, and a count of uses starts at zero, so a negative limit is never greater than it. The
+     * customer is told the coupon is not valid FOR THEM, which is a different sentence from the one above and equally impossible to act on:
+     * it is not valid for anybody.
+     */
+    public function test_a_coupon_whose_use_limit_is_below_zero_is_refused_to_every_customer(): void
+    {
+        $this->shopperWithCart(subtotal: 120);
+        $this->saudiCouponOfTenRiyals(overrides: ['limit' => -1]);
+
+        $result = OrderManager::getTotalCouponAmount(request: request(), couponCode: self::COUPON_CODE);
+
+        $this->assertFalse($result['status'], 'a coupon nobody may use was applied');
+        $this->assertSame(self::NOT_VALID_FOR_THIS_USER, $result['messages']);
     }
 
     public function test_the_minimum_applies_to_the_subtotal_after_a_flat_product_discount(): void

@@ -44,11 +44,11 @@ class GeneralController extends Controller
             'email' => 'required',
             'name' => 'required',
         ], [
-            'name.required' => 'Name is Empty!',
-            'mobile_number.required' => 'Mobile Number is Empty!',
-            'subject.required' => ' Subject is Empty!',
-            'message.required' => 'Message is Empty!',
-            'email.required' => 'Email is Empty!',
+            'name.required' => translate('Name is Empty!'),
+            'mobile_number.required' => translate('Mobile Number is Empty!'),
+            'subject.required' => translate('Subject_is_Empty'),
+            'message.required' => translate('Message_is_Empty'),
+            'email.required' => translate('Email is Empty!'),
         ]);
 
         if ($validator->fails()) {

@@ -111,6 +111,39 @@ Either answer changes what a customer is paid for points they already hold, whic
 part of adopting either option:** deciding what happens to points already earned, and flipping the two characterization figures on
 purpose in the same change.
 
+
+### A THIRD reading, found 2026-12-12 — and this one is a promise, not a payment
+
+The two formulas above are what a customer is **paid**. The loyalty screen also **quotes** a figure as the customer types, and that quote
+was a third copy of the arithmetic: `Web\UserLoyaltyController::getLoyaltyCurrencyAmount()` carried `loyaltyPointToLocalCurrency()`'s
+MULTI-CURRENCY branch inline — `sessionRate / rate × points` — and applied it whatever the currency model is. Measured on the same store
+as the table above (SAR default at 3.75, rate 100, 100 points):
+
+| store | what the screen quoted | what the platform's own display helper says | what the wallet credits |
+|---|---|---|---|
+| `multi_currency` | **4 SAR** | 4 SAR | 1.00 stored unit = 3.75 SAR |
+| `single_currency` | **4 SAR** | **1 SAR** | 0.267 stored units = **1 SAR** |
+
+On a single-currency store the screen therefore promised **3.75 times** what the wallet paid, and it is the helper — the figure the rest of
+the website shows — that matches the payment. The same 3.75 as LF-1, this time between a promise and a payment rather than between two
+payments, which is why it was never visible as a divergence: on a multi-currency store the two agree.
+
+**What was done, and it moves no figure.** The quote now asks `WhatAPointIsWorth::quoteInTheCurrencyInForce()`. Under the shipped default
+`as_each_path_does_today` it reproduces the inline formula to the digit, so nothing a customer reads changes in this commit — pinned by
+`TheLoyaltyQuoteComesFromOnePlaceTest::test_the_figure_the_screen_quotes_is_the_one_it_has_always_quoted` on both currency models. The
+divergence itself is pinned, not corrected, because correcting it is choosing between the figures, which is this section's question. Under
+either named answer the quote becomes `webCurrencyConverter(creditFor(points))` — literally the credit, shown in the currency in force — so
+**answering section 1 closes this reading too, with no further decision.** The four pairs each option would show are measured in that
+test's `namedRules` provider.
+
+**Two 500s went with it and were plain defects, not decisions.** The box is a free-text field on a GET route (`routes/web/routes.php:352`)
+with no validator and no `customer` middleware, so `float * 'abc'` was `TypeError: Unsupported operand types: float * string`; a word now
+quotes zero. And every formula in this family divides by `loyalty_point_exchange_rate`, whose admin field is `nullable|numeric|min:1`
+(`app/Http/Requests/Admin/CustomerUpdateSettingsRequest.php:61`) — a shop that clears it stores the empty string, and `float / ''` was the
+same TypeError on the quote, on the website conversion and on the API conversion alike. One place now reads that setting and says when it is
+not a divisor (`WhatAPointIsWorth::pointsPerUnit()`), and a shop that has not priced its points quotes and credits nothing instead of
+answering a 500.
+
 ---
 
 ## 2. Which currency a courier is paid in for a non-Saudi order (C-15, finding E11-F02)
@@ -602,7 +635,59 @@ reach. `tests/Feature/Payments/AnOperatorSwitchesTheCurrencyRefusalOnTest` drive
 measurement is that the payment changes BECAUSE the screen was used: 11,000 BDT before, refused after, 11,000 BDT again when the operator
 switches it back.
 
+## 10. Whether an order may be marked delivered while its money is not in (D1-11)
+
+### What the platform does today
+
+Marking an order delivered is not only a status. Every one of the five channels that writes it also writes `orders.payment_status = 'paid'`
+and the same on every line, settles the shop and the platform's commission (`OrderRepository::manageWalletOnOrderStatusChange` ->
+`DeliverySettlement`) and credits the courier. So a delivery written against a PREPAID order the gateway never captured books money nobody
+received **and removes the only record that it is owed**: nothing afterwards says the order is unpaid, because the delivery said it was paid.
+
+Three of the five channels do exactly that. Measured by `tests/Feature/Fulfillment/ADeliveryNeedsItsMoneyFirstTest`, which drives all five
+against one order of 100 paid by card and left `unpaid`, and reads the order back afterwards:
+
+| Channel | A prepaid order the gateway never captured | Cash on delivery, unpaid |
+|---|---|---|
+| admin panel (`Admin\Order\OrderController::updateStatus`) | **delivered and paid** | delivered and paid |
+| vendor panel (`Vendor\Order\OrderController::updateStatus`) | refused, stays confirmed and unpaid | delivered and paid |
+| seller API v2 (`RestAPI\v2\seller\OrderController::order_detail_status`) | refused | **refused** |
+| seller API v3, the live seller app (`RestAPI\v3\seller\...::order_detail_status`) | **delivered and paid** | delivered and paid |
+| courier's app (`RestAPI\v2\delivery_man\DeliveryManController::update_order_status`) | **delivered and paid** | delivered and paid |
+
+Cash on delivery is unpaid until it is delivered, by definition, so the channel that refuses every unpaid order refuses every COD delivery:
+that is seller API v2, and its message says what it wants -- "Before delivered you need to make payment status paid!" -- and the same app has
+`update-payment-status` to record the cash with. It is a workflow, not an oversight, and nothing proposed here loosens it.
+
+### The options
+
+**10A. One rule: a prepaid order whose payment is not paid may not be marked delivered, on every channel.** This is the vendor panel's own
+condition, applied to the other four. It is never more permissive than a channel is today, and it costs cash on delivery nothing on any
+channel (measured: the COD column above is identical under both readings). What it costs is an operator's shortcut: an admin who has the
+money in hand must record it first (`update-payment-status`, which the panel and the seller app both have), and **a courier cannot record a
+payment at all**, so a prepaid order the office left unpaid sticks until somebody in the office clears it.
+
+**10B. As each channel does today.** The three cells above stay as they are. The platform keeps booking a delivery of an uncaptured prepaid
+order as paid, and the money is found, if it is found at all, by reconciling the gateway against the orders.
+
+**10C. 10A everywhere except the courier's app.** The office channels refuse; the courier, who cannot fix a payment and is holding the
+parcel, writes the delivery as today. This is the narrowest answer that stops an operator booking uncollected money while leaving no parcel
+stuck in the field -- and it leaves the hole open on exactly one channel.
+
+### What is blocked until it is answered
+
+Nothing is blocked. The switch is one setting, `gcc.payments.when_a_delivery_needs_its_money_first`
+(`GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST`), and the platform ships on **10B**, which is what it does today, because 10A takes away
+something an operator can do now. D1-11's criterion for this records the default and names the answer as the owner's.
+
+### Done already, needing no decision
+
+The question is now asked in ONE place by all five channels -- `App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst`, with the table
+above measured in its docblock -- so the five cannot drift apart again, and 10A is one value of one key. `ADeliveryNeedsItsMoneyFirstTest`
+(11 cases) pins each channel's answer under both readings, pins that the one rule loosens nothing and costs COD nothing, and asserts by
+`git grep` that exactly those five files ask the reader, so a sixth channel cannot be added without answering the question.
+
 ## How to answer
 
-One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*. Each answer is written
+One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*. Each answer is written
 into `docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.

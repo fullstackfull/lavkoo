@@ -336,7 +336,7 @@ class ForgotPasswordController extends BaseController
             $token = $request['token'];
             return view(ForgotPassword::RESET_PASSWORD[VIEW], compact('token'));
         }
-        ToastMagic::error(translate('Invalid_URL'));
+        ToastMagic::error(translate('invalid_URL'));
         return redirect()->route('vendor.auth.login');
     }
 

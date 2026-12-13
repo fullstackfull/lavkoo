@@ -29,6 +29,14 @@ use Tests\TestCase;
  * 1 to 270 is refused, before any link is made, with a 403 whose body is the one the `limit` rule always had: the app's error handler shows the
  * message of a 403, while the 200 that rule answered with would end in a type error on the app's Download path, which reads the body of a 200 as the link.
  *
+ * The `limit` clause itself is gone, and the case below that pinned it now pins the opposite. It was kept once on the ground that what an app which
+ * DID send a `limit` gets was characterised behaviour, to be changed only with the apps in hand. The apps are in hand:
+ * `lib/features/barcode/domain/repositories/barcode_repository.dart` asks for `?id=$id&quantity=$quantity` and nothing else, and the screen sends
+ * `int.parse(quantityController.text)` after checking it itself. So no `limit` reaches this route from either app, and the clause could never refuse
+ * a sheet that was too long -- `quantity` is the only figure the method reads. What it could do is refuse a correct one: `'banana' > 270` is TRUE in
+ * PHP 8, and so is any non-numeric string, so a client that sent `limit` at all was answered "You can not generate more than 270 barcode" with a
+ * perfectly legal quantity of 2, about a figure it had not sent. A ceiling spelled a fifth time, on the wrong field, that can only ever be wrong.
+ *
  * The web server of this installation serves a file that exists under the project root as it is and hands everything else to the application, so a
  * link is opened the same way here, whatever it names.
  */
@@ -166,12 +174,34 @@ class SellerApiBarcodeSheetTest extends TestCase
             ->assertJsonValidationErrors(['quantity']);
     }
 
+    /**
+     * `limit` is ignored, and `quantity` alone decides. This case is the one that used to pin the opposite.
+     *
+     * Both directions, because a clause that reads the wrong field fails both ways: a legal quantity is answered even when `limit` is far over
+     * the ceiling, and an illegal quantity is refused even when `limit` is well under it. The ceiling belongs to
+     * `ProductBarcodeSheetService::isAllowedQuantity`, asked of the field that decides how many labels get printed.
+     */
     #[DataProvider('apps')]
-    public function test_the_old_limit_rule_still_refuses_with_a_403_and_no_link_is_made(string $app): void
+    public function test_a_limit_the_apps_never_send_is_ignored_and_the_quantity_alone_decides(string $app): void
     {
-        $this->askForTheLink(app: $app, seller: self::SELLER, productId: self::OWN_PRODUCT, quantity: 2, extraQuery: '&limit=271')
+        $answered = $this->askForTheLink(app: $app, seller: self::SELLER, productId: self::OWN_PRODUCT, quantity: 2, extraQuery: '&limit=271')
+            ->assertOk();
+
+        $this->assertIsString($answered->json(), 'a legal quantity of 2 was not answered with a link because `limit` was over the ceiling');
+
+        $this->askForTheLink(app: $app, seller: self::SELLER, productId: self::OWN_PRODUCT, quantity: 271, extraQuery: '&limit=1')
             ->assertForbidden()
             ->assertExactJson(['code' => 403, 'message' => 'You can not generate more than 270 barcode']);
+    }
+
+    /** A `limit` that is not a figure at all is ignored too: `'banana' > 270` is TRUE, which is how the old clause refused a legal sheet. */
+    #[DataProvider('apps')]
+    public function test_a_limit_that_is_not_a_number_no_longer_refuses_a_legal_sheet(string $app): void
+    {
+        $answered = $this->askForTheLink(app: $app, seller: self::SELLER, productId: self::OWN_PRODUCT, quantity: 24, extraQuery: '&limit=banana')
+            ->assertOk();
+
+        $this->assertIsString($answered->json(), 'a legal quantity of 24 was refused because `limit` held a word');
     }
 
     #[DataProvider('pairsOfApps')]

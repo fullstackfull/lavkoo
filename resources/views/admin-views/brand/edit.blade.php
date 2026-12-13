@@ -161,8 +161,8 @@
                                     {{ translate('Meta_Data_Setup') }}
                                 </h2>
                                 <p class="fs-12 mb-0">
-                                    {{ translate('Include meta titles, descriptions, and images for your brand.') }}
-                                    {{ translate('This will enhance visibility and help more people discover your content on search engines.') }}
+                                    {{ translate('Include_meta_titles,_descriptions,_and_images_for_your_brand.') }}
+                                    {{ translate('This_will_enhance_visibility_and_help_more_people_discover_your_content_on_search_engines.') }}
                                 </p>
                             </div>
                         </div>

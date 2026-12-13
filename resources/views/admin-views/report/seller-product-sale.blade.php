@@ -145,7 +145,7 @@
                         <div class="earning-statistics-content">
                             <img class="mb-4" src="{{ dynamicAsset(path: 'public/assets/back-end/img/earnings.svg')}}"
                                  alt="back-end/img">
-                            <h4 class="subtitle">{{translate('Total Shop Earnings')}}</h4>
+                            <h4 class="subtitle">{{translate('total_Shop_Earnings')}}</h4>
                             <h3 class="title h2">
                                 {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $total_store_earning), currencyCode: getCurrencyCode()) }}
                             </h3>

@@ -109,7 +109,7 @@
                                     {{ $refund?->customer?->phone ?: $refund->customer['email'] }}
                                 </div>
                             @else
-                                <span class="k-text-subtle">{{ translate('customer_not_found') }}</span>
+                                <span class="k-text-subtle">{{ translate('Customer_not_found!') }}</span>
                             @endif
                         </td>
                         <td class="k-table__num">

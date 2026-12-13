@@ -231,7 +231,7 @@ class PaymentController extends Controller
             if (($user == 'offline' && $request['is_check_create_account'])) {
                 $getAPIProcess = self::getRegisterNewCustomerAPIProcess($request);
                 if ($getAPIProcess['status'] == 0) {
-                    return response()->json(['message' => translate('Already_registered ')], 403);
+                    return response()->json(['message' => translate('Already_registered')], 403);
                 }
                 $orderAdditionalData += [
                     'new_customer_info' => $getAPIProcess['data'],
@@ -625,7 +625,12 @@ class PaymentController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'amount' => 'required',
+            // `numeric`, because the figure is never checked again as text: Convert::usdPaymentModule -> WhatAPaymentIsWorth::storedUnitsFor
+            // ends in floatval(), which READS a string it cannot parse rather than refusing it -- "1,000" is 1.0, so a customer naming a
+            // thousand would have every refusal, conversion and gateway call below read one. `min:0.01` is the figure's own floor: a shop
+            // whose customer-settings screen has never been saved has no minimum and no maximum, and `0 >= 0 && 0 <= 0` let a top-up for
+            // nothing start. The sibling money writers ask the same way (SellerPayoutController, DeliveryManCashCollectController).
+            'amount' => 'required|numeric|min:0.01',
             'payment_method' => 'required',
             'payment_platform' => 'required',
         ]);

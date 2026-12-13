@@ -39,6 +39,8 @@ control is behind a switch, the line says so, because the day the switch goes on
   (M1-18). The analytics rollup has no market dimension at all, so every reach figure an operator sorts a storefront by is
   a platform total, which no scoped cache key can fix (`tracker/coverage-gaps.md`).
 - **Owner.** Engineering for the reads; the owner for whether a switch may be turned off once a second market has data.
+- **Risks the Discovery register already recorded.** R-004, R-006, R-020 (05 §3: no carrier for the store, country or entity at any entry point; a catalogue with no store dimension; platform-wide reports that cross entities and currencies)
+- **Test axis in the Discovery test strategy.** **A1** (09 §3, six-country isolation): defined, and its acceptance criterion is zero rows, responses, cache keys, messages or jobs of market A in the context of market B.
 
 ## 2. unauthorised-staff-access
 
@@ -69,6 +71,8 @@ control is behind a switch, the line says so, because the day the switch goes on
   started; and an employee cannot be restricted by legal ENTITY at all, since `admin_country_scopes` has no entity
   column (G-13).
 - **Owner.** Engineering: the scopes and the route gates are code, and the switch they sit behind is the owner's to turn on per market.
+- **Risks the Discovery register already recorded.** R-005, R-053 (05 §3: no isolation of an employee's scope -- every administrator sees every store; one permission key for accounts and their data)
+- **Test axis in the Discovery test strategy.** **A4** (09 §3, roles and scopes): defined, beside package **B8** (the authorization matrix: a guard and a permission unit for every admin route, the seller guard and `seller_id` isolation for every seller route).
 
 ## 3. mixed-money-and-balances
 
@@ -91,6 +95,8 @@ control is behind a switch, the line says so, because the day the switch goes on
   fixed, and a backfill must not start until it is explained (M2-17). `total_spent` sums `order_amount` across orders
   carrying different `currency_code`s, which is a figure with no unit.
 - **Owner.** The owner for the drift and for what a loyalty point is worth (LF-1); engineering for the writers.
+- **Risks the Discovery register already recorded.** R-007, R-008, R-009, R-010 (05 §3: cart, order and ledger lines with no legal entity; wallet and points balances platform-wide per customer; several writers of the wallet and loyalty ledgers with no single writer; admin and vendor wallets keyed without the entity or the currency)
+- **Test axis in the Discovery test strategy.** **A3** (09 §3, the wallet and loyalty: separating balances and ledgers): defined, beside package **B3**.
 
 ## 4. leaked-integration-keys
 
@@ -111,6 +117,8 @@ control is behind a switch, the line says so, because the day the switch goes on
   (M1-V2) — the two repositories a leaked key would most plausibly be committed to. No key has been rotated (DR-1), so a
   key that leaked before any of this is still live.
 - **Owner.** The owner for rotation; engineering for the app repositories' CI.
+- **Risks the Discovery register already recorded.** R-016, R-050 (05 §3: MyFatoorah is structurally single-market; the fulfillment providers read ONE `integration_settings` row, so one set of credentials serves every market)
+- **Test axis in the Discovery test strategy.** **NONE IS DEFINED**, and this is the gap in the test strategy itself rather than in this document: report 09 defines axes A1 to A13 and packages B1 to B13, and not one of them is about a credential. The nearest is the secret scan inside package **B11** (the customer app's CI), which is about the app's own files. The control in this repository is the leak guard (`scripts/ci/leak-guard.php`, run on every change), so the class is pinned; what is missing is an axis that asks the question for the platform as a whole.
 
 ## 5. currency-context-errors
 
@@ -129,6 +137,8 @@ control is behind a switch, the line says so, because the day the switch goes on
 - **Gap.** Saving a product price from the admin while a three-decimal market is in force, and reading it back on the
   catalogue and in the cart, is proved by no test (M2-07).
 - **Owner.** Engineering, with one exception the owner holds: which currency a courier settles in (E11-F02), where a mislabelled shipment is held rather than sent.
+- **Risks the Discovery register already recorded.** R-011, R-012, R-013, R-014 (05 §3: a payment currency derived from a platform setting or the session with automatic conversion; zero-decimal display with client-side conversion; a money contract with neither currency nor decimals in either direction; payment logic built on two decimals with rounded amounts sent to gateways)
+- **Test axis in the Discovery test strategy.** **A5** (09 §3, no automatic currency conversion, and three-decimal currencies): defined, beside package **B6** (golden tests of the existing conversion and formatting functions).
 
 ## 6. overlapping-stock-or-reservations
 
@@ -149,6 +159,8 @@ control is behind a switch, the line says so, because the day the switch goes on
   Four restock defects are pinned as current behaviour and not fixed (M2-08). `inventory_location_balances` is compared
   with nothing.
 - **Owner.** Engineering, except which carrier serves which country under which contract (Q-33), which decides whose shelf is shared at all.
+- **Risks the Discovery register already recorded.** R-048, R-049 (05 §3: channel stock -- the pools sum listings across accounts; stock defined in three unrelated shapes with no country)
+- **Test axis in the Discovery test strategy.** **A7** (09 §3, fulfillment source fixity): defined. The channel-stock half of this class is covered by no axis of its own; A7 asks the routing and source question, not the pooling one.
 
 ## 7. theme-or-cache-leaks-between-countries
 
@@ -167,6 +179,8 @@ control is behind a switch, the line says so, because the day the switch goes on
   `CACHE_DRIVER=array` and `QUEUE_CONNECTION=sync`, so no test uses a SHARED cache store or a real worker, which is the
   arrangement a leak between markets would actually happen in (M2-18).
 - **Owner.** Engineering for the keys; the pilot server's operator for the cache store the six markets will actually share.
+- **Risks the Discovery register already recorded.** R-025, R-026, R-055 (05 §3: back-end cache keys with no market or store dimension and platform-wide invalidation; the app's local stores with no store dimension; the theme's `is_active` exclusivity is global, read in 14 places)
+- **Test axis in the Discovery test strategy.** **A6** (09 §3, the theme: isolation of publishing, preview and storage): defined, beside package **B9** (the theme's back-end half).
 
 ## 8. notifications-to-the-wrong-audience
 
@@ -188,6 +202,8 @@ control is behind a switch, the line says so, because the day the switch goes on
   order it reads carries the market, not because the job does (M2-13, M2-18). A market that has stopped selling still has
   to notify the orders it already took, and that is proved for the stop path only.
 - **Owner.** Engineering; the per-market topics and the separation of marketing are a decision the owner has already taken (A1-17).
+- **Risks the Discovery register already recorded.** R-058 (05 §3: notifications are not isolated by market -- one platform-wide `sixvalley` topic and a platform-wide notifications table)
+- **Test axis in the Discovery test strategy.** **A10** (09 §3, notifications: isolation of sender, audience and template): defined, beside package **B10**.
 
 ## 9. mixed-webhooks-and-historical-orders
 
@@ -210,6 +226,8 @@ control is behind a switch, the line says so, because the day the switch goes on
 - **Owner.** The owner for the paused-market channel orders; engineering for the remaining four markets' callbacks.
 
 ---
+- **Risks the Discovery register already recorded.** R-071, R-116 (05 §3: the Paymob path relies on the browser's return with no server-to-server notification; integration requests and registrations carry payment methods across markets)
+- **Test axis in the Discovery test strategy.** **NOT DEFINED YET, AND IT NEEDS THE OWNER.** Report 09's own note (§2.2) says packages **B14 to B17** and axis **A14** are proposals of report 10 and "were not defined in this report; they are added after the owner's approval". Webhook mixing is **B15**, so the axis this class would be tested under does not exist until that approval. Until then the class is pinned by the tests cited above and by nothing in the strategy.
 
 ## The classes no control is pinned to
 

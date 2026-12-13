@@ -445,6 +445,16 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
         $this->assertSame([96], $shipments->pluck('id')->all());
     }
 
+    public function test_the_provider_hub_itself_is_refused_to_a_restricted_employee(): void
+    {
+        $this->asKuwaitHand()->get(route('admin.fulfillment-providers.index'))->assertNotFound();
+        $this->asKuwaitHand()->get(route('admin.fulfillment-providers.show', 'm5azn'))->assertNotFound();
+        $this->asSaudiHand()->post(route('admin.fulfillment-providers.rotate-secret', 'm5azn'))->assertNotFound();
+        $this->asSaudiHand()->post(route('admin.fulfillment-providers.sync', ['provider' => 'm5azn', 'task' => 'products']))->assertNotFound();
+
+        $this->asUnrestrictedHand()->get(route('admin.fulfillment-providers.index'))->assertOk();
+    }
+
     public function test_a_providers_own_catalogue_belongs_to_the_default_storefronts_market(): void
     {
         $this->asKuwaitHand()->get(route('admin.fulfillment-providers.m5azn.products'))->assertNotFound();
@@ -668,7 +678,9 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
      * registry. Thirteen and five. G1-12 then put Odoo's four controllers under the integration registry (+4) -- the connection, the
      * mapping, the outbox and the reconciliation, every action `unavailable` because there is one Odoo instance and nothing to narrow it
      * to -- so seventeen and five. H2-08 to H2-10 then added the channel taxonomy screen (+1), the one surface that can WRITE what a
-     * channel calls our categories, brands and product types: eighteen and five.
+     * channel calls our categories, brands and product types: eighteen and five. The fulfilment-provider HUB then came in (+1) -- it had
+     * been in no registry and carried no middleware at all, while the four screens hanging off it each carried one -- so nineteen and
+     * five.
      *
      * The number is no longer in this test's NAME. It used to be, and it was wrong -- it said sixteen while the registries held fourteen --
      * because a count in a name is not checked by anything and goes stale the first time somebody adds a controller. The assertions are the
@@ -676,7 +688,7 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
      */
     public function test_the_two_registries_name_every_controller_of_the_slice(): void
     {
-        $this->assertCount(18, StaffIntegrationRoutes::controllers());
+        $this->assertCount(19, StaffIntegrationRoutes::controllers());
         $this->assertCount(5, StaffCostRoutes::controllers());
     }
 }

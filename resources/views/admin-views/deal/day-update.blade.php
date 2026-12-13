@@ -65,7 +65,7 @@
                                                        class="form-control" id="title"
                                                        data-required-msg="{{ translate('title_is_required') }}"
                                                        required
-                                                       placeholder="{{ translate('ex') }}: {{ translate('Daily Spotlight Deal') }}">
+                                                       placeholder="{{ translate('ex') }}: {{ translate('Daily_Spotlight_Deal') }}">
                                             </div>
                                         </div>
                                         <input type="hidden" name="lang[]" value="{{ $lang }}" id="lang">

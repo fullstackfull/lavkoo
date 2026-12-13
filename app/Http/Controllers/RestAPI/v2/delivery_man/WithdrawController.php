@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v2\delivery_man;
 
+use App\Enums\PagedList;
 use App\Enums\Wallet\CourierWithdrawalFiling;
 use App\Http\Controllers\Controller;
 use App\Models\WithdrawRequest;
@@ -45,8 +46,10 @@ class WithdrawController extends Controller
     public function getWithdrawListByApproved(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'offset' => 'required',
-            'limit' => 'required',
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES. Asked for alone, both reach
+            // ->paginate() unchecked, where a word is a TypeError and a page size below zero is a bare OFFSET no engine parses.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
             'type' => 'required|in:withdrawn,pending',
         ]);
         if ($validator->fails()) {

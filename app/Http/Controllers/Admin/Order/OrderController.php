@@ -16,6 +16,7 @@ use App\Events\OrderEditReturnPaymentEvent;
 use App\Events\RefundEvent;
 use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Services\CustomerWalletService;
 use App\Services\DigitalProductFileService;
@@ -60,6 +61,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\View as PdfView;
+use Illuminate\Support\Facades\Validator;
 use App\Repositories\OrderTransactionRepository;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Http\Requests\UploadDigitalFileAfterSellRequest;
@@ -78,6 +80,8 @@ use App\Services\Storefront\StorefrontCurrency;
 use App\Utils\CustomerManager;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
+use App\Services\Payments\DeliveryMoneyFacts;
+use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
 class OrderController extends BaseController
 {
@@ -277,7 +281,7 @@ class OrderController extends BaseController
              * sum that moves below is `$returnAmount`, the stored text.
              */
             if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
-                ToastMagic::error(translate('Return amount must be equal to return amount'));
+                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
                 return redirect()->back();
             }
             DB::beginTransaction();
@@ -288,7 +292,7 @@ class OrderController extends BaseController
             // amount back and the operator can try again.
             if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $returnAmount)) {
                 DB::rollBack();
-                ToastMagic::error(translate('Return amount must be equal to return amount'));
+                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
                 return redirect()->back();
             }
 
@@ -678,7 +682,17 @@ class OrderController extends BaseController
         RefundClaims                  $claims,
     ): JsonResponse
     {
+        // The posted status is one of the eight the column may hold. This screen asked nothing, so `order_status=banana` was stored, the
+        // lines were written `banana` too, their units were deducted a second time as if the parcel had gone back out, and the operator
+        // was answered `status_change_successfully`. The bulk action below has always asked, against a narrower list of its own.
+        if (!in_array($request['order_status'], Order::ORDER_STATUSES, true)) {
+            return response()->json(['status' => 0, 'message' => translate('unsupported_order_status')], 422);
+        }
+
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id']], relations: ['customer', 'seller.shop', 'deliveryMan', 'latestEditHistory']);
+        if (!$order) {
+            return response()->json(['status' => 0, 'message' => translate('Order_not_found')], 404);
+        }
 
         if (!$order['is_guest'] && !isset($order['customer'])) {
             return response()->json([
@@ -712,6 +726,17 @@ class OrderController extends BaseController
                 'status' => 0,
                 'message' => translate('Please mark as paid before delivered this order.'),
             ]);
+        }
+
+        // The same question the other four channels ask about the order's own money (D1-11). The gate above refuses a delivery while the
+        // money an ORDER EDIT owes is unpaid; this one is that rule one step earlier, for the order itself, and the reader answers it for
+        // every channel. Under the default reading this channel answers what it always answered -- nothing.
+        if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::ADMIN_PANEL, facts: new DeliveryMoneyFacts(
+            statusIsDelivered: $request['order_status'] == 'delivered',
+            paymentMethod: (string) $order['payment_method'],
+            paymentIsPaid: $order['payment_status'] == 'paid',
+        ))) {
+            return response()->json(['status' => 0, 'message' => translate($moneyFirst)]);
         }
 
         if ($request['order_status'] == 'delivered') {
@@ -966,6 +991,12 @@ class OrderController extends BaseController
 
     public function updateDeliverInfo(Request $request): RedirectResponse
     {
+        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']]);
+        if (!$order) {
+            ToastMagic::error(translate('Order_not_found'));
+            return back();
+        }
+
         $updateData = [
             'delivery_type' => 'third_party_delivery',
             'delivery_service_name' => $request['delivery_service_name'],
@@ -1016,8 +1047,24 @@ class OrderController extends BaseController
 
     public function updateAmountDate(Request $request): JsonResponse
     {
+        // The figure an operator types is money the platform will owe the courier: a number, never below zero. This screen asked nothing,
+        // so `field_val=-50` was recorded and the delivery then DEBITED the courier by fifty with no ledger row naming it, because
+        // `DeliveryManWalletService::creditTheDelivery()` adds the charge before it returns early on a charge of zero or less. A missing
+        // `field_val` wrote null into a NOT NULL column.
+        if ($request['field_name'] === 'deliveryman_charge' && Validator::make($request->all(), [
+            'field_val' => ['required', ...Order::DELIVERY_CHARGE_RULES],
+        ])->fails()) {
+            return response()->json(['status' => 0, 'message' => translate('delivery_charge_cannot_be_less_than_zero')], 422);
+        }
+
         $userId = 0;
         $status = $this->orderRepo->updateAmountDate(request: $request, userId: $userId, userType: 'admin');
+        // Nothing was written -- the field is not one this screen edits, or the order is not there -- so the courier is not told about a
+        // change that did not happen. The 403 was already answered; the notification below used to go out beside it, and the message said
+        // the charge had been added. The seller's own twin has always returned here.
+        if (!$status) {
+            return response()->json(['status' => 0, 'message' => translate('invalid_request')], 403);
+        }
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']], relations: ['customer', 'deliveryMan']);
 
         $fieldName = $request['field_name'];
@@ -1045,7 +1092,21 @@ class OrderController extends BaseController
 
     public function updatePaymentStatus(Request $request): JsonResponse
     {
+        // The posted status is one of the two the column may hold. It was written straight through: `payment_status=banana` was stored
+        // and answered `status_change_successfully`, and a request carrying no `payment_status` at all reached the UPDATE with null and
+        // was a 500 on a column that is NOT NULL. The three API routes that change this status have asked `in:paid,unpaid` all along;
+        // both panels asked nothing.
+        if (!in_array($request['payment_status'], Order::PAYMENT_STATUSES, true)) {
+            return response()->json([
+                'status' => 0,
+                'message' => translate('payment_status_must_be_paid_or_unpaid'),
+            ], 422);
+        }
+
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$order) {
+            return response()->json(['status' => 0, 'message' => translate('Order_not_found')], 404);
+        }
 
         if ($order['is_guest'] == '0' && !isset($order['customer'])) {
             return response()->json([
@@ -1079,6 +1140,11 @@ class OrderController extends BaseController
     public function uploadDigitalFileAfterSell(UploadDigitalFileAfterSellRequest $request): RedirectResponse
     {
         $orderDetails = $this->orderDetailRepo->getFirstWhere(['id' => $request['order_id']]);
+        if (!$orderDetails) {
+            ToastMagic::error(translate('Order_not_found'));
+            return back();
+        }
+
         $digitalFileAfterSell = $this->digitalFiles->replace(oldName: $orderDetails['digital_file_after_sell'], file: $request->file('digital_file_after_sell'));
 
         if ($this->orderDetailRepo->update(id: $orderDetails['id'], data: ['digital_file_after_sell' => $digitalFileAfterSell])) {

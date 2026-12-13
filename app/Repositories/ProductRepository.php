@@ -508,9 +508,31 @@ class ProductRepository implements ProductRepositoryInterface
         })->get();
     }
 
-    public function getTopRatedList(array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
+    /**
+     * Keeps only the rows a caller's `whereIn` names, column by column.
+     *
+     * `getTopSellList()` has declared `array $whereIn` since it was written and applied it nowhere, so a caller that passed one
+     * was answered the unbounded list -- which is a dangerous shape for a parameter whose whole purpose is to narrow. It is
+     * implemented here once and `getTopRatedList()` is given the same parameter, because the two are read as a pair by every
+     * dashboard that shows them and a bound that one honours and the other drops is the gap this closes.
+     *
+     * @param  array<string, array<int|string>>  $whereIn
+     */
+    private function keepOnly(Builder $query, array $whereIn): Builder
+    {
+        foreach ($whereIn as $column => $values) {
+            $query->whereIn($query->qualifyColumn($column), $values);
+        }
+
+        return $query;
+    }
+
+    public function getTopRatedList(array $filters = [], array $whereIn = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
         $query = $this->product->with($relations)->where($filters)
+            ->when($whereIn, function ($query) use ($whereIn) {
+                return $this->keepOnly(query: $query, whereIn: $whereIn);
+            })
             ->with('reviews', function ($query) {
                 return $query->whereHas('product', function ($query) {
                     $query->active();
@@ -520,7 +542,22 @@ class ProductRepository implements ProductRepositoryInterface
                 return $query->whereNull('delivery_man_id');
             }])
             ->withAvg('rating as ratings_average', 'rating')
-            ->having('reviews_count', '>', 0)
+            // The same condition as the count above, asked as a clause every engine parses: at least one review that is not a
+            // courier's. It was `having('reviews_count', '>', 0)` with no `group by`, and `reviews_count` is the alias of a
+            // `withCount` subquery, not an aggregate of this query. Measured on the engines rather than assumed:
+            //
+            // | engine | what it answered |
+            // | --- | --- |
+            // | MariaDB, `sql_mode=STRICT_TRANS_TABLES` | answers, filtered correctly |
+            // | MariaDB, `sql_mode=ONLY_FULL_GROUP_BY` -- MySQL 8's own default | `ERROR 1463 Non-grouping field is used in HAVING clause` |
+            // | SQLite | `General error: 1 HAVING clause on a non-aggregate query` |
+            //
+            // So the seller app's most-popular list, the admin dashboard's two lists and the vendor dashboard's were a 500 on
+            // a default production server, and the lenient server this application ships `'strict' => false` for was the only
+            // place they worked. `top_delivery_man` in the v3 seller controller carries the same note about the same family.
+            ->whereHas('reviews', function ($query) {
+                return $query->whereNull('delivery_man_id');
+            })
             ->orderByDesc('reviews_count');
 
         $result = $query->get();
@@ -546,6 +583,9 @@ class ProductRepository implements ProductRepositoryInterface
     public function getTopSellList(array $orderBy = [], array $filters = [], array $whereHas = [], array $whereIn = [], array $whereNotIn = [], array $relations = [], array $withCount = [], array $withSum = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
         $query = $this->product->with($relations)
+            ->when($whereIn, function ($query) use ($whereIn) {
+                return $this->keepOnly(query: $query, whereIn: $whereIn);
+            })
             ->when(isset($filters['added_by']) && $this->isAddedByInHouse(addedBy: $filters['added_by']), function ($query) {
                 return $query->where(['added_by' => 'admin']);
             })->when(isset($filters['added_by']) && !$this->isAddedByInHouse($filters['added_by']), function ($query) use ($filters) {

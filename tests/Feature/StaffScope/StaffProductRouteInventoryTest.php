@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\StaffScope;
 
+use App\Http\Controllers\Admin\POS\POSOrderController;
 use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Http\Controllers\Admin\Promotion\BannerController;
+use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Services\Staff\StaffOrderRoutes;
 use App\Services\Staff\StaffProductRoutes;
 use App\Services\Staff\StaffCostRoutes;
@@ -88,6 +90,30 @@ class StaffProductRouteInventoryTest extends TestCase
             $this->assertNotSame('', trim($entry['reason']), $controller);
             $this->assertContains($entry['slice'], ['slice 2', 'slice 3', 'slice 4', 'slice 5', 'slice 6'], $controller);
         }
+    }
+
+    /**
+     * The scan follows the four markers that name a CALL one delegation hop out, which is what this route needs: `POSOrderController::placeOrder`
+     * reads no product itself and asks `App\Services\Pos\TillSaleWriter` to, so while the scan read an action's own source alone this route read
+     * as touching no product at all, and the controller had to be carried in the hand table instead.
+     */
+    public function test_a_route_whose_service_reads_the_products_is_found_though_its_own_body_reads_none(): void
+    {
+        $this->assertSame(['POST admin/pos/order-place'], $this->scanner->controllers()[POSOrderController::class]['productRoutes']);
+    }
+
+    /**
+     * And the half that is deliberately NOT followed. `product id in the request` is a bare string, and one hop out of
+     * `ThemeBuilderController::index` it lands on `'product_ids' => ['type' => 'resource', 'label' => 'choose_products']` in
+     * `App\Services\Theme\SectionRegistry`'s field schema -- the NAME of a field a saved section may hold, not a product this screen reads.
+     * Measured: with that marker in the hop, `GET admin/theme/builder` entered the survey on it.
+     */
+    public function test_a_marker_that_matches_a_bare_string_is_not_followed_into_a_service(): void
+    {
+        $reading = $this->scanner->controllers()[ThemeBuilderController::class]['productRoutes'];
+
+        $this->assertNotContains('GET admin/theme/builder', $reading);
+        $this->assertSame(['GET admin/theme/builder/resources', 'GET admin/theme/builder/resource-labels'], $reading);
     }
 
     /** @return array<string, list<class-string>> the controllers the survey says a slice scoped, by slice */

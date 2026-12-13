@@ -9,13 +9,10 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\WebConfigKey;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\DigitalProductUploadRequest;
-use App\Http\Requests\API\v3\ProductAddRequest;
-use App\Http\Requests\API\v3\ProductUpdateRequest;
 use App\Http\Requests\API\v3\ProductUploadImageRequest;
 use App\Models\Author;
 use App\Models\BusinessSetting;
@@ -37,11 +34,15 @@ use App\Models\Tag;
 use App\Models\Translation;
 use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Catalogue\ShelfQuantity;
 use App\Services\DigitalProductFileService;
 use App\Services\Marketplace\BrandRegistryService;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\ProductService;
+use App\Services\StockClearanceProductService;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
 use App\Traits\ProductTrait;
@@ -53,13 +54,18 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Validator as ValidatorInstance;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Catalog\TheVariantsASellerFormPosts;
+use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\UploadsAnInstallationWillTake;
 
 class ProductController extends Controller
 {
@@ -75,8 +81,7 @@ class ProductController extends Controller
         private readonly PublishingHouseRepositoryInterface        $publishingHouseRepo,
         private readonly DigitalProductAuthorRepositoryInterface   $digitalProductAuthorRepo,
         private readonly DigitalProductPublishingHouseRepository   $digitalProductPublishingHouseRepo,
-        private readonly StockClearanceProductRepositoryInterface  $stockClearanceProductRepo,
-        private readonly StockClearanceSetupRepositoryInterface    $stockClearanceSetupRepo,
+        private readonly StockClearanceProductService             $stockClearanceProductService,
         private readonly ProductRepositoryInterface                $productRepo,
         private readonly BrandRepositoryInterface                  $brandRepo,
         private readonly ProductService                            $productService,
@@ -84,6 +89,7 @@ class ProductController extends Controller
         private readonly RestockProductRepositoryInterface         $restockProductRepo,
         private readonly RestockProductCustomerRepositoryInterface $restockProductCustomerRepo,
         private readonly DigitalProductFileService                 $digitalFiles,
+        private readonly TheVariantsASellerFormPosts               $sellerFormVariants,
     )
     {
     }
@@ -155,6 +161,25 @@ class ProductController extends Controller
     }
 
     public function getVendorAllProducts($seller_id, Request $request): JsonResponse
+    {
+        return $this->theShopsOwnCatalogue(seller_id: $seller_id, request: $request, orderBeingEdited: null);
+    }
+
+    /**
+     * The shop's own catalogue, as both of the seller API's two lists of it answer.
+     *
+     * `getVendorAllProducts` and `editOrderVendorAllProducts` were two copies of this, 231 of 240 normalised lines identical -- the largest
+     * duplicate in the application by the measure of `docs/gcc/tools/which_figures_are_worked_out_twice.php`, which reported 2005 shared
+     * runs of 25 tokens between them. The nine lines that differed are the only thing the order-edit list needs: the quantities already on
+     * the order being edited are added back to each product's available stock, because a seller re-picking an order's lines may pick what
+     * that order already holds. Everything else -- the ownership check that stops a seller reading a competitor's catalogue, the market
+     * narrowing of A1-06 and K-09, the tax and clearance filters, the publisher and author indexes, the whole response shape -- had to be
+     * written twice and would have had to be corrected twice, which is the hazard the duplicate net was built to find.
+     *
+     * @param int|string $seller_id the shop whose catalogue is asked for; it must be the caller's own
+     * @param Order|null $orderBeingEdited the order whose lines a seller is re-picking, or nothing for the plain catalogue
+     */
+    private function theShopsOwnCatalogue($seller_id, Request $request, ?Order $orderBeingEdited): JsonResponse
     {
         // Ownership check: seller_api_auth proves WHO is calling, not WHICH shop they may read.
         // Without this an authenticated seller could still iterate {seller_id} and read a
@@ -314,12 +339,12 @@ class ProductController extends Controller
                     ->withAvg('rating as ratings_average', 'rating')
                     ->orderByDesc('reviews_count');
             })
-            ->when(($request['min_price'] != null && $request['min_price'] > 0), function ($query) use ($request) {
-                $minPrice = Convert::usdPaymentModule($request['min_price'] ?? 0, \request('currency_code'));
+            ->when((PriceFilter::askedFor($request['min_price'] ?? null) ?? 0) > 0, function ($query) use ($request) {
+                $minPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['min_price'] ?? null), \request('currency_code'));
                 return $query->where('unit_price', '>=', $minPrice);
             })
-            ->when(($request['max_price'] != null), function ($query) use ($request) {
-                $maxPrice = Convert::usdPaymentModule($request['max_price'] ?? 0, \request('currency_code'));
+            ->when(PriceFilter::askedFor($request['max_price'] ?? null) !== null, function ($query) use ($request) {
+                $maxPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['max_price'] ?? null), \request('currency_code'));
                 return $query->where('unit_price', '<=', $maxPrice);
             })
             ->when(isset($request['start_date']) && checkDateFormatInMDYAndTime(dateTime: $request['start_date']), function ($query) use ($request) {
@@ -375,9 +400,19 @@ class ProductController extends Controller
             ->latest()
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
-        $products->map(function ($product) {
+        $products->map(function ($product) use ($orderBeingEdited) {
             $product->digital_product_authors_names = $this->productService->getProductAuthorsInfo(product: $product)['names'];
             $product->digital_product_publishing_house_names = $this->productService->getProductPublishingHouseInfo(product: $product)['names'];
+
+            if ($orderBeingEdited) {
+                $currentStock = max(0, $product->current_stock);
+                $checkDetailsQty = collect($orderBeingEdited?->details)?->where('product_id', $product['id'])?->sum('qty') ?? 0;
+                if ($checkDetailsQty > 0) {
+                    $currentStock += $checkDetailsQty;
+                }
+                $product->current_stock = $currentStock;
+            }
+
             return $product;
         });
 
@@ -408,268 +443,13 @@ class ProductController extends Controller
         ], 200);
     }
 
-
     public function editOrderVendorAllProducts($seller_id, Request $request): JsonResponse
     {
-        // Ownership check: seller_api_auth proves WHO is calling, not WHICH shop they may read.
-        // Without this an authenticated seller could still iterate {seller_id} and read a
-        // competitor's full catalogue (IDOR).
-        $authSellerId = $request['seller']->id ?? null;
-        if ($authSellerId === null || (string) $authSellerId !== (string) $seller_id) {
-            return response()->json(['message' => translate('unauthorized')], 403);
-        }
-
-        $brandIds = json_decode($request['brand_ids'] ?? '', true);
-        $categoryIds = json_decode($request['category_ids'] ?? '', true);
-        $publishingHouseIds = json_decode($request['publishing_house_ids'] ?? '', true);
-        $authorIds = json_decode($request['author_ids'] ?? '', true);
-
-        $filterCategoryIds = json_decode($request['filter_category_ids'] ?? '', true);
-        $filterSubCategoryIds = json_decode($request['filter_sub_category_ids'] ?? '', true);
-        $filterSubSubCategoryIds = json_decode($request['filter_sub_sub_category_ids'] ?? '', true);
-        $filterProductTypes = json_decode($request['product_types'] ?? '', true);
-        $filterProductStatus = json_decode($request['product_status'] ?? '', true);
-
-        $request->merge(['filter_category_ids' => $filterCategoryIds]);
-        $request->merge(['filter_sub_category_ids' => $filterSubCategoryIds]);
-        $request->merge(['filter_sub_sub_category_ids' => $filterSubSubCategoryIds]);
-
-        $publishingHouseList = PublishingHouse::with(['publishingHouseProducts'])
-            ->whereHas('publishingHouseProducts.product', function ($query) {
-                return $query->active();
-            })
-            ->withCount(['publishingHouseProducts' => function ($query) {
-                return $query->whereHas('product', function ($query) {
-                    return $query->active();
-                });
-            }])->get();
-
-        $productIdsForPublisher = [];
-
-        foreach ($publishingHouseList as $publishingHouseGroup) {
-            if (!empty($publishingHouseGroup?->publishingHouseProducts)) {
-                foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                    $productIdsForPublisher[] = $publishingHouse->product_id;
-                }
-            }
-        }
-
-        $productIdsForUnknownPublisher = Product::active()->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForPublisher)->pluck('id')->toArray();
-
-        $authorList = Author::withCount(['digitalProductAuthor' => function ($query) {
-            return $query->whereHas('product', function ($query) {
-                return $query->active();
-            });
-        }])->get();
-
-        $productIdsForAuthor = [];
-
-        foreach ($authorList as $authorGroup) {
-            if (!empty($authorGroup?->digitalProductAuthor)) {
-                foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                    $productIdsForAuthor[] = $authorItem->product_id;
-                }
-            }
-        }
-
-        $productIdsForUnknownAuthor = Product::active()->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForAuthor)->pluck('id')->toArray();
-
-        // Held to the market the app is working in, inside the markets the token was granted, as the product list is (A1-06,
-        // K-09). Two more lists of the shop's own catalogue, reached by naming the shop's own id.
-        $products = $this->sellerMarkets->narrowToTheWorkingMarket(Product::when($request['offer_type'] == 'clearance_sale', function ($query) {
-            return $query->active();
-        }))->with(['brand', 'category', 'rating', 'tags', 'reviews', 'seoInfo', 'digitalVariation', 'digitalProductAuthors' => function ($query) {
-            return $query->with(['author']);
-        }, 'digitalProductPublishingHouse' => function ($query) {
-            return $query->with(['publishingHouse']);
-        }, 'clearanceSale' => function ($query) {
-            return $query->active();
-        }, 'taxVats' => function ($query) {
-            return $query->with(['tax'])->wherehas('tax', function ($query) {
-                return $query->where('is_active', 1);
-            });
-        }])
-            ->withCount('reviews')
-            ->where(['user_id' => $seller_id, 'added_by' => 'seller'])
-            ->when($request['search'], function ($query) use ($request) {
-                $key = searchTerms($request['search']);
-                foreach ($key as $value) {
-                    $query->where('name', 'like', "%{$value}%");
-                }
-            })->when($request['search'] && $request['offer_type'] == 'clearance_sale', function ($query) {
-                $clearanceSaleProductIds = StockClearanceProduct::pluck('product_id')->toArray();
-                return $query->whereNotIn('id', $clearanceSaleProductIds);
-            })
-            ->when(in_array($request['product_type'], ['physical', 'digital']), function ($query) use ($request) {
-                return $query->where(['product_type' => $request['product_type']]);
-            })
-            ->when(isset($request['product_types']) && is_array($filterProductTypes), function ($query) use ($request, $filterProductTypes) {
-                return $query->whereIn('product_type', $filterProductTypes);
-            })
-            ->when($request->has('brand_ids') && json_decode($request['brand_ids'] ?? '', true), function ($query) use ($request) {
-                $query->whereIn('brand_id', json_decode($request['brand_ids'] ?? '', true));
-            })
-            ->when($request->has('category_ids') && $categoryIds, function ($query) use ($categoryIds) {
-                $query->where(function ($query) use ($categoryIds) {
-                    return $query->whereIn('category_id', $categoryIds)
-                        ->orWhereIn('sub_category_id', $categoryIds)
-                        ->orWhereIn('sub_sub_category_id', $categoryIds);
-                });
-            })
-            ->when($request->has('filter_category_ids') && !empty($filterCategoryIds) && is_array($filterCategoryIds) && count($filterCategoryIds) > 0,
-                function ($query) use ($request) {
-                    return \App\Utils\ProductManager::filterQueryForCategoryWithSubCategories(
-                        request: $request,
-                        query: $query,
-                        productAddedBy: isset($request['added_by']) && $this->isAddedByInHouse(addedBy: $request['added_by']) ? 'admin' : 'seller',
-                        productUserID: isset($request['added_by']) && !$this->isAddedByInHouse(addedBy: $request['added_by']) && isset($request['seller_id']) ? $request['seller_id'] : 0
-                    );
-                }
-            )
-            ->when(isset($request['status']), function ($query) use ($request) {
-                return $query->where('status', $request['status']);
-            })
-            ->when(isset($request['product_status']) && is_array($filterProductStatus), function ($query) use ($request, $filterProductStatus) {
-                return $query->whereIn('status', $filterProductStatus);
-            })
-            ->when(isset($request['request_status']), function ($query) use ($request) {
-                return $query->where('request_status', $request['request_status']);
-            })
-            ->when(isset($request['filter_sort_by']) && $request['filter_sort_by'] == 'latest', function ($query) use ($request) {
-                return $query->orderBy('id', 'desc');
-            })
-            ->when(isset($request['filter_sort_by']) && $request['filter_sort_by'] == 'oldest', function ($query) use ($request) {
-                return $query->orderBy('id', 'asc');
-            })
-            ->when(isset($request['filter_sort_by']) && $request['filter_sort_by'] == 'best-selling', function ($query) use ($request) {
-                return $query->withCount([
-                    'orderDetails' => function ($query) {
-                        return $query->where('delivery_status', 'delivered')->whereDoesntHave('refundStatus', function ($query) {
-                            return $query->where(['status' => 'approved']);
-                        });
-                    },
-                    'orderDetails as totalSoldAmount' => function ($query) {
-                        return $query->select(DB::raw('SUM(qty * price)'))
-                            ->where('delivery_status', 'delivered')
-                            ->whereDoesntHave('refundStatus', function ($query) {
-                                return $query->where(['status' => 'approved']);
-                            });
-                    }
-                ])->orderBy('order_details_count', 'desc');
-            })
-            ->when(isset($request['filter_sort_by']) && $request['filter_sort_by'] == 'most-favorite', function ($query) use ($request) {
-                return $query->with('reviews', function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        $query->active();
-                    });
-                })
-                    ->withCount(['reviews' => function ($query) {
-                        return $query->whereNull('delivery_man_id');
-                    }])
-                    ->withAvg('rating as ratings_average', 'rating')
-                    ->orderByDesc('reviews_count');
-            })
-            ->when(($request['min_price'] != null && $request['min_price'] > 0), function ($query) use ($request) {
-                $minPrice = Convert::usdPaymentModule($request['min_price'] ?? 0, \request('currency_code'));
-                return $query->where('unit_price', '>=', $minPrice);
-            })
-            ->when(($request['max_price'] != null), function ($query) use ($request) {
-                $maxPrice = Convert::usdPaymentModule($request['max_price'] ?? 0, \request('currency_code'));
-                return $query->where('unit_price', '<=', $maxPrice);
-            })
-            ->when(isset($request['start_date']) && checkDateFormatInMDYAndTime(dateTime: $request['start_date']), function ($query) use ($request) {
-                return $query->whereDate('created_at', '>=', Carbon::createFromFormat('m/d/Y h:i:s A', $request['start_date']));
-            })
-            ->when(isset($request['end_date']) && checkDateFormatInMDYAndTime(dateTime: $request['end_date']), function ($query) use ($request) {
-                return $query->whereDate('created_at', '<=', Carbon::createFromFormat('m/d/Y h:i:s A', $request['end_date']));
-            })
-            ->when($request->has('publishing_house_ids') && !empty($publishingHouseIds), function ($query) use ($request, $productIdsForUnknownPublisher, $publishingHouseIds) {
-                $publishingHouseList = PublishingHouse::whereIn('id', $publishingHouseIds)->with(['publishingHouseProducts'])->withCount(['publishingHouseProducts' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-                $publishingHouseProductIds = [];
-
-                foreach ($publishingHouseList as $publishingHouseGroup) {
-                    if (!empty($publishingHouseGroup?->publishingHouseProducts)) {
-                        foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                            $publishingHouseProductIds[] = $publishingHouse->product_id;
-                        }
-                    }
-                }
-
-                if (in_array(0, $publishingHouseIds)) {
-                    $publishingHouseProductIds = array_merge($publishingHouseProductIds, $productIdsForUnknownPublisher);
-                }
-
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $publishingHouseProductIds);
-            })
-            ->when($request->has('author_ids') && !empty($authorIds) && is_array($authorIds), function ($query) use ($request, $productIdsForUnknownAuthor, $authorIds) {
-                $authorList = Author::whereIn('id', $authorIds)->withCount(['digitalProductAuthor' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-
-                $authorProductIds = [];
-                foreach ($authorList as $authorGroup) {
-                    if (!empty($authorGroup?->digitalProductAuthor)) {
-                        foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                            $authorProductIds[] = $authorItem->product_id;
-                        }
-                    }
-                }
-                if (in_array(0, $authorIds)) {
-                    $authorProductIds = array_merge($authorProductIds, $productIdsForUnknownAuthor);
-                }
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $authorProductIds);
-            })
-            ->latest()
-            ->paginate($request['limit'], ['*'], 'page', $request['offset']);
-
-        $order = Order::where('id', $request['order_id'])->first();
-        $products->map(function ($product) use ($order) {
-            $product->digital_product_authors_names = $this->productService->getProductAuthorsInfo(product: $product)['names'];
-            $product->digital_product_publishing_house_names = $this->productService->getProductPublishingHouseInfo(product: $product)['names'];
-            if ($order) {
-                $currentStock = max(0, $product->current_stock);
-                $checkDetailsQty = collect($order?->details)?->where('product_id', $product['id'])?->sum('qty') ?? 0;
-                if ($checkDetailsQty > 0) {
-                    $currentStock += $checkDetailsQty;
-                }
-                $product->current_stock = $currentStock;
-            }
-            return $product;
-        });
-
-        $productsFinal = Helpers::product_data_formatting($products->items(), true);
-
-        return response()->json([
-            'total_size' => $products->total(),
-            'limit' => (int)$request['limit'],
-            'offset' => (int)$request['offset'],
-            'products' => $productsFinal,
-            'brand_ids' => $request->has('brand_ids') ? $brandIds : null,
-            'category_ids' => $request->has('category_ids') ? $categoryIds : null,
-            'product_type' => $request['product_type'] ?? null,
-            'search' => $request['search'] ?? null,
-            'max_price' => $request['max_price'] ?? null,
-            'min_price' => $request['min_price'] ?? null,
-            'start_date' => $request['start_date'] ?? null,
-            'end_date' => $request['end_date'] ?? null,
-            'offer_type' => $request['offer_type'] ?? null,
-            'publishing_house_ids' => $request->has('publishing_house_ids') ? $publishingHouseIds : null,
-            'author_ids' => $request->has('author_ids') ? $authorIds : null,
-            'filter_category_ids' => $request->has('filter_category_ids') ? $filterCategoryIds : null,
-            'filter_sub_category_ids' => $request->has('filter_sub_category_ids') ? $filterSubCategoryIds : null,
-            'filter_sub_sub_category_ids' => $request->has('filter_sub_sub_category_ids') ? $filterSubSubCategoryIds : null,
-            'status' => $request['status'] ?? null,
-            'request_status' => $request['request_status'] ?? null,
-            'filter_sort_by' => $request['filter_sort_by'] ?? null,
-        ], 200);
+        return $this->theShopsOwnCatalogue(
+            seller_id: $seller_id,
+            request: $request,
+            orderBeingEdited: Order::where('id', $request['order_id'])->first(),
+        );
     }
 
     public function details(Request $request, $id): JsonResponse
@@ -709,11 +489,15 @@ class ProductController extends Controller
         $seller = $request->seller;
         $stockLimit = $seller['stock_limit'] <= 0 ? getWebConfig(name: 'stock_limit') : $seller['stock_limit'];
 
-        $products = Product::withCount('reviews')
+        $ofThisShop = Product::withCount('reviews')
             ->with(['seoInfo', 'digitalProductAuthors', 'digitalProductPublishingHouse', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])
-            ->where(['added_by' => 'seller', 'user_id' => $seller->id, 'product_type' => 'physical', 'request_status' => 1])
+            ->where(['added_by' => 'seller', 'user_id' => $seller->id, 'product_type' => 'physical', 'request_status' => 1]);
+
+        // Narrowed to the markets this token holds, as `products/list` is: a shelf count is a figure of the catalogue, and the
+        // shop's catalogue is not one list on this screen and another on that one (K-09).
+        $products = $this->sellerMarkets->narrowQuery($ofThisShop)
             ->when($stockLimit <= 0, function ($query) {
                 return $query->where('current_stock', 0);
             })
@@ -830,12 +614,15 @@ class ProductController extends Controller
             'meta_image' => [new StoredFileNames()],
             'discount_type' => 'required|in:percent,flat',
             'lang' => 'required',
-            'unit_price' => 'required|min:1',
+            // `numeric` is what makes the bound measure the price's VALUE: without it Laravel measures the string's LENGTH, so
+            // this `min:1` refused a one-character post and nothing else, and `abc`, `-7` and `0` were taken as a selling price.
+            // The rule is the one the panel's two forms have always asked.
+            'unit_price' => 'required|numeric|gt:0',
             'discount' => 'required|gt:-1',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
             'minimum_order_qty' => 'required|numeric|min:1',
-        ], [
+        ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
             'name.required' => translate('Product name is required!'),
             'unit.required_if' => translate('Unit is required!'),
             'category_id.required' => translate('category is required!'),
@@ -843,6 +630,8 @@ class ProductController extends Controller
             'images.required' => translate('Product images is required!'),
             'image.required' => translate('Product thumbnail is required!'),
             'code.required' => translate('Code is required!'),
+            'code.min' => translate('code_with_a_minimum_length_requirement_of_6_characters'),
+            'code.max' => translate('please_ensure_your_code_does_not_exceed_20_characters'),
             'minimum_order_qty.required' => translate('The minimum order quantity is required!'),
             'minimum_order_qty.min' => translate('The minimum order quantity must be positive!'),
         ]);
@@ -852,68 +641,7 @@ class ProductController extends Controller
         $validator->after($this->brandClaimGuard($request, $seller));
         $validator->after($this->marketGuard());
 
-        $taxData = $this->getTaxSystemType();
-        $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
-
-        if ($productWiseTax && (!isset($request['tax_ids']) || empty(json_decode($request['tax_ids'], true)))) {
-            $validator->after(function ($validator) {
-                $validator->errors()->add('tax', translate('Please_add_your_product_tax') . '!');
-            });
-        }
-        $disallowedExtensions = getDisallowedExtensionsListArray();
-        if ($request['preview_file']) {
-            $extension = '';
-            if (is_string($request['preview_file'])) {
-                $extension = strtolower(pathinfo($request['preview_file'], PATHINFO_EXTENSION));
-            } elseif ($request['preview_file'] instanceof \Illuminate\Http\UploadedFile) {
-                $extension = strtolower($request['preview_file']->getClientOriginalExtension());
-            }
-            if (in_array($extension, $disallowedExtensions) &&  env('APP_MODE', 'dev') == 'demo') {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                });
-            }elseif (in_array($extension, $disallowedExtensions)) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('The_uploaded_file_type_is_not_supported') . '!');
-                });
-            }
-        }
-        if ($request['product_type'] == 'digital') {
-            $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
-            $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
-            foreach ($digitalFileCombinations as $combinationKey => $combination) {
-                foreach ($combination as $item) {
-                    $string = $combinationKey . '-' . str_replace(' ', '', $item);
-                    $uniqueKey = strtolower(str_replace('-', '_', $string));
-                    $fileItem = $request->file('digital_files_' . $uniqueKey);
-
-                    if ($fileItem) {
-                        $extension = '';
-                        if (is_string($fileItem)) {
-                            $extension = strtolower(pathinfo($fileItem, PATHINFO_EXTENSION));
-                        } elseif ($fileItem instanceof \Illuminate\Http\UploadedFile) {
-                            $extension = strtolower($fileItem->getClientOriginalExtension());
-                        }
-                        if (in_array($extension, $disallowedExtensions) &&  env('APP_MODE', 'dev') == 'demo') {
-                            $validator->after(function ($validator) {
-                                $validator->errors()->add('digital_files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                            });
-                        } elseif (in_array($extension, $disallowedExtensions)) {
-                            $validator->after(function ($validator) {
-                                $validator->errors()->add('digital_files', translate('The_uploaded_file_type_is_not_supported'). '!');
-                            });
-                        }
-                    }
-                }
-            }
-        }
-        $discount = $request['discount_type'] == 'percent' ? (($request['unit_price'] / 100) * $request['discount']) : $request['discount'];
-
-        if ($request['unit_price'] <= $discount) {
-            $validator->after(function ($validator) {
-                $validator->errors()->add('unit_price', translate('Discount can not be more or equal to the price!'));
-            });
-        }
+        $this->refuseWhatBothOfThisApisProductFormsRefuse(request: $request, validator: $validator);
 
         $category = [];
         if ($request['category_id'] != null) {
@@ -963,22 +691,7 @@ class ProductController extends Controller
         ];
 
         if ($request['product_type'] == 'digital' && $request['digital_product_type'] == 'ready_product' && $request['digital_file_ready']) {
-            $digitalFileExtension = '';
-            if (is_string($request['digital_file_ready'])) {
-                $digitalFileExtension = strtolower(pathinfo($request['digital_file_ready'], PATHINFO_EXTENSION));
-            } elseif ($request['digital_file_ready'] instanceof \Illuminate\Http\UploadedFile) {
-                $digitalFileExtension = strtolower($request['digital_file_ready']->getClientOriginalExtension());
-            }
-            if (in_array($digitalFileExtension, $disallowedExtensions) && env('APP_MODE', 'dev') == 'demo') {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                });
-            }
-            if(in_array($digitalFileExtension, $disallowedExtensions)) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('The_uploaded_file_type_is_not_supported') . '!');
-                });
-            }
+            $this->refuseAReadyDigitalFileTheInstallationWillNotTake(request: $request, validator: $validator);
             $productArray['digital_file_ready'] = $request['digital_file_ready'];
             $productArray['digital_file_ready_storage_type'] = $storage;
         }
@@ -990,83 +703,28 @@ class ProductController extends Controller
             $productArray['colors'] = $request['product_type'] == 'physical' ? json_encode($colors) : json_encode([]);
         }
 
-        $choiceOptions = [];
-        $requestChoiceNoIndex = 0;
-        if ($request->has('choice')) {
-            foreach ($requestChoiceNo as $key => $no) {
-                $str = 'choice_options_' . $no;
-                $optionValues = $request[$str];
-                // An attribute whose options were removed before saving must not persist an empty,
-                // unusable variation attribute (keeps parity with the web ProductService fix).
-                if (empty($optionValues)) {
-                    $requestChoiceNoIndex++;
-                    continue;
-                }
-                $item = [];
-                $item['name'] = 'choice_' . $no;
-                $item['title'] = $requestChoiceArray[$requestChoiceNoIndex] ?? ('choice_' . $no);
-                $item['options'] = $optionValues;
-                $choiceOptions[] = $item;
-                $requestChoiceNoIndex++;
-            }
-        }
+        $choiceOptions = $this->sellerFormVariants->attributesPostedFor(
+            request: $request,
+            attributeNumbers: $requestChoiceNo,
+            titles: $requestChoiceArray,
+        );
         $productArray['choice_options'] = $request['product_type'] == 'physical' ? json_encode($choiceOptions) : json_encode([]);
 
-        //combinations start
-        $options = [];
-        if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
-            $colors_active = 1;
-            $options[] = $requestColors;
-        }
-        if ($request->has('choice_no')) {
-            foreach ($requestChoiceNo as $key => $no) {
-                $name = 'choice_options_' . $no;
-                $optionValues = $request[$name];
-                // Skip an attribute emptied by removal so it doesn't collapse the whole
-                // variation set (an empty factor zeroes the cartesian product).
-                if (empty($optionValues)) {
-                    continue;
-                }
-                $options[] = $optionValues;
-            }
-        }
-
-        //Generates the combinations of customer choice options
-        $combinations = Helpers::combinations($options);
-        $variations = [];
-        $stock_count = 0;
-        if (count($combinations[0]) > 0) {
-
-            foreach ($combinations as $combination) {
-                $str = '';
-                foreach ($combination as $k => $item) {
-                    if ($k > 0) {
-                        $str .= '-' . str_replace(' ', '', $item);
-                    } else {
-                        if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
-                            $color_name = Color::where('code', $item)->first()->name ?? '';
-                            $str .= $color_name;
-                        } else {
-                            $str .= str_replace(' ', '', $item);
-                        }
-                    }
-                }
-                $item = [];
-                $item['type'] = $str;
-                $item['price'] = Convert::usd(abs($request['price_' . str_replace('.', '_', $str)]));
-                $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
-                $item['qty'] = $request['qty_' . str_replace('.', '_', $str)];
-
-                $variations[] = $item;
-                $stock_count += $item['qty'];
-            }
-        } else {
-            $stock_count = (int)$request['current_stock'];
-        }
-
+        // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
+        // refusal was returned, so `qty_Red = 'banana'` was `Unsupported operand types: int + string` -- a 500 -- however the
+        // rules read. Nothing between here and where this stood registers anything further on the validator, so the refusal
+        // is the same refusal; it is only produced before the figures are added up instead of after.
         if ($validator->errors()->count() > 0) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
+
+        $variants = $this->sellerFormVariants->variantsPostedFor(
+            request: $request,
+            colors: $requestColors,
+            attributeNumbers: $requestChoiceNo,
+        );
+        $variations = $variants['variations'];
+        $stock_count = $variants['stock_count'];
 
         $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
         $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
@@ -1076,7 +734,6 @@ class ProductController extends Controller
             $previewFile = $this->fileUpload(dir: 'product/preview/', format: $request['preview_file']->getClientOriginalExtension(), file: $request['preview_file']);
         }
 
-        //combinations end
         $productArray += [
             'variation' => $request['product_type'] == 'physical' ? json_encode($variations) : json_encode([]),
             'unit_price' => Convert::usd($request['unit_price']),
@@ -1085,7 +742,11 @@ class ProductController extends Controller
             'discount_type' => $request['discount_type'],
 
             'attributes' => $request['product_type'] == 'physical' ? json_encode($requestChoiceAttributes) : json_encode([]),
-            'current_stock' => $request['product_type'] == 'physical' ? abs($stock_count) : 999999999,
+            // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
+            // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
+            // became a shelf of +5. `PostedProductFigures::rules()` now refuses both before this line, which
+            // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
+            'current_stock' => $request['product_type'] == 'physical' ? $stock_count : 999999999,
 
             'video_provider' => 'youtube',
             'video_url' => $request['video_url'],
@@ -1145,7 +806,7 @@ class ProductController extends Controller
         $this->getAddTaxData(
             taxableType: \App\Models\Product::class,
             taxableId: $product->id,
-            taxIds: json_decode($request['tax_ids'], true)
+            taxIds: json_decode($request['tax_ids'] ?? '[]', true) ?? []
         );
 
         return response()->json(['message' => translate('successfully product added!'), 'request' => $request->all()], 200);
@@ -1269,10 +930,11 @@ class ProductController extends Controller
     {
         $storage = config('filesystems.disks.default') ?? 'public';
         $seller = $request->seller;
-        $product = Product::with(['digitalVariation', 'seoInfo'])->withCount('reviews')->ofSeller(sellerId: $seller->id)->find($id);
-        if (!$product) {
-            return $this->recordNotFound(code: 'product', message: 'product_not_found');
-        }
+        // One lookup, not two. This had read the product twice: `Product::ofSeller(sellerId:)` -- which is
+        // `where(['added_by' => 'seller', 'user_id' => $sellerId])`, see `Product::scopeOfSeller()` -- and then
+        // `productOfThisShop()`, whose own `where` is that same pair plus the market grant. Both refusals answer the
+        // identical 404 body, `{errors:[{code:'product',message:translate('product_not_found')}]}`, so the first read
+        // refused nothing the second does not and cost a query and a second eager load of the relations per update.
         $product = $this->productOfThisShop($request, Product::with(['digitalVariation', 'seoInfo'])->withCount('reviews'), $id);
 
         if ($product === null) {
@@ -1287,7 +949,10 @@ class ProductController extends Controller
             'unit' => 'required_if:product_type,==,physical',
             'discount_type' => 'required|in:percent,flat',
             'lang' => 'required',
-            'unit_price' => 'required|min:1',
+            // `numeric` is what makes the bound measure the price's VALUE: without it Laravel measures the string's LENGTH, so
+            // this `min:1` refused a one-character post and nothing else, and `abc`, `-7` and `0` were taken as a selling price.
+            // The rule is the one the panel's two forms have always asked.
+            'unit_price' => 'required|numeric|gt:0',
             'discount' => 'required|gt:-1',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty' => 'required|numeric|min:1',
@@ -1297,94 +962,22 @@ class ProductController extends Controller
             'color_image' => [new StoredFileNames()],
             'digital_file_ready' => [new StoredFileNames()],
             'meta_image' => [new StoredFileNames()],
-        ], [
-            'name.required' => 'Product name is required!',
-            'category_id.required' => 'category  is required!',
-            'unit.required_if' => 'Unit is required!',
-            'code.min' => 'The code must be positive!',
-            'code.digits_between' => 'The code must be minimum 6 digits!',
-            'code.required' => 'Product code sku is required!',
-            'minimum_order_qty.required' => 'The minimum order quantity is required!',
-            'minimum_order_qty.min' => 'The minimum order quantity must be positive!',
+        ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
+            'name.required' => translate('Product name is required!'),
+            'category_id.required' => translate('category is required!'),
+            'unit.required_if' => translate('Unit is required!'),
+            'code.required' => translate('Product code sku is required!'),
+            'code.min' => translate('code_with_a_minimum_length_requirement_of_6_characters'),
+            'code.max' => translate('please_ensure_your_code_does_not_exceed_20_characters'),
+            'minimum_order_qty.required' => translate('The minimum order quantity is required!'),
+            'minimum_order_qty.min' => translate('The minimum order quantity must be positive!'),
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
 
         $validator->after($this->brandClaimGuard($request, $seller));
 
-        $taxData = $this->getTaxSystemType();
-        $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
-        if ($productWiseTax && (!isset($request['tax_ids']) || empty(json_decode($request['tax_ids'], true)))) {
-            $validator->after(function ($validator) {
-                $validator->errors()->add('tax', translate('Please_add_your_product_tax') . '!');
-            });
-        }
-
-        $disallowedExtensions = getDisallowedExtensionsListArray();
-        if ($request['preview_file']) {
-            $extension = '';
-            if (is_string($request['preview_file'])) {
-                $extension = strtolower(pathinfo($request['preview_file'], PATHINFO_EXTENSION));
-            } elseif ($request['preview_file'] instanceof \Illuminate\Http\UploadedFile) {
-                $extension = strtolower($request['preview_file']->getClientOriginalExtension());
-            }
-
-            if (in_array($extension, $disallowedExtensions) && env('APP_MODE', 'dev') == 'demo') {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                });
-            }
-            if (in_array($extension, $disallowedExtensions)) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('The_uploaded_file_type_is_not_supported') . '!');
-                });
-            }
-        }
-
-        // Digital files validation
-        if ($request['product_type'] == 'digital') {
-            $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
-            $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
-            foreach ($digitalFileCombinations as $combinationKey => $combination) {
-                foreach ($combination as $item) {
-                    $string = $combinationKey . '-' . str_replace(' ', '', $item);
-                    $uniqueKey = strtolower(str_replace('-', '_', $string));
-                    $fileItem = $request->file('digital_files_' . $uniqueKey);
-                    if ($fileItem) {
-                        $extension = '';
-                        if (is_string($fileItem)) {
-                            $extension = strtolower(pathinfo($fileItem, PATHINFO_EXTENSION));
-                        } elseif ($fileItem instanceof \Illuminate\Http\UploadedFile) {
-                            $extension = strtolower($fileItem->getClientOriginalExtension());
-                        }
-                        if (in_array($extension, $disallowedExtensions) && env('APP_MODE', 'dev') == 'demo') {
-                            $validator->after(function ($validator) {
-                                $validator->errors()->add('digital_files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                            });
-                        } elseif (in_array($extension, $disallowedExtensions)) {
-                            $validator->after(function ($validator) {
-                                $validator->errors()->add('digital_files', translate('The_uploaded_file_type_is_not_supported') . '!');
-                            });
-                        }
-                    }
-                }
-            }
-        }
-
-        if ($request['discount_type'] == 'percent') {
-            $discount = ($request['unit_price'] / 100) * $request['discount'];
-        } else {
-            $discount = $request['discount'];
-        }
-
-        if ($request['unit_price'] <= $discount) {
-            $validator->after(function ($validator) {
-                $validator->errors()->add(
-                    'unit_price',
-                    translate('Discount can not be more or equal to the price!')
-                );
-            });
-        }
+        $this->refuseWhatBothOfThisApisProductFormsRefuse(request: $request, validator: $validator);
 
         $requestLanguage = json_decode($request['lang'], true);
         $requestName = json_decode($request['name'], true);
@@ -1476,23 +1069,7 @@ class ProductController extends Controller
 
         if ($request->product_type == 'digital') {
             if ($request->digital_product_type == 'ready_product' && $request->digital_file_ready) {
-                $digitalFileExtension = '';
-                if (is_string($request['digital_file_ready'])) {
-                    $digitalFileExtension = strtolower(pathinfo($request['digital_file_ready'], PATHINFO_EXTENSION));
-                } elseif ($request['digital_file_ready'] instanceof \Illuminate\Http\UploadedFile) {
-                    $digitalFileExtension = strtolower($request['digital_file_ready']->getClientOriginalExtension());
-                }
-
-                if (in_array($digitalFileExtension, $disallowedExtensions) && env('APP_MODE', 'dev') == 'demo') {
-                    $validator->after(function ($validator) {
-                        $validator->errors()->add('files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                    });
-                }
-                if (in_array($digitalFileExtension, $disallowedExtensions)) {
-                    $validator->after(function ($validator) {
-                        $validator->errors()->add('files', translate('The_uploaded_file_type_is_not_supported'). '!');
-                    });
-                }
+                $this->refuseAReadyDigitalFileTheInstallationWillNotTake(request: $request, validator: $validator);
                 $productArray += [
                     'digital_file_ready' => $request->digital_file_ready,
                     'digital_file_ready_storage_type' => $storage,
@@ -1525,86 +1102,30 @@ class ProductController extends Controller
             ];
         }
 
-        $choice_options = [];
-        $requestChoiceNoIndex = 0;
-        if ($request->has('choice')) {
-            foreach ($requestChoiceNo as $key => $no) {
-                $str = 'choice_options_' . $no;
-                $optionValues = $request[$str];
-                // An attribute whose options were removed before saving must not persist an empty,
-                // unusable variation attribute (keeps parity with the web ProductService fix).
-                if (empty($optionValues)) {
-                    $requestChoiceNoIndex++;
-                    continue;
-                }
-                $item = [];
-                $item['name'] = 'choice_' . $no;
-                $item['title'] = $requestChoiceArray[$requestChoiceNoIndex] ?? ('choice_' . $no);
-                $item['options'] = $optionValues;
-                $choice_options[] = $item;
-                $requestChoiceNoIndex++;
-            }
-        }
+        $choice_options = $this->sellerFormVariants->attributesPostedFor(
+            request: $request,
+            attributeNumbers: $requestChoiceNo,
+            titles: $requestChoiceArray,
+        );
         $productArray += [
             'choice_options' => $request->product_type == 'physical' ? json_encode($choice_options) : json_encode([]),
         ];
 
-        //combinations start
-        $options = [];
-        if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
-            $colors_active = 1;
-            $options[] = $requestColors;
-        }
-        if ($request->has('choice_no')) {
-            foreach ($requestChoiceNo as $key => $no) {
-                $name = 'choice_options_' . $no;
-                $optionValues = $request[$name];
-                // Skip an attribute emptied by removal so it doesn't collapse the whole
-                // variation set (an empty factor zeroes the cartesian product).
-                if (empty($optionValues)) {
-                    continue;
-                }
-                $options[] = $optionValues;
-            }
-        }
-
-        //Generates the combinations of customer choice options
-        $combinations = Helpers::combinations($options);
-
-        $variations = [];
-        $stock_count = 0;
-        if (count($combinations[0]) > 0) {
-
-            foreach ($combinations as $combination) {
-                $str = '';
-                foreach ($combination as $k => $item) {
-                    if ($k > 0) {
-                        $str .= '-' . str_replace(' ', '', $item);
-                    } else {
-                        if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
-                            $color_name = Color::where('code', $item)->first()->name ?? '';
-                            $str .= $color_name;
-                        } else {
-                            $str .= str_replace(' ', '', $item);
-                        }
-                    }
-                }
-                $item = [];
-                $item['type'] = $str;
-                $item['price'] = Convert::usd(abs($request['price_' . str_replace('.', '_', $str)]));
-                $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
-                $item['qty'] = $request['qty_' . str_replace('.', '_', $str)];
-
-                array_push($variations, $item);
-                $stock_count += $item['qty'];
-            }
-        } else {
-            $stock_count = (int)$request['current_stock'];
-        }
-
+        // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
+        // refusal was returned, so `qty_Red = 'banana'` was `Unsupported operand types: int + string` -- a 500 -- however the
+        // rules read. Nothing between here and where this stood registers anything further on the validator, so the refusal
+        // is the same refusal; it is only produced before the figures are added up instead of after.
         if ($validator->errors()->count() > 0) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
+
+        $variants = $this->sellerFormVariants->variantsPostedFor(
+            request: $request,
+            colors: $requestColors,
+            attributeNumbers: $requestChoiceNo,
+        );
+        $variations = $variants['variations'];
+        $stock_count = $variants['stock_count'];
 
         $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
         $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
@@ -1616,7 +1137,9 @@ class ProductController extends Controller
             'discount' => $request->discount_type == 'flat' ? Convert::usd($request->discount) : $request->discount,
             'discount_type' => $request->discount_type,
             'attributes' => $request->product_type == 'physical' ? json_encode($requestChoiceAttributes) : json_encode([]),
-            'current_stock' => $request->product_type == 'physical' ? $request->current_stock : 999999999,
+            // `$request->current_stock` stood here, discarding the `$stock_count` computed twenty lines up: the same
+            // divergence as seller API v2's edit, and the same remedy. The add path of this controller writes the sum.
+            'current_stock' => $request->product_type == 'physical' ? $stock_count : 999999999,
             'meta_title' => '',
             'meta_description' => '',
             'shipping_cost' => $request->product_type == 'physical' ? (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 ? $product->shipping_cost : Convert::usd($request->shipping_cost)) : 0,
@@ -1681,8 +1204,13 @@ class ProductController extends Controller
         }
         $product->tags()->sync($tag_ids);
 
+        // The row's own `name` and `details` are written from the `Helpers::default_lang()` index a few lines above, as they are in
+        // this api's add half, so the locale this loop must SKIP is that one and not the literal `en` it named before. On an api
+        // request `Helpers::default_lang()` is the locale the seller's app asked in, so wherever that was not English the add half
+        // wrote an `en` translation row and this loop then skipped it: the seller's edit to the English text was answered as saved
+        // and never reached the reader, who is served the translation row in preference to the column.
         foreach ($requestLanguage as $index => $key) {
-            if ($requestName[$index] && $key != 'en') {
+            if ($requestName[$index] && $key != Helpers::default_lang()) {
                 Translation::updateOrInsert(
                     [
                         'translationable_type' => 'App\Models\Product',
@@ -1693,7 +1221,7 @@ class ProductController extends Controller
                     ['value' => $requestName[$index]]
                 );
             }
-            if ($requestDescription[$index] && $key != 'en') {
+            if ($requestDescription[$index] && $key != Helpers::default_lang()) {
                 Translation::updateOrInsert(
                     [
                         'translationable_type' => 'App\Models\Product',
@@ -1708,40 +1236,18 @@ class ProductController extends Controller
 
         $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $product['id']]);
         $this->updateRestockRequestListAndNotify(product: $oldProductData, updatedProduct: $updatedProduct);
-        $this->updateStockClearanceProduct(product: $updatedProduct);
+        $this->stockClearanceProductService->deactivateWhenTheDiscountNowExceedsTheLowestPrice(product: $updatedProduct);
 
         $taxVatIds = $product?->taxVats?->pluck('tax_id')->toArray() ?? [];
         $this->getUpdateTaxData(
             taxableType: \App\Models\Product::class,
             taxableId: $product['id'],
-            taxIds: json_decode($request['tax_ids'], true),
+            taxIds: json_decode($request['tax_ids'] ?? '[]', true) ?? [],
             oldTaxIds: $taxVatIds
         );
 
         return response()->json(['message' => translate('Successfully_product_updated!')], 200);
     }
-    public function updateStockClearanceProduct($product): void
-    {
-        $config = $this->stockClearanceSetupRepo->getFirstWhere(params: [
-            'setup_by' => $product['added_by'] == 'admin' ? $product['added_by'] : 'vendor',
-            'shop_id' => $product['added_by'] == 'admin' ? 0 : $product?->seller?->shop?->id,
-        ]);
-        $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $product['id']]);
-
-        if ($config && $config['discount_type'] == 'product_wise' && $stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat') {
-            $minimumPrice = $product['unit_price'];
-            foreach ((json_decode($product['variation'], true) ?? []) as $variation) {
-                if ($variation['price'] < $minimumPrice) {
-                    $minimumPrice = $variation['price'];
-                }
-            }
-
-            if ($minimumPrice < $stockClearanceProduct['discount_amount']) {
-                $this->stockClearanceProductRepo->updateByParams(params: ['product_id' => $product['id']], data: ['is_active' => 0]);
-            }
-        }
-    }
-
     public function getProductSEOData(object $request, object|null $product = null): array
     {
         return [
@@ -1837,14 +1343,14 @@ class ProductController extends Controller
         // Scoped to the caller's own shop. Looked up by id alone, this accepted any product id in
         // the marketplace: a seller could set a rival's stock to zero and take their listings out of
         // the search results. Ownership is proved by the WHERE clause, never by the id in the body.
-        $product = $this->productRepo->getFirstWhere(params: [
-            'id' => $request['product_id'],
-            'added_by' => 'seller',
-            'user_id' => $request->seller->id,
-        ]);
-        if ($product) {
+        $product = $this->productOfThisShop(request: $request, products: Product::query(), id: $request['product_id']);
+        // The shelf is a whole number of units, asked by the one judge the restock twin below asks, in the place this method
+        // already refuses. This door asked NOTHING: it is the only one of the four that stored a negative, and a posted -5
+        // became a shelf of minus five units.
+        $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
+        if ($product && $units !== null) {
             $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: [
-                'current_stock' => $request['current_stock'],
+                'current_stock' => $units,
                 'variation' => $request['variation'],
             ]);
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
@@ -1857,8 +1363,7 @@ class ProductController extends Controller
 
     public function status_update(Request $request):JsonResponse
     {
-        $seller = $request->seller;
-        $product = Product::withCount('reviews')->where(['added_by' => 'seller', 'user_id' => $seller->id])->find($request->id);
+        $product = $this->productOfThisShop(request: $request, products: Product::withCount('reviews'), id: $request->id);
         if (!$product) {
             return response()->json(['message' => translate('invalid_prodcut')], 403);
         }
@@ -1891,7 +1396,7 @@ class ProductController extends Controller
         FlashDealProduct::where(['product_id' => $id])->delete();
         DealOfTheDay::where(['product_id' => $id])->delete();
         cacheRemoveByType(type: 'products');
-        return response()->json(['message' => translate('successfully product deleted!')], 200);
+        return response()->json(['message' => translate('successfully_product_deleted!')], 200);
     }
 
     public function barcode_generate(Request $request, ProductBarcodeSheetService $barcodeSheetService): JsonResponse
@@ -1900,14 +1405,20 @@ class ProductController extends Controller
             'id' => 'required',
             'quantity' => 'required',
         ], [
-            'id.required' => 'Product ID is required',
-            'quantity.required' => 'Barcode quantity is required',
+            'id.required' => translate('Product_ID_is_required!'),
+            'quantity.required' => translate('Barcode quantity is required'),
         ]);
 
-        if ($request['limit'] > 270 || !$barcodeSheetService->isAllowedQuantity(quantity: $request['quantity'])) {
+        // One rule for how many labels a sheet prints, and it is the service's, asked of the field that decides it.
+        // `$request['limit'] > 270` was a second copy of the same ceiling applied to the WRONG field. `limit` is read
+        // nowhere else in this method -- `quantity` is the only figure it uses -- so the clause could not refuse a sheet
+        // that was too long. What it could do is refuse a correct one: `'banana' > 270` is TRUE in PHP 8 (the int is cast
+        // to a string and 'b' sorts above '2'), so a caller that sent `limit` with any non-numeric value was answered
+        // "You can not generate more than 270 barcode" with a valid quantity of 24, about a figure it had not sent.
+        if (!$barcodeSheetService->isAllowedQuantity(quantity: $request['quantity'])) {
             return response()->json(['code' => 403, 'message' => 'You can not generate more than 270 barcode'], 403);
         }
-        $product = Product::withCount('reviews')->ofSeller(sellerId: $request->seller->id)->where('id', $request->id)->first();
+        $product = $this->productOfThisShop(request: $request, products: Product::withCount('reviews'), id: $request->id);
         if (!$product) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');
         }
@@ -1931,6 +1442,7 @@ class ProductController extends Controller
                 'seller_id' => $seller['id'],
                 'request_status' => 1
             ],
+            whereIn: $this->theGrantAsAWhereIn(sellerId: $seller['id']),
             relations: ['rating', 'orderDetails', 'refundRequest'],
             withCount: ['reviews' => 'reviews'],
             dataLimit: (int)$request['limit'],
@@ -1957,6 +1469,17 @@ class ProductController extends Controller
 
     public function most_popular_products(Request $request): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`, for the reason `top_delivery_man` gives: this route
+            // has never asked for either field and a call that sends neither works today. Unbounded, a word was a TypeError
+            // and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
 
         $products = $this->productRepo->getTopRatedList(
@@ -1965,11 +1488,17 @@ class ProductController extends Controller
                 'added_by' => 'seller',
                 'request_status' => 1
             ],
+            whereIn: $this->theGrantAsAWhereIn(sellerId: $seller['id']),
             relations: ['rating', 'tags', 'clearanceSale' => function ($query) {
                 return $query->active();
             }],
-            dataLimit: (int)($request['limit'] ?? getWebConfig(name: 'pagination_limit')),
-            offset: (int)$request['offset'] ?? 1,
+            // Both figures through their owner. The page size was `(int)($request['limit'] ?? getWebConfig(...))`, which is 0
+            // on a shop that has never written the setting, and a `LengthAwarePaginator` divides the total by its page size.
+            // The page was `(int)$request['offset'] ?? 1`, where the cast binds first: `(int) null` is 0, `0 ?? 1` is 0
+            // because `??` tests only for null, and page 0 is `slice(-$perPage)` -- the LAST page, answered to a caller that
+            // asked for no page at all.
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']),
+            offset: PagedList::pageCountedFromOne($request['offset']),
         );
 
         $productsFinal = Helpers::product_data_formatting($products, true);
@@ -1984,6 +1513,17 @@ class ProductController extends Controller
 
     public function top_delivery_man(Request $request):JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $delivery_men = DeliveryMan::with(['rating', 'orders' => function ($query) {
             // GROUP BY, because this select counts. Without it the statement mixes COUNT() with a plain column and no grouping,
@@ -2019,6 +1559,17 @@ class ProductController extends Controller
 
     public function review_list(Request $request, $product_id):JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $product = Product::withCount('reviews')->ofSeller(sellerId: $request->seller->id)->find($product_id);
         if (!$product) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');
@@ -2066,11 +1617,10 @@ class ProductController extends Controller
 
     public function deleteImage(Request $request):JsonResponse
     {
-        // Scoped to the seller asking. Found by id alone, this deleted images from any seller's
-        // product — and a product that did not exist fatalled on the next line instead of answering.
-        $product = Product::withCount('reviews')
-            ->where(['id' => $request['id'], 'added_by' => 'seller', 'user_id' => $request->seller->id])
-            ->first();
+        // Scoped to the seller asking AND to their markets. Found by id alone, this deleted images from any seller's
+        // product — and a product that did not exist fatalled on the next line instead of answering. The shop clause alone
+        // then left the markets open: the one finder is what asks both halves of the question (K-09).
+        $product = $this->productOfThisShop(request: $request, products: Product::withCount('reviews'), id: $request['id']);
 
         if (!$product) {
             return response()->json(['errors' => [
@@ -2134,7 +1684,11 @@ class ProductController extends Controller
         ];
 
         $stockLimit = ($seller['stock_limit'] ?? 0) <= 0 ? getWebConfig(name: 'stock_limit') : $seller['stock_limit'];
-        $products = Product::where($filters)->where('current_stock', '<', $stockLimit)->get();
+        // The same bound the stock-out list carries. This screen answers the WHOLE ROW when exactly one product is below the
+        // limit, so with no bound a single low product in an ungranted market was handed over in full (K-09).
+        $products = $this->sellerMarkets->narrowQuery(Product::where($filters))
+            ->where('current_stock', '<', $stockLimit)
+            ->get();
         if ($products->count() == 1) {
             return response()->json(['status' => 'one_product', 'product_count' => 1, 'product' => $products->first()], 200);
         } else {
@@ -2144,13 +1698,14 @@ class ProductController extends Controller
 
     public function deletePreviewFile(Request $request): JsonResponse
     {
-        // Scoped to the seller asking. Found by id alone, this cleared the preview file on any
-        // seller's product.
-        $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: [
-            'id' => $request['product_id'],
-            'added_by' => 'seller',
-            'user_id' => $request->seller->id,
-        ]);
+        // Scoped to the seller asking AND to their markets. Found by id alone, this cleared the preview file on any
+        // seller's product; by the shop clause alone, on any market's. `withoutGlobalScope('translate')` is what the
+        // repository method this replaced applied, kept so the row is read exactly as it was.
+        $product = $this->productOfThisShop(
+            request: $request,
+            products: Product::withoutGlobalScope('translate'),
+            id: $request['product_id'],
+        );
 
         if (!$product) {
             return response()->json(['errors' => [
@@ -2195,6 +1750,7 @@ class ProductController extends Controller
             'seller_id' => $seller->id,
             'category_id' => $request['category_id'],
             'brand_ids' => $request['brand_ids'] ? json_decode($request['brand_ids']) : [],
+            'product_ids' => $this->productIdsInTheGrant(sellerId: $seller->id),
         ];
 
         $startDate = !empty($request['restock_start_date']) ? Carbon::parse($request['restock_start_date'])->startOfDay() : null;
@@ -2207,8 +1763,11 @@ class ProductController extends Controller
             relations: ['product'],
             whereBetween: 'created_at',
             whereBetweenFilters: $startDate && $endDate ? [$startDate, $endDate] : [],
-            dataLimit: $request['limit'] ?? getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
-            offset: $request['offset'] ?? '1',
+            // `int|string $dataLimit` is not nullable, and `getWebConfig()` answers null for a setting never written, so this
+            // was a TypeError on a shop that has not configured a page size. The page is asked for through the same owner, so
+            // the figure the answer echoes below is the figure the query used.
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']),
+            offset: PagedList::pageCountedFromOne($request['offset']),
         );
 
         $restockProducts->map(function ($data) {
@@ -2219,8 +1778,8 @@ class ProductController extends Controller
 
         return response()->json([
             'total_size' => $restockProducts->total(),
-            'limit' => (int)($request['limit'] ?? getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)),
-            'offset' => (int)$request['offset'],
+            'limit' => PagedList::sizeOrTheShopsDefault($request['limit']),
+            'offset' => PagedList::pageCountedFromOne($request['offset']),
             'data' => $restockProducts->items(),
         ], 200);
     }
@@ -2244,15 +1803,14 @@ class ProductController extends Controller
     {
         // Same scoping as updateProductQuantity, and for the same reason: the restock screen is a
         // second door onto the same write.
-        $product = $this->productRepo->getFirstWhere(params: [
-            'id' => $request['product_id'],
-            'added_by' => 'seller',
-            'user_id' => $request->seller->id,
-        ]);
+        $product = $this->productOfThisShop(request: $request, products: Product::query(), id: $request['product_id']);
 
-        if ($product && $request['current_stock'] >= 0) {
+        // `$request['current_stock'] >= 0` refused a negative and nothing else: `'banana' >= 0` is TRUE in PHP 8, so a word
+        // reached an INTEGER column -- stored as it stands on SQLite, refused outright by MySQL in strict mode.
+        $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
+        if ($product && $units !== null) {
             $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: [
-                'current_stock' => $request['current_stock'],
+                'current_stock' => $units,
                 'variation' => $request['variation'],
             ]);
 
@@ -2278,7 +1836,8 @@ class ProductController extends Controller
 
         $filters = [
             'added_by' => 'seller',
-            'seller_id' => $seller->id
+            'seller_id' => $seller->id,
+            'product_ids' => $this->productIdsInTheGrant(sellerId: $seller->id),
         ];
 
         $restockRequests = $this->restockProductRepo->getListWhereBetween(
@@ -2303,9 +1862,18 @@ class ProductController extends Controller
         ], 200);
     }
 
+    /**
+     * Whether this token reaches the product it names at all: the shop's, and its markets' (K-09).
+     *
+     * The same question {@see productOfThisShop()} answers, for the two endpoints that need only the answer and not the row.
+     * It asked the shop clause alone, so a token granted one market was told it owned a product of every other market the shop
+     * trades in -- and both callers then wrote: one cleared a digital file, the other deleted a restock request.
+     */
     private function ownsProduct(Request $request, mixed $productId): bool
     {
-        return Product::ofSeller(sellerId: $request->seller->id)->whereKey($productId)->exists();
+        return $this->sellerMarkets
+            ->narrowQuery(Product::ofSeller(sellerId: $request->seller->id)->whereKey($productId))
+            ->exists();
     }
 
     /**
@@ -2322,6 +1890,104 @@ class ProductController extends Controller
      * rather than on it.
      */
     /**
+     * The fifth refusal both of this controller's product forms make: the ready digital file itself.
+     *
+     * The same two questions {@see refuseWhatBothOfThisApisProductFormsRefuse} asks of a preview file and of each posted
+     * digital file, asked of `digital_file_ready`, and written out twice in the same four lines. It could not travel with the
+     * other four: both forms ask it in the middle of building their product row, and those rows are built differently -- the
+     * add form assigns into `$productArray`, the edit form unions into it inside a branch of its own -- so only the refusal
+     * is shared, and only the refusal moves here.
+     *
+     * It is also what the first extraction got wrong, usefully: the four-refusal block created `$uploads` and both methods
+     * went on reading it HERE, forty lines later, so moving the block left this undefined. Two upload tests said so at once.
+     */
+    private function refuseAReadyDigitalFileTheInstallationWillNotTake(Request $request, ValidatorInstance $validator): void
+    {
+        $uploads = app(UploadsAnInstallationWillTake::class);
+        $digitalFile = $this->theUploadPostedUnder(request: $request, field: 'digital_file_ready');
+
+        if ($digitalFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $digitalFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
+        }
+        if ($uploads->theUploadsExtensionIsRefused(file: $digitalFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
+        }
+    }
+
+    /**
+     * The four refusals both of this controller's product forms make, after their own rules and before their figures are read.
+     *
+     * `add_new` and `updateProduct` each carried these 43 lines, the same code token for token apart from the line-wrapping of
+     * one `errors()->add()` call: no tax where the system taxes per product, a preview file over the installation's limit or of a
+     * refused extension, the same two questions of every posted digital file, and a selling price its own discount would swallow.
+     * The two forms' RULES differ on purpose -- the add form requires `images`, `thumbnail` and the market guard, the edit form
+     * bounds `code` against the stored product and ignores its own id -- so what is shared is the refusals and not the rules, and
+     * the validator the caller already built is what this takes.
+     *
+     * Everything here registers through `$validator->after()`, exactly as before, so the refusals are produced when the caller
+     * reads `errors()` and in the same order. `$taxData` is read here rather than passed in because both callers read it for
+     * nothing else.
+     *
+     * The panel's two forms make the same four refusals and have their own owner, {@see
+     * \App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse}: a `FormRequest` trait, where `$this` IS the request. One
+     * owner for all four forms would have to take the request as an argument in both places; that is a larger change than this
+     * pass, and this method is deliberately the API's own.
+     */
+    private function refuseWhatBothOfThisApisProductFormsRefuse(Request $request, ValidatorInstance $validator): void
+    {
+        $taxData = $this->getTaxSystemType();
+        $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
+
+        if ($productWiseTax && (!isset($request['tax_ids']) || empty(json_decode($request['tax_ids'], true)))) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('tax', translate('Please_add_your_product_tax') . '!');
+            });
+        }
+
+        $uploads = app(UploadsAnInstallationWillTake::class);
+        $previewFile = $this->theUploadPostedUnder(request: $request, field: 'preview_file');
+        if ($previewFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
+        }
+        if ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
+        }
+
+        if ($request['product_type'] == 'digital') {
+            $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
+            $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
+            foreach ($digitalFileCombinations as $combinationKey => $combination) {
+                foreach ($combination as $item) {
+                    $string = $combinationKey . '-' . str_replace(' ', '', $item);
+                    $uniqueKey = strtolower(str_replace('-', '_', $string));
+                    $fileItem = $request->file('digital_files_' . $uniqueKey);
+
+                    if ($fileItem instanceof UploadedFile) {
+                        if ($uploads->theUploadIsOverTheInstallationsLimit(file: $fileItem)) {
+                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theLimitTheInstallationHas()));
+                        }
+                        if ($uploads->theUploadsExtensionIsRefused(file: $fileItem)) {
+                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
+                        }
+                    }
+                }
+            }
+        }
+
+        $discount = app(TheDiscountAProductFormPosts::class)->amountOff(
+            price: $request['unit_price'],
+            discount: $request['discount'],
+            discountType: $request['discount_type'],
+        );
+
+        if ($request['unit_price'] <= $discount) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('unit_price', translate('Discount can not be more or equal to the price!'));
+            });
+        }
+    }
+
+    /**
      * The one product a request names, as this shop's and as its markets' (K-09).
      *
      * One finder behind every read and write of a single product, so a detail, an edit form, a review list, an image list, an
@@ -2336,6 +2002,44 @@ class ProductController extends Controller
         return $this->sellerMarkets
             ->narrowQuery($products->where(['added_by' => 'seller', 'user_id' => $request->seller->id]))
             ->find($id);
+    }
+
+    /**
+     * The ids of this shop's products the grant reaches, or null while the request is not narrowed (K-09).
+     *
+     * For the reads this API makes through a repository, where there is no query to hand {@see SellerMarketScope::narrowQuery()}
+     * and so no column to put the bound on: the two restock screens, whose table carries no market of its own -- a restock
+     * request belongs to the market its product does -- and the two dashboard lists.
+     *
+     * Null and not an empty list when the request is not narrowed, which is every seller while the switch is off: a caller can
+     * then tell "every product of this shop" from "no product at all", and nobody is handed an `IN` list of a whole catalogue
+     * to answer a question that had no bound on it.
+     *
+     * @return list<int>|null
+     */
+    private function productIdsInTheGrant(int|string $sellerId): ?array
+    {
+        if ($this->sellerMarkets->boundGrant() === null) {
+            return null;
+        }
+
+        return $this->sellerMarkets
+            ->narrowQuery(Product::ofSeller(sellerId: $sellerId))
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    /**
+     * The same bound in the vocabulary a repository's `whereIn` takes, and no clause at all while the request is not narrowed.
+     *
+     * @return array<string, list<int>>
+     */
+    private function theGrantAsAWhereIn(int|string $sellerId): array
+    {
+        $ids = $this->productIdsInTheGrant(sellerId: $sellerId);
+
+        return $ids === null ? [] : ['id' => $ids];
     }
 
     /** The one answer for a product this token does not reach, whatever the reason. */
@@ -2380,5 +2084,17 @@ class ProductController extends Controller
 
             $validator->errors()->add('brand_id', translate('brand_claim_required_to_list_under_this_brand') . '!');
         };
+    }
+
+    /**
+     * What a product field holds is either the upload itself or the name of a file uploaded earlier through
+     * `upload_digital_product`; a sender who posts anything else -- an array, a number -- carries no extension at all, which is
+     * what the six hand-written ladders this replaced answered with an empty string.
+     */
+    private function theUploadPostedUnder(Request $request, string $field): UploadedFile|string|null
+    {
+        $posted = $request[$field];
+
+        return $posted instanceof UploadedFile || is_string($posted) ? $posted : null;
     }
 }

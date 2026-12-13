@@ -8,6 +8,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 
 class RefundStatusRequest extends FormRequest
 {
@@ -31,7 +32,7 @@ class RefundStatusRequest extends FormRequest
         $refund = RefundRequest::where('id', $this['id'])->first();
         $data = [
             'id' => 'required',
-            'refund_status' => 'required|in:pending,approved,rejected,refunded',
+            'refund_status' => ['required', Rule::in(RefundRequest::STATUSES)],
             'rejected_note' => $this->input('refund_status') == 'rejected' ? 'required' : '',
             'payment_method' => $this->input('refund_status') == 'refunded' ? 'required' : '',
         ];

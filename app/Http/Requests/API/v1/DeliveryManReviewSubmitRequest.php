@@ -39,8 +39,8 @@ class DeliveryManReviewSubmitRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'order_id.required' => translate('Order ID is required.'),
-            'order_id.exists'   => translate('Invalid order.'),
+            'order_id.required' => translate('Order_ID_is_required'),
+            'order_id.exists'   => translate('invalid_order'),
             'comment.required'  => translate('Comment is required.'),
             'rating.required'   => translate('Rating is required.'),
             'rating.min'        => translate('Rating must be at least 1.'),

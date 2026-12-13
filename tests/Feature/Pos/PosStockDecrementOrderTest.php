@@ -131,6 +131,11 @@ class PosStockDecrementOrderTest extends ApiAddressTestCase
             'price' => (float) $unitPrices[$productId], 'name' => 'Product ' . $productId, 'productType' => 'physical', 'image' => null,
             'discount' => 0, 'variant' => '', 'variations' => [],
         ])->values()->all();
+        // The three products belong to whichever till is about to sell them. Each panel's shelf is its own
+        // (`TillProductScope`): the vendor till prices the signed-in seller's goods and the admin till the in-house
+        // shop's, so a sale that is meant to take stock has to start from products that panel may sell. What this
+        // statement is about -- the ORDER the three rows are locked in -- is the same either way.
+        $this->giveTheThreeProductsTo(controller: $controller);
         session([SessionKey::CURRENT_USER => $cartId, SessionKey::CART_NAME => [$cartId], $cartId => $lines]);
         $amount = $this->cartAmount();
         $request = Request::create('/pos/place-order', 'POST', ['amount' => $amount, 'paid_amount' => $amount, 'type' => 'cash', 'fulfillment' => 'instant']);
@@ -138,5 +143,15 @@ class PosStockDecrementOrderTest extends ApiAddressTestCase
         app($controller)->placeOrder($request);
 
         $this->assertStockWasTakenInAscendingProductIdOrder();
+    }
+
+    /** The shelf of the till under test: the in-house shop's goods at the admin panel, the seller's at the vendor's. */
+    private function giveTheThreeProductsTo(string $controller): void
+    {
+        DB::table('products')->whereIn('id', array_keys(self::CART_LINES))->update(
+            $controller === AdminPOSOrderController::class
+                ? ['added_by' => 'admin', 'user_id' => 0]
+                : ['added_by' => 'seller', 'user_id' => self::SELLER_ID],
+        );
     }
 }

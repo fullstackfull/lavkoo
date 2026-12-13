@@ -18,7 +18,19 @@ use Tests\Support\ReadsCitedTests;
  *   - a section leaves out one of the seven fields, or leaves one empty;
  *   - a test the document cites under **Pinned by** is not in the tree, by class or by method name;
  *   - the section that lists the classes with no control is missing, so a class whose control is only an intention could be written as
- *     though it had one.
+ *     though it had one;
+ *   - a class names a risk id that is in no Discovery register, or a test axis that report 09 does not define while claiming it does
+ *     (M3-08's third and fourth criteria, `axis-m`:1188 and `axis-m`:1189).
+ *
+ * The axis half is where this document was most likely to go quietly wrong, and it is worth saying why. Report 09 defines axes A1 to A13
+ * and packages B1 to B13, and its own note says that packages **B14 to B17** and axis **A14** are proposals of report 10 which "were not
+ * defined in this report; they are added after the owner's approval". Webhook mixing is B15. So one of the nine classes has no axis it
+ * could be tested under until the owner approves that package, and a document that cited B15 as though it existed would read as coverage.
+ * This guard allows a class to name an undefined package ONLY while it says so in as many words, and it asserts report 09 still carries
+ * that note -- so the day the owner approves and 09 defines them, this test goes red and the threat model has to be brought up to date.
+ *
+ * What it does NOT check: whether the risk ids a class names are the RIGHT ones for it. That mapping is editorial, written down here so a
+ * reader can disagree with it; the guard checks that every id resolves and that no axis is claimed that does not exist.
  *
  * The nine slugs are pinned HERE and not read from the document, because the requirement is nine named classes: a document that renamed
  * one of them to something it had a test for would otherwise pass.
@@ -138,6 +150,119 @@ class ThreatModelTest extends TestCase
                 'every class cites a test, so the closing section must say so in as many words rather than being silent',
             );
         }
+    }
+
+
+    /** The Discovery register of gaps and risks, which the classes cite by id. */
+    private const REGISTER = 'docs/gcc/audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md';
+
+    /** The Discovery test strategy, which defines the axes and the packages. */
+    private const STRATEGY = 'docs/gcc/audits/2026-11-12-0115-discovery-01/09-test-strategy.md';
+
+    /** Report 09's own note, in its own words: the packages and the axis it does NOT define. */
+    private const THE_UNDEFINED_ARE_PROPOSALS = 'الحزم B14 إلى B17 والمحور A14';
+
+    /** What report 09 says about them, in its own words. */
+    private const AND_ARE_NOT_DEFINED_HERE = 'ولم تُعرَّف في هذا التقرير';
+
+    public function test_every_class_names_the_risks_the_discovery_register_recorded_for_it(): void
+    {
+        $register = $this->fileUnderTheRepository(path: self::REGISTER);
+        $faults = [];
+
+        foreach ($this->sections() as $slug => $body) {
+            if (preg_match('/^- \*\*Risks[^*]*\*\*\s*(.+)/mu', $body, $line) !== 1) {
+                $faults[] = "{$slug}: names no risk of the Discovery register";
+
+                continue;
+            }
+
+            preg_match_all('/\bR-\d{3}\b/u', $line[1], $ids);
+
+            if ($ids[0] === []) {
+                $faults[] = "{$slug}: its risks line carries no R-id at all";
+
+                continue;
+            }
+
+            foreach (array_unique($ids[0]) as $id) {
+                if (!str_contains($register, $id)) {
+                    $faults[] = "{$slug}: cites {$id}, which is in no row of the register";
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $faults,
+            "Correct these in " . self::DOCUMENT . ":\n  " . implode("\n  ", $faults)
+            . "\n\nA threat class that names no recorded risk is a class nobody wrote down as a risk, and an id that resolves nowhere "
+            . 'is worse than none: it reads as a citation.',
+        );
+    }
+
+    /**
+     * An axis a class names is defined in the strategy, or the class says it is not -- and the strategy still says so too.
+     *
+     * The teeth are in the last clause. Report 09's note is what makes "B15 is not defined" true; when the owner approves those packages
+     * and 09 defines them, the note goes, this test goes red, and the threat model is brought up to date instead of quietly keeping a
+     * sentence that stopped being true.
+     */
+    public function test_an_axis_a_class_names_is_defined_in_the_strategy_or_the_class_says_it_is_not(): void
+    {
+        $strategy = $this->fileUnderTheRepository(path: self::STRATEGY);
+
+        $this->assertStringContainsString(
+            self::THE_UNDEFINED_ARE_PROPOSALS,
+            $strategy,
+            'report 09 no longer carries the note that names the packages it does not define. If the owner has approved them, the axis '
+            . 'lines of ' . self::DOCUMENT . ' that say "not defined" are now false and have to name the axis they got.',
+        );
+        $this->assertStringContainsString(self::AND_ARE_NOT_DEFINED_HERE, $strategy, "report 09's note no longer says they are undefined");
+
+        $faults = [];
+
+        foreach ($this->sections() as $slug => $body) {
+            if (preg_match('/^- \*\*Test axis[^*]*\*\*\s*(.+(?:\n(?!- \*\*|## ).*)*)/mu', $body, $line) !== 1) {
+                $faults[] = "{$slug}: names no test axis of the Discovery strategy";
+
+                continue;
+            }
+
+            $saysItIsNotDefined = stripos($line[1], 'not defined') !== false || stripos($line[1], 'NONE IS DEFINED') !== false;
+            preg_match_all('/\*\*(A|B)(\d{1,2})\*\*/u', $line[1], $tokens, PREG_SET_ORDER);
+
+            if ($tokens === []) {
+                $faults[] = "{$slug}: its test-axis line names neither an axis nor a package";
+
+                continue;
+            }
+
+            foreach ($tokens as [$token, $letter, $number]) {
+                $defined = $letter === 'A'
+                    ? preg_match('/^### A' . $number . '\./mu', $strategy) === 1
+                    : preg_match('/\| B' . $number . ' /u', $strategy) === 1;
+
+                if (!$defined && !$saysItIsNotDefined) {
+                    $faults[] = "{$slug}: names {$letter}{$number}, which report 09 does not define, without saying so";
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $faults,
+            "Correct these in " . self::DOCUMENT . ":\n  " . implode("\n  ", $faults)
+            . "\n\nAn axis named as though it existed is the way a test strategy comes to look complete.",
+        );
+    }
+
+    private function fileUnderTheRepository(string $path): string
+    {
+        $full = $this->repositoryRoot() . '/' . $path;
+        $this->assertFileExists($full, $path . ' has moved, so this guard could check nothing');
+
+        return (string) file_get_contents($full);
     }
 
     /** @return array<string, string> the body of each class section, by the slug of its heading, in the order they appear */

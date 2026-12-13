@@ -17,9 +17,9 @@
     </tr>
     <tr>
         <td> {{translate('SL')}}	</td>
-        <td> {{translate('role_Name')}}</td>
-        <td> {{translate('Modules')}}</td>
-        <td> {{translate('created_At')}}</td>
+        <td> {{translate('role_name')}}</td>
+        <td> {{translate('modules')}}</td>
+        <td> {{translate('created_at')}}</td>
         <td> {{translate('status')}}</td>
     </tr>
     @foreach ($data['roles'] as $key=>$item)

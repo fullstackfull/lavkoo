@@ -299,7 +299,7 @@ class CartController extends Controller
             ], 200);
         }
 
-        return response()->json(['message' => translate('Invalid_product')], 403);
+        return response()->json(['message' => translate('invalid_product')], 403);
     }
 
     public function sendRestockProductNotificationToAuthor(mixed $product): void

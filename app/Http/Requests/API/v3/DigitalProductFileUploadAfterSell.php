@@ -49,9 +49,9 @@ class DigitalProductFileUploadAfterSell extends FormRequest
     public function messages(): array
     {
         return [
-            'order_id.required' => translate('Order ID is required'),
-            'digital_file_after_sell.required' => translate('The digital file is required'),
-            'digital_file_after_sell.mimes' => translate('The digital file format is not supported. Allowed formats: jpg, jpeg, png, gif, zip, pdf.'),
+            'order_id.required' => translate('Order_ID_is_required'),
+            'digital_file_after_sell.required' => translate('The_digital_file_is_required'),
+            'digital_file_after_sell.mimes' => translate('The_digital_file_format_is_not_supported._Allowed_formats:_jpg,_jpeg,_png,_gif,_zip,_pdf.'),
         ];
     }
 

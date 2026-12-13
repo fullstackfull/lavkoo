@@ -26,6 +26,7 @@ use Illuminate\Support\Str;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\SystemTaxSetupsTable;
 use Tests\TestCase;
 
 /**
@@ -279,11 +280,8 @@ class BulkImportTargetsAChosenCountryTest extends TestCase
         foreach (['taxables', 'taxes', 'system_tax_setups'] as $table) {
             Schema::dropIfExists($table);
         }
-        Schema::create('system_tax_setups', function (Blueprint $table): void {
-            $table->id();
-            $table->boolean('is_default')->default(false);
-            $table->boolean('is_active')->default(true);
-        });
+        // Through the one owner: this declared three of the table's eight columns.
+        SystemTaxSetupsTable::createOnceAndWiden();
         Schema::create('taxes', function (Blueprint $table): void {
             $table->id();
             $table->boolean('is_active')->default(true);

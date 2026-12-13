@@ -30,19 +30,8 @@ trait BuildsTaxModuleWorld
     /** The tables the tax module reads and writes at placement; `taxes` and `taxables` come with the order pipeline tables. */
     protected function createTaxModuleTables(): void
     {
-        if (!Schema::hasTable('system_tax_setups')) {
-            Schema::create('system_tax_setups', function (Blueprint $table): void {
-                $table->id();
-                $table->string('tax_type', 100)->default('order_wise');
-                $table->string('country_code', 20)->nullable()->index();
-                $table->string('tax_payer', 20)->nullable()->default('vendor');
-                $table->tinyText('tax_ids')->nullable();
-                $table->boolean('is_default')->default(false);
-                $table->boolean('is_active')->default(true);
-                $table->boolean('is_included')->default(false);
-                $table->timestamps();
-            });
-        }
+        // This one had production's eight columns right; it goes through the owner so there is one place to be right in.
+        SystemTaxSetupsTable::createOnceAndWiden();
 
         if (!Schema::hasTable('tax_additional_setups')) {
             Schema::create('tax_additional_setups', function (Blueprint $table): void {

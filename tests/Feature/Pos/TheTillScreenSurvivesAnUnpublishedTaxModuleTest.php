@@ -144,9 +144,29 @@ final class TheTillScreenSurvivesAnUnpublishedTaxModuleTest extends ApiAddressTe
         ];
     }
 
+    /**
+     * The shelf the panel under test sells from.
+     *
+     * `TillProductScope` asks `added_by` of every product a till reads, so the one line these fixtures session is only on the counter of
+     * the shop that owns it: the shared world builds product 1 as seller 5's, which the admin till may not sell. Each data set is driven
+     * against its own panel's goods, because what is under test here is the tax row, not whose product it is.
+     *
+     * @param class-string $panel
+     */
+    private function giveProductOneTo(string $panel): void
+    {
+        $theAdmins = in_array($panel, [AdminTill::class, AdminOrderWriter::class], true);
+
+        DB::table('products')->where('id', 1)->update(
+            $theAdmins ? ['added_by' => 'admin', 'user_id' => 0] : ['added_by' => 'seller', 'user_id' => self::SELLER_ID],
+        );
+    }
+
     /** @param class-string $controller */
     private function theCartScreenOf(string $controller): string
     {
+        $this->giveProductOneTo(panel: $controller);
+
         $cartId = 'saved-customer-' . $this->customer->id;
         session([
             SessionKey::CURRENT_USER => $cartId,
@@ -165,6 +185,8 @@ final class TheTillScreenSurvivesAnUnpublishedTaxModuleTest extends ApiAddressTe
     /** @param class-string $writer */
     private function aCounterSaleOf(string $writer): Order
     {
+        $this->giveProductOneTo(panel: $writer);
+
         $cartId = 'saved-customer-' . $this->customer->id;
         session([
             SessionKey::CURRENT_USER => $cartId,

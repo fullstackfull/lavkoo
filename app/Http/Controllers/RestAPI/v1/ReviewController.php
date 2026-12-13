@@ -38,7 +38,7 @@ class ReviewController extends Controller
         // the courier's review of a stranger's delivery was read back to them.
         $order = $this->reviewEligibility->customersPaidOrder(customerId: $user['id'], orderId: $request['order_id']);
         if (!isset($order)) {
-            return response()->json(['message' => translate('Invalid_order')], 403);
+            return response()->json(['message' => translate('invalid_order')], 403);
         }
 
         $review = $this->reviewRepo->getFirstWhere(params: [

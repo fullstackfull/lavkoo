@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Tests\Support\BuildsFulfillmentSchema;
+use Tests\Support\DigitalProductVariationsTable;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -142,15 +143,8 @@ abstract class VendorPanelTestCase extends TestCase
             $table->timestamps();
         });
 
-        Schema::create('digital_product_variations', static function (Blueprint $table): void {
-            $table->id();
-            $table->integer('product_id');
-            $table->string('variant_key')->nullable();
-            $table->string('sku')->nullable();
-            $table->decimal('price', 24, 8)->nullable();
-            $table->string('file')->nullable();
-            $table->timestamps();
-        });
+        // This case had declared `price` as `decimal(24, 8)`: production's shape before the 2026-05-07 sweep widened it to 40,20.
+        DigitalProductVariationsTable::createOnceAndWiden();
 
         Schema::create('brands', static function (Blueprint $table): void {
             $table->id();

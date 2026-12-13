@@ -6,7 +6,7 @@
             {{translate('product_Name')}} <label class="badge badge-success ms-3 cursor-pointer">{{translate('Asc/Dsc')}}</label>
         </th>
         <th scope="col">
-            {{translate('total_Stock')}} <label class="badge badge-success ms-3 cursor-pointer">{{translate('Asc/Dsc')}}</label>
+            {{translate('Total_stock')}} <label class="badge badge-success ms-3 cursor-pointer">{{translate('Asc/Dsc')}}</label>
         </th>
     </tr>
     </thead>

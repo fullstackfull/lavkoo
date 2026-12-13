@@ -1148,6 +1148,19 @@ enum GlobalConstant
         'fatoorah',
     ];
 
+    /**
+     * The two `payment_config` keys the payment-method screen writes that are not in any gateway list.
+     *
+     * `PaymentMethodUpdateRequest::getAdditionalDataRules()` has a branch for each of them -- both asking only for `status` -- and
+     * they are the two names the detached gateway list carried beyond `GATEWAYS_PAYMENT_METHODS`. Nothing else in the repository
+     * reads a `payment_config` row under either name, so they are kept here rather than quietly dropped: the bound this list feeds
+     * is about refusing a word nothing handles, not about withdrawing one that is handled.
+     */
+    const PAYMENT_CONFIG_KEYS_THAT_ARE_NOT_GATEWAYS = [
+        'cash_after_service',
+        'digital_payment',
+    ];
+
     const DEFAULT_SMS_GATEWAYS = [
         'twilio',
         'nexmo',
@@ -1273,4 +1286,30 @@ enum GlobalConstant
         'operational_costs' => 'operational_costs',
         'themes_and_addons' => 'themes_and_addons',
     ];
+
+    /**
+     * The two `business_settings` rows the login-URL screen may write: the path segment that serves the admin login page and the one
+     * that serves the employee login page.
+     *
+     * The screen's own form posts one of these two in a hidden field (`login-url-setup.blade.php`), `LoginController::index()` matches
+     * the visited segment against exactly these two settings, and the installer seeds both. Named here because the request that bounds
+     * the word and the handler that writes the other of the pair must read one list.
+     */
+    const ADMIN_PANEL_LOGIN_URL_KEYS = ['admin_login_url', 'employee_login_url'];
+
+    /**
+     * Every key the payment-method screen may write a `payment_config` row for.
+     *
+     * Derived from `GATEWAYS_PAYMENT_METHODS`, the list the screen itself reads, so a gateway added there is configurable without a
+     * second list being remembered. `DEFAULT_PAYMENT_GATEWAYS` is a subset of it and needs no mention.
+     *
+     * @return array<int, string>
+     */
+    public static function configurablePaymentGateways(): array
+    {
+        return array_values(array_unique(array_merge(
+            array_column(GATEWAYS_PAYMENT_METHODS, 'key'),
+            self::PAYMENT_CONFIG_KEYS_THAT_ARE_NOT_GATEWAYS,
+        )));
+    }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\PagedList;
+use App\Services\Catalogue\PriceFilter;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
@@ -359,7 +361,7 @@ class WebController extends Controller
         $request->validate([
             'name' => 'required',
         ], [
-            'name.required' => 'Product name is required!',
+            'name.required' => translate('Product name is required!'),
         ]);
 
         // Prefer the normalized (Arabic-aware) search index so the typeahead resolves the same variants
@@ -417,7 +419,7 @@ class WebController extends Controller
         $request->validate([
             'name' => 'required',
         ], [
-            'name.required' => 'Product name is required!',
+            'name.required' => translate('Product name is required!'),
         ]);
         $compare_id = $request['compare_id'];
         $result = ProductManager::getSearchProductsForWeb($request['name']);
@@ -651,7 +653,7 @@ class WebController extends Controller
             if ($request->ajax()) {
                 return response()->json([
                     'status' => 0,
-                    'message' => $response['message'][0] ?? translate('Something went_wrong'),
+                    'message' => $response['message'][0] ?? translate('something_went_wrong!'),
                 ]);
             }
             foreach ($response['message'] as $message) {
@@ -720,12 +722,12 @@ class WebController extends Controller
             if ($request->ajax()) {
                 return response()->json([
                     'status' => 0,
-                    'message' => translate('check_minimum_order_amount_requirement'),
+                    'message' => translate('Check_minimum_order_amount_requirement'),
                     'redirect' => route('shop-cart'),
                 ]);
             }
 
-            Toastr::info(translate('check_minimum_order_amount_requirement'));
+            Toastr::info(translate('Check_minimum_order_amount_requirement'));
             return redirect()->route('shop-cart');
         }
 
@@ -880,7 +882,7 @@ class WebController extends Controller
 
         $verifyStatus = OrderManager::verifyCartListMinimumOrderAmount($request);
         if ($verifyStatus['status'] == 0) {
-            Toastr::info(translate('check_minimum_order_amount_requirement'));
+            Toastr::info(translate('Check_minimum_order_amount_requirement'));
             return redirect()->route('shop-cart');
         }
 
@@ -1037,7 +1039,7 @@ class WebController extends Controller
 
             $verifyStatus = OrderManager::verifyCartListMinimumOrderAmount($request);
             if ($verifyStatus['status'] == 0) {
-                Toastr::info(translate('check_minimum_order_amount_requirement'));
+                Toastr::info(translate('Check_minimum_order_amount_requirement'));
                 return redirect()->route('shop-cart');
             }
 
@@ -1291,8 +1293,17 @@ class WebController extends Controller
             $fetched = $query;
         }
 
-        if ($request['min_price'] != null || $request['max_price'] != null) {
-            $fetched = $fetched->whereBetween('unit_price', [Helpers::convert_currency_to_usd($request['min_price']), Helpers::convert_currency_to_usd($request['max_price'])]);
+        // Each end of the range on its own, through the one reader (PriceFilter). This was an OR feeding a `whereBetween` that needed
+        // BOTH ends, and the absent end converted to 0.0: `?min_price=100` with no maximum asked for `unit_price between 100 and 0`,
+        // which is no products at all, on every single-currency store. A word converted to 0.0 the same way, and on a multi-currency
+        // store whose code is USD the converter hands the raw value straight to the query.
+        $minPrice = PriceFilter::askedFor($request['min_price'] ?? null);
+        $maxPrice = PriceFilter::askedFor($request['max_price'] ?? null);
+        if ($minPrice !== null) {
+            $fetched = $fetched->where('unit_price', '>=', Helpers::convert_currency_to_usd($minPrice));
+        }
+        if ($maxPrice !== null) {
+            $fetched = $fetched->where('unit_price', '<=', Helpers::convert_currency_to_usd($maxPrice));
         }
 
         $data = [
@@ -1533,7 +1544,7 @@ class WebController extends Controller
         } else {
             return response()->json([
                 'status' => 0,
-                'message' => translate('order_Not_Found') . ' !',
+                'message' => translate('Order_not_found') . ' !',
             ]);
         }
     }
@@ -1583,7 +1594,7 @@ class WebController extends Controller
         } else {
             return response()->json([
                 'status' => 0,
-                'message' => translate('the_OTP_is_incorrect') . ' !',
+                'message' => translate('The_OTP_is_incorrect') . ' !',
             ]);
         }
     }
@@ -1598,7 +1609,7 @@ class WebController extends Controller
             return response()->json([
                 'status' => 0,
                 'time_count' => CarbonInterval::seconds($timeCount)->cascade()->forHumans(),
-                'message' => translate('Please_try_again_after') . ' ' . CarbonInterval::seconds($timeCount)->cascade()->forHumans()
+                'message' => translate('please_try_again_after') . ' ' . CarbonInterval::seconds($timeCount)->cascade()->forHumans()
             ]);
         } else {
             $guestEmail = '';
@@ -1648,8 +1659,8 @@ class WebController extends Controller
                         'userName' => $guestName,
                         'userType' => 'customer',
                         'templateName' => 'digital-product-otp',
-                        'subject' => translate('verification_Code'),
-                        'title' => translate('verification_Code') . '!',
+                        'subject' => translate('verification_code'),
+                        'title' => translate('verification_code') . '!',
                         'verificationCode' => $token,
                     ];
                     event(new DigitalProductOtpVerificationEvent(email: $guestEmail, data: $data));
@@ -1736,8 +1747,8 @@ class WebController extends Controller
                             'userName' => $customer['f_name'] ?? $emailFirstPart[0],
                             'userType' => 'customer',
                             'templateName' => 'digital-product-otp',
-                            'subject' => translate('verification_Code'),
-                            'title' => translate('verification_Code') . '!',
+                            'subject' => translate('verification_code'),
+                            'title' => translate('verification_code') . '!',
                             'verificationCode' => $token,
                         ];
                         event(new DigitalProductOtpVerificationEvent(email: $customer['email'], data: $data));
@@ -1869,6 +1880,17 @@ class WebController extends Controller
 
     public function review_list_product(Request $request): JsonResponse
     {
+        $request->validate([
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            //
+            // The floor is ZERO here, not one: this method pages by `$request['offset'] + 1`, so `offset=0` is the FIRST page. It was
+            // given the one-based floor when these rules were written and answered "The offset must be at least 1." to page one.
+            'offset' => PagedList::PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+
         $productId = $request['product_id'];
         abort_unless(is_scalar($productId) && Product::active()->whereKey($productId)->exists(), 404);
         $productReviews = Review::where('product_id', $productId)->latest()->paginate(2, ['*'], 'page', $request['offset'] + 1);
@@ -1882,6 +1904,17 @@ class WebController extends Controller
 
     public function getShopReviewList(Request $request): JsonResponse
     {
+        $request->validate([
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            //
+            // The floor is ZERO here, not one: this method pages by `$request['offset'] + 1`, so `offset=0` is the FIRST page. It was
+            // given the one-based floor when these rules were written and answered "The offset must be at least 1." to page one.
+            'offset' => PagedList::PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+
         $sellerId = 0;
         if ($request['shop_id'] != 0) {
             $sellerId = Shop::where('id', $request['shop_id'])->first()->seller_id;

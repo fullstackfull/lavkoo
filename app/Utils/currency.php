@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Currency;
+use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
@@ -203,7 +204,12 @@ if (!function_exists('loyaltyPointToLocalCurrency')) {
     function loyaltyPointToLocalCurrency(float|null $amount = 0, string $type = 'default'): string
     {
         $currencyModel = getWebConfig(name: 'currency_model');
-        $loyaltyPointExchangeRate = getWebConfig(name: 'loyalty_point_exchange_rate');
+        // One place reads the setting and says when it is not a divisor: the admin field is nullable, and an empty string divided
+        // into a float raised `TypeError: Unsupported operand types: float / string` on every path that converts points.
+        $loyaltyPointExchangeRate = WhatAPointIsWorth::pointsPerUnit();
+        if ($loyaltyPointExchangeRate === null) {
+            return (string) ($type == 'web' ? setCurrencySymbol(amount: 0, currencyCode: session('currency_code'), type: 'web') : 0);
+        }
         if ($currencyModel != 'multi_currency') {
             $value = $amount / $loyaltyPointExchangeRate;
         } else {

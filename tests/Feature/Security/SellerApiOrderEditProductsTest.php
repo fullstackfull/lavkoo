@@ -385,7 +385,7 @@ class SellerApiOrderEditProductsTest extends TestCase
 
         $result = $editor->generateEditOrder(order: $order, editedOrder: $editedLines);
 
-        $this->assertSame(['error', translate('Vendors are not allowed to edit orders now.')], [$result['status'], $result['message']]);
+        $this->assertSame(['error', translate('Vendors_are_not_allowed_to_edit_orders_now.')], [$result['status'], $result['message']]);
         $this->assertSame([50, 50, 50], $this->stockOfEachProduct());
     }
 

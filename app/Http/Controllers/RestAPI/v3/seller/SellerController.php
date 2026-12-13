@@ -205,7 +205,7 @@ class SellerController extends Controller
         $review->status = $request['status'];
         $review->save();
 
-        return response()->json(['message' => translate('status updated successfully!!')], 200);
+        return response()->json(['message' => translate('status_updated_successfully')], 200);
     }
 
     public function getSellerInfo(Request $request): JsonResponse
@@ -539,7 +539,7 @@ class SellerController extends Controller
                 return true;
             });
             if ($isUpdated) {
-                return response()->json(translate('Withdraw request update successfully!'), 200);
+                return response()->json(translate('Withdraw_request_update_successfully!'), 200);
             }
         }
         return response()->json(['message' => translate('Invalid_withdraw_request')], 403);
@@ -568,11 +568,11 @@ class SellerController extends Controller
                 return true;
             });
             if ($isClosed) {
-                return response()->json(translate('Withdraw request has been closed successfully!'), 200);
+                return response()->json(translate('Withdraw_request_has_been_closed_successfully!'), 200);
             }
         }
 
-        return response()->json(translate('Withdraw request is invalid'), 403);
+        return response()->json(translate('Withdraw_request_is_invalid'), 403);
     }
 
     public function transaction(Request $request): JsonResponse

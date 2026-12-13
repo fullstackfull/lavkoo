@@ -10,6 +10,7 @@ use App\Models\FlashDeal;
 use App\Models\FlashDealProduct;
 use App\Models\PublishingHouse;
 use App\Models\StockClearanceSetup;
+use App\Services\Catalogue\PriceFilter;
 use App\Utils\BrandManager;
 use App\Utils\CategoryManager;
 use App\Http\Controllers\Controller;
@@ -197,7 +198,10 @@ class ProductListController extends Controller
 
     public function default_theme(object|array $request, string $pageType = 'default', string $pageTitle = '', object|array|null $metaData = null, ?Brand $brand = null): View|JsonResponse|Redirector|RedirectResponse
     {
-        if ($request->has('min_price') && $request['min_price'] != '' && $request->has('max_price') && $request['max_price'] != '' && $request['min_price'] > $request['max_price']) {
+        // One reader for the two ends of the range (PriceFilter): a word is not a price, and `'banana' > '5'` is TRUE as a string
+        // comparison, so this used to tell a customer who typed a word that their minimum exceeded their maximum. The redirect is
+        // RETURNED: it was built and thrown away here, so the toast appeared and the page then rendered the range it had just refused.
+        if (PriceFilter::isTheWrongWayRound($request['min_price'] ?? null, $request['max_price'] ?? null)) {
             if ($request->ajax()) {
                 return response()->json([
                     'success' => 0,
@@ -205,7 +209,8 @@ class ProductListController extends Controller
                 ]);
             }
             Toastr::error(translate('Minimum_price_should_be_less_than_or_equal_to_maximum_price.'));
-            redirect()->back();
+
+            return redirect()->back();
         }
 
         $categories = CategoryManager::getCategoriesWithCountingAndPriorityWiseSorting();
@@ -357,16 +362,6 @@ class ProductListController extends Controller
         $products = $productListData->paginate(20)->appends($data);
         $getProductIds = $products->pluck('id')->toArray();
 
-        if ($request['ratings'] != null) {
-            $products = $products->map(function ($product) use ($request) {
-                $product->rating = $product->rating->pluck('average')[0];
-                return $product;
-            });
-            $products = $products->where('rating', '>=', $request['ratings'])
-                ->where('rating', '<', $request['ratings'] + 1)
-                ->paginate(20)->appends($data);
-        }
-
         $allProductsColorList = ProductManager::getProductsColorsArray();
         $tagCategory = $this->getPageSelectedDataByType(request: $request, type: 'tag');
         $tagPublishingHouse = $this->getPageSelectedDataByType(request: $request, type: 'publishing_house');
@@ -405,15 +400,17 @@ class ProductListController extends Controller
 
     public function getFlashDealsProducts(Request $request): JsonResponse
     {
-        if ($request->has('min_price') && $request['min_price'] != '' && $request->has('max_price') && $request['max_price'] != '' && $request['min_price'] > $request['max_price']) {
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => 0,
-                    'message' => translate('Minimum_price_should_be_less_than_or_equal_to_maximum_price.'),
-                ]);
-            }
-            Toastr::error(translate('Minimum_price_should_be_less_than_or_equal_to_maximum_price.'));
-            redirect()->back();
+        // One reader for the two ends of the range (PriceFilter): a word is not a price, and `'banana' > '5'` is TRUE as a string
+        // comparison, so this used to tell a customer who typed a word that their minimum exceeded their maximum. The redirect is
+        // RETURNED: it was built and thrown away here, so the toast appeared and the page then rendered the range it had just refused.
+        // This method answers JSON and nothing else -- every other return in it is a `response()->json()`, and its signature says so.
+        // The copy it was made from carried a Toastr-and-redirect branch for a caller that did not send the AJAX header; a toast on a
+        // response nobody renders is invisible, and the redirect would not satisfy the declared return type, so the refusal is JSON.
+        if (PriceFilter::isTheWrongWayRound($request['min_price'] ?? null, $request['max_price'] ?? null)) {
+            return response()->json([
+                'success' => 0,
+                'message' => translate('Minimum_price_should_be_less_than_or_equal_to_maximum_price.'),
+            ]);
         }
 
         if ($request->has('product_name') && $request['product_name'] != '') {

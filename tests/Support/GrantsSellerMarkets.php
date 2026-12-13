@@ -33,7 +33,7 @@ trait GrantsSellerMarkets
     /** The tables the seller-centre screens read, built and dropped together. */
     private const SELLER_CENTRE_TABLES = [
         'return_shipments', 'seller_bulk_jobs', 'seller_automation_rules', 'seller_automation_runs', 'audit_logs', 'categories',
-        'refund_requests', 'refund_statuses',
+        'refund_requests', 'refund_statuses', 'restock_products', 'restock_product_customers',
     ];
 
     protected function createTheMarketGrantTable(): void
@@ -151,10 +151,18 @@ trait GrantsSellerMarkets
     /** The two tables the Add Product route clears for a product it has just written, and nothing of the digital catalogue beside. */
     protected function createTheDigitalCatalogueTables(): void
     {
+        // `digital_product_variations` has an owner of its own now, so it leaves the shared closure rather than be built from the
+        // union of eighteen tables' columns. It is the one table of this list the union got wrong: the closure declared its price
+        // `decimal(24, 8)`, which was its create migration's precision and has not been production's since the 2026-05-07 sweep
+        // widened every money column to `decimal(40, 20)`. Dropped first, exactly as the loop would have, so a world that builds
+        // this twice still gets a table built from nothing.
+        Schema::dropIfExists('digital_product_variations');
+        DigitalProductVariationsTable::createOnceAndWiden();
+
         foreach ([
             'digital_product_authors', 'digital_product_publishing_houses', 'product_seos', 'product_tag', 'tags', 'translations',
             'system_tax_setups', 'product_vat_taxes', 'reviews', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
-            'digital_product_variations', 'publishing_houses', 'authors', 'brands', 'taxables', 'taxes',
+            'publishing_houses', 'authors', 'brands', 'taxables', 'taxes',
         ] as $table) {
             Schema::dropIfExists($table);
 
@@ -532,6 +540,27 @@ trait GrantsSellerMarkets
         }
 
         $this->createTheRefundTables();
+
+        // restock_products carries no seller and no market of its own: a restock request belongs to the shop and to the market
+        // its product does, which is why the three restock endpoints have to reach the product to answer whose it is. Exactly
+        // production's columns ({@see database/migrations/2024_10_01_131352_create_restock_products_table.php}), so a test that
+        // narrows the restock screens narrows them against the shape the installation has.
+        Schema::create('restock_products', function (Blueprint $table) {
+            $table->id();
+            $table->integer('product_id');
+            $table->string('variant')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
+        });
+
+        Schema::create('restock_product_customers', function (Blueprint $table) {
+            $table->id();
+            $table->integer('restock_product_id');
+            $table->integer('customer_id')->nullable();
+            $table->string('variant')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
+        });
 
         Schema::create('return_shipments', function (Blueprint $table) {
             $table->id();

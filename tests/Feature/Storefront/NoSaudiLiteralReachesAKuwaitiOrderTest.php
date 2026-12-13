@@ -39,8 +39,14 @@ use Tests\Support\SaudiLiteralScanner;
  */
 class NoSaudiLiteralReachesAKuwaitiOrderTest extends ApiAddressTestCase
 {
-    /** The order group id that failed CI on both engines: a random prefix of 9966, whose tail is the Saudi dialling code. */
-    private const THE_ID_THAT_FAILED_CI = '9966-bkJmw-1796389904';
+    /**
+     * The two order group ids that have actually failed CI, each a `rand(1000, 9999)` prefix that met 966 the other way round.
+     *
+     * `9966-bkJmw-1796389904` failed on MariaDB 11.4.2 and MySQL 8 with 966 as the TAIL of its four random digits, and was fixed by
+     * requiring a run to BEGIN with the dialling code. `9667-NTeo6-1797085156` then failed on MySQL 8 in run 48980058396 by beginning
+     * with it. Both are the same mistake read twice: four digits are not a telephone number.
+     */
+    private const IDS_THAT_FAILED_CI = ['9966-bkJmw-1796389904', '9667-NTeo6-1797085156'];
 
     use ActivatesStorefront;
     use ApprovesStorefrontTax;
@@ -224,13 +230,29 @@ class NoSaudiLiteralReachesAKuwaitiOrderTest extends ApiAddressTestCase
     {
         $this->aKuwaitiOrder();
 
-        $this->assertSame(
-            [],
-            $this->theVerdictOn(self::THE_ID_THAT_FAILED_CI),
-            'order_group_id is rand(1000, 9999) . "-" . Str::random(5) . "-" . time(), so a checkout now and then puts a 966 inside the '
-            . 'random prefix or the timestamp. THIS EXACT VALUE failed CI on MariaDB 11.4.2 and MySQL 8. A dialling code is where a phone '
-            . 'number STARTS, and the 966 here is the tail of 9966',
-        );
+        foreach (self::IDS_THAT_FAILED_CI as $generated) {
+            $this->assertSame(
+                [],
+                $this->theVerdictOn($generated),
+                'order_group_id is rand(1000, 9999) . "-" . Str::random(5) . "-" . time(), so about one checkout in nine hundred puts a '
+                . "966 in the random prefix. THIS EXACT VALUE failed CI: {$generated}. A dialling code is where a phone NUMBER starts, "
+                . 'and four digits are not one',
+            );
+        }
+    }
+
+    /** The bound is a length, so it is worth saying which lengths it draws the line between. */
+    public function test_a_run_of_digits_carries_the_dialling_code_only_at_a_phone_number_s_length(): void
+    {
+        $scanner = new SaudiLiteralScanner();
+
+        foreach (['966' => true, '96612345678' => true, '966501234567' => true, '00966501234567' => true] as $carries => $_) {
+            $this->assertTrue($scanner->carriesTheDiallingCode((string) $carries), "{$carries} is the code, or the code and a number");
+        }
+
+        foreach (['9667', '96650', '9665012345', '9966', '1796389904'] as $doesNot) {
+            $this->assertFalse($scanner->carriesTheDiallingCode($doesNot), "{$doesNot} is too short to be a number that starts with 966");
+        }
     }
 
     public function test_a_saudi_dialling_code_stored_on_a_kuwaiti_order_is_still_caught(): void

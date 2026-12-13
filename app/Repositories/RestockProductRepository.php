@@ -38,7 +38,10 @@ class RestockProductRepository implements RestockProductRepositoryInterface
                 return $query->orderBy(array_key_first($orderBy),array_values($orderBy)[0]);
             });
 
-        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit);
+        // The page the caller asked for, which this method declares and used to drop. Laravel's own resolver reads `page`,
+        // and both apps send the page as `offset`, so `paginate($dataLimit)` alone answered page 1 to every scroll. `page`
+        // still wins when a caller sends it, which is what the panel's "load more" endpoints send.
+        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
     }
 
     public function getListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
@@ -79,7 +82,7 @@ class RestockProductRepository implements RestockProductRepositoryInterface
             });
 
         $filters += ['searchValue' => $searchValue];
-        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
+        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset))->appends($filters);
     }
 
     public function getListWhereBetween(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], ?string $whereBetween = null, array $whereBetweenFilters = [], int|string|null $takeItem = null, int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
@@ -107,6 +110,12 @@ class RestockProductRepository implements RestockProductRepositoryInterface
                         $query->active()->whereNull('delivery_man_id');
                     }]);
                 });
+            })
+            // The market bound of a table that carries no market: a restock request belongs to the market its product does, so
+            // the caller names the products its grant reaches and `null` when it is not narrowed at all. Beside the shop clause
+            // above because it answers the other half of the same question -- whose request is this (K-09).
+            ->when(is_array($filters['product_ids'] ?? null), function ($query) use ($filters) {
+                return $query->whereIn('product_id', $filters['product_ids']);
             })
             ->when(isset($filters['brand_ids']) && !empty($filters['brand_ids']), function ($query) use ($filters) {
                 $query->whereHas('product', function ($query) use ($filters) {
@@ -152,7 +161,7 @@ class RestockProductRepository implements RestockProductRepositoryInterface
             })->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
-        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
+        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset))->appends($filters);
     }
 
     public function update(string $id, array $data): bool

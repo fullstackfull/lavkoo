@@ -150,7 +150,7 @@ class CouponController extends BaseController
         $coupon = $this->couponRepo->getFirstWhere(['added_by' => 'seller', 'coupon_bearer' => 'seller', 'id' => $id]);
         if ($coupon && in_array(needle: $coupon['seller_id'], haystack: [auth('seller')->id(), 0], strict: true)) {
             $this->couponRepo->delete(params: ['id' => $id]);
-            ToastMagic::success(translate('coupon_deleted_successfully'));
+            ToastMagic::success(translate('Coupon_deleted_successfully'));
         } else {
             ToastMagic::warning(translate('coupon_not_found'));
         }

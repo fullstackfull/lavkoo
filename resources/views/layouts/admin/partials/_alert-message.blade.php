@@ -81,7 +81,7 @@
             <div class="d-flex justify-content-between gap-3 mt-2">
                 <a href="javascript:"
                    class="text-decoration-underline text-primary fw-medium product-restock-request-alert-hide">
-                    {{ translate('Don’t show again') }}
+                    {{ translate('Don’t_show_again') }}
                 </a>
                 <a href="javascript:" class="text-decoration-underline text-primary fw-medium get-view-by-onclick product-link"
                    data-link="">

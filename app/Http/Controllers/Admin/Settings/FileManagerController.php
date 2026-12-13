@@ -86,7 +86,7 @@ class FileManagerController extends BaseController
     public function upload(FileManagerUploadRequest $request, FileManagerService $fileManagerService): RedirectResponse
     {
         if (config('app.mode') == 'demo') {
-            ToastMagic::info(translate('This_option_is_disabled_for_demo'));
+            ToastMagic::info(translate('this_option_is_disabled_for_demo'));
             return back();
         }
         $report = new ArchiveReport();

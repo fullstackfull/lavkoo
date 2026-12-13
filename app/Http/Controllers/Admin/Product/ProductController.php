@@ -21,8 +21,6 @@ use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
@@ -40,7 +38,9 @@ use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
+use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
+use App\Services\StockClearanceProductService;
 use App\Services\Fulfillment\ProductSource;
 use App\Services\Storefront\ProductCountry;
 use App\Traits\FileManagerTrait;
@@ -48,6 +48,8 @@ use App\Traits\ProductTrait;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Seo\SlugRedirectSuggester;
 use App\Services\Catalog\ProductCopy;
+use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Catalogue\ShelfQuantity;
 use App\Services\Catalog\ProductCopyRefused;
 use App\Services\Catalog\ProductCopyToCountry;
 use App\Services\Storefront\StorefrontCatalog;
@@ -90,8 +92,7 @@ class ProductController extends BaseController
         private readonly RestockProductRepositoryInterface          $restockProductRepo,
         private readonly RestockProductCustomerRepositoryInterface  $restockProductCustomerRepo,
         private readonly DigitalProductVariationRepositoryInterface $digitalProductVariationRepo,
-        private readonly StockClearanceProductRepositoryInterface   $stockClearanceProductRepo,
-        private readonly StockClearanceSetupRepositoryInterface     $stockClearanceSetupRepo,
+        private readonly StockClearanceProductService             $stockClearanceProductService,
         private readonly ProductSeoRepositoryInterface              $productSeoRepo,
         private readonly VendorRepositoryInterface                  $sellerRepo,
         private readonly ColorRepositoryInterface                   $colorRepo,
@@ -366,6 +367,11 @@ class ProductController extends BaseController
             return response()->json([], 200);
         }
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $id], relations: ['digitalVariation', 'seoInfo']);
+        if (!$product) {
+            ToastMagic::error(translate('product_not_found') . '!');
+            return redirect()->back();
+        }
+
         $dataArray = $service->getUpdateProductData(request: $request, product: $product, updateBy: 'admin');
         $submitted = $dataArray;
         $dataArray = app(ProviderStockOwnership::class)->keepProviderStock(update: $dataArray, product: $product);
@@ -387,7 +393,7 @@ class ProductController extends BaseController
 
         $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $product['id']]);
         $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
-        $this->updateStockClearanceProduct(product: $updatedProduct);
+        $this->stockClearanceProductService->deactivateWhenTheDiscountNowExceedsTheLowestPrice(product: $updatedProduct);
 
         // Preserve SEO value on a slug change: auto-create a 301 from the old product URL to the new one, in this product's own market --
         // the rules are read per market, so a Kuwaiti product's rule left unmarked would be served to Saudi shoppers instead of to Kuwait.
@@ -419,6 +425,11 @@ class ProductController extends BaseController
     public function updateProductImages(ProductEditImageRequest $request, ProductService $productService, int|string $id): RedirectResponse
     {
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $id], relations: ['translations', 'seoInfo']);
+        if (!$product) {
+            ToastMagic::error(translate('product_not_found') . '!');
+            return redirect()->back();
+        }
+
         $storage = config('filesystems.disks.default') ?? 'public';
         $processedImages = $productService->getProcessedUpdateAdditionalImages(request: $request, product: $product);
         $updateData = [
@@ -438,28 +449,6 @@ class ProductController extends BaseController
         $this->productRepo->update(id: $product['id'], data: $updateData);
         ToastMagic::success(translate('product_image_updated_successfully'));
         return back();
-    }
-
-    public function updateStockClearanceProduct($product): void
-    {
-        $config = $this->stockClearanceSetupRepo->getFirstWhere(params: [
-            'setup_by' => $product['added_by'] == 'admin' ? $product['added_by'] : 'vendor',
-            'shop_id' => $product['added_by'] == 'admin' ? 0 : $product?->seller?->shop?->id,
-        ]);
-        $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $product['id']]);
-
-        if ($config && $config['discount_type'] == 'product_wise' && $stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat') {
-            $minimumPrice = $product['unit_price'];
-            foreach ((json_decode($product['variation'], true) ?? []) as $variation) {
-                if ($variation['price'] < $minimumPrice) {
-                    $minimumPrice = $variation['price'];
-                }
-            }
-
-            if ($minimumPrice < $stockClearanceProduct['discount_amount']) {
-                $this->stockClearanceProductRepo->updateByParams(params: ['product_id' => $product['id']], data: ['is_active' => 0]);
-            }
-        }
     }
 
     public function getDigitalProductUpdateProcess($request, $product): void
@@ -829,15 +818,20 @@ class ProductController extends BaseController
         return Excel::download(new ProductListExport($data), ucwords($this->stringOr($request['type'], $type)) . '-' . 'product-list.xlsx');
     }
 
-    public function getBarcodeView(Request $request, string|int $id): View|RedirectResponse
+    public function getBarcodeView(Request $request, string|int $id, ProductBarcodeSheetService $barcodeSheet): View|RedirectResponse
     {
-        if ($request['limit'] > 270) {
-            ToastMagic::warning(translate('you_can_not_generate_more_than_270_barcode'));
+        $labels = $barcodeSheet->labelsAsked(quantity: $request['limit']);
+        if ($labels === null) {
+            ToastMagic::warning(translate('please_enter_from_1_to_270'));
             return back();
         }
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id]);
-        $rangeData = range(1, $request->limit ?? 4);
-        $barcodes = array_chunk($rangeData, 21);
+        if (!$product) {
+            ToastMagic::error(translate('product_not_found') . '!');
+            return redirect()->back();
+        }
+
+        $barcodes = array_chunk(range(1, $labels), 21);
         return view('admin-views.product.barcode', compact('product', 'barcodes'));
     }
 
@@ -901,6 +895,11 @@ class ProductController extends BaseController
 
     public function deleteRestock(string|int $id): RedirectResponse
     {
+        if (!$this->restockProductRepo->getFirstWhere(params: ['id' => $id])) {
+            ToastMagic::error(translate('product_restock_removed_failed'));
+            return back();
+        }
+
         $this->restockProductRepo->delete(params: ['id' => $id]);
         $this->restockProductCustomerRepo->delete(params: ['restock_product_id' => $id]);
         ToastMagic::success(translate('product_restock_removed_successfully'));
@@ -910,6 +909,10 @@ class ProductController extends BaseController
     public function getVariations(Request $request): JsonResponse
     {
         $product = $this->productRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$product) {
+            return response()->json(['status' => 0, 'message' => translate('product_not_found')], 404);
+        }
+
         $restockId = $request['restock_id'];
         $restockVariants = $this->restockProductRepo->getListWhereBetween(filters: ['product_id' => $request['id']])?->pluck('variant')->toArray() ?? [];
 
@@ -925,8 +928,19 @@ class ProductController extends BaseController
             return back();
         }
 
+        // Every figure this screen posts per variant, bounded by the rule set the six product forms use. Before this, the loop below
+        // took them raw: `abs($request['price_S'])` and `abs($request['qty_S'])` were reached with the posted string, so a word or an
+        // empty box was `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 -- and a posted -5 was stored as
+        // +5. The price field is HIDDEN on this form, so a bad one was not even something the operator could see and correct. The loop
+        // also sits above the shelf refusal, so while a variant figure was bad the screen's own `product_quantity_can_not_be_less_than_0_`
+        // was unreachable: the 500 came first. The total is NOT named here; this screen judges it itself, two lines down.
+        $request->validate(PostedProductFigures::variantRules(fields: array_keys($request->all())));
+
         $variations = [];
-        $stockCount = $request['current_stock'];
+        // The shelf is a whole number of units. `$stockCount >= 0` below refused a negative and nothing else, because
+        // `'banana' >= 0` is TRUE in PHP 8: a word and a fraction both reached the INTEGER column, where SQLite keeps the
+        // string and MySQL in strict mode refuses the UPDATE. The judge is the one the seller API's two stock doors ask.
+        $stockCount = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($request->has('type')) {
             foreach ($request['type'] as $key => $str) {
                 $item = [];
@@ -942,8 +956,15 @@ class ProductController extends BaseController
             'variation' => json_encode($variations),
         ];
 
-        if ($stockCount >= 0) {
+        if ($stockCount !== null) {
             $product = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
+            // The posted id names a product. Without this, an id matching no row ran an UPDATE over nothing and then handed the two nulls
+            // its own lookups returned to `updateRestockRequestListAndNotify(object|array, object|array)`, whose parameters are not
+            // nullable: a TypeError, answered to the operator as HTTP 500. The vendor twin refuses here, in this place, with this key.
+            if (!$product) {
+                ToastMagic::error(translate('product_not_found') . '!');
+                return back();
+            }
             $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: $dataArray);
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
@@ -1275,6 +1296,10 @@ class ProductController extends BaseController
     public function deletePreviewFile(Request $request): JsonResponse
     {
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $request['product_id']]);
+        if (!$product) {
+            return response()->json(['status' => 0, 'message' => translate('product_not_found')], 404);
+        }
+
         $this->productService->deletePreviewFile(product: $product);
         $this->productRepo->update(id: $request['product_id'], data: ['preview_file' => null]);
         return response()->json([
@@ -1300,11 +1325,15 @@ class ProductController extends BaseController
         try {
             if (!empty($restockDate)) {
                 $dates = explode(' - ', $restockDate);
+                if (count($dates) !== 2 || !checkDateFormatInMDY($dates[0]) || !checkDateFormatInMDY($dates[1])) {
+                    ToastMagic::error(translate('Invalid_date_range_format'));
+                    return redirect()->back();
+                }
                 $startDate = Carbon::createFromFormat('d M Y', $dates[0])->startOfDay();
                 $endDate = Carbon::createFromFormat('d M Y', $dates[1])->endOfDay();
             }
         } catch (\Exception $exception) {
-            ToastMagic::error($exception->getMessage());
+            ToastMagic::error(translate('Invalid_date_range_format'));
             return redirect()->back();
         }
 

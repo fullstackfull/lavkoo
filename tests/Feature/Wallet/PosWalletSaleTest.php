@@ -293,9 +293,15 @@ class PosWalletSaleTest extends ApiAddressTestCase
         ]);
     }
 
-    /** @param class-string $controller */
+    /**
+     * A panel sale from the till of the shop whose goods these are: `Pos\TillProductScope` lets a till sell only its own shop's rows,
+     * so the counter's two products are moved to the admin's shop for an admin till and left with the seller for a vendor till.
+     *
+     * @param class-string $controller
+     */
     private function panelSale(string $controller): JsonResponse
     {
+        $this->theCountersGoodsBelongToTheShopOf($controller);
         $this->panelCart();
         $request = Request::create('/pos/place-order', 'POST', ['amount' => 80, 'type' => 'wallet', 'fulfillment' => 'instant']);
 

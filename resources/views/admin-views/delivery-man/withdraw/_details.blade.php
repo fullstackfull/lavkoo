@@ -105,7 +105,7 @@
             @csrf
             <input name="approved" value="2" hidden="">
             <div class="mt-5 d-none note-area" id="denial-note">
-                <h4 class="text-center mb-3">{{translate('Denial_Note')}}</h4>
+                <h4 class="text-center mb-3">{{translate('denial_note')}}</h4>
                 <textarea name="note" id="" class="form-control" rows="6" placeholder="{{translate('type_a_note_about_request_denial').'.'}}"></textarea>
                 <div class="d-flex gap-2 pt-3 justify-content-center">
                     <button type="button" class="btn btn-secondary min-w-120 back-to-details mx-2">

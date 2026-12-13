@@ -46,7 +46,7 @@
 <span id="route-for-real-time-activities" data-route="{{ route('vendor.dashboard.real-time-activities') }}"></span>
 <span id="get-confirm-and-cancel-button-text-for-delete-all-products" data-sure="{{translate('are_you_sure').'?'}}"
       data-text="{{translate('want_to_clear_all_stock_clearance_products?').'!'}}"
-      data-confirm="{{translate('Yes, Delete it')}}" data-cancel="{{translate('cancel')}}"></span>
+      data-confirm="{{translate('yes_delete_it')}}" data-cancel="{{translate('cancel')}}"></span>
 
 <span id="get-currency-symbol"
       data-currency-symbol="{{ getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default')) }}"></span>

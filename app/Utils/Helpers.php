@@ -363,9 +363,27 @@ class Helpers
         return $language;
     }
 
+    /**
+     * What one line's tax comes to.
+     *
+     * `$tax_type` is the product's own `products.tax_type`, which is `percent` or `flat`, and it was accepted here and never read: the body
+     * was `($price / 100) * $tax` from the first commit, so a product carrying a FLAT tax of 15 was charged 15 per cent -- 30 on a price of
+     * 200. Its sibling {@see getProductDiscount()} asks the same question of `discount_type` and answers it, which is what made this
+     * visible. The amount reading is behind `gcc.tax.a_flat_product_tax_is_an_amount`, off as it ships, because turning it on changes the
+     * tax charged on a cart line of such a product and what the live rows hold cannot be read from a branch. config/gcc.php says why.
+     *
+     * Anything other than the word `flat` -- `percent`, an empty string, or the null a legacy row may hold, the column being nullable since
+     * `2025_08_23_235027` -- is a percentage, with the switch either way. `$product` is still accepted and still unread: the four callers
+     * have always passed it, and the row's tax and type are what this needs.
+     */
     public static function tax_calculation($product, $price, $tax, $tax_type)
     {
-        return ($price / 100) * $tax;
+        return self::aFlatTaxIsAnAmount() && $tax_type === 'flat' ? (float) $tax : ($price / 100) * $tax;
+    }
+
+    private static function aFlatTaxIsAnAmount(): bool
+    {
+        return (bool) config('gcc.tax.a_flat_product_tax_is_an_amount');
     }
 
     public static function getProductDiscount($product, $price): float

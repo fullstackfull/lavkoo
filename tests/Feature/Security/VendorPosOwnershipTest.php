@@ -103,7 +103,7 @@ class VendorPosOwnershipTest extends VendorPanelTestCase
     {
         $idField = $uri === '/vendor/pos/quantity-update' ? 'key' : 'id';
 
-        return $this->signInAs(self::SELLER)->withSession([SessionKey::CURRENT_USER => 'wf-test-cart'])->postJson($uri, [$idField => $productId] + $fields);
+        return $this->signInAs(self::SELLER)->withSession([SessionKey::CURRENT_USER => self::CART])->postJson($uri, [$idField => $productId] + $fields);
     }
 
     #[DataProvider('productsThatAreNotTheSellers')]
@@ -114,7 +114,7 @@ class VendorPosOwnershipTest extends VendorPanelTestCase
 
             $response->assertNotFound()->assertJsonStructure(['message']);
         }
-        $this->assertSame([], array_filter((array)session('wf-test-cart'), 'is_array'), 'a product that is not the seller\'s is in the cart');
+        $this->assertSame([], array_filter((array)session(self::CART), 'is_array'), 'a product that is not the seller\'s is in the cart');
         $this->assertStringNotContainsString('Another seller', json_encode(session()->all()));
     }
 

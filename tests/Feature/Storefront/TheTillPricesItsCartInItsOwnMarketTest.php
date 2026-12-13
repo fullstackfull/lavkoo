@@ -170,6 +170,7 @@ final class TheTillPricesItsCartInItsOwnMarketTest extends ApiAddressTestCase
      */
     private function theCartScreenOf(string $controller, array $productIds = [1]): string
     {
+        $this->theCountersGoodsBelongToTheShopOf($controller);
         $cartId = 'saved-customer-' . $this->customer->id;
         $line = fn (int $productId): array => [
             'id' => $productId, 'customerId' => $this->customer->id, 'customerOnHold' => false, 'quantity' => 2, 'price' => 30,

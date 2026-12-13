@@ -138,7 +138,7 @@
                                                             {{ translate('Deliveryman_Identity_Image') }}
                                                         </label>
                                                         <p class="fs-12 mb-0">
-                                                            {{ translate('Upload the documents that help verify and identify the deliveryman.') }}
+                                                            {{ translate('Upload_the_documents_that_help_verify_and_identify_the_deliveryman.') }}
                                                         </p>
                                                     </div>
                                                     <div class="d-flex flex-column bg-section rounded-10">

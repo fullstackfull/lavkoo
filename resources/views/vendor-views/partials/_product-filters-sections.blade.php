@@ -46,7 +46,7 @@
 
 @if(isset($filterSection) && in_array('product_type', $filterSection))
     <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20 overflow-wrap-anywhere">
-        <label for="" class="form-label title-color">{{ translate('Product Type ') }}</label>
+        <label for="" class="form-label title-color">{{ translate('Product_Type') }}</label>
         <div class="bg-white rounded checkbox-16 p-3 pb-30 max-h-300 overflow-x-hidden overflow-y-auto">
             <div class="row g-3">
                 <div class="col-sm-6">
@@ -145,7 +145,7 @@
 
 @if(isset($filterSection) && in_array('category', $filterSection) && isset($productCategories) && count($productCategories) > 0)
 <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20 overflow-wrap-anywhere">
-    <label for="" class="form-label title-color">{{ translate('Category ') }}</label>
+    <label for="" class="form-label title-color">{{ translate('category') }}</label>
     <div class="bg-white rounded p-3 pb-30 max-h-300 overflow-x-hidden overflow-y-auto">
         <div class="g-sm-3 g-1 row">
             <div class="col-sm-12">

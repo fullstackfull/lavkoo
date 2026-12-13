@@ -28,7 +28,8 @@ class ShippingMethodController extends Controller
         $validator = Validator::make($request->all(), [
             'title' => 'required|max:200',
             'duration' => 'required',
-            'cost' => 'numeric'
+            // The same figure the panel writes, asked the same way: ShippingMethod::COST_RULES.
+            'cost' => ShippingMethod::COST_RULES,
         ]);
 
         if ($validator->errors()->count() > 0) {
@@ -126,7 +127,8 @@ class ShippingMethodController extends Controller
         $validator = Validator::make($request->all(), [
             'title' => 'required|max:200',
             'duration' => 'required',
-            'cost' => 'numeric'
+            // The same figure the panel writes, asked the same way: ShippingMethod::COST_RULES.
+            'cost' => ShippingMethod::COST_RULES,
         ]);
 
         if ($validator->errors()->count() > 0) {

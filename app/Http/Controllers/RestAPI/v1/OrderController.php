@@ -298,7 +298,7 @@ class OrderController extends Controller
             $shippingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('address_id')])->first();
             if ($request['is_check_create_account'] && $shippingAddress) {
                 if (User::where(['email' => $shippingAddress['email']])->orWhere(['phone' => $shippingAddress['phone']])->first()) {
-                    return response()->json(['message' => translate('Already_registered ')], 403);
+                    return response()->json(['message' => translate('Already_registered')], 403);
                 } else {
                     $newCustomerRegister = self::addNewCustomer(request: $request, address: $shippingAddress);
                 }
@@ -321,7 +321,7 @@ class OrderController extends Controller
                     $billingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('billing_address_id')])->first();
                     if ($request['is_check_create_account'] && $billingAddress && $request['address_id'] == null) {
                         if (User::where(['email' => $billingAddress['email']])->orWhere(['phone' => $billingAddress['phone']])->first()) {
-                            return response()->json(['message' => translate('Already_registered ')], 403);
+                            return response()->json(['message' => translate('Already_registered')], 403);
                         } else {
                             $newCustomerRegister = self::addNewCustomer(request: $request, address: $billingAddress);
                         }
@@ -430,7 +430,7 @@ class OrderController extends Controller
             $shippingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('address_id')])->first();
             if ($request['is_check_create_account'] && $shippingAddress) {
                 if (User::where(['email' => $shippingAddress['email']])->orWhere(['phone' => $shippingAddress['phone']])->first()) {
-                    return response()->json(['message' => translate('Already_registered ')], 403);
+                    return response()->json(['message' => translate('Already_registered')], 403);
                 } else {
                     $newCustomerRegister = self::addNewCustomer(request: $request, address: $shippingAddress);
                 }
@@ -453,7 +453,7 @@ class OrderController extends Controller
                     $billingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('billing_address_id')])->first();
                     if ($request['is_check_create_account'] && $billingAddress && $request['address_id'] == null) {
                         if (User::where(['email' => $billingAddress['email']])->orWhere(['phone' => $billingAddress['phone']])->first()) {
-                            return response()->json(['message' => translate('Already_registered ')], 403);
+                            return response()->json(['message' => translate('Already_registered')], 403);
                         } else {
                             $newCustomerRegister = self::addNewCustomer(request: $request, address: $billingAddress);
                         }
@@ -850,7 +850,7 @@ class OrderController extends Controller
                 }
             }
         } else {
-            return response()->json(['message' => translate('order_Not_Found')], 403);
+            return response()->json(['message' => translate('Order_not_found')], 403);
         }
     }
 
@@ -915,8 +915,8 @@ class OrderController extends Controller
                             'userName' => $customer['f_name'],
                             'userType' => 'customer',
                             'templateName' => 'digital-product-otp',
-                            'subject' => translate('verification_Code'),
-                            'title' => translate('verification_Code') . '!',
+                            'subject' => translate('verification_code'),
+                            'title' => translate('verification_code') . '!',
                             'verificationCode' => $token,
                         ];
                         event(new DigitalProductOtpVerificationEvent(email: $customer['email'], data: $data));
@@ -1065,8 +1065,8 @@ class OrderController extends Controller
                         'userName' => $guest_name,
                         'userType' => 'customer',
                         'templateName' => 'digital-product-otp',
-                        'subject' => translate('verification_Code'),
-                        'title' => translate('verification_Code') . '!',
+                        'subject' => translate('verification_code'),
+                        'title' => translate('verification_code') . '!',
                         'verificationCode' => $token,
                     ];
                     event(new DigitalProductOtpVerificationEvent(email: $guest_email, data: $data));

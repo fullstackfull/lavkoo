@@ -287,7 +287,7 @@ class AppBuilderController extends BaseController
         $page = ExperiencePage::find($request['page_id']);
 
         if ($page === null) {
-            ToastMagic::error(translate('page_not_found') . '!');
+            ToastMagic::error(translate('page_Not_found') . '!');
             return back();
         }
 
@@ -313,7 +313,7 @@ class AppBuilderController extends BaseController
         $page = ExperiencePage::find($request['page_id']);
 
         if ($page === null) {
-            ToastMagic::error(translate('page_not_found') . '!');
+            ToastMagic::error(translate('page_Not_found') . '!');
             return back();
         }
 

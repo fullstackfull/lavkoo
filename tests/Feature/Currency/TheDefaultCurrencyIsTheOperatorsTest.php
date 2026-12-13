@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Currency;
 
+use App\Contracts\Repositories\CurrencyRepositoryInterface;
 use App\Models\Currency;
 use App\Traits\CacheManagerTrait;
 use App\Utils\Helpers;
@@ -171,6 +172,57 @@ class TheDefaultCurrencyIsTheOperatorsTest extends TestCase
         // BackEndHelper::currency_code() -- so it is recorded here rather than changed.
         session(['currency_symbol' => '$']);
         $this->assertSame('USD', Helpers::currency_code(), 'the operator chose the Canadian dollar and this answers the US one');
+    }
+
+    /**
+     * The three write paths the admin panel really takes, and the cache they have to clear (round 19).
+     *
+     * `cacheCurrencyTable()` is the `currency_list` ConfigController hands both apps, cached for three hours, and its only
+     * invalidation was `Currency::boot()`'s `saved` and `deleted` hooks. Every write the admin panel makes goes through
+     * `CurrencyRepository`, which edits and deletes with `where(...)->update(...)` and `where(...)->delete()` -- builder mass
+     * operations, which raise no model event at all. So an exchange rate corrected in the panel reached the apps when the three
+     * hours ran out and not before, while `add()`, the one path that uses `create()`, worked. The repository now clears the
+     * currency caches itself, through the one function that knows which they are.
+     */
+    public function test_an_exchange_rate_corrected_in_the_admin_panel_reaches_the_apps_at_once(): void
+    {
+        $this->assertSame(3.75, (float) $this->cacheCurrencyTable()->firstWhere('code', 'SAR')->exchange_rate, 'the list is now cached at the old rate');
+
+        app(CurrencyRepositoryInterface::class)->update(id: (string) self::SAR, data: ['exchange_rate' => 4.1]);
+
+        $this->assertSame(
+            4.1,
+            (float) $this->cacheCurrencyTable()->firstWhere('code', 'SAR')->exchange_rate,
+            'the apps are handed the rate the operator just set, not the one the cache was holding',
+        );
+    }
+
+    public function test_a_currency_deleted_in_the_admin_panel_leaves_the_list_the_apps_are_handed(): void
+    {
+        $this->assertContains('USD', $this->cacheCurrencyTable()->pluck('code')->all(), 'the list is now cached with the dollar in it');
+
+        app(CurrencyRepositoryInterface::class)->delete(params: ['id' => 3]);
+
+        $this->assertSame(['SAR', 'SYP'], $this->cacheCurrencyTable()->pluck('code')->all(), 'the deleted currency is gone from the list the apps read');
+    }
+
+    public function test_a_currency_switched_off_in_the_admin_panel_leaves_the_pickers_list_at_once(): void
+    {
+        $this->assertContains('USD', getActiveCurrencies()->pluck('code')->all(), "the website header's picker is now cached with the dollar in it");
+
+        app(CurrencyRepositoryInterface::class)->update(id: '3', data: ['status' => 0]);
+
+        $this->assertSame(['SYP', 'SAR'], getActiveCurrencies()->pluck('code')->all(), 'the currency the operator switched off has left the picker');
+    }
+
+    /** The one path that always worked, pinned so the model's own hooks are not taken out as redundant. */
+    public function test_a_currency_saved_through_the_model_clears_the_list_without_the_repository(): void
+    {
+        $this->assertCount(3, $this->cacheCurrencyTable(), 'the list is now cached');
+
+        Currency::create(['name' => 'Kuwaiti Dinar', 'symbol' => 'KD', 'code' => 'KWD', 'exchange_rate' => 0.3, 'status' => 1]);
+
+        $this->assertSame(['SAR', 'SYP', 'USD', 'KWD'], $this->cacheCurrencyTable()->pluck('code')->all(), 'the new currency is in the list the apps read');
     }
 
     /** The settings cache AND the session, because the currency in force is memoised in both. */

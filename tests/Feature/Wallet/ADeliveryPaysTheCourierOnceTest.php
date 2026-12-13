@@ -215,6 +215,31 @@ class ADeliveryPaysTheCourierOnceTest extends TestCase
         $this->assertSame(self::HELD_BEFORE, $books['held'], $surface . ' recorded a courier as holding cash nobody handed them');
     }
 
+    /**
+     * A charge below zero is money taken off a courier, and no screen may do that by delivering a parcel. The five screens that SET the
+     * charge refuse a negative figure ({@see \Tests\Feature\Money\ACourierChargeIsNeverNegativeTest}); this is the same question asked of
+     * every screen that SPENDS it, because a figure already in the table reaches them whatever the writers do now.
+     */
+    #[DataProvider('everySurfaceThatPaysACourier')]
+    public function test_a_delivery_carrying_a_charge_below_zero_takes_nothing_off_the_courier(string $surface): void
+    {
+        $this->giveTheCourierAWalletWithWorkInIt();
+        DB::table('orders')->where('id', self::ORDER)->update(['deliveryman_charge' => -50]);
+
+        $this->deliverThrough($surface);
+
+        $this->assertSame(
+            [
+                'earned' => self::EARNED_BEFORE,
+                'held' => self::HELD_BEFORE + self::COLLECTED_AT_THE_DOOR,
+                'rows' => 0,
+                'filed' => 0.0,
+            ],
+            $this->theCouriersBooks(),
+            $surface . ' debited the courier for making a delivery, and filed no row saying so',
+        );
+    }
+
     /** A delivery with no charge pays nothing, so it files nothing -- but the cash at the door is still the courier's to hand over. */
     #[DataProvider('everySurfaceThatPaysACourier')]
     public function test_a_delivery_that_earns_nothing_files_no_ledger_row(string $surface): void

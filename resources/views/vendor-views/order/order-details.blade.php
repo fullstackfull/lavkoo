@@ -65,7 +65,7 @@
                                                    class="text-primary ms-1"
                                                    data-toggle="modal"
                                                    data-target="#orderNoteModal">
-                                                    {{ translate('Read more') }}
+                                                    {{ translate('read_more') }}
                                                 </a>
 
                                                 <div class="modal fade" id="orderNoteModal" tabindex="-1"
@@ -75,7 +75,7 @@
                                                         <div class="modal-content">
                                                             <div class="modal-header pb-4">
                                                                 <h3 class="mb-0">
-                                                                    {{ translate('Order Note') }}
+                                                                    {{ translate('order_note') }}
                                                                 </h3>
                                                                 <button type="button" class="btn-close border-0"
                                                                         data-dismiss="modal" aria-label="Close"><i
@@ -457,14 +457,14 @@
                                         @if ($order->order_type == 'pos' || $order->order_type == 'POS')
                                             <tr>
                                                 <td class="text-start text-dark text-capitalize">
-                                                    <span>{{ translate('paid_Amount') }}</span></td>
+                                                    <span>{{ translate('Paid_Amount') }}</span></td>
                                                 <td class="text-end text-dark">
                                                     <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['paidAmount']) }}</span>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td class="text-start text-dark text-capitalize">
-                                                    <span>{{ translate('change_Amount') }}</span></td>
+                                                    <span>{{ translate('Change_Amount') }}</span></td>
                                                 <td class="text-end text-dark">
                                                     <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['changeAmount']) }}</span>
                                                 </td>
@@ -474,7 +474,7 @@
                                         @if(($orderTotalPriceSummary['edited_total_paid_amount'] ?? 0) > 0)
                                             <tr>
                                                 <td class="text-start text-dark text-capitalize">
-                                                    {{ translate('Paid Amount') }}
+                                                    {{ translate('Paid_Amount') }}
                                                 </td>
                                                 <td class="text-end text-dark">
                                                     {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['edited_total_paid_amount']) }}
@@ -488,7 +488,7 @@
                                                 @if($order?->latestEditHistory?->order_due_payment_status == 'paid')
                                                     <tr>
                                                         <td class="text-start text-dark text-capitalize">
-                                                            {{ translate('Paid Amount') }}
+                                                            {{ translate('Paid_Amount') }}
                                                         </td>
                                                         <td class="text-end text-dark">
                                                             {{ orderMoney(order: $order, amount: $order?->latestEditHistory?->order_amount - $order?->latestEditHistory?->order_due_amount) }}
@@ -497,7 +497,7 @@
 
                                                     <tr>
                                                         <td class="text-start text-dark text-capitalize d-flex flex-column">
-                                                            <span>{{ translate('Due Amount Paid By') }}</span>
+                                                            <span>{{ translate('Due_Amount_Paid_By') }}</span>
                                                             <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_due_payment_method)) }})</span>
                                                         </td>
                                                         <td class="text-end text-dark">
@@ -507,7 +507,7 @@
 
                                                     <tr>
                                                         <td class="text-start text-dark text-capitalize d-flex flex-column">
-                                                            <strong>{{ translate('Total Paid Amount') }}</strong>
+                                                            <strong>{{ translate('Total_Paid_Amount') }}</strong>
                                                         </td>
                                                         <td class="text-end text-dark">
                                                             <strong>
@@ -533,7 +533,7 @@
                                                 @if($order?->latestEditHistory?->order_return_payment_status == "returned")
                                                     <tr>
                                                         <td class="text-start text-dark text-capitalize">
-                                                            {{ translate('Paid Amount') }}
+                                                            {{ translate('Paid_Amount') }}
                                                         </td>
                                                         <td class="text-end text-dark">
                                                             {{ orderMoney(order: $order, amount: $order?->latestEditHistory?->order_amount + $order?->latestEditHistory?->order_return_amount) }}
@@ -541,7 +541,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td class="text-start text-dark text-capitalize">
-                                                            <strong>{{ translate('Returned by') }}</strong>
+                                                            <strong>{{ translate('Returned_By') }}</strong>
                                                             <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method)) }})</span>
                                                         </td>
                                                         <td class="text-end text-dark">
@@ -553,7 +553,7 @@
                                                 @else
                                                     <tr>
                                                         <td class="text-start text-danger text-capitalize">
-                                                            <strong>{{ translate('Amount To Return') }}</strong>
+                                                            <strong>{{ translate('Amount_To_Return') }}</strong>
                                                         </td>
                                                         <td class="text-end text-danger">
                                                             <strong>
@@ -584,12 +584,12 @@
                         @if($order?->orderEditHistory?->isNotEmpty())
                             <hr/>
                             <div>
-                                <h4 class="fs-14 fw-bold mb-3">{{ translate('Edit Log') }}</h4>
+                                <h4 class="fs-14 fw-bold mb-3">{{ translate('Edit_Log') }}</h4>
                                 <div class="d-flex flex-column gap-20">
                                     @foreach($order->orderEditHistory as $history)
                                         <div>
                                             <div class="fs-12 mb-2">
-                                                {{ translate('Order Edited by') }}
+                                                {{ translate('Order_Edited_by') }}
                                                 {{ $history['edited_user_name'] }}
                                                 ({{ translate($history['edit_by']) }})
                                             </div>
@@ -757,7 +757,7 @@
                                 <div class="d-grid gap-2 my-2">
                                     <div class="d-flex gap-3 align-items-center overflow-wrap-anywhere">
                                     <span class="w-120 flex-shrink-0 text-capitalize">
-                                        {{ translate('Return Amount') }}
+                                        {{ translate('Return_Amount') }}
                                     </span>
                                         <span>:</span>
                                         <span class="fw-semibold d-flex flex-wrap gap-2">
@@ -778,7 +778,7 @@
                                 <div class="d-grid gap-2 my-2">
                                     <div class="d-flex gap-3 align-items-center overflow-wrap-anywhere">
                                     <span class="w-120 flex-shrink-0 text-capitalize">
-                                        {{ translate('Due Amount') }}
+                                        {{ translate('due_Amount') }}
                                     </span>
                                         <span>:</span>
                                         <span class="fw-semibold d-flex flex-wrap gap-2">
@@ -938,7 +938,7 @@
                                 <div class="d-flex gap-2 alert alert-soft-warning" role="alert">
                                     <i class="fi fi-sr-info"></i>
                                     <p class="fs-12 mb-0 text-dark">
-                                        {{ translate('This order was placed with the inhouse shipping method and must be delivered using the shipping option selected by the customer during checkout.') }}
+                                        {{ translate('This_order_was_placed_with_the_inhouse_shipping_method_and_must_be_delivered_using_the_shipping_option_selected_by_the_customer_during_checkout.') }}
                                     </p>
                                 </div>
                                 @endif
@@ -975,9 +975,9 @@
                                             </label>
                                             <select class="form-control text-capitalize js-select2-custom"
                                                     name="delivery_man_id" id="addDeliveryMan"
-                                                    data-placeholder="{{ translate('Select Deliveryman') }}"
+                                                    data-placeholder="{{ translate('Select_Deliveryman') }}"
                                                     data-order-id="{{$order['id']}}" {{ $order->order_status == 'delivered'? 'disabled' : '' }}>
-                                                <option value="" readonly>--{{ translate('Select Deliveryman') }}--
+                                                <option value="" readonly>--{{ translate('Select_Deliveryman') }}--
                                                 </option>
                                                 @foreach($deliveryMen as $deliveryMan)
                                                     <option
@@ -1401,7 +1401,7 @@
                                                     <option
                                                         value="{{ $country['name'] }}" {{ $country['name'] == $savedCountry || ($unifiedAddress && AddressCountry::isSaudi($country['name']) && AddressCountry::isSaudi($savedCountry)) ? 'selected'  : ''}}>{{ $country['name'] }}</option>
                                                 @empty
-                                                    <option value="">{{ translate('No_country_to_deliver') }}</option>
+                                                    <option value="">{{ translate('no_country_to_deliver') }}</option>
                                                 @endforelse
                                             </select>
 
@@ -1427,7 +1427,7 @@
                                                         <option
                                                             value="{{ $code->zipcode }}"{{isset($shippingAddress) && $code->zipcode == ($shippingAddress->zip ?? null) ? 'selected'  : ''}}>{{ $code->zipcode }}</option>
                                                     @empty
-                                                        <option value="">{{ translate('No_zip_to_deliver') }}</option>
+                                                        <option value="">{{ translate('no_zip_to_deliver') }}</option>
                                                     @endforelse
                                                 </select>
                                             @else
@@ -1534,7 +1534,7 @@
                                                                 value="{{ $country['name'] }}" {{ $country['name'] == $savedBillingCountry || ($unifiedAddress && AddressCountry::isSaudi($country['name']) && AddressCountry::isSaudi($savedBillingCountry)) ? 'selected'  : ''}}>{{ $country['name'] }}</option>
                                                         @empty
                                                             <option value="">
-                                                                {{ translate('No_country_to_deliver') }}
+                                                                {{ translate('no_country_to_deliver') }}
                                                             </option>
                                                         @endforelse
                                                     </select>
@@ -1982,7 +1982,7 @@
     @include('vendor-views.order.partials.offcanvas._edit-products-offcanvas')
 
     <span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status.') }}"
-          data-message="{{ translate('Change the status to Paid only when you receive the customers payment and have verified it.') }}"></span>
+          data-message="{{ translate('Change_the_status_to_Paid_only_when_you_receive_the_customers_payment_and_have_verified_it.') }}"></span>
 
     <span id="message-status-title-text" data-text="{{ translate("are_you_sure_change_this") }}"></span>
     <span id="message-status-subtitle-text" data-text="{{ translate("you_will_not_be_able_to_revert_this") }}!"></span>

@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\StockClearanceSetup;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class ClearanceSaleSetupRequest extends FormRequest
@@ -19,7 +21,10 @@ class ClearanceSaleSetupRequest extends FormRequest
     {
         return [
             'setup_by' => 'required',
-            'discount_type' => 'required',
+            // The word goes into stock_clearance_setups.discount_type, and both panels' own form is a closed pair of radios over
+            // exactly StockClearanceSetup::DISCOUNT_TYPES. Unbounded, a plain POST wrote a third word, which every reader of a
+            // clearance row then answered differently -- see the const's own note.
+            'discount_type' => ['required', Rule::in(StockClearanceSetup::DISCOUNT_TYPES)],
             'discount_amount' => 'numeric|min:0',
             'offer_active_time' => 'required',
             'clearance_sale_duration' => 'required',

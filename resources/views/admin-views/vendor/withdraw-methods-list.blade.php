@@ -7,7 +7,7 @@
         <div class="mb-4 pb-2">
             <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/3rd-party.png') }}" alt="">
-                {{ translate('Payment & Withdraw Methods Setup') }}
+                {{ translate('Payment_&_Withdraw_Methods_Setup') }}
             </h2>
         </div>
 

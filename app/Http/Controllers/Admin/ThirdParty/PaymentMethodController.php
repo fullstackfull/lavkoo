@@ -154,7 +154,7 @@ class PaymentMethodController extends BaseController
     public function UpdatePaymentConfig(PaymentMethodUpdateRequest $request): RedirectResponse
     {
         if (config('app.mode') == 'demo') {
-            Toastr::info(translate('This_option_is_disabled_for_demo'));
+            Toastr::info(translate('this_option_is_disabled_for_demo'));
             return back();
         }
         collect(['status'])->each(fn($item, $key) => $request[$item] = $request->has($item) ? (int)$request[$item] : 0);

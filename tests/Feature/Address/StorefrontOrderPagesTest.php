@@ -144,7 +144,7 @@ class StorefrontOrderPagesTest extends StorefrontTestCase
     {
         session(['local' => 'en']);
         $shipping = $this->structuredCopy();
-        $sameLabel = translate('Same as shipping address');
+        $sameLabel = translate('same_as_shipping_address');
 
         $same = $this->renderOrderDetails($this->makeOrderKeeping($shipping, $shipping, id: 120));
         $this->assertStringContainsString($sameLabel, $same);
@@ -166,7 +166,7 @@ class StorefrontOrderPagesTest extends StorefrontTestCase
 
         $html = $this->renderOrderDetails($this->makeOrderKeeping($this->legacyCopy(), $this->legacyCopy(['zip' => '12211 ']), id: 130));
 
-        $this->assertStringContainsString(translate('Same as shipping address'), $html);
+        $this->assertStringContainsString(translate('same_as_shipping_address'), $html);
     }
 
     public function test_an_order_that_kept_no_address_prints_no_address_block(): void

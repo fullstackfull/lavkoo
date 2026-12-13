@@ -103,11 +103,16 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
      *   - `tests/Unit/Loyalty`: the points half of the one-writer census (E-03), added 2026-12-07 beside `tests/Unit/Wallet`, which the
      *     list above already carries. Both read source text and touch no database, so strict mode costs them nothing and their being run
      *     at all is the point.
+     *   - `tests/Feature/Shipping`: what a customer pays for delivery, bounded at its ten writers, added 2026-12-09. It is here and not
+     *     only in the lenient job because it writes and reads back two DECIMAL(40,20) money columns and INSERTs a `shipping_types` row,
+     *     and strict mode is what refuses an INSERT that leaves a NOT NULL column with no default -- the failure SQLite hides. MEASURED
+     *     on MariaDB 10.11.14 with DB_STRICT_TESTS=1 before it was named here: 35 tests, 51 assertions, green, 4.2s.
      *
      * @var list<string>
      */
     private const ADDED_SINCE_THE_SPLIT = [
         'tests/Unit/Loyalty',
+        'tests/Feature/Shipping',
     ];
 
     public function test_the_job_declares_two_cells_and_each_names_the_half_it_runs(): void

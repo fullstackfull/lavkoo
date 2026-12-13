@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\SessionKey;
 use App\Services\Pos\PosSaleTotal;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Utils\CartManager;
 use Carbon\Carbon;
@@ -17,6 +18,12 @@ class CartService
 {
     use CalculatorTrait;
     use VatTaxManagement;
+
+    /**
+     * The name every counter for a customer who gave none carries, and the one thing its readers ask about it: each of them is a
+     * `Str::contains($cartName, 'walk-in-customer')`, so nothing anywhere reads the number after it.
+     */
+    private const WALK_IN_COUNTER = 'walk-in-customer-';
 
     /**
      * @param object $request
@@ -313,13 +320,44 @@ class CartService
         return $quantity;
     }
 
+    /**
+     * The name of a counter for a customer who gave none, which no counter this till already holds can share.
+     *
+     * It was `'walk-in-customer-' . rand(10, 1000)`, in four places: 991 names, and every counter a cashier puts on hold keeps
+     * its name in `SessionKey::CART_NAME` for as long as the session lives, so the k-th walk-in counter of a shift took a name
+     * already in use with probability k/991. What a collision did was not cosmetic. Through {@see self::getNewCartId()} the new
+     * counter IS the held one -- `SessionKey::CURRENT_USER` is pointed at a cart that already has lines in it, and the held order
+     * leaves the hold list -- so a cashier opening a tab for the next customer was handed the last one's goods and the sale
+     * charged them for it. Through `POSService::UpdateSessionWhenCustomerChange()`, which renames the current counter by writing
+     * it under the new name, the collision REPLACES the held counter's lines with the current counter's, and the held order's
+     * goods are gone with no trace that they were there.
+     *
+     * So the number is not a random one: it is the first that no counter of this session answers to, counted from 1. Nothing
+     * reads it (see the constant) and nothing shows it -- the hold panel lists a running count, the time and the customer's
+     * name -- so the only thing it has to be is unique, which randomness was not.
+     */
+    public function aWalkInCounterNameNoHeldCounterHolds(): string
+    {
+        $held = session(SessionKey::CART_NAME) ?? [];
+        $number = 1;
+        while (in_array(self::WALK_IN_COUNTER . $number, $held, strict: true) || session()->has(self::WALK_IN_COUNTER . $number)) {
+            $number++;
+        }
+
+        return self::WALK_IN_COUNTER . $number;
+    }
+
+    /**
+     * An empty counter for a customer who gave no name, made current.
+     *
+     * The name comes from {@see self::aWalkInCounterNameNoHeldCounterHolds()}, which answers a name no held counter holds, so the
+     * push needs no `in_array` guard in front of it any more: the name it pushes was chosen for not being in that list.
+     */
     public function getNewCartId(): void
     {
-        $cartId = 'walk-in-customer-' . rand(10, 1000);
+        $cartId = $this->aWalkInCounterNameNoHeldCounterHolds();
         session()->put(SessionKey::CURRENT_USER, $cartId);
-        if (!in_array($cartId, session(SessionKey::CART_NAME) ?? [])) {
-            session()->push(SessionKey::CART_NAME, $cartId);
-        }
+        session()->push(SessionKey::CART_NAME, $cartId);
     }
 
     /**
@@ -339,6 +377,32 @@ class CartService
         return (string) session(SessionKey::CURRENT_USER);
     }
 
+    /**
+     * One line's share of a discount the whole cart was given, and zero when there is nothing to take a share of.
+     *
+     * The formula was written four times -- twice here and twice in `RestAPI/v3/seller/POSCartController::getTaxAmountCart` -- and all
+     * four divided by the cart's own discounted total with nothing checking it. A cart whose discounted total is zero is not exotic: one
+     * free line, or a clearance discount that takes a line's price to nothing, or a posted quantity of zero on the seller app's till. In
+     * PHP 8 that division is a `DivisionByZeroError`, which is an `Error` and not an `Exception`, so it was a 500 out of the panel's own
+     * cart calculation and out of the endpoint the seller app's till calls to show a cashier the tax on a cart.
+     *
+     * A cart worth nothing takes no share of a discount, which is what zero says. The figure is read with `is_numeric` for the same
+     * reason the seller API's own validator now refuses a word at the door: the API hands this what the till posted, and `string * float`
+     * is a TypeError. Belt and braces, deliberately -- the validator says what is wrong to the cashier, this keeps the arithmetic from
+     * ever being the thing that fails.
+     *
+     * The SIGN is not this method's business. A negative cart-level discount is refused where it is posted; here it apportions, so a
+     * caller that has not bounded its own input gets a negative share rather than a silent zero that hides the mistake.
+     */
+    public function aLinesShareOfACartDiscount(mixed $cartLevelAmount, float|int $lineSubtotal, float|int $cartSubtotal): float
+    {
+        if (!is_numeric($cartLevelAmount) || $cartSubtotal <= 0) {
+            return 0.0;
+        }
+
+        return ((float) $cartLevelAmount * $lineSubtotal) / $cartSubtotal;
+    }
+
     public function getCartSubtotalCalculation(object|array $product, array $cartItem, int|float $totalDiscountedPrice, string $cartName): array
     {
         $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartItem['price'], from: 'panel');
@@ -348,14 +412,22 @@ class CartService
         if (isset(session()->get($cartName)['coupon_discount'])) {
             $couponDiscount = session()->get($cartName)['coupon_discount'];
         }
-        $productCouponDiscount = ($couponDiscount * $productSubtotal) / $totalDiscountedPrice;
+        $productCouponDiscount = $this->aLinesShareOfACartDiscount(
+            cartLevelAmount: $couponDiscount,
+            lineSubtotal: $productSubtotal,
+            cartSubtotal: $totalDiscountedPrice,
+        );
 
         $extraDiscount = session()->get($cartName)['ext_discount'] ?? 0;
         $extraDiscountType = session()->get($cartName)['ext_discount_type'] ?? 'amount';
         if ($extraDiscountType == 'percent' && $extraDiscount > 0) {
             $extraDiscount = (($totalDiscountedPrice - $couponDiscount) * $extraDiscount) / 100;
         }
-        $productExtraDiscount = ($extraDiscount * $productSubtotal) / $totalDiscountedPrice;
+        $productExtraDiscount = $this->aLinesShareOfACartDiscount(
+            cartLevelAmount: $extraDiscount,
+            lineSubtotal: $productSubtotal,
+            cartSubtotal: $totalDiscountedPrice,
+        );
 
         $taxConfig = self::getTaxSystemType();
         $appliedTaxAmount = CartManager::getAppliedTaxAmount(
@@ -532,6 +604,149 @@ class CartService
         return [
             'customerName' => $customerName,
             'customerPhone' => $customerPhone
+        ];
+    }
+
+    /**
+     * What is on the till counter, priced: the figures every point-of-sale screen of both panels reads.
+     *
+     * This was 67 lines held SIX times -- `Admin\POS\CartController`, `Admin\POS\POSController`, `Admin\POS\POSOrderController` and
+     * the same three under `Vendor\POS` -- and the six were identical but for one line: the admin copies fetched the cart's products
+     * unscoped, the vendor copies scoped the fetch to the signed-in seller. That one line is the ROLE, so it is the one thing this method
+     * asks its caller for; everything else happens once. The duplication had a measured cost -- every point-of-sale defect of rounds 18
+     * and 19 had to be fixed in three or more copies.
+     *
+     * @param callable(array<int, mixed>): iterable<object> $productsOfTheseIds the caller's own fetch for the cart's product ids, which
+     *        is where an admin till and a vendor till differ and the only place they do
+     * @return array<string, mixed>
+     */
+    public function calculateCartItemsData(string $cartName, array $customerCartData, callable $productsOfTheseIds): array
+    {
+        $cartItemValue = [];
+        $cartProductsOnScreen = [];
+        $subTotalCalculation = [
+            'countItem' => 0,
+            'totalQuantity' => 0,
+            'totalTax' => 0,
+            'subtotal' => 0,
+            'discountOnProduct' => 0,
+            'productSubtotal' => 0,
+        ];
+
+        $cartListSession = $this->filterSessionCartList(cart: session($cartName));
+
+        if (count($cartListSession) > 0) {
+            $products = $productsOfTheseIds($cartListSession->pluck('id')->toArray());
+            $totalDiscountedPrice = $this->getCartTotalDiscountPrice(session($cartName), $products, $customerCartData[$cartName]['customerId']);
+
+            foreach ($cartListSession as $cartItem) {
+                if (is_array($cartItem)) {
+                    $product = $products->firstWhere('id', $cartItem['id']);
+                    if ($product) {
+                        $cartSubTotalCalculation = $this->getCartSubtotalCalculation(
+                            product: $product,
+                            cartItem: $cartItem,
+                            totalDiscountedPrice: $totalDiscountedPrice,
+                            cartName: $cartName,
+                        );
+                        if ($cartItem['customerId'] == $customerCartData[$cartName]['customerId']) {
+                            $cartItem['productSubtotal'] = $cartSubTotalCalculation['productSubtotal'];
+                            $subTotalCalculation['customerOnHold'] = $cartItem['customerOnHold'];
+                            $cartItemValue[] = $cartItem;
+                            $cartProductsOnScreen[] = $product;
+
+                            $subTotalCalculation['countItem'] += $cartSubTotalCalculation['countItem'];
+                            $subTotalCalculation['totalQuantity'] += $cartSubTotalCalculation['totalQuantity'];
+                            $subTotalCalculation['totalTax'] += $cartSubTotalCalculation['appliedTaxAmount'];
+                            $subTotalCalculation['productSubtotal'] += $cartSubTotalCalculation['productSubtotal'];
+                            $subTotalCalculation['subtotal'] += $cartSubTotalCalculation['subtotal'];
+                            $subTotalCalculation['discountOnProduct'] += $cartSubTotalCalculation['discountOnProduct'];
+                        }
+                    }
+                }
+            }
+        }
+
+        $totalCalculation = $this->getTotalCalculation(subTotalCalculation: $subTotalCalculation, cartName: $cartName);
+
+        return [
+            'countItem' => $subTotalCalculation['countItem'],
+            'total' => $totalCalculation['total'],
+            'subtotal' => $subTotalCalculation['subtotal'],
+            'totalTax' => $subTotalCalculation['totalTax'],
+            'discountOnProduct' => $subTotalCalculation['discountOnProduct'],
+            'productSubtotal' => $subTotalCalculation['productSubtotal'],
+            'cartItemValue' => $cartItemValue,
+            // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
+            // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
+            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
+            'couponDiscount' => $totalCalculation['couponDiscount'],
+            'extraDiscount' => $totalCalculation['extraDiscount'],
+            'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,
+        ];
+    }
+
+    /**
+     * Who the cart on the counter belongs to: a walk-in customer, or the saved customer whose id the cart name carries.
+     *
+     * Held six times, identically, by the same six controllers as the calculator above -- with no role difference at all between an
+     * admin till and a vendor one.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function customerOfTheCart(string $cartName, callable $customerById): array
+    {
+        if (Str::contains($cartName, 'walk-in-customer')) {
+            $currentCustomerInfo = ['customerName' => 'Walk-In Customer', 'customerPhone' => ""];
+            $customerId = 0;
+        } else {
+            $customerId = explode('-', $cartName)[2];
+            $currentCustomerInfo = $this->getCustomerInfo(currentCustomerData: $customerById($customerId), customerId: $customerId);
+        }
+
+        return [$cartName => [
+            'customerName' => $currentCustomerInfo['customerName'],
+            'customerPhone' => $currentCustomerInfo['customerPhone'],
+            'customerId' => $customerId,
+        ]];
+    }
+
+    /**
+     * Who the panel says is at the counter: the header every point-of-sale screen of both panels prints.
+     *
+     * Held FOUR times, in two variants that each crashed where the other was safe, and a fifth declaration no screen called.
+     * `Admin|Vendor\POS\CartController` guarded the unset cart key -- `SessionKey::CURRENT_USER` does not exist until the panel has made
+     * its first cart, and `Str::contains(null, ...)` is false, so an unguarded reading fell into the saved-customer branch and raised
+     * "Undefined array key 2" out of `explode(null)[2]` -- but then named the customer by reading `f_name` straight off the row, which is
+     * "Trying to access array offset on null" for a cart whose customer has since been deleted. `Admin|Vendor\POS\POSController` was the
+     * other way round: no guard on the key, but it asked `getCustomerInfo`, which handles the missing row. Measured, both ways, by
+     * `AFreshTillSessionShowsAWalkInCustomerTest`.
+     *
+     * This has both guards. It also keeps what `getCustomerInfo` DOES on a missing row -- it asks for a new cart id, which is the only
+     * thing that unsticks a till left pointing at a customer who can no longer be served -- so the recovery is not lost with the variant
+     * that had it.
+     *
+     * @param callable(string): mixed $customerById the panel's own customer read; both panels read every customer, so unlike the till
+     *        calculator this takes no scope rule, and the callback is here only to keep the repository out of the service
+     * @return array{currentCustomer: string, currentCustomerData: mixed}
+     */
+    public function customerAtTheCounter(callable $customerById): array
+    {
+        $cartKey = session(SessionKey::CURRENT_USER);
+        $savedCustomerId = $cartKey ? (explode('-', (string) $cartKey)[2] ?? null) : null;
+
+        if (!$cartKey || Str::contains((string) $cartKey, 'walk-in-customer') || $savedCustomerId === null) {
+            return ['currentCustomer' => 'Walk-In Customer', 'currentCustomerData' => $customerById('0')];
+        }
+
+        $currentCustomerData = $customerById($savedCustomerId);
+        $currentCustomerInfo = $this->getCustomerInfo(currentCustomerData: $currentCustomerData, customerId: (int) $savedCustomerId);
+
+        return [
+            'currentCustomer' => $currentCustomerData
+                ? $currentCustomerInfo['customerName'] . ' (' . $currentCustomerInfo['customerPhone'] . ')'
+                : 'Walk-In Customer',
+            'currentCustomerData' => $currentCustomerData,
         ];
     }
 

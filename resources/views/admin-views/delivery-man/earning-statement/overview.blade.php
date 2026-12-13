@@ -108,7 +108,7 @@
                         <div class="d-flex justify-content-start">
                             <div><h3>{{translate('status')}} : </h3></div>
                             <div class="mx-1">
-                                <h3>{!! $deliveryMan->is_active == 1?'<label class="badge badge-success text-bg-success">'.translate('Active').'</label>':'<label class="badge badge-danger">'.translate('In-Active').'</label>' !!}</h3>
+                                <h3>{!! $deliveryMan->is_active == 1?'<label class="badge badge-success text-bg-success">'.translate('Active').'</label>':'<label class="badge badge-danger">'.translate('inactive').'</label>' !!}</h3>
                             </div>
                         </div>
                         <div class="d-flex justify-content-start">

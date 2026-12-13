@@ -64,8 +64,14 @@ class StableReportPaginationTest extends TestCase
     /** Where a controller's query may come from instead of being built in front of the paginate call. */
     private const QUERY_SERVICES = ['app/Services/Reports/SellerReportService.php'];
 
-    /** How many paginated report screens there are. A screen added or removed should be a deliberate change to this number. */
-    private const PAGINATED_SCREENS = 12;
+    /**
+     * How many paginated report screens there are. A screen added or removed should be a deliberate change to this number.
+     *
+     * 12 -> 11 on 2026-12-12: the twelfth was the operator's expense screen in `Admin/TransactionReportController`, a whole
+     * second copy of a report the panel routes to `Admin/ExpenseTransactionReportController`. No route and no entry in
+     * `StaffOrderRoutes` named it, so no reader could reach it; it was deleted with the expense report's one owner.
+     */
+    private const PAGINATED_SCREENS = 11;
 
     private const TABLE = 'zz_report_pagination_rows';
 

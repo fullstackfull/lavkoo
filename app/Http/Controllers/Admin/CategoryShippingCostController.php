@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Contracts\Repositories\CategoryShippingCostRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeShippingToStaffCountries;
+use App\Models\CategoryShippingCost;
 use App\Services\Storefront\StorefrontCategoryShippingCosts;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -35,6 +36,16 @@ class CategoryShippingCostController extends BaseController
 
     public function add(Request $request): RedirectResponse
     {
+        $request->validate([
+            'ids' => ['required', 'array'],
+            'category_ids' => ['required', 'array'],
+            'cost' => ['required', 'array'],
+            // Money a customer pays, and this screen asked nothing about it: CategoryShippingCost::COST_RULES. The `array` rules are part
+            // of the same check and not decoration -- without them the element rule matches nothing, and `$request['cost'][$key]` reads a
+            // scalar "50" as its first character.
+            'cost.*' => CategoryShippingCost::COST_RULES,
+        ]);
+
         if (isset($request->ids)) {
             foreach ($request->ids as $key => $id) {
                 $this->categoryShippingCostRepo->updateOrInsert(

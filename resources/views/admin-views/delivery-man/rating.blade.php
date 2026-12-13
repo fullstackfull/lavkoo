@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('delivery_Man_Review'))
+@section('title', translate('delivery_man_Review'))
 
 @section('content')
     <div class="content container-fluid">
@@ -200,7 +200,7 @@
                                             <span class="d-block text-dark text-hover-primary">{{ $review?->customer['f_name'] . ' ' . $review?->customer['l_name'] }}
                                                 <i class="fi fi-sr-badge-check text-primary fs-12"
                                                     data-bs-toggle="tooltip" data-bs-placement="top"
-                                                    data-bs-title="{{ translate('Verified_Customer') }}"></i></span>
+                                                    data-bs-title="{{ translate('verified_customer') }}"></i></span>
                                             <span class="k-text-subtle">{{ $review?->customer->email ?? '' }}</span>
                                         </span>
                                     </a>

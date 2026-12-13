@@ -6,7 +6,7 @@
          aria-labelledby="clearanceSaleMetaSetupOffcanvasLabel" style="--bs-offcanvas-width: 500px;">
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">
-                {{ translate('Meta Data Setup') }}
+                {{ translate('Meta_Data_Setup') }}
             </h3>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>

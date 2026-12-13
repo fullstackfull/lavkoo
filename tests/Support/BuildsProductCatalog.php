@@ -123,6 +123,7 @@ trait BuildsProductCatalog
             'choice_options' => '[]',
             'variation' => '[]',
             'images' => '[]',
+            'color_image' => '[]',
         ], $extra));
         DB::table('translations')->insert([
             'translationable_type' => 'App\Models\Product',
@@ -219,6 +220,8 @@ trait BuildsProductCatalog
             $table->id();
             $table->string('name')->nullable();
             $table->string('slug')->nullable();
+            $table->string('code', 191)->nullable();
+            $table->string('barcode')->nullable();
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('added_by')->nullable();
             $table->unsignedBigInteger('brand_id')->nullable();
@@ -243,6 +246,23 @@ trait BuildsProductCatalog
             $table->text('choice_options')->nullable();
             $table->text('variation')->nullable();
             $table->longText('details')->nullable();
+            $table->string('unit')->nullable();
+            $table->string('tax')->nullable();
+            $table->string('tax_type')->nullable();
+            $table->string('tax_model')->nullable();
+            $table->string('digital_product_type')->nullable();
+            $table->longText('digital_product_file_types')->nullable();
+            $table->longText('digital_product_extensions')->nullable();
+            $table->string('digital_file_ready')->nullable();
+            $table->string('digital_file_ready_storage_type')->nullable();
+            $table->string('video_provider')->nullable();
+            $table->string('video_url')->nullable();
+            // `2023_02_06_124447` declares this one NOT NULL and gives it no default, and MySQL and MariaDB refuse a default on a
+            // TEXT column outright (error 1101 at CREATE time), so the value is supplied on insert, as production's own writers do.
+            $table->text('color_image');
+            $table->string('meta_title')->nullable();
+            $table->string('meta_description')->nullable();
+            $table->string('meta_image')->nullable();
             $table->string('thumbnail')->nullable();
             $table->longText('images')->nullable();
             $table->timestamps();
@@ -250,6 +270,10 @@ trait BuildsProductCatalog
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->string('status')->nullable();
+            // `InventoryService::stockLimitFor()` reads this before the low-stock webhook can fire, so a vendor saving a product
+            // errors 1054 on MySQL and MariaDB without it -- and passes on SQLite, which reads the unresolvable `"stock_limit"`
+            // as a STRING LITERAL, casts that to 0 and takes the "no threshold set" branch.
+            $table->integer('stock_limit')->default(0);
             $table->softDeletes();
         });
         Schema::create('shops', function (Blueprint $table) {
@@ -314,15 +338,8 @@ trait BuildsProductCatalog
             $table->integer('publishing_house_id');
             $table->integer('product_id');
         });
-        Schema::create('digital_product_variations', function (Blueprint $table) {
-            $table->id();
-            $table->integer('product_id');
-            $table->string('variant_key')->nullable();
-            $table->decimal('price', 40, 20)->default(0);
-            $table->string('sku')->nullable();
-            $table->string('file')->nullable();
-            $table->timestamps();
-        });
+        // This world had declared `price` as `decimal(40, 20)->default(0)`, where production leaves a variation with no price null.
+        DigitalProductVariationsTable::createOnceAndWiden();
         Schema::create('colors', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
@@ -333,8 +350,47 @@ trait BuildsProductCatalog
             $table->integer('product_id');
             $table->string('title')->nullable();
             $table->string('description')->nullable();
+            $table->string('index')->nullable();
+            $table->string('no_follow')->nullable();
+            $table->string('no_image_index')->nullable();
+            $table->string('no_archive')->nullable();
+            $table->string('no_snippet')->nullable();
+            $table->string('max_snippet')->nullable();
+            $table->string('max_snippet_value')->nullable();
+            $table->string('max_video_preview')->nullable();
+            $table->string('max_video_preview_value')->nullable();
+            $table->string('max_image_preview')->nullable();
+            $table->string('max_image_preview_value')->nullable();
+            $table->string('image')->nullable();
             $table->timestamps();
         });
+        // The product forms re-write a product's tax links through `VatTaxManagement::getUpdateTaxData()`, so the panel's own update
+        // action cannot be driven at all without these three. Guarded, because more than one world builder creates them and a test that
+        // builds two raised "table already exists" before a single assertion ran.
+        // Through the one owner, after this fixture declared THREE of the table's eight columns -- and `is_default` defaulting true
+        // where production defaults false, so the row below came out as the default setup in a test and would not have in production.
+        $taxSetupWasAbsent = !Schema::hasTable('system_tax_setups');
+        SystemTaxSetupsTable::createOnceAndWiden();
+        if ($taxSetupWasAbsent) {
+            SystemTaxSetupsTable::seedTheDefaultSetup();
+        }
+        if (!Schema::hasTable('taxes')) {
+            Schema::create('taxes', function (Blueprint $table) {
+                $table->id();
+            });
+        }
+        if (!Schema::hasTable('taxables')) {
+            Schema::create('taxables', function (Blueprint $table) {
+                $table->id();
+                $table->string('taxable_type');
+                $table->unsignedBigInteger('taxable_id');
+                $table->unsignedBigInteger('system_tax_setup_id')->nullable();
+                $table->unsignedBigInteger('tax_id');
+                $table->string('tax_for')->nullable();
+                $table->timestamps();
+            });
+        }
+
         Schema::create('product_search_index', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('product_id');
@@ -470,12 +526,29 @@ trait BuildsProductCatalog
             $table->id();
             $table->integer('product_id');
             $table->integer('setup_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('added_by')->nullable();
+            $table->string('discount_type')->default('percentage')->nullable();
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->timestamps();
         });
+        // `setup_by` above all: `ClearanceSaleController::updateDiscountAmount` passes it to
+        // `getFirstWhere(params: ['setup_by' => 'admin'])` before it looks the product up at all, so a fixture without the column
+        // sends every clearance read down a path no engine agrees about. Its absence here was silent on SQLite and an error on
+        // both CI engines, for the reason AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest measures. Nullability is production's
+        // own: `setup_by` NOT NULL, as `2024_11_02_075917_create_stock_clearance_setups_table` declares it.
         Schema::create('stock_clearance_setups', function (Blueprint $table) {
             $table->id();
+            $table->string('setup_by');
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->boolean('is_active')->default(false);
+            $table->string('discount_type')->nullable();
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->boolean('show_in_homepage')->default(false);
+            $table->boolean('show_in_shop')->default(false);
             $table->date('duration_start_date')->nullable();
             $table->date('duration_end_date')->nullable();
             $table->string('offer_active_time')->nullable();

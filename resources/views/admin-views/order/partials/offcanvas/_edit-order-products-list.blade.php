@@ -78,7 +78,7 @@
                     <div class="qty-input-group-design qty-input-group-js product-quantity-group form-control w-max-content d-flex gap-2 align-items-center {{ isset($detail['is_quantity_editable']) && $detail['is_quantity_editable'] === false ? 'opacity-50' : '' }}"
                     @if(isset($detail['is_quantity_editable']) && $detail['is_quantity_editable'] === false)
                          data-bs-toggle="tooltip"
-                         data-bs-title="{{ translate('The quantity cannot be updated because the product has been modified') }}"
+                         data-bs-title="{{ translate('The_quantity_cannot_be_updated_because_the_product_has_been_modified') }}"
                     @endif
                     >
                         <button type="button" class="qty-count"

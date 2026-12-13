@@ -52,7 +52,7 @@
                                         name="vat_calc_product_price" id="include_product_ptice" value="" checked>
                                     <div class="flex-grow-1">
                                         <label for="" class="form-label text-dark fw-semibold mb-1">
-                                            {{ translate('calculate_vat_include_product_price') }}
+                                            {{ translate('calculate_VAT_include_product_price') }}
                                         </label>
                                         <p class="fs-12 mb-2">
                                             {{ translate('by_selecting_this_option_you_will_need_to_setup_same_tax_rate_for_all_types_of_income_source.') }}
@@ -66,7 +66,7 @@
                                         name="vat_calc_product_price" id="exclude_product_ptice">
                                     <div class="flex-grow-1">
                                         <label for="" class="form-label text-dark fw-semibold mb-1">
-                                            {{ translate('calculate_vat_exclude_product_price') }}
+                                            {{ translate('calculate_VAT_exclude_product_price') }}
                                         </label>
                                         <p class="fs-12 mb-2">
                                             {{ translate('by_selecting_this_option_you_will_need_to_setup_individual_vat_rate_for_different_types_of_income_source.') }}
@@ -88,8 +88,8 @@
                                 <div class="bg-danger bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
                                     <i class="fi fi-sr-triangle-warning text-danger"></i>
                                     <span>
-                                       {{ translate(' when_you_change') }}
-                                        <span class="fw-semibold">{{ translate('vat_type') }}</span>
+                                       {{ translate('when_you_change') }}
+                                        <span class="fw-semibold">{{ translate('VAT_Type') }}</span>
                                         {{ translate('to_product_wise.') }}
                                         {{ translate('vendors_will_have_control_to_setup_the_taxes_of_their_products.') }}
                                     </span>
@@ -98,7 +98,7 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="">
-                                <label class="form-label" for="">{{ translate('select_vat_type') }}</label>
+                                <label class="form-label" for="">{{ translate('Select_Vat_Type') }}</label>
                                 <div class="select-wrapper">
                                     <select class="form-select" id="select_vat_type" name="">
                                         <option value="order" data-target=".order_wise_content" selected>{{ translate('order_wise') }}</option>
@@ -109,7 +109,7 @@
                                 </div>
                             </div>
                             <div class="order_wise_content mt-4">
-                                <label class="form-label" for="">{{ translate('select_vat_rate') }}</label>
+                                <label class="form-label" for="">{{ translate('Select_Vat_Rate') }}</label>
                                 <select class="custom-select multiple-select2" name="options[]" multiple="multiple" data-max-length="5" data-placeholder="{{ translate('type_&_select_vat_rate') }}">
                                     <option value="1">Option 01</option>
                                     <option value="2">Option 02</option>
@@ -135,7 +135,7 @@
                                     <i class="fi fi-sr-lightbulb-on text-info"></i>
                                     <span>
                                         {{ translate('please_specify_the_tax_rate_while_creating_a_item_from') }}
-                                        <a href="#" class="text-decoration-underline fw-semibold">{{ translate('item_list') }}</a>.
+                                        <a href="#" class="text-decoration-underline fw-semibold">{{ translate('Item_List') }}</a>.
                                         {{ translate('if_you_already_created_items_without_tax_then_go_to_edit_item_and_update_tax.') }}
                                     </span>
                                 </div>

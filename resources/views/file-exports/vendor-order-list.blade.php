@@ -13,7 +13,7 @@
             <br>
             {{translate('shop_Phone').' '.'-'.' '.$data['shop']->contact ?? translate('data_not_found')}}
             <br>
-            {{translate('shop_Address').' '.'-'.' '.$data['shop']->address ?? translate('data_not_found')}}
+            {{translate('shop_address').' '.'-'.' '.$data['shop']->address ?? translate('data_not_found')}}
             <br>
             {{translate('total_Order').' '.'-'.' '.count($data['orders']) }}
         </th>

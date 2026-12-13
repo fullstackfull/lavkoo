@@ -35,8 +35,8 @@
                                     {{ translate('Date_Range') }}
                                     <span class="text-danger">*</span>
                                     <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                                        aria-label=" {{ translate('Select a date range to view wallet transactions') }}"
-                                        data-bs-title=" {{ translate('Select a date range to view wallet transactions') }}">
+                                        aria-label=" {{ translate('Select_a_date_range_to_view_wallet_transactions') }}"
+                                        data-bs-title=" {{ translate('Select_a_date_range_to_view_wallet_transactions') }}">
                                         <i class="fi fi-sr-info"></i>
                                     </span>
                                 </label>
@@ -152,7 +152,7 @@
                         <h2 class="fs-26 fw-bold mb-2">
                             {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $debit ?? 0)) }}
                         </h2>
-                        <div class="text-dark">{{ translate('Debit ') }}</div>
+                        <div class="text-dark">{{ translate('debit') }}</div>
                     </div>
                 </div>
             </div>
@@ -201,7 +201,7 @@
                                     <div class="k-num">
                                         + {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_bonus'])) }}
                                     </div>
-                                    <div>{{ translate('Admin_Bonus') }}</div>
+                                    <div>{{ translate('admin_bonus') }}</div>
                                 </div>
                             @endif
                         </td>

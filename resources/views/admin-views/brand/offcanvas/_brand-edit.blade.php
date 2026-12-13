@@ -23,8 +23,8 @@
                         {{ translate('availability') }}
                         <span class="tooltip-icon"
                               data-bs-toggle="tooltip" data-bs-placement="bottom"
-                              aria-label="{{ translate('Manage Brand status And deletion') }}"
-                              data-bs-title="{{ translate('Manage Brand status And deletion') }}"
+                              aria-label="{{ translate('Manage_Brand_status_And_deletion') }}"
+                              data-bs-title="{{ translate('Manage_Brand_status_And_deletion') }}"
                         >
                         <i class="fi fi-sr-info"></i>
                     </span>

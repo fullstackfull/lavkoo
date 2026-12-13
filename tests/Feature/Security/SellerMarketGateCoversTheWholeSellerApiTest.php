@@ -23,17 +23,21 @@ use Tests\TestCase;
  * route nobody asked. The gate is declared on two route GROUPS, so whether it covers the API is a question about the routing table and
  * not about any one handler.
  *
- * Asked here, and the answer is recorded rather than asserted hopefully: **21 authenticated seller routes carry no market gate.** One is
- * deliberate and documented in the route file itself (signing out: being unable to see anything must never stop a seller handing their
- * credential back). Nineteen are the AI writing helpers of `Modules/AI`, which take text and images from the request and read no market's
- * rows. **The twenty-first is `GET api/v3/seller/get-vat-tax-report-list`, and it reads money.** It is the same shape of leak the refund
- * decision had before PR 150 closed it, one module along: `VendorTaxReportController::vendorWiseTaxes` narrows by `shop_id` and by
- * nothing else, so a token granted Saudi Arabia alone is answered the tax figures of EVERY market's delivered orders of that shop.
+ * Asked here, and the answer is a census rather than a hope: **20 authenticated seller routes carry no market gate.** One is deliberate and
+ * documented in the route file itself (signing out: being unable to see anything must never stop a seller handing their credential back).
+ * The other nineteen are the AI writing helpers of `Modules/AI`, which take text and images from the request and read no market's rows.
  *
- * So the second group below is a CHARACTERIZATION of what the server does today, with each assertion's reason saying what it should do
- * instead. It is not a fix: putting the gate on that route changes which requests are refused, and the refusal of a report a seller may
- * be reading today is a decision for the owner and not for a test author. The reproducer is here so that the decision can be taken on a
- * measured figure rather than on a reading.
+ * **There was a twenty-first, and it read money.** `GET api/v3/seller/get-vat-tax-report-list` carried the token gate and not the market
+ * gate, and `VendorTaxReportController::vendorWiseTaxes` narrowed by `shop_id` and by nothing else -- so a token granted Saudi Arabia alone
+ * was answered the tax figures of EVERY market's delivered orders of that shop. The same shape of leak the refund decision had before
+ * PR 150 closed it, one module along, and missed for the same reason: `SellerMarketScopeTest` asks fourteen named surfaces, and a route it
+ * does not name is a route nobody asked.
+ *
+ * **It is closed, and the second group below now asserts the closed state.** The gate is on the route and the bound is in the query,
+ * through `SellerMarketScope::narrowByOrder()` -- the helper the order list uses, because an `order_transactions` row carries no market of
+ * its own. Both halves had to land together and the first case here is what keeps them together: taking the gate off the route fails it by
+ * name. What a seller is shown moves only where the market switch is ON and the grant table exists; on a platform that has not turned
+ * markets on, `narrowByOrder()` hands back the builder untouched and the report answers exactly what it answered before.
  */
 class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
 {
@@ -93,7 +97,6 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
         'POST api/v3/seller/auction/product/generate-title-suggestions' => 'AI helper: writes text from the request',
         'POST api/v3/seller/auction/product/setup-auto-fill' => 'AI helper: writes text from the request',
         'GET|HEAD api/v3/seller/auction/product/generate-limit-check' => 'AI helper: answers the shop\'s own quota, which is not per market',
-        'GET|HEAD api/v3/seller/get-vat-tax-report-list' => 'DEFECT, recorded by the second group of this file: it reads the tax figures of every market\'s orders of the shop',
     ];
 
     private const VAT_REPORT = 'get-vat-tax-report-list';
@@ -214,11 +217,11 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
         $this->assertSame($authenticated - count(self::OUTSIDE_THE_GATE), $inside, 'the routes inside the gate are all of them but the named exceptions');
     }
 
-    // ---- the defect, driven ------------------------------------------------------------------------------------------------------
+    // ---- the bound, driven -------------------------------------------------------------------------------------------------------
 
     /**
-     * The control, so that what the next test records is a figure and not an empty answer: a token granted Saudi Arabia alone is
-     * answered its own market's tax.
+     * The control, so that the next test's silence is a bound and not an empty answer: a token granted Saudi Arabia alone is answered its
+     * own market's tax.
      */
     public function test_the_vat_report_answers_the_granted_markets_tax(): void
     {
@@ -233,10 +236,13 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
     }
 
     /**
-     * **THE DEFECT, as the server behaves today.** Asserted as it is, with the reason saying what it should be, because changing which
-     * requests are refused is the owner's decision; this file exists so that the decision rests on a measured figure.
+     * **THE BOUND.** The tax of an order sold in a market this token was not granted is not in the answer, and neither is it in the
+     * totals: `total_tax` is the granted market's figure alone.
+     *
+     * Both are asserted because the report answers the same money twice -- once per transaction and once as a sum -- and a bound applied
+     * to the list while the total was computed from an unbounded query would read as fixed in the rows and leak in the heading.
      */
-    public function test_the_vat_report_also_answers_the_tax_of_a_market_the_token_was_not_granted(): void
+    public function test_the_vat_report_does_not_answer_the_tax_of_a_market_the_token_was_not_granted(): void
     {
         $this->theShopSoldInTwoMarkets();
         $this->switchMarketScopesOn();
@@ -245,19 +251,56 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
         $answer = $this->sellerApi('get', self::VAT_REPORT);
 
         $answer->assertStatus(200);
+        $this->assertStringNotContainsString(
+            (string) (int) self::TAX_ON_AN_EMIRATES_ORDER,
+            $answer->getContent(),
+            'the VAT report must not answer the tax of an order of a market this token was not granted: the orders list refuses that '
+            . 'order with 404 and the refund family refuses its refund with 404',
+        );
+        $this->assertEquals(self::TAX_ON_A_SAUDI_ORDER, $answer->json('total_tax'), 'and the total is the granted market\'s alone');
+        $this->assertSame(1, $answer->json('total_orders'), 'counted over the same bounded set');
+    }
+
+    /**
+     * **The safety claim of this change, asserted and not asserted of itself.** With the market switch OFF -- which is every platform
+     * that has not turned the six-market programme on, including the Saudi one in service today -- the report answers BOTH markets' tax,
+     * exactly as it did before the gate and the bound existed.
+     *
+     * This is the case that says the change is dormant. `narrowByOrder()` hands back the builder untouched when the request carries no
+     * grant, and the gate refuses nothing when `SellerMarketScope::enabled()` is false, so no seller is shown a smaller total until
+     * somebody turns markets on and grants a market. Without this case "it is dormant" is a sentence in a commit message; with it, it is
+     * a figure.
+     */
+    public function test_with_the_market_switch_off_the_report_answers_what_it_always_answered(): void
+    {
+        $this->theShopSoldInTwoMarkets();
+
+        $answer = $this->sellerApi('get', self::VAT_REPORT);
+
+        $answer->assertStatus(200);
+        $this->assertStringContainsString((string) (int) self::TAX_ON_A_SAUDI_ORDER, $answer->getContent(), 'the Saudi tax is answered');
         $this->assertStringContainsString(
             (string) (int) self::TAX_ON_AN_EMIRATES_ORDER,
             $answer->getContent(),
-            'RECORDED, NOT WANTED: the VAT report answers the tax of an order of a market this token was not granted. The orders list '
-            . 'refuses that order with 404 and the refund family refuses its refund with 404; this report narrows by shop_id alone. What '
-            . 'it should answer is the granted markets only, which needs the market gate on the route and the bound inside the query.',
+            'and so is the Emirati one, because nothing narrows a request that holds no grant',
+        );
+        $this->assertEquals(
+            self::TAX_ON_A_SAUDI_ORDER + self::TAX_ON_AN_EMIRATES_ORDER,
+            $answer->json('total_tax'),
+            'the total is both markets, as it was before this change',
         );
     }
 
-    /** And the header that every other surface refuses is accepted here, which is the gate's absence seen from the request's side. */
-    public function test_a_market_outside_the_grant_is_not_refused_on_the_vat_report(): void
+    /**
+     * The header every other surface refuses is refused here too, which is the gate seen from the request's side.
+     *
+     * No engine skip on this pair: the refusal comes from the middleware, so the request never reaches the report's constructor and the
+     * `SET sql_mode` statement that only MySQL and MariaDB understand. That is a property of the fix and not an accident -- before the
+     * gate was on the route, these two cases could only be driven on a real engine.
+     */
+    public function test_a_market_outside_the_grant_is_refused_on_the_vat_report(): void
     {
-        $this->theShopSoldInTwoMarkets();
+        $this->theShopSoldInTwoMarkets(needsTheReportsEngine: false);
         $this->switchMarketScopesOn();
         $this->grantMarket(sellerId: self::SELLER, market: 'SA');
 
@@ -267,25 +310,21 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
             StorefrontResolver::HEADER => self::UNGRANTED_MARKET,
         ])->json('get', '/api/v3/seller/' . self::VAT_REPORT);
 
-        $this->assertSame(
-            200,
-            $answer->status(),
-            'RECORDED, NOT WANTED: every surface SellerMarketScopeTest names answers 403 with a market_scope refusal to this header. '
-            . 'This route answers it, because the gate that produces that refusal is not on it.',
-        );
-        $this->assertNull($answer->json('errors'), 'and it carries no refusal at all');
+        $this->assertSame(403, $answer->status(), 'every surface SellerMarketScopeTest names answers 403 to this header, and so does this one');
+        $this->assertSame('market_scope', $answer->json('errors.0.code'), 'with the same refusal code and nothing else in the body');
     }
 
-    /** The field is the header's twin everywhere else, and is accepted here too. */
-    public function test_the_request_field_is_not_refused_on_the_vat_report_either(): void
+    /** The field is the header's twin everywhere else, and is refused here too. */
+    public function test_the_request_field_is_refused_on_the_vat_report_too(): void
     {
-        $this->theShopSoldInTwoMarkets();
+        $this->theShopSoldInTwoMarkets(needsTheReportsEngine: false);
         $this->switchMarketScopesOn();
         $this->grantMarket(sellerId: self::SELLER, market: 'SA');
 
         $answer = $this->sellerApi('get', self::VAT_REPORT . '?' . SellerMarketScope::REQUEST_FIELD . '=' . self::UNGRANTED_MARKET);
 
-        $this->assertSame(200, $answer->status(), 'RECORDED, NOT WANTED: the field is refused on every surface the matrix names');
+        $this->assertSame(403, $answer->status(), 'the field is refused on every surface the matrix names');
+        $this->assertSame('market_scope', $answer->json('errors.0.code'));
     }
 
     // ---- the world ----------------------------------------------------------------------------------------------------------------
@@ -325,12 +364,16 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
      * Dated yesterday rather than on a fixed day, because the report's default window is the last seven days
      * (`apiTaxReportDateRange`): a fixed date would answer nothing a month later and the file would record an empty answer as proof.
      */
-    private function theShopSoldInTwoMarkets(): void
+    private function theShopSoldInTwoMarkets(bool $needsTheReportsEngine = true): void
     {
         // The report's own constructor runs `SET sql_mode=(SELECT REPLACE(@@sql_mode, 'ONLY_FULL_GROUP_BY', ''))`, which SQLite refuses
-        // as a syntax error before the handler is reached at all. So the driven half of this file is a real-engine question: on SQLite it
+        // as a syntax error before the handler is reached at all. So a case that READS the report is a real-engine question: on SQLite it
         // would record a 500 that says nothing about the market bound.
-        if (!in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+        //
+        // A case that expects a REFUSAL is not: the market gate answers 403 from the middleware, so the request never reaches the
+        // constructor. Those two pass `needsTheReportsEngine: false` and run on every engine, which they could not do before the gate was
+        // on this route.
+        if ($needsTheReportsEngine && !in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             $this->markTestSkipped('the VAT report sets sql_mode in its constructor, which only MySQL and MariaDB understand');
         }
 

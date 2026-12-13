@@ -172,12 +172,8 @@ trait BuildsStaffScopeWorld
             $table->decimal('discount_amount', 40, 20)->default(0);
             $table->timestamps();
         });
-        Schema::create('digital_product_variations', function (Blueprint $table) {
-            $table->id();
-            $table->integer('product_id')->nullable();
-            $table->string('file')->nullable();
-            $table->timestamps();
-        });
+        // This world had declared four of the seven columns: `variant_key`, `sku` and `price` were absent.
+        DigitalProductVariationsTable::createOnceAndWiden();
         Schema::create('restock_products', function (Blueprint $table) {
             $table->id();
             $table->integer('product_id')->nullable();

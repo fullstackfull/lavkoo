@@ -38,6 +38,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Marketplace\SellerOrderBreakdownService;
@@ -49,6 +50,8 @@ use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\DeliveryManWalletService;
 use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Payments\DeliveryMoneyFacts;
+use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
 
 class OrderController extends Controller
@@ -401,6 +404,16 @@ class OrderController extends Controller
 
     public function amount_date_update(Request $request): JsonResponse
     {
+        // The charge is money the platform will owe the courier: a number, never below zero, and this endpoint assigns the column whether or
+        // not the field was posted, so it is required too. Nothing asked: `deliveryman_charge=-50` was recorded and the delivery then
+        // DEBITED the courier by fifty with no ledger row naming it, and a request without the field wrote null into a NOT NULL column.
+        $validator = Validator::make($request->all(), [
+            'deliveryman_charge' => ['required', ...Order::DELIVERY_CHARGE_RULES],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
 
         $deliveryManCharge = $request->deliveryman_charge;
@@ -434,7 +447,7 @@ class OrderController extends Controller
             OrderStatusEvent::dispatch('expected_delivery_date', 'delivery_man', $order);
         }
 
-        return response()->json(['success' => 0, 'message' => translate('Updated successfully!')], 200);
+        return response()->json(['success' => 0, 'message' => translate('updated_successfully')], 200);
     }
 
     /**
@@ -477,6 +490,15 @@ class OrderController extends Controller
     }
     public function order_detail_status(Request $request): JsonResponse
     {
+        // The posted status is one of the eight the column may hold. This endpoint asked nothing, so a word of a caller's own was stored
+        // on the order and on its lines, and the lines' units were deducted again as if the parcel had gone back out.
+        $validator = Validator::make($request->all(), [
+            'order_status' => ['required', Rule::in(Order::ORDER_STATUSES)],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         // Scope to the seller: this mutates order/payment status with wallet/stock/settlement side-effects,
         // so an unscoped find let one seller force-deliver or cancel any vendor's order.
@@ -509,11 +531,21 @@ class OrderController extends Controller
             return response()->json(['status' => 0, 'message' => translate('Please mark as paid before delivered this order.')], 202);
         }
 
+        // The same question about the ORDER's own money, which this channel asked about an order edit's and not about the order (D1-11).
+        // Under the default reading it answers what it always answered -- nothing -- and the reader is where that answer now lives.
+        if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V3, facts: new DeliveryMoneyFacts(
+            statusIsDelivered: $request['order_status'] == 'delivered',
+            paymentMethod: (string) $order['payment_method'],
+            paymentIsPaid: $order['payment_status'] == 'paid',
+        ))) {
+            return response()->json(['status' => 0, 'message' => translate($moneyFirst)], 202);
+        }
+
         $walletStatus = getWebConfig(name: 'wallet_status');
         $loyaltyPointStatus = getWebConfig(name: 'loyalty_point_status');
 
         if ($order->order_status == 'delivered') {
-            return response()->json(['success' => 0, 'message' => translate('order is already delivered')], 200);
+            return response()->json(['success' => 0, 'message' => translate('order_is_already_delivered')], 200);
         }
 
         if ($blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: (string) $request['order_status'])) {
@@ -523,7 +555,7 @@ class OrderController extends Controller
         // The move to delivered IS the claim on everything that move pays -- the shop's earnings, the courier's charge, the buyer's points
         // (E-12, RF-04). The check above is a READ, which two taps on one order both pass before either writes, so both paid.
         if ($request['order_status'] == 'delivered' && !app(RefundClaims::class)->claimOrderStatus(orderId: $order->id, status: 'delivered')) {
-            return response()->json(['success' => 0, 'message' => translate('order is already delivered')], 200);
+            return response()->json(['success' => 0, 'message' => translate('order_is_already_delivered')], 200);
         }
 
         event(new OrderStatusEvent(key: $request['order_status'], type: 'customer', order: $order));
@@ -647,14 +679,14 @@ class OrderController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'order_id' => 'required',
-            'payment_status' => 'required|in:paid,unpaid'
+            'payment_status' => ['required', Rule::in(Order::PAYMENT_STATUSES)]
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
         if ($request->payment_status != 'paid') {
-            return response()->json(['success' => 0, 'message' => translate('When payment status paid then you can`t change payment status paid to unpaid') . '.'], 200);
+            return response()->json(['success' => 0, 'message' => translate('when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid') . '.'], 200);
         }
         // Scope to the authenticated seller: an unscoped find let one seller mark any vendor's order paid.
         // And to the markets the token was granted (K-09): marking an order of a market this account does not work in as paid
@@ -680,7 +712,7 @@ class OrderController extends Controller
         }
         return response()->json([
             'errors' => [
-                ['code' => 'order', 'message' => translate('not found!')]
+                ['code' => 'order', 'message' => translate('not_found')]
             ]
         ], 404);
     }
@@ -712,10 +744,19 @@ class OrderController extends Controller
 
     public function updateOrderDetails(Request $request): JsonResponse
     {
+        // The status is optional on THIS endpoint -- it also changes the delivery man, the charge and the expected date, and an absent or
+        // empty `order_status` means "leave the status alone" -- so the rule is asked only when a word is actually posted. Asked here and
+        // not further down, where the method decides to write it, because by then the delivery details have already been changed.
+        $theStatusIsPosted = $request->has('order_status') && !empty($request['order_status']);
+        $theChargeIsPosted = $request->has('deliveryman_charge') && !is_null($request['deliveryman_charge']);
+
         $validator = Validator::make($request->all(), [
             'order_id' => 'required',
-            'payment_status' => 'required|in:paid,unpaid',
-        ]);
+            'payment_status' => ['required', Rule::in(Order::PAYMENT_STATUSES)],
+        ] + ($theStatusIsPosted ? ['order_status' => [Rule::in(Order::ORDER_STATUSES)]] : [])
+            // This screen writes the charge only when it is posted and different, so the rule is asked the same way -- but the figure it
+            // writes is the same money, and it was written unchecked: a negative one debited the courier with no ledger row to name it.
+            + ($theChargeIsPosted ? ['deliveryman_charge' => Order::DELIVERY_CHARGE_RULES] : []));
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
@@ -735,7 +776,10 @@ class OrderController extends Controller
 
         if (isset($order)) {
             if ($order['payment_status'] == 'paid' && $request['payment_status'] != 'paid') {
-                return response()->json(['success' => 0, 'message' => translate('when_payment_status_paid_then_you_can_not_change_payment_status_paid_to_unpaid.')], 403);
+                // The key the locales hold, which this file's own `update_payment_status` already asks for and this line did not: its
+                // spelling is in no language file, so `translate()` answered the humanised English and WROTE that English into the
+                // reader's own file (`getOrPutTranslateMessageValueByKey`). One sentence, one key, Arabic in `sa`.
+                return response()->json(['success' => 0, 'message' => translate('when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid') . '.'], 403);
             }
 
             if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
@@ -936,7 +980,7 @@ class OrderController extends Controller
 
         return response()->json([
             'errors' => [
-                ['code' => 'order', 'message' => translate('not found!')]
+                ['code' => 'order', 'message' => translate('not_found')]
             ]
         ], 404);
     }

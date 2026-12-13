@@ -32,7 +32,7 @@ $companyLogo = getWebConfig(name: 'company_web_logo');
             <h3 class="pb-20px">{{ translate('Notification mail for order placed') }}</h3>
             {{ translate('We have sent you this email in response to your order placed. You will be able to see your order status after login to your account') }}.
             <br/>
-            <h3 class="pt-20px">{{ translate('Your_order_ID') }}</h3>
+            <h3 class="pt-20px">{{ translate('Your_Order_ID') }}</h3>
         </div>
         <div class="card-body">
             <h1 class="text-info text-center pb-20px">{{ $id }}</h1>

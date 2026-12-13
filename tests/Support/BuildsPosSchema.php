@@ -235,6 +235,30 @@ trait BuildsPosSchema
             $table->timestamps();
         });
 
+        // The coupons a till can apply. Declared as `BuildsStorefrontCouponWorld` declares them, which is the copy that was
+        // measured against production's own `2022_12_17_035723_few_field_add_to_coupons_table`: `customer_id` is NULLABLE there,
+        // with `0 = all customer`, and the `default(0)` is kept so a row that does not care about the column still gets what
+        // every production writer writes. The money columns are production's `decimal(40, 20)`.
+        $this->createPosTable('coupons', function (Blueprint $table) {
+            $table->id();
+            $table->string('added_by')->default('admin');
+            $table->string('coupon_type')->default('discount_on_purchase');
+            $table->string('coupon_bearer')->default('inhouse');
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->unsignedBigInteger('customer_id')->nullable()->default(0);
+            $table->string('title')->nullable();
+            $table->string('code');
+            $table->date('start_date');
+            $table->date('expire_date');
+            $table->decimal('min_purchase', 40, 20)->default(0);
+            $table->decimal('max_discount', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount_type')->default('amount');
+            $table->integer('limit')->nullable();
+            $table->integer('status')->default(1);
+            $table->timestamps();
+        });
+
         $this->createPosTable('colors', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
@@ -252,11 +276,77 @@ trait BuildsPosSchema
             $table->timestamps();
         });
 
+        // The quick view of a line eager-loads a product's brand, category, tags and digital authors, so the till's shelf
+        // needs the catalogue tables around a product as well as the product row. The columns are BuildsProductCatalog's,
+        // the repository's other definition of each of them, with each column's NULLABILITY taken from production's own
+        // migration rather than from that file (`tags.tag`, `authors.name` and `publishing_houses.name` are NOT NULL there,
+        // and the two join tables' `product_id` IS nullable), which is what `FixturesKeepProductionsNullabilityTest` reads.
+        $this->createPosTable('brands', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->nullable();
+            $table->string('slug')->nullable();
+            $table->boolean('status')->default(true);
+            $table->timestamps();
+        });
+
+        $this->createPosTable('categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->nullable();
+            $table->string('slug')->nullable();
+            $table->unsignedBigInteger('parent_id')->default(0);
+            $table->integer('position')->default(0);
+            $table->boolean('home_status')->default(false);
+            $table->integer('priority')->nullable();
+            $table->timestamps();
+        });
+
+        $this->createPosTable('tags', function (Blueprint $table) {
+            $table->id();
+            $table->string('tag');
+        });
+
+        $this->createPosTable('product_tag', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('tag_id');
+        });
+
+        $this->createPosTable('authors', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+        });
+
+        $this->createPosTable('digital_product_authors', function (Blueprint $table) {
+            $table->id();
+            $table->integer('author_id');
+            $table->integer('product_id')->nullable();
+        });
+
+        $this->createPosTable('publishing_houses', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+        });
+
+        $this->createPosTable('digital_product_publishing_houses', function (Blueprint $table) {
+            $table->id();
+            $table->integer('publishing_house_id');
+            $table->integer('product_id')->nullable();
+        });
+
+        // The columns are BuildsProductCatalog's, the repository's other definition of this table. The till's quick view
+        // counts a product's reviews and averages their `rating`, so a reviews table without that column is a fixture a
+        // quick view cannot render rather than a product a cashier could meet.
         $this->createPosTable('reviews', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('product_id')->nullable();
+            $table->unsignedBigInteger('customer_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->text('comment')->nullable();
+            $table->json('attachment')->nullable();
+            $table->integer('rating')->default(5);
             $table->boolean('status')->default(true);
+            $table->boolean('is_saved')->default(false);
             $table->timestamps();
         });
 

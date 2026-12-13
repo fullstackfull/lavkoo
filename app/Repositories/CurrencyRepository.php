@@ -5,7 +5,6 @@ namespace App\Repositories;
 use App\Contracts\Repositories\CurrencyRepositoryInterface;
 use App\Models\Currency;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -20,7 +19,7 @@ class CurrencyRepository implements CurrencyRepositoryInterface
     public function add(array $data): string|object
     {
         $currency = $this->currency->create($data);
-        Cache::forget('active_currency_list');
+        cacheRemoveByType(type: 'currencies');
         return $currency;
     }
 
@@ -65,21 +64,21 @@ class CurrencyRepository implements CurrencyRepositoryInterface
     public function update(string $id, array $data): bool
     {
         $updated = $this->currency->where('id', $id)->update($data);
-        Cache::forget('active_currency_list');
+        cacheRemoveByType(type: 'currencies');
         return $updated;
     }
 
     public function updateWhere(array $params, array $data): bool
     {
         $this->currency->where($params)->update($data);
-        Cache::forget('active_currency_list');
+        cacheRemoveByType(type: 'currencies');
         return true;
     }
 
     public function delete(array $params): bool
     {
         $this->currency->where($params)->delete();
-        Cache::forget('active_currency_list');
+        cacheRemoveByType(type: 'currencies');
         return true;
     }
 }

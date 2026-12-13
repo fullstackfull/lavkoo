@@ -313,7 +313,7 @@
         <div class="mt-4">
             <div class="card">
                 <div class="card-body ">
-                    <h4 class="mb-20">{{translate('Refund Request Logs')}}</h4>
+                    <h4 class="mb-20">{{translate('Refund_Request_Logs')}}</h4>
                     <div class="k-table-wrap">
                         <table class="k-table">
                             <thead>

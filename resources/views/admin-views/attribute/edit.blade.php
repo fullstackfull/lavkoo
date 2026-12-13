@@ -8,7 +8,7 @@
         <div class="mb-3">
             <h2 class="h1 mb-0 d-flex gap-2 align-items-center">
                 <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/attribute.png') }}" alt="">
-                {{ translate('Update_Attribute') }}
+                {{ translate('update_attribute') }}
             </h2>
         </div>
 

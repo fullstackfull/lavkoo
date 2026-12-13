@@ -105,7 +105,7 @@
                             <div class="row text-start">
                                 <div class="col-12">
                                     <div class="d-flex justify-content-center">
-                                        <h3>{{translate('send_Mail')}}</h3>
+                                        <h3>{{translate('send_mail')}}</h3>
                                         <?php
                                             $emailServices_smtp = getWebConfig(name: 'mail_config');
                                             if ($emailServices_smtp['status'] == 0) {

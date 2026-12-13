@@ -11914,4 +11914,12 @@ return [
 	'address_postal_code_invalid' => 'This postal code is not valid for the selected country',
 	'shipping_method_is_unavailable' => 'This shipping method is not available',
 	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',
+	'payment_status_must_be_paid_or_unpaid' => 'The payment status must be either paid or unpaid',
+	'unsupported_order_status' => 'The order status must be one of pending, confirmed, processing, out for delivery, delivered, canceled, returned or failed',
+	'delivery_charge_cannot_be_less_than_zero' => 'Delivery charge cannot be less than zero',
+	'please_enter_from_1_to_270' => 'Please enter from 1 to 270',
+	'Files_with_extensions_like' => 'Files with extensions like',
+	'are_not_supported' => 'are not supported',
+	'The_uploaded_file_type_is_not_supported' => 'The uploaded file type is not supported',
+	'Uploading_ZIP_files_is_currently_unavailable_in_demo_mode' => 'Uploading ZIP files is currently unavailable in demo mode',
 ];

@@ -3,7 +3,7 @@
 <table>
     <thead>
     <tr>
-        <th style="font-size: 18px">{{translate('coupon_List')}}</th>
+        <th style="font-size: 18px">{{translate('coupon_list')}}</th>
     </tr>
     <tr>
         <th>{{translate('search_Criteria').' '.'-'}}</th>
@@ -20,14 +20,14 @@
         <td> {{translate('SL')}}    </td>
         <td> {{translate('coupon_Title')}}</td>
         <td> {{translate('coupon_Code')}}</td>
-        <td> {{translate('coupon_Type')}}</td>
+        <td> {{translate('coupon_type')}}</td>
         <td> {{translate('number_of_Uses')}}</td>
         <td> {{translate('limit_for_Same_User')}}</td>
         <td> {{translate('min_Purchase_Amount')}}</td>
         <td> {{translate('max_discount_Amount')}}</td>
         <td> {{translate('discount_Type')}}</td>
         <td> {{translate('discount_Amount')}}</td>
-        <td> {{translate('coupon_Bearer')}}</td>
+        <td> {{translate('coupon_bearer')}}</td>
         <td> {{translate('Start_Date')}}</td>
         <td> {{translate('End_Date')}}</td>
     </tr>

@@ -58,6 +58,28 @@ trait BuildsCodeScopeCatalog
             $table->text('attributes')->nullable();
             $table->text('choice_options')->nullable();
             $table->boolean('featured_status')->default(false);
+            // The columns the four seller API product writers insert and this table did not declare, each as its own
+            // migration declares it. Without them a save that reaches the INSERT is a QueryException on SQLite and a
+            // 1054 on MySQL, so no test could drive one of the four writers all the way to a stored row.
+            $table->string('digital_product_type', 30)->nullable();                  // 2022_08_11_172839
+            $table->string('digital_file_ready')->nullable();                        // 2022_08_11_172839
+            $table->string('digital_file_ready_storage_type', 10)->default('public')->nullable();  // 2024_07_03_130217
+            // 2023_02_06_124447 declares `color_image` NOT NULL with no default. It is nullable here on purpose: the
+            // connection's `strict` is false (config/database.php), so MySQL accepts an insert that omits the column and
+            // substitutes '', and seller API v2's `add_new` DOES omit it. SQLite enforces NOT NULL whatever the mode, so
+            // declaring it as production declares it would make that path untestable here while it works in production.
+            $table->text('color_image')->nullable();
+            $table->boolean('multiply_qty')->nullable();                             // 2022_03_14_074413
+            $table->longText('digital_product_file_types')->nullable();              // 2024_05_27_184401
+            $table->longText('digital_product_extensions')->nullable();              // 2024_05_27_184401
+            $table->string('preview_file')->nullable();                              // 2024_08_04_123750
+            $table->string('preview_file_storage_type')->default('public')->nullable();  // 2024_08_04_123750
+            $table->string('tax')->nullable();                                        // 2025_08_23_235027 (its final shape)
+            $table->string('tax_type')->nullable();                                   // 2025_08_23_235027
+            $table->string('tax_model')->nullable();                                  // 2025_08_23_235027
+            $table->string('meta_title')->nullable();                                // 2021_08_07_190655
+            $table->string('meta_description')->nullable();                           // 2021_08_07_190655
+            $table->string('meta_image')->nullable();                                 // 2021_08_07_190655
             $table->timestamps();
         });
 
@@ -67,11 +89,15 @@ trait BuildsCodeScopeCatalog
         StorefrontCatalog::flush();
     }
 
-    /** The two relations every loaded Product brings along, and the settings table the model reads while it loads. */
+    /**
+     * The two relations every loaded Product brings along, the settings table the model reads while it loads, and the two
+     * join tables a product SAVE rewrites for a digital product's authors and publishing houses -- which every seller API
+     * save touches whatever the product type, through `updateProductAuthorAndPublishingHouse()`.
+     */
     protected function buildCodeScopeRelationTables(): void
     {
         $this->refuseToDropTablesOutsideATestDatabase();
-        foreach (['translations', 'reviews', 'business_settings'] as $table) {
+        foreach (['translations', 'reviews', 'business_settings', 'digital_product_authors', 'digital_product_publishing_houses'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -98,6 +124,22 @@ trait BuildsCodeScopeCatalog
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->boolean('status')->default(true);
+        });
+
+        // 2024_08_04_124023 and 2024_08_04_124046, each as its own migration declares it.
+        Schema::create('digital_product_authors', function (Blueprint $table) {
+            $table->id();
+            $table->integer('author_id');
+            $table->integer('product_id')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
+        });
+        Schema::create('digital_product_publishing_houses', function (Blueprint $table) {
+            $table->id();
+            $table->integer('publishing_house_id');
+            $table->integer('product_id')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
         });
     }
 
@@ -136,7 +178,8 @@ trait BuildsCodeScopeCatalog
     /** @param array<string, mixed> $extra */
     protected function insertCodedProduct(string $code, string $country = 'SA', ?string $barcode = null, array $extra = []): int
     {
-        $row = array_merge(['name' => 'Product ' . $code, 'code' => $code, 'barcode' => $barcode], $extra);
+        // `color_image` is NOT NULL in production and carries no default, so every insert there names it; this one does too.
+        $row = array_merge(['name' => 'Product ' . $code, 'code' => $code, 'barcode' => $barcode, 'color_image' => '[]'], $extra);
         if (Schema::hasColumn('products', 'storefront_country')) {
             $row['storefront_country'] = $country;
         }

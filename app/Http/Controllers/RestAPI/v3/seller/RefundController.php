@@ -10,7 +10,6 @@ use App\Models\OrderDetail;
 use App\Models\RefundRequest;
 use App\Models\RefundStatus;
 use App\Models\User;
-use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
@@ -18,6 +17,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
+use App\Enums\LedgerActor;
+use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Storefront\LedgerOrigin;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Marketplace\SellerMarketScope;
 
@@ -141,7 +145,9 @@ class RefundController extends Controller
     {
         $seller = $request->seller;
         $validator = Validator::make($request->all(), [
-            'refund_status' => 'required',
+            // The word goes straight into refund_requests.status below: RefundRequest::STATUSES, which both panels have asked
+            // for since the first commit and this route never did.
+            'refund_status' => ['required', Rule::in(RefundRequest::STATUSES)],
             'refund_request_id' => 'required',
             'note' => 'required_if:refund_status,rejected',
         ]);
@@ -166,12 +172,19 @@ class RefundController extends Controller
 
         $loyalty_point_status = getWebConfig(name: 'loyalty_point_status');
 
-        if ($loyalty_point_status == 1) {
-            $loyalty_point = CustomerManager::countLoyaltyPointForAmount($refund->order_details_id);
+        // The points a refund takes back are the ones the order line was GRANTED, which is what both panels read through
+        // `OrderDetailsRewardRepository`. This route asked `CustomerManager::countLoyaltyPointForAmount()` instead, which recomputes
+        // the line from today's `loyalty_point_item_purchase_point` setting -- so after the setting ever changes, the figure judged
+        // here is not the figure that was credited, and the figure taken back would not be either.
+        $reward = app(TheOrdersLoyaltyReward::class);
+        $rewardRow = $reward->rowForOrderLine($refund->order_details_id);
+        $loyalty_point = $reward->pointsOfTheLine($rewardRow);
 
-            if ($user->loyalty_point < $loyalty_point && $request->refund_status == 'approved') {
-                return response()->json(['message' => 'Customer has not sufficient loyalty point to take refund for this order'], 403);
-            }
+        // The panels refuse on `refunded` as well as `approved`: a refund that cannot take its points back is the same problem
+        // whichever of the two words carries it, and `refunded` is the word that actually moves them.
+        if ($rewardRow && $user->loyalty_point < $loyalty_point
+            && in_array($request->refund_status, ['approved', 'refunded'], true)) {
+            return response()->json(['message' => 'Customer has not sufficient loyalty point to take refund for this order'], 403);
         }
 
         if ($refund->change_by == 'admin') {
@@ -198,6 +211,27 @@ class RefundController extends Controller
                 $refund->rejected_note = $request->note;
 
                 $refund_status->message = $request->note;
+            } elseif ($request->refund_status == 'refunded') {
+                // The fourth word of `RefundRequest::STATUSES` had no branch here at all, so the one word that settles a refund left
+                // `order_details.refund_request` at whatever it already was -- and the line went on reading as pending or approved on
+                // every screen and report that asks that column, while the refund request itself said refunded. Both panels have
+                // mapped it to 4 since the first commit (`Vendor/RefundController`'s $statusMapping, and the admin panel's
+                // `RefundStatusService::getRefundStatusProcessData`).
+                $orderDetails->refund_request = 4;
+
+                // And the points the refund takes back were never taken. The panels post the debit here, from the recorded grant,
+                // through the one writer that holds the customer's row lock; `refund_order` is in CustomerPointsWriter::DEBITS and
+                // `WhenARefundWouldTakePointsBelowZero` already keeps the balance off the floor, so this adds no new money decision --
+                // it is the decision the vendor panel already takes for the same actor, on the surface that was missing it.
+                if ($loyalty_point > 0 && $loyalty_point_status == 1) {
+                    app(LoyaltyPointTransactionRepositoryInterface::class)->addLoyaltyPointTransaction(
+                        userId: $refund->customer_id,
+                        reference: $refund->order_id,
+                        amount: $loyalty_point,
+                        transactionType: 'refund_order',
+                        origin: LedgerOrigin::refund(id: $refund->id, by: LedgerActor::Seller),
+                    );
+                }
             }
 
             $orderDetails->save();
