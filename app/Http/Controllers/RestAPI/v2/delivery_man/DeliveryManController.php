@@ -7,6 +7,7 @@ use App\Enums\PagedList;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Notification\WhichCourierStatusesTellTheBuyer;
 use App\Services\Referral\ReferralRewardService;
+use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\Refund\RefundClaims;
 use App\Events\OrderStatusEvent;
 use App\Http\Controllers\Controller;
@@ -284,7 +285,7 @@ class DeliveryManController extends Controller
                     refereeId: $customer->id,
                     beneficiaryId: $referredByUser->id,
                     orderId: $order->id,
-                    credit: fn () => CustomerManager::create_wallet_transaction($referredByUser->id, floatval($refEarningExchangeRate), 'add_fund_by_admin', 'earned_by_referral', origin: LedgerOrigin::order(id: $order->id)),
+                    credit: fn () => CustomerManager::create_wallet_transaction($referredByUser->id, WhatAReferralRewardPays::amountFor(site: WhatAReferralRewardPays::DELIVERY_MAN_APP, setting: $refEarningExchangeRate), 'add_fund_by_admin', 'earned_by_referral', origin: LedgerOrigin::order(id: $order->id)),
                 );
             }
         }

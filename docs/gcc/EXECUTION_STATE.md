@@ -12411,6 +12411,54 @@ unchanged, and the widening claim is now a case of its own, which asserts that e
 holds that directory as a quoted path of its own, and that a guard naming a SIBLING file in it is not swept in.
 Mutating the matcher back to a text search kills it.
 
+## Round 19, hundred and forty-fifth pass -- the same referral reward, paid five ways, and the two calls whose order decides it
+
+The duplicate net's largest pair (988 shared runs, `Vendor\Order\OrderController::updateStatus` against the admin's) led to the
+first-order referral reward, and the measurement is not the one the pair suggested. `ref_earning_exchange_rate` is a figure in
+the DEFAULT currency to the operator and a figure in USD to the database: the admin screen labels the field with
+`getCurrencySymbol(type: 'default')`, shows `Convert::default($stored)`, saves `currencyConverter($posted)`. The wallet ledger is
+stored in USD too and every writer divides what it is handed by the same rate (`WalletPosting::of` -> `Convert::usd`). So what
+the referrer is paid is decided by what each site hands its writer, and five sites hand it two different things. On a SAR store
+at 3.75, with the operator having typed 10:
+
+| site | hands the writer | the referrer is paid |
+|---|---|---|
+| `OrderManager::generateReferBonusForFirstOrder`, the shared writer | `usdToDefaultCurrency($stored)` | **10.00 SAR** |
+| `Vendor\Order\OrderController::updateStatus` | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v3\seller\OrderController::order_detail_status`, the live seller app | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v3\seller\OrderController::updateOrderDetails` | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v2\delivery_man\DeliveryManController::update_order_status` | `floatval($stored)` | **10.00 SAR**, not its own figure |
+
+The last row is the pass's own finding, and it corrects the reading this pass started with. Two routes call BOTH writers, and
+`ReferralRewardService::creditOnce` allows one grant row per referral, so in those two **whichever call comes first pays and the
+other is dead code**. Seller API v3 has its inline credit ABOVE the shared writer, so the seller app pays 2.67 and the shared
+writer's call there is dead. The courier's app has it BELOW, so the shared writer pays 10.00 and the courier's own inline credit
+is dead -- and its conditions are narrower than the shared writer's in every other respect, so there is no order it pays and the
+shared writer does not. The same two calls, in the opposite order, pay a referrer two different amounts. The existing
+characterization test had already pinned both figures with the comment *"The shared writer runs first in this request, so its
+amount is the one credited"*; this pass only had to read it rather than assume the four `floatval` sites were four live sites.
+
+**Nothing was fixed, deliberately.** `ReferralRewardCharacterizationTest` records the split as *"NOT ENDORSED, and left as it is
+... Which of the two is right is a question about the unit a wallet credit is stored in, which is E-16's"*, and E-16 is IN
+PROGRESS and open at `tracker/owner-decisions.md:159`. So the pass built the owner's answer instead of guessing it:
+`App\Services\Referral\WhatAReferralRewardPays` holding every reading with the table above measured in its docblock, the key
+`gcc.referral.what_a_referral_reward_pays` defaulting to `as_each_writer_does_today`, all five sites asking it, and **section 11
+of `OPEN-FINANCIAL-DECISIONS.md`** -- the first section that document has gained since the tenth, with three options because
+"one figure" has two readings and both had to be written down.
+
+`tests/Feature/Referral/EveryReferralWriterPaysOneFigureTest` (16 cases) pins each site's figure under both readings, pins that
+the courier already pays the shared writer's figure whichever reading is set, pins that an unrecognised value reads as today's
+behaviour, and pins that on a single-currency store the two readings agree -- which is why no shipped installation moves when the
+owner answers. Its last case is a census: every mention of the reference `earned_by_referral` under `app` whose surrounding call
+credits a wallet must name the reader, so a sixth site cannot be added paying a figure nobody chose. Two of the five pass their
+reference as a named argument on a line of its own, so the window and not the line is what is read, and the five reach the one
+locked writer through THREE entry points (`CustomerManager::create_wallet_transaction`, `OrderManager::createWalletTransaction`,
+`WalletTransactionRepository::addWalletTransaction`), so the credit is recognised by the shape of the name rather than a list of
+three. Teeth: putting `floatval($refEarningExchangeRate)` back at the vendor panel turns that census red.
+
+`tests/Feature/Referral` is **102 tests / 278 assertions green**, up from 87 / 246, with every characterization pin untouched:
+the default moves no figure at any of the five sites, which is the whole point of shipping on today's behaviour.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

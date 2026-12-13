@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Analytics\Analytics;
@@ -964,7 +965,12 @@ class OrderManager
                     orderId: $order['id'],
                     credit: fn () => self::createWalletTransaction(
                         user_id: $referredByUser['id'],
-                        amount: usdToDefaultCurrency(amount: $refEarningExchangeRate),
+                        // The one place the figure this reward pays is decided, because five sites hand their wallet writer two
+                        // different amounts for it (E-16). This site's own figure is the rule's default, to the halalah.
+                        amount: WhatAReferralRewardPays::amountFor(
+                            site: WhatAReferralRewardPays::SHARED_WRITER,
+                            setting: $refEarningExchangeRate,
+                        ),
                         transaction_type: 'add_fund_by_admin',
                         reference: 'earned_by_referral',
                         origin: LedgerOrigin::order(id: $orderId)

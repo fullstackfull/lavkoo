@@ -1242,6 +1242,24 @@ return [
         ],
     ],
 
+    'referral' => [
+        // What the first-order referral reward PAYS, when five writers disagree about the unit (E-16, finding R-039). The measured
+        // table is in `App\Services\Referral\WhatAReferralRewardPays`: with the setting at 10 and a SAR default of 3.75 per USD,
+        // the shared writer in `OrderManager` leaves 10.00 in the ledger and the other four sites leave 2.67, because the ledger is
+        // stored in USD, every wallet writer divides by the default currency's rate, and only the shared writer multiplies by it
+        // first. The referrer is paid the reward or a quarter of it according to which surface marked the order delivered.
+        //
+        //   'as_each_writer_does_today'    the default: the table as it runs, site by site, unchanged
+        //   'one_figure_for_every_writer'  every site hands the writer the shared writer's figure, so the ledger stores the setting
+        //
+        // Which figure is right is a question about the unit a wallet credit is stored in, which is E-16 and the owner's:
+        // docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 11. An unrecognised value is read as the default.
+        'what_a_referral_reward_pays' => env(
+            'GCC_WHAT_A_REFERRAL_REWARD_PAYS',
+            App\Services\Referral\WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY,
+        ),
+    ],
+
     'coupons' => [
         'limits' => [
             // I1-14. OFF by default and the whole feature is dormant behind it: no ledger row is written, no cap and no budget is read,

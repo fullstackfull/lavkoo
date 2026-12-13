@@ -687,7 +687,77 @@ above measured in its docblock -- so the five cannot drift apart again, and 10A 
 (11 cases) pins each channel's answer under both readings, pins that the one rule loosens nothing and costs COD nothing, and asserts by
 `git grep` that exactly those five files ask the reader, so a sixth channel cannot be added without answering the question.
 
+## 11. What the first-order referral reward pays, when five writers disagree about the unit (E-16, finding R-039)
+
+### What the platform does today
+
+`ref_earning_exchange_rate` is a figure in the DEFAULT currency as far as the operator is concerned and a figure in USD as far as the
+database is concerned. The admin screen labels the field with `getCurrencySymbol(type: 'default')`, shows `Convert::default($stored)` and
+saves `currencyConverter($posted)`, which divides by the default currency's rate (`resources/views/admin-views/customer/customer-settings.blade.php`,
+`Admin\Customer\CustomerController::customerSettings`). The wallet ledger is stored in USD too, and every wallet writer divides what it is
+handed by that same rate (`CustomerWalletWriter` -> `WalletPosting::of` -> `Convert::usd`).
+
+So what the referrer is paid depends on what each site hands its writer, and five sites hand it two different things. Measured by
+`tests/Feature/Referral/EveryReferralWriterPaysOneFigureTest` and `ReferralRewardCharacterizationTest` on a store whose default currency is
+SAR at 3.75 to the dollar, with the operator having typed **10**:
+
+| Site | Hands the writer | The referrer is paid |
+|---|---|---|
+| `OrderManager::generateReferBonusForFirstOrder`, the shared writer | `usdToDefaultCurrency($stored)` | **10.00 SAR** |
+| `Vendor\Order\OrderController::updateStatus` | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v3\seller\OrderController::order_detail_status`, the live seller app | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v3\seller\OrderController::updateOrderDetails` | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v2\delivery_man\DeliveryManController::update_order_status` | `floatval($stored)` | **10.00 SAR**, which is not its own figure: see below |
+
+The shared writer is reached from six places -- the admin panel (`Admin\Order\OrderController::updateStatus`), seller API v2
+(`RestAPI\v2\seller\OrderController::order_detail_status`), the website's order placement (`Web\WebController`), a module order's payment
+callback (`Utils\module-helper.php`), seller API v3's order-detail status and the courier's app -- and the last two are the two routes that
+call BOTH writers. `ReferralRewardService::creditOnce` allows one grant row per referral, so in those two routes **whichever call comes
+first is the one that pays, and the other is dead code**: the inline credit is above the shared writer in seller API v3 (so the seller app
+pays 2.67) and below it in the courier's app (so the courier pays 10.00). The same two calls, in the opposite order, pay a referrer two
+different amounts. Measured by `ReferralRewardCharacterizationTest` and pinned under both readings by
+`EveryReferralWriterPaysOneFigureTest`.
+
+The referrer is paid the reward, or a little over a quarter of it, according to which surface marked the order delivered -- for the same
+order, the same referrer and the same setting. The 10.00 row is the figure the admin screen's own label promises. **On a single-currency
+store the rate is 1 and all five agree**, which is why this has never shown on the shipped configuration, and it does not arise in Saudi
+Arabia while the riyal is the only currency.
+
+### The options
+
+**11A. One figure for every writer: the shared writer's.** Every site hands its writer the figure in the default currency, so the referrer
+is paid what the operator typed, whichever surface marked the order delivered. It pays MORE than three of the five sites do today (10.00
+against 2.67 on the fixture's store), so on a multi-currency store it raises what the vendor panel and the two seller API v3 routes have
+been paying, retroactively for nobody and from the next delivery onwards for everybody. It leaves the other two surfaces exactly as they
+are, which is asserted and not assumed.
+
+**11B. As each writer does today.** The table above stays as it is. A referrer's reward keeps depending on which surface a seller or an
+operator happened to use, and the gap stays invisible until somebody compares two referrals.
+
+**11C. One figure for every writer: the stored figure.** The other reading of "one figure" -- the three sites' own, applied to the shared
+writer too, so every referrer is paid 2.67 where the label says 10. This is internally consistent and makes the admin screen's label wrong
+rather than three of its channels; it is listed because it is the only other way to make the five agree, not because anything recommends it.
+
+### What is blocked until it is answered
+
+Nothing is blocked, and no referrer's wallet moves while it is open. The platform ships on **11B**, which is what it does today, site by
+site, to the halalah. 11A is one value of one setting, `gcc.referral.what_a_referral_reward_pays`
+(`GCC_WHAT_A_REFERRAL_REWARD_PAYS`), and needs no code change to adopt.
+
+E-16 ("One currency unit and rounding for wallet debits and credits") is the axis this belongs to, and this is the referral instance of its
+question, not a separate one: an answer of 11A or 11C is an answer about the unit a wallet credit is stored in, and should be given with
+E-16's other instances in mind rather than on its own.
+
+### Done already, needing no decision
+
+The question is now asked in ONE place by all five sites -- `App\Services\Referral\WhatAReferralRewardPays`, with the table above measured
+in its docblock -- so the five cannot drift further apart, and an unrecognised value of the setting reads as today's behaviour.
+`EveryReferralWriterPaysOneFigureTest` (15 cases) pins each site's figure under both readings, pins that the courier's app already pays the
+shared writer's figure and that the reading moves nothing there, and pins that on a single-currency store the two readings agree -- which is
+the whole reason no shipped installation moves when the owner answers. A site this class does not know is paid the shared writer's figure,
+because a new path that credits a referrer has no history to preserve.
+
 ## How to answer
 
-One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*. Each answer is written
+One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*, *"11A"*. Each answer is written
 into `docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.
