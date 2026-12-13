@@ -13183,6 +13183,90 @@ register was regenerated; one reachability count moved 130 -> 131, because the n
 
 Commit `acb6863c`, remote `acb6863c6e61efa919182a1b1a8c0fad8f51e847`. Four gates green against it.
 
+## Round 19, hundred and fifty-ninth pass -- the census that read `RestockProduct::` as a product read
+
+`Tests\Unit\Architecture\TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest` is the ratchet over the seller API's
+product reads: it names every method that reaches a product, subtracts the ones that carry a market bound, and holds the
+remainder in `STILL_UNBOUND_ELSEWHERE`, failing when that list grows OR shrinks. It had nine names. Five of them do not
+read a product, and the needles that put them there were hiding two reads that do.
+
+**What the needles matched.** The list was
+
+    private const A_PRODUCT_READ = ['Product::', 'productRepo->', 'ofSeller(', 'ownsProduct(', 'restockProductRepo->'];
+
+and two of those five are not what they look like:
+
+| name on the list | what actually matched | in |
+| --- | --- | --- |
+| `SellerAnalyticsController::activities` | `Product::` inside `RestockProduct::whereHas('product', ...)` | a restock count |
+| `SellerController::getSellerInfo` | `Product::` inside `AuctionProduct::query()` | an auction check |
+| `SellerController::close_withdraw_request` | `ofSeller(` on `WithdrawRequest::ofSeller()` | a withdrawal decision |
+| `SellerController::withdraw_request_update` | `ofSeller(` on `WithdrawRequest::ofSeller()` | a withdrawal decision |
+| `SellerInventoryController::overview` | `ofSeller(` on `StockMovement::ofSeller($sellerId)` | a stock total |
+
+`Product::` is a SUBSTRING of two other class names in this directory, and `ofSeller(` is a scope at least four tables
+carry. So the docblock's own account of the remainder was wrong on its own terms: two of the five were filed as "one
+figure per shop", for figures that are not products at all, and one was described as already answering a `perMarket()`
+block beside its totals -- true of the method, irrelevant to a product read it does not make.
+
+The needle for the model is now `/(?<![A-Za-z_])Product::/` -- a `Product::` with no letter or underscore in front of it
+-- and `ofSeller(` is gone entirely: every `Product::ofSeller()` in the directory is already a `Product::`, and a bare
+`->ofSeller()` on a product query appears only inside closures that are themselves in a narrowed method. Measured with
+the needle dropped: **no method of `OrderController` or `RefundController` is read as a product read any more**, which is
+what the `mayReadOrder(` entry of `THE_NARROWINGS` had been there to excuse. That entry stays -- the rule it states is
+still the rule -- but it no longer subtracts anything, and its docblock now says so.
+
+**What the needles were hiding.** A read made through the QUERY builder names no model, so `DB::table('products')` had to
+be added, and two methods appeared that nothing had ever measured: `SellerAnalyticsController::withProductNames` and
+`SellerFinanceControlController::priceChanges`. The census went 9 -> 6 before anything was fixed.
+
+**`priceChanges` was a real K-09 gap.** `GET seller-center/finance/price-changes` answers a ROW PER PRICE CHANGE naming
+its product -- previous price, new price, who changed it and why -- and the only clause it carried was the shop's own:
+
+    ->whereIn('product_id', DB::table('products')
+        ->where(['added_by' => 'seller', 'user_id' => $request->seller->id])
+        ->select('id'))
+
+A shop is in all six markets, so a token granted Saudi alone was reading the pricing history of the same shop's products
+in every other one. Now narrowed through `SellerMarketScope::narrowQuery()`, which reads the market column's name from
+`StorefrontCatalog` and checks the table carries it. The read the fixed endpoint issues, from the driven case:
+
+    select count(*) as aggregate from "product_price_changes"
+      where "product_id" in (select "id" from "products"
+        where ("added_by" = seller and "user_id" = 1) and "products"."storefront_country" in (SA))
+
+**And the same route was a 500 on every installation this repository can build.** No migration here creates
+`product_price_changes`. `PriceChangeRecorder::record()` and `PricingRiskProducer::extremeChanges()` both ask
+`Schema::hasTable` and do nothing without it; this read did not, so the whole route threw. It now answers 200 with
+`state: not_installed` -- the word `SellerAnalyticsController::index()` already uses for its own absent tables -- rather
+than an empty page, which would say this shop's prices have never changed, a different claim and a false one. The normal
+answer gained `state: 'ok'` so the two are distinguishable by the app.
+
+One comment was corrected rather than added to: it said the read was "scoped through the products table as well as on the
+denormalised seller_id", and the query has never touched `product_price_changes.seller_id` -- its own justification
+sentence explains why it should not. It now says `rather than`.
+
+**Driven**, both in `Tests\Feature\Security\SellerMarketRowBoundTest`, each proved by a mutation applied alone with the
+source restored byte-identical after:
+
+- `test_the_price_history_holds_only_the_products_of_the_granted_markets` -- a change row on the granted market's product
+  and one on the ungranted market's, the second carrying this seller's own id in `product_price_changes.seller_id` on
+  purpose, so the shop clause is satisfied by it and only the market bound can keep it out. With the bound removed:
+  `one of the two changes is readable, not both -- Failed asserting that 2 is identical to 1`.
+- `test_a_price_history_with_no_table_behind_it_is_answered_rather_than_thrown`. With the guard removed:
+  `SQLSTATE[HY000]: General error: 1 no such table: product_price_changes`.
+
+`withProductNames` was read and left alone, and is on the list with its measured reason: its ids come from the top-25 of
+a report whose events are read `where('vendor_id', $vendorId)`, and the report's own figures (visitors, sessions,
+revenue) are shop-wide by construction -- narrowing the NAMES alone would blank a name beside a figure that still counts
+the market it came from, which is worse than either answer. Whether that whole report should be per-market is the meaning
+question again, on a bigger surface.
+
+The ratchet is NINE -> FIVE: `ProductBarcodeSheetController::show` (a signed link, no principal to ask for a grant),
+`SellerController::shop_info` and `SellerFinanceControlController::pricingPolicy` (one figure per shop),
+`SellerReturnController::productNames` and `SellerAnalyticsController::withProductNames` (a name looked up for ids that
+are already the shop's own rows).
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
