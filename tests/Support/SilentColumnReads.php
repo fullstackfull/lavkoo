@@ -54,6 +54,16 @@ final class SilentColumnReads
     private const SQLITE_GIVES_EVERY_TABLE = ['rowid'];
 
     /**
+     * SQLite's name for the row an UPSERT would have inserted, which its `DO UPDATE` clause reads to keep the new value:
+     * `insert into "provider_cities" (...) values (...) on conflict ("provider", "external_id") do update set
+     * "name_ar" = "excluded"."name_ar"`. It is not a table any fixture builds and not one the catalogue lists -- the engine
+     * provides it for the length of the statement. Allowed only in a statement that has such a clause, on the same reasoning
+     * as the catalogue's columns: a blanket allowance would accept a column genuinely named `excluded`. The columns read off
+     * it are the target table's own, so they are answered by the world like any others.
+     */
+    private const THE_UPSERT_PROVIDES = ['excluded'];
+
+    /**
      * Every name the statements declare: the columns, tables and indexes created or altered while the test ran. A fixture
      * that drops and rebuilds a table inside one test is covered, because the rebuild is in the log even when the live
      * schema has moved on.
@@ -88,6 +98,7 @@ final class SilentColumnReads
             $introduced = array_flip(array_merge(
                 self::aliasesIn($statement),
                 self::readsTheCatalogue($statement) ? self::COLUMNS_THE_CATALOGUE_ANSWERS_WITH : [],
+                self::updatesOnConflict($statement) ? self::THE_UPSERT_PROVIDES : [],
             ));
             foreach (self::quotedIn($statement) as $identifier) {
                 if (isset($known[$identifier]) || isset($introduced[$identifier])) {
@@ -116,6 +127,12 @@ final class SilentColumnReads
         return false;
     }
 
+    /** An UPSERT: the only shape in which SQLite provides the `excluded` row, and only for the length of the statement. */
+    private static function updatesOnConflict(string $statement): bool
+    {
+        return stripos($statement, 'on conflict') !== false && stripos($statement, 'do update') !== false;
+    }
+
     private static function declaresItsNames(string $statement): bool
     {
         $firstWord = strtolower(strtok(ltrim($statement), " \t\n("));
@@ -135,11 +152,24 @@ final class SilentColumnReads
         return array_values(array_filter(array_unique($matches[1]), static fn (string $name): bool => $name !== ''));
     }
 
-    /** The names a statement introduces itself, which resolve to nothing before it runs and are not a fixture's business. */
+    /**
+     * The names a statement introduces itself, which resolve to nothing before it runs and are not a fixture's business.
+     *
+     * Both spellings, because the writer decides which: Laravel's grammar quotes an alias it builds (`"table" as
+     * "foreign_table"`), and a raw expression written in the application quotes nothing (`MAX(created_at) as loaded_at`).
+     * The second was measured, not imagined -- the address overview reads
+     * `... MAX(created_at) as loaded_at from "address_cities" ... order by "loaded_at" desc`, which declares the alias
+     * unquoted and reads it back QUOTED, so only the quoted half was seen and the alias was reported as a missing column in
+     * 18 tests of tests/Feature/Address.
+     *
+     * The unquoted pattern also collects the type of a `cast("x" as integer)`, which costs nothing: a bare word is never
+     * reported, so the only loss would be a statement that casts to a type AND reads a quoted column of that exact name.
+     */
     private static function aliasesIn(string $statement): array
     {
-        preg_match_all('/\bas\s+"([^"]+)"/i', $statement, $matches);
+        preg_match_all('/\bas\s+"([^"]+)"/i', $statement, $quoted);
+        preg_match_all('/\bas\s+([A-Za-z_][A-Za-z0-9_]*)/i', $statement, $bare);
 
-        return $matches[1];
+        return array_merge($quoted[1], $bare[1]);
     }
 }

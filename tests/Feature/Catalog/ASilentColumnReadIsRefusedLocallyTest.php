@@ -133,6 +133,53 @@ class ASilentColumnReadIsRefusedLocallyTest extends TestCase
     }
 
     /**
+     * The next two were measured the same way, one directory on: turning the verdict on for every test and running
+     * tests/Feature/Address -- 1,347 tests -- failed 60 of them, and all 60 were one of these two statements. Neither is a
+     * missing column, and the suites were right.
+     *
+     * This one is the address overview's snapshot read, verbatim. It declares `loaded_at` as an alias with no quotes --
+     * a raw expression, written by hand rather than built by the grammar -- and reads it back QUOTED in the ORDER BY, so
+     * the detector saw the quoted half and nothing had introduced it. 18 tests of four admin suites reported it.
+     */
+    public function test_an_alias_declared_unquoted_and_read_quoted_is_not_a_missing_column(): void
+    {
+        $this->assertSame([], SilentColumnReads::unknownIdentifiers(
+            ['select source, COUNT(*) as city_rows, MAX(source_updated_at) as snapshot_at, MAX(created_at) as loaded_at from "address_cities" where ("source" is null or "source" != ?) group by "source" order by "loaded_at" desc limit 1'],
+            ['address_cities', 'source', 'source_updated_at', 'created_at'],
+        ));
+    }
+
+    /**
+     * And this one is the provider-city sync's UPSERT, shortened to one row because the row count is not what matters:
+     * `excluded` is SQLite's name for the row the insert would have written, provided by the engine for the length of the
+     * statement and declared by no fixture. 42 tests reported it.
+     */
+    public function test_the_row_an_upsert_would_have_inserted_is_not_a_missing_table(): void
+    {
+        $this->assertSame([], SilentColumnReads::unknownIdentifiers(
+            ['insert into "provider_cities" ("external_id", "name_ar", "provider") values (?, ?, ?) on conflict ("provider", "external_id") do update set "name_ar" = "excluded"."name_ar"'],
+            ['provider_cities', 'external_id', 'name_ar', 'provider'],
+        ));
+    }
+
+    /**
+     * The teeth of both narrowings, in one case each: an identifier that is NOT the alias and NOT the upsert's row is still
+     * named in the same statement, so neither allowance is a hole the next missing column slips through.
+     */
+    public function test_neither_narrowing_blinds_the_detector_to_a_real_missing_column(): void
+    {
+        $this->assertSame(['never_declared'], array_column(SilentColumnReads::unknownIdentifiers(
+            ['select MAX("never_declared") as loaded_at from "address_cities" order by "loaded_at" desc'],
+            ['address_cities'],
+        ), 'identifier'));
+
+        $this->assertSame(['never_declared'], array_column(SilentColumnReads::unknownIdentifiers(
+            ['insert into "provider_cities" ("provider") values (?) on conflict ("provider") do update set "name_ar" = "excluded"."never_declared"'],
+            ['provider_cities', 'provider', 'name_ar'],
+        ), 'identifier'));
+    }
+
+    /**
      * The engine's half, asserted on whichever engine is running, so the instrument is measured against the behaviour it
      * exists for rather than against a statement a session typed. On SQLite the read answers the column's own NAME and the
      * detector is the only thing that objects; on MySQL and MariaDB the engine refuses the statement itself -- and refuses it
