@@ -43,6 +43,9 @@ final class LanguageFiles
     /** @var string|null the working tree this process took its copy of, for the question below */
     private static ?string $directory = null;
 
+    /** @var bool whether this process has already arranged to put the files back if it is killed */
+    private static bool $aKillIsHandled = false;
+
     /**
      * Takes the copy, once.
      *
@@ -60,6 +63,7 @@ final class LanguageFiles
         // en/sa/ae left that in the tree (measured; found by Reviewer B).
         self::$directory = $directory;
         self::announceThisRun();
+        self::putTheFilesBackIfThisRunIsKilled();
 
         self::$copies = [];
         foreach (self::LOCALES as $locale) {
@@ -180,6 +184,45 @@ final class LanguageFiles
         }
 
         return $others;
+    }
+
+    /**
+     * Puts the files back when the run is KILLED rather than finished.
+     *
+     * PHP CLI runs neither a test's `tearDown` nor a `register_shutdown_function` on SIGINT or SIGTERM, so the one state a run
+     * stopped by hand leaves behind is the writes of the test it was in the middle of. Measured 2026-12-13: a 461-file run stopped
+     * by hand left three validator keys in `en/new-messages.php`, and the next run's `setUp` put them back -- which is why the
+     * tree looked clean afterwards and why this was nearly filed as a gap in the restore. The restore has no gap. The WINDOW is
+     * the cost: a commit made while those keys sit in the tree carries them, `language-files-unchanged` then fails the head that
+     * was pushed, and a key a test invented becomes indistinguishable from one a feature added -- the same trap that cost two CI
+     * rounds in one day.
+     *
+     * The handler restores, puts the default disposition back and re-raises, so the process still dies of the signal it was sent
+     * and the status a caller reads is the one the kill meant; it does not turn a kill into a clean exit. pcntl is not everywhere
+     * -- CI's PHP need not have it -- and its absence is no error here: it only means a killed run leaves what it always left.
+     * SIGKILL is handled by nothing, by design, and nothing here pretends otherwise.
+     */
+    private static function putTheFilesBackIfThisRunIsKilled(): void
+    {
+        if (self::$aKillIsHandled || !function_exists('pcntl_async_signals') || !function_exists('pcntl_signal')) {
+            return;
+        }
+
+        self::$aKillIsHandled = true;
+        pcntl_async_signals(true);
+
+        foreach ([SIGINT, SIGTERM] as $signal) {
+            pcntl_signal($signal, static function (int $signal): void {
+                self::restore();
+                pcntl_signal($signal, SIG_DFL);
+
+                if (function_exists('posix_kill') && function_exists('posix_getpid')) {
+                    posix_kill(posix_getpid(), $signal);
+                }
+
+                exit(128 + $signal);
+            });
+        }
     }
 
     /** Announces this process in the tree it is testing, once, and takes the announcement back when it ends however it ends. */

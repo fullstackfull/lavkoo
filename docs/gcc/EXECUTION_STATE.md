@@ -12540,6 +12540,43 @@ than a side effect. `SellerController::shop_info` is deliberately left on the li
 shop's own total or the granted market's is a question about what the screen MEANS, and narrowing a query is not how a session
 answers that. Sixteen reads of the directory's other controllers remain, named one by one in the test's own constant.
 
+## Round 19, hundred and forty-eighth pass -- a run that is KILLED puts the language files back too
+
+Task 258 said a full-suite run writes three validator keys into `en/new-messages.php` and the restore trait did not cover it. **The
+premise was wrong, and the measurement says so twice.** `Tests\TestCase::setUp` (lines 83-84) calls `rememberLanguageFiles()` AND
+`restoreLanguageFiles()`, so the files are put back BEFORE every test as well as after it, and the restore is unconditional --
+`gcc.tests.language_file_writes_are_failures` decides only whether the test that wrote is also FAILED. In CI, dispatch run
+**49127418726** finished 53 jobs with zero failures and the step "The run left the language files as they were" `success` in every
+one of them, including `Tests, SQLite (PHP 8.2, the-rest)`, `(PHP 8.3, the-rest)` and both `storefront-security-channels` shards,
+which between them run the whole suite and each carry that step twice. A run that FINISHES leaves `resources/lang` exactly as it
+was.
+
+What left the three keys was the 461-file run I stopped BY HAND. PHP CLI runs neither a test's `tearDown` nor a
+`register_shutdown_function` on SIGINT or SIGTERM, so the one state a killed run can leave behind is the writes of the test it was
+in the middle of -- and the next run's `setUp` put them back, which is why the tree looked clean afterwards and why this was nearly
+filed as a gap in the restore. The restore has no gap. **The WINDOW does:** a commit made while those keys sit in the tree carries
+them, `language-files-unchanged` then fails the head that was pushed, and a key a test invented is indistinguishable from one a
+feature added -- the same trap that cost two CI rounds in one day.
+
+So the window is closed. `LanguageFiles::remember()` now arranges, once per process, for SIGINT and SIGTERM to restore and then
+re-raise: the handler calls `self::restore()`, puts the default disposition back, and sends the signal to this process again, so a
+killed run still dies OF the signal it was sent and a caller reads the status the kill meant. It is guarded by `function_exists`,
+because CI's PHP need not have pcntl and its absence is no error -- it only means a killed run leaves what it always left. SIGKILL
+is handled by nothing, by design.
+
+Driven in a CHILD process, which is the only honest way to measure a kill. `test_a_run_killed_by_a_signal_puts_the_language_files_back`
+`proc_open`s a `php -r` that requires `vendor/autoload.php` alone, takes the copy, writes one key into `en/new-messages.php` with
+`getLanguageFileContents()` -- production's own writer, so the bytes are the bytes `translate()` would write -- prints what it did,
+and SIGTERMs itself; the parent asserts the child reached the write, that it died of signal 15 and not of a clean exit, and that the
+file is byte for byte what it was. A second case asserts both dispositions are a `Closure` in this very process, so neither signal
+can be dropped from the pair. **Teeth, measured in both directions:** removing the one call turns both cases red -- the child's key
+`zz_killed_run_17664` left in the file, and SIGINT reading as an integer rather than a handler -- and the file was put back
+afterwards, by the parent test's own `tearDown`, which is the mechanism demonstrating itself.
+
+`tests/Feature/Localization` is 15 tests / 50 assertions green (13 before), and two measurements of the child's plumbing rather than
+assumptions about it: `php -r <code> <arg>` puts the first argument at `$argv[1]`, and `proc_get_status()` carries `termsig` only
+once a status reports the child stopped running, so the helper waits for the reap before reading it.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

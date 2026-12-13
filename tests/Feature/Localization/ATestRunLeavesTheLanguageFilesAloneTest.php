@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Localization;
 
+use Closure;
 use Illuminate\Support\Facades\Session;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
@@ -185,6 +186,100 @@ class ATestRunLeavesTheLanguageFilesAloneTest extends TestCase
             (new ReflectionProperty(TestCase::class, 'sharedTreeWasRefused'))->setValue(null, false);
             @unlink($announcement);
         }
+    }
+
+    /**
+     * A run that is KILLED puts the files back too.
+     *
+     * PHP CLI runs neither a test's `tearDown` nor a `register_shutdown_function` on a signal, so until {@see LanguageFiles} handled
+     * SIGINT and SIGTERM the one state a hand-stopped run could leave behind was the writes of the test it was in the middle of:
+     * measured 2026-12-13, three validator keys left in `en/new-messages.php` by a 461-file run stopped by hand, which the NEXT
+     * run's `setUp` then put back. The restore has no gap; the window does. A commit made while those keys sit in the tree carries
+     * them and `language-files-unchanged` fails the head that was pushed.
+     *
+     * Driven in a CHILD process, which is the only honest way to measure a kill. The child remembers the files, writes a key into
+     * `en/new-messages.php` the way `translate()` writes one -- `getLanguageFileContents()`, production's own writer -- and then
+     * sends itself SIGTERM. It prints what it did first, so a child that never reached the write cannot pass this by doing nothing,
+     * and the parent asserts the signal really killed it rather than it exiting cleanly.
+     */
+    public function test_a_run_killed_by_a_signal_puts_the_language_files_back(): void
+    {
+        if (!function_exists('pcntl_signal') || !function_exists('posix_kill')) {
+            $this->markTestSkipped('a signal can only be handled where pcntl and posix are built in');
+        }
+
+        $key = 'zz_killed_run_' . getmypid();
+        $before = (string) file_get_contents($this->path('en'));
+
+        [$output, $status] = $this->aChildThatWritesAKeyThenKillsItself(key: $key);
+
+        $this->assertStringContainsString('wrote ' . $key, $output, 'the child has to reach the write for this to measure anything');
+        $this->assertSame(SIGTERM, $status, 'the child has to die OF the signal, so the restore does not turn a kill into a clean exit');
+        $this->assertStringNotContainsString($key, (string) file_get_contents($this->path('en')), 'the killed run left its key behind');
+        $this->assertSame($before, (string) file_get_contents($this->path('en')), 'the file is byte for byte what it was');
+    }
+
+    /** Both signals a run is stopped with are arranged for, in this very process, by the `remember()` that `setUp` called. */
+    public function test_both_signals_a_run_is_stopped_with_are_arranged_for(): void
+    {
+        if (!function_exists('pcntl_signal_get_handler')) {
+            $this->markTestSkipped('a signal can only be handled where pcntl is built in');
+        }
+
+        foreach (['SIGINT' => SIGINT, 'SIGTERM' => SIGTERM] as $name => $signal) {
+            $this->assertInstanceOf(
+                Closure::class,
+                pcntl_signal_get_handler($signal),
+                $name . ' is left at its default disposition, so a run stopped with it puts nothing back',
+            );
+        }
+    }
+
+    /**
+     * Runs a child that takes the copy, writes one key the way production writes it, and SIGTERMs itself.
+     *
+     * The child boots no application: `vendor/autoload.php` is enough for `getLanguageFileContents()` (composer `files`) and for
+     * {@see LanguageFiles} (`autoload-dev`), and `translate()` itself needs a container this does not need to build. What is under
+     * test is the restore on the way out, not `translate()`, which has its own cases above.
+     *
+     * @return array{0: string, 1: int} what the child printed, and the signal it died of (0 when it exited instead)
+     */
+    private function aChildThatWritesAKeyThenKillsItself(string $key): array
+    {
+        $script = <<<'PHP'
+        require $argv[1] . '/vendor/autoload.php';
+        \Tests\Support\LanguageFiles::remember($argv[1]);
+        $path = $argv[1] . '/resources/lang/en/new-messages.php';
+        $messages = include $path;
+        $messages[$argv[2]] = $argv[2];
+        file_put_contents($path, getLanguageFileContents(messages: $messages));
+        echo 'wrote ', $argv[2], PHP_EOL;
+        posix_kill(posix_getpid(), SIGTERM);
+        usleep(2_000_000);
+        echo 'the signal was never delivered', PHP_EOL;
+        PHP;
+
+        $process = proc_open(
+            [PHP_BINARY, '-r', $script, base_path(), $key],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+        );
+        $this->assertIsResource($process, 'the child did not start');
+
+        $output = (string) stream_get_contents($pipes[1]) . (string) stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        // Reading the pipes to EOF is not the child being reaped: `termsig` is only there once a status says it has stopped
+        // running, and the first status after that is the one that carries it.
+        $ended = proc_get_status($process);
+        while ($ended['running']) {
+            usleep(10_000);
+            $ended = proc_get_status($process);
+        }
+        proc_close($process);
+
+        return [$output, (int) ($ended['termsig'] ?? 0)];
     }
 
     /** Announces a run of another process in this working tree, the way a real run announces itself. */
