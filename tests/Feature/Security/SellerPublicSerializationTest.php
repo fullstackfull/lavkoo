@@ -49,6 +49,60 @@ class SellerPublicSerializationTest extends TestCase
             $table->integer('pos_status')->default(0);
             $table->integer('free_delivery_status')->default(0);
         });
+        $this->createTheClearanceTables();
+    }
+
+    /**
+     * The public product response reads the clearance window -- `select ... from "stock_clearance_products" where ... and exists
+     * (select * from "stock_clearance_setups" where ... and "offer_active_time" = ?)` -- and this class left both tables to
+     * {@see FillsMissingTables}. That filler invents a table the engine reports missing and adds a missing COLUMN as a nullable
+     * string, but only when the engine REPORTS one: SQLite never reports `"offer_active_time"` as missing, because with no column
+     * of that name in scope it reads the double-quoted word as a string literal and answers. So the filler's generic table stood
+     * and the clearance window was compared against five of its own names -- the silent-column-read verdict named it here.
+     *
+     * Columns, order and nullability are `2024_11_02_075917_create_stock_clearance_setups_table` and
+     * `2024_11_02_075931_create_stock_clearance_products_table`, with `discount_amount` at the 40,20 that
+     * `2026_05_07_000001_update_all_decimal_columns_to_40_20` leaves it at. Declared here and not in a shared fixture: 24 test
+     * classes create these two tables themselves with an unguarded `Schema::create`, so a shared declaration is a
+     * duplicate-table error in every one of them.
+     */
+    private function createTheClearanceTables(): void
+    {
+        if (!Schema::hasTable('stock_clearance_setups')) {
+            Schema::create('stock_clearance_setups', static function (Blueprint $table): void {
+                $table->id();
+                $table->string('setup_by');
+                $table->integer('user_id')->nullable();
+                $table->integer('shop_id')->nullable();
+                $table->boolean('is_active')->default(0);
+                $table->string('discount_type')->default('percentage')->nullable();
+                $table->decimal('discount_amount', 40, 20)->default(0);
+                $table->string('offer_active_time')->nullable();
+                $table->time('offer_active_range_start')->nullable();
+                $table->time('offer_active_range_end')->nullable();
+                $table->boolean('show_in_homepage')->default(0);
+                $table->boolean('show_in_homepage_once')->default(0);
+                $table->boolean('show_in_shop')->default(1);
+                $table->timestamp('duration_start_date')->nullable();
+                $table->timestamp('duration_end_date')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        if (!Schema::hasTable('stock_clearance_products')) {
+            Schema::create('stock_clearance_products', static function (Blueprint $table): void {
+                $table->id();
+                $table->string('added_by');
+                $table->integer('product_id')->nullable();
+                $table->integer('setup_id')->nullable();
+                $table->integer('user_id')->nullable();
+                $table->integer('shop_id')->nullable();
+                $table->boolean('is_active')->default(0);
+                $table->string('discount_type')->default('percentage')->nullable();
+                $table->decimal('discount_amount', 40, 20)->default(0);
+                $table->timestamps();
+            });
+        }
     }
 
     protected function tearDown(): void

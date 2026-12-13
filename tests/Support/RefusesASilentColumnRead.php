@@ -106,13 +106,30 @@ trait RefusesASilentColumnRead
     private function everyNameThisWorldHas(array $statements): array
     {
         $names = SilentColumnReads::namesDeclaredBy($statements);
-        foreach (Schema::getTables() as $table) {
-            $name = (string) (is_array($table) ? ($table['name'] ?? '') : $table);
-            if ($name === '') {
-                continue;
+
+        // The schema reads below are real queries, so every `DB::listen` the test armed fires on them -- and a test may
+        // arm one that THROWS, to prove its own code answers a connection that went away. Three cases of
+        // LegacyCommissionSlotTest do exactly that, and on the first whole-suite run with this gate on they were its
+        // three ERRORS: the throw came out of the detector's own bookkeeping, inside beforeApplicationDestroyed, and
+        // turned a passing test into an error. These queries are not the code under test, so no listener of the test's
+        // has any business seeing them.
+        $connection = DB::connection();
+        $listeners = $connection->getEventDispatcher();
+        $connection->unsetEventDispatcher();
+
+        try {
+            foreach (Schema::getTables() as $table) {
+                $name = (string) (is_array($table) ? ($table['name'] ?? '') : $table);
+                if ($name === '') {
+                    continue;
+                }
+                $names[] = $name;
+                $names = array_merge($names, Schema::getColumnListing($name));
             }
-            $names[] = $name;
-            $names = array_merge($names, Schema::getColumnListing($name));
+        } finally {
+            if ($listeners !== null) {
+                $connection->setEventDispatcher($listeners);
+            }
         }
 
         return array_values(array_unique($names));

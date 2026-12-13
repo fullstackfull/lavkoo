@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-13 15:45 UTC",
+    "measured": "2026-12-13 22:27 UTC",
     "asked_of_github": 1,
-    "ids_cited": 322,
+    "ids_cited": 323,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2236,6 +2236,37 @@
                 }
             ]
         },
+        "49145791630": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "151181024279",
+                    "name": "Tests, SQLite (PHP 8.3, the-rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "151181024315",
+                    "name": "Tests, SQLite (PHP 8.2, storefront-security-channels)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "151181024358",
+                    "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "151181024413",
+                    "name": "Tests, SQLite (PHP 8.2, the-rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "151183868658",
+                    "name": "Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)",
+                    "conclusion": "failure"
+                }
+            ]
+        },
         "131221083251": {
             "conclusion": "failure",
             "kind": "job",
@@ -3878,6 +3909,17 @@
             "status": "completed",
             "conclusion": "failure",
             "head_sha": "75cf9f0d",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "49145791630": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "be959dc3",
             "cited_in": [
                 "axis-m-security-tests-and-deployment.md"
             ]

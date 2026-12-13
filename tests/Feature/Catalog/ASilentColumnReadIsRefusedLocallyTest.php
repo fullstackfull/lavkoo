@@ -6,6 +6,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RecursiveDirectoryIterator;
+use RuntimeException;
 use RecursiveIteratorIterator;
 use Tests\Support\SilentColumnReads;
 use Tests\TestCase;
@@ -160,6 +161,68 @@ class ASilentColumnReadIsRefusedLocallyTest extends TestCase
             ['insert into "provider_cities" ("external_id", "name_ar", "provider") values (?, ?, ?) on conflict ("provider", "external_id") do update set "name_ar" = "excluded"."name_ar"'],
             ['provider_cities', 'external_id', 'name_ar', 'provider'],
         ));
+    }
+
+    /**
+     * The third shape of the same family, measured the same way one scale on: the first whole-suite run with the verdict
+     * on reported 594 lines, and 39 of them across five tests of tests/Feature/StaffScope were these two statements. SQL
+     * lets an alias be declared by JUXTAPOSITION, with no `as` at all, and the money reports do it -- `YEAR(created_at)
+     * year` declares `year` bare and the GROUP BY reads it back quoted, so only the quoted half was seen.
+     */
+    public function test_an_alias_declared_by_juxtaposition_is_not_a_missing_column(): void
+    {
+        $this->assertSame([], SilentColumnReads::unknownIdentifiers(
+            ['select IFNULL(sum(admin_commission),0) as sums, YEAR(created_at) year, MONTH(created_at) month from "order_transactions" where ("seller_is" = ? and "status" = ?) and "created_at" between ? and ? group by "year", "month"'],
+            ['order_transactions', 'admin_commission', 'created_at', 'seller_is', 'status'],
+        ));
+
+        $this->assertSame([], SilentColumnReads::unknownIdentifiers(
+            ['select IFNULL(sum(order_amount),0) as sums, YEAR(created_at) year, MONTH(created_at) month,DAY(created_at) day,DAYNAME(created_at) day_of_week from "orders" where ("seller_is" = ? and "payment_status" = ?) and "created_at" between ? and ? group by "year", "month", "day", "day_of_week"'],
+            ['orders', 'order_amount', 'created_at', 'seller_is', 'payment_status'],
+        ));
+    }
+
+    /**
+     * Its two teeth. A name this reader collects counts as DECLARED, so a word through the door wrongly would HIDE a
+     * missing column rather than invent one -- which is why every word SQL spells itself with is dropped, and why a
+     * quoted read of one is still reported even when the same word sits where an alias would: `order by field("status",
+     * ?) desc, "desc"` is the shape that would otherwise teach the detector that a column named `desc` exists. And a real
+     * missing column inside a juxtaposed-alias statement is still named.
+     */
+    public function test_the_juxtaposition_reader_collects_no_keyword_and_hides_no_missing_column(): void
+    {
+        $this->assertSame(['desc'], array_column(SilentColumnReads::unknownIdentifiers(
+            ['select "id" from "orders" order by field("status", ?) desc, "desc"'],
+            ['orders', 'id', 'status'],
+        ), 'identifier'));
+
+        $this->assertSame(['never_declared'], array_column(SilentColumnReads::unknownIdentifiers(
+            ['select YEAR(created_at) year, "never_declared" from "orders" group by "year"'],
+            ['orders', 'created_at'],
+        ), 'identifier'));
+    }
+
+    /**
+     * And the instrument's own footing, which the same run measured as its three ERRORS. The verdict asks the world what
+     * it declares with `Schema::getTables()` and `Schema::getColumnListing()`, and those are real queries: every
+     * `DB::listen` the test armed fires on them. A test may arm one that THROWS -- three cases of
+     * `LegacyCommissionSlotTest` do, to prove their own code answers a connection that went away rather than reporting a
+     * zero -- and the throw came back out of the detector's bookkeeping inside `beforeApplicationDestroyed`, turning a
+     * passing test into an error. This case arms the same kind of listener on the shape only a schema read has, after a
+     * statement for the verdict to judge, so without the fix it is an ERROR and with it the verdict is reached.
+     */
+    public function test_a_listener_the_test_armed_never_fires_on_the_detectors_own_schema_read(): void
+    {
+        $this->assertSame([['one' => 1]], array_map('get_object_vars', DB::select('select 1 as one')));
+
+        DB::listen(function ($query): void {
+            $sql = strtolower((string) $query->sql);
+            foreach (['sqlite_master', 'pragma', 'table_info', 'table_list'] as $shapeOnlyASchemaReadHas) {
+                if (str_contains($sql, $shapeOnlyASchemaReadHas)) {
+                    throw new RuntimeException('the detector must not run a listener the test armed: ' . $query->sql);
+                }
+            }
+        });
     }
 
     /**

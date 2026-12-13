@@ -54,6 +54,13 @@ class SellerApiPermissionGateTest extends TestCase
         parent::setUp();
 
         $this->buildSellerMarketWorld();
+        // Two of the routes this gate walks read a column the world's own `Schema::create` deliberately leaves out, because a
+        // column on `orders` or `order_details` appears in every serialised order and would move the golden answers the other
+        // tests of this world compare against. The seller API's unseen-order badge counts `orders.checked` and its refund
+        // list counts `order_details.refund_request`; on SQLite both read back as the column's own NAME rather than failing,
+        // which is what the silent-column-read verdict named here. This class compares no golden answer, so it opts in.
+        $this->giveOrdersTheColumnsTheAnswerCarries();
+        $this->giveOrdersTheColumnsItsWritersWrite();
         $this->insertStaff(
             sellerId: self::SELLER,
             roleId: $this->insertRole(sellerId: self::SELLER, name: 'Nothing at all', permissions: []),

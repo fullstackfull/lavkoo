@@ -12984,6 +12984,122 @@ attempt that did not and produced 7 ERRORS rather than a red), and **both teeth 
 the file and the SQL, and `VendorTransactionReportFiguresPerDateFilterTest` failed with the verdict printing
 `seller  read by: select sum((CASE WHEN coupon_discount_bearer="seller" ...`. Source restored and confirmed byte-identical.
 
+## Round 19, hundred and fifty-seventh pass -- the whole suite, measured, and the three shapes left in it
+
+The verdict was turned on for every test two passes ago with the whole-suite half left to CI, because `tests/Feature`
+alone is 24,683 tests at about 2.3 a second locally. Run 49145791630 is that measurement. Its two SQLite shards are
+complementary by construction -- one `--filter` and one `--exclude-filter` of the same pattern -- so together they are the
+whole suite:
+
+| shard | tests | assertions | failures | errors | skipped | time |
+| --- | --- | --- | --- | --- | --- | --- |
+| the rest | 15,058 | 967,710 | 208 | 3 | 447 | 36:00.423 |
+| storefront, security, channels | 13,093 | 80,999 | 292 | 0 | 34 | 01:02:08.125 |
+| strict-mode MariaDB 11.4.2 (fulfillment, costs and the rest) | 6,526 | 101,336 | 1 | 0 | 167 | 20:31.202 |
+
+**28,151 tests and 500 numbered failures on the two SQLite shards, which are 476 distinct test methods** -- PHPUnit gives
+a data-set row its own number, and twelve entries in each shard are a second row of a method already in the list --
+**and 475 of those 476 are the verdict.** The one exception is the same test on both the SQLite shard and the MariaDB one
+-- `EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest::test_every_switch_with_a_boolean_default_ships_off`, closed one
+commit later by `344069ee`. Nothing else in the whole suite is red for any other reason, which is worth saying plainly:
+the gate's cost is exactly the five shapes below and nothing is hiding behind them.
+
+The 929 verdict lines are five shapes, with nothing unclassified. A test can name two shapes, which is why the
+test column sums to 477 and not 475:
+
+| lines | tests | shape |
+| --- | --- | --- |
+| 399 | 116 | an alias declared with `AS`, unquoted, read back quoted -- pass 154 |
+| 312 | 293 | SQLite's `excluded` -- pass 154 |
+| 135 | 35 | a double-quoted SQL string literal -- the pass before this |
+| 49 | 15 | **an alias declared by juxtaposition, with no `AS`** |
+| 34 | 18 | **a real column the test world does not declare** |
+
+**An alias with no `AS` at all.** SQL lets juxtaposition declare one, and three queries do it:
+`IFNULL(sum(admin_commission),0) as sums, YEAR(created_at) year, MONTH(created_at) month ... group by "year", "month"`,
+the orders variant that adds `DAY(created_at) day, DAYNAME(created_at) day_of_week`, and the seller analytics panel's
+`COUNT(*) events, COUNT(DISTINCT visitor_id) visitors`. `aliasesIn()` matched `as "x"` and bare `as x`; `expr x` was
+invisible, and the GROUP BY's quoted half had nothing that introduced it. The pattern added is deliberately narrow -- a
+bare word after a closing parenthesis, followed by a comma, the statement's end, or `from` -- and every word SQL spells
+itself with is dropped from what it collects. That list is not decoration: a name this reader collects counts as
+DECLARED, so a keyword through that door would HIDE a missing column rather than invent one, and
+`order by field("status", ?) desc, "desc"` is the shape that would otherwise teach the detector that a column named
+`desc` exists.
+
+**And eleven columns no fixture declared, which is what the instrument is for** -- though where to declare them was the
+part this pass got wrong first. Each is read by exactly ONE test class: `sellers.cm_firebase_token` by
+`BroadcastMarketTest`, whose recipient filter SQLite answered with the column's own name for every row, so the list was
+never empty and never right; `products.variant_product` and `products.published` by `StockReconciliationTest`;
+`carts.quantity` and `carts.price` by `PlatformTokenIsolationTest`; `orders.checked` and `order_details.refund_request`
+by `SellerApiPermissionGateTest`; and the clearance pair by `SellerPublicSerializationTest`. That last one is the
+interesting one: it leaves both tables to `FillsMissingTables`, a deliberate filler that invents a table the engine
+reports missing and adds a missing COLUMN as a nullable string -- **but only when the engine reports one**, and SQLite
+never reports `"offer_active_time"` as missing, because with no such column in scope it reads the double-quoted word as
+a STRING LITERAL and answers. So on MySQL the filler worked and on SQLite the clearance window was compared against five
+of its own names.
+
+**The first placement put each column in the shared fixture that builds the table, and that was wrong four times out of
+five.** It passed the ten suites every shape names -- 134 tests, 1,040 assertions, 0 failures -- and then the sweep over
+every test whose world reaches one of those fixtures answered **1,435 errors in 53 classes and 10 golden-answer
+failures**:
+
+- `stock_clearance_setups" already exists`, 591 entries in 24 classes. **Ten** fixtures and test classes already create
+  that pair with an unguarded `Schema::create`, each for its own world; a declaration in a shared fixture is a
+  duplicate-table error in every test that uses both.
+- `duplicate column name: cm_firebase_token`, 573 in 23 classes, from five unguarded `Schema::table('sellers', ...)`
+  top-ups -- `FakesPushNotifications`, `OrderNotificationTestCase` and three test classes of their own.
+- `duplicate column name: refund_request`, 271 in 6 classes, from `BuildsSellerMarketWorld`'s OWN opt-in method.
+- and ten golden answers moved, because `v3/seller/OrderController::list()` answers bare models: `"checked": false` and
+  `"refund_request": 0` appeared in every serialised order of `SellerOrderMarketTest`.
+
+The last two are the same lesson, and that fixture's docblock had already written it down: *"Opt-in and separate from
+the world's own `Schema::create` ... a column added to this table appears in every serialised order, and the other tests
+of this world compare their answers against golden files these columns would move."* So the corrected placement is the
+one the tree already uses: **each column is declared where the one test that reads it lives, or asked for through the
+opt-in method that already declares it.** `SellerApiPermissionGateTest` now calls `giveOrdersTheColumnsTheAnswerCarries()`
+and `giveOrdersTheColumnsItsWritersWrite()`, which it compares no golden answer against; `BroadcastMarketTest` and
+`SellerPublicSerializationTest` declare theirs themselves, guarded by `hasColumn`/`hasTable`, with production's own
+columns, order and nullability copied from the two 2024-11-02 migrations and `discount_amount` at the 40,20 that
+`2026_05_07_000001` leaves it. Only `BuildsFulfillmentSchema` keeps its four, because nothing else declares them: and
+one of those four was wrong too -- `products.published` was declared `boolean` on the strength of a `boolean` in
+`BuildsProductCatalog`, which is `banners.published`, a different table. No migration declares `products.published` at
+all, so the only evidence is the dump and the cast, both `integer`, which is what `GrantsSellerMarkets` records and what
+`HarnessFixturesAgreeWhereProductionIsSilentTest` went red over.
+
+**The instrument's own footing, which the three ERRORS were.** `everyNameThisWorldHas()` asks the world what it declares
+with `Schema::getTables()` and `Schema::getColumnListing()`, and those are real queries, so every `DB::listen` the test
+armed fires on them. Three cases of `LegacyCommissionSlotTest` arm one that THROWS -- to prove their own code answers a
+connection that went away rather than reporting a zero -- and the throw came back out of the detector's bookkeeping
+inside `beforeApplicationDestroyed`, turning a passing test into an error. The detector's queries are not the code under
+test, so the connection's event dispatcher is now unset around them and restored in a `finally`.
+
+**Checks.** The ten suites every shape named -- the detector's own cases, `BroadcastMarketTest`, `StaffReportScreensTest`,
+`StaffSixCountryReportMatrixTest`, `LegacyCommissionSlotTest`, `StockReconciliationTest`, `PlatformTokenIsolationTest`,
+`SellerApiPermissionGateTest`, `SellerPublicSerializationTest` and `SellerAnalyticsRevenueIsNotAMixedSumTest` --
+**134 tests, 1,040 assertions, 0 failures, 0 errors**, against 20 failures and 3 errors before; and the needers with a
+sample of all three collision families and the golden-answer class, **726 tests, 8,608 assertions, 0 failures, 0
+errors**. Four mutations, each applied alone with the source restored byte-identical after:
+
+- the juxtaposition pattern taken out of `aliasesIn()` -> **18 failures**;
+- the keyword list emptied, so a keyword counts as a declared name -> **1 failure**, the `desc` tooth;
+- `$connection->unsetEventDispatcher()` removed, the try/finally left standing so the file still parses -> **4 errors**,
+  the three of `LegacyCommissionSlotTest` and the new tooth, which printed the query it fired on
+  (`select exists (select 1 from pragma_compile_options where compile_options = ...`);
+- `cm_firebase_token` taken off the sellers fixture -> **12 failures**.
+
+Citing run 49145791630 on the tracker also meant re-collecting `docs/gcc/cited-ci-ids.json` (322 -> 323 ids) and moving
+`EveryCiIdTheTrackerCitesIsRealAndGreenTest::IDS_COLLECTED` with it, because a cited id the record does not hold is an id
+nothing says exists. The run is in the record as `conclusion: failure`, which is what it is: its SQLite shards ran the
+PRE-fix detector on purpose, and the guard's other half is satisfied because the line that cites it says so.
+
+**The sweep.** Every one of the 433 test files whose class hierarchy reaches `BuildsApiAddressSchema`,
+`BuildsFulfillmentSchema` or `BuildsSellerMarketWorld`, plus the detector's own test, `tests/Unit/Architecture`
+and `tests/Unit/Ci`: **10,261 tests, 137,307 assertions, 0 failures, 0 errors, 227 skipped, 01:02:08.420** --
+against 1,435 errors and 17 failures on the same files before the placement was corrected. The file list was built
+by hand and not by the local net, which does not follow a trait through a class hierarchy: `grep -rl` for the three
+trait names finds 330 runnable files and the hierarchy closure finds 433, and the 103 it misses are the subclasses
+of six abstract test cases -- `ApiAddressTestCase` alone has 136.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

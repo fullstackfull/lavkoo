@@ -87,6 +87,13 @@ trait BuildsFulfillmentSchema
             $t->string('thumbnail')->nullable();
             $t->string('thumbnail_storage_type')->nullable();
             $t->string('meta_title')->nullable();
+            // The stock reconciler's own list reads both -- `select "id", "name", "current_stock", "product_type",
+            // "variant_product", "status", "published", "request_status", "updated_at" from "products" where
+            // "current_stock" <= ?`. No migration declares either column, so the only type evidence is the schema dump
+            // and the model, and GrantsSellerMarkets records both: `integer` nullable for each. `published` is NOT the
+            // `boolean` BuildsProductCatalog declares -- that one is `banners.published`, a different table.
+            $t->integer('variant_product')->nullable();
+            $t->integer('published')->nullable();
             $t->timestamps();
         });
 
@@ -222,6 +229,10 @@ trait BuildsFulfillmentSchema
             $t->string('cart_group_id')->nullable();
             $t->unsignedBigInteger('product_id')->nullable();
             $t->boolean('is_checked')->default(true);
+            // A guest cart read asks for it -- `select "product_id", "quantity", "price" from "carts" where ...`.
+            // `integer` defaulting 1, as BuildsProductCatalog declares it.
+            $t->integer('quantity')->default(1);
+            $t->decimal('price', 40, 20)->default(0);
             $t->timestamps();
         });
     }
