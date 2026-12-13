@@ -17,6 +17,14 @@ use PHPUnit\Framework\TestCase;
  * scripts of plain functions -- is looked up by its path, and before that was added the net answered "no test file names any of them" for
  * a changed generator that `MigrationRegisterIsCompleteTest` holds the path of and runs.
  *
+ * And a third shape, the one neither lookup can reach: a guard that RUNS A GENERATOR. `MigrationRegisterIsCompleteTest` names the
+ * generator and the register it writes and nothing else, while the generator walks all of `tests/` and counts, per migration, the test
+ * files naming what it made -- so a new test file can move the register and turn that guard red, and a new test file is exactly what the
+ * net does not look up. `ExecutiveAssessmentIsCurrentTest` is
+ * the same shape one hop out: it names `refresh_executive_assessment.php`, which runs the counter, which counts `docs/gcc/tracker`. Both
+ * went red on `4df28848` for a commit whose net list held 416 files and neither of them. So the net resolves the trees each generator
+ * reads and selects the generator whose tree holds a changed file, closing over the generators because one script runs another.
+ *
  * And three KINDS, because for a while it read only `.php`. The guards of this programme read data and documents as much as they read
  * code: `.github/workflows/ci.yml` is named by seventeen test files, `docs/gcc/table-ownership.json` by five, `docs/gcc/STATUS.md` by the
  * guard that fails when it describes a world that has moved on. A session that changed one of those and asked the net was told there was
@@ -47,9 +55,34 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
     /** That helper: a trait the seller-API tests `use`, and not a test class phpunit can run. */
     private const THE_HELPER = 'tests/Support/CallsSellerProductApi.php';
 
+    /** The guard the register's generator can move: it names the generator, and the generator walks every file under `tests/`. */
+    private const THE_REGISTERS_GUARD = 'tests/Unit/Ci/MigrationRegisterIsCompleteTest.php';
+
+    /** The guard two hops out: it names the refresh tool, which runs the counter, which counts the tracker. */
+    private const THE_ASSESSMENTS_GUARD = 'tests/Unit/Ci/ExecutiveAssessmentIsCurrentTest.php';
+
+    /** The directory the generators live in, which the net's own tool globs and must not be mistaken for a needle. */
+    private const THE_TOOL_DIRECTORY = 'docs/gcc/tools';
+
     private function repositoryRoot(): string
     {
         return dirname(__DIR__, 3);
+    }
+
+    /**
+     * The needles the net resolved, from its `Looked up:` line -- a different claim from what the answer says anywhere.
+     *
+     * @return list<string>
+     */
+    private function lookedUpIn(string $output): array
+    {
+        foreach (explode("\n", $output) as $line) {
+            if (str_starts_with($line, 'Looked up: ')) {
+                return explode(', ', substr($line, strlen('Looked up: ')));
+            }
+        }
+
+        return [];
     }
 
     /** @return array{output: string, status: int} */
@@ -156,9 +189,12 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
 
         $named = $this->net(self::A_SCRIPT_WITH_A_TEST);
 
-        $this->assertStringNotContainsString(
-            'docs/gcc/tools' . "\n",
-            $named['output'],
+        // Against the needle LIST and not the text of the answer, because the claim is that the directory is not a needle -- while the
+        // needles of this very case are files inside that directory, and the generator pass prints `reads docs/gcc/tools` for the net's
+        // own tool, which globs it. A search of either as text answers yes to all three.
+        $this->assertNotContains(
+            self::THE_TOOL_DIRECTORY,
+            $this->lookedUpIn($named['output']),
             'a file something DOES name must not be widened to its directory, which would bury the answer in its neighbours',
         );
     }
@@ -219,9 +255,15 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
         }
     }
 
+    /**
+     * `composer.lock` alone, where this case used to pass a test file beside it. A test file is no longer a kind the net reads nothing
+     * of: it is not looked up for a name, as it never was, but it lies in a tree the register's generator reads, so the change is
+     * answered with that generator's guard. The case below this one is that shape; this one keeps the claim it was written for, which
+     * needs an input nothing at all reads.
+     */
     public function test_a_change_of_a_kind_no_test_reads_says_so_rather_than_printing_an_empty_answer(): void
     {
-        $answer = $this->net('composer.lock', 'tests/Unit/Ci/TheLocalTestNetFindsWhatNamesAChangeTest.php');
+        $answer = $this->net('composer.lock');
 
         $this->assertSame(0, $answer['status'], $answer['output']);
         $this->assertStringContainsString(
@@ -330,6 +372,59 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
     }
 
     /** The net says out loud what an exit code cannot: a phpunit run with no `Tests:` line executed nothing. */
+    /**
+     * A change that is nothing but a new test file used to be answered `No changed ... files outside tests/ to look up`, and exit 0 --
+     * while the register's generator reads every file under `tests/` and a new test file there can move the register, which is a guard
+     * going red for a change the net said it had nothing to say about. The input is this file, which exists whenever the case runs.
+     */
+    public function test_a_change_that_is_only_a_test_file_is_answered_with_the_guards_whose_generator_reads_tests(): void
+    {
+        $answer = $this->net('tests/Unit/Ci/' . basename(__FILE__));
+
+        $this->assertSame(0, $answer['status'], $answer['output']);
+        $this->assertStringNotContainsString(
+            'outside tests/ to look up',
+            $answer['output'],
+            "a new test file can move the migration register, and the net answered that there was nothing to look up:\n" . $answer['output'],
+        );
+        $this->assertStringContainsString(
+            self::THE_REGISTERS_GUARD,
+            $answer['output'],
+            self::THE_REGISTERS_GUARD . " reads the tree this change is in and the net answered without it:\n" . $answer['output'],
+        );
+        $this->assertMatchesRegularExpression(
+            '/build_migration_register\.php\s+reads tests/',
+            $answer['output'],
+            "the net selected the guard without saying why, which is what makes a floor readable:\n" . $answer['output'],
+        );
+    }
+
+    /**
+     * Two hops: the assessment's guard names `refresh_executive_assessment.php`, which runs
+     * `docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which counts `docs/gcc/tracker`. A changed card reaches the guard
+     * only if the closure follows the tool a tool runs, so the printed reason is asserted as well as the file.
+     */
+    public function test_a_changed_card_reaches_the_assessment_guard_through_the_tool_that_tool_runs(): void
+    {
+        $cards = glob($this->repositoryRoot() . '/' . self::THE_TRACKER_DIRECTORY . '/axis-*.md') ?: [];
+
+        $this->assertNotSame([], $cards, 'the tracker holds no axis card to use as this case\'s input');
+
+        $answer = $this->net(self::THE_TRACKER_DIRECTORY . '/' . basename((string) $cards[0]));
+
+        $this->assertSame(0, $answer['status'], $answer['output']);
+        $this->assertStringContainsString(
+            self::THE_ASSESSMENTS_GUARD,
+            $answer['output'],
+            self::THE_ASSESSMENTS_GUARD . " counts the tracker through two tools and the net answered without it:\n" . $answer['output'],
+        );
+        $this->assertStringContainsString(
+            'the tool it runs: docs/gcc/audits/2026-11-24-post-merge-assessment/count.php',
+            $answer['output'],
+            "the second hop is what reaches that guard, and the net did not say it took it:\n" . $answer['output'],
+        );
+    }
+
     public function test_the_net_warns_that_an_empty_run_still_exits_zero(): void
     {
         $answer = $this->net(self::A_CLASS_A_HELPER_NAMES);

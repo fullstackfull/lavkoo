@@ -33,6 +33,19 @@
  * took. The directory column was always safe -- phpunit's directory scan filters by the `Test.php` suffix -- and `tests/Support` now
  * leaves it too, since nothing there is a test.
  *
+ * A guard that RUNS A GENERATOR is the one shape neither the name lookup nor the directory fallback can reach, and it cost two reds on
+ * `4df28848`. `MigrationRegisterIsCompleteTest` names `docs/gcc/tools/build_migration_register.php` and the register it writes; the
+ * generator walks all of `tests/` and counts, per migration, the test files that name what it made -- so a test file that names one of
+ * those things moves the register and turns the guard red, while the change's own test files are the files the net deliberately does not
+ * look up. (Measured both ways on 2026-12-13: the register was stale at `4df28848` and four of its counts moved, 734 to 735, 96 to 97 and
+ * 725 to 727; the test file added at `d3a65fda` names nothing a migration made and moved nothing. Which of the two a new file is cannot be
+ * known without running the generator, which is the argument for selecting its guard rather than guessing.) `ExecutiveAssessmentIsCurrentTest` is the same shape one hop further out: it names
+ * `refresh_executive_assessment.php`, which runs `docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which counts
+ * `docs/gcc/tracker`. Neither was in that commit's 416-file list. So the trees each generator reads are resolved from the generator's own
+ * source, a generator whose tree holds a changed file becomes a needle, and the closure runs over the generators as well, because one
+ * script runs another. This pass reads the change WHOLE -- test files included -- and a change that is nothing but a new test file is now
+ * answered with the three guards it moves, where it used to print `No changed ... files outside tests/ to look up` and exit 0.
+ *
  * It is a suggestion, not a gate: a test can exercise code without naming it -- through a route, a container binding or a string the
  * scan cannot connect to a class -- so a green net here is not proof that nothing else broke. The suite in CI is that.
  */
@@ -55,6 +68,12 @@ if ($changed === []) {
  */
 const LOOKED_UP = ['.php', '.json', '.md', '.yml', '.yaml'];
 
+// The generator pass reads the change WHOLE, test files included, because a generator that walks `tests/` is moved by a new test file and
+// by nothing else: that is how `MigrationRegisterIsCompleteTest` went red on `4df28848` for a commit whose only register-moving file was
+// the test it added. The lookup below then drops the test files, as it always has -- a test is what the net is looking FOR.
+$allChanged = array_values(array_filter($changed, 'is_file'));
+$generators = generatorsReading($allChanged);
+
 $changed = array_values(array_filter(
     $changed,
     static fn (string $path): bool => !str_starts_with($path, 'tests/')
@@ -62,7 +81,7 @@ $changed = array_values(array_filter(
         && array_filter(LOOKED_UP, static fn (string $kind): bool => str_ends_with($path, $kind)) !== [],
 ));
 
-if ($changed === []) {
+if ($changed === [] && $generators === []) {
     fwrite(STDERR, 'No changed ' . implode('/', LOOKED_UP) . " files outside tests/ to look up.\n");
     exit(0);
 }
@@ -97,6 +116,21 @@ foreach ($changed as $path) {
     $needles[$path] = $path;
 
     $byPath[$path] = true;
+}
+
+// A guard that RUNS A GENERATOR is named by nothing the generator reads. `MigrationRegisterIsCompleteTest` names
+// `docs/gcc/tools/build_migration_register.php` and the register it writes, and nothing else; the generator walks all of `tests/`
+// (`testSources()`, line 651), so a new test file can change the register and turn that guard red. `ExecutiveAssessmentIsCurrentTest`
+// is the same shape one hop further out: it names `refresh_executive_assessment.php`, which runs
+// `docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which counts `docs/gcc/tracker`. Both went red on `4df28848` for a
+// change whose net list held 416 files and neither of them (`grep -c` answered 0 and 0), because the net asks what a change NAMES and a
+// tree is named by none of its files.
+//
+// So the trees each generator reads are resolved, and a generator that reads a tree a changed file is IN becomes a needle itself -- which
+// selects the tests that name it. The closure runs over the generators too, because one script runs another: the counter is reached from
+// the assessment's refresh tool and not from the tracker directly. `$generators` is built above, from the unfiltered change.
+foreach (array_keys($generators) as $generator) {
+    $needles[$generator] = $generator;
 }
 
 $hits = [];
@@ -174,7 +208,7 @@ foreach (array_keys($hits) as $file) {
 
 ksort($hits);
 
-echo 'Changed: ' . implode(', ', $changed) . "\n";
+echo 'Changed: ' . implode(', ', $allChanged) . "\n";
 echo 'Looked up: ' . implode(', ', array_keys($needles)) . "\n\n";
 
 if ($hits === []) {
@@ -187,6 +221,14 @@ $directories = [];
 foreach ($hits as $file => $names) {
     printf("%-78s %s\n", $file, implode(', ', array_keys($names)));
     $directories[dirname((string) $file)] = true;
+}
+
+if ($generators !== []) {
+    echo "\nThrough a generator (the guard names the tool; the tool reads a tree your change is in):\n";
+
+    foreach ($generators as $generator => $tree) {
+        printf("  %-62s reads %s\n", $generator, $tree);
+    }
 }
 
 if ($throughAHelper !== []) {
@@ -219,6 +261,100 @@ function namedIn(string $needle): array
     exec('grep -rl --include=*.php ' . escapeshellarg($needle) . ' tests 2>/dev/null', $files);
 
     return $files;
+}
+
+/**
+ * The generators of this programme, and the tree each reads, for every generator that reads a tree one of these files is in.
+ *
+ * A literal is resolved against the repository root AND against each `dirname(__DIR__, N)` of the script's own directory, because that is
+ * how these scripts name their trees: `build_migration_register.php` writes `REPOSITORY_ROOT . '/database/migrations'`, and `count.php`
+ * writes `dirname(__DIR__, 2) . '/tracker'`, which is `docs/gcc/tracker` and is a directory under no other reading.
+ *
+ * @param list<string> $changed
+ *
+ * @return array<string, string> script => the tree it reads that a changed file is in
+ */
+function generatorsReading(array $changed): array
+{
+    $scripts = array_merge(
+        glob('docs/gcc/tools/*.php') ?: [],
+        glob('docs/gcc/audits/*/*.php') ?: [],
+        glob('scripts/ci/*.php') ?: [],
+    );
+
+    $reading = [];
+
+    foreach ($scripts as $script) {
+        foreach (treesReadBy((string) $script) as $tree) {
+            foreach ($changed as $path) {
+                if (str_starts_with($path, $tree . '/')) {
+                    $reading[(string) $script] = $tree;
+
+                    break 2;
+                }
+            }
+        }
+    }
+
+    // One script runs another, so a generator named by a selected generator is selected too -- and only a generator, which is why this
+    // greps `docs` and `scripts` and not the whole tree. Without this hop the assessment's guard is still missed: the counter reads the
+    // tracker, and the guard names the refresh tool that runs the counter.
+    for ($pass = 0; $pass < 3; $pass++) {
+        $before = count($reading);
+
+        foreach (array_keys($reading) as $selected) {
+            exec('grep -rl --include=*.php ' . escapeshellarg($selected) . ' docs scripts 2>/dev/null', $namers);
+
+            foreach ($namers ?? [] as $namer) {
+                if (in_array($namer, $scripts, true) && !isset($reading[$namer])) {
+                    $reading[$namer] = 'the tool it runs: ' . $selected;
+                }
+            }
+
+            $namers = null;
+        }
+
+        if (count($reading) === $before) {
+            break;
+        }
+    }
+
+    ksort($reading);
+
+    return $reading;
+}
+
+/** @return list<string> every directory this script could read, as a repository-relative path */
+function treesReadBy(string $script): array
+{
+    $bases = ['.'];
+
+    for ($up = 1; $up <= 5; $up++) {
+        $bases[] = dirname($script, $up);
+    }
+
+    $trees = [];
+
+    preg_match_all("/'([A-Za-z0-9_.\/*-]{2,80})'/", (string) file_get_contents($script), $literals);
+
+    foreach ($literals[1] as $literal) {
+        // a glob tail is not part of the directory: `/database/migrations/*.php` is read as `database/migrations`
+        $fragment = trim((string) preg_replace('#/[^/]*\*.*$#', '', $literal), '/');
+
+        if ($fragment === '' || $fragment === '.') {
+            continue;
+        }
+
+        foreach ($bases as $base) {
+            $candidate = (string) preg_replace('#^\./#', '', $base === '.' ? $fragment : rtrim($base, '/') . '/' . $fragment);
+
+            if (is_dir($candidate)) {
+                $trees[$candidate] = true;
+            }
+        }
+    }
+
+    return array_keys($trees);
 }
 
 /**

@@ -12253,6 +12253,69 @@ OTHER, so no edit is lost through them, and moving them would change admin-panel
 behind it. No data migration either for the redundant `sa` rows an already-edited product carries: both writes took
 the same source string, so the duplicate is inert, and a migration is not this branch's to run.
 
+## Round 19, hundred and forty-second pass -- the net could not reach a guard that runs a generator
+
+Two guards went red on `4df28848` and the net had not selected either. The net asks what a change NAMES; a guard that
+runs a generator names the tool and the document the tool writes, and nothing the tool reads. So the files that move
+it are invisible to it:
+
+| guard | what it names | what moves it | hops |
+|---|---|---|---|
+| `MigrationRegisterIsCompleteTest` | `docs/gcc/tools/build_migration_register.php`, `MIGRATION_REGISTER.md` | the generator's `testSources()` (line 651) walks ALL of `tests/` and counts, per migration, the test files naming what it made | one |
+| `ExecutiveAssessmentIsCurrentTest` | `refresh_executive_assessment.php`, `EXECUTIVE_ASSESSMENT.md` | that tool runs `docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which counts `docs/gcc/tracker` | two |
+
+`grep -c` over that commit's 416-file net list answered **0** for both. The first went red because the stretch's new
+test files had moved four of the register's counts -- 734 to 735, 96 to 97, 725 to 727 -- and nothing had regenerated
+it; the second because the commit edited a tracker card. Whether a given new test file moves the register is not
+knowable without running the generator: the one added at `d3a65fda` names nothing a migration made and moved nothing,
+measured by running the tool against the pushed tree and getting no diff. That is the argument for selecting the
+guard rather than guessing what kind of file this one is.
+
+**Two criteria measured and rejected.** A guard that names a DIRECTORY could be selected by that directory -- but
+`'app'`, `'vendor'`, `'public'`, `'storage'` and `'config'` are also config keys, disk names and role names in this
+codebase, so the literal rule answers **123 test files** for any change under `app/`, which is the "run everything"
+non-answer the constants were dropped for. A guard that WALKS a tree could be selected by the walk -- that is a tight
+rule (12 files walk `tests`, 12 walk `app`) and it selects **neither** of the two, because neither walks anything
+itself: `rootsIn()` answered `[]` for both. The thing that walks is the tool they run.
+
+**The rule taken.** Resolve the trees each generator reads from the generator's own source, against the repository
+root AND against each `dirname(__DIR__, N)` of the generator's directory -- which is how these scripts name their
+trees: `build_migration_register.php` writes `REPOSITORY_ROOT . '/database/migrations'`, and `count.php` writes
+`dirname(__DIR__, 2) . '/tracker'`, a path no root-relative scan resolves. A generator whose tree holds a changed file
+becomes a needle, which selects the tests that name it, and the pass closes over the generators, because one script
+runs another and the assessment's guard is reached only through the tool its tool runs.
+
+**And it reads the change whole.** The old code filtered `tests/` out of the change before any lookup, so a commit
+that only adds a test file printed `No changed .php/.json/.md/.yml/.yaml files outside tests/ to look up` and exited
+0 -- the emptiest possible answer to the one change that had certainly already turned a guard red. The generator pass
+now runs on the unfiltered list; the name lookup still drops the test files, because a test is what the net looks for.
+
+Measured, after:
+
+| the change | what the net answers now |
+|---|---|
+| one new test file, nothing else | 3 guards, where it used to say there was nothing to look up |
+| one tracker card | 9 guards, the assessment's among them, with `the tool it runs: ...count.php` printed as the reason |
+| the pass-141 commit's shape | 446 files, where the hand-made list for it was 419 |
+
+The net stays a suggestion and still exits 0. What changed is that its empty answer is no longer a lie about a shape
+of change this programme makes every pass.
+
+**The net's own guard had two claims that encoded the old behaviour, and running it is how that was found.** Not a
+regression in either case, but neither could stay as written:
+
+- `test_a_change_of_a_kind_no_test_reads_says_so_rather_than_printing_an_empty_answer` passed `composer.lock` AND a
+  test file, and asserted the net says there is nothing to look up. The test file is now answered, correctly, so the
+  input is `composer.lock` alone -- a kind nothing reads at all -- and the test-file shape is the new case beside it.
+- `test_a_file_nothing_names_falls_back_to_its_directory` ended by asserting the answer to a NAMED file does not
+  contain `docs/gcc/tools` + a newline, to prove a file something names is not widened to its directory. That search
+  reads the answer as text, and the answer now holds `reads docs/gcc/tools` in the generator section -- for the net's
+  own tool, which really does glob that directory. The claim is about the needle LIST, so it is now asserted there:
+  `assertNotContains` over the exploded `Looked up:` line, which is also immune to the needles of that very case being
+  files *inside* the directory.
+
+`TheLocalTestNetFindsWhatNamesAChangeTest`: **11 tests, 900 assertions, green** (9 and 892 before).
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
