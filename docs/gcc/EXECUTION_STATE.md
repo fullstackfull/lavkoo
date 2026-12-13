@@ -13278,6 +13278,64 @@ language-files-unchanged "the run left resources/lang exactly as it was", docume
 unresolved 0 of 9,263 followed. The one PHPUnit deprecation every run of this branch carries (the deprecated XML schema)
 is unchanged and predates it.
 
+## Round 19, hundred and sixtieth pass -- the verdict measured over the whole suite, and no sixth shape
+
+The silent-column-read verdict is asked for by `Tests\TestCase::setUp()` for EVERY test, behind
+`gcc.tests.silent_column_reads_are_failures`, which ships ON: `config/gcc.php:2009` reads
+`filter_var(env('GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES', true), FILTER_VALIDATE_BOOLEAN)` and no job of
+`.github/workflows/ci.yml` sets that variable. So a green SQLite run is a run with the verdict armed for every test, which
+is the only thing that makes the measurement below mean anything.
+
+The card this closes said: *the switch itself waits on a measurement of the remaining ~13,700 tests and on a disarm hatch
+for the one test that reads a missing column on purpose.* Both are now satisfied, and the second is in the tree rather
+than promised: `RefusesASilentColumnRead::readsAMissingColumnOnPurpose(string $because)`, called by exactly two tests --
+`ASilentColumnReadIsRefusedLocallyTest::test_the_engine_either_answers_the_name_or_refuses_the_read` and
+`AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest` -- each of which exists to show the engine answering a missing column
+with its own name, with the users of the hatch a census in the first of those files, so a new one is declared in the
+commit that needs it rather than appearing quietly.
+
+**The measurement.** Run **49173047884**, dispatched on `59381c2b`. Its two SQLite shards are complementary by
+construction -- `ci.yml:129-131` gives `storefront-security-channels` the `--filter` and `the-rest` the
+`--exclude-filter` of the same pattern -- so one PHP version's pair IS the whole suite, and PHP 8.2's pair is complete and
+green:
+
+| job | shard | result |
+| --- | --- | --- |
+| 151268083524 | SQLite, PHP 8.2, storefront-security-channels | **13,097 tests / 80,719 assertions / 0 failures / 34 skipped / 42:37.326** |
+| 151268083437 | SQLite, PHP 8.2, the-rest | **15,076 / 969,687 / 0 failures / 447 skipped / 43:07.214** |
+| 151268083612 | SQLite, PHP 8.3, the-rest | 15,076 / 969,687 / 0 failures / 447 skipped (the same selection on the other PHP) |
+
+**28,173 tests with the verdict armed for every one of them, and no failure.** The comparison that matters is with the
+first whole-suite measurement of the same instrument: **28,151 tests, 500 numbered failures, 476 distinct test methods,
+475 of them the verdict**, classified into five shapes. All five are closed -- the `AS` alias read back quoted and
+SQLite's `excluded` (pass 154), the double-quoted string literal (`9f4be34e`), the alias declared by juxtaposition and
+the eleven columns no fixture declared (`59381c2b`) -- and the sixth shape the card was watching for **does not exist**.
+No job of run 49173047884 is red.
+
+The fourth shard, `SQLite (PHP 8.3, storefront-security-channels)`, was still running when this was written. It is the
+8.2 shard's selection on the other PHP minor, whose twin is green, so nothing here rests on it; if it reports red it is a
+PHP-version difference and a finding of its own, and this paragraph is where a reader should look first. **Its job id is
+deliberately not cited anywhere**, for the reason the next paragraph gives.
+
+**What one MET flip cost, which is the part worth recording.** Flipping axis-m:429 from CODED to MET turned five guards
+red, and every one of them had a named one-command fix rather than an editing job:
+
+- `ExecutiveAssessmentIsCurrentTest` (three cases) -- `php docs/gcc/tools/refresh_executive_assessment.php` rewrote
+  `EXECUTIVE_ASSESSMENT.md` from the counter: **1,581 MET / 116 CODED -> 1,582 / 115**, and axis M's own row 253/39 -> 254/38.
+- `TheHubAndStatusDescribeTodayTest` -- `STATUS.md`'s "What is true today" carried 1,581 and 116 in prose; both corrected
+  by hand, which is the whole point of that guard: a criterion that moves in any axis file makes the section red until
+  somebody updates it.
+- `EveryCiIdTheTrackerCitesIsRealAndGreenTest` -- `php docs/gcc/tools/collect_cited_ci_ids.php --since=docs/gcc/cited-ci-ids.json`
+  asked GitHub about the newly cited ids. **It then refused the first attempt, and was right to:**
+  `151268083518 is a JOB that had not finished when it was cited, which is not evidence of anything`. An unfinished RUN may
+  be cited beside a finished green job of its own; an unfinished JOB may not be cited at all. So the fourth shard is named
+  by its shard name and not by its id, and the record holds **327** ids with nothing in `not_found`.
+
+**Checks.** `tests/Unit/Ci` + `tests/Unit/Architecture` after all four documents were corrected: **966 tests / 79,101
+assertions / 0 failures / 150 skipped / 01:25.169**, against the five failures the flip caused. The local net's own file
+list for this change -- fifteen files across `tests/Feature/Cart`, `Concurrency`, `Currency`, `Loyalty`, `Pos`, `Reports`,
+`SalesChannels`, `Security`, `Wallet` and `tests/Unit/Architecture` -- **195 / 818 / 0 failures / 13 skipped / 00:30.187**.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

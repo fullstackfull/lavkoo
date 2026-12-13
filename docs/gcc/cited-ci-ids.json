@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-13 22:27 UTC",
+    "measured": "2026-12-13 23:38 UTC",
     "asked_of_github": 1,
-    "ids_cited": 323,
+    "ids_cited": 327,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -3924,6 +3924,17 @@
                 "axis-m-security-tests-and-deployment.md"
             ]
         },
+        "49173047884": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "in_progress",
+            "conclusion": "",
+            "head_sha": "59381c2b",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
         "131221083251": {
             "kind": "job",
             "repository": "fullstackfull/lavkooappseller",
@@ -6003,6 +6014,39 @@
             "run": "49019096874",
             "cited_in": [
                 "axis-a-six-country-base-and-customer-identity.md"
+            ]
+        },
+        "151268083437": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.2, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49173047884",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151268083524": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.2, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49173047884",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151268083612": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49173047884",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
             ]
         }
     }

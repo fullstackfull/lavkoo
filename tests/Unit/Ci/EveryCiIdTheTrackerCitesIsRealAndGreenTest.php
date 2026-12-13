@@ -48,7 +48,7 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * jobs -- the two deployment jobs that are red by design and seven required test jobs, all seven on the one stock-census
      * assertion. The line citing it says it failed and what failed in it, which is the whole of what this guard asks.
      */
-    private const IDS_COLLECTED = 323;
+    private const IDS_COLLECTED = 327;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 
