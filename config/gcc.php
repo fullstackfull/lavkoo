@@ -1981,10 +1981,26 @@ return [
     |
     | It is read in a test tear-down and nowhere else, so it has no meaning on a live site.
     |
+    | `silent_column_reads_are_failures`: whether a test that read a column NO table in its world declares is FAILED for it.
+    |
+    | ON by default, because unlike the switch above this IS the gate and not a question of blame. Laravel's SQLite grammar
+    | double-quotes every identifier and SQLite reads a double-quoted identifier that resolves to nothing as a string
+    | literal, so `select "stock_limit" from "sellers"` against a table without that column answers the string
+    | `stock_limit` for every row and the code quietly takes a fallback branch. The test passes; MySQL says
+    | `Unknown column 'stock_limit' in 'field list'` on the next CI round. Measured twice in one day on run 49053974875
+    | (`taxables.tax_for` and `sellers.stock_limit`), which is the round trip this is here to stop paying.
+    |
+    | With it off nothing is wired: no query listener, no teardown callback, no schema read, and a run behaves exactly as it
+    | did before the gate existed -- which is what it is for, when a session needs to see the fallback branch itself. The
+    | verdict is given on SQLite alone, because on MySQL and MariaDB the engine refuses the read without being asked.
+    |
+    | It is read in a test set-up and nowhere else, so it has no meaning on a live site either.
+    |
     */
 
     'tests' => [
         'language_file_writes_are_failures' => filter_var(env('GCC_TEST_LANGUAGE_FILE_WRITES_ARE_FAILURES', false), FILTER_VALIDATE_BOOLEAN),
+        'silent_column_reads_are_failures' => filter_var(env('GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
     /*

@@ -9,23 +9,63 @@ use Illuminate\Support\Facades\Schema;
  * Fails a test that read a column no table in its world has, which SQLite answers with the column's own NAME instead of
  * refusing. `SilentColumnReads` explains the mechanism and what the check does and does not look for.
  *
- * Call `refuseASilentColumnRead()` from the test's set-up, after the application exists -- a fixture trait's own
- * table-building method is the natural place, so every test file that uses that fixture is covered without saying so. The
- * verdict is given in `beforeApplicationDestroyed`, so it reads everything the test ran, not only what one helper ran.
+ * `Tests\TestCase::setUp()` calls `refuseASilentColumnRead()` for EVERY test, behind
+ * `gcc.tests.silent_column_reads_are_failures`, which ships ON -- this is the gate itself, not a switch that decides who is
+ * blamed for something that happens either way. With it off nothing is wired at all: no listener, no teardown callback, no
+ * schema read. The verdict is given in `beforeApplicationDestroyed`, so it reads everything the test ran.
  *
- * A test that has ALREADY failed is left alone. Laravel rethrows a teardown callback's exception after `tearDown`, which
- * would replace the failure the test was written to report with this one, and a secondary diagnosis that hides the primary
- * one is worse than no diagnosis: a test failing for its own reason has not earned a second verdict.
+ * Three things narrow it, each for a measured reason rather than out of caution:
+ *
+ * - **SQLite only.** A connection's own query grammar wraps `sellers.stock_limit` as `"sellers"."stock_limit"` on SQLite
+ *   and as `` `sellers`.`stock_limit` `` on MySQL and MariaDB, and the detector reads DOUBLE-QUOTED identifiers -- which is
+ *   the same fact that makes the mistake silent on SQLite and loud everywhere else. On the other engines there is nothing
+ *   for it to read and nothing for it to do: the engine refuses the statement itself with `Unknown column`.
+ * - **A test that has ALREADY failed is left alone.** Laravel rethrows a teardown callback's exception after `tearDown`,
+ *   which would replace the failure the test was written to report with this one, and a secondary diagnosis that hides the
+ *   primary one is worse than no diagnosis.
+ * - **A test may read a missing column ON PURPOSE**, and says so with `readsAMissingColumnOnPurpose('why')`. One test in
+ *   the tree does: `ASilentColumnReadIsRefusedLocallyTest::test_the_engine_either_answers_the_name_or_refuses_the_read`,
+ *   which exists to show the engine answering the name. The users of that hatch are a census in that same file, asserted
+ *   with `assertSame`, so a new one is declared in the commit that needs it instead of appearing quietly.
  */
 trait RefusesASilentColumnRead
 {
-    /** @var list<string> */
+    /**
+     * The statements this test ran, keyed by the statement itself.
+     *
+     * A page that lists twenty products runs the same `select ... from "products" where "id" = ?` twenty times, and the
+     * verdict reads text: twenty copies cost twenty passes of the tokeniser and say nothing the first does not.
+     *
+     * @var array<string, true>
+     */
     private array $statementsThisTestRan = [];
+
+    private bool $theVerdictIsAlreadyWired = false;
+
+    /** Why this test reads a column no table in its world declares, when it does so on purpose. */
+    private ?string $aMissingColumnIsReadOnPurpose = null;
+
+    /**
+     * Declare that this test reads a missing column deliberately, and why.
+     *
+     * The verdict is then not given for it. Call it in the test itself, not in a fixture: a whole fixture's worth of tests
+     * excused at once is how a gate stops being one.
+     */
+    protected function readsAMissingColumnOnPurpose(string $because): void
+    {
+        $this->aMissingColumnIsReadOnPurpose = $because;
+    }
 
     private function refuseASilentColumnRead(): void
     {
+        if ($this->theVerdictIsAlreadyWired || !(bool) config('gcc.tests.silent_column_reads_are_failures')) {
+            return;
+        }
+
+        $this->theVerdictIsAlreadyWired = true;
+
         DB::listen(function ($query): void {
-            $this->statementsThisTestRan[] = (string) $query->sql;
+            $this->statementsThisTestRan[(string) $query->sql] = true;
         });
 
         $this->beforeApplicationDestroyed(function (): void {
@@ -35,8 +75,12 @@ trait RefusesASilentColumnRead
 
     private function failOnASilentColumnRead(): void
     {
-        $statements = $this->statementsThisTestRan;
+        $statements = array_keys($this->statementsThisTestRan);
         if ($statements === [] || !$this->status()->isSuccess()) {
+            return;
+        }
+
+        if ($this->aMissingColumnIsReadOnPurpose !== null || DB::connection()->getDriverName() !== 'sqlite') {
             return;
         }
 

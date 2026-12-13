@@ -5,6 +5,8 @@ namespace Tests\Feature\Catalog;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Tests\Support\SilentColumnReads;
 use Tests\TestCase;
 
@@ -138,6 +140,8 @@ class ASilentColumnReadIsRefusedLocallyTest extends TestCase
      */
     public function test_the_engine_either_answers_the_name_or_refuses_the_read(): void
     {
+        $this->readsAMissingColumnOnPurpose('this case exists to show the engine answering a missing column with its own name');
+
         Schema::dropIfExists('probe_table');
         Schema::create('probe_table', function ($definition): void {
             $definition->id();
@@ -186,11 +190,51 @@ class ASilentColumnReadIsRefusedLocallyTest extends TestCase
         ), 'identifier'));
     }
 
-    public function test_the_seller_api_fixture_asks_for_the_verdict(): void
+    /**
+     * The verdict is asked for by the base class, for every test in the suite, and not by whichever fixture remembered to.
+     *
+     * It began as one call in `CallsSellerProductApi`, the fixture whose missing columns cost the two CI rounds. That left
+     * roughly 13,700 tests unmeasured, and the two false-positive families which made a global verdict unsafe -- the
+     * catalogue reads and the `rowid` of a limited UPDATE -- are closed and pinned as cases above.
+     */
+    public function test_every_test_asks_for_the_verdict(): void
     {
-        $source = (string) file_get_contents(base_path('tests/Support/CallsSellerProductApi.php'));
+        $source = (string) file_get_contents(base_path('tests/TestCase.php'));
 
         $this->assertStringContainsString('use RefusesASilentColumnRead;', $source);
         $this->assertStringContainsString('$this->refuseASilentColumnRead();', $source);
+        $this->assertTrue(
+            (bool) config('gcc.tests.silent_column_reads_are_failures'),
+            'gcc.tests.silent_column_reads_are_failures ships ON: it is the gate, not a question of who is blamed for '
+            . 'something that happens either way. Turning it off is a session reading a fallback branch on purpose.',
+        );
+    }
+
+    /**
+     * Who reads a missing column on purpose, by name.
+     *
+     * A hatch nobody counts is an off switch. The list is asserted whole, so a test that needs the hatch declares itself in
+     * the commit that adds it, and a fixture that excuses a hundred tests at once cannot appear quietly.
+     */
+    public function test_the_tests_that_read_a_missing_column_on_purpose_are_these(): void
+    {
+        $users = [];
+        $tree = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('tests')));
+        foreach ($tree as $file) {
+            if (!$file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file->getPathname());
+            if (str_contains($source, '$this->' . 'readsAMissingColumnOnPurpose(')) {
+                $users[] = str_replace(base_path() . '/', '', $file->getPathname());
+            }
+        }
+        sort($users);
+
+        $this->assertSame([
+            'tests/Feature/Catalog/AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest.php',
+            'tests/Feature/Catalog/ASilentColumnReadIsRefusedLocallyTest.php',
+        ], $users);
     }
 }
