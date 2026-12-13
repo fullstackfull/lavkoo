@@ -486,11 +486,15 @@ class ProductController extends Controller
         $seller = $request->seller;
         $stockLimit = $seller['stock_limit'] <= 0 ? getWebConfig(name: 'stock_limit') : $seller['stock_limit'];
 
-        $products = Product::withCount('reviews')
+        $ofThisShop = Product::withCount('reviews')
             ->with(['seoInfo', 'digitalProductAuthors', 'digitalProductPublishingHouse', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])
-            ->where(['added_by' => 'seller', 'user_id' => $seller->id, 'product_type' => 'physical', 'request_status' => 1])
+            ->where(['added_by' => 'seller', 'user_id' => $seller->id, 'product_type' => 'physical', 'request_status' => 1]);
+
+        // Narrowed to the markets this token holds, as `products/list` is: a shelf count is a figure of the catalogue, and the
+        // shop's catalogue is not one list on this screen and another on that one (K-09).
+        $products = $this->sellerMarkets->narrowQuery($ofThisShop)
             ->when($stockLimit <= 0, function ($query) {
                 return $query->where('current_stock', 0);
             })
@@ -1559,11 +1563,7 @@ class ProductController extends Controller
         // Scoped to the caller's own shop. Looked up by id alone, this accepted any product id in
         // the marketplace: a seller could set a rival's stock to zero and take their listings out of
         // the search results. Ownership is proved by the WHERE clause, never by the id in the body.
-        $product = $this->productRepo->getFirstWhere(params: [
-            'id' => $request['product_id'],
-            'added_by' => 'seller',
-            'user_id' => $request->seller->id,
-        ]);
+        $product = $this->productOfThisShop(request: $request, products: Product::query(), id: $request['product_id']);
         // The shelf is a whole number of units, asked by the one judge the restock twin below asks, in the place this method
         // already refuses. This door asked NOTHING: it is the only one of the four that stored a negative, and a posted -5
         // became a shelf of minus five units.
@@ -1583,8 +1583,7 @@ class ProductController extends Controller
 
     public function status_update(Request $request):JsonResponse
     {
-        $seller = $request->seller;
-        $product = Product::withCount('reviews')->where(['added_by' => 'seller', 'user_id' => $seller->id])->find($request->id);
+        $product = $this->productOfThisShop(request: $request, products: Product::withCount('reviews'), id: $request->id);
         if (!$product) {
             return response()->json(['message' => translate('invalid_prodcut')], 403);
         }
@@ -1639,7 +1638,7 @@ class ProductController extends Controller
         if (!$barcodeSheetService->isAllowedQuantity(quantity: $request['quantity'])) {
             return response()->json(['code' => 403, 'message' => 'You can not generate more than 270 barcode'], 403);
         }
-        $product = Product::withCount('reviews')->ofSeller(sellerId: $request->seller->id)->where('id', $request->id)->first();
+        $product = $this->productOfThisShop(request: $request, products: Product::withCount('reviews'), id: $request->id);
         if (!$product) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');
         }
@@ -1663,6 +1662,7 @@ class ProductController extends Controller
                 'seller_id' => $seller['id'],
                 'request_status' => 1
             ],
+            whereIn: $this->theGrantAsAWhereIn(sellerId: $seller['id']),
             relations: ['rating', 'orderDetails', 'refundRequest'],
             withCount: ['reviews' => 'reviews'],
             dataLimit: (int)$request['limit'],
@@ -1697,6 +1697,7 @@ class ProductController extends Controller
                 'added_by' => 'seller',
                 'request_status' => 1
             ],
+            whereIn: $this->theGrantAsAWhereIn(sellerId: $seller['id']),
             relations: ['rating', 'tags', 'clearanceSale' => function ($query) {
                 return $query->active();
             }],
@@ -1820,11 +1821,10 @@ class ProductController extends Controller
 
     public function deleteImage(Request $request):JsonResponse
     {
-        // Scoped to the seller asking. Found by id alone, this deleted images from any seller's
-        // product — and a product that did not exist fatalled on the next line instead of answering.
-        $product = Product::withCount('reviews')
-            ->where(['id' => $request['id'], 'added_by' => 'seller', 'user_id' => $request->seller->id])
-            ->first();
+        // Scoped to the seller asking AND to their markets. Found by id alone, this deleted images from any seller's
+        // product — and a product that did not exist fatalled on the next line instead of answering. The shop clause alone
+        // then left the markets open: the one finder is what asks both halves of the question (K-09).
+        $product = $this->productOfThisShop(request: $request, products: Product::withCount('reviews'), id: $request['id']);
 
         if (!$product) {
             return response()->json(['errors' => [
@@ -1888,7 +1888,11 @@ class ProductController extends Controller
         ];
 
         $stockLimit = ($seller['stock_limit'] ?? 0) <= 0 ? getWebConfig(name: 'stock_limit') : $seller['stock_limit'];
-        $products = Product::where($filters)->where('current_stock', '<', $stockLimit)->get();
+        // The same bound the stock-out list carries. This screen answers the WHOLE ROW when exactly one product is below the
+        // limit, so with no bound a single low product in an ungranted market was handed over in full (K-09).
+        $products = $this->sellerMarkets->narrowQuery(Product::where($filters))
+            ->where('current_stock', '<', $stockLimit)
+            ->get();
         if ($products->count() == 1) {
             return response()->json(['status' => 'one_product', 'product_count' => 1, 'product' => $products->first()], 200);
         } else {
@@ -1898,13 +1902,14 @@ class ProductController extends Controller
 
     public function deletePreviewFile(Request $request): JsonResponse
     {
-        // Scoped to the seller asking. Found by id alone, this cleared the preview file on any
-        // seller's product.
-        $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: [
-            'id' => $request['product_id'],
-            'added_by' => 'seller',
-            'user_id' => $request->seller->id,
-        ]);
+        // Scoped to the seller asking AND to their markets. Found by id alone, this cleared the preview file on any
+        // seller's product; by the shop clause alone, on any market's. `withoutGlobalScope('translate')` is what the
+        // repository method this replaced applied, kept so the row is read exactly as it was.
+        $product = $this->productOfThisShop(
+            request: $request,
+            products: Product::withoutGlobalScope('translate'),
+            id: $request['product_id'],
+        );
 
         if (!$product) {
             return response()->json(['errors' => [
@@ -1949,6 +1954,7 @@ class ProductController extends Controller
             'seller_id' => $seller->id,
             'category_id' => $request['category_id'],
             'brand_ids' => $request['brand_ids'] ? json_decode($request['brand_ids']) : [],
+            'product_ids' => $this->productIdsInTheGrant(sellerId: $seller->id),
         ];
 
         $startDate = !empty($request['restock_start_date']) ? Carbon::parse($request['restock_start_date'])->startOfDay() : null;
@@ -1998,11 +2004,7 @@ class ProductController extends Controller
     {
         // Same scoping as updateProductQuantity, and for the same reason: the restock screen is a
         // second door onto the same write.
-        $product = $this->productRepo->getFirstWhere(params: [
-            'id' => $request['product_id'],
-            'added_by' => 'seller',
-            'user_id' => $request->seller->id,
-        ]);
+        $product = $this->productOfThisShop(request: $request, products: Product::query(), id: $request['product_id']);
 
         // `$request['current_stock'] >= 0` refused a negative and nothing else: `'banana' >= 0` is TRUE in PHP 8, so a word
         // reached an INTEGER column -- stored as it stands on SQLite, refused outright by MySQL in strict mode.
@@ -2035,7 +2037,8 @@ class ProductController extends Controller
 
         $filters = [
             'added_by' => 'seller',
-            'seller_id' => $seller->id
+            'seller_id' => $seller->id,
+            'product_ids' => $this->productIdsInTheGrant(sellerId: $seller->id),
         ];
 
         $restockRequests = $this->restockProductRepo->getListWhereBetween(
@@ -2060,9 +2063,18 @@ class ProductController extends Controller
         ], 200);
     }
 
+    /**
+     * Whether this token reaches the product it names at all: the shop's, and its markets' (K-09).
+     *
+     * The same question {@see productOfThisShop()} answers, for the two endpoints that need only the answer and not the row.
+     * It asked the shop clause alone, so a token granted one market was told it owned a product of every other market the shop
+     * trades in -- and both callers then wrote: one cleared a digital file, the other deleted a restock request.
+     */
     private function ownsProduct(Request $request, mixed $productId): bool
     {
-        return Product::ofSeller(sellerId: $request->seller->id)->whereKey($productId)->exists();
+        return $this->sellerMarkets
+            ->narrowQuery(Product::ofSeller(sellerId: $request->seller->id)->whereKey($productId))
+            ->exists();
     }
 
     /**
@@ -2093,6 +2105,44 @@ class ProductController extends Controller
         return $this->sellerMarkets
             ->narrowQuery($products->where(['added_by' => 'seller', 'user_id' => $request->seller->id]))
             ->find($id);
+    }
+
+    /**
+     * The ids of this shop's products the grant reaches, or null while the request is not narrowed (K-09).
+     *
+     * For the reads this API makes through a repository, where there is no query to hand {@see SellerMarketScope::narrowQuery()}
+     * and so no column to put the bound on: the two restock screens, whose table carries no market of its own -- a restock
+     * request belongs to the market its product does -- and the two dashboard lists.
+     *
+     * Null and not an empty list when the request is not narrowed, which is every seller while the switch is off: a caller can
+     * then tell "every product of this shop" from "no product at all", and nobody is handed an `IN` list of a whole catalogue
+     * to answer a question that had no bound on it.
+     *
+     * @return list<int>|null
+     */
+    private function productIdsInTheGrant(int|string $sellerId): ?array
+    {
+        if ($this->sellerMarkets->boundGrant() === null) {
+            return null;
+        }
+
+        return $this->sellerMarkets
+            ->narrowQuery(Product::ofSeller(sellerId: $sellerId))
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    /**
+     * The same bound in the vocabulary a repository's `whereIn` takes, and no clause at all while the request is not narrowed.
+     *
+     * @return array<string, list<int>>
+     */
+    private function theGrantAsAWhereIn(int|string $sellerId): array
+    {
+        $ids = $this->productIdsInTheGrant(sellerId: $sellerId);
+
+        return $ids === null ? [] : ['id' => $ids];
     }
 
     /** The one answer for a product this token does not reach, whatever the reason. */

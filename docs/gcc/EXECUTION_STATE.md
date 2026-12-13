@@ -11389,6 +11389,92 @@ the pass-87 discount census described above, which no production file changed af
 duplicate net was re-measured twice, after the ten and after the eleventh. `php -l` is clean on all five files. All four
 gates exit 0 on the commit.
 
+## Round 19, hundred and twenty-ninth pass -- fourteen seller product reads with no market bound, seven of them writes
+
+**A token granted Saudi Arabia alone switched off, restocked, re-stocked, de-imaged and de-filed the products of
+every other market its shop trades in, and was answered their figures.** Fourteen of the twenty-three product reads
+of `RestAPI/v3/seller/ProductController` asked the shop clause and nothing else -- `['added_by' => 'seller',
+'user_id' => $seller->id]`, or `ofSeller()`, or `ownsProduct()`, which is that clause behind a helper -- while their
+eight siblings went through `productOfThisShop()`, which adds `$this->sellerMarkets->narrowQuery(...)`.
+
+Seven of the fourteen WRITE: `status_update` (the listing's status), `updateProductQuantity` and
+`updateRestockQuantity` (the shelf), `deleteImage` (a picture), `deletePreviewFile` (the preview),
+`deleteDigitalProduct` (a digital file), `deleteRestockRequest` (a restock row). Seven READ: `barcode_generate`,
+`stock_out_list`, `getStockLimitStatus`, `top_selling_products`, `most_popular_products`, `getRestockRequestList`,
+`getRestockRequestBrands`. `add_new` is not among them: it CREATES, and its market comes from `marketGuard()`.
+
+**Why three guards and a global scope were all green on it.**
+
+1. `SellerMarketGateCoversTheWholeSellerApiTest` censuses the ROUTING TABLE. All fourteen routes sit inside
+   `['seller_api_auth', 'seller_market']` at `routes/rest_api/v3/seller.php:94`, so the census passed on every one.
+2. `EnforceSellerMarketScope` refuses a request that NAMES an ungranted market. None of these names one.
+3. `Product` carries a global market scope and it is not a backstop here, in its own words:
+   `SellerMarketProductScope` says "It does nothing for a request ... of the seller APIs: the API narrows query by
+   query". `ProductRepository` holds no market narrowing at all -- 0 matches.
+4. `K-09-SELLER-MARKET-SCOPES.md:60` names the narrowed set exactly -- the product list, the two catalogue lists, the
+   detail, the edit form, the review list, the image list, the update and the delete. That is the eight. The other
+   fourteen are not in the sentence, and nothing read the sentence against the file.
+
+**The reads carry comments from the pass that scoped them to the shop.** `deleteImage`: "Scoped to the seller asking.
+Found by id alone, this deleted images from any seller's product". `deletePreviewFile` and both quantity writers say
+the same. So the shop half was closed at these exact sites by one pass, the market half at eight other sites by
+another, and the two passes never met in the middle.
+
+**Driven first, and all fourteen were red.** `SellerMarketRowBoundTest` gained 14 cases on its own fixture (`SELLER`
+granted SA alone, product 977 in an ungranted market at 99999 with 777 on the shelf). Every one of the eight by-id
+endpoints answered **200**; the write case reported the status switched from 1 to 0, i.e. the write landed. Then the
+bound went on, and the same 14 are green: `Tests: 14 passed (44 assertions)`.
+
+**The eight by-id sites went through the one finder; the six that reach a repository could not.** `productOfThisShop()`
+takes a Builder, and `getTopSellList`, `getTopRatedList`, `getListWithScope` and `getListWhereBetween` take arrays. No
+repository in this codebase consults a scope -- the narrowing is always done in the controller on a Builder -- so two
+controller helpers were added beside the finder: `productIdsInTheGrant()`, which asks `narrowQuery()` for the ids and
+answers **null** while the request is not narrowed, and `theGrantAsAWhereIn()`, the same bound in the vocabulary a
+repository takes. Null and not `[]` is the load-bearing part: it is how an unnarrowed seller is not handed an `IN`
+list of their whole catalogue to answer a question that had no bound on it.
+
+**A narrowing parameter that was declared and ignored.** `ProductRepository::getTopSellList()` has taken
+`array $whereIn` since it was written and applied it NOWHERE -- a caller that asked it to narrow was answered the
+unbounded list. Five of its ten parameters are in that state and no caller passes any of them. `$whereIn` is now
+applied, once, in `keepOnly()`, and `getTopRatedList()` is given the same parameter, because the two are read as a
+pair by every dashboard that shows them.
+
+**`restock_products` carries no market of its own**, so a restock request belongs to the market its product does. Its
+repository already narrows through `whereHas('product', ...)` by `added_by`/`seller_id`; it gained one filter key,
+`product_ids`, beside that clause, which the controller fills from `productIdsInTheGrant()` and leaves null when
+there is no bound.
+
+**A census for the half the driven tests cannot see, and it reads comment-free source.**
+`TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest` asks of every product-reading method whether the one
+narrowing is in it: 26 named methods of the product controller with the narrowing each carries, so removing one is
+red AND named; zero unbound reads left in that file; and a ratchet over the other ten controllers of the directory,
+which hold **nineteen** unbound reads that are a separate increment. It strips comments with `token_get_all` first,
+replacing each by the newlines it held -- without that a method is "bound" because the docblock of the method BELOW it
+mentions a narrowing, which is what the census's own first run reported.
+
+Four teeth, each red and each naming the right thing: the bound taken off `status_update` (2 failures, one naming
+`status_update`); `keepOnly` no longer called in `getTopSellList` ("must APPLY the whereIn it declares");
+`where('storefront_country', 'SA')` written out by hand (2 failures, one naming `getStockLimitStatus`); and a
+narrowing taken off `OrderController`, which the ratchet reported as the new method's own name,
+`digital_file_upload_after_sell`.
+
+**Two defects found while driving this, neither fixed here, both carded.**
+
+- `ProductRepository::getTopRatedList()` ends `having('reviews_count', '>', 0)` on a query with no `group by`. MySQL
+  and MariaDB accept it; SQLite refuses the statement -- "HAVING clause on a non-aggregate query" -- so
+  `products/most-popular-product` is a 500 on the SQLite shard and 200 on the engine production runs. It is why that
+  one endpoint's bound is proved by the census alone and has no driven case. Four callers, two of them dashboards.
+- `getRestockRequestList` passes `$request['limit'] ?? getWebConfig(name: PAGINATION_LIMIT)` into an `int|string`
+  parameter. With no posted limit and no configured `pagination_limit` both sides are null and the call is a
+  TypeError. Invisible to the paging census of pass 118, which reads what a request carries, not what a setting
+  answers.
+
+**A fixture that could not hold what it declared.** `GrantsSellerMarkets` builds eighteen catalogue tables from one
+union shape, and `digital_product_variations` is one of them -- so in this world that table had no `variant_key`, no
+`sku`, no `price` and no **file**. A digital variation could exist and hold nothing, which is why the endpoint that
+clears its file had never been driven. The union gained exactly production's four columns, and the two restock tables
+were added beside them from the same migrations. The drift is card #241's, measured again here from the other side.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

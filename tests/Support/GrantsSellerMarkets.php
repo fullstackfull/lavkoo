@@ -33,7 +33,7 @@ trait GrantsSellerMarkets
     /** The tables the seller-centre screens read, built and dropped together. */
     private const SELLER_CENTRE_TABLES = [
         'return_shipments', 'seller_bulk_jobs', 'seller_automation_rules', 'seller_automation_runs', 'audit_logs', 'categories',
-        'refund_requests', 'refund_statuses',
+        'refund_requests', 'refund_statuses', 'restock_products', 'restock_product_customers',
     ];
 
     protected function createTheMarketGrantTable(): void
@@ -232,6 +232,14 @@ trait GrantsSellerMarkets
                 $blueprint->unsignedBigInteger('taxable_id')->nullable();
                 $blueprint->string('taxable_type')->nullable();
                 $blueprint->string('tax_for')->nullable();
+                // The four columns `digital_product_variations` is made of, and the only ones of this union no table above shared.
+                // Without them the table existed and could hold nothing: a digital variation in this world had no variant key, no
+                // price and no FILE, so the endpoint that clears that file could be called but what it did could not be measured.
+                // Exactly production's types ({@see database/migrations/2024_05_26_152030_create_digital_product_variations_table.php}).
+                $blueprint->string('variant_key')->nullable();
+                $blueprint->string('sku')->nullable();
+                $blueprint->decimal('price', 24, 8)->nullable();
+                $blueprint->string('file')->nullable();
                 $blueprint->timestamps();
             });
         }
@@ -532,6 +540,27 @@ trait GrantsSellerMarkets
         }
 
         $this->createTheRefundTables();
+
+        // restock_products carries no seller and no market of its own: a restock request belongs to the shop and to the market
+        // its product does, which is why the three restock endpoints have to reach the product to answer whose it is. Exactly
+        // production's columns ({@see database/migrations/2024_10_01_131352_create_restock_products_table.php}), so a test that
+        // narrows the restock screens narrows them against the shape the installation has.
+        Schema::create('restock_products', function (Blueprint $table) {
+            $table->id();
+            $table->integer('product_id');
+            $table->string('variant')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
+        });
+
+        Schema::create('restock_product_customers', function (Blueprint $table) {
+            $table->id();
+            $table->integer('restock_product_id');
+            $table->integer('customer_id')->nullable();
+            $table->string('variant')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
+        });
 
         Schema::create('return_shipments', function (Blueprint $table) {
             $table->id();

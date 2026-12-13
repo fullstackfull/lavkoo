@@ -108,6 +108,12 @@ class RestockProductRepository implements RestockProductRepositoryInterface
                     }]);
                 });
             })
+            // The market bound of a table that carries no market: a restock request belongs to the market its product does, so
+            // the caller names the products its grant reaches and `null` when it is not narrowed at all. Beside the shop clause
+            // above because it answers the other half of the same question -- whose request is this (K-09).
+            ->when(is_array($filters['product_ids'] ?? null), function ($query) use ($filters) {
+                return $query->whereIn('product_id', $filters['product_ids']);
+            })
             ->when(isset($filters['brand_ids']) && !empty($filters['brand_ids']), function ($query) use ($filters) {
                 $query->whereHas('product', function ($query) use ($filters) {
                     return $query->whereIn('brand_id', $filters['brand_ids']);

@@ -51,6 +51,14 @@ class SellerMarketRowBoundTest extends TestCase
 
     private const PRODUCT_INSIDE = 955;
 
+    /** The restock request of the product in the ungranted market: the only row of the three restock endpoints that names it. */
+    private const RESTOCK_OUTSIDE = 8801;
+
+    /** One brand each side of the grant, so the restock brand list has a wrong answer to give and a right one. */
+    private const BRAND_INSIDE = 61;
+
+    private const BRAND_OUTSIDE = 62;
+
     private const STAFF_TOKEN = 'row-bound-staff-token-that-is-longer-than-thirty-characters';
 
     /** The one order status under which every order writer below runs to its write rather than refusing on a precondition. */
@@ -220,6 +228,206 @@ class SellerMarketRowBoundTest extends TestCase
             Product::withoutGlobalScopes()->whereKey(self::PRODUCT_OUTSIDE)->exists(),
             'a product of a market outside the grant is not deleted by a token that cannot even read it',
         );
+    }
+
+    /**
+     * Every v3 seller product endpoint that reaches ONE product by an id the caller names, and that asked the shop clause alone.
+     *
+     * Eight of the controller's twenty-two product reads go through `productOfThisShop()`, which narrows by market; these asked
+     * `['added_by' => 'seller', 'user_id' => $seller->id]` -- or `ofSeller()`, or `ownsProduct()`, which is the same clause -- and
+     * nothing else, so a token granted SA alone reached, changed and deleted the rows of markets the shop was never granted. The
+     * route is not the gap: all eleven sit inside the `['seller_api_auth', 'seller_market']` group, which is why the route-table
+     * census ({@see SellerMarketGateCoversTheWholeSellerApiTest}) is green on every one of them, and why this had to be measured
+     * on the answers.
+     *
+     * `Product`'s global market scope is not a backstop either: {@see \App\Models\Scopes\SellerMarketProductScope} narrows the
+     * VENDOR PANEL's reads and says so -- "It does nothing for a request ... of the seller APIs: the API narrows query by query".
+     * `ProductRepository` holds no market narrowing at all.
+     *
+     * @return array<string, array{0: string, 1: string, 2: array<string, mixed>}>
+     */
+    public static function productEndpointsThatNameOneProduct(): array
+    {
+        $outside = self::PRODUCT_OUTSIDE;
+
+        return [
+            'the barcode sheet' => ['get', 'products/barcode/generate?id=' . $outside . '&quantity=24', []],
+            'the status switch' => ['put', 'products/status-update', ['id' => $outside, 'status' => 0]],
+            'the stock write' => ['put', 'products/quantity-update', ['product_id' => $outside, 'current_stock' => 0]],
+            'the restock stock write' => ['post', 'products/restock-request-stock-update', ['product_id' => $outside, 'current_stock' => 0]],
+            'the image delete' => ['get', 'products/delete-image?id=' . $outside . '&color=&name=second.png', []],
+            'the preview-file delete' => ['get', 'products/delete-preview-file?product_id=' . $outside, []],
+            'the digital-file delete' => ['post', 'products/delete-digital-product', ['product_id' => $outside, 'variant_key' => 'only']],
+            'the restock-request delete' => ['get', 'products/restock-request-delete?id=' . self::RESTOCK_OUTSIDE, []],
+        ];
+    }
+
+    #[DataProvider('productEndpointsThatNameOneProduct')]
+    public function test_naming_a_product_of_another_market_is_refused_by_every_product_endpoint(string $method, string $uri, array $payload): void
+    {
+        $this->grantSaudiAlone();
+        $this->giveTheOutsideProductSomethingToLose();
+
+        $answer = $this->sellerApi($method, $uri, $payload);
+
+        $this->assertNotSame(200, $answer->status(), "{$uri} must not answer a product of a market outside the grant");
+        $this->assertStringNotContainsString('99999', $answer->getContent(), "{$uri} must carry no figure of another market's product");
+        $this->assertStringNotContainsString('CODE' . self::PRODUCT_OUTSIDE, $answer->getContent(), "{$uri} must carry no code of another market's product");
+    }
+
+    /**
+     * The same eleven endpoints again, from the other side: not what they ANSWER but what they LEAVE BEHIND. Seven of them write,
+     * and a refusal that answers 404 after the write has already happened is no refusal at all -- which is what the three
+     * `getFirstWhere` writers did, because they re-read the row by its id alone and updated that.
+     */
+    public function test_writing_to_a_product_of_another_market_changes_nothing(): void
+    {
+        $this->grantSaudiAlone();
+        $this->giveTheOutsideProductSomethingToLose();
+
+        $this->sellerApi('put', 'products/status-update', ['id' => self::PRODUCT_OUTSIDE, 'status' => 0]);
+        $this->sellerApi('put', 'products/quantity-update', ['product_id' => self::PRODUCT_OUTSIDE, 'current_stock' => 0]);
+        $this->sellerApi('post', 'products/restock-request-stock-update', ['product_id' => self::PRODUCT_OUTSIDE, 'current_stock' => 1]);
+        $this->sellerApi('get', 'products/delete-image?id=' . self::PRODUCT_OUTSIDE . '&color=&name=second.png');
+        $this->sellerApi('get', 'products/delete-preview-file?product_id=' . self::PRODUCT_OUTSIDE);
+        $this->sellerApi('post', 'products/delete-digital-product', ['product_id' => self::PRODUCT_OUTSIDE, 'variant_key' => 'only']);
+        $this->sellerApi('get', 'products/restock-request-delete?id=' . self::RESTOCK_OUTSIDE);
+
+        $product = (array) DB::table('products')->where('id', self::PRODUCT_OUTSIDE)->first();
+
+        $this->assertSame(1, (int) $product['status'], 'the status of another market\'s product is not switched off');
+        $this->assertSame(777, (int) $product['current_stock'], 'the shelf of another market\'s product is not rewritten');
+        $this->assertCount(2, json_decode((string) $product['images']) ?? [], 'an image of another market\'s product is not deleted');
+        $this->assertSame('preview.png', $product['preview_file'], 'the preview file of another market\'s product is not cleared');
+        $this->assertSame(
+            'digital.zip',
+            DB::table('digital_product_variations')->where('product_id', self::PRODUCT_OUTSIDE)->value('file'),
+            'the digital file of another market\'s product is not cleared',
+        );
+        $this->assertTrue(
+            DB::table('restock_products')->where('id', self::RESTOCK_OUTSIDE)->exists(),
+            'the restock request of another market\'s product is not deleted',
+        );
+    }
+
+    /**
+     * The product lists of the same controller that name no product at all. Each reads the shop clause alone, so each answered the
+     * whole shop across every market, and each needs its own setup to put the outside product in range -- a list that answers an
+     * empty page proves nothing about narrowing.
+     *
+     * Two of the six are driven elsewhere. `products/restock-request-brands-list` answers brand ids rather than products, so it has
+     * its own case below. `products/most-popular-product` cannot be driven on SQLite at all: `ProductRepository::getTopRatedList()`
+     * puts `having('reviews_count', '>', 0)` on a query with no `group by`, which MySQL and MariaDB accept and SQLite refuses --
+     * "HAVING clause on a non-aggregate query", a 500 before the narrowing is reached. The bound is still put on it, and
+     * {@see TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest} is what proves it is there.
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function productListsThatNameNoProduct(): array
+    {
+        return [
+            'the stock-out list' => ['get', 'products/stock-out-list?limit=50&offset=1'],
+            'the stock-limit status' => ['get', 'products/stock-limit-status'],
+            'the top sellers' => ['get', 'products/top-selling-product?limit=50&offset=1'],
+            'the restock-request list' => ['post', 'products/restock-request-list?limit=50&offset=1'],
+        ];
+    }
+
+    #[DataProvider('productListsThatNameNoProduct')]
+    public function test_a_product_list_holds_only_the_granted_markets(string $method, string $uri): void
+    {
+        $this->grantSaudiAlone();
+        $this->giveTheOutsideProductSomethingToLose();
+        $this->putTheOutsideProductInRangeOfEveryList();
+
+        $answer = $this->sellerApi($method, $uri);
+
+        $answer->assertStatus(200);
+        $this->assertStringNotContainsString('99999', $answer->getContent(), "{$uri} must carry no figure of another market's product");
+        $this->assertStringNotContainsString('"id":' . self::PRODUCT_OUTSIDE, $answer->getContent(), "{$uri} must name no product of another market");
+    }
+
+    /**
+     * The restock brand list, which answers brand ids and not products, so the assertion above would not see it leak. It reads the
+     * restock requests of the shop, looks their products up, and answers the brands of those products with a count of how many
+     * requests each brand holds -- so with no bound it told a shop granted SA alone which brands it restocks in every other market.
+     */
+    public function test_the_restock_brand_list_names_only_the_brands_of_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+        $this->giveTheOutsideProductSomethingToLose();
+        $this->giveEachProductItsOwnBrandAndARestockRequest();
+
+        $answer = $this->sellerApi('get', 'products/restock-request-brands-list');
+
+        $answer->assertStatus(200);
+        $this->assertSame(
+            [self::BRAND_INSIDE],
+            array_column((array) $answer->json('brands'), 'id'),
+            'the restock brand list names the brands of the granted markets and no others',
+        );
+    }
+
+    /**
+     * Gives the product in the ungranted market every row the seven writers above would take away, so each write has something to
+     * lose and the assertion that it lost nothing means something. Two images and not one: the image delete refuses to remove the
+     * last one of a product, so a single-image row would be refused for a reason that is not the market.
+     */
+    private function giveTheOutsideProductSomethingToLose(): void
+    {
+        DB::table('products')->where('id', self::PRODUCT_OUTSIDE)->update([
+            'images' => json_encode(['first.png', 'second.png']),
+            'preview_file' => 'preview.png',
+        ]);
+
+        DB::table('digital_product_variations')->insert([
+            'product_id' => self::PRODUCT_OUTSIDE, 'variant_key' => 'only', 'sku' => 'SKU-OUTSIDE',
+            'price' => 99999, 'file' => 'digital.zip', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('restock_products')->insert([
+            'id' => self::RESTOCK_OUTSIDE, 'product_id' => self::PRODUCT_OUTSIDE, 'variant' => null,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * Each list answers a different slice, so the outside product is put in range of all of them at once: below the shelf limit
+     * for the two stock screens, sold and delivered for the top sellers, reviewed for the most popular, and the restock row above
+     * covers the last two. The granted product is lifted clear of the stock limit so the stock-limit screen answers ONE product --
+     * the shape that returns the whole row, which is where that screen leaks.
+     */
+    private function putTheOutsideProductInRangeOfEveryList(): void
+    {
+        DB::table('sellers')->where('id', self::SELLER)->update(['stock_limit' => 10]);
+        DB::table('products')->where('id', self::PRODUCT_OUTSIDE)->update(['current_stock' => 0]);
+        DB::table('products')->where('id', self::PRODUCT_INSIDE)->update(['current_stock' => 50]);
+
+        $this->deliverOneLine(orderId: 102, productId: self::PRODUCT_OUTSIDE, price: 99999, discount: 0);
+
+        // The columns this world's reviews table has, and no more: the most-popular list is ordered by `reviews_count`
+        // and discards a product with none, so one row of any rating puts the outside product in its range.
+        DB::table('reviews')->insert([
+            'product_id' => self::PRODUCT_OUTSIDE, 'customer_id' => 1,
+            'rating' => 5, 'status' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /** One brand each and one restock request each, so the brand list has a right answer that is not the empty list. */
+    private function giveEachProductItsOwnBrandAndARestockRequest(): void
+    {
+        foreach ([self::BRAND_INSIDE => 'Granted brand', self::BRAND_OUTSIDE => 'Ungranted brand'] as $id => $name) {
+            // `product_id` is not nullable in this world's catalogue tables and a brand has no product of its own.
+            DB::table('brands')->insert(['id' => $id, 'product_id' => 0, 'name' => $name, 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        DB::table('products')->where('id', self::PRODUCT_INSIDE)->update(['brand_id' => self::BRAND_INSIDE]);
+        DB::table('products')->where('id', self::PRODUCT_OUTSIDE)->update(['brand_id' => self::BRAND_OUTSIDE]);
+
+        DB::table('restock_products')->insert([
+            'id' => self::RESTOCK_OUTSIDE + 1, 'product_id' => self::PRODUCT_INSIDE, 'variant' => null,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
     }
 
     public function test_the_order_report_answers_the_same_orders_as_the_order_list(): void

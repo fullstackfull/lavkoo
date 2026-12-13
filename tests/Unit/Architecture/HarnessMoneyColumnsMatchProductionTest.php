@@ -135,8 +135,8 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
             'why' => 'the one fixture that already does this right: it spreads `paymentAmountScale()`, which reads the precision out of the migration',
         ],
         'tests/Support/GrantsSellerMarkets.php' => [
-            'count' => 4,
-            'why' => 'one closure creates eighteen tables of the digital catalogue, so a column it adds belongs to all of them; `payout_amount` and `exchange_rate` are declared by no migration at all',
+            'count' => 5,
+            'why' => 'one closure creates eighteen tables of the digital catalogue, so a column it adds belongs to all of them; `payout_amount` and `exchange_rate` are declared by no migration at all, and the fifth is `digital_product_variations.price`, decimal(24,8) exactly as its own migration declares it but written through the same shared closure',
         ],
     ];
 
