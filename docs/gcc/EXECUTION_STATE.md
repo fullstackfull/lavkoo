@@ -11762,6 +11762,58 @@ read and need no work: the two deployment jobs are the known deployment-phase si
 on PR 228, and the single failure of run 49050949729's 14,844-test SQLite job was
 `MigrationRegisterIsCompleteTest` on a stale register, which `ba763b76` rebuilt.
 
+## Round 19, hundred and thirty-fourth pass -- a silent column read is refused locally, not a CI round later
+
+**Pass 133 ended by saying nothing in this tree compares what a test READS against what any table in its world
+declares. That is now built, because the same mistake cost two CI round trips in one day.**
+
+`Tests\Support\SilentColumnReads` reads the statements a test ran and names the identifiers that resolve to
+nothing; `Tests\Support\RefusesASilentColumnRead` gives the verdict in `beforeApplicationDestroyed`, and is wired
+into `CallsSellerProductApi`, where the family bit twice. The verdict is withheld from a test that has already
+failed: Laravel rethrows a teardown callback's exception after `tearDown`, so a secondary diagnosis would replace
+the failure the test was written to report.
+
+**What it asks, and what it deliberately does not.** It is NOT a per-table check. Attributing an identifier to one
+table of a join, a subquery or a union needs a real SQL parser, and the mistake this family makes is not a column on
+the wrong table -- it is a column on NO table. So an identifier is accepted when some table in the world has it,
+which keeps the parsing to tokens; what that gives up is a column that exists elsewhere, which MySQL still catches.
+Nor is it "a fixture must declare every production column": that would make every minimal fixture a liability. It
+asks the only question that matters -- did the code under test read a name nothing declares.
+
+**The proof is the reproduction, not the description.** Removing the one `stock_limit` line from the fixture and
+running `AnEmptiedVariationAttributeDoesNotCollapseASellerFormTest` reports
+`stock_limit  read by: select "stock_limit" from "sellers" where "id" = ? and "sellers"."deleted_at" is null limit 1`
+-- the same read MySQL reported as `Unknown column 'stock_limit' in 'field list'`. Both of the day's statements are
+pinned as cases, with the column lists they were read against.
+
+**Measured for a global switch, and not flipped.** The trait was added to `tests/TestCase` and
+tests/Feature/Refund + Wallet + Coupon + Money run: **1,178 tests, 159 failed, and all 159 were two false
+positives**, with ZERO real missing columns.
+
+| what was reported | why it is not a missing column | closed by |
+|---|---|---|
+| `from`, `to`, `table` (117, 104, 117 reads) | Laravel reads a table's foreign keys with `select group_concat("from") ... "table" as foreign_table ... from pragma_foreign_key_list(...)`: those are the pragma's own columns | the catalogue allowance now carries what `pragma_foreign_key_list`, `pragma_index_list` and `pragma_index_info` answer with, and only inside a statement that reads one |
+| `rowid` (70 reads) | SQLite gives every ordinary table an implicit key, and Laravel's grammar reaches for it to put a LIMIT on an UPDATE (`where "rowid" in (select "x"."rowid" ... limit 1)`) | allowed everywhere, as a real column of every table that no fixture declares |
+
+Both are pinned as cases with the exact statements, so an instrument nobody would keep on cannot come back.
+
+**Why it is not global in this commit.** ~13,700 tests are unmeasured, and a push that reddens every job is worse
+than a gate on one fixture. The switch also needs a disarm hatch first, measured rather than guessed: the temporary
+global wiring failed `ASilentColumnReadIsRefusedLocallyTest::test_the_engine_either_answers_the_name_or_refuses_the_read`,
+which reads a missing column on purpose. Carded.
+
+**Checks: 205 tests / 607 assertions** over the nine files that use the fixture plus the new one (the detector's own
+12 cases included), `resources/lang` clean, register rebuilt (one count moved).
+
+**Measured on the way, for the next pass rather than this one.** A MariaDB 10.11 server is running in this
+container, which makes the engine half of these questions answerable locally for the first time. With it:
+`select * from t having n > 0` **answers** under `STRICT_TRANS_TABLES` and is `ERROR 1463 Non-grouping field 'n' is
+used in HAVING clause` under `ONLY_FULL_GROUP_BY`; on SQLite it is
+`General error: 1 HAVING clause on a non-aggregate query`. `ProductRepository::getTopRatedList()` has
+`->having('reviews_count', '>', 0)` with no `group by`, so card 244 is not only a SQLite defect: MySQL 8 ships
+`ONLY_FULL_GROUP_BY` ON, which makes the seller app's most-popular list and both dashboards a 500 on a default
+production server. Not fixed here, and the card now says what the engines said.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

@@ -18,10 +18,16 @@ use Illuminate\Support\Facades\Schema;
  */
 trait CallsSellerProductApi
 {
+    use RefusesASilentColumnRead;
+
     private const SELLER_TOKEN = 'a-seller-token-that-is-longer-than-thirty-characters';
 
     private function createSellerTables(): void
     {
+        // Twice in one day a column this fixture never declared was read in silence here and reported by MySQL a CI round
+        // later (`taxables.tax_for`, `sellers.stock_limit`). Every test file that builds this world now gets the verdict.
+        $this->refuseASilentColumnRead();
+
         // Every column this repository's own migrations add to `sellers`, with the type each declares, because a seller API
         // product save reaches `SellerWebhookEventObserver` -> `InventoryService::stockLimitFor()`, which selects
         // `stock_limit`. A select of a column the table has not got is SILENT on SQLite -- Laravel's SQLite grammar
