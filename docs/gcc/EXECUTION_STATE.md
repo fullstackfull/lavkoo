@@ -13267,6 +13267,17 @@ The ratchet is NINE -> FIVE: `ProductBarcodeSheetController::show` (a signed lin
 `SellerReturnController::productNames` and `SellerAnalyticsController::withProductNames` (a name looked up for ids that
 are already the shop's own rows).
 
+**Checks.** The two driven cases alone, 2 tests / 10 assertions / 0 failures. The whole census class after the refinement,
+`TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest`, 32 / 189 / 0 in 00:02.133. The local net's own answer for
+these three files -- `tests/Feature/Currency`, `tests/Feature/Marketing`, `tests/Feature/Security`, `tests/Feature/Wallet`,
+`tests/Unit/Architecture`, `tests/Unit/Ci` -- **6,840 tests / 102,065 assertions / 0 failures / 168 skipped / 16:45.684**,
+and `git status` empty after it, so the run put `resources/lang` back. Each mutation applied alone with the source
+restored byte-identical after. The four gates against the pushed head: leak-guard "nothing that looks like a secret or
+personal data was added", arabic-review-guard "every Arabic line this change adds is on the reader's list",
+language-files-unchanged "the run left resources/lang exactly as it was", documentation-only `false`. Citations:
+unresolved 0 of 9,263 followed. The one PHPUnit deprecation every run of this branch carries (the deprecated XML schema)
+is unchanged and predates it.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
