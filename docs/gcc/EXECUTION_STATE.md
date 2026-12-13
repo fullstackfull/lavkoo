@@ -13100,6 +13100,89 @@ by hand and not by the local net, which does not follow a trait through a class 
 trait names finds 330 runnable files and the hierarchy closure finds 433, and the 103 it misses are the subclasses
 of six abstract test cases -- `ApiAddressTestCase` alone has 136.
 
+## Round 19, hundred and fifty-eighth pass -- a refusal the forms declare, and the one that said two things
+
+The duplicate net's v2 seller product pair (792 shared runs) was read for its remaining asymmetries. Both findings are in
+the message arrays, and both come from the same place: the panel's own add form, which these four halves were copied from
+and whose fields are not quite theirs.
+
+**A key that named a field the validator has not got.** Both ADD halves -- v2 at `ProductController.php:193` and v3 at
+`:632`, as the tree stood before this commit -- declared
+
+    'image.required' => translate('Product thumbnail is required!'),
+
+while the rule the same array sits beside is `'thumbnail' => ['required', new StoredFileNames()]`. Laravel matches a
+custom message by `<field>.<rule>`, exactly, so `image.required` matched nothing: the one sentence anybody wrote for this
+refusal had never been shown. Driven, before the fix, both halves answer
+
+    {"errors":[{"code":"thumbnail","message":"The thumbnail field is required."}]}
+
+-- Laravel's own English, in all seven markets, for a platform whose Arabic is a tracked requirement. The name is not a
+typo. The panel's add form really does call the field `image` (`ProductAddRequest`: `$rules['image'] = 'required'` when no
+`existing_thumbnail` is posted, and the message key is built as `'image' . '.' . 'required'`), so the array was right
+where it was copied FROM and wrong where it was copied TO. The seller apps renamed the field and kept the key.
+
+**One refusal with two sentences.** `code.required` asked for `Code is required!` on add and `Product code sku is
+required!` on update, in both versions -- the same refusal, of the same field, by the same app, in two wordings. Which one
+is right is not a matter of taste here, because `translate()` decides it:
+
+| what the call asks for | the key `translate()` looks up | locales holding text for it |
+| --- | --- | --- |
+| `Code is required!` | `Code_is_required!` | bd, es, in, ks, sa (5 of 7) |
+| `Product code sku is required!` | `Product_code_sku_is_required!` | none, in any spelling |
+
+`translate()` looks a key up as `str_replace(' ', '_', $key)` and `array_key_exists` in the active locale alone. A key no
+file holds is WRITTEN into that locale's `new-messages.php` with `ucfirst(str_replace('_', ' ', removeSpecialCharacters($key)))`
+as its text and served -- so the update half's refusal was manufactured from its own key, as `Code sku is required`
+(English, and without the stop the author wrote), and filed as though a translator had written it. That write is the one
+`scripts/ci/language-files-unchanged.php` exists to catch in a test run; in production nothing catches it. Both halves now
+ask for the add's key.
+
+`en` and `ae` were the two locales holding no text for the surviving key, so both halves would have gone on manufacturing
+one there. They were given it -- and not by inventing a sentence: `resources/lang/en/messages.php` already held
+
+    "Code is required!" => "Code is required!",
+
+a translator's line filed under a spelling the code can never ask for, because `translate()` replaces the spaces first.
+The words were already the platform's; only the spelling was unreachable. `ae` took the same English its three siblings in
+that file take (`Product_images_is_required!`, `Product_name_is_required!`, `Product_thumbnail_is_required!` are all
+English there), which is why this pass adds no Arabic line and needs nothing from the reader's list.
+
+**What the existing spelling guard could not see.** `NoWordIsAskedForInASpellingNoTranslatorWroteTest` reports a key that
+is in NO language file but differs from a held key only by case, or only by punctuation, when that key's English says the
+same words. `Code_is_required!` IS in a language file -- five of them -- so it is not in the set that clause reads, and the
+two locales that lack it are invisible to it. `Product_code_sku_is_required!` is in none, and no held key differs from it
+by punctuation alone, so it falls in the 1,198 keys that guard's docblock sets aside as needing WORDING, which is the
+native reader's criterion and not a branch's to invent. Settling on the key a translator has already written is the move
+that needs no wording at all.
+
+**The ratchet.** `EverySellerProductFormRefusalIsTheOneItDeclaresTest::test_every_message_key_names_a_field_its_own_rules_declare`
+reads both controllers' source and reports any message key whose field that same `Validator::make` call does not declare.
+It is read from the source, not driven, because a dead key does not fail at runtime -- it falls back, which is exactly how
+this one survived. The call's arguments are split by bracket depth rather than by a pattern: the two files write the same
+call in four layouts, and a pattern that matched three of them reported the fourth as declaring no messages at all, which
+is the very shape being looked for. It allows `current_stock` and the `qty_`/`price_` prefixes, which
+`PostedProductFigures::rules()` adds at runtime and no literal array declares. Measured on the fixed tree: 10 `Validator::make`
+calls across the two files, 41 message keys between the four that declare any, none dead.
+
+**Checks.** The new class is 10 tests / 26 assertions green, and 7 of those 10 fail on the unfixed controllers: the two
+thumbnail cases on `The thumbnail field is required.`, the two update code cases on `Product code sku is required!`, both
+census data sets naming `image.required` with its line, and the self-check on the key the fix turns on. With the pair's
+neighbours and both localization directories (`SellerProductFileNamesTest`, `SellerProductCodeGatesTest`,
+`ProductFormGatesTest`, `BothV3ProductFormsRefuseTheSameTaxAndDiscountTest`, `tests/Unit/Localization`,
+`tests/Feature/Localization`): **147 tests, 454 assertions, 0 failures**. `tests/Unit/Ci`, `tests/Unit/Architecture` and
+`tests/Fixtures/LanguageFileGuard`: **967 tests, 79,088 assertions, 0 failures, 150 skipped**. The local net answered the
+whole suite for this change, because a language file moved. A local whole-suite pass was started and **stopped by hand at
+2,124 of 28,183 tests with nothing red**, because it was measured at about 4.5 hours while CI runs the same 28,183 tests as
+two complementary SQLite shards in parallel, on two PHP versions, beside the MySQL and MariaDB jobs -- a strictly wider
+measurement of the same tree. That run is **49174829330**, dispatched on this head. The stop left `resources/lang`
+untouched (the gate was re-run after it), which is not guaranteed in general: a killed run can leave its last test's
+writes, measured in pass 148. The migration
+register was regenerated; one reachability count moved 130 -> 131, because the new test file holds the word `prefix` and
+`provider_cities` has a column of that name -- the register's own footnote says the count is reachability, not a claim.
+
+Commit `acb6863c`, remote `acb6863c6e61efa919182a1b1a8c0fad8f51e847`. Four gates green against it.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
