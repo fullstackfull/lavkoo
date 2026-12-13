@@ -13,7 +13,7 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Http\Requests\Concerns\ChecksBrandEntitlement;
 use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
 use App\Http\Requests\Concerns\ReadsThePostedDiscount;
-use App\Services\Catalog\UploadsAnInstallationWillTake;
+use App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse;
 use App\Rules\StoredFileNames;
 use App\Services\Catalogue\PostedProductFigures;
 
@@ -22,6 +22,7 @@ class ProductAddRequest extends Request
     use ChecksBrandEntitlement;
     use ChecksTheEnglishProductName;
     use ReadsThePostedDiscount;
+    use RefusesWhatBothProductFormsRefuse;
 
     use ResponseHandler;
     use VatTaxManagement;
@@ -127,46 +128,14 @@ class ProductAddRequest extends Request
     {
         return [
             function (Validator $validator) {
-                $uploads = app(UploadsAnInstallationWillTake::class);
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
 
+                $this->refuseADescriptionThatIsOnlyMarkup($validator);
 
-                $disallowedExtensions = getDisallowedExtensionsListArray();
+                $this->refuseAThumbnailTheInstallationWillNotTake($validator);
 
-                $description = $this->input('description');
-                if (is_array($description)) {
-                    $first = reset($description);
-                    $cleanedDescription = is_string($first) ? trim(strip_tags($first)) : null;
-                } else {
-                    $cleanedDescription = is_string($description) ? trim(strip_tags($description)) : null;
-                }
-                if (empty($cleanedDescription)) {
-                    $validator->errors()->add(
-                        'description', translate('Product_description_is_required') . '!'
-                    );
-                }
-
-                if (!isset($this['existing_thumbnail']) && $this->file('image')) {
-                    $file = $this->file('image');
-                    $extension = strtolower($file->getClientOriginalExtension());
-
-                    if (in_array($extension, $disallowedExtensions)) {
-                        $validator->errors()->add(
-                            'image',
-                            translate('The_uploaded_image_file_type_is_not_supported'). '!'
-                        );
-                    }
-                }
-
-                $taxData = $this->getTaxSystemType();
-                $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
-
-                if ($productWiseTax && (!isset($this['tax_ids']) || empty($this['tax_ids']))) {
-                    $validator->errors()->add(
-                        'tax', translate('Please_add_your_product_tax') . '!'
-                    );
-                }
+                $this->refuseAProductWithNoTaxWhereTheSystemTaxesPerProduct($validator);
 
                 if (!($this->has('colors_active') && $this->has('colors') && count($this['colors']) > 0) && !$this->file('images') && !$this->has('existing_images')) {
                     $validator->errors()->add(
@@ -174,11 +143,7 @@ class ProductAddRequest extends Request
                     );
                 }
 
-                if ($this['product_type'] == 'physical' && $this['unit_price'] <= $this->theDiscountOff(price: $this['unit_price'])) {
-                    $validator->errors()->add(
-                        'unit_price', translate('discount_can_not_be_more_or_equal_to_the_price') . '!'
-                    );
-                }
+                $this->refuseAPriceItsOwnDiscountWouldSwallow($validator);
 
                 $this->refuseAProductWithNoEnglishName($validator);
 
@@ -201,55 +166,7 @@ class ProductAddRequest extends Request
                     }
                 }
 
-                if ($this['product_type'] == 'physical' && ($this->has('colors') || ($this->has('choice_attributes') && count($this['choice_attributes']) > 0))) {
-                    foreach ($this->all() as $requestKey => $requestValue) {
-                        if (str_contains($requestKey, 'sku_')) {
-                            if (empty($this[$requestKey])) {
-                                $validator->errors()->add(
-                                    'sku_error', translate('Variation_SKU_are_required') . '!'
-                                );
-                            }
-                        }
-
-                        if (str_contains($requestKey, 'choice_attributes') && !empty($this['choice_attributes']) && is_array($this['choice_attributes'])) {
-                            foreach ($this['choice_attributes'] as $key => $value) {
-                                if (isset($this['choice_options_'.$value]) && empty($this['choice_options_'.$value])) {
-                                    $validator->errors()->add(
-                                        'choice_attributes_error', translate('Attributes_data_are_required') . '!'
-                                    );
-                                }
-
-                                if (isset($this['choice_options_'.$value]) && !empty($this['choice_options_'.$value])) {
-
-                                    if (is_array($this['choice_options_'.$value])) {
-                                        $choiceOptions = collect($this['choice_options_'.$value])
-                                            ->filter(fn ($value) => !is_null($value))
-                                            ->values()
-                                            ->all();
-
-                                        if (count($choiceOptions) <= 0) {
-                                            $validator->errors()->add(
-                                                'choice_attributes_error', translate('Attributes_data_are_required') . '!'
-                                            );
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        if (str_contains($requestKey, 'price_')) {
-                            if (empty($this[$requestKey]) || $this[$requestKey] < 0) {
-                                $validator->errors()->add(
-                                    'variation_price', translate('Variation_price_are_required') . '!'
-                                );
-                            } else if ($this[$requestKey] <= $this->theDiscountOff(price: $this[$requestKey])) {
-                                $validator->errors()->add(
-                                    'variation_price', translate('discount_can_not_be_more_or_equal_to_the_variation_price') . '!'
-                                );
-                            }
-                        }
-                    }
-                }
+                $this->refuseAVariationThatIsNotFullyDescribed($validator);
 
                 if ($this['product_type'] == 'digital') {
                     $digitalProductVariationCount = 0;
@@ -287,41 +204,9 @@ class ProductAddRequest extends Request
                             );
                         }
 
-                        if (
-                            $this['product_type'] === 'digital' &&
-                            $this->hasFile('digital_files')
-                        ) {
-                            foreach ($this->file('digital_files') as $index => $file) {
-                                if (!$file) {
-                                    continue;
-                                }
+                        $this->refuseADigitalFileTheInstallationWillNotTake($validator);
 
-                                $extension = strtolower($file->getClientOriginalExtension());
-
-                                if ($uploads->theUploadIsOverTheInstallationsLimit(file: $file)) {
-                                    $validator->errors()->add("digital_files.$index", $uploads->theLimitTheInstallationHas());
-                                }
-
-                                if (in_array($extension, $disallowedExtensions)) {
-                                    $validator->errors()->add("digital_files.$index", $extension. translate('_file_type_is_not_supported')  . '!');
-                                }
-                            }
-                        }
-
-
-                        if ($this->has('digital_product_sku') && empty($this['digital_product_sku'])) {
-                            $validator->errors()->add(
-                                'sku_error', translate('Digital_SKU_are_required') . '!'
-                            );
-                        } elseif ($this->has('digital_product_sku') && !empty($this['digital_product_sku'])) {
-                            foreach ($this['digital_product_sku'] as $digitalSKU) {
-                                if (empty($digitalSKU)) {
-                                    $validator->errors()->add(
-                                        'sku_error', translate('Digital_SKU_are_required') . '!'
-                                    );
-                                }
-                            }
-                        }
+                        $this->refuseADigitalVariationWithNoSku($validator);
 
                     } else {
                         if ($this['digital_product_type'] == 'ready_product' && empty($this['digital_file_ready'])) {
@@ -331,59 +216,14 @@ class ProductAddRequest extends Request
                         }
                     }
 
-                    if ($this->has('digital_product_price') && !empty($this['digital_product_price'])) {
-                        foreach ($this['digital_product_price'] as $digitalPrice) {
-                            if (empty($digitalPrice) || $digitalPrice < 0) {
-                                $validator->errors()->add(
-                                    'variation_price', translate('Digital_variation_price_are_required') . '!'
-                                );
-                            } else if ($digitalPrice <= $this->theDiscountOff(price: $digitalPrice)) {
-                                $validator->errors()->add(
-                                    'variation_price', translate('discount_can_not_be_more_or_equal_to_the_digital_variation_price') . '!'
-                                );
-                            }
-                        }
-                    }
+                    $this->refuseADigitalVariationPriceItsOwnDiscountWouldSwallow($validator);
                 }
 
-                if ($this['product_type'] === 'digital' && $this['digital_product_type'] === 'ready_product' && $this->hasFile('digital_file_ready')) {
+                $this->refuseAReadyFileTheInstallationWillNotTake($validator);
 
-                    $file = $this->file('digital_file_ready');
-                    $extension = strtolower($file->getClientOriginalExtension());
+                $this->refuseAPreviewFileTheInstallationWillNotTake($validator);
 
-                    if ($uploads->theUploadIsOverTheInstallationsLimit(file: $file)) {
-                        $validator->errors()->add('digital_file_ready', $uploads->theLimitTheInstallationHas());
-                    }
-
-                    if (in_array($extension, $disallowedExtensions)) {
-                        $validator->errors()->add(
-                            'digital_file_ready',
-                            translate('The_uploaded_file_type_is_not_supported'). '!'
-                        );
-                    }
-                }
-
-                // Read as a FILE and lower-cased: `$this['preview_file']` is whatever the post carried, so a plain string in that
-                // field called getClientOriginalExtension() on a string -- a 500 from the check that exists to refuse the file -- and
-                // the list of disallowed extensions is lower case, so `payload.PHP` passed a comparison this form made in the
-                // sender's own case. The edit form of the same product already lower-cased it; the image check here already does both.
-                $previewFile = $this->file('preview_file');
-                if ($previewFile) {
-                    if ($uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
-                        $validator->errors()->add('files', $uploads->theLimitTheInstallationHas());
-                    } elseif ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
-                        $validator->errors()->add('files', $uploads->theExtensionsNoUploadMayCarry());
-                    }
-                }
-
-                if ($this['video_url']) {
-                    if (!str_contains($this['video_url'], 'youtube.com/embed/')) {
-                        $validator->errors()->add(
-                            'video_url',
-                            translate('Please_provide_valid_youtube_embed_link')
-                        );
-                    }
-                }
+                $this->refuseAVideoLinkThatIsNotAYoutubeEmbed($validator);
             }
         ];
     }

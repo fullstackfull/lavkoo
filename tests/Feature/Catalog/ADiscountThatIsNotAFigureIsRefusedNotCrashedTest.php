@@ -157,13 +157,38 @@ class ADiscountThatIsNotAFigureIsRefusedNotCrashedTest extends TestCase
         $this->assertContains('discount', $this->updateRules(['discount' => '-5', 'discount_type' => 'flat']));
     }
 
+    /**
+     * The files that make up one form's `after()`: the form itself and the concern that now holds the eleven refusals both forms
+     * make in the same words. Four of the six call sites this class is about moved into that concern when the duplicate pair was
+     * collapsed, so the question is still asked by both forms -- through a trait they both use -- and asking only the form file
+     * would report a reader that went missing when nothing had.
+     */
+    private const WHAT_ONE_FORM_IS_MADE_OF = [
+        'ProductAddRequest' => ['app/Http/Requests/ProductAddRequest.php', self::SHARED_REFUSALS],
+        'ProductUpdateRequest' => ['app/Http/Requests/ProductUpdateRequest.php', self::SHARED_REFUSALS],
+    ];
+
+    private const SHARED_REFUSALS = 'app/Http/Requests/Concerns/RefusesWhatBothProductFormsRefuse.php';
+
     public function test_both_forms_ask_the_one_reader_and_neither_still_passes_the_post_on_untouched(): void
     {
-        foreach (['ProductAddRequest', 'ProductUpdateRequest'] as $form) {
-            $source = file_get_contents(base_path("app/Http/Requests/{$form}.php"));
+        foreach (self::WHAT_ONE_FORM_IS_MADE_OF as $form => $files) {
+            $asksTheReader = false;
 
-            $this->assertStringContainsString('theDiscountOff', $source, "{$form} no longer asks the one reader");
-            $this->assertStringNotContainsString("discount: \$this['discount']", $source, "{$form} passes the post on untouched again");
+            foreach ($files as $file) {
+                $source = file_get_contents(base_path($file));
+
+                $this->assertIsString($source, $file . ' is not in the tree');
+                $this->assertStringNotContainsString(
+                    "discount: \$this['discount']",
+                    $source,
+                    $form . ' passes the post on untouched again, in ' . $file,
+                );
+
+                $asksTheReader = $asksTheReader || str_contains($source, 'theDiscountOff');
+            }
+
+            $this->assertTrue($asksTheReader, $form . ' no longer asks the one reader, in any of the files it is made of');
         }
     }
 

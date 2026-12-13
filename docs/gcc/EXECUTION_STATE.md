@@ -11274,6 +11274,121 @@ this one and is green both inside the net's single process and alone, so that re
 restoring `resources/lang`, not a defect: do not run two. All four gates exit 0 on `e92ca198` -- leak-guard,
 arabic-review-guard, language-files-unchanged, and documentation-only-change printing `false`.
 
+## Round 19, hundred and twenty-eighth pass -- eleven refusals two product forms made twice, and the half that must stay twice
+
+The duplicate net's largest pair in this repository, and the one every earlier pass deferred:
+`ProductAddRequest::after()` at 264 lines against `ProductUpdateRequest::after()` at 320, **1,192 shared normalised
+runs**. Four earlier passes took a defect out of it -- `679bebc7` the discount handed to a non-nullable float, `0b90619a`
+the two code refusals the add form carried and never made, `c8d810a7` the four forms' six ways of refusing an upload,
+`244fbe14` a variant's price -- and every one of them left the two bodies where they were.
+
+**It is NOT one method twice, and the measurement says so before the extraction does.** The edit form's own half reads
+the stored row on purpose: `$this->productRepo->getFirstWhere(params: ['id' => $this->route('id')], relations:
+['digitalVariation'])`, then `json_decode($product['images'])` where the add form reads `existing_images`, a
+`color_image` JSON diff (`$databaseColorImagesFinal` against `$inputColors`, `array_diff`, `$colorImageRequired`) where
+the add form tallies the colour pictures the post carried, and `variant_key` set arithmetic (`$differenceFromDB`,
+`$differenceFromRequest`, `$newCombinations`) against `$product->digitalVariation` that the add form has nothing to
+compare against. Collapsing the two methods into one would be a defect, not a cleanup. What CAN move is the questions
+asked in identical words.
+
+**ELEVEN of them, each byte-identical in both forms ignoring indentation, two differing only by a blank line.** Ten were
+read by hand and verified by comparing the add form's brace-balanced ranges -- 137-148, 150-160, 162-169, 177-181,
+204-252, 290-309, 312-324, 349-364, 370-377, 379-386 -- against the same blocks in the edit form at 144-157, 159-169,
+171-177, 188-192, 250-298, 335-354, 362-374, 399-414, 433-440, 442-449. The ELEVENTH was found only after those ten had
+moved, by putting the two remaining bodies through a longest-common-run comparison instead of reading them again: the
+13-line `digital_product_price` loop, add 219-231 against edit 286-298. Reading found ten of eleven; the machine found
+the one reading missed.
+
+**THE SHAPE LANDED.** `App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse` holds one private method per
+question -- `refuseADescriptionThatIsOnlyMarkup`, `refuseAThumbnailTheInstallationWillNotTake`,
+`refuseAProductWithNoTaxWhereTheSystemTaxesPerProduct`, `refuseAPriceItsOwnDiscountWouldSwallow`,
+`refuseAVariationThatIsNotFullyDescribed`, `refuseADigitalFileTheInstallationWillNotTake`,
+`refuseADigitalVariationWithNoSku`, `refuseAReadyFileTheInstallationWillNotTake`,
+`refuseAPreviewFileTheInstallationWillNotTake`, `refuseAVideoLinkThatIsNotAYoutubeEmbed` and
+`refuseADigitalVariationPriceItsOwnDiscountWouldSwallow` -- each taking the `Validator` and nothing else, called in the
+same order and the same place in both forms. The two locals each form declared for the whole closure
+(`app(UploadsAnInstallationWillTake::class)` and `getDisallowedExtensionsListArray()`) are gone from both and are read
+through two private accessors by the three methods that need them; one of those accessors is named
+`theExtensionsThisInstallationRefuses()` and carries a docblock saying what it is NOT, because
+`UploadsAnInstallationWillTake::theExtensionsNoUploadMayCarry()` returns the refusal's SENTENCE under a name that reads
+like the list. The trait also declares the two collaborators it borrows as requirements --
+`abstract protected function theDiscountOff(mixed $price): float` and `abstract protected static function
+getTaxSystemType($getTaxVatList = true, $tax_payer = 'vendor'): array` -- so a class that takes this trait without
+`ReadsThePostedDiscount` and `VatTaxManagement` is refused when it is compiled rather than when a product is posted.
+
+**WHAT STAYS TWICE, and why each is a decision rather than an omission.** The `images` refusal, the
+`Color_images_is_required` refusal and the three `Digital_files_are_required(_for)` refusals are each form's own: their
+words agree and the question around them does not. One case was closer and was still left: `if
+($digitalProductVariationCount == 0)` is identical in both, and the counter it reads is not -- the add form tallies it
+from `$options`, the edit form while building the `variant_key` combinations it compares against the stored variations.
+Lifting the four lines would leave the two counters behind, which is where a divergence would actually live. It is named
+on the census's `EACH_FORMS_OWN` so the next reader sees it was measured and judged.
+
+**Two earlier readings of mine re-derived, and both were wrong in the safe direction.** The edit form's
+`digital_file_ready` check sits inside `if ($this['product_type'] == 'digital')` while the add form's sits outside it,
+which looks like an asymmetry until the block is read: it re-tests the type itself, so both forms refuse the same post.
+And my own note that the edit form's ready-file refusal was unreachable is false -- update line 399 is at the same
+nesting as its siblings at 306 and 377, directly inside the digital branch. Neither is a defect; the entry says so
+rather than claiming two.
+
+**THE CHARACTERIZATION TEST WAS WRITTEN FIRST, AND IT EARNED ITS KEEP IMMEDIATELY.**
+`tests/Feature/Catalog/TheTwoProductFormsRefuseTheSamePostTheSameWayTest` drives BOTH real request objects over a
+fourteen-post data provider and asserts the sorted error keys each form raises, measured on the unextracted code and not
+guessed: 17 tests / 40 assertions green before a line moved. The first extraction attempt captured the description block
+with a regex that closed at the `else`, leaving `if (empty($cleanedDescription))` behind in both forms reading a variable
+that no longer existed -- and `empty(null)` is true, so every post on both forms was refused for `description`. The test
+reported 12 failures, the three production-side files were reverted, and the extraction was redone against explicit
+brace-balanced ranges located by their whole stripped content. The same 17 / 40 is green on the extracted code, which is
+the only statement in this pass that the behaviour did not change. Two of its cases are CONTROLS that assert the forms
+are MEANT to differ: with a stored product that already has pictures, the add form raises `images` and the edit form does
+not, both for a plain post and for a post whose colour's picture is already on file.
+
+GUARDED, as well, by `tests/Unit/Architecture/TheTwoProductFormsRefusalsHaveOneOwnerTest` (5 tests, 91 assertions), a
+source census, because the characterization test cannot see a copy that comes BACK: a later edit answering a shared
+question inline in one form again would keep both forms agreeing on those fourteen posts while re-opening the divergence
+the move closed. It asserts each of the eleven refusals is declared exactly once in the concern and carries its own
+message; that both forms `use` the trait and call each method exactly once; that NEITHER form carries any of the eleven
+messages inline; that the concern has not taken over the three refusals each form decides for itself; and that the edit
+form still holds its three reads of the stored row -- if those go, the pair really is one method twice and the next
+session should collapse it, as a measured decision rather than a silent one.
+
+**PROVED MECHANICALLY AS WELL AS BY TEST.** Each of the eleven calls was expanded back into the concern's body and the
+two forms compared against their own `HEAD` text, stripped of indentation: 327 lines before and 327 after on the add
+form, 390 and 390 on the edit form, **identical on both**, once the two locals the closure no longer declares and the
+import that moved with them are discounted. The extraction is motion and nothing else, which is a statement a reader can
+re-derive without running anything.
+
+TEETH, each run and each reddening only what it should: the video check put back inline in the add form reddens exactly
+two cases, naming the call that went missing and the question answered inline again; the shared `sku_` branch disabled
+inside the concern reddens the characterization test's `a variation whose sku is empty` case, in both forms at once,
+which is what a shared owner failing looks like; and `json_decode($product['images'])` changed to a plain read in the
+edit form reddens the stored-row guard by name.
+
+**THE NET FOUND ONE RED, AND IT WAS THIS PASS'S DOING.** `ADiscountThatIsNotAFigureIsRefusedNotCrashedTest::test_both_forms_ask_the_one_reader_and_neither_still_passes_the_post_on_untouched`,
+the source census pass 87 left behind, read the two FORM files and asserted each mentions `theDiscountOff`. Four of the
+six call sites it is about moved into the concern, so the forms stopped mentioning the reader while both still ask it,
+through a trait they use. The census was WIDENED, not weakened: it now reads the files one form is made of -- the form
+and `RefusesWhatBothProductFormsRefuse` -- asserts the reader is asked somewhere among them, and asserts the raw post
+(`discount: $this['discount']`) reaches the calculator from NONE of them, naming the file if it does. Three teeth, each
+run: the reader removed from both files reddens it by name; the reader removed from the form alone, still present in the
+concern, stays GREEN, which is the case that was falsely red before; and the raw post put back inside the concern
+reddens the second half, naming the concern. 18 tests / 36 assertions green.
+
+**MEASURED.** The pair falls from 1,192 shared normalised runs to 189 after the ten, and to **116** after the eleventh --
+out of the tool's top 40 entirely, whose floor is now 247. The two forms lose 344 lines and gain 26; the concern is 296.
+The net's new largest pair is `RestAPI/v3/seller/ProductController::add_new` against `::updateProduct` at 1,078, which is
+the next card.
+
+Checks: the characterization class alone 17 tests / 40 assertions green BEFORE the extraction and the same 17 / 40
+after it, which is the pass's one load-bearing measurement; with the source census, 22 / 131. The local net for the
+changed files, as `docs/gcc/tools/which_tests_name.php` names it (`tests/Feature/Catalog Security StaffScope Storefront`
+with `tests/Unit/Architecture Ci Localization`), **13,485 tests / 154,740 assertions / 185 skipped, with ONE failure**:
+the pass-87 discount census described above, which no production file changed after, and which is repaired and green at
+18 / 36. The two directories holding every test this pass adds or changes were then re-run in full --
+`tests/Feature/Catalog` with `tests/Unit/Architecture`, **1,337 tests / 4,492 assertions / 152 skipped, OK**. The
+duplicate net was re-measured twice, after the ten and after the eleventh. `php -l` is clean on all five files. All four
+gates exit 0 on the commit.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the
