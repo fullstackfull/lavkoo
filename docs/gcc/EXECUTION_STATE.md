@@ -12085,6 +12085,69 @@ One case of the new guard had to be narrowed for the same ratchet: it plants a d
 the widening, and planting it with `unsignedBigInteger('product_id')` where production has `integer` made the guard
 file itself a divergence. The plant's *narrowness* is its point, so it now uses production's own two types.
 
+## Round 19, hundred and fortieth pass -- the v3 seller pair's five shared refusals, and the product read twice
+
+The duplicate net's largest pair after `calculateCartItemsData` and `placeOrder` is this controller's own two product
+forms: `add_new` and `updateProduct` of `app/Http/Controllers/RestAPI/v3/seller/ProductController.php`, which shared
+**99 lines in 8 runs of four or more**. One of those runs was contiguous and 43 lines long -- `add_new` 643-689
+against `updateProduct` 1030-1081 -- and token-identical, proved by stripping whitespace and comments and comparing
+the token streams, not by reading.
+
+It makes four refusals:
+
+| field | what it refuses |
+|---|---|
+| `tax` | a product that names no tax where the setup in force taxes per product |
+| `files` | a preview file over the installation's limit, or of an extension no upload may carry |
+| `digital_files` | the same two questions of every digital file the form posts |
+| `unit_price` | a discount at or above the selling price |
+
+**Two of the four were driven by no test in `tests/Feature` at all.** The upload pair is covered through both
+endpoints by `EveryPathThatTakesASellersUploadRefusesWhatTheInstallationWillNotTakeTest`; `tax` and `unit_price`
+were named nowhere. A refusal nothing drives cannot be moved and then shown to have survived the move, so
+`BothV3ProductFormsRefuseTheSameTaxAndDiscountTest` was written and seen green on the code AS IT STOOD first: ten
+tests, both endpoints, each request refused on a code another product already holds so that no row is written and
+what is read is only what the answer said about the one field under test.
+
+That test immediately corrected a literal: the tax refusal is not `Please_add_your_product_tax!` but **`Please add
+your product tax!`**. No locale file holds that key, so `translate()` hands back the key humanised -- the same
+family as the thirty-eighth pass's measurement of how much "Arabic" is the humanised English key. The test asserts
+the measured sentence, so a locale that ever gains the key fails here rather than quietly changing what a seller
+reads.
+
+**The extraction, and the fifth refusal it uncovered.** `refuseWhatBothOfThisApisProductFormsRefuse(Request,
+ValidatorInstance)` now owns the block, and both forms call it where their copy stood. The first attempt went red at
+once, in two upload tests: `Undefined variable $uploads`. The block created `$uploads` and BOTH methods went on
+reading it forty lines later, for a fifth refusal -- the ready digital file -- written out twice in the same four
+lines. That one could not travel with the other four: both forms ask it in the middle of building their product row,
+and those rows are built differently (the add form assigns into `$productArray`, the edit form unions into it inside
+a branch of its own), so only the refusal moved, into
+`refuseAReadyDigitalFileTheInstallationWillNotTake(Request, ValidatorInstance)`, which builds its own `$uploads`.
+A variable a block leaves behind is exactly what a token-identity check cannot see, and what two tests saw in a second.
+
+`add_new` is 265 lines down to 213, `updateProduct` 372 down to 316, and what the pair shares is **58 lines in 7
+runs**, down from 99 in 8. What remains is shared on purpose or not extractable: the validator rules themselves
+differ (the add form requires `images` and `thumbnail`, the edit form bounds `code` against the stored product and
+ignores its own id), the product-array building differs, and the early `if ($validator->errors()->count() > 0)`
+return cannot leave a method it returns from. One clean candidate is left and is NOT taken here: ten identical
+`json_decode($request[...])` lines, which belong in a reader of their own.
+
+**The product read twice.** `updateProduct` fetched the product with `Product::...->ofSeller(sellerId: $seller->id)
+->find($id)`, refused with `recordNotFound('product', 'product_not_found')`, then fetched it AGAIN through
+`productOfThisShop()` and refused with `productNotFound()`. `Product::scopeOfSeller()` is
+`where(['added_by' => 'seller', 'user_id' => $sellerId])`, which is byte-identical to the `where` inside
+`productOfThisShop()`; the second only adds the market grant. And both refusals answer the identical body,
+`{errors:[{code:'product',message:translate('product_not_found')}]}`, with the same 404. So the first read refused
+nothing the second does not, and cost one query and one extra eager load of `digitalVariation` and `seoInfo` on
+every update. It is gone, with the reasoning on the line where it stood.
+
+**One asymmetry that is correct, pinned rather than closed.** `add_new` registers
+`$validator->after($this->marketGuard())` and `updateProduct` does not. `marketGuard()` asks
+`whyItMayNotCreateInAMarket()` -- whether this seller may CREATE in the market they are working in -- and an update
+has already settled that by finding the product through the grant. Giving the edit form the guard would ask a
+creation question of a product that exists. Two source cases hold it: one that the add form asks it and the edit
+form does not, and one that neither form has grown its own copy of the shared refusals again.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

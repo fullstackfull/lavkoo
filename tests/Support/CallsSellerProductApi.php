@@ -133,6 +133,15 @@ trait CallsSellerProductApi
         ], 3600);
     }
 
+    /** A store whose setup taxes each product in turn: the block both v3 product forms share then asks every form to name its tax. */
+    private function useProductWiseTax(): void
+    {
+        Cache::put('tax_system_type_vendor_with_vat', [
+            'SystemTaxVat' => ['tax_ids' => [], 'additionalData' => [], 'tax_type' => 'product_wise'],
+            'SystemTaxVatType' => 'product_wise', 'is_included' => 0, 'productWiseTax' => true, 'categoryWiseTax' => false, 'taxVats' => collect([]),
+        ], 3600);
+    }
+
     /** @return array<string, mixed> everything the add and edit validators ask for, except the price */
     private function fields(string $code): array
     {

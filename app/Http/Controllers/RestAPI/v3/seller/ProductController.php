@@ -58,6 +58,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Validator as ValidatorInstance;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Catalog\ProductCodeScope;
@@ -640,53 +641,7 @@ class ProductController extends Controller
         $validator->after($this->brandClaimGuard($request, $seller));
         $validator->after($this->marketGuard());
 
-        $taxData = $this->getTaxSystemType();
-        $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
-
-        if ($productWiseTax && (!isset($request['tax_ids']) || empty(json_decode($request['tax_ids'], true)))) {
-            $validator->after(function ($validator) {
-                $validator->errors()->add('tax', translate('Please_add_your_product_tax') . '!');
-            });
-        }
-        $uploads = app(UploadsAnInstallationWillTake::class);
-        $previewFile = $this->theUploadPostedUnder(request: $request, field: 'preview_file');
-        if ($previewFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
-            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
-        }
-        if ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
-            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
-        }
-        if ($request['product_type'] == 'digital') {
-            $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
-            $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
-            foreach ($digitalFileCombinations as $combinationKey => $combination) {
-                foreach ($combination as $item) {
-                    $string = $combinationKey . '-' . str_replace(' ', '', $item);
-                    $uniqueKey = strtolower(str_replace('-', '_', $string));
-                    $fileItem = $request->file('digital_files_' . $uniqueKey);
-
-                    if ($fileItem instanceof UploadedFile) {
-                        if ($uploads->theUploadIsOverTheInstallationsLimit(file: $fileItem)) {
-                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theLimitTheInstallationHas()));
-                        }
-                        if ($uploads->theUploadsExtensionIsRefused(file: $fileItem)) {
-                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
-                        }
-                    }
-                }
-            }
-        }
-        $discount = app(TheDiscountAProductFormPosts::class)->amountOff(
-            price: $request['unit_price'],
-            discount: $request['discount'],
-            discountType: $request['discount_type'],
-        );
-
-        if ($request['unit_price'] <= $discount) {
-            $validator->after(function ($validator) {
-                $validator->errors()->add('unit_price', translate('Discount can not be more or equal to the price!'));
-            });
-        }
+        $this->refuseWhatBothOfThisApisProductFormsRefuse(request: $request, validator: $validator);
 
         $category = [];
         if ($request['category_id'] != null) {
@@ -736,13 +691,7 @@ class ProductController extends Controller
         ];
 
         if ($request['product_type'] == 'digital' && $request['digital_product_type'] == 'ready_product' && $request['digital_file_ready']) {
-            $digitalFile = $this->theUploadPostedUnder(request: $request, field: 'digital_file_ready');
-            if ($digitalFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $digitalFile)) {
-                $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
-            }
-            if ($uploads->theUploadsExtensionIsRefused(file: $digitalFile)) {
-                $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
-            }
+            $this->refuseAReadyDigitalFileTheInstallationWillNotTake(request: $request, validator: $validator);
             $productArray['digital_file_ready'] = $request['digital_file_ready'];
             $productArray['digital_file_ready_storage_type'] = $storage;
         }
@@ -981,10 +930,11 @@ class ProductController extends Controller
     {
         $storage = config('filesystems.disks.default') ?? 'public';
         $seller = $request->seller;
-        $product = Product::with(['digitalVariation', 'seoInfo'])->withCount('reviews')->ofSeller(sellerId: $seller->id)->find($id);
-        if (!$product) {
-            return $this->recordNotFound(code: 'product', message: 'product_not_found');
-        }
+        // One lookup, not two. This had read the product twice: `Product::ofSeller(sellerId:)` -- which is
+        // `where(['added_by' => 'seller', 'user_id' => $sellerId])`, see `Product::scopeOfSeller()` -- and then
+        // `productOfThisShop()`, whose own `where` is that same pair plus the market grant. Both refusals answer the
+        // identical 404 body, `{errors:[{code:'product',message:translate('product_not_found')}]}`, so the first read
+        // refused nothing the second does not and cost a query and a second eager load of the relations per update.
         $product = $this->productOfThisShop($request, Product::with(['digitalVariation', 'seoInfo'])->withCount('reviews'), $id);
 
         if ($product === null) {
@@ -1027,58 +977,7 @@ class ProductController extends Controller
 
         $validator->after($this->brandClaimGuard($request, $seller));
 
-        $taxData = $this->getTaxSystemType();
-        $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
-        if ($productWiseTax && (!isset($request['tax_ids']) || empty(json_decode($request['tax_ids'], true)))) {
-            $validator->after(function ($validator) {
-                $validator->errors()->add('tax', translate('Please_add_your_product_tax') . '!');
-            });
-        }
-
-        $uploads = app(UploadsAnInstallationWillTake::class);
-        $previewFile = $this->theUploadPostedUnder(request: $request, field: 'preview_file');
-        if ($previewFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
-            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
-        }
-        if ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
-            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
-        }
-
-        // Digital files validation
-        if ($request['product_type'] == 'digital') {
-            $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
-            $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
-            foreach ($digitalFileCombinations as $combinationKey => $combination) {
-                foreach ($combination as $item) {
-                    $string = $combinationKey . '-' . str_replace(' ', '', $item);
-                    $uniqueKey = strtolower(str_replace('-', '_', $string));
-                    $fileItem = $request->file('digital_files_' . $uniqueKey);
-                    if ($fileItem instanceof UploadedFile) {
-                        if ($uploads->theUploadIsOverTheInstallationsLimit(file: $fileItem)) {
-                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theLimitTheInstallationHas()));
-                        }
-                        if ($uploads->theUploadsExtensionIsRefused(file: $fileItem)) {
-                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
-                        }
-                    }
-                }
-            }
-        }
-
-        $discount = app(TheDiscountAProductFormPosts::class)->amountOff(
-            price: $request['unit_price'],
-            discount: $request['discount'],
-            discountType: $request['discount_type'],
-        );
-
-        if ($request['unit_price'] <= $discount) {
-            $validator->after(function ($validator) {
-                $validator->errors()->add(
-                    'unit_price',
-                    translate('Discount can not be more or equal to the price!')
-                );
-            });
-        }
+        $this->refuseWhatBothOfThisApisProductFormsRefuse(request: $request, validator: $validator);
 
         $requestLanguage = json_decode($request['lang'], true);
         $requestName = json_decode($request['name'], true);
@@ -1170,13 +1069,7 @@ class ProductController extends Controller
 
         if ($request->product_type == 'digital') {
             if ($request->digital_product_type == 'ready_product' && $request->digital_file_ready) {
-                $digitalFile = $this->theUploadPostedUnder(request: $request, field: 'digital_file_ready');
-                if ($digitalFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $digitalFile)) {
-                    $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
-                }
-                if ($uploads->theUploadsExtensionIsRefused(file: $digitalFile)) {
-                    $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
-                }
+                $this->refuseAReadyDigitalFileTheInstallationWillNotTake(request: $request, validator: $validator);
                 $productArray += [
                     'digital_file_ready' => $request->digital_file_ready,
                     'digital_file_ready_storage_type' => $storage,
@@ -1991,6 +1884,104 @@ class ProductController extends Controller
      * legitimate reseller learns they need paperwork before the day their listings stop working
      * rather than on it.
      */
+    /**
+     * The fifth refusal both of this controller's product forms make: the ready digital file itself.
+     *
+     * The same two questions {@see refuseWhatBothOfThisApisProductFormsRefuse} asks of a preview file and of each posted
+     * digital file, asked of `digital_file_ready`, and written out twice in the same four lines. It could not travel with the
+     * other four: both forms ask it in the middle of building their product row, and those rows are built differently -- the
+     * add form assigns into `$productArray`, the edit form unions into it inside a branch of its own -- so only the refusal
+     * is shared, and only the refusal moves here.
+     *
+     * It is also what the first extraction got wrong, usefully: the four-refusal block created `$uploads` and both methods
+     * went on reading it HERE, forty lines later, so moving the block left this undefined. Two upload tests said so at once.
+     */
+    private function refuseAReadyDigitalFileTheInstallationWillNotTake(Request $request, ValidatorInstance $validator): void
+    {
+        $uploads = app(UploadsAnInstallationWillTake::class);
+        $digitalFile = $this->theUploadPostedUnder(request: $request, field: 'digital_file_ready');
+
+        if ($digitalFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $digitalFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
+        }
+        if ($uploads->theUploadsExtensionIsRefused(file: $digitalFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
+        }
+    }
+
+    /**
+     * The four refusals both of this controller's product forms make, after their own rules and before their figures are read.
+     *
+     * `add_new` and `updateProduct` each carried these 43 lines, the same code token for token apart from the line-wrapping of
+     * one `errors()->add()` call: no tax where the system taxes per product, a preview file over the installation's limit or of a
+     * refused extension, the same two questions of every posted digital file, and a selling price its own discount would swallow.
+     * The two forms' RULES differ on purpose -- the add form requires `images`, `thumbnail` and the market guard, the edit form
+     * bounds `code` against the stored product and ignores its own id -- so what is shared is the refusals and not the rules, and
+     * the validator the caller already built is what this takes.
+     *
+     * Everything here registers through `$validator->after()`, exactly as before, so the refusals are produced when the caller
+     * reads `errors()` and in the same order. `$taxData` is read here rather than passed in because both callers read it for
+     * nothing else.
+     *
+     * The panel's two forms make the same four refusals and have their own owner, {@see
+     * \App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse}: a `FormRequest` trait, where `$this` IS the request. One
+     * owner for all four forms would have to take the request as an argument in both places; that is a larger change than this
+     * pass, and this method is deliberately the API's own.
+     */
+    private function refuseWhatBothOfThisApisProductFormsRefuse(Request $request, ValidatorInstance $validator): void
+    {
+        $taxData = $this->getTaxSystemType();
+        $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
+
+        if ($productWiseTax && (!isset($request['tax_ids']) || empty(json_decode($request['tax_ids'], true)))) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('tax', translate('Please_add_your_product_tax') . '!');
+            });
+        }
+
+        $uploads = app(UploadsAnInstallationWillTake::class);
+        $previewFile = $this->theUploadPostedUnder(request: $request, field: 'preview_file');
+        if ($previewFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
+        }
+        if ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
+        }
+
+        if ($request['product_type'] == 'digital') {
+            $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
+            $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
+            foreach ($digitalFileCombinations as $combinationKey => $combination) {
+                foreach ($combination as $item) {
+                    $string = $combinationKey . '-' . str_replace(' ', '', $item);
+                    $uniqueKey = strtolower(str_replace('-', '_', $string));
+                    $fileItem = $request->file('digital_files_' . $uniqueKey);
+
+                    if ($fileItem instanceof UploadedFile) {
+                        if ($uploads->theUploadIsOverTheInstallationsLimit(file: $fileItem)) {
+                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theLimitTheInstallationHas()));
+                        }
+                        if ($uploads->theUploadsExtensionIsRefused(file: $fileItem)) {
+                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
+                        }
+                    }
+                }
+            }
+        }
+
+        $discount = app(TheDiscountAProductFormPosts::class)->amountOff(
+            price: $request['unit_price'],
+            discount: $request['discount'],
+            discountType: $request['discount_type'],
+        );
+
+        if ($request['unit_price'] <= $discount) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('unit_price', translate('Discount can not be more or equal to the price!'));
+            });
+        }
+    }
+
     /**
      * The one product a request names, as this shop's and as its markets' (K-09).
      *
