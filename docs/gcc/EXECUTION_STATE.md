@@ -11389,6 +11389,16 @@ the pass-87 discount census described above, which no production file changed af
 duplicate net was re-measured twice, after the ten and after the eleventh. `php -l` is clean on all five files. All four
 gates exit 0 on the commit.
 
+## Round 19, the handoff of this stretch
+
+`db56f086`'s handoff is
+`docs/gcc/handoffs/2026-12-13-0130-round-19-eleven-shared-refusals-and-the-next-command.md`. Its §1 was read back
+from GitHub with `gh api` -- tip `db56f086f3d87eaa969371196bbbc85e050c1652`, pull request 228 open and draft, 201
+commits, 642 files, +64,721 / −7,327 -- and its §7 resolves the newest `pull_request` run for the branch rather than
+naming one, because the push that commits a handoff cancels the run the handoff would have named. §4 states plainly
+that no completed green run is cited for this branch yet, so the ~105 MET rows and the ALTER walk of `5eb513c3` still
+wait on one.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the
