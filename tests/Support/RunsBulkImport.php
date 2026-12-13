@@ -31,14 +31,10 @@ trait RunsBulkImport
         });
         DB::table('shops')->insert(['id' => 1, 'author_type' => 'admin', 'name' => 'In-house']);
         // Guarded: more than one world builder creates this table, and a test that builds two of them raised "table already exists" before a single assertion ran.
-        if (!Schema::hasTable('system_tax_setups')) {
-            Schema::create('system_tax_setups', function (Blueprint $table) {
-            $table->id();
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_default')->default(true);
-            });
-        }
-        DB::table('system_tax_setups')->insert(['id' => 1]);
+        // Through the one owner: this declared three of the eight columns, with `is_default` defaulting true where production
+        // defaults false. The row is written out rather than inherited from a default no reader of this file can see.
+        SystemTaxSetupsTable::createOnceAndWiden();
+        SystemTaxSetupsTable::seedTheDefaultSetup();
         Schema::create('taxes', function (Blueprint $table) {
             $table->id();
         });

@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\SystemTaxSetupsTable;
 use Tests\TestCase;
 use Throwable;
 
@@ -481,14 +482,9 @@ class SellerApiOrderScopingTest extends TestCase
 
         // Guarded: more than one world builder creates this table, and a test that builds two of them raised "table already exists" before a single assertion ran.
         if (!Schema::hasTable('system_tax_setups')) {
-            Schema::create('system_tax_setups', function (Blueprint $table) {
-            $table->id();
-            $table->string('tax_payer')->nullable();
-            $table->boolean('is_default')->default(false);
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_included')->default(false);
-            $table->timestamps();
-            });
+            // Through the one owner: this declared six of the eight columns, with `tax_payer` an unbounded string in place of
+            // `string(20)`, which MySQL measures and SQLite does not.
+            SystemTaxSetupsTable::createOnceAndWiden();
         }
 
         Schema::create('products', function (Blueprint $table) {

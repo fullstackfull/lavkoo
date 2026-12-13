@@ -27,6 +27,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsFulfillmentSchema;
 use Tests\Support\ReadsResolvedRouteMiddleware;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\SystemTaxSetupsTable;
 use Tests\TestCase;
 
 /**
@@ -137,13 +138,8 @@ class PlatformMaintenanceModeTest extends TestCase
             $table->string('shipping_type')->nullable();
         });
         // Guarded: more than one world builder creates this table, and a test that builds two of them raised "table already exists" before a single assertion ran.
-        if (!Schema::hasTable('system_tax_setups')) {
-            Schema::create('system_tax_setups', function (Blueprint $table) {
-            $table->id();
-            $table->boolean('is_default')->default(false);
-            $table->boolean('is_active')->default(true);
-            });
-        }
+        // Through the one owner: this declared three of the table's eight columns.
+        SystemTaxSetupsTable::createOnceAndWiden();
         Schema::create('meta_app_integrations', function (Blueprint $table) {
             $table->id();
             $table->string('app_type')->nullable();

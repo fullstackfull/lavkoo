@@ -108,18 +108,9 @@ trait CallsSellerProductApi
             $definition->string('tax_for', 30)->default('tax_for_orders')->nullable()->index();
             $definition->timestamps();
         });
+        // This world owns its tables, so it drops first; the columns come from the one owner, which is production's eight.
         Schema::dropIfExists('system_tax_setups');
-        Schema::create('system_tax_setups', function ($definition) {
-            $definition->id();
-            $definition->string('tax_type', 100)->default('order_wise');
-            $definition->string('country_code', 20)->nullable()->index();
-            $definition->string('tax_payer', 20)->nullable()->default('vendor');
-            $definition->tinyText('tax_ids')->nullable();
-            $definition->boolean('is_default')->default(false);
-            $definition->boolean('is_active')->default(true);
-            $definition->boolean('is_included')->default(false);
-            $definition->timestamps();
-        });
+        SystemTaxSetupsTable::createOnceAndWiden();
         Schema::create('tags', function ($definition) {
             $definition->id();
             $definition->string('tag');

@@ -11947,6 +11947,68 @@ fails if it returns or if the undivided key comes back, and was confirmed red ag
 
 The output JSON is not committed: nothing reads it, and it is a measurement of one run.
 
+## Round 19, hundred and thirty-eighth pass -- ten fixtures declared one tax table, and two wrote a default production never writes
+
+`Modules/TaxModule`'s `system_tax_setups` is read through `VatTaxManagement`, which the product forms, the three
+tills, the bulk import and the storefront checkout all reach, so nearly every world builder in this harness has to
+create that table. Each one created it for itself. Measured in the tree on 2026-12-13, **ten** files held
+`Schema::create('system_tax_setups'`, in **five** shapes, against the eight columns of
+`Modules/TaxModule/database/migrations/2025_05_26_115043_create_system_tax_setups_table.php`, which no later
+migration alters:
+
+| shape | files |
+|---|---|
+| production's eight, correctly | `BuildsApiAddressSchema`, `BuildsTaxModuleWorld`, `CallsSellerProductApi` |
+| three -- `id`, `is_active`, `is_default` -- with `is_default` defaulting **true** | `BuildsProductCatalog`, `RunsBulkImport` |
+| three, with production's defaults | `PlatformMaintenanceModeTest`, `StaffBulkImportTest`, `BulkImportTargetsAChosenCountryTest` |
+| five, `tax_type` nullable with no default and `is_active` defaulting **false** | `BuildsApiConfigWorld` |
+| six, `tax_payer` an unbounded string in place of `string(20)` | `SellerApiOrderScopingTest` |
+
+Nine of the ten are wrapped in `if (!Schema::hasTable('system_tax_setups'))`, so in a test that builds two worlds the
+one that runs FIRST decides the shape, and the narrowest of them declares three columns of eight. The five nobody
+declared are then read as their own names on SQLite and refused on MySQL -- the mechanism
+`AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest` measures and the one that cost two CI rounds in a day in the
+hundred and thirty-third pass.
+
+The two wrong DEFAULTS are the worse half, because no engine complains about either. A row inserted as `['id' => 1]`
+came out of the three-column fixture with `is_default = 1`, which production would have written `0`, and out of the
+five-column one with `is_active = 0`, which production would have written `1`. A query for "the default, active
+set-up" therefore answered differently in a test than in the application, on every engine, and nothing in either
+file said so.
+
+`tests/Support/SystemTaxSetupsTable.php` now owns the declaration: production's eight columns with production's
+lengths, nullability and defaults; `createOnceAndWiden()`, which creates the table when it is absent and otherwise
+ADDS whichever of the eight a narrower fixture left out, so a builder that runs second is no longer shadowed by one
+that ran first; and `seedTheDefaultSetup()`, which writes the row's four flags out rather than inheriting them from a
+column default no reader of the test can see. All ten call sites now call it, each keeping a line that says what it
+had declared.
+
+`OneFixtureDeclaresSystemTaxSetupsTest` holds it: no other test file may declare the table, both files that may must
+still do so, the owner must declare every column `ColumnTypeFidelity::production()` reports for it, a planted
+three-column table must come back widened, and the three drifted figures are read off a built table rather than off
+the source that claims them -- `is_default` 0, `is_active` 1, `tax_type` `order_wise`. The widening case is why the
+guard is its own exception: it plants the narrow shape on purpose.
+
+This is a harness-fidelity change and no application file is touched by it.
+
+The hand-built net of 87 files plus `tests/Unit/Architecture` -- the local tool answers "no changed files outside
+tests/" for a change that is only fixtures, so the net was assembled by hand from the callers of the ten rewired
+files -- ran 2,280 tests and found exactly two things, both in this harness and neither in the application.
+
+`NoTextOrJsonColumnIsGivenADefaultTest` read the owner's `addOne()` as a TEXT column given a default. It splits
+source on `;` on purpose, so that a chain written over several lines is read whole, and the eight arms of a `match`
+expression are one statement: `tax_ids`' `tinyText` and `tax_type`'s `default('order_wise')` arrived at the guard
+together. The guard cannot tell alternatives apart and should not try, so `addOne()` is a `switch` now, with each
+declaration its own statement, and says in a comment why.
+
+`FixturesKeepProductionsNullabilityTest` reported `BuildsApiConfigWorld` at 3 divergences where the census allows 3
+and the file now has 2: that world had declared `tax_type` nullable where production declares it NOT NULL with a
+default, and calling the owner closed it. The row is lowered to 2 with the reason on it, moved into the twos where
+the census keeps them, and `DIVERGENCES_TODAY` 956 -> 955 with `LAXER_TODAY` 708 -> 707. That ratchet fires on any
+reduction by design: the census is a measurement, not a ceiling to sit under.
+
+`tests/Unit/Architecture` is 523 tests green after both.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

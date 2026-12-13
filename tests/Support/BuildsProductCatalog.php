@@ -374,13 +374,12 @@ trait BuildsProductCatalog
         // The product forms re-write a product's tax links through `VatTaxManagement::getUpdateTaxData()`, so the panel's own update
         // action cannot be driven at all without these three. Guarded, because more than one world builder creates them and a test that
         // builds two raised "table already exists" before a single assertion ran.
-        if (!Schema::hasTable('system_tax_setups')) {
-            Schema::create('system_tax_setups', function (Blueprint $table) {
-                $table->id();
-                $table->boolean('is_active')->default(true);
-                $table->boolean('is_default')->default(true);
-            });
-            DB::table('system_tax_setups')->insert(['id' => 1]);
+        // Through the one owner, after this fixture declared THREE of the table's eight columns -- and `is_default` defaulting true
+        // where production defaults false, so the row below came out as the default setup in a test and would not have in production.
+        $taxSetupWasAbsent = !Schema::hasTable('system_tax_setups');
+        SystemTaxSetupsTable::createOnceAndWiden();
+        if ($taxSetupWasAbsent) {
+            SystemTaxSetupsTable::seedTheDefaultSetup();
         }
         if (!Schema::hasTable('taxes')) {
             Schema::create('taxes', function (Blueprint $table) {

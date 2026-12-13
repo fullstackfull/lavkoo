@@ -25,7 +25,7 @@ use Tests\TestCase;
  *
  *  - **Laxer** -- the fixture allows NULL where production does not. A test can write a row the live database refuses,
  *    so whatever the test then proves is proved of data that cannot exist. This is the `order_details_id` case, and it
- *    is 708 of the 956 below.
+ *    is 707 of the 955 below.
  *  - **Stricter** -- the fixture refuses NULL where production allows it. A test cannot build a row production has, so
  *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 248.
  *
@@ -34,8 +34,8 @@ use Tests\TestCase;
  *
  * ## Why a census and not an inventory
  *
- * 956 divergences over 200 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
- * naming each with its reason, as the shared type guard does, would be 956 entries nobody reads, and closing them is
+ * 955 divergences over 200 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
+ * naming each with its reason, as the shared type guard does, would be 955 entries nobody reads, and closing them is
  * 200 files of work that cannot be one increment. So this is a ratchet, in the shape its inline sibling already uses:
  * a count that rises fails, a file that appears fails, and a file that is cleaned must have its row lowered or
  * deleted. The backlog can only shrink, and today's state cannot grow quietly while it does.
@@ -65,10 +65,10 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
     private const PRODUCTION_COLUMNS_AT_LEAST = 1800;       // 1,914 today
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 956;
+    private const DIVERGENCES_TODAY = 955;
 
-    /** How the 956 split by direction, so the docblock's two numbers are checked and not just written. */
-    private const LAXER_TODAY = 708;
+    /** How the 955 split by direction, so the docblock's two numbers are checked and not just written. */
+    private const LAXER_TODAY = 707;
     private const STRICTER_TODAY = 248;
 
     /**
@@ -183,7 +183,6 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Storefront/ProductDestinationPermissionScreenTest.php'                         => 3,
         'tests/Feature/Storefront/StorefrontStopBrowsingTest.php'                                     => 3,
         'tests/Feature/StrictModeTest.php'                                                            => 3,
-        'tests/Support/BuildsApiConfigWorld.php'                                                      => 3,
         'tests/Support/BuildsCustomerAuthSchema.php'                                                  => 3,
         'tests/Support/BuildsSellerWithdrawSchema.php'                                                => 3,
         'tests/Support/BuildsStorefrontCatalog.php'                                                   => 3,
@@ -209,6 +208,9 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Storefront/ThemeBannerWritesStayInsideTheMarketTest.php'                       => 2,
         'tests/Feature/Wallet/WalletLedgerCharacterizationTest.php'                                   => 2,
         'tests/Feature/Wallet/WithdrawBoundaryCharacterizationTest.php'                               => 2,
+        // 3 -> 2 on 2026-12-13: `system_tax_setups.tax_type` was declared nullable here where production declares it NOT NULL
+        // with a default; this world now calls `SystemTaxSetupsTable::createOnceAndWiden()`, which carries production's shape.
+        'tests/Support/BuildsApiConfigWorld.php'                                                      => 2,
         'tests/Support/BuildsMyFatoorahSchema.php'                                                    => 2,
         'tests/Support/BuildsPilotServerSchema.php'                                                   => 2,
         'tests/Support/BuildsRestCustomerAuthSchema.php'                                              => 2,
