@@ -41,6 +41,13 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * {@see \App\Services\Marketplace\SellerMarketScope::narrowQuery()} or in the grant it reads, which is why a new shape has to
      * be added here deliberately rather than invented at a call site.
      *
+     * `mayReadOrder(` is the ORDER bound and is here for a reason worth stating: `ofSeller(` above matches
+     * `OrderDetail::ofSeller()` as readily as `Product::ofSeller()`, so a method that reads an order LINE is measured as
+     * reaching a product. The bound an order-line read needs is the order's -- a line of an order the grant reaches is in scope
+     * by construction, and narrowing the line's product a second time would be a second rule for the same question. So the two
+     * reads of `OrderController` that `mayReadOrder()` gates are bound, and the thing that has to be checked is that each
+     * caller ANSWERS it: {@see self::test_every_order_read_that_asks_the_grant_also_refuses_on_its_answer()} below.
+     *
      * Three of them name a HELPER rather than the scope: `productOfThisShop()`, `ownsProduct()` and
      * `ownedClearanceProduct()` each ask the scope themselves and answer null for a product the grant does not reach, so a
      * method that refuses on their answer before it reads is bound. An indirection is only as honest as what checks the
@@ -52,7 +59,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
     private const THE_NARROWINGS = [
         'productOfThisShop(', 'narrowQuery(', 'narrowToTheWorkingMarket(', 'narrowByOrder(', 'ownsProduct(',
         'productIdsInTheGrant(', 'theGrantAsAWhereIn(', 'marketGuard(', 'anyProductOutsideTheGrant(',
-        'ownedClearanceProduct(',
+        'ownedClearanceProduct(', 'mayReadOrder(',
     ];
 
     /**
@@ -121,6 +128,54 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
     }
 
     /**
+     * Every method of the seller API that asks `SellerMarketScope::mayReadOrder()` also refuses on its answer.
+     *
+     * The order bound is a question and not a clause, so a caller that asked it and read on regardless would be measured as
+     * bound by {@see self::THE_NARROWINGS} while answering another market's order. Measured 2026-12-13: four methods of
+     * `OrderController` ask it -- `invoice`, `shipmentHolds`, `breakdown`, `details` -- and all four answer
+     * `order_not_found`. The driven proof that each really answers 404 is in
+     * {@see \Tests\Feature\Security\SellerMarketRowBoundTest}; this is the cheap half, and it is what makes a FIFTH caller
+     * that forgets the refusal red in the commit that writes it.
+     */
+    public function test_every_order_read_that_asks_the_grant_also_refuses_on_its_answer(): void
+    {
+        $askers = [];
+
+        foreach (glob(base_path(self::DIRECTORY) . '/*.php') ?: [] as $file) {
+            $relative = self::DIRECTORY . '/' . basename($file);
+
+            foreach ($this->methodsOf(file: $relative) as $method => $body) {
+                if (!str_contains($body, 'mayReadOrder(')) {
+                    continue;
+                }
+
+                $askers[] = str_replace('.php', '', basename($file)) . '::' . $method;
+
+                $this->assertStringContainsString(
+                    'order_not_found',
+                    $body,
+                    "{$relative} :: {$method}() asks the grant whether it may read this order and must ANSWER that: a caller "
+                    . 'that reads on past a false answers another market\'s order with the market bound apparently in place',
+                );
+            }
+        }
+
+        sort($askers);
+
+        $this->assertSame(
+            [
+                'OrderController::breakdown',
+                'OrderController::details',
+                'OrderController::invoice',
+                'OrderController::shipmentHolds',
+            ],
+            $askers,
+            'the methods that ask the order grant are exactly these four: a new one is a line to add here, in the commit that '
+            . 'writes it, so that its refusal is checked too',
+        );
+    }
+
+    /**
      * The clearance sale's three writes -- the status switch, the discount write and the delete -- each read one row through
      * `ClearanceSaleController::ownedClearanceProduct()` and answer `clearance_product_not_found` when it is null. That helper
      * is the bound for all three, and `ownedClearanceProduct(` is in self::THE_NARROWINGS because of it.
@@ -162,7 +217,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
     }
 
     /**
-     * The rest of the surface, as measured rather than as hoped. Fourteen methods of nine other controllers reach a product, an
+     * The rest of the surface, as measured rather than as hoped. Twelve methods of eight other controllers reach a product, an
      * order line or a row that hangs off one with the shop clause alone, and they are a separate increment: each needs its own
      * driven case, some read rows that carry no market of their own, and one (`ProductBarcodeSheetController::show`) is reached
      * by a signed link rather than by a token, so what should bound it is a different question.
@@ -170,7 +225,10 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * The list is a ratchet and not a blessing. It fails when it GROWS, so the next unbound read anywhere on this surface is red
      * in the commit that writes it; and it fails when it shrinks, so closing one means editing this list in the same commit.
      *
-     * Measured 2026-12-13 on this branch, and shortened by five the same day: the shop's REVIEW surface
+     * Measured 2026-12-13 on this branch, and shortened by seven the same day. Two of the seven were a measurement and not a
+     * gap: `OrderController::details` and `::shipmentHolds` read an order LINE through `OrderDetail::ofSeller()`, which this
+     * census could not tell from a product read, and both already refused on `SellerMarketScope::mayReadOrder()` before they
+     * read anything -- so what they needed was the token above and a driven case, not a bound. The other five: the shop's REVIEW surface
      * (`SellerController::shop_product_reviews`, `::shop_product_reviews_status`, `::shopProductReviewReply`) now asks
      * `SellerMarketScope::narrowQuery()` of every product it reaches, and the CLEARANCE SALE surface asks
      * `anyProductOutsideTheGrant()` before it writes -- `ClearanceSaleController::addClearanceProduct` of the ids it was
@@ -182,8 +240,6 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * @return list<string>
      */
     private const STILL_UNBOUND_ELSEWHERE = [
-        'OrderController::details',
-        'OrderController::shipmentHolds',
         'POSCartController::getTaxAmountCart',
         'POSController::isDigitalProductExist',
         'POSController::ownedCartProduct',
@@ -219,7 +275,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
         $this->assertSame(
             self::STILL_UNBOUND_ELSEWHERE,
             $measured,
-            'the unbound reads of the seller API are exactly the fourteen this test records: a new one is a gap of this commit, '
+            'the unbound reads of the seller API are exactly the twelve this test records: a new one is a gap of this commit, '
             . 'and one that is gone is a line to delete from the list in the commit that closed it',
         );
     }

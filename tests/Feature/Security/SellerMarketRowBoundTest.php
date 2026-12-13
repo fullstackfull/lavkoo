@@ -8,7 +8,9 @@ use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -126,6 +128,9 @@ class SellerMarketRowBoundTest extends TestCase
         // windows, and a suite that passes only when it runs first is worse than one that fails.
         Carbon::setTestNow();
 
+        // Created by one case only, and dropped whether or not that case reached its own last line.
+        Schema::dropIfExists('provider_fulfillments');
+
         $this->dropTheSellerCentreTables();
         $this->dropTheMarketGrantTable();
         $this->tearDownSellerMarketWorld();
@@ -144,11 +149,23 @@ class SellerMarketRowBoundTest extends TestCase
      * Every shape of reading one order by its id. Each is a route of its own, and before this each answered 200 with another
      * market's record while `orders/list` on the same token refused it.
      *
+     * The last was added when the source census was corrected rather than when a bound was: `OrderController::details` and
+     * `::shipmentHolds` already refused on `SellerMarketScope::mayReadOrder()`, and
+     * {@see \Tests\Unit\Architecture\TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest} had been reading
+     * `OrderDetail::ofSeller()` as a product read with no narrowing. `details` has exactly one route of its own
+     * (`routes/rest_api/v3/seller.php:229`, `orders/{id}`) -- measured: `orders/details/{id}` is not one, because
+     * `products/details/{id}` at line 179 belongs to the product controller.
+     *
      * @return array<string, array{0: string}>
      */
     public static function singleOrderReads(): array
     {
-        return ['the order detail' => ['%d'], 'its financial breakdown' => ['%d/breakdown'], 'its invoice' => ['%d/invoice']];
+        return [
+            'the order detail' => ['%d'],
+            'its financial breakdown' => ['%d/breakdown'],
+            'its invoice' => ['%d/invoice'],
+            'why its shipment is held' => ['%d/shipment-holds'],
+        ];
     }
 
     #[DataProvider('singleOrderReads')]
@@ -171,6 +188,59 @@ class SellerMarketRowBoundTest extends TestCase
                 "orders/{$shape} must carry nothing of an order in a market the token was not granted",
             );
         }
+    }
+
+    /**
+     * The reason a shipment is held is written by the dispatcher and says why a seller's parcel has not left. It belongs to the
+     * order, so a token granted Saudi alone must not be told why a Kuwaiti order of the same shop is held -- and a 404 alone
+     * would not show that: `SellerHeldShipments::ofOrder()` answers an empty list when the table is absent, so a case with no
+     * held rows at all passes whether the bound is there or not. This one puts a hold on each side of the grant and names the
+     * text.
+     */
+    public function test_the_reason_a_shipment_is_held_is_told_only_for_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+        $this->createTheFulfillmentTable();
+
+        DB::table('provider_fulfillments')->insert([
+            ['reference' => 'PF-101', 'order_id' => 101, 'status' => 'held', 'hold_reason' => 'held_inside_the_grant'],
+            ['reference' => 'PF-102', 'order_id' => 102, 'status' => 'held', 'hold_reason' => 'held_outside_the_grant'],
+        ]);
+
+        $inside = $this->sellerApi('get', 'orders/101/shipment-holds');
+
+        $inside->assertStatus(200);
+        $this->assertSame(
+            ['held_inside_the_grant'],
+            array_column((array) $inside->json('holds'), 'reason_code'),
+            'the hold of an order the grant reaches is told',
+        );
+
+        $outside = $this->sellerApi('get', 'orders/102/shipment-holds');
+
+        $outside->assertStatus(404);
+        $this->assertStringNotContainsString(
+            'held_outside_the_grant',
+            $outside->getContent(),
+            'why another market\'s shipment is held is not told to a token that was not granted that market',
+        );
+    }
+
+    /** `provider_fulfillments` as `SellerHeldShipments` reads it: the four columns and nothing invented. */
+    private function createTheFulfillmentTable(): void
+    {
+        Schema::dropIfExists('provider_fulfillments');
+
+        Schema::create('provider_fulfillments', function (Blueprint $table): void {
+            $table->id();
+            $table->string('reference')->nullable();
+            $table->unsignedBigInteger('order_id');
+            $table->string('provider')->nullable();
+            $table->string('status')->default('pending');
+            $table->string('hold_reason')->nullable();
+            $table->text('last_error_message')->nullable();
+            $table->timestamps();
+        });
     }
 
     public function test_the_order_detail_answers_exactly_the_orders_the_order_list_answers(): void

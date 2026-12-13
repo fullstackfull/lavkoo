@@ -12624,6 +12624,41 @@ barcode sheet (reached by a signed link rather than a token, so what should boun
 activity feed, four `SellerController` reads including `shop_info`'s single figures, the finance pricing policy, the inventory
 overview and the return product names.
 
+## Round 19, hundred and fiftieth pass -- two "unbound" order reads were the census reading an order line as a product
+
+`OrderController::details` and `::shipmentHolds` were the next two names on the seller API's ratchet, and **neither was a
+gap.** Both already refuse on `SellerMarketScope::mayReadOrder()` before they read anything: `details` takes `collect()` instead
+of the lines and answers `order_not_found`, `shipmentHolds` ANDs it into `$isTheirs` and answers the same. What put them on the
+list was the census's own reading: `A_PRODUCT_READ` holds `ofSeller(`, and that matches `OrderDetail::ofSeller()` exactly as
+readily as `Product::ofSeller()`, so a method that reads an order LINE was measured as reaching a product with no narrowing.
+
+The bound an order-line read needs is the ORDER's. A line of an order the grant reaches is in scope by construction -- that is
+what `narrowOrders()` means -- and narrowing the line's product a second time would be a second rule for one question, which is
+the thing this axis has been collapsing all round. So `mayReadOrder(` joins `THE_NARROWINGS` and the ratchet goes **14 -> 12**,
+over eight controllers rather than nine.
+
+**A question is not a clause, and that is the risk the token carries.** `narrowQuery()` cannot be ignored: it is applied to the
+query or it is not there. `mayReadOrder()` can be asked and its answer dropped, and the census would read that method as bound.
+So `test_every_order_read_that_asks_the_grant_also_refuses_on_its_answer` globs the directory, collects every method whose body
+names it, asserts each also names `order_not_found`, and asserts the list of askers is **exactly** the four measured today:
+`invoice`, `shipmentHolds`, `breakdown`, `details`. A fifth caller is a line to add in the commit that writes it, and its refusal
+is checked the moment it is. Teeth: renaming one caller's refusal key to anything else turns the test red and names the method.
+
+Driven, because the source half proves nothing on its own. `singleOrderReads` gained `%d/shipment-holds`, so the held-shipment
+route is now driven for the market bound as well as for seller ownership (`SellerApiOrderLineOwnershipTest` had the latter). A
+404 alone would not have been enough: `SellerHeldShipments::ofOrder()` answers an empty list when `provider_fulfillments` is
+absent, so a case with no held rows passes whether the bound is there or not. `test_the_reason_a_shipment_is_held_is_told_only_for_the_granted_markets`
+builds the table as the service reads it, holds one shipment on each side of the grant, and names the text: the granted order's
+`held_inside_the_grant` is answered, the Kuwaiti order's `held_outside_the_grant` appears nowhere in a 404 body. Why a seller's
+parcel has not left is the dispatcher's words about one order, and a token granted Saudi alone has no business reading Kuwait's.
+
+**Teeth, each bound removed on its own:** `shipmentHolds` 2 failures (the route shape and the hold's text), `details` 1.
+`SellerMarketRowBoundTest` is **79 tests / 316 assertions** green (77 before), the census **32 / 189** (31 before).
+
+One correction measured rather than assumed: `orders/details/{id}` is NOT a route. `routes/rest_api/v3/seller.php:179` is
+`products/details/{id}` on the PRODUCT controller, and `details` of the order controller has exactly one route, `orders/{id}` at
+line 229. The shape was added to the provider, measured as a 404 on a granted order, and removed.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
