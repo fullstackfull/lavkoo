@@ -2000,6 +2000,12 @@ return [
 
     'tests' => [
         'language_file_writes_are_failures' => filter_var(env('GCC_TEST_LANGUAGE_FILE_WRITES_ARE_FAILURES', false), FILTER_VALIDATE_BOOLEAN),
+        // ON by default, and the only switch of this config that is ON without being installation behaviour: it is read by
+        // `Tests\Support\RefusesASilentColumnRead` in a test's set-up and by nothing else, so no application code, no route, no
+        // screen and no job can reach it. What it decides is whether the SUITE fails a test that read a column no table in its
+        // world declares -- the one fixture mistake SQLite answers with the column's own name instead of refusing, which cost this
+        // branch two CI round trips in one day on run 49053974875 (`taxables.tax_for` and `sellers.stock_limit`). Shipping it off
+        // would be shipping the gate off, which is the whole of it; a Saudi installation is unchanged to the line either way.
         'silent_column_reads_are_failures' => filter_var(env('GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES', true), FILTER_VALIDATE_BOOLEAN),
     ],
 

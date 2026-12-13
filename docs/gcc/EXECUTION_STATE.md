@@ -12756,6 +12756,104 @@ was the line pinned in pass 151 to go red the day this was done. It went red, an
 to leave empty. The file's own run-time check stays: the guards read TEXT, and only building the table shows that the
 engine refuses the row.
 
+## Round 19, hundred and fifty-third pass -- the verdict every test asks for, and what the suite answered
+
+Card 250 built the instrument and wired it into ONE fixture trait and two test files, which left the rest of the suite
+unmeasured -- `tests/Feature` alone is 24,683 tests, counted here rather than guessed. Pass 134 wrote down what turning it
+on waited for, and both halves are answered here.
+
+**The hatch, which is what made a global verdict safe.** A test that reads a missing column ON PURPOSE now says so:
+`readsAMissingColumnOnPurpose($because)`. Two tests in the tree do, and the second was found by the measurement rather
+than by reading -- `AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest`, the test that PROVES the asymmetry by asking the
+engine what it says about `no_such_column`. The users are a census in `ASilentColumnReadIsRefusedLocallyTest`, asserted
+whole with `assertSame`, because a hatch nobody counts is an off switch.
+
+**Three narrowings, each measured rather than cautious.**
+
+| narrowing | the measurement behind it |
+|---|---|
+| SQLite only | a connection's own query grammar wraps `sellers.stock_limit` as `"sellers"."stock_limit"` on SQLite and as `` `sellers`.`stock_limit` `` on MySQL, read from the grammars themselves. The detector reads DOUBLE-QUOTED identifiers -- the same fact that makes the mistake silent on SQLite and loud elsewhere -- so on MySQL and MariaDB it has nothing to read and nothing to do: the engine refuses with `Unknown column` |
+| a test that has already failed is left alone | Laravel rethrows a teardown callback's exception after `tearDown`, so the verdict would replace the failure the test was written to report |
+| the statement log is keyed by the statement | a page that lists twenty products runs one select twenty times; the verdict reads text, so twenty copies cost twenty passes and say nothing the first does not |
+
+`gcc.tests.silent_column_reads_are_failures` ships **ON**, unlike `language_file_writes_are_failures` beside it: that
+one decides who is BLAMED for a restore that happens either way, this one IS the gate. Off wires nothing at all -- no
+listener, no teardown callback, no schema read -- which is what a session needs when it wants to watch the fallback
+branch itself. Nothing in `.github/workflows/ci.yml` or `phpunit.xml` sets the variable, so the default holds in CI; the
+MySQL jobs set `DB_CONNECTION: mysql`, where the verdict is inert by design, and the SQLite jobs get it.
+
+**Checks.** Every directory measured with the verdict ON, each read from the run's own
+summary. `tests/Feature/Security tests/Unit/Architecture tests/Unit/Ci`: **5,833 tests, 96,358 assertions, 0 failures**.
+`tests/Feature/Catalog`: **980 tests, 2,785 assertions**, one failure, which was the second hatch user and is now declared.
+`tests/Feature/Refund Wallet Coupon Money`: **1,178 tests, 48,141 assertions, 0 failures, 02:52.903** -- the same 1,178
+tests pass 134 measured at **159 failures** with the two false-positive families still open. The cost of the gate, on those
+same four directories with it off: **02:47.342**, the identical 48,141 assertions, so 5.6 s over 1,178 tests and no
+assertion of its own while it passes. `tests/Feature/Address`: **1,347 tests, 60 failures**, which is the next pass.
+
+The whole-suite half was measured by CI and not locally, after a local attempt showed why: `tests/Feature` alone is
+**24,683 tests** at about 2.3 a second here, near three hours, where the two SQLite shards of a dispatch run are
+complementary by construction -- one `--filter` of `SHARD_PATTERN` and one `--exclude-filter` of the same pattern -- and so
+are the whole suite between them. The local attempt was stopped at 1,123 tests with the tree clean (no stranded
+`resources/lang` writes, card 258's hazard), and its progress characters were mapped against `phpunit --list-tests` order
+rather than re-run, which named all 18 of its failures without spending the run again.
+
+`Tests\TestCase::setUp()` asks for the verdict LAST, after the world is built, so the log holds what the TEST ran and
+not what the set-up ran. The two explicit calls that started this -- `CallsSellerProductApi`, whose missing columns
+cost the two CI rounds of run 49053974875, and `TheMostPopularListIsAPageEveryEngineCanAnswerTest` -- are redundant now
+and are gone; `test_the_seller_api_fixture_asks_for_the_verdict` became `test_every_test_asks_for_the_verdict`, which
+reads `tests/TestCase.php` and asserts the switch ships on.
+
+## Round 19, hundred and fifty-fourth pass -- the verdict read an unquoted alias and SQLite's upsert row as missing columns
+
+The pass before this turned the verdict on for every test and measured `tests/Feature/Address` at **60 failures of 1,347**.
+Reading all 60 messages says they are the detector's own blind spots and not one fixture short of a column: the card opened
+on the theory that these suites rest on an inferred copy of `shipping_addresses` (16 columns) and `business_settings` (4),
+which both fixtures' docblocks admit, and the theory was wrong. Two shapes, 18 and 42 tests, and nothing else.
+
+**An alias a raw expression declares UNQUOTED and reads back QUOTED.** The address overview asks
+
+```sql
+select source, COUNT(*) as city_rows, MAX(source_updated_at) as snapshot_at, MAX(created_at) as loaded_at
+from "address_cities" where ("source" is null or "source" != ?) group by "source" order by "loaded_at" desc limit 1
+```
+
+`aliasesIn()` matched `/\bas\s+"([^"]+)"/i` alone -- the form Laravel's grammar builds when it quotes an alias for you. A
+raw expression written in the application quotes nothing, so `loaded_at` was introduced unquoted and read back quoted in
+the ORDER BY: the detector saw the quoted half and had nothing that introduced it. It now collects both spellings. The bare
+pattern also picks up the type of a `cast("x" as integer)`, which costs nothing, because a bare word is never reported and
+the only loss would be a statement that casts to a type AND reads a quoted column of that exact name.
+
+**SQLite's `excluded`.** The provider-city sync writes `... on conflict ("provider", "external_id") do update set
+"name_ar" = "excluded"."name_ar"`: `excluded` is the engine's name for the row the insert would have written, provided for
+the length of the statement and declared by no fixture -- the same kind of name as `rowid`, which `SQLITE_GIVES_EVERY_TABLE`
+already allows everywhere. This one is allowed only inside a statement carrying both `on conflict` and `do update`, on the
+reasoning `COLUMNS_THE_CATALOGUE_ANSWERS_WITH` already follows: a blanket allowance would accept a column genuinely named
+`excluded`. The columns read off the pseudo-table are the target's own and are answered by the world like any others.
+
+**Checks.** `ASilentColumnReadIsRefusedLocallyTest` **18 tests, 26 assertions** green -- three cases added, one per
+statement verbatim from the run, and `test_neither_narrowing_blinds_the_detector_to_a_real_missing_column`, which asserts an
+identifier nothing declares is STILL named inside each of the two newly allowed shapes, so neither allowance is a hole the
+next missing column slips through. `tests/Feature/Address` on the fixed tree: **1,347 tests, 6,028 assertions, 0 failures,
+1 skipped, 06:41.055**, against 1,347 / 6,088 / 60 before -- the 60-assertion difference is exactly the 60 teardown `fail()`
+calls that are gone. Working tree clean after both runs.
+
+Asked and answered in the same pass: no other engine-provided name source exists here to trip the same way. `json_each`,
+`json_tree`, `generate_series`, `fts5` and `matchinfo` appear nowhere in `app/` or `Modules/`.
+
+**And the switch itself was shipping on, undeclared.** `EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest` went red the moment
+`tests/Unit/Ci` was run on the tree that added `gcc.tests.silent_column_reads_are_failures`: "These switches ship ON and are
+not declared: GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES." It had been red since the commit that added the switch, because
+that commit's checks ran the directories the change touched and not this one -- the same shape as the register count of the
+pass before, and the reason the local net exists. The guard is right and the answer is its own mechanism: the switch is now
+named in `MAY_SHIP_ON` with the reason beside the line, as the other two are. The reason is that it is **not installation
+behaviour at all** -- read by `Tests\Support\RefusesASilentColumnRead` in a test's set-up and by nothing else, so no
+application code, route, screen or job can reach it, and the property the guard protects (nothing on an installation changes
+until a switch is turned on deliberately) is untouched by a switch no installation can read. Off would be the gate off,
+which is the whole of it. `commentAbove()` reads the contiguous `//` lines immediately above the switch's own line, so the
+reasoning sits there and not only in the section's block comment, where the next reader would have to go looking;
+`test_the_two_that_ship_on_still_carry_the_reason_beside_the_line` is renamed, because there are three. 4 tests /
+15 assertions, the same counts the tracker cites.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
