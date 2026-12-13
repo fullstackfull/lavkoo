@@ -12148,6 +12148,30 @@ has already settled that by finding the product through the grant. Giving the ed
 creation question of a product that exists. Two source cases hold it: one that the add form asks it and the edit
 form does not, and one that neither form has grown its own copy of the shared refusals again.
 
+**What the mechanical net said about all this, and the three corrections it took.** `which_tests_name.php` named 416
+files for the change and the run was **7,923 tests, 63,357 assertions, 1 failure**, in 35 minutes. The one failure was
+this extraction's own doing, and worth having: `EveryPostedFigureNoRuleSetNamesIsAccountedForTest` prints every posted
+value used as a number in a method whose own rule set does not name it, and the discount comparison had just moved out
+of two methods that DO name `unit_price` into one that names nothing. The figure is bounded -- both callers declare
+`'unit_price' => 'required|numeric|gt:0'` before they call, at 620 and 955 -- so the answer is a register entry saying
+where, exactly as the two rows for `TheVariantsASellerFormPosts::variantsPostedFor()` and
+`ProductService::getVariations()` already say it; this is the third instance of one blind spot, an owner with no rules
+reached only from callers that have them. Measured while writing it, on PHP 8.3.6, so the entry claims nothing it has
+not seen: a non-numeric word is FALSE against both `0.0` and `5.0`, so it neither crashes the comparison nor slips a
+discount past it, and `''` and `'-7'` are both TRUE, so they add a second message behind the one `required` and `gt:0`
+already added.
+
+Then `tests/Unit/Ci` was run on its own and found **two more failures the net had never seen**:
+`MigrationRegisterIsCompleteTest` and `ExecutiveAssessmentIsCurrentTest`, both of the "run the generator" kind, both
+fixed by running the generator they name. `MIGRATION_REGISTER.md` carries a per-migration count of the test files that
+exercise it (four counts moved by 1 or 2) and `EXECUTIVE_ASSESSMENT.md` carries how many distinct test files the
+criteria cite (335 to 337). Neither guard is in the net's 416, though four other files of that same directory are. The
+net's rule is "which tests NAME what this change touched", and these two name nothing: they regenerate a document from
+the whole tree. **Any** commit that adds a test file shifts them, whatever the test is about, so a net selected by
+naming can never reach them. That is the third time the selection rule rather than the run has been at fault -- after
+the census it missed, and its own file list that could not be run -- and the fix is a floor of whole-tree guards always
+appended to whatever the rule selects, measured rather than guessed.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
