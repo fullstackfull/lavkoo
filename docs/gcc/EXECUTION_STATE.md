@@ -12704,6 +12704,58 @@ rule with the needle composed so the guard does not have to exempt itself from i
 from a backup afterwards. The nullability census row went 5 -> 3 with the reason on the row, and `DIVERGENCES_TODAY`
 950 -> 948 and `LAXER_TODAY` 704 -> 702 with it, because that total is asserted against the rows.
 
+## Round 19, hundred and fifty-second pass -- the scanner could not read an owner class, for two reasons at once
+
+Pass 151 measured that `ColumnTypeFidelity::declarationsUnder('tests/Support')` attributed ZERO declarations to
+`provider_fulfillments`, and that of the 13 it attributed to `digital_product_variations` not one came from
+`DigitalProductVariationsTable`. That is the whole of the collapse this round has been doing: every shape moved into an
+owner class left the sight of the four guards that read kind, width, precision and nullability. This pass closes it,
+and what the closing changed is the finding.
+
+**Two reads were missing, and the first alone reaches neither owner that matters.**
+
+| the read | what it is | what it alone resolves |
+|---|---|---|
+| the delegation | the table in force at every `self::m(` / `static::m(` is collected in the same pass, and a declaration whose table is unread takes the table of the method it is declared in -- when that method is called under exactly one table. Two tables and it stays unread: a guess is worse than a gap | 11 of 171 unattributed declarations in `tests/Support`: the `addOne()` match arms of `DigitalProductVariationsTable` and `SystemTaxSetupsTable`, both called from inside a `Schema::table('t', ...)` that names the table |
+| the reserved word | `declare` is a PHP keyword, so `public static function declare(Blueprint $table)` is tokenized `T_DECLARE`, and `methodNameAt()` -- which asked for `T_STRING` -- answered null. `ProviderFulfillmentsTable`'s seven columns therefore had no METHOD either, not just no table, so the delegation had nothing to key on | the three owners' `declare()` bodies, which is where a shape is stated rather than widened |
+
+With both, 30 declarations across `ProviderFulfillmentsTable`, `DigitalProductVariationsTable` and
+`SystemTaxSetupsTable` are attributed, and `tests/Support` falls from 171 unattributed declarations to 141.
+
+**What it changed in the censuses: one entry, and not one row.** Measured on a patched copy before anything was
+written into the tree, then again in the tree: `production()` stays 1,914 columns -- migrations delegate to nothing, so
+25 declarations are unread there before and after, and the standard every fixture is held to did not move. Type
+divergences stay **0** in `tests/Support` and **319** in `tests`. Nullability stays **948**: 702 laxer, 246 stricter,
+over the same 200 files, with not one census row of
+`FixturesKeepProductionsNullabilityTest` changing. The three owner classes were already written against production's
+own shape; the guards simply could not see them.
+
+The one thing that did move is `HarnessMoneyColumnsMatchProductionTest::UNREADABLE`, whose
+`tests/Support/DigitalProductVariationsTable.php` entry claimed 2 unreadable declarations and was deleted -- the guard
+itself said so (`is listed as having 2 unreadable declaration(s) and has none: delete the entry`), and that entry's own
+reason ended "Teaching the scan that a method taking a `Blueprint` declares its own class's table would read both, and
+belongs in a change of its own". This is that change. `GrantsSellerMarkets`'s four stay unreadable: one closure there
+creates seventeen tables, so a column it adds belongs to all of them, which no delegation rule can resolve.
+
+**Checks.** `TheScannerReadsAnOwnerClasssDeclarationTest`, the new file, drives the scanner with four snippets and the
+tree: **5 tests / 9 assertions** green. The fidelity family together -- nullability, type, money, inline, TEXT-default,
+production-is-silent, both owner guards and the new one -- **51 tests / 212 assertions** green. The Architecture
+directory **541 tests / 2,309 assertions** green (536 before, +5). `tests/Unit/Ci` **413 tests / 74,601 assertions**
+green, after the register moved one count (42 -> 43 test files for
+`2026_12_14_100000_carry_three_decimals_on_provider_fulfillment_money.php`, which the new file's prose names).
+
+**Teeth, measured one read at a time.** With `methodNameAt()` put back to `T_STRING` only: exactly **3** failures --
+the reserved-word snippet, the tree-wide attribution case, and `OneFixtureDeclaresProviderFulfillmentsTest`'s shape.
+With the delegation resolution removed instead: exactly **5** -- those three, the arrow-closure snippet, and the money
+guard's unreadable census, which is the one that forced the entry deletion. The scanner was restored from a backup
+after each and the 19 cases are green again.
+
+`OneFixtureDeclaresProviderFulfillmentsTest::test_the_fidelity_scanner_still_cannot_see_an_owner_classs_declaration`
+was the line pinned in pass 151 to go red the day this was done. It went red, and is now
+`test_the_fidelity_guards_read_this_owners_declaration`, asserting the seven columns and which four production refuses
+to leave empty. The file's own run-time check stays: the guards read TEXT, and only building the table shows that the
+engine refuses the row.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

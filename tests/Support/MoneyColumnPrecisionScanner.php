@@ -106,6 +106,7 @@ final class MoneyColumnPrecisionScanner
         $pendingTableIsUnread = false;
         $pendingMethod = null;
         $arrowTable = null;
+        $delegated = [];
         $depth = 0;
         $count = count($tokens);
 
@@ -160,6 +161,15 @@ final class MoneyColumnPrecisionScanner
                 continue;
             }
 
+            if ($token[0] === T_DOUBLE_COLON) {
+                $method = $this->ownMethodCalledAt(tokens: $tokens, index: $index);
+                $under = $arrowTable ?? $this->innermost(ofDepth: $tableOfDepth, depth: $depth);
+                if ($method !== null && $under !== null) {
+                    $delegated[$method][$under] = true;
+                }
+                continue;
+            }
+
             if ($token[0] === T_STRING && isset(self::COLUMN_TYPES[$token[1]]) && $this->isACallOn(tokens: $tokens, index: $index)) {
                 $declaration = $this->blueprintDeclaration(tokens: $tokens, index: $index, constants: $constants, type: self::COLUMN_TYPES[$token[1]]);
                 if ($declaration === null) {
@@ -188,7 +198,66 @@ final class MoneyColumnPrecisionScanner
             }
         }
 
+        $declarations = array_map(
+            fn (array $declaration): array => $this->tableOfTheCreateThatCallsIt(declaration: $declaration, delegated: $delegated),
+            $declarations,
+        );
+
         return array_map(fn (array $declaration): array => $this->withUnresolvedParts($declaration), $declarations);
+    }
+
+    /**
+     * The table of the `Schema::create` that CALLS this method, for a declaration made inside a method that is
+     * nobody's second argument.
+     *
+     * An owner class states its shape in `declare(Blueprint $table)` and builds it in
+     * `Schema::create('t', static fn (Blueprint $table) => self::declare($table))`. The method takes a Blueprint, so
+     * the scan reads its columns, but no string argument precedes it, so every column it declares was dropped. Both
+     * halves live in the one file, so the resolution needs no cross-file lookup: a method called under exactly one
+     * table declares that table's columns, and a method called under two is left unresolved rather than guessed at.
+     *
+     * @param  array<string, mixed>  $declaration
+     * @param  array<string, array<string, true>>  $delegated
+     * @return array<string, mixed>
+     */
+    private function tableOfTheCreateThatCallsIt(array $declaration, array $delegated): array
+    {
+        if (($declaration['table'] ?? null) !== null || ($declaration['method'] ?? null) === null) {
+            return $declaration;
+        }
+
+        $tables = array_keys($delegated[$declaration['method']] ?? []);
+        if (count($tables) !== 1) {
+            return $declaration;
+        }
+
+        $declaration['table'] = $tables[0];
+
+        return $declaration;
+    }
+
+    /** The name of the method in `self::name(` or `static::name(`, which is a call this file makes on itself. */
+    private function ownMethodCalledAt(array $tokens, int $index): ?string
+    {
+        $before = $this->previousMeaningful(tokens: $tokens, index: $index - 1);
+        if ($before === null || !is_array($tokens[$before])) {
+            return null;
+        }
+
+        $caller = $tokens[$before][1];
+        if ($caller !== 'self' && $caller !== 'static') {
+            return null;
+        }
+
+        $name = $this->nextMeaningful(tokens: $tokens, index: $index + 1);
+        $called = $name === null ? null : $this->wordAt(tokens: $tokens, index: $name);
+        if ($called === null) {
+            return null;
+        }
+
+        $parenthesis = $this->nextMeaningful(tokens: $tokens, index: $name + 1);
+
+        return $parenthesis !== null && $tokens[$parenthesis] === '(' ? $called : null;
     }
 
     /**
@@ -595,7 +664,25 @@ final class MoneyColumnPrecisionScanner
             $name = $this->nextMeaningful(tokens: $tokens, index: $name + 1);
         }
 
-        return $name !== null && is_array($tokens[$name]) && $tokens[$name][0] === T_STRING ? $tokens[$name][1] : null;
+        return $name === null ? null : $this->wordAt(tokens: $tokens, index: $name);
+    }
+
+    /**
+     * The identifier this token spells, whatever token the tokenizer gave it.
+     *
+     * PHP 7 let a class name its methods after reserved words, and the harness's owner classes use that:
+     * `ProviderFulfillmentsTable::declare()` is tokenized `T_DECLARE`, not `T_STRING`, so a reader that asks only for
+     * `T_STRING` learns neither the method a column is declared in nor the method a `self::` call names. Both halves
+     * of the owner pattern were invisible for that one reason.
+     */
+    private function wordAt(array $tokens, int $index): ?string
+    {
+        $token = $tokens[$index] ?? null;
+        if (!is_array($token)) {
+            return null;
+        }
+
+        return preg_match('/^[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*$/', $token[1]) === 1 ? $token[1] : null;
     }
 
     /** The innermost scope — the table being built, or the function being declared — that is still open at this depth. */

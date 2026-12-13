@@ -20,13 +20,14 @@ use Tests\TestCase;
  * copy as two columns that "allow NULL where production does not" -- a fixture that can write a row the live database
  * would refuse.
  *
- * **Why this file exists and a census row does not.** Moving the declaration into `Tests\Support` put it where no
- * fidelity guard can see it. MEASURED, not assumed: `ColumnTypeFidelity::declarationsUnder('tests/Support')` attributes
- * ZERO declarations to `provider_fulfillments`, because the scanner reads the table name from the `Schema::create` call
- * that encloses a declaration, and an owner class declares its columns in a `declare(Blueprint $table)` method that the
- * create calls. `DigitalProductVariationsTable` is in the same position, which is why lowering one census row by two did
- * not raise another. So the four guards that read kind, width, precision and nullability do not read this shape at all,
- * and the check has to be here: build the table and compare the BUILT column against production's own declaration.
+ * **Why this file exists and a census row does not.** Moving the declaration into `Tests\Support` first put it where no
+ * fidelity guard could see it. MEASURED at the time: `ColumnTypeFidelity::declarationsUnder('tests/Support')` attributed
+ * ZERO declarations to `provider_fulfillments`, for two reasons at once -- the scanner reads a table name from the
+ * `Schema::create` call that ENCLOSES a declaration, and an owner declares its columns in a method that create CALLS;
+ * and `declare` is a reserved word, so the method had no name the scanner could read either. Both were closed the same
+ * day, and `test_the_fidelity_guards_read_this_owners_declaration` holds the shape they now read. The check in this
+ * file stays all the same, because it is a different check: the guards read TEXT, and this one BUILDS the table and
+ * asks the engine, which is the only way a row production would refuse is shown to be refused.
  */
 class OneFixtureDeclaresProviderFulfillmentsTest extends TestCase
 {
@@ -151,18 +152,29 @@ class OneFixtureDeclaresProviderFulfillmentsTest extends TestCase
      * four fidelity guards see every owner class's shape, the census rows for them have to be measured afresh, and the
      * nullability case above becomes a second opinion rather than the only check.
      */
-    public function test_the_fidelity_scanner_still_cannot_see_an_owner_classs_declaration(): void
+    public function test_the_fidelity_guards_read_this_owners_declaration(): void
     {
-        $attributed = array_filter(
-            ColumnTypeFidelity::declarationsUnder('tests/Support'),
-            static fn (array $declaration): bool => ($declaration['table'] ?? null) === 'provider_fulfillments',
-        );
+        $nullability = [];
+        foreach (ColumnTypeFidelity::declarationsUnder('tests/Support') as $declaration) {
+            if (($declaration['table'] ?? null) === 'provider_fulfillments' && $declaration['column'] !== null) {
+                $nullability[$declaration['column']] = $declaration['nullable'];
+            }
+        }
 
         $this->assertSame(
-            [],
-            array_values($attributed),
-            'the scanner now attributes declarations to provider_fulfillments inside tests/Support, so the owner classes are '
-            . 'measurable: re-measure the census rows of FixturesKeepProductionsNullabilityTest and the type guard, and say so here',
+            [
+                'reference' => false,
+                'order_id' => false,
+                'provider' => false,
+                'idempotency_key' => false,
+                'status' => false,
+                'hold_reason' => true,
+                'last_error_message' => true,
+            ],
+            $nullability,
+            'the four fidelity guards read this file by text, and this is the shape they read. A column that stops being '
+            . 'attributed is a scanner that stopped following `Schema::create(..., fn () => self::declare($table))`, which '
+            . 'is how the whole of tests/Support was unmeasured until 2026-12-13',
         );
     }
 
