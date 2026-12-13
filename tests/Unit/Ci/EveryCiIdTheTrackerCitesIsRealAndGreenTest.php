@@ -35,7 +35,11 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
 
     private const TRACKER = 'docs/gcc/tracker';
 
-    private const IDS_COLLECTED = 307;
+    /**
+     * 307 on 2026-12-09, 320 on 2026-12-13: the thirteen added are run 49019096874 and the twelve jobs of it that the seven
+     * criteria raised to MET on the branch's first completed green run cite one by one.
+     */
+    private const IDS_COLLECTED = 320;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

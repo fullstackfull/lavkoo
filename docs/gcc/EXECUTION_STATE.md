@@ -11571,6 +11571,78 @@ untouched and is the next increment of the same card. `app/Http/Requests/Concern
 (`db56f086`) owns the *panel* forms' eleven shared refusals; that is a different pair of forms and does not cover
 these four.
 
+## Round 19, hundred and thirty-first pass -- the branch's first completed green run, and the seven criteria it proves
+
+**Run 49019096874 -- run number 1093, event `workflow_dispatch`, head `e1071846` -- concluded `success`: 60 jobs green,
+5 skipped, none failed, in 3h07m.** It is the FIRST completed green run this branch has had. Every earlier
+`pull_request` run was cancelled by the next push, which `.github/workflows/ci.yml:23-27` does by design, and the
+earlier dispatch runs were cancelled or still queued. `e1071846` is an ancestor of the tip, ten commits back.
+
+**The five skipped jobs are named rather than waved past, because two of them are still owed:** `Deployment overlay
+(artifact, deploys nothing)`, `What this change asks of a deployment`, `The storefront-flag ALTER on ${{
+matrix.engine }} (measurement, migrates nothing)`, `The six release stage packages build, apply and roll back on a
+copy of the baseline`, `Saudi baseline expectations unchanged`. They run on `pull_request` only, so a dispatch run
+cannot close them: **the ALTER walk of `5eb513c3` and the Saudi baseline still wait on a completed
+`pull_request` run**, and no row here was raised on either.
+
+**Seven criteria raised to MET. MET 1,574 -> 1,581, CODED 123 -> 116, MISSING unchanged at 78**, which is the
+honest shape of it: a run proves what was already built and closes nothing that was missing.
+
+| row | criterion, in short | tests cited |
+|---|---|---|
+| `axis-a`:777 | deleting an account retires it without orphaning orders or ledger rows | `AccountDeletionKeepsLedgerTest`, `AccountDeletionKeepsTheRowAnOrderNamesTest` |
+| `axis-d`:122 | the welcome discount a referred customer is quoted is the one they are charged | `OneReferralDiscountReaderTest`, `StorefrontShippingTypeTest` |
+| `axis-d`:175 | a product's own FLAT tax is charged as an amount, not as a percentage | `AFlatProductTaxIsAnAmountTest` |
+| `axis-d`:265 | a delivery is written against an order whose money is in, or the refusal says whose decision it is | `ADeliveryNeedsItsMoneyFirstTest` |
+| `axis-d`:266 | a status change refuses because of the order, not because of the kind of request | `ADigitalLineWithNoFileIsNotDeliveredTest` |
+| `axis-i`:129 | a KW customer's order is pushed and e-mailed from KW's own profile and template | six classes, including `AMarketsOwnEmailTemplateTest` and `OrderNotificationStorefrontTest` |
+| `axis-i`:409 | a translated key is asked for in the spelling the translators wrote | `AdminCouponMinimumMessageTest`, `NoWordIsAskedForInASpellingNoTranslatorWroteTest` |
+
+**The rule each flip had to pass, all four parts, or it was not flipped.** (1) The row's OWN stated blocker had to be
+the run alone -- each of the seven says so in its own words ("waits on a CI run of this head", "it is [CODED] until
+one does", "MET waits on a CI job reading this head"); where a row named a second reason that a run cannot touch, it
+stayed CODED. (2) The cited class had to EXIST at `e1071846` (`git cat-file -e`). (3) It had to be BYTE-IDENTICAL
+there and at the tip (`git diff --quiet e1071846 HEAD -- <file>`), so the run read the cases the row describes.
+(4) No production file the criterion covers may have changed in the ten commits since -- the fifteen files that did
+change are the two seller product controllers, the three report surfaces, the two panel product FormRequests and
+the two product repositories, and none of the seven criteria is about any of them. Every cited class was then
+re-run green on the tip locally before the flip was written: 202 tests / 653 assertions, with `resources/lang`
+unchanged after.
+
+**A correction to how the map must be read, found by using it.** `docs/gcc/tools/map_tests_to_ci_jobs.php` answers
+which job of a run WOULD have executed a class, from the workflow's shard pattern and the CURRENT tree. It says
+nothing about whether that class existed at the run's head -- asked about `AnEmptiedVariationAttributeDoesNotCollapseASellerFormTest`,
+written an hour before, it named five green jobs of a run from the day before. The tool is right about the shards and
+silent about history, so parts (2) and (3) above are git's work and not the tool's. The map is the index; it is not
+the evidence.
+
+**What was NOT flipped, and why, so the next session does not re-derive it.** 117 of the 124 CODED rows stay as they
+are. Most are held by something no run can close -- a switch that ships off, an owner decision, a reading on a
+device, a module in another repository. Four are held by something a LATER run will close and this one cannot:
+`axis-i`:208 and `axis-m`:429 each cite a test that CHANGED in the ten commits since `e1071846`
+(`AReminderIsNotRepeatedAfterARunThatDiedTest`, `ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest`,
+`OneExpenseFigureForTheScreenAndItsDocumentTest`, `AnEmptiedVariationAttributeDoesNotCollapseASellerFormTest`), so
+run 1093 read an older file or no file at all. `axis-b`:73's remaining half is a Flutter test that no backend job
+reads. `axis-j`:327 says "CODED until the CI run on `c9f67384` is read" and that head is not an ancestor of
+`e1071846`, besides which the row carries two residuals that are not a run. `axis-a`:257 names no test class at all,
+so there is nothing for a run to have executed.
+
+**The record was re-collected rather than hand-edited.** `docs/gcc/cited-ci-ids.json` went from 307 cited ids to 320
+-- the run and the twelve jobs the seven rows cite one by one -- by running its own tool, and
+`EveryCiIdTheTrackerCitesIsRealAndGreenTest::IDS_COLLECTED` was raised from 307 to 320 with the reason written on
+the constant. `EXECUTIVE_ASSESSMENT.md` was refreshed by `refresh_executive_assessment.php`, `STATUS.md`'s two
+headline figures were corrected to the counter's own, and `MIGRATION_REGISTER.md` was rebuilt by
+`build_migration_register.php`: three of its "N test files" counts moved by one, because `d18bb3d5` added a test
+file that reaches the products and orders tables. All 407 tests of `tests/Unit/Ci` are green after it
+(73,851 assertions).
+
+**One finding carded rather than claimed.** The mapper also reports
+`classes_the_tracker_names_that_are_not_in_the_tree`: **79 names**, four of which were checked by hand and are in no
+file (`AddressSnapshotSixCountryTest`, `AllGccSwitchesOffTest`, `CouponLimitTest`, `AuditTrailTest`). The guard
+written for exactly that hazard, `EveryTestACriterionNamesIsInTheTreeTest`, is GREEN with an exception list of
+three. So two instruments disagree by 76 names and nobody has read the difference; whether that is a stricter scan,
+the app repositories' Dart tests named in CamelCase, or genuinely stale citations is a measurement of its own.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

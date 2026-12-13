@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-09 00:37 UTC",
-    "asked_of_github": 2,
-    "ids_cited": 307,
+    "measured": "2026-12-13 02:16 UTC",
+    "asked_of_github": 320,
+    "ids_cited": 320,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -3540,6 +3540,19 @@
                 "axis-k-flutter-seller-app.md"
             ]
         },
+        "49019096874": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "e1071846",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
         "131221083251": {
             "kind": "job",
             "repository": "fullstackfull/lavkooappseller",
@@ -5480,6 +5493,145 @@
             "cited_in": [
                 "axis-a-six-country-base-and-customer-identity.md",
                 "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "150776336149": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "150776336239": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "150785313549": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Notification and localization tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "150785313553": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "150785313602": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment, security and customer tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md"
+            ]
+        },
+        "150785313618": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "150785313624": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "150785313652": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "150785313704": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "150785313710": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "150785313745": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Notification and localization tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "150785313796": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment, security and customer tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49019096874",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md"
             ]
         }
     }
