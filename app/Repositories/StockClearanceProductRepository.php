@@ -36,7 +36,10 @@ class StockClearanceProductRepository implements StockClearanceProductRepository
                 return $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
 
-        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit);
+        // The page the caller asked for, which this method declares and used to drop. Laravel's own resolver reads `page`,
+        // and both apps send the page as `offset`, so `paginate($dataLimit)` alone answered page 1 to every scroll. `page`
+        // still wins when a caller sends it, which is what the panel's "load more" endpoints send.
+        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
     }
 
     public function getListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
@@ -71,7 +74,7 @@ class StockClearanceProductRepository implements StockClearanceProductRepository
             });
 
         $filters += ['searchValue' => $searchValue];
-        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
+        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset))->appends($filters);
     }
 
     public function update(string $id, array $data): bool

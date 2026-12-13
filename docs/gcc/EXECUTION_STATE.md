@@ -11881,6 +11881,48 @@ Changing the figure a caller is answered with is an API change, and this pass fi
 TypeError, which is fixed. `most_popular_products` is the one of the three whose `offset` IS used -- `getTopRatedList()`
 slices by it -- and that is the one the owner now answers.
 
+## Round 19, hundred and thirty-sixth pass -- a page asked for as `offset` was answered page 1, for as long as the user scrolled
+
+The previous pass left two `offset` fields alone and wrote down why: the repositories behind them declare
+`?int $offset = null` and never read it, so the field described nothing the query did, and changing the figure a caller
+is answered with is an API change rather than a 500 fix. That restraint was right about the code and wrong about the
+consequence, which this pass MEASURED rather than argued.
+
+**The measurement.** Three clearance rows, one row a page, through the repository the seller app's clearance list uses:
+
+| asked | answered |
+|---|---|
+| `offset: 1` | `[1]` |
+| `offset: 2` | `[1]`, and `currentPage()` said **1** |
+| `page=2` in the request | `[2]` |
+
+Laravel's paginator takes its page from the request parameter named `page` and from nowhere else. `paginate($dataLimit)`
+with no page argument asks that resolver, so the `$offset` the method declares is dropped on the floor. Both Flutter
+applications send the page as `offset` -- **35 call sites** in the customer app, **25** in the seller app -- so every
+scroll of those lists re-appended the first page to itself. The seller app's clearance-sale list asks
+`?limit=10&offset=$offset` (`lib/features/clearance_sale/domain/repositories/clearance_sale_repository.dart`), and was
+handed rows 1-10 whatever it asked for.
+
+**The size of the family, and why only four files changed.** 240 repository methods declare an `$offset` and ignore it;
+three read it. But a method that is only ever called with `page` is already right: the panel's own "load more"
+endpoints read `$request->input('page', 1)` and pass it as `offset:`, and Laravel's resolver picks the same `page`
+parameter up, so they work by coincidence rather than by the argument. The defect is only where the page arrives under a
+name the resolver does not read. A census of the controllers narrowed that to five routes and four repositories:
+`StockClearanceProductRepository`, `RestockProductRepository`, `VendorWithdrawMethodInfoRepository` and
+`WithdrawalMethodRepository`. Their ten paginating methods now pass
+`paginate($dataLimit, ['*'], 'page', request()->get('page', $offset))` -- the shape **61 sites in this application
+already use**, which keeps an explicit `page` winning. The other 236 are left for the measurement that says which of
+them a caller reaches with an `offset`, because a guess at that scale is how a working list gets broken.
+
+`ClearanceSaleController::list` never passed the page at all, and now passes it through
+`PagedList::pageCountedFromOne()`. With the repository honouring it, both routes' echoed `offset` becomes the figure the
+query actually used, so the field pass 135 would not touch is now true instead of decorative.
+
+`ThePageAnAppAsksForIsThePageItIsAnsweredTest` is 8 tests / 13 assertions, **5 of the 8 red before the fix**, and holds
+the four engine-independent facts: the second page is the second row, the reported page is the page the rows came from,
+a caller that names no page gets the first, and an explicit `page` still wins. Its census keeps the four repositories
+honest -- a method in them that paginates without reading the page it declares is named by file and method.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

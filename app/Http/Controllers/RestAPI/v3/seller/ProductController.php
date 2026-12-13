@@ -1881,10 +1881,7 @@ class ProductController extends Controller
         return response()->json([
             'total_size' => $restockProducts->total(),
             'limit' => PagedList::sizeOrTheShopsDefault($request['limit']),
-            // Left exactly as it was, for the reason `ClearanceSaleController::list` gives: `getListWhereBetween()` declares
-            // `?int $offset` and ends in `$query->paginate($dataLimit)` without reading it, so this field describes nothing
-            // the query did and changing the figure a caller is answered with is an API change, not this defect's fix.
-            'offset' => (int)$request['offset'],
+            'offset' => PagedList::pageCountedFromOne($request['offset']),
             'data' => $restockProducts->items(),
         ], 200);
     }

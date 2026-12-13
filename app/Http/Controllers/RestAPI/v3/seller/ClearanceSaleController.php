@@ -44,8 +44,11 @@ class ClearanceSaleController extends Controller
                 }]);
             }],
             // `int|string $dataLimit` is not nullable and `getWebConfig()` answers null for a setting never written, so this
-            // was a TypeError on a shop that has not configured a page size (PagedList).
-            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit'])
+            // was a TypeError on a shop that has not configured a page size (PagedList). The page was not passed at all, and
+            // the seller app sends it as `offset` (`clearance_sale_repository.dart`: `?limit=10&offset=$offset`), which
+            // Laravel's own resolver does not read: every scroll was answered page 1.
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']),
+            offset: PagedList::pageCountedFromOne($request['offset']),
         );
 
         $stockClearanceProducts->map(function ($item) {
@@ -55,10 +58,7 @@ class ClearanceSaleController extends Controller
         return response()->json([
             'total_size' => $stockClearanceProducts->total(),
             'limit' => PagedList::sizeOrTheShopsDefault($request['limit']),
-            // Left exactly as it was. `getListWhere()` ends in `$query->paginate($dataLimit)` and never reads its own
-            // `$offset`, so the page comes from Laravel's `page` resolver and this field describes nothing the query did.
-            // Changing the figure a caller is answered with is an API change, not this defect's fix.
-            'offset' => (int)$request['offset'],
+            'offset' => PagedList::pageCountedFromOne($request['offset']),
             'products' => $stockClearanceProducts->items()
         ], 200);
     }
