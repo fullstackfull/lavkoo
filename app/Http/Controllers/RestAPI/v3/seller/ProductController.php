@@ -2028,27 +2028,15 @@ class ProductController extends Controller
     /**
      * The ids of this shop's products the grant reaches, or null while the request is not narrowed (K-09).
      *
-     * For the reads this API makes through a repository, where there is no query to hand {@see SellerMarketScope::narrowQuery()}
-     * and so no column to put the bound on: the two restock screens, whose table carries no market of its own -- a restock
-     * request belongs to the market its product does -- and the two dashboard lists.
-     *
-     * Null and not an empty list when the request is not narrowed, which is every seller while the switch is off: a caller can
-     * then tell "every product of this shop" from "no product at all", and nobody is handed an `IN` list of a whole catalogue
-     * to answer a question that had no bound on it.
+     * The reading itself, and why null rather than an empty list, is {@see SellerMarketScope::productIdsInTheGrant()}: the
+     * clearance-sale list asks the same question of the same service, so the two surfaces cannot answer it differently. This
+     * stays as a name the four call sites below read by.
      *
      * @return list<int>|null
      */
     private function productIdsInTheGrant(int|string $sellerId): ?array
     {
-        if ($this->sellerMarkets->boundGrant() === null) {
-            return null;
-        }
-
-        return $this->sellerMarkets
-            ->narrowQuery(Product::ofSeller(sellerId: $sellerId))
-            ->pluck('id')
-            ->map(fn (mixed $id): int => (int) $id)
-            ->all();
+        return $this->sellerMarkets->productIdsInTheGrant(sellerId: $sellerId);
     }
 
     /**

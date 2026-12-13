@@ -527,13 +527,6 @@ trait GrantsSellerMarkets
     }
 
     /**
-     * The tables the seller-centre screens read, which the installation dump owns and this repository does not.
-     *
-     * Built because a controller that answers 500 on a missing table cannot prove anything about narrowing: a refusal matrix over
-     * surfaces that throw before they reach a query stays green whether the narrowing is there or not. These are the columns the
-     * controllers and the models actually read, so each screen runs to its answer and the rows in it can be counted.
-     */
-    /**
      * The review tables, as production declares them.
      *
      * `reviews` hangs off a product and carries NO market and no seller of its own, so the three review endpoints of
@@ -572,6 +565,65 @@ trait GrantsSellerMarkets
         });
     }
 
+    /**
+     * The clearance-sale tables, as production declares them after the money widening.
+     *
+     * A clearance row carries NO market and no product owner of its own: it names a `product_id` and the shop that added it, so
+     * which market a clearance row belongs to is the market of its product, and every one of the five product reaches of
+     * `ClearanceSaleController` has to ask the grant to answer whose row it is (K-09).
+     *
+     * `added_by` and `setup_by` are NOT NULL, as `2024_11_02_075931_create_stock_clearance_products_table` and
+     * `2024_11_02_075917_create_stock_clearance_setups_table` declare them, and both `discount_amount` columns are
+     * DECIMAL(40,20): `2026_05_07_000001_update_all_decimal_columns_to_40_20.php` widened them from the 18,12 those migrations
+     * created, so a fixture at 18,12 would measure a precision the installation no longer has.
+     */
+    protected function createTheClearanceTables(): void
+    {
+        Schema::dropIfExists('stock_clearance_products');
+        Schema::dropIfExists('stock_clearance_setups');
+
+        Schema::create('stock_clearance_products', function (Blueprint $table) {
+            $table->id();
+            $table->string('added_by');
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
+            $table->boolean('is_active')->default(0);
+            $table->string('discount_type')->default('percentage')->nullable();
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
+        });
+
+        Schema::create('stock_clearance_setups', function (Blueprint $table) {
+            $table->id();
+            $table->string('setup_by');
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
+            $table->boolean('is_active')->default(0);
+            $table->string('discount_type')->default('percentage')->nullable();
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->string('offer_active_time')->nullable();
+            $table->time('offer_active_range_start')->nullable();
+            $table->time('offer_active_range_end')->nullable();
+            $table->boolean('show_in_homepage')->default(0);
+            $table->boolean('show_in_homepage_once')->default(0);
+            $table->boolean('show_in_shop')->default(1);
+            $table->timestamp('duration_start_date')->nullable();
+            $table->timestamp('duration_end_date')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
+        });
+    }
+
+    /**
+     * The tables the seller-centre screens read, which the installation dump owns and this repository does not.
+     *
+     * Built because a controller that answers 500 on a missing table cannot prove anything about narrowing: a refusal matrix over
+     * surfaces that throw before they reach a query stays green whether the narrowing is there or not. These are the columns the
+     * controllers and the models actually read, so each screen runs to its answer and the rows in it can be counted.
+     */
     protected function createTheSellerCentreTables(): void
     {
         foreach (self::SELLER_CENTRE_TABLES as $table) {

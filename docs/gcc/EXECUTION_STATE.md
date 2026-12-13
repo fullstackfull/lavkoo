@@ -12577,6 +12577,53 @@ afterwards, by the parent test's own `tearDown`, which is the mechanism demonstr
 assumptions about it: `php -r <code> <arg>` puts the first argument at `$argv[1]`, and `proc_get_status()` carries `termsig` only
 once a status reports the child stopped running, so the helper waits for the reap before reading it.
 
+## Round 19, hundred and forty-ninth pass -- the shop's clearance sale was the shop's, not the grant's (K-09)
+
+Five product reaches of `ClearanceSaleController` carried the shop clause and no market bound, so a token granted Saudi alone read,
+switched off, re-priced and **deleted** the clearance rows of the shop's products in every other market. A clearance row is like a
+review: it names a `product_id` and the shop that added it and carries no market of its own, so which market it belongs to is the
+market of its product, and the bound has to be asked of the product at every one of the five call sites.
+
+The worst of the five is the one that names no product at all. `deleteAllClearanceProduct` deleted by `['added_by' => 'vendor',
+'user_id' => $seller->id]`, so **one call took every other market's prices off sale** -- the only row-destroying gap found on this
+axis so far.
+
+`productIdsInTheGrant()` is now public on `SellerMarketScope` (line 557), where the two clearance call sites and the product
+controller's private helper all read it; that helper delegates rather than holding a second copy, and the census row that pinned it
+was re-pointed at `sellerMarkets->productIdsInTheGrant(` so a recursive self-call could not satisfy it. The repository takes the
+bound as a filter and not a column: `getListWhere` gained an `isset`-guarded `->when(..., whereIn('product_id', ...))`, and
+`delete()` splits `product_ids` out of its where array before applying it as a `whereIn`. Both are additive -- `null` while the
+request is not narrowed deletes and lists exactly what they always did -- which is what keeps the switch-off path untouched.
+
+`ownedClearanceProduct()` is the bound for the three writes that name one product (the status switch, the discount write, the
+delete): it asks `anyProductOutsideTheGrant()` and answers null, so each caller returns the `clearance_product_not_found` it
+already returned and another market's row is indistinguishable from a row that is not there.
+
+**The census needed a second look, not a quicker one.** Adding `ownedClearanceProduct(` to `THE_NARROWINGS` lets the source census
+read the three writes as bound, and the ratchet went 16 -> 14. But the indirection is NOT checked the way
+`productOfThisShop(` and `ownsProduct(` are: those are product reads themselves, so they sit in the census's own measured lists and
+a helper that stopped narrowing turns its own entry red. `ownedClearanceProduct()` reads a CLEARANCE row, so `unboundReadsIn()`
+never looks at it -- measured: taking the guard out leaves the census green. So
+`test_the_clearance_helper_three_writes_trust_asks_the_grant_itself` asserts its one line by name, and that the three callers both
+reach their row through it and answer its null; removing the guard turns that test red, which is what the claim in the docblock now
+says and what the measurement shows.
+
+Driven in `tests/Feature/Security/SellerMarketRowBoundTest`, which is 77 tests / 305 assertions green (71 before), against a
+`createTheClearanceTables()` built from production's own two migrations -- `added_by` and `setup_by` NOT NULL, and both
+`discount_amount` columns DECIMAL(40,20), as `2026_05_07_000001_update_all_decimal_columns_to_40_20.php` widened them from the
+18,12 the create migrations declare. Six cases: the list holds only the granted market's row and answers the count it answers, the
+add writes nothing for a product outside the grant, the three single-product writes each leave the ungranted row on sale with the
+discount it carried, and "remove every clearance product" removes the granted market's and leaves the other market's where it is.
+
+**Teeth, each bound removed on its own:** the list's `product_ids` 1 failure, the add's grant check 1, the helper's guard 3 (its
+three callers), the delete-all's `product_ids` 1, the repository's `getListWhere` half 1, the repository's `delete` half 1. The
+architecture census is 31 tests / 146 assertions green.
+
+Fourteen seller-API reads remain in `STILL_UNBOUND_ELSEWHERE`, over nine controllers: the two order reads, the four till reads, the
+barcode sheet (reached by a signed link rather than a token, so what should bound it is a different question), the analytics
+activity feed, four `SellerController` reads including `shop_info`'s single figures, the finance pricing policy, the inventory
+overview and the return product names.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

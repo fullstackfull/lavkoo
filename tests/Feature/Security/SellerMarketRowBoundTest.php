@@ -54,6 +54,13 @@ class SellerMarketRowBoundTest extends TestCase
 
     private const REVIEW_OUTSIDE = 9771;
 
+    /** The clearance setup of the shop, and the clearance row of each of its two products. */
+    private const CLEARANCE_SETUP = 9601;
+
+    private const CLEARANCE_INSIDE = 9611;
+
+    private const CLEARANCE_OUTSIDE = 9612;
+
     private const PRODUCT_INSIDE = 955;
 
     /** The restock request of the product in the ungranted market: the only row of the three restock endpoints that names it. */
@@ -81,6 +88,7 @@ class SellerMarketRowBoundTest extends TestCase
         $this->createTheDigitalCatalogueTables();
         $this->createTheSellerCentreTables();
         $this->createTheReviewTables();
+        $this->createTheClearanceTables();
 
         $this->insertSellerProduct(id: self::PRODUCT_INSIDE, sellerId: self::SELLER, market: 'SA', stock: 5, unitPrice: 10);
         $this->insertSellerProduct(id: self::PRODUCT_OUTSIDE, sellerId: self::SELLER, market: self::UNGRANTED_MARKET, stock: 777, unitPrice: 99999);
@@ -90,6 +98,25 @@ class SellerMarketRowBoundTest extends TestCase
         DB::table('reviews')->insert([
             ['id' => self::REVIEW_INSIDE, 'product_id' => self::PRODUCT_INSIDE, 'customer_id' => 1, 'comment' => 'in the grant', 'rating' => 5, 'status' => 1],
             ['id' => self::REVIEW_OUTSIDE, 'product_id' => self::PRODUCT_OUTSIDE, 'customer_id' => 1, 'comment' => 'outside the grant', 'rating' => 1, 'status' => 1],
+        ]);
+
+        // The shop's clearance sale: one setup and one row per product. Like a review, a clearance row carries no market of
+        // its own, so which of these a token reaches is decided by the product the endpoint reads through.
+        DB::table('stock_clearance_setups')->insert([
+            'id' => self::CLEARANCE_SETUP, 'setup_by' => 'vendor', 'user_id' => self::SELLER, 'is_active' => 1,
+            'discount_type' => 'percentage', 'discount_amount' => 5,
+        ]);
+        DB::table('stock_clearance_products')->insert([
+            [
+                'id' => self::CLEARANCE_INSIDE, 'added_by' => 'vendor', 'user_id' => self::SELLER,
+                'setup_id' => self::CLEARANCE_SETUP, 'product_id' => self::PRODUCT_INSIDE, 'is_active' => 1,
+                'discount_type' => 'percentage', 'discount_amount' => 5,
+            ],
+            [
+                'id' => self::CLEARANCE_OUTSIDE, 'added_by' => 'vendor', 'user_id' => self::SELLER,
+                'setup_id' => self::CLEARANCE_SETUP, 'product_id' => self::PRODUCT_OUTSIDE, 'is_active' => 1,
+                'discount_type' => 'percentage', 'discount_amount' => 5,
+            ],
         ]);
     }
 
@@ -300,6 +327,88 @@ class SellerMarketRowBoundTest extends TestCase
             0,
             DB::table('review_replies')->where('review_id', self::REVIEW_OUTSIDE)->count(),
             'a reply is not written to a review of a market the token cannot read',
+        );
+    }
+
+    /**
+     * The shop's clearance sale: a list, three writes that each name one product, and a delete that names none.
+     *
+     * Every one of them reached its row through `added_by`/`user_id` -- the shop clause -- and a clearance row names a product
+     * rather than a market, so a token granted Saudi alone read, altered and DELETED the clearance rows of the shop's products
+     * in every other market. The shop-wide delete is the worst of the five: one call took another market's prices off sale.
+     */
+    public function test_the_clearance_list_holds_only_the_granted_markets_rows(): void
+    {
+        $this->grantSaudiAlone();
+
+        $answer = $this->sellerApi('get', 'clearance-sale/product-list?limit=50&offset=1');
+
+        $answer->assertStatus(200);
+        $this->assertSame(
+            [self::CLEARANCE_INSIDE],
+            array_column((array) $answer->json('products'), 'id'),
+            'the clearance list must hold the granted market and nothing else',
+        );
+        $this->assertSame(1, $answer->json('total_size'), 'the count answered is the count of the rows answered');
+    }
+
+    public function test_putting_a_product_of_another_market_on_clearance_writes_nothing(): void
+    {
+        $this->grantSaudiAlone();
+        DB::table('stock_clearance_products')->delete();
+
+        $this->sellerApi('post', 'clearance-sale/product-add', [
+            'products' => [['id' => self::PRODUCT_OUTSIDE, 'discount_amount' => 5, 'discount_type' => 'percentage']],
+        ])->assertStatus(404);
+
+        $this->assertSame(
+            0,
+            DB::table('stock_clearance_products')->count(),
+            'a product of a market outside the grant is not put on clearance: a clearance row moves a price',
+        );
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: array<string, mixed>}>
+     */
+    public static function clearanceWritesThatNameOneProduct(): array
+    {
+        return [
+            'the status switch' => ['product-status-update', ['is_active' => 0]],
+            'the discount write' => ['product-discount-update', ['discount_amount' => 50, 'discount_type' => 'percentage']],
+            'the delete' => ['product-delete', []],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('clearanceWritesThatNameOneProduct')]
+    public function test_a_clearance_write_naming_another_markets_product_changes_nothing(string $route, array $payload): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->sellerApi('post', 'clearance-sale/' . $route, $payload + ['product_id' => self::PRODUCT_OUTSIDE])
+            ->assertStatus(404);
+
+        $row = DB::table('stock_clearance_products')->where('id', self::CLEARANCE_OUTSIDE)->first();
+
+        $this->assertNotNull($row, 'the clearance row of a market outside the grant is still there');
+        $this->assertSame(1, (int) $row->is_active, 'it is still on sale');
+        $this->assertSame(5.0, (float) $row->discount_amount, 'it still carries the discount it carried');
+    }
+
+    public function test_removing_every_clearance_product_removes_only_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->sellerApi('post', 'clearance-sale/all-product-delete')->assertStatus(200);
+
+        $this->assertSame(
+            [self::CLEARANCE_OUTSIDE],
+            DB::table('stock_clearance_products')->orderBy('id')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(),
+            '"remove every clearance product" is the granted markets\' every, and not the shop\'s: one call took the prices '
+            . 'of every other market off sale',
         );
     }
 

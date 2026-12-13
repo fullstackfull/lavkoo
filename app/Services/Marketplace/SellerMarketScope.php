@@ -541,6 +541,32 @@ final class SellerMarketScope
     }
 
     /**
+     * The ids of this shop's products that lie in the granted markets, or null while the request is not narrowed (K-09).
+     *
+     * For the reads this API makes through a REPOSITORY, where there is no query to hand {@see self::narrowQuery()} and so no
+     * column to put the bound on: the two restock screens and the two dashboard lists of the product controller, and the shop's
+     * clearance-sale list, whose own table carries no market -- a clearance row belongs to the market its product does.
+     *
+     * Null and not an empty list when the request is not narrowed, which is every seller while the switch is off: a caller can
+     * then tell "every product of this shop" from "no product at all", and nobody is handed an `IN` list of a whole catalogue to
+     * answer a question that had no bound on it. `isset($filters['product_ids'])` is false for null in the repositories that take
+     * this, which is the same thing said in their vocabulary.
+     *
+     * @return list<int>|null
+     */
+    public function productIdsInTheGrant(int|string $sellerId): ?array
+    {
+        if ($this->boundGrant() === null) {
+            return null;
+        }
+
+        return $this->narrowQuery(Product::ofSeller(sellerId: $sellerId))
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    /**
      * Keeps the orders of the markets this request was granted (K-09).
      *
      * The order list, the order report, their exports and every read of one order by its id go through this, so the detail of an

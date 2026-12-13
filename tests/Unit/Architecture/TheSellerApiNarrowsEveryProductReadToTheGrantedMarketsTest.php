@@ -40,10 +40,19 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * The one narrowing, in each of the shapes this API asks it in. Every one of them ends in
      * {@see \App\Services\Marketplace\SellerMarketScope::narrowQuery()} or in the grant it reads, which is why a new shape has to
      * be added here deliberately rather than invented at a call site.
+     *
+     * Three of them name a HELPER rather than the scope: `productOfThisShop()`, `ownsProduct()` and
+     * `ownedClearanceProduct()` each ask the scope themselves and answer null for a product the grant does not reach, so a
+     * method that refuses on their answer before it reads is bound. An indirection is only as honest as what checks the
+     * helper, and the three are checked differently. The first two are product reads themselves, so they are in this census's
+     * own measured lists and a helper that stopped narrowing turns its own entry red. The third is NOT: its body reads a
+     * clearance row rather than a product, so this census would never measure it -- which is why
+     * {@see self::test_the_clearance_helper_three_writes_trust_asks_the_grant_itself()} below asserts its one line by name.
      */
     private const THE_NARROWINGS = [
         'productOfThisShop(', 'narrowQuery(', 'narrowToTheWorkingMarket(', 'narrowByOrder(', 'ownsProduct(',
         'productIdsInTheGrant(', 'theGrantAsAWhereIn(', 'marketGuard(', 'anyProductOutsideTheGrant(',
+        'ownedClearanceProduct(',
     ];
 
     /**
@@ -81,7 +90,10 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
             'the restock brand list' => ['getRestockRequestBrands', 'productIdsInTheGrant('],
             'the finder itself' => ['productOfThisShop', 'narrowQuery('],
             'the ownership question' => ['ownsProduct', 'narrowQuery('],
-            'the ids a repository is given' => ['productIdsInTheGrant', 'narrowQuery('],
+            // It delegates: the reading itself is `SellerMarketScope::productIdsInTheGrant()`, which the clearance-sale
+            // list asks too, so the two surfaces cannot answer the same question differently. The token names the
+            // SERVICE call and not the bare method, so a method that called itself would still be red here.
+            'the ids a repository is given' => ['productIdsInTheGrant', 'sellerMarkets->productIdsInTheGrant('],
         ]);
     }
 
@@ -109,7 +121,48 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
     }
 
     /**
-     * The rest of the surface, as measured rather than as hoped. Sixteen methods of ten other controllers reach a product, an
+     * The clearance sale's three writes -- the status switch, the discount write and the delete -- each read one row through
+     * `ClearanceSaleController::ownedClearanceProduct()` and answer `clearance_product_not_found` when it is null. That helper
+     * is the bound for all three, and `ownedClearanceProduct(` is in self::THE_NARROWINGS because of it.
+     *
+     * Measured 2026-12-13: taking the grant check out of the helper leaves this census GREEN, because the helper's own body
+     * reads a clearance row and not a product, so {@see self::unboundReadsIn()} never looks at it. This test is the line that
+     * goes red instead. The driven proof is in {@see \Tests\Feature\Security\SellerMarketRowBoundTest}; this is the cheap
+     * half that cannot be satisfied by renaming anything.
+     */
+    public function test_the_clearance_helper_three_writes_trust_asks_the_grant_itself(): void
+    {
+        $file = self::DIRECTORY . '/ClearanceSaleController.php';
+        $helper = $this->bodyOf(file: $file, method: 'ownedClearanceProduct');
+
+        $this->assertNotNull($helper, 'ClearanceSaleController::ownedClearanceProduct() is not in the file');
+        $this->assertStringContainsString(
+            'anyProductOutsideTheGrant(',
+            $helper,
+            'ClearanceSaleController::ownedClearanceProduct() is the market bound of three writes, so it must ask the grant '
+            . 'itself: a shop clause alone answers another market\'s clearance row to a token that does not hold it',
+        );
+
+        foreach (['updateClearanceProductStatus', 'updateClearanceProductDiscount', 'deleteClearanceProduct'] as $method) {
+            $body = $this->bodyOf(file: $file, method: $method);
+
+            $this->assertNotNull($body, "ClearanceSaleController::{$method}() is not in the file");
+            $this->assertStringContainsString(
+                'ownedClearanceProduct(',
+                $body,
+                "ClearanceSaleController::{$method}() must reach its row through the one bound helper",
+            );
+            $this->assertStringContainsString(
+                'clearance_product_not_found',
+                $body,
+                "ClearanceSaleController::{$method}() must ANSWER the helper's null: reading on past it writes the row the "
+                . 'helper refused to hand over',
+            );
+        }
+    }
+
+    /**
+     * The rest of the surface, as measured rather than as hoped. Fourteen methods of nine other controllers reach a product, an
      * order line or a row that hangs off one with the shop clause alone, and they are a separate increment: each needs its own
      * driven case, some read rows that carry no market of their own, and one (`ProductBarcodeSheetController::show`) is reached
      * by a signed link rather than by a token, so what should bound it is a different question.
@@ -117,9 +170,11 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * The list is a ratchet and not a blessing. It fails when it GROWS, so the next unbound read anywhere on this surface is red
      * in the commit that writes it; and it fails when it shrinks, so closing one means editing this list in the same commit.
      *
-     * Measured 2026-12-13 on this branch, and shortened by three the same day: the shop's REVIEW surface
+     * Measured 2026-12-13 on this branch, and shortened by five the same day: the shop's REVIEW surface
      * (`SellerController::shop_product_reviews`, `::shop_product_reviews_status`, `::shopProductReviewReply`) now asks
-     * `SellerMarketScope::narrowQuery()` of every product it reaches, driven in
+     * `SellerMarketScope::narrowQuery()` of every product it reaches, and the CLEARANCE SALE surface asks
+     * `anyProductOutsideTheGrant()` before it writes -- `ClearanceSaleController::addClearanceProduct` of the ids it was
+     * posted, `::updateClearanceProductDiscount` through the `ownedClearanceProduct()` its row already came from. Both driven in
      * {@see \Tests\Feature\Security\SellerMarketRowBoundTest}. `SellerController::shop_info` is deliberately still here: its
      * figures are a shop's rating, product count and order count as ONE number each, and whether a seller-centre header shows the
      * shop's total or the granted market's is a question about what the screen means rather than a missing bound.
@@ -127,8 +182,6 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * @return list<string>
      */
     private const STILL_UNBOUND_ELSEWHERE = [
-        'ClearanceSaleController::addClearanceProduct',
-        'ClearanceSaleController::updateClearanceProductDiscount',
         'OrderController::details',
         'OrderController::shipmentHolds',
         'POSCartController::getTaxAmountCart',
@@ -166,7 +219,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
         $this->assertSame(
             self::STILL_UNBOUND_ELSEWHERE,
             $measured,
-            'the unbound reads of the seller API are exactly the nineteen this test records: a new one is a gap of this commit, '
+            'the unbound reads of the seller API are exactly the fourteen this test records: a new one is a gap of this commit, '
             . 'and one that is gone is a line to delete from the list in the commit that closed it',
         );
     }
