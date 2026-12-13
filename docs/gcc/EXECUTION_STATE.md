@@ -12172,6 +12172,87 @@ naming can never reach them. That is the third time the selection rule rather th
 the census it missed, and its own file list that could not be run -- and the fix is a floor of whole-tree guards always
 appended to whatever the rule selects, measured rather than guessed.
 
+## Round 19, hundred and forty-first pass -- the posted locale list, and the English edit four halves threw away
+
+Reading the ten `json_decode` lines the fortieth pass left behind -- the one clean shared run it named and did not
+take -- turned up two defects in what both halves do with the list those lines decode. Neither is a duplication.
+
+**Which locale lives in the row.** Every write of a product's own `name` and `details`, in BOTH halves of BOTH
+seller API versions, takes the text at the `Helpers::default_lang()` index of the posted `lang` list: v3
+`ProductController.php` 674, 686, 1029, 1063; v2 230, 261, 453, 484. `Helpers::default_lang()` (`app/Utils/Helpers.php`
+63) answers `App::getLocale()` the moment `RequestArea::isApi()` is true, and that is true of every path whose first
+segment is `api`. So on the seller API it is **the locale the seller's app asked in**, not the installation's.
+
+The loop beside it, which writes every OTHER locale into `translations`, disagreed across the pair:
+
+| half | the locale it skips |
+|---|---|
+| v3 `add_new` 785, 794 | `Helpers::default_lang()` |
+| v3 `updateProduct` 1208, 1219 | the literal `'en'` |
+| v2 `add_new` 323, 332 | `Helpers::default_lang()` |
+| v2 `update` 574, 585 | the literal `'en'` |
+
+The two agree only where a seller asks in English. Everywhere else -- the six markets this programme exists for --
+the add half and the edit half of the same resource disagreed about which locale the row holds.
+
+**The harm is on the read side and it is not cosmetic.** Product's `translate` global scope (`app/Models/Product.php`
+532) eager-loads translations for the asked locale and no other, and `getNameAttribute` and `getDetailsAttribute`
+(446, 455) return `$this->translations[0]->value ?? $name`: the translation row WINS, and the column is only the
+fallback for a locale with no row at all. So for a seller whose app asks in `sa`:
+
+- the add writes the Arabic text into the row and an `en` translation row beside it, and a reader in `en` is served
+  that row;
+- the edit writes the Arabic text into the row again, adds a redundant `sa` translation row, and **skips `en`**.
+
+The answer is `successfully product updated`. The reader in `en` keeps the text of the very first save, through any
+number of edits, and nothing anywhere says so. Four lines, the literal replaced by the question the row's own write
+already asks.
+
+**A posted `lang` that is not a list is a 500 in all four halves.** Both versions validate `'lang' => 'required'`
+and then index the list before the check that RETURNS the refusals -- v3 decodes at 657 and indexes at 674 where the
+return is at 717; v2 indexes at 230 where the return is at 285; and the same again in both edit halves at 982/1029
+against 1118, and 453 against 522. `required` passes any non-empty string, so a posted `lang` of `banana` reaches
+`array_search()` as its haystack:
+
+    v3   json_decode('banana', true) is NULL, then
+         TypeError: array_search(): Argument #2 ($haystack) must be of type array, null given
+    v2   the posted string read as the list itself, then
+         TypeError: array_search(): Argument #2 ($haystack) must be of type array, string given
+
+-- a 500 before a single refusal is answered, in all four. The index that follows is only a warning; the haystack is
+the whole of it. The same family as the figures of the two hundred and eleventh and twelfth cards, and NOT fixable by
+a wider rule: `required|array` refuses v3's legitimate json string and `required|json` refuses v2's legitimate array.
+The two versions post one list in two encodings, which is exactly why one rule cannot cover both, so each half asks
+the list for a list where it already decodes, and the refusal the validator was about to return is what the seller
+gets.
+
+**Driven on all four halves, red first.** `ASellersEditReachesEveryLocaleItWasPostedForTest` posts `lang` as
+`['sa', 'en']` under `App::setLocale('sa')` to v2 and v3, add and edit, and reads the `products` row past the accessors
+with `DB::table` and the `translations` rows by locale and key. On the code as it stood: **17 tests, 9 failures**, and
+the nine were exactly the defect's footprint and nothing else --
+
+| red before the fix | why |
+|---|---|
+| `..._an_edit_of_the_other_locale_is_what_a_reader_of_that_locale_then_gets`, 4 cases | the `en` name and description, in both versions |
+| `..._the_edit_writes_no_translation_row_for_the_locale_the_row_itself_holds`, 2 cases | the redundant `sa` row |
+| `..._a_reader_of_the_other_locale_is_served_the_translation_row_and_not_the_column`, 2 cases | what a customer actually gets |
+| `..._neither_seller_api_decides_the_rows_locale_by_a_literal` | the source pin |
+
+The eight that were green stayed green: the add half is right today, and so is the row's own column in both halves.
+Measured in the failure output rather than inferred -- `Failed asserting that 'Serum as the shop types it' is null` for
+the duplicate row, and the edited English name simply absent from where the reader reads. After the four lines:
+**17 tests, 118 assertions, green.**
+
+The locale codes are `sa` and `en` and the text of both is plain ascii. What is under test is which INDEX of the posted
+lists each half reads, and a word in Arabic script would have put the file on the Arabic reviewer's list and proved
+nothing extra.
+
+**Left alone, with the reason.** `TranslationRepository::add` and `::update` (20, 40), both Blog traits and
+`PushNotificationSettingsController` 159 also name the literal `'en'`. Their add and update halves agree WITH EACH
+OTHER, so no edit is lost through them, and moving them would change admin-panel behaviour with no measured defect
+behind it. No data migration either for the redundant `sa` rows an already-edited product carries: both writes took
+the same source string, so the duplicate is inert, and a migration is not this branch's to run.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

@@ -570,8 +570,13 @@ class ProductController extends Controller
         }
         $product->save();
 
+        // The row's own `name` and `details` are written from the `Helpers::default_lang()` index a few lines above, as they are in
+        // this api's add half, so the locale this loop must SKIP is that one and not the literal `en` it named before. On an api
+        // request `Helpers::default_lang()` is the locale the seller's app asked in, so wherever that was not English the add half
+        // wrote an `en` translation row and this loop then skipped it: the seller's edit to the English text was answered as saved
+        // and never reached the reader, who is served the translation row in preference to the column.
         foreach ($request->lang as $index => $key) {
-            if ($request->name[$index] && $key != 'en') {
+            if ($request->name[$index] && $key != Helpers::default_lang()) {
                 Translation::updateOrInsert(
                     [
                         'translationable_type' => 'App\Models\Product',
@@ -582,7 +587,7 @@ class ProductController extends Controller
                     ['value' => $request->name[$index]]
                 );
             }
-            if ($request->description[$index] && $key != 'en') {
+            if ($request->description[$index] && $key != Helpers::default_lang()) {
                 Translation::updateOrInsert(
                     [
                         'translationable_type' => 'App\Models\Product',
