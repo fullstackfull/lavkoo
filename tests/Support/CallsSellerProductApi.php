@@ -38,13 +38,73 @@ trait CallsSellerProductApi
         });
         DB::table('shops')->insert(['id' => 1, 'seller_id' => 5]);
 
+        // These two were an `id` and a `product_id` and nothing else, which is a shape neither table has. A save that
+        // reached either one wrote columns the fixture had not got, so no test could drive one of the four seller API
+        // writers all the way to a stored row. Built from their own migrations now, the way `BuildsDigitalFileWorld`
+        // and `ProductSharedFileTest` already build the same two.
         foreach (['digital_product_variations', 'product_seos'] as $table) {
             Schema::dropIfExists($table);
-            Schema::create($table, function ($definition) {
-                $definition->id();
-                $definition->unsignedBigInteger('product_id');
-            });
         }
+        // `storages` as well: every saved ProductSeo asks it whether its image is stored elsewhere. And the two tag
+        // tables, which a saved Product's own `tags` relation reads.
+        foreach (['storages', 'product_tag', 'tags'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        foreach ([
+            '2024_05_26_152030_create_digital_product_variations_table.php',
+            '2024_05_26_152339_create_product_seos_table.php',
+            '2024_05_30_101603_create_storages_table.php',
+        ] as $migration) {
+            (require database_path('migrations/' . $migration))->up();
+        }
+        // `restock_products`, which a save re-reads per variant to see who is waiting for it, and the two clearance
+        // tables, which a saved product asks whether its shop is running a clearance and whether it is in one.
+        foreach (['restock_products', 'stock_clearance_setups', 'stock_clearance_products'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        foreach ([
+            '2024_10_01_131352_create_restock_products_table.php',
+            '2024_11_02_075917_create_stock_clearance_setups_table.php',
+            '2024_11_02_075931_create_stock_clearance_products_table.php',
+        ] as $migration) {
+            (require database_path('migrations/' . $migration))->up();
+        }
+
+        // These four migrations declare NAMED classes (2023_02_02_114518, 2023_02_02_113330 and the tax module's
+        // 2025_05_26_115043 and 2025_05_26_120912), so requiring one a second time is a fatal re-declaration; they are
+        // built by hand instead, with every column those files declare.
+        Schema::dropIfExists('taxables');
+        Schema::create('taxables', function ($definition) {
+            $definition->id();
+            $definition->string('taxable_type');
+            $definition->foreignId('taxable_id');
+            $definition->foreignId('tax_id');
+            $definition->foreignId('system_tax_setup_id');
+            $definition->timestamps();
+        });
+        Schema::dropIfExists('system_tax_setups');
+        Schema::create('system_tax_setups', function ($definition) {
+            $definition->id();
+            $definition->string('tax_type', 100)->default('order_wise');
+            $definition->string('country_code', 20)->nullable()->index();
+            $definition->string('tax_payer', 20)->nullable()->default('vendor');
+            $definition->tinyText('tax_ids')->nullable();
+            $definition->boolean('is_default')->default(false);
+            $definition->boolean('is_active')->default(true);
+            $definition->boolean('is_included')->default(false);
+            $definition->timestamps();
+        });
+        Schema::create('tags', function ($definition) {
+            $definition->id();
+            $definition->string('tag');
+            $definition->timestamps();
+        });
+        Schema::create('product_tag', function ($definition) {
+            $definition->id();
+            $definition->foreignId('product_id');
+            $definition->foreignId('tag_id');
+            $definition->timestamps();
+        });
     }
 
     /** A store whose prices already include tax: the tax set-up the validators ask for is answered from the cache instead of the tax module's tables. */

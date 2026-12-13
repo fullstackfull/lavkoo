@@ -168,14 +168,19 @@ class AVariantsOwnPriceIsAnAmountOfMoneyTest extends TestCase
      * Every site that writes a variant's price from a posted figure, with its comments stripped, so that a new one cannot appear
      * unbound. `abs()` is left in the two panel stock screens' own loop until that pair is bound in its own commit; here the census
      * only pins that the list of sites has not grown.
+     *
+     * Seven until 2026-12-13, four since. The four seller API writers' copies of the combination loop -- two in v2, two in v3 --
+     * became one, `App\Services\Catalog\TheVariantsASellerFormPosts::variantsPostedFor()`, so the two seller controllers are
+     * kept in this list at ZERO: a copy reappearing in either of them is what that entry catches.
      */
-    public function test_the_sites_that_price_a_variant_from_a_posted_figure_are_the_seven_that_were_measured(): void
+    public function test_the_sites_that_price_a_variant_from_a_posted_figure_are_the_four_that_were_measured(): void
     {
         $measured = [
             'app/Http/Controllers/Admin/Product/ProductController.php' => 1,
             'app/Http/Controllers/Vendor/Product/ProductController.php' => 1,
-            'app/Http/Controllers/RestAPI/v2/seller/ProductController.php' => 2,
-            'app/Http/Controllers/RestAPI/v3/seller/ProductController.php' => 2,
+            'app/Http/Controllers/RestAPI/v2/seller/ProductController.php' => 0,
+            'app/Http/Controllers/RestAPI/v3/seller/ProductController.php' => 0,
+            'app/Services/Catalog/TheVariantsASellerFormPosts.php' => 1,
             'app/Services/ProductService.php' => 1,
         ];
 
@@ -183,14 +188,16 @@ class AVariantsOwnPriceIsAnAmountOfMoneyTest extends TestCase
             $this->assertSame(
                 $sites,
                 preg_match_all(
-                    '/\$request\[\'price_\' \. str_replace/',
+                    // Not `. str_replace` as it read until 2026-12-13: the owner computes the field name one line above the
+                    // read, so the pattern that matched the inline shape matched the owner at zero and said the site was gone.
+                    '/\$request\[\'price_\' \. /',
                     (string) preg_replace(
                         ['#/\*.*?\*/#s', '#//[^\n]*#'],
                         '',
                         (string) file_get_contents(base_path($path)),
                     ),
                 ),
-                $path . ' prices a variant from a posted figure in a different number of places than the seven that were measured',
+                $path . ' prices a variant from a posted figure in a different number of places than the four that were measured',
             );
         }
     }

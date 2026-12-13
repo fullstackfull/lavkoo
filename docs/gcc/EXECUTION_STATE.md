@@ -11475,6 +11475,102 @@ union shape, and `digital_product_variations` is one of them -- so in this world
 clears its file had never been driven. The union gained exactly production's four columns, and the two restock tables
 were added beside them from the same migrations. The drift is card #241's, measured again here from the other side.
 
+## Round 19, hundred and thirtieth pass -- one variation builder for four seller API writers, and the 500 two of them answered
+
+**A seller who opened a product's variation editor, cleared one attribute's options and saved was answered a 500 by
+seller API v2 and served correctly by v3.** The two halves of the same form differed because the block that builds
+the variants had been copied four times and corrected in two of them.
+
+**Found by instrument, measured before anything was written.** The duplicate net's largest pair in this repository is
+`RestAPI/v3/seller/ProductController::add_new` against `::updateProduct`, 1,078 shared normalised runs. Read
+mechanically -- comments and blank lines dropped -- `add_new` is 277 lines and `updateProduct` 375, and they share
+**140 identical lines in 10 runs of four or more**. The two largest runs are 41 lines each: the validator and tax
+block, and the colours/options/variations assembly. This pass takes the second.
+
+**The census, before the diff.** `Helpers::combinations($options)` appears at exactly four sites in the
+application -- `add_new` and `update` of `RestAPI/v2/seller/ProductController`, `add_new` and `updateProduct` of the
+v3 twin -- and the giveaway line `$color_name = Color::where('code', $item)->first()->name ?? '';` at the same four.
+No fifth caller anywhere.
+
+**The four copies diffed pairwise, which is what located the defect.** v2's two are **byte-identical** to each
+other. v3's two differ only by one blank line and `$variations[] = $variant;` against `array_push($variations,
+$variant)`. v2 against v3 differs in exactly two ways: where the colours and the attribute numbers come from (v2
+reads posted arrays, v3 `json_decode`s strings), and **v3 skips an attribute whose option list is empty where v2
+does not**. So the duplication was four copies of two decisions, and one of the two was right in two copies.
+
+**What v2 answered.** With `choice_options_2` posted as an empty array, v2 built `$options[] = []`, and
+`Helpers::combinations()` on a set containing an empty set yields one empty combination, which the loop then indexes.
+On the tree before this pass that read was `v2/ProductController.php:309` on the add path and `:590` on the update
+path, and the stack trace named the line -- it was not inferred.
+That is `Undefined array key 0`, and Laravel's `HandleExceptions` promotes a PHP warning to `ErrorException` in
+production as well as in tests, so it is a 500 after the seller pressed save, not a silent miss.
+
+**The owner.** `app/Services/Catalog/TheVariantsASellerFormPosts.php` now holds both halves --
+`attributesPostedFor()` and `variantsPostedFor()` -- and all four writers ask it. It is deliberately NOT bound to
+`ProductService::getOptions/getCombinations/getVariations/getTotalQuantity`, which is the WEB form's version of the
+same job: the two differ in four ways, each recorded on the new class's own docblock, so a later reader is not left
+to rediscover why there are two. `stock_count` is returned without a cast, because a fractional posted quantity
+summed to a fractional shelf before and still does.
+
+**Dead code the diff exposed.** `$colors_active = 1;` was written at all four sites and read at none -- 0 matches
+for the name anywhere else in either file. It is gone, not carried into the owner.
+
+**The one thing that changes for v2.** An attribute whose options a seller removed before saving is skipped, as v3
+already skipped it and as the web form's own fix skips it. Nothing else about any of the four paths changes.
+
+**The fixture work this needed, which is the larger half of the pass.** No test in this tree had ever driven a seller
+API product save all the way to a stored row. Seven rounds of SQL errors were each read and closed with production's
+own declaration rather than a guess: twelve columns added to `tests/Support/BuildsCodeScopeCatalog.php`, each citing
+the migration that declares it, and seven tables to `tests/Support/CallsSellerProductApi.php` --
+`digital_product_variations`, `product_seos`, `storages`, `restock_products`, `stock_clearance_setups`,
+`stock_clearance_products` now built by **requiring their real migrations**, where two of them had been a two-column
+stub; `taxables`, `system_tax_setups`, `tags` and `product_tag` built by hand with every column their migrations
+declare, because those four migrations are **named** classes (`class CreateTagsTable extends Migration`) and
+`require`-ing such a file a second time is a fatal re-declaration. The reason is written on the fixture, not left in
+a transcript.
+
+**One nullability divergence was added on purpose and says so on its own row.** `2023_02_06_124447` declares
+`products.color_image` NOT NULL with no default, and seller API v2's `add_new` never writes it. Production survives
+that because `config/database.php:59` sets **`'strict' => false`**, so MySQL substitutes `''` for the omitted
+column; SQLite enforces NOT NULL whatever the mode, so declaring the fixture column as production declares it would
+make a path that works in production untestable here. The column is nullable in the fixture with that paragraph
+beside it, and `FixturesKeepProductionsNullabilityTest`'s ratchet was raised by exactly one -- 955 to 956 divergences,
+707 to 708 laxer, `BuildsCodeScopeCatalog.php` 8 to 9 -- with the column named and the reason on the row. The
+census's own instruction now reads that a row may never be raised without naming the column and why production's
+nullability cannot be used, and records that one row has been.
+
+**Driven first, and the red was the right red.** On the tree before any production change:
+`Tests: 18, Assertions: 15, Errors: 8, Failures: 1` -- all eight v2 cases `ErrorException: Undefined array key 0`,
+all eight v3 cases green, and the owner census failing because the class did not exist. After binding v3 ALONE, v3
+stayed green and v2 stayed red, which is the proof that the v3 bind changed no behaviour. After all four:
+`tests/Feature/Catalog/AnEmptiedVariationAttributeDoesNotCollapseASellerFormTest.php`, **25 tests / 47 assertions**
+green. The five harness guards are **40 tests / 181 assertions** green after the ratchet row.
+
+**Four teeth, each applied alone and reverted, each biting on the first attempt:** the variant empty-skip removed
+(**9 failures**, including all eight behavioural cases); the attribute empty-skip removed (**5 failures**, the four
+stored-attribute cases and the direct owner case); an inline `Helpers::combinations($options)` put back in v3 (the
+census named the file and the owner it should have asked); and v2's `update` stopped asking for its attributes (the
+census named `::update` and the method it no longer calls). A fifth case asserts the web form's builder is still a
+separate one, so a later session cannot "simplify" the two into one without reddening it.
+
+**A naming rule worth recording, because the first draft of the test got it wrong.** A multi-factor variant is named
+with a HYPHEN -- `S-Red` -- and only a dot inside a factor becomes an underscore (`str_replace('.', '_', $type)`).
+The posted fields are therefore `price_S-Red`, `sku_S-Red`, `qty_S-Red`. The first draft posted `qty_S_Red`, the
+shelf came out 0 against an expected 7, and the rule is now a comment on the case.
+
+**A defect found while driving this, not fixed here, carded.**
+`Modules/TaxModule/app/Traits/VatTaxManagement::getAddTaxData()` does `foreach ($taxIds as ...)` and
+`$SystemTaxVat->id`. All four seller-API callers pass `json_decode($request['tax_ids'], true)`, which is **null**
+when the field is not posted -- `foreach(null)` is an `ErrorException`, and `$SystemTaxVat` is null when the tax
+module holds no default row. Four call sites. The test works around it by posting `'tax_ids' => '[]'`; the fix is a
+separate increment with its own driven case.
+
+**Not claimed by this pass.** The other 41-line run of the same pair -- the validator, the tax-setup and
+digital-upload block, the eleven-line `json_decode($request[...])` preamble and the rule/message arrays -- is
+untouched and is the next increment of the same card. `app/Http/Requests/Concerns/RefusesWhatBothProductFormsRefuse.php`
+(`db56f086`) owns the *panel* forms' eleven shared refusals; that is a different pair of forms and does not cover
+these four.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

@@ -61,6 +61,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Catalog\TheVariantsASellerFormPosts;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
 use App\Services\Catalog\UploadsAnInstallationWillTake;
@@ -87,6 +88,7 @@ class ProductController extends Controller
         private readonly RestockProductRepositoryInterface         $restockProductRepo,
         private readonly RestockProductCustomerRepositoryInterface $restockProductCustomerRepo,
         private readonly DigitalProductFileService                 $digitalFiles,
+        private readonly TheVariantsASellerFormPosts               $sellerFormVariants,
     )
     {
     }
@@ -752,26 +754,11 @@ class ProductController extends Controller
             $productArray['colors'] = $request['product_type'] == 'physical' ? json_encode($colors) : json_encode([]);
         }
 
-        $choiceOptions = [];
-        $requestChoiceNoIndex = 0;
-        if ($request->has('choice')) {
-            foreach ($requestChoiceNo as $key => $no) {
-                $str = 'choice_options_' . $no;
-                $optionValues = $request[$str];
-                // An attribute whose options were removed before saving must not persist an empty,
-                // unusable variation attribute (keeps parity with the web ProductService fix).
-                if (empty($optionValues)) {
-                    $requestChoiceNoIndex++;
-                    continue;
-                }
-                $item = [];
-                $item['name'] = 'choice_' . $no;
-                $item['title'] = $requestChoiceArray[$requestChoiceNoIndex] ?? ('choice_' . $no);
-                $item['options'] = $optionValues;
-                $choiceOptions[] = $item;
-                $requestChoiceNoIndex++;
-            }
-        }
+        $choiceOptions = $this->sellerFormVariants->attributesPostedFor(
+            request: $request,
+            attributeNumbers: $requestChoiceNo,
+            titles: $requestChoiceArray,
+        );
         $productArray['choice_options'] = $request['product_type'] == 'physical' ? json_encode($choiceOptions) : json_encode([]);
 
         // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
@@ -782,57 +769,13 @@ class ProductController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
-        //combinations start
-        $options = [];
-        if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
-            $colors_active = 1;
-            $options[] = $requestColors;
-        }
-        if ($request->has('choice_no')) {
-            foreach ($requestChoiceNo as $key => $no) {
-                $name = 'choice_options_' . $no;
-                $optionValues = $request[$name];
-                // Skip an attribute emptied by removal so it doesn't collapse the whole
-                // variation set (an empty factor zeroes the cartesian product).
-                if (empty($optionValues)) {
-                    continue;
-                }
-                $options[] = $optionValues;
-            }
-        }
-
-        //Generates the combinations of customer choice options
-        $combinations = Helpers::combinations($options);
-        $variations = [];
-        $stock_count = 0;
-        if (count($combinations[0]) > 0) {
-
-            foreach ($combinations as $combination) {
-                $str = '';
-                foreach ($combination as $k => $item) {
-                    if ($k > 0) {
-                        $str .= '-' . str_replace(' ', '', $item);
-                    } else {
-                        if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
-                            $color_name = Color::where('code', $item)->first()->name ?? '';
-                            $str .= $color_name;
-                        } else {
-                            $str .= str_replace(' ', '', $item);
-                        }
-                    }
-                }
-                $item = [];
-                $item['type'] = $str;
-                $item['price'] = Convert::usd(abs($request['price_' . str_replace('.', '_', $str)]));
-                $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
-                $item['qty'] = $request['qty_' . str_replace('.', '_', $str)];
-
-                $variations[] = $item;
-                $stock_count += $item['qty'];
-            }
-        } else {
-            $stock_count = (int)$request['current_stock'];
-        }
+        $variants = $this->sellerFormVariants->variantsPostedFor(
+            request: $request,
+            colors: $requestColors,
+            attributeNumbers: $requestChoiceNo,
+        );
+        $variations = $variants['variations'];
+        $stock_count = $variants['stock_count'];
 
         $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
         $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
@@ -842,7 +785,6 @@ class ProductController extends Controller
             $previewFile = $this->fileUpload(dir: 'product/preview/', format: $request['preview_file']->getClientOriginalExtension(), file: $request['preview_file']);
         }
 
-        //combinations end
         $productArray += [
             'variation' => $request['product_type'] == 'physical' ? json_encode($variations) : json_encode([]),
             'unit_price' => Convert::usd($request['unit_price']),
@@ -1267,26 +1209,11 @@ class ProductController extends Controller
             ];
         }
 
-        $choice_options = [];
-        $requestChoiceNoIndex = 0;
-        if ($request->has('choice')) {
-            foreach ($requestChoiceNo as $key => $no) {
-                $str = 'choice_options_' . $no;
-                $optionValues = $request[$str];
-                // An attribute whose options were removed before saving must not persist an empty,
-                // unusable variation attribute (keeps parity with the web ProductService fix).
-                if (empty($optionValues)) {
-                    $requestChoiceNoIndex++;
-                    continue;
-                }
-                $item = [];
-                $item['name'] = 'choice_' . $no;
-                $item['title'] = $requestChoiceArray[$requestChoiceNoIndex] ?? ('choice_' . $no);
-                $item['options'] = $optionValues;
-                $choice_options[] = $item;
-                $requestChoiceNoIndex++;
-            }
-        }
+        $choice_options = $this->sellerFormVariants->attributesPostedFor(
+            request: $request,
+            attributeNumbers: $requestChoiceNo,
+            titles: $requestChoiceArray,
+        );
         $productArray += [
             'choice_options' => $request->product_type == 'physical' ? json_encode($choice_options) : json_encode([]),
         ];
@@ -1299,58 +1226,13 @@ class ProductController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
-        //combinations start
-        $options = [];
-        if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
-            $colors_active = 1;
-            $options[] = $requestColors;
-        }
-        if ($request->has('choice_no')) {
-            foreach ($requestChoiceNo as $key => $no) {
-                $name = 'choice_options_' . $no;
-                $optionValues = $request[$name];
-                // Skip an attribute emptied by removal so it doesn't collapse the whole
-                // variation set (an empty factor zeroes the cartesian product).
-                if (empty($optionValues)) {
-                    continue;
-                }
-                $options[] = $optionValues;
-            }
-        }
-
-        //Generates the combinations of customer choice options
-        $combinations = Helpers::combinations($options);
-
-        $variations = [];
-        $stock_count = 0;
-        if (count($combinations[0]) > 0) {
-
-            foreach ($combinations as $combination) {
-                $str = '';
-                foreach ($combination as $k => $item) {
-                    if ($k > 0) {
-                        $str .= '-' . str_replace(' ', '', $item);
-                    } else {
-                        if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
-                            $color_name = Color::where('code', $item)->first()->name ?? '';
-                            $str .= $color_name;
-                        } else {
-                            $str .= str_replace(' ', '', $item);
-                        }
-                    }
-                }
-                $item = [];
-                $item['type'] = $str;
-                $item['price'] = Convert::usd(abs($request['price_' . str_replace('.', '_', $str)]));
-                $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
-                $item['qty'] = $request['qty_' . str_replace('.', '_', $str)];
-
-                array_push($variations, $item);
-                $stock_count += $item['qty'];
-            }
-        } else {
-            $stock_count = (int)$request['current_stock'];
-        }
+        $variants = $this->sellerFormVariants->variantsPostedFor(
+            request: $request,
+            colors: $requestColors,
+            attributeNumbers: $requestChoiceNo,
+        );
+        $variations = $variants['variations'];
+        $stock_count = $variants['stock_count'];
 
         $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
         $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);

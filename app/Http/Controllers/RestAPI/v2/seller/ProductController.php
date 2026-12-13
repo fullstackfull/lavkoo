@@ -25,6 +25,7 @@ use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\TheVariantsASellerFormPosts;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductController extends Controller
@@ -270,16 +271,11 @@ class ProductController extends Controller
             $product->colors = $request->product_type == 'physical' ? json_encode($colors) : json_encode([]);
         }
 
-        $choice_options = [];
-        if ($request->has('choice')) {
-            foreach ($request->choice_no as $key => $no) {
-                $str = 'choice_options_' . $no;
-                $item['name'] = 'choice_' . $no;
-                $item['title'] = $request->choice[$key];
-                $item['options'] = $request[$str];
-                array_push($choice_options, $item);
-            }
-        }
+        $choice_options = app(TheVariantsASellerFormPosts::class)->attributesPostedFor(
+            request: $request,
+            attributeNumbers: $request->choice_no,
+            titles: $request->choice,
+        );
         $product->choice_options = $request->product_type == 'physical' ? json_encode($choice_options) : json_encode([]);
 
         // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
@@ -290,52 +286,13 @@ class ProductController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
         }
 
-        //combinations start
-        $options = [];
-        if ($request->has('colors_active') && $request->has('colors') && count($request->colors) > 0) {
-            $colors_active = 1;
-            array_push($options, $request->colors);
-        }
-        if ($request->has('choice_no')) {
-            foreach ($request->choice_no as $key => $no) {
-                $name = 'choice_options_' . $no;
-                array_push($options, $request[$name]);
-            }
-        }
-        //Generates the combinations of customer choice options
-        $combinations = Helpers::combinations($options);
-        $variations = [];
-        $stock_count = 0;
-        if (count($combinations[0]) > 0) {
-
-            foreach ($combinations as $combination) {
-                $str = '';
-                foreach ($combination as $k => $item) {
-                    if ($k > 0) {
-                        $str .= '-' . str_replace(' ', '', $item);
-                    } else {
-                        if ($request->has('colors_active') && $request->has('colors') && count($request->colors) > 0) {
-                            $color_name = Color::where('code', $item)->first()->name ?? '';
-                            $str .= $color_name;
-                        } else {
-                            $str .= str_replace(' ', '', $item);
-                        }
-                    }
-                }
-                $item = [];
-                $item['type'] = $str;
-                $item['price'] = Convert::usd(abs($request['price_' . str_replace('.', '_', $str)]));
-                $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
-                $item['qty'] = $request['qty_' . str_replace('.', '_', $str)];
-
-                array_push($variations, $item);
-                $stock_count += $item['qty'];
-            }
-        } else {
-            $stock_count = (int)$request['current_stock'];
-        }
-
-        //combinations end
+        $variants = app(TheVariantsASellerFormPosts::class)->variantsPostedFor(
+            request: $request,
+            colors: $request->colors,
+            attributeNumbers: $request->choice_no,
+        );
+        $variations = $variants['variations'];
+        $stock_count = $variants['stock_count'];
         $product->variation      = $request->product_type == 'physical' ? json_encode($variations) : json_encode([]);
         $product->unit_price = Convert::usd($request->unit_price);
         $product->purchase_price = Convert::usd($request->purchase_price);
@@ -551,16 +508,11 @@ class ProductController extends Controller
             $product->colors = $request->product_type == 'physical' ? json_encode($colors) : json_encode([]);
         }
 
-        $choice_options = [];
-        if ($request->has('choice')) {
-            foreach ($request->choice_no as $key => $no) {
-                $str = 'choice_options_' . $no;
-                $item['name'] = 'choice_' . $no;
-                $item['title'] = $request->choice[$key];
-                $item['options'] = $request[$str];
-                array_push($choice_options, $item);
-            }
-        }
+        $choice_options = app(TheVariantsASellerFormPosts::class)->attributesPostedFor(
+            request: $request,
+            attributeNumbers: $request->choice_no,
+            titles: $request->choice,
+        );
         $product->choice_options = $request->product_type == 'physical' ? json_encode($choice_options) : json_encode([]);
 
         // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
@@ -571,52 +523,13 @@ class ProductController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
         }
 
-        //combinations start
-        $options = [];
-        if ($request->has('colors_active') && $request->has('colors') && count($request->colors) > 0) {
-            $colors_active = 1;
-            array_push($options, $request->colors);
-        }
-        if ($request->has('choice_no')) {
-            foreach ($request->choice_no as $key => $no) {
-                $name = 'choice_options_' . $no;
-                array_push($options, $request[$name]);
-            }
-        }
-        //Generates the combinations of customer choice options
-        $combinations = Helpers::combinations($options);
-        $variations = [];
-        $stock_count = 0;
-        if (count($combinations[0]) > 0) {
-
-            foreach ($combinations as $combination) {
-                $str = '';
-                foreach ($combination as $k => $item) {
-                    if ($k > 0) {
-                        $str .= '-' . str_replace(' ', '', $item);
-                    } else {
-                        if ($request->has('colors_active') && $request->has('colors') && count($request->colors) > 0) {
-                            $color_name = Color::where('code', $item)->first()->name ?? '';
-                            $str .= $color_name;
-                        } else {
-                            $str .= str_replace(' ', '', $item);
-                        }
-                    }
-                }
-                $item = [];
-                $item['type'] = $str;
-                $item['price'] = Convert::usd(abs($request['price_' . str_replace('.', '_', $str)]));
-                $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
-                $item['qty'] = $request['qty_' . str_replace('.', '_', $str)];
-
-                array_push($variations, $item);
-                $stock_count += $item['qty'];
-            }
-        } else {
-            $stock_count = (int)$request['current_stock'];
-        }
-
-        //combinations end
+        $variants = app(TheVariantsASellerFormPosts::class)->variantsPostedFor(
+            request: $request,
+            colors: $request->colors,
+            attributeNumbers: $request->choice_no,
+        );
+        $variations = $variants['variations'];
+        $stock_count = $variants['stock_count'];
         $product->variation         = $request->product_type == 'physical' ? json_encode($variations) : json_encode([]);
         $product->unit_price        = Convert::usd($request->unit_price);
         $product->purchase_price    = Convert::usd($request->purchase_price);
