@@ -9,12 +9,13 @@ use App\Models\ProductPriceChange;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Marketplace\FeeSimulatorService;
 use App\Services\Marketplace\PricingPolicyService;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Marketplace\SellerReconciliationService;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -30,6 +31,7 @@ class SellerFinanceControlController extends Controller
         private readonly SellerReconciliationService $reconciliation,
         private readonly FeeSimulatorService $simulator,
         private readonly PricingPolicyService $pricing,
+        private readonly SellerMarketScope $markets,
     ) {
     }
 
@@ -103,10 +105,12 @@ class SellerFinanceControlController extends Controller
 
     #[ApiDoc(
         summary: 'Who changed this price',
-        description: 'Every recorded move of a price or discount on the shop\'s own products, newest '
-            . 'first, with what moved it: the seller\'s own form, the panel, a bulk job, a rule, a '
-            . 'promotion. Filterable by product and by source. The first price a product was ever '
-            . 'given is marked as such rather than shown as a change from nothing.',
+        description: 'Every recorded move of a price or discount on the shop\'s own products in the '
+            . 'markets this token is granted, newest first, with what moved it: the seller\'s own form, '
+            . 'the panel, a bulk job, a rule, a promotion. Filterable by product and by source. The '
+            . 'first price a product was ever given is marked as such rather than shown as a change '
+            . 'from nothing. `state` is `not_installed` where the recorder\'s table has never been '
+            . 'created, which is not the same answer as a shop whose prices have never changed.',
         audience: ApiDoc::VENDOR_APP,
         stability: ApiDoc::STABLE,
         since: 'v3',
@@ -115,19 +119,44 @@ class SellerFinanceControlController extends Controller
     )]
     public function priceChanges(Request $request): JsonResponse
     {
+        // The table this reads is created by no migration in this repository: `PriceChangeRecorder::record()` and
+        // `PricingRiskProducer::extremeChanges()` both guard `Schema::hasTable('product_price_changes')` and do nothing
+        // without it, and this endpoint did not -- so on an installation where nothing has created it, the whole route was
+        // a 500 rather than an answer. An empty page would be the wrong answer too: it says this shop's prices have never
+        // changed, where the truth is that no change is recorded anywhere. `state` is the same word
+        // {@see SellerAnalyticsController::index()} answers for its own absent tables, so the app has one shape to read.
+        if (!Schema::hasTable('product_price_changes')) {
+            return response()->json([
+                'state' => 'not_installed',
+                'total_size' => 0,
+                'limit' => min(100, max(1, (int) $request->get('limit', 25))),
+                'offset' => 1,
+                'changes' => [],
+            ], 200);
+        }
+
         $changes = ProductPriceChange::query()
-            // Scoped through the products table as well as on the denormalised seller_id: the column
-            // is written by the recorder, and a row that predates it or was written by something
-            // else must not become a way to read another shop's pricing history.
-            ->whereIn('product_id', DB::table('products')
-                ->where(['added_by' => 'seller', 'user_id' => $request->seller->id])
-                ->select('id'))
+            // Scoped through the products table rather than on the denormalised seller_id, which this
+            // read never touches: that column is written by the recorder, and a row that predates it
+            // or was written by something else must not become a way to read another shop's history.
+            //
+            // And narrowed to the granted markets, which the shop clause alone does not do (K-09). This answers a ROW PER
+            // PRICE CHANGE naming its product, not one figure about the shop, so a token granted Saudi alone was reading the
+            // pricing history -- previous price, new price, who changed it and why -- of the same shop's products in every
+            // other market. Asked of the scope through an Eloquent query, because `narrowQuery()` reads the market column's
+            // name from StorefrontCatalog and checks the table carries it; `withoutGlobalScope('translate')` is the same
+            // reading `pricingPolicy()` below takes, a product read that wants no translation join.
+            ->whereIn('product_id', $this->markets->narrowQuery(
+                Product::withoutGlobalScope('translate')
+                    ->where(['added_by' => 'seller', 'user_id' => $request->seller->id])
+            )->select('id'))
             ->when($request->filled('product_id'), fn ($query) => $query->where('product_id', (int) $request->get('product_id')))
             ->when($request->filled('source'), fn ($query) => $query->where('source', $request->get('source')))
             ->orderByDesc('id')
             ->paginate(min(100, max(1, (int) $request->get('limit', 25))));
 
         return response()->json([
+            'state' => 'ok',
             'total_size' => $changes->total(),
             'limit' => $changes->perPage(),
             'offset' => $changes->currentPage(),

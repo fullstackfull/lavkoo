@@ -33,20 +33,45 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
 
     private const PRODUCTS = self::DIRECTORY . '/ProductController.php';
 
-    /** Reaching a product: the model, the repository, the shop scope, and the helper that answers ownership. */
-    private const A_PRODUCT_READ = ['Product::', 'productRepo->', 'ofSeller(', 'ownsProduct(', 'restockProductRepo->'];
+    /**
+     * Reaching a product, with the CLASS NAMED rather than a substring of it.
+     *
+     * The first reading of this was `['Product::', 'productRepo->', 'ofSeller(', 'ownsProduct(', 'restockProductRepo->']`, and
+     * two of those five matched things that are not a product read at all, which put five wrong names on the recorded list
+     * below and, worse, hid two real reads behind them:
+     *
+     *  - `Product::` is a SUBSTRING of `RestockProduct::` and of `AuctionProduct::`, so `SellerAnalyticsController::activities`
+     *    (a restock count) and `SellerController::getSellerInfo` (an auction check) were measured as product reads.
+     *  - `ofSeller(` is a scope several tables carry: `WithdrawRequest::ofSeller()` in `SellerController::close_withdraw_request`
+     *    and `::withdraw_request_update`, `StockMovement::ofSeller()` in `SellerInventoryController::overview`, and
+     *    `OrderDetail::ofSeller()` in the two order reads the docblock below still has to account for.
+     *
+     * So the needle for the model is a `Product::` with no letter or underscore before it, and `ofSeller(` is gone: every
+     * `Product::ofSeller()` in this directory is already a `Product::`, and a bare `->ofSeller()` on a product query appears
+     * only inside closures that are themselves in a narrowed method.
+     *
+     * `DB::table('products')` is here because dropping the two false needles surfaced two reads nothing could see: a read made
+     * through the QUERY builder names no model at all, and both `SellerAnalyticsController::withProductNames` and the price
+     * history of `SellerFinanceControlController::priceChanges` were made that way. The second was a real missing bound.
+     */
+    private const A_PRODUCT_MODEL_READ = '/(?<![A-Za-z_])Product::/';
+
+    /** @var list<string> reaching a product without naming the model: the query builder, the two repositories, and the helper that answers ownership. */
+    private const A_PRODUCT_READ = ["DB::table('products')", 'productRepo->', 'ownsProduct(', 'restockProductRepo->'];
 
     /**
      * The one narrowing, in each of the shapes this API asks it in. Every one of them ends in
      * {@see \App\Services\Marketplace\SellerMarketScope::narrowQuery()} or in the grant it reads, which is why a new shape has to
      * be added here deliberately rather than invented at a call site.
      *
-     * `mayReadOrder(` is the ORDER bound and is here for a reason worth stating: `ofSeller(` above matches
-     * `OrderDetail::ofSeller()` as readily as `Product::ofSeller()`, so a method that reads an order LINE is measured as
-     * reaching a product. The bound an order-line read needs is the order's -- a line of an order the grant reaches is in scope
-     * by construction, and narrowing the line's product a second time would be a second rule for the same question. So the two
-     * reads of `OrderController` that `mayReadOrder()` gates are bound, and the thing that has to be checked is that each
-     * caller ANSWERS it: {@see self::test_every_order_read_that_asks_the_grant_also_refuses_on_its_answer()} below.
+     * `mayReadOrder(` is the ORDER bound. It was put here when `ofSeller(` was a needle above and matched
+     * `OrderDetail::ofSeller()` as readily as `Product::ofSeller()`, so a method that reads an order LINE was measured as
+     * reaching a product. That needle is gone and, measured 2026-12-13, no method of `OrderController` or `RefundController` is
+     * read as a product read any more -- so this entry no longer excludes anything from the census. It stays because the rule
+     * it states is still the rule: the bound an order-line read needs is the order's, a line of an order the grant reaches is
+     * in scope by construction, and narrowing the line's product a second time would be a second rule for one question. What
+     * has to be checked about it is that each caller ANSWERS it, which is
+     * {@see self::test_every_order_read_that_asks_the_grant_also_refuses_on_its_answer()} below and not this list.
      *
      * Three of them name a HELPER rather than the scope: `productOfThisShop()`, `ownsProduct()` and
      * `ownedClearanceProduct()` each ask the scope themselves and answer null for a product the grant does not reach, so a
@@ -217,10 +242,10 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
     }
 
     /**
-     * The rest of the surface, as measured rather than as hoped. Nine methods of seven other controllers reach a product, an
-     * order line or a row that hangs off one with the shop clause alone, and they are a separate increment: each needs its own
-     * driven case, some read rows that carry no market of their own, and one (`ProductBarcodeSheetController::show`) is reached
-     * by a signed link rather than by a token, so what should bound it is a different question.
+     * The rest of the surface, as measured rather than as hoped. Five methods of four other controllers reach a product with
+     * the shop clause alone, and they are a separate increment: each needs its own driven case, some read rows that carry no
+     * market of their own, and one (`ProductBarcodeSheetController::show`) is reached by a signed link rather than by a token,
+     * so what should bound it is a different question.
      *
      * The list is a ratchet and not a blessing. It fails when it GROWS, so the next unbound read anywhere on this surface is red
      * in the commit that writes it; and it fails when it shrinks, so closing one means editing this list in the same commit.
@@ -241,26 +266,37 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * `POSController::isDigitalProductExist` and `::ownedCartProduct` each reached a product by a POSTED id, so each now asks
      * `narrowQuery()` -- the grant and not the working market, for the reason `POSController::get_product_by_barcode` gives
      * beside its own bound: a cart line names a product id the caller already holds, as a barcode does, where `product_list`
-     * offers a shelf and is held to the one market the till is open in. The nine that remain are three kinds, and a reader
-     * should not have to re-derive which: `SellerController::close_withdraw_request` and `::withdraw_request_update` read a
-     * WithdrawRequest and not a product at all -- the same measurement artefact as the two order reads above, because
-     * `ofSeller(` is a scope both tables carry; six (`shop_info`, `getSellerInfo`, `SellerAnalyticsController::activities`,
-     * `SellerFinanceControlController::pricingPolicy`, `SellerInventoryController::overview`, which already answers a
-     * `perMarket()` block beside its totals, and `SellerReturnController::productNames`, whose ids come from the seller's own
-     * return rows) are one figure per shop, where the bound is the question about meaning stated above; and the signed-link
-     * sheet is its own question.
+     * offers a shelf and is held to the one market the till is open in.
+     *
+     * **Shortened from nine to five on 2026-12-13 by NAMING THE CLASS, and one of the nine was a real bound.** Five of the nine
+     * were artefacts of the substring needles {@see self::A_PRODUCT_MODEL_READ} replaced: `SellerAnalyticsController::activities`
+     * (`RestockProduct::`) and `SellerController::getSellerInfo` (`AuctionProduct::`) matched `Product::` inside a longer class
+     * name; `SellerController::close_withdraw_request`, `::withdraw_request_update` (`WithdrawRequest::ofSeller()`) and
+     * `SellerInventoryController::overview` (`StockMovement::ofSeller()`) matched a scope another table carries. None of the
+     * five reads a product, so the account of them above was wrong on its own terms -- two were filed as "one figure per shop"
+     * for figures that are not products at all. Dropping those needles surfaced two reads made through the QUERY builder, which
+     * names no model and which nothing had ever measured: `SellerFinanceControlController::priceChanges`, which answers a ROW
+     * PER PRICE CHANGE naming its product and was scoped to the shop and not the markets -- a real K-09 gap, bounded in the
+     * same commit and driven in {@see \Tests\Feature\Security\SellerMarketRowBoundTest} -- and
+     * `SellerAnalyticsController::withProductNames`, which is on this list.
+     *
+     * The five that remain are three kinds, and a reader should not have to re-derive which. TWO are one figure per shop, where
+     * the bound is the question about meaning stated above: `SellerController::shop_info` and
+     * `SellerFinanceControlController::pricingPolicy`, which answers how many of the shop's products carry a cost against how
+     * many it has. TWO look a NAME up for ids that are already the shop's own rows: `SellerReturnController::productNames` from
+     * its return rows, and `SellerAnalyticsController::withProductNames` from the top-25 of a report whose events are read
+     * `where('vendor_id', $vendorId)` -- and the report's own figures (visitors, sessions, revenue) are shop-wide by
+     * construction, so narrowing the NAMES alone would blank a name beside a figure that still counts the market it came from,
+     * which is worse than either answer. Whether that whole report should be per-market is the meaning question again, on a
+     * bigger surface. And the signed-link sheet is its own question.
      *
      * @return list<string>
      */
     private const STILL_UNBOUND_ELSEWHERE = [
         'ProductBarcodeSheetController::show',
-        'SellerAnalyticsController::activities',
-        'SellerController::close_withdraw_request',
-        'SellerController::getSellerInfo',
+        'SellerAnalyticsController::withProductNames',
         'SellerController::shop_info',
-        'SellerController::withdraw_request_update',
         'SellerFinanceControlController::pricingPolicy',
-        'SellerInventoryController::overview',
         'SellerReturnController::productNames',
     ];
 
@@ -348,7 +384,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
         $unbound = [];
 
         foreach ($this->methodsOf(file: $file) as $method => $body) {
-            if (!$this->containsAnyOf(haystack: $body, needles: self::A_PRODUCT_READ)) {
+            if (!$this->readsAProduct(body: $body)) {
                 continue;
             }
 
@@ -362,6 +398,13 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
         sort($unbound);
 
         return $unbound;
+    }
+
+    /** Whether this method body reaches a product: the model by name, or one of the ways of reaching it that names no model. */
+    private function readsAProduct(string $body): bool
+    {
+        return preg_match(self::A_PRODUCT_MODEL_READ, $body) === 1
+            || $this->containsAnyOf(haystack: $body, needles: self::A_PRODUCT_READ);
     }
 
     private function containsAnyOf(string $haystack, array $needles): bool

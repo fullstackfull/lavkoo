@@ -3,8 +3,10 @@
 namespace Tests\Feature\Security;
 
 use App\Models\Product;
+use App\Models\ProductPriceChange;
 use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\UploadedFile;
@@ -133,6 +135,10 @@ class SellerMarketRowBoundTest extends TestCase
 
         // Created by one case only, and dropped whether or not that case reached its own last line.
         Schema::dropIfExists('provider_fulfillments');
+
+        // The same, for the recorder's table: one case needs it there and one needs it absent, so neither setUp nor tearDown
+        // may assume which.
+        Schema::dropIfExists('product_price_changes');
 
         $this->dropTheSellerCentreTables();
         $this->dropTheMarketGrantTable();
@@ -909,6 +915,110 @@ class SellerMarketRowBoundTest extends TestCase
         $this->assertSame(1, $answer->json('delivered.lines'));
         $this->assertStringNotContainsString('55555', $answer->getContent(), 'no figure of a market the token was refused is in the answer');
         $this->assertStringNotContainsString('111110', $answer->getContent(), 'nor the sum of them');
+    }
+
+    /**
+     * The shop's own pricing history, which is a ROW PER PRICE CHANGE naming the product it moved -- so unlike a figure about the
+     * shop, every row of it belongs to exactly one market. A token granted Saudi alone was answered the previous price, the new
+     * price, who changed it and why for the same shop's products in every other market: the only clause this read carried was
+     * the shop's own (`products.added_by = 'seller'` and `products.user_id`), and a shop is in all six.
+     *
+     * The row outside the grant carries this seller's own id in `product_price_changes.seller_id` on purpose. The shop is
+     * satisfied by it, so only the market bound can keep that row out of the answer, and a bound removed here fails the case
+     * rather than being covered for by the shop clause.
+     */
+    public function test_the_price_history_holds_only_the_products_of_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+        $this->createTheRecordersPriceChangeTable();
+        $this->recordAPriceChange(productId: self::PRODUCT_INSIDE, previousPrice: 10, newPrice: 12, reason: 'inside_the_grant');
+        $this->recordAPriceChange(productId: self::PRODUCT_OUTSIDE, previousPrice: 77777, newPrice: 88888, reason: 'outside_the_grant');
+
+        $answer = $this->sellerApi('get', 'seller-center/finance/price-changes')->assertStatus(200);
+
+        $this->assertSame('ok', $answer->json('state'));
+        $this->assertSame(1, $answer->json('total_size'), 'one of the two changes is readable, not both');
+        $this->assertSame(
+            [self::PRODUCT_INSIDE],
+            array_column($answer->json('changes'), 'product_id'),
+            'and it is the change on the product of the granted market',
+        );
+        $this->assertStringNotContainsString('88888', $answer->getContent(), 'no price of a market the token was refused is in the answer');
+        $this->assertStringNotContainsString('outside_the_grant', $answer->getContent(), 'nor the reason it was changed');
+    }
+
+    /**
+     * And the same screen where the recorder's table has never been created -- which is every installation this repository can
+     * build on its own, because no migration here creates `product_price_changes`. `PriceChangeRecorder::record()` and
+     * `PricingRiskProducer::extremeChanges()` both ask `Schema::hasTable` and do nothing without it; this read did not, so the
+     * route was a 500 rather than an answer.
+     *
+     * `not_installed` rather than an empty page: an empty page says this shop's prices have never changed, which is a different
+     * claim and a false one.
+     */
+    public function test_a_price_history_with_no_table_behind_it_is_answered_rather_than_thrown(): void
+    {
+        $this->grantSaudiAlone();
+        Schema::dropIfExists('product_price_changes');
+
+        $answer = $this->sellerApi('get', 'seller-center/finance/price-changes')->assertStatus(200);
+
+        $this->assertSame('not_installed', $answer->json('state'));
+        $this->assertSame(0, $answer->json('total_size'));
+        $this->assertSame([], $answer->json('changes'));
+    }
+
+    /**
+     * The recorder's own table, created by no migration in this repository: {@see \App\Services\Marketplace\PriceChangeRecorder}
+     * writes it where the installation has it and does nothing where it has not. The columns are the model's own
+     * ({@see ProductPriceChange}) in the money shape the rest of this platform uses, decimal(40,20).
+     *
+     * Created by the case that reads rows, not in setUp, so that the case asking what an installation WITHOUT it is answered
+     * has an installation without it. Dropped in tearDown either way.
+     */
+    private function createTheRecordersPriceChangeTable(): void
+    {
+        Schema::dropIfExists('product_price_changes');
+
+        Schema::create('product_price_changes', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->decimal('previous_price', 40, 20)->nullable();
+            $table->decimal('new_price', 40, 20);
+            $table->decimal('previous_discount', 40, 20)->nullable();
+            $table->decimal('new_discount', 40, 20)->nullable();
+            $table->string('previous_discount_type')->nullable();
+            $table->string('new_discount_type')->nullable();
+            $table->string('source');
+            $table->string('reason')->nullable();
+            $table->string('actor_type')->nullable();
+            $table->unsignedBigInteger('actor_id')->nullable();
+            $table->string('actor_name')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /** One recorded move, written as the recorder writes it: the shop's own id on the row, whatever market its product is in. */
+    private function recordAPriceChange(int $productId, float $previousPrice, float $newPrice, string $reason): void
+    {
+        DB::table('product_price_changes')->insert([
+            'product_id' => $productId,
+            'seller_id' => self::SELLER,
+            'previous_price' => $previousPrice,
+            'new_price' => $newPrice,
+            'previous_discount' => null,
+            'new_discount' => null,
+            'previous_discount_type' => null,
+            'new_discount_type' => null,
+            'source' => ProductPriceChange::SOURCE_SELLER_UI,
+            'reason' => $reason,
+            'actor_type' => 'seller',
+            'actor_id' => self::SELLER,
+            'actor_name' => 'The shop itself',
+            'created_at' => '2026-11-01 10:00:00',
+            'updated_at' => '2026-11-01 10:00:00',
+        ]);
     }
 
     /**
