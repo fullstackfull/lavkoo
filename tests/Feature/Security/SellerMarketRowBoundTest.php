@@ -8,7 +8,6 @@ use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
@@ -16,6 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\GrantsSellerMarkets;
+use Tests\Support\ProviderFulfillmentsTable;
 use Tests\TestCase;
 
 /**
@@ -200,11 +200,11 @@ class SellerMarketRowBoundTest extends TestCase
     public function test_the_reason_a_shipment_is_held_is_told_only_for_the_granted_markets(): void
     {
         $this->grantSaudiAlone();
-        $this->createTheFulfillmentTable();
+        ProviderFulfillmentsTable::createFresh();
 
         DB::table('provider_fulfillments')->insert([
-            ['reference' => 'PF-101', 'order_id' => 101, 'status' => 'held', 'hold_reason' => 'held_inside_the_grant'],
-            ['reference' => 'PF-102', 'order_id' => 102, 'status' => 'held', 'hold_reason' => 'held_outside_the_grant'],
+            ProviderFulfillmentsTable::aShipmentOf(orderId: 101, holdReason: 'held_inside_the_grant'),
+            ProviderFulfillmentsTable::aShipmentOf(orderId: 102, holdReason: 'held_outside_the_grant'),
         ]);
 
         $inside = $this->sellerApi('get', 'orders/101/shipment-holds');
@@ -224,23 +224,6 @@ class SellerMarketRowBoundTest extends TestCase
             $outside->getContent(),
             'why another market\'s shipment is held is not told to a token that was not granted that market',
         );
-    }
-
-    /** `provider_fulfillments` as `SellerHeldShipments` reads it: the four columns and nothing invented. */
-    private function createTheFulfillmentTable(): void
-    {
-        Schema::dropIfExists('provider_fulfillments');
-
-        Schema::create('provider_fulfillments', function (Blueprint $table): void {
-            $table->id();
-            $table->string('reference')->nullable();
-            $table->unsignedBigInteger('order_id');
-            $table->string('provider')->nullable();
-            $table->string('status')->default('pending');
-            $table->string('hold_reason')->nullable();
-            $table->text('last_error_message')->nullable();
-            $table->timestamps();
-        });
     }
 
     public function test_the_order_detail_answers_exactly_the_orders_the_order_list_answers(): void

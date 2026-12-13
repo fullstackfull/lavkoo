@@ -12659,6 +12659,51 @@ One correction measured rather than assumed: `orders/details/{id}` is NOT a rout
 `products/details/{id}` on the PRODUCT controller, and `details` of the order controller has exactly one route, `orders/{id}` at
 line 229. The shape was added to the provider, measured as a 404 on a granted order, and removed.
 
+## Round 19, hundred and fifty-first pass -- the fixture I copied was wrong, and the guard that said so cannot see the fix
+
+**The verification run of the hundred and fiftieth pass failed two tests, and both were about the fixture that pass
+added.** `FixturesKeepProductionsNullabilityTest` reported
+`tests/Feature/Security/SellerMarketRowBoundTest.php: 2 now, 0 allowed` and the total laxer count at 706 where 704 were
+allowed: the `provider_fulfillments` table that pass built declared `reference` and `provider` NULLABLE, where
+production's `database/migrations/2026_11_05_100000_create_provider_fulfillment_tables.php:44,46` declares neither
+nullable. A test that can write such a row proves whatever it proves of data the live database would refuse.
+
+**It was a copy.** The declaration came verbatim from `SellerApiOrderLineOwnershipTest`, which had the same two columns
+nullable and every string at Laravel's default 255 where production states a length -- and whose census row already
+allowed five. So the guard did not catch a typo; it caught a shape spreading, which is the one thing a per-file ceiling
+can see and an inventory cannot.
+
+**One declaration, not two, and it is `Tests\Support\ProviderFulfillmentsTable`.** It carries production's own
+nullability and production's own widths for the columns the hold paths read, plus the four production refuses to leave
+empty, so a row this fixture writes is a row production would take. It deliberately does NOT declare the money block:
+those columns carry a precision that one migration states and
+`2026_12_14_100000_carry_three_decimals_on_provider_fulfillment_money.php` widens, and a fixture that states a stale
+precision is the defect card #241 closed in nine files. `createFresh()` drops and builds, because both callers did that
+already, and there is no widening path: nine world builders shared `digital_product_variations`, and two shared this.
+
+**The finding that outlasts the fix: an owner class is invisible to all four fidelity guards.** MEASURED, not inferred.
+`ColumnTypeFidelity::declarationsUnder('tests/Support')` attributes **zero** declarations to `provider_fulfillments`,
+and the thirteen it attributes to `digital_product_variations` all come from other world builders --
+`BuildsApiAddressSchema`, `BuildsOrderPipelineSchema`, `BuildsPosSchema`, `BuildsSellerApiOrders` -- and none from
+`DigitalProductVariationsTable` itself. The scanner reads a declaration's table from the `Schema::create` that encloses
+it, and an owner class declares its columns in a `declare(Blueprint $table)` method that the create CALLS. So moving a
+declaration into an owner class moves it out of sight of the guards for kind, width, precision and nullability: that is
+why lowering one census row by two raised no other count. Pinned as
+`test_the_fidelity_scanner_still_cannot_see_an_owner_classs_declaration`, which goes red the day the scanner follows the
+call -- and then says what to re-measure.
+
+**So the check is RUN rather than read.** `OneFixtureDeclaresProviderFulfillmentsTest` builds the table and compares the
+BUILT column against production's own declaration (`Schema::getColumns()` against `ColumnTypeFidelity::production()`,
+at least seven columns compared), refuses a row missing each of the four production requires, and keeps the one-owner
+rule with the needle composed so the guard does not have to exempt itself from it.
+
+**Checks.** Architecture directory **536 tests / 2,301 assertions** green (531 before, +5 the new guard).
+`SellerMarketRowBoundTest` and `SellerApiOrderLineOwnershipTest` together **111 tests / 421 assertions** green. Teeth:
+`provider` made nullable again fails exactly two cases -- the nullability comparison, naming
+`2026_11_05_100000_create_provider_fulfillment_tables.php:46`, and the row-refusal case -- and the owner was restored
+from a backup afterwards. The nullability census row went 5 -> 3 with the reason on the row, and `DIVERGENCES_TODAY`
+950 -> 948 and `LAXER_TODAY` 704 -> 702 with it, because that total is asserted against the rows.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

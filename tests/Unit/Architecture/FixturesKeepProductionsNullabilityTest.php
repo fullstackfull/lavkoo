@@ -25,7 +25,7 @@ use Tests\TestCase;
  *
  *  - **Laxer** -- the fixture allows NULL where production does not. A test can write a row the live database refuses,
  *    so whatever the test then proves is proved of data that cannot exist. This is the `order_details_id` case, and it
- *    is 704 of the 950 below.
+ *    is 702 of the 948 below.
  *  - **Stricter** -- the fixture refuses NULL where production allows it. A test cannot build a row production has, so
  *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 246.
  *
@@ -34,8 +34,8 @@ use Tests\TestCase;
  *
  * ## Why a census and not an inventory
  *
- * 950 divergences over 200 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
- * naming each with its reason, as the shared type guard does, would be 950 entries nobody reads, and closing them is
+ * 948 divergences over 200 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
+ * naming each with its reason, as the shared type guard does, would be 948 entries nobody reads, and closing them is
  * 200 files of work that cannot be one increment. So this is a ratchet, in the shape its inline sibling already uses:
  * a count that rises fails, a file that appears fails, and a file that is cleaned must have its row lowered or
  * deleted. The backlog can only shrink, and today's state cannot grow quietly while it does.
@@ -65,10 +65,10 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
     private const PRODUCTION_COLUMNS_AT_LEAST = 1800;       // 1,914 today
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 950;
+    private const DIVERGENCES_TODAY = 948;
 
-    /** How the 950 split by direction, so the docblock's two numbers are checked and not just written. */
-    private const LAXER_TODAY = 704;
+    /** How the 948 split by direction, so the docblock's two numbers are checked and not just written. */
+    private const LAXER_TODAY = 702;
     private const STRICTER_TODAY = 246;
 
     /**
@@ -147,7 +147,10 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Fulfillment/ADigitalLineWithNoFileIsNotDeliveredTest.php'                      => 5,
         'tests/Feature/Reports/EarningReportFiguresPerDateFilterTest.php'                             => 5,
         'tests/Feature/Security/PayoutDetailsNameAMethodVendorsAreOfferedTest.php'                    => 5,
-        'tests/Feature/Security/SellerApiOrderLineOwnershipTest.php'                                  => 5,
+        // 5 until 2026-12-13: two of the five were `provider_fulfillments.reference` and `.provider`, declared
+        // nullable here and then COPIED into SellerMarketRowBoundTest, which is how this guard found them. The
+        // declaration moved to Tests\Support\ProviderFulfillmentsTable with production's own nullability.
+        'tests/Feature/Security/SellerApiOrderLineOwnershipTest.php'                                  => 3,
         'tests/Feature/Security/SellerCustomerLookupsStayWithTheShopTest.php'                         => 5,
         'tests/Feature/Security/SellerMarketGateCoversTheWholeSellerApiTest.php'                      => 5,
         'tests/Feature/Security/SocialLoginConfirmationTest.php'                                      => 5,
