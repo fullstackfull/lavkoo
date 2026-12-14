@@ -56,11 +56,11 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'The other half of the same door: `Admin/Auth/LoginController::login` refuses an employee signing in at the admin page. A seller is never an employee of anything, so `Vendor/Auth/LoginController` has no second role to check.',
         "Auth/LoginController.php::login\tright only: Not_approve_yet" =>
             'A seller account has an approval state an admin account has not: `Vendor/Auth/LoginController::login` refuses `$vendor[\'status\'] !== \'approved\'`, and only AFTER `Hash::check` has passed, so it is an account-state message and not a credential oracle. `Admin/Auth/LoginController` reads `$admin->status` as a boolean in its own guard.',
-        "Shipping/ShippingMethodController.php::updateStatus\tright only: access_denied" =>
+        "Shipping/ShippingMethodController.php::updateStatus\tright only: access_Denied" =>
             'The ownership scope. `Vendor/Shipping/ShippingMethodController::updateStatus` asks `ownedByCurrentSeller()` before it writes; every shipping method is the platform\'s to an operator, so `Admin/Shipping/ShippingMethodController` has nobody to refuse.',
-        "Shipping/ShippingMethodController.php::update\tright only: access_denied" =>
+        "Shipping/ShippingMethodController.php::update\tright only: access_Denied" =>
             'The same scope on the same table: `Vendor/Shipping/ShippingMethodController::update` asks `ownedByCurrentSeller()`. The admin\'s twin writes a row of the platform\'s own.',
-        "Shipping/ShippingMethodController.php::getUpdateView\tright only: access_denied" =>
+        "Shipping/ShippingMethodController.php::getUpdateView\tright only: access_Denied" =>
             'The same scope on the read: `Vendor/Shipping/ShippingMethodController::getUpdateView` refuses a method that is not the seller\'s and redirects. The admin\'s twin renders every method there is -- and renders for one that is NOT there, which is filed under OPEN below.',
         "Order/OrderController.php::orderReturnAmountToCustomer\tright only: Order_not_found" =>
             'The vendor\'s scope clause, added by this programme: `Vendor/Order/OrderController::orderReturnAmountToCustomer` reads the order with `seller_id` and `seller_is` so a seller cannot debit another vendor\'s wallet. The admin\'s `order_id` is `exists:orders,id`, so the row the validator passed is there.',
@@ -68,7 +68,7 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'The same scope clause one action on: `Vendor/Order/OrderController::orderDueAmountSwitchToCOD` reads the order with `seller_id` and `seller_is`. The admin\'s `order_id` is `exists:orders,id` and every order is the platform\'s to switch.',
         "Order/OrderController.php::uploadDigitalFileAfterSell\tleft only: Order_not_found" =>
             'Both halves refuse a line they cannot reach and the REASON differs, which is why the words do. `Admin/Order/OrderController::uploadDigitalFileAfterSell` reads `order_details` by id alone, so its refusal means the line is not there.',
-        "Order/OrderController.php::uploadDigitalFileAfterSell\tright only: access_denied" =>
+        "Order/OrderController.php::uploadDigitalFileAfterSell\tright only: access_Denied" =>
             'The other half: `Vendor/Order/OrderController::uploadDigitalFileAfterSell` reads `OrderDetail::ofSeller(auth(\'seller\')->id())->find(...)`, so its refusal means the line is not THEIRS -- it covers a line that is missing and a line that is somebody else\'s with one sentence, deliberately.',
         "DashboardController.php::getRealTimeActivities\tleft only: New_Message" =>
             'Not a missing feature: the two panels organise the same one differently. `Admin/DashboardController::getRealTimeActivities` folds the unseen-chat count into the activities poll, while the vendor panel has an endpoint of its own for it -- `vendor.messages.new-notification`, `Vendor/ChattingController::getNewNotification`, which answers the same `newMessagesExist` and `message` keys and is what the vendor layout\'s `#getChattingNewNotificationCheckRoute` names.',
