@@ -14430,3 +14430,75 @@ Also corrected: `OneTimeCodeBlock`'s docblock cited `OneTimeCodeBlockTest`, whic
 switch and a branch that reads it, not a figure that disables the gate by accident — or be refused outright with `min:1` and
 the form's `min` raised to match. Either way it changes which requests a live installation refuses, so it is the owner's
 call, not a session's.
+
+---
+
+## Round 20, seventh pass — one reader for the resend interval, and the figure the apps are told (card #288)
+
+**Head at the end of this pass: `dc14aeaa2f3ca39acccb543f0e8ec4e5bf0ff606`**, read back from GitHub with
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/<branch> --jq '.object.sha'` and EQUAL to local. 69 commits ahead of
+`origin/main` (`47b612a9`). Working tree clean.
+
+**The census.** `getWebConfig(name: 'otp_resend_time')` was read **46 times, in 34 lines, across 12 files** of `app/`, with
+three different fallbacks for the one setting:
+
+| shape | reads | what an absent row gave it |
+| --- | --- | --- |
+| `... ?? 60` | 15 | sixty seconds — among them `RestAPI/v1/ConfigController:262`, the figure a mobile app is TOLD to count down |
+| `getWebConfig(...) > 0 ? getWebConfig(...) : 0` | 12 | nought: no wait at all, and the setting read twice to decide it |
+| `... ?? 1` | 7 | ONE second — five of them the server paths that refuse an early resend |
+
+`installation/backup/database.sql`, the baseline every fresh install is built from, carries **no row** for the setting
+(`grep -c` returns nothing), and the only code that writes one unasked is `app/Traits/UpdateClass.php:192`, inside
+`if ($versionNumber == '14.0')`, which is an UPGRADE path. So the no-row case is the fresh install, not an edge: the app
+showed a customer sixty seconds while the server let the next code be asked for after one.
+
+An installation that DID take the `14.0` branch holds a row of **`0`** — `businessSettingGetOrInsert` seeds nought, not a
+working figure — and on such a row all three shapes already answered nought (`0 ?? 60` is `0`, because `??` catches only
+null). That is why the zero decision #287 handed to the owner is not a rare mis-entry: on every upgraded installation it is
+the stored state.
+
+**Built.** `app/Services/Identity/OneTimeCodeResendInterval.php`, a `#[Singleton]` beside `OneTimeCodeLifetime` and
+`OneTimeCodeBlock`. `WHAT_THE_APPS_ARE_TOLD = 60`, the figure the endpoint already published and the one the operator's own
+screen suggests. `seconds()` answers the published figure on NULL and on the empty string, floors a negative at nought —
+which the twelve ternary reads did and the fifteen `?? 60` reads did not — and leaves a stored zero as zero, deferring to
+#287's pinned decision rather than taking it. All 34 lines in the 12 files routed to it; the import added once per file in
+sorted position; no raw read of the setting left in `app/` or `Modules/`.
+
+**Deliberately not done, and recorded in the owner's docblock.** Fourteen call sites still write
+`Carbon::parse($row->created_at)->diffInSeconds() < $interval` and `$interval - Carbon::parse(...)->diffInSeconds()` by
+hand, and seven more reuse the same figure for a different question — the window in which `maximum_otp_hit` attempts must
+land for a block to be armed. Collapsing the first fourteen is not a rename: Carbon 3.12.3 signs and **floats** that
+difference, measured here as `30.001262`, so `60 - $elapsed` is `29.998738` and the three sites that concatenate it tell a
+customer to "please try again after 29.998738 seconds" (`CustomerAPIAuthController:247,332`, `CustomerAuthController:111`,
+`SocialAuthController:186,332`). `CarbonInterval::seconds(29.998738)->cascade()->forHumans()` prints "29 seconds" where the
+true remainder is thirty. That is a change to what a customer reads and wants a test that names it, so it is card #289 and
+not a side-effect of giving the setting a reader. `tooSoonAfter()` and `remainingSecondsAfter()` were written for it and
+then **removed** rather than left uncalled: dead code under this repository's own standards.
+
+**Driven.** `tests/Feature/Security/OneTimeCodeResendIntervalTest.php` (13 cases) and
+`tests/Unit/Architecture/EveryResendIntervalComesFromTheOneOwnerTest.php` (5 cases, a token-walking census over `app/` and
+`Modules/` that is blind to docblocks, comments and the eight `$otp_resend_time` variables). Seven teeth, each measured by
+breaking the fix and restoring it from a byte snapshot (`md5sum -c` OK on every file afterwards):
+
+| tooth | failures |
+| --- | --- |
+| a controller reads the setting itself again | 1 — the census |
+| the endpoint publishes a figure of its own again | 3 — the census, its own test, the file list |
+| a caller loses its import | 1 — the import case |
+| the published figure becomes one second | 2 — the no-row case and the sixty case |
+| the floor at nought is dropped | 2 — the two negative cases |
+| an empty value stops reading as no figure | 1 — the empty case |
+| the website's resend gate reads it raw with `?? 1` | 2 — the census and the new HTTP driver |
+
+**One existing test moved, because the change is real.**
+`CustomerPasswordResetWebTest::test_the_code_sent_again_by_the_website_resets_the_password` travelled **two seconds** before
+resending, which cleared the `?? 1` that path used to read; it now travels the interval. A new case,
+`test_a_resend_inside_the_interval_sends_no_second_code`, pins both halves: two seconds later nothing is texted, and after
+the interval the second code is. That is the HTTP-level driver for the whole card.
+
+**Nets.** 210 tests / 967 assertions on the one-time-code family plus `tests/Unit/Security`; 565 / 2,368 / 150 skipped on
+`tests/Unit/Architecture`; 290 / 1,652 / 9 skipped on the customer-auth and registration net; 161 / 465 on the
+configuration-endpoint and digital-files net. 0 failures anywhere. Four gates green on `dc14aeaa`.
+
+**Next task for #288:** nothing. The card is closed. Its successor is **#289**, the float in the remaining-time message.
