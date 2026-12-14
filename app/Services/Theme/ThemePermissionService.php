@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme;
 
+use App\Models\ExperiencePage;
 use App\Models\Theme;
 use App\Models\ThemeAsset;
 use App\Models\ThemeVersion;
@@ -71,8 +72,8 @@ class ThemePermissionService
     }
 
     /**
-     * The same question asked of whatever a screen has in hand -- a theme, a version or an asset -- where READING the theme may itself
-     * fail.
+     * The same question asked of whatever a screen has in hand -- a theme, a version, an asset or a page of the experience -- where READING
+     * the theme may itself fail.
      *
      * The schedule path is deliberately resilient to a theme read that throws (`StorefrontThemeScheduledPublishTest`: the schedule is
      * still stored, and its audit line simply names no storefront), so a guard that made that read load-bearing would turn a tolerated
@@ -81,7 +82,7 @@ class ThemePermissionService
      * would hand them every market the moment a theme read failed. The exception is not reported here -- the write path that follows
      * reports it once, and reporting the same failure twice buys nothing.
      */
-    public function mayWorkOnTheThemeOf(Theme|ThemeVersion|ThemeAsset|null $subject): bool
+    public function mayWorkOnTheThemeOf(Theme|ThemeVersion|ThemeAsset|ExperiencePage|null $subject): bool
     {
         try {
             $theme = $subject instanceof Theme ? $subject : $subject?->theme;

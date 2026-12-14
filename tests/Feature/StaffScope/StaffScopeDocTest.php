@@ -144,7 +144,7 @@ class StaffScopeDocTest extends TestCase
         // 45 since the product-identity lane added POST admin/products/copy-to-country/{id}.
         $this->assertStringContainsString('The rules of the 45 routes', $this->doc);
         $this->assertStringContainsString('The rules of the 49 routes', $this->doc);
-        $this->assertStringContainsString('The rules of the 87 routes', $this->doc);
+        $this->assertStringContainsString('The rules of the 113 routes', $this->doc);
         // 60 since the ledger payouts came inside the regime with G-14's money switch: the four stock screens' 17 actions, plus the
         // reviews, the returns, the fulfilments, the commission rules, the scorecard, the settlements and the brand registry that it
         // settles by a refusal, and the payouts screen's six.
@@ -160,9 +160,11 @@ class StaffScopeDocTest extends TestCase
         $costs = array_sum(array_map(static fn (string $controller): int => count(StaffCostRoutes::rulesOf($controller)), StaffCostRoutes::controllers()));
         $this->assertStringContainsString(sprintf('the rule of each of their %d actions', $integrations), $this->doc);
         $this->assertStringContainsString(sprintf('the rule of each of their %d cost actions', $costs), $this->doc);
-        // 102 since G-10 put ThemeManagementController's fifteen actions in this registry: the library, the versions, the assets and the
-        // version export, each judged by the market of the theme it names rather than by the employee's list.
-        $this->assertSame(102, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
+        // 113 since F-15 put the last two theme screens in this registry as well: the global styles, whose two actions name a version by
+        // id, and the App Builder, whose nine include the two page writes that name a page. G-10 had put ThemeManagementController's
+        // fifteen actions here before them -- the library, the versions, the assets and the version export, each judged by the market of
+        // the theme it names rather than by the employee's list.
+        $this->assertSame(113, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
         $this->assertSame(49, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
     }
 

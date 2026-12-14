@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\ExperiencePage;
 use App\Models\Theme;
 use App\Models\ThemeVersion;
@@ -44,6 +45,10 @@ class AppBuilderController extends BaseController
         private readonly ThemePortabilityService $portability,
         private readonly StorefrontThemeResolver $themes,
     ) {
+        // Slice 4 of the staff country scopes (GCC-14c), as on the theme library and the builder: a restricted employee reaches only the
+        // pages of the themes of their own markets. Inert while the switch is off, and it refuses an action this screen gains until
+        // somebody gives it a rule in `StaffPromotionRoutes`.
+        $this->middleware(ScopePromotionsToStaffCountries::class);
     }
 
     /** Straight into composing: the App Builder's front door is the app's home page. */
@@ -291,6 +296,10 @@ class AppBuilderController extends BaseController
             return back();
         }
 
+        if ($refusal = $this->refuseAnotherMarket($page)) {
+            return $refusal;
+        }
+
         $updated = $this->pages->update(
             page: $page,
             title: $request['title'] ?? null,
@@ -315,6 +324,10 @@ class AppBuilderController extends BaseController
         if ($page === null) {
             ToastMagic::error(translate('page_Not_found') . '!');
             return back();
+        }
+
+        if ($refusal = $this->refuseAnotherMarket($page)) {
+            return $refusal;
         }
 
         $this->pages->delete($page)
@@ -355,6 +368,25 @@ class AppBuilderController extends BaseController
             // An unmigrated install has no drafts; the screens reporting that must still open.
             return null;
         }
+    }
+
+    /**
+     * Refuses a page of a theme of a market this employee does not hold (F-15, criterion 3).
+     *
+     * {@see guard()} above says whether this employee may edit an experience AT ALL; this says whether they may edit THIS one. A page is
+     * reached by the id the form posts, so without this an employee scoped to one market could rename, turn off or delete a page of
+     * another market's shop front. Creating one needs no such check: it is made in the theme the resolver answers for the storefront
+     * being composed, which is already one of theirs. Returns null when the action may proceed.
+     */
+    private function refuseAnotherMarket(ExperiencePage $page): ?RedirectResponse
+    {
+        if ($this->permissions->mayWorkOnTheThemeOf($page)) {
+            return null;
+        }
+
+        ToastMagic::error(translate('this_theme_belongs_to_another_market') . '!');
+
+        return back();
     }
 
     /** Editing pages is editing the experience, and is gated on the same permission. */

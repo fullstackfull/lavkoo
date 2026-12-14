@@ -599,7 +599,9 @@ employee owns -- generating it rewrites every market's file and downloading it h
 them. Generating one file per storefront, for the markets an employee holds, is the storefront lane's to build.
 
 A product out of the employee's countries is answered like a product that does not exist (a 404), for an id of the path, of the request and of a list, so that belonging to a
-country is not something an employee can find out by asking. The rules of the 87 routes:
+country is not something an employee can find out by asking. The rules of the 113 routes (the figure was 87 and the table 102 rows:
+G-10's fifteen theme-library actions were added to the registry and to the table and the sentence was not changed, and F-15's two
+remaining screens add eleven more):
 
 <!-- slice-4-rules-start -->
 | Route | Action | Rule | Permission |
@@ -696,6 +698,17 @@ country is not something an employee can find out by asking. The rules of the 87
 | `POST admin/theme/import-preset` | `ThemeManagementController::importPreset` | `none` | module:themes_and_addons |
 | `POST admin/theme/asset/upload` | `ThemeManagementController::uploadAsset` | `theme.input:theme_id` | module:themes_and_addons |
 | `POST admin/theme/asset/delete` | `ThemeManagementController::deleteAsset` | `theme_asset.input:id` | module:themes_and_addons |
+| `GET admin/theme/settings` | `ThemeSettingsController::index` | `theme_version.input:version?` | module:themes_and_addons |
+| `POST admin/theme/settings/update` | `ThemeSettingsController::update` | `theme_version.input:version_id` | module:themes_and_addons |
+| `GET admin/app-builder` | `AppBuilderController::index` | `none` | module:themes_and_addons |
+| `GET admin/app-builder/pages` | `AppBuilderController::pages` | `none` | module:themes_and_addons |
+| `GET admin/app-builder/sections` | `AppBuilderController::sections` | `none` | module:themes_and_addons |
+| `GET admin/app-builder/media` | `AppBuilderController::media` | `none` | module:themes_and_addons |
+| `GET admin/app-builder/templates` | `AppBuilderController::templates` | `none` | module:themes_and_addons |
+| `GET admin/app-builder/health` | `AppBuilderController::health` | `none` | module:themes_and_addons |
+| `POST admin/app-builder/pages/store` | `AppBuilderController::storePage` | `none` | module:themes_and_addons |
+| `POST admin/app-builder/pages/update` | `AppBuilderController::updatePage` | `experience_page.input:page_id` | module:themes_and_addons |
+| `POST admin/app-builder/pages/delete` | `AppBuilderController::deletePage` | `experience_page.input:page_id` | module:themes_and_addons |
 | `GET admin/seo-settings/translations` | `SeoTranslationController::index` | `seo_entity:entity_type,entity_id` + `list` | module:business_settings |
 | `POST admin/seo-settings/translations/save` | `SeoTranslationController::save` | `seo_entity:entity_type,entity_id` | module:business_settings |
 | `GET admin/seo-settings/translations/delete` | `SeoTranslationController::delete` | `seo_entity:entity_type,entity_id` | module:business_settings |
@@ -1085,6 +1098,8 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Marketplace\SellerScorecardController` | scoped in slice 5 | The seller scorecard, refused rather than narrowed: its figures are a seller's across the whole platform and it reads no product of its own (StaffMarketplaceRoutes, every action `unavailable`). |
 | `Admin\Marketplace\SettlementController` | scoped in slice 5 | The settlements, refused rather than narrowed: a seller's money is not split by market and the page reads no product (StaffMarketplaceRoutes, every action `unavailable`). |
 | `Admin\Settings\ThemeManagementController` | scoped in slice 4 | The theme library, its versions, sections, blocks and assets, and the version EXPORT, each judged by the market of the theme it names (`themes.storefront_country`, F-01; StaffPromotionRoutes). It reads no product: a theme is a shop front, not a catalogue. |
+| `Admin\Settings\ThemeSettingsController` | scoped in slice 4 | The global styles of a theme version -- its branding, colours, typography and layout -- judged by the market of the theme the version it names belongs to (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a palette is a shop front, not a catalogue. |
+| `Admin\Settings\AppBuilderController` | scoped in slice 4 | The App Builder: its screens are left whole, and renaming or deleting a page is judged by the market of the theme that page belongs to (`experience_pages.theme_id` -> `themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a page of the shop front holds no catalogue of its own. |
 
 ## The survey: every admin route that reads orders or names one
 

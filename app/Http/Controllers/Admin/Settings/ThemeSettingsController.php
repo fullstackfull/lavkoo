@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\ThemeAsset;
 use App\Models\ThemeVersion;
 use App\Services\Theme\ThemePermissionService;
@@ -30,13 +31,24 @@ class ThemeSettingsController extends BaseController
     public function __construct(
         private readonly ThemeManager            $themeManager,
         private readonly StorefrontThemeRenderer $storefront,
+        private readonly ThemePermissionService  $permissions,
     )
     {
+        // Slice 4 of the staff country scopes (GCC-14c), as on the theme library and the builder: a restricted employee reaches only the
+        // themes of their own markets. Inert while the switch is off, and it refuses an action this screen gains until somebody gives it a
+        // rule in `StaffPromotionRoutes`.
+        $this->middleware(ScopePromotionsToStaffCountries::class);
     }
 
-    public function index(Request|null $request, ?string $type = null): View
+    public function index(Request|null $request, ?string $type = null): View|RedirectResponse
     {
         $version = $this->resolveDraft($request?->get('version'));
+
+        // A version NAMED in the query is a version this employee asked for by id; the fallbacks below name none, and what they resolve is
+        // this storefront's own. Reading another market's settings is reading its branding, its colours and its type.
+        if ($request?->get('version') && ($refusal = $this->refuseAnotherMarket($version))) {
+            return $refusal;
+        }
 
         return view('admin-views.theme.settings', [
             'version'  => $version,
@@ -58,7 +70,7 @@ class ThemeSettingsController extends BaseController
 
         // The colours and type of every page at once — separable from arranging one section, so a
         // shop can let staff compose without letting them repaint the storefront.
-        if (!app(ThemePermissionService::class)->canManageStyles()) {
+        if (!$this->permissions->canManageStyles()) {
             ToastMagic::error(translate('you_do_not_have_permission_to_manage_global_styles') . '!');
             return back();
         }
@@ -67,6 +79,13 @@ class ThemeSettingsController extends BaseController
         if (!$version) {
             ToastMagic::error(translate('theme_version_not_found') . '!');
             return back();
+        }
+
+        // The capability above says whether this employee may repaint a storefront AT ALL; this says whether they may repaint THIS one.
+        // Asked before the draft check on purpose: an employee who holds no market here should be told that, not that the version they
+        // named happens to be published.
+        if ($refusal = $this->refuseAnotherMarket($version)) {
+            return $refusal;
         }
 
         // Editing a published version directly would change the live storefront with no review
@@ -86,6 +105,25 @@ class ThemeSettingsController extends BaseController
         ToastMagic::success(translate('theme_settings_saved_successfully'));
 
         return back();
+    }
+
+    /**
+     * Refuses the global styles of a market this employee does not hold (F-15, criterion 3).
+     *
+     * `ThemeManagementController` refuses publishing, activating, deleting, scheduling and restoring another market's theme with the same
+     * question; the colours and type of every page were the one write of the theme system it did not cover, and they are the most visible
+     * thing a storefront has. Returns null when the action may proceed, so a caller reads as `if ($refusal = ...) { return $refusal; }`
+     * and cannot forget the early return.
+     */
+    private function refuseAnotherMarket(?ThemeVersion $version): ?RedirectResponse
+    {
+        if ($this->permissions->mayWorkOnTheThemeOf($version)) {
+            return null;
+        }
+
+        ToastMagic::error(translate('this_theme_belongs_to_another_market') . '!');
+
+        return redirect()->route('admin.theme.index');
     }
 
     /**

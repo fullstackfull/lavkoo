@@ -13872,3 +13872,78 @@ https://github.com/fullstackfull/lavkoo/pull/228#issuecomment-7652243105: both d
 numbers, the `BASELINE: 698aa1e` distinction between "what this change asks of a deployment" (`--base=origin/main`)
 and the overlay job (the pilot's own tree, 395 commits behind main), and why nothing in it is actionable inside
 this pull request.
+
+## Round 19, hundred and sixty-eighth pass -- the half of the theme permissions that was still only a capability
+
+`ThemeManagementController::refuseAnotherMarket()` says in its own docblock what F-15's third criterion closed: an
+employee scoped to the Emirates holding `theme_publish` "could publish, activate, delete, schedule, restore, export or
+**re-skin** the SAUDI storefront". Nine actions of that controller ask `ThemePermissionService::mayWorkOnTheThemeOf()`
+before they write. The re-skin was the word with nothing behind it.
+
+**What the four writes did.** `ThemeSettingsController::update` checked demo mode, then `canManageStyles()`, then that
+the version was a draft -- and then took **whatever `version_id` the form posted** and wrote `$version->settings`: the
+branding, the colours, the typography and the layout of every page of that market's shop front at once, followed by a
+storefront cache flush. `index` read whatever `version` the query named. `AppBuilderController::updatePage` and
+`deletePage` took **whatever `page_id` the form posted** and renamed, turned off or deleted a page of whatever theme
+that page hangs off. Neither controller registered `ScopePromotionsToStaffCountries`, and neither appeared in
+`StaffPromotionRoutes`, so the registry's fail-closed `abort_if` did not cover them either: there was no rule to be
+missing from, because the screen was not in the registry at all.
+
+**How it was found, which is the part worth keeping.** Not by reading the theme code. A per-capability reach
+measurement over the six admin capability services asked, for each of the 24 capabilities, how many application call
+sites ask for it. `ThemePermissionService::mayWorkOn`, `canEditTheme`, `canPublishTheme` and `canRestoreTheme` came
+back with **0 application callers -- tests only** -- and `mayWorkOnTheThemeOf` with **exactly one**, at
+`ThemeManagementController.php:737`. One call site for the question that is supposed to be asked by every theme write
+is the shape of a guard that was added where it was written and nowhere else. Reading the other three theme
+controllers from that figure found the four writes above.
+
+**The fix, in the shape the twin already uses.** A private `refuseAnotherMarket()` in each controller, returning
+`?RedirectResponse` so the caller reads `if ($refusal = $this->refuseAnotherMarket($x)) { return $refusal; }` and
+cannot forget the early return; the key it shows is `this_theme_belongs_to_another_market`, which the library already
+uses and which already has text in `en`, `ae` and `sa`, so no new word is added. In `update` the market is asked
+**before** the draft check on purpose: an employee who holds no market here should be told that, not that the version
+they named happens to be published. In `index` it is asked only when a version is NAMED -- the fallbacks resolve this
+storefront's own draft, which is already theirs. `storePage` needs no check at all: a page is CREATED in the theme the
+resolver answers for the storefront being composed. `mayWorkOnTheThemeOf` takes `ExperiencePage` as a fourth subject
+(`experience_pages.theme_id`, a hop its chain did not have), and the signature is the only change the service needed.
+
+**What was deliberately NOT changed.** `ThemePermissionService::can()` grants every capability but PUBLISH to a role
+that merely holds the coarse `themes_and_addons` module -- the backward-compatibility arm every role predating these
+capabilities relies on -- so `canManageStyles()` and `canEdit()` are weak gates on their own. That is the same shape as
+`IMPLIED_BY_MODULE` in the operations centre and it is a decision, not a defect: narrowing it would refuse roles that
+work today. It is also orthogonal to this pass. WHETHER an employee may repaint and WHICH market they may repaint are
+two questions, and only the second was missing.
+
+**And the registry half, which is what stops the NEXT action.** Both controllers now register the middleware and both
+have rules: `ThemeSettingsController` `index` → `theme_version.input:version?` and `update` →
+`theme_version.input:version_id`; `AppBuilderController`'s six read screens and `storePage` → `none`, `updatePage` and
+`deletePage` → `experience_page.input:page_id`, with a new `THEME_CHAINS` entry `experience_page` →
+`experience_pages.theme_id`. `ScopePromotionsToStaffCountries` answers 404 to a restricted employee for any action
+with **no** rule, so an action added to either screen tomorrow is refused until somebody classifies it.
+
+**Driven** in `tests/Feature/Storefront/AdminThemeStorefrontSelectorTest`, six new cases beside the eight that were
+already there: the repaint refused and its unrestricted twin repainting; the global styles of another market not
+shown; a page of another market's shop front neither renamed nor deleted, and its unrestricted twin doing both; and
+the registry case -- every method the two classes DECLARE has a rule, a page resolves to the market of its theme, and
+`isCovered` is false for an AE-scoped employee holding a Saudi page.
+
+**Five mutations, each applied alone, every file restored byte-identical after each** (`md5sum`):
+
+| mutation | what went red |
+| --- | --- |
+| `ThemeSettingsController::refuseAnotherMarket` always allows | 2: the repaint refusal and the global-styles read |
+| `AppBuilderController::refuseAnotherMarket` always allows | 1: the rename-and-delete refusal |
+| the `experience_page` theme chain removed | the registry case, at the assertion that a page names its theme's market |
+| `ThemeSettingsController`'s two rules removed | 2: both registry censuses of `StaffProductRouteInventoryTest` |
+| `ExperiencePage` dropped from `mayWorkOnTheThemeOf` | 2, as a TypeError at the AppBuilder refusal |
+
+**The paperwork the change moved, and what it cost.** `StaffScopeDocTest` went red first and said exactly which rows
+were missing: eleven, one per action of the two screens. The doc's slice-4 table is now **113 rows**, and the prose
+that counted them was corrected in the same edit -- it read "the rules of the 87 routes" while the table held 102.
+Both surveys of the registry then went red, which is the pair working as designed: `StaffProductInventory`'s
+`SCOPED_WITHOUT_PRODUCTS` had to name both controllers (neither reads a product: `grep -c product` is 0 in each), and
+the rule-shape regex of `StaffProductRouteInventoryTest` had to learn `experience_page`. One test of the new six was
+wrong twice before it was right: `get_class_methods()` returns Laravel's inherited `middleware()` and `callAction()`,
+so the sweep now filters on the declaring class; and `StaffCountryScope::boundCountries()` reads the CONTAINER's
+request, not whatever request `bind()` was handed, so a scope bound to a request built in the test was not restricted
+at all and the refusal read as covered.
