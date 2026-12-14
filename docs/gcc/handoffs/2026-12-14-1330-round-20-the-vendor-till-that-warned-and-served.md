@@ -114,13 +114,20 @@ failure is `Deployment overlay (artifact, deploys nothing)`, which fails on ever
 ## The first executable next step
 
 ```
-php docs/gcc/tools/which_refusals_one_side_makes_alone.php | head -60
+LEFT=app/Http/Controllers/RestAPI/v2/seller RIGHT=app/Http/Controllers/RestAPI/v3/seller \
+  php docs/gcc/tools/which_refusals_one_side_makes_alone.php
 ```
 
-Read the next unread row of the 19 the census still prints, the way #297 read the first 21: each difference is a role, a
-wording, or a check one side never got, and the register (`tests/Unit/Ci/EveryRefusalOneSideMakesAloneIsReadTest`) will not go
-green until the reading is filed in one of its three verdicts. The register's own docblock names the next task after that:
-pin the census's other two runs, `v2/seller` against `v3/seller` and `Web` against `RestAPI/v1`.
+**Pin the census's other two runs**, which is the register's own named next task
+(`tests/Unit/Ci/EveryRefusalOneSideMakesAloneIsReadTest`, docblock, "Scope"). The register pins only the DEFAULT run,
+`Admin` against `Vendor`; the tool also reads `RestAPI/v2/seller` against `v3/seller` and `Web` against `RestAPI/v1` when
+`LEFT`/`RIGHT` name them, and those two were read once and never pinned -- v3 strictly stricter than v2 but for the money
+rule, and the Web pair's two differences both a refusal living one layer down in `CartManager`. Nothing holds either reading
+today, so either can drift back without a red.
+
+**Not** "read the next unread row of the default run": there are none. All 19 rows the census now prints are filed in one of
+the register's three verdicts, and the register ran green on `e0a481ca` (40 tests, 80 assertions, in the first batch above).
+An earlier draft of this section said otherwise and was wrong.
 
 ## Still open, unchanged by this pass
 
