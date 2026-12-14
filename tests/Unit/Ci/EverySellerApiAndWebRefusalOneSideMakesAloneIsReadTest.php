@@ -1,0 +1,425 @@
+<?php
+
+namespace Tests\Unit\Ci;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/**
+ * The asymmetry census's OTHER two runs, read the way the admin/vendor run is read.
+ *
+ * `docs/gcc/tools/which_refusals_one_side_makes_alone.php` reads the `translate()` keys of each method body in two sibling controller
+ * trees and prints every action whose words differ. `EveryRefusalOneSideMakesAloneIsReadTest` pins its DEFAULT run,
+ * `app/Http/Controllers/Admin` against `app/Http/Controllers/Vendor`. The tool also reads two more pairs when `LEFT` and `RIGHT` name
+ * them, and that register says in its own Scope docblock that pinning those two is its next task. This is that task.
+ *
+ *   v2/v3    app/Http/Controllers/RestAPI/v2/seller against app/Http/Controllers/RestAPI/v3/seller -- the seller app's two API versions
+ *   web/v1   app/Http/Controllers/Web            against app/Http/Controllers/RestAPI/v1          -- the website against the customer app
+ *
+ * A second class rather than two more tables in the first one, so a failure message names ONE pair and the thirty readings of the
+ * admin/vendor run stay where a reader of that pair will look for them.
+ *
+ * The verdicts are the three card #151 named and this programme has used since:
+ *
+ *   ROLES       the two sides legitimately differ in what they may reach, or model the same thing differently
+ *   WORDINGS    both sides refuse, or both report, and one says it differently; nothing to carry across
+ *   OPEN        a check one side never got: a defect with a card, not a reading
+ *
+ * And one mechanism the admin/vendor register does not need: FAMILIES. 49 of this pair's 79 lines are the same sentence on the same
+ * side, because v2 asks who the caller is in every action body and v3 asks once in middleware. Writing that reading out 49 times would
+ * bury the 30 lines that say something. A family is an EXACT refusal text on a named side, read once -- and because a family's reading
+ * is a claim about structure rather than about one method, `test_the_structural_claim_each_family_rests_on_still_holds` checks the claim
+ * itself, so the family cannot quietly start covering lines its reading no longer explains.
+ *
+ * What the census cannot see on these two pairs, measured while reading them, and so neither can this register:
+ *
+ *   - a refusal that lives in a FormRequest. `RestAPI/v3/seller/ChatController::send_message` takes a `SellerSendMessageRequest`, whose
+ *     `messages()` carries `translate('type_something')`; the census reads the method body and sees nothing.
+ *   - a refusal made through a trait. Five v2 actions refuse with `$this->recordNotFound(code: ..., message: 'not_found')` from
+ *     `App\Traits\ResponseHandler`, so the key is the helper's argument and not a `translate()` call the census can read.
+ *   - a refusal made from a shared private method. `RestAPI/v3/seller/ProductController` makes four of its refusals in
+ *     `refuseWhatBothOfThisApisProductFormsRefuse()` (#248's collapse), which the census cannot attribute to the two actions that call it.
+ */
+class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
+{
+    private const CENSUS = 'docs/gcc/tools/which_refusals_one_side_makes_alone.php';
+
+    /**
+     * The runs this register pins, by the name its lines carry.
+     *
+     * @var array<string, array{string, string}>
+     */
+    private const PAIRS = [
+        'v2/v3' => ['app/Http/Controllers/RestAPI/v2/seller', 'app/Http/Controllers/RestAPI/v3/seller'],
+        'web/v1' => ['app/Http/Controllers/Web', 'app/Http/Controllers/RestAPI/v1'],
+    ];
+
+    /**
+     * One reading that covers every line carrying an exact refusal text on one side, with the structural claim it rests on.
+     *
+     * `claim` is checked by a test of its own: a family is only allowed to stand in for its lines while the thing that makes them one
+     * reading is still true.
+     *
+     * @var array<string, array{pair: string, side: string, text: string, claim: string, reason: string}>
+     */
+    private const FAMILIES = [
+        'v2 asks who the caller is in every action body; v3 asks once, in middleware' => [
+            'pair' => 'v2/v3',
+            'side' => 'left',
+            'text' => 'Your existing session token does not authorize you any more',
+            'claim' => 'the v3 seller routes declare seller_api_auth',
+            'reason' => 'Not 49 missing checks: one structural difference. Every v2 seller action opens with `Helpers::get_seller_by_token($request)` '
+                . 'and answers `[\'auth-001\' => translate(\'Your existing session token does not authorize you any more\')], 401` itself when it fails '
+                . '-- 52 copies across 7 controllers. v3 asks the same question once, in `App\Http\Middleware\SellerApiAuthMiddleware`, which is on the '
+                . 'route group (`routes/rest_api/v3/seller.php:101`) and ends with that exact sentence and status. So both versions refuse a token that '
+                . 'no longer authorizes, with the same words; only the layer differs, and the census reads method bodies. The two v3 actions that DO '
+                . 'carry the sentence inline (`ProductController::getRestockRequestList`, `::getRestockRequestBrands`) are the ones that resolve the '
+                . 'seller themselves, and they were made to say the same thing for a client matching on the message.',
+        ],
+    ];
+
+    /**
+     * The sides legitimately differ in what they may reach, or model the same thing differently.
+     *
+     * @var array<string, string>
+     */
+    private const ROLES = [
+        "v2/v3\tSellerController.php::withdraw_request\tleft only: Update your bank info first" =>
+            'Two models of the same thing, not a missing check. `RestAPI/v2/seller/SellerController::withdraw_request:204` refuses a seller whose '
+            . '`account_no` or `bank_name` column is null, because v2 keeps payout details on the seller row. `RestAPI/v3/seller/SellerController::withdraw_request:439` '
+            . 'asks `VendorWithdrawalMethod::offeredToVendors($request[\'withdraw_method_id\'])` and then collects that method\'s own declared '
+            . '`method_fields`, which is the model cards #62 and #63 built; there is no bank column for it to find empty. v2 carries the newer gates too '
+            . '(:211 the cooling window, :214 the KYC-for-payout gate), so the legacy path is not the laxer one.',
+    ];
+
+    /**
+     * Both sides refuse, or both report, and one says it differently. Nothing to carry across; the row is a sentence, not a check.
+     *
+     * @var array<string, string>
+     */
+    private const WORDINGS = [
+        "v2/v3\tauth/LoginController.php::login\tleft only: Invalid credential or account no verified yet" =>
+            'One sentence where v3 says three. `RestAPI/v2/seller/auth/LoginController::login:53` answers a single `auth-001` message for a missing '
+            . 'account, a wrong password and an unapproved one alike, so it is no enumeration oracle of any kind. v3\'s generic half is the next line; '
+            . 'v3\'s other two are filed under OPEN, because the branch that says them is reached before any password check.',
+        "v2/v3\tauth/LoginController.php::login\tright only: invalid_credential" =>
+            'v3\'s generic half, and the correct one: `RestAPI/v3/seller/auth/LoginController::login:126` answers `invalid_credential` for a missing '
+            . 'account, a wrong password, and a seller whose status is anything but approved or pending. The same posture as v2\'s single sentence, '
+            . 'spelled as a key.',
+        "v2/v3\tauth/RegisterController.php::store\tleft only: Shop apply fail!" =>
+            'v2\'s catch-all. `RestAPI/v2/seller/auth/RegisterController::store:80-82` wraps the whole registration in a try/catch, rolls the '
+            . 'transaction back and answers this sentence on any exception. `RestAPI/v3/seller/auth/RegisterController::store` has no try/catch, so the '
+            . 'same exception is a 500 there -- v2 is the one with the extra sentence, and nothing is missing from v2.',
+        "v2/v3\tauth/RegisterController.php::store\tright only: Vendor_Registration_Successfully_Completed" =>
+            'One side is silent, which the census cannot tell from one side being different. v3 reports a completed registration; '
+            . '`RestAPI/v2/seller/auth/RegisterController::store` ends at `DB::commit()` (:79) with no return statement at all, so a successful '
+            . 'registration on the old app answers an empty 200 body. The old app reads the status code, which is why nobody noticed.',
+        "v2/v3\tProductController.php::add_new\tleft only: Discount can not be more or equal to the price!" =>
+            'Both halves make this refusal; the census cannot see v3\'s because it is in a shared private method. '
+            . '`RestAPI/v2/seller/ProductController::add_new:221-228` holds an inline copy, and `RestAPI/v3/seller/ProductController` makes it at :2008 '
+            . 'inside `refuseWhatBothOfThisApisProductFormsRefuse()`, which both its halves call (:647, :995) -- the collapse card #248 did. The '
+            . 'amount is worked out by `TheDiscountAProductFormPosts::amountOff()` on both sides.',
+        "v2/v3\tProductController.php::status_update\tleft only: updated_successfully" =>
+            'A success sentence: `RestAPI/v2/seller/ProductController::status_update:654` reports a product whose status was written. v3 reports the '
+            . 'same thing in the next line of this register, spelled specifically.',
+        "v2/v3\tProductController.php::status_update\tright only: invalid_prodcut" =>
+            'Both sides refuse a product that is not theirs; the census sees only v3\'s because v2 refuses through a trait. '
+            . '`RestAPI/v2/seller/ProductController::status_update:646-648` reads `Product::ofSeller(...)->find(...)` and answers '
+            . '`$this->recordNotFound(code: \'product\', message: \'product_not_found\')`; `RestAPI/v3/seller/ProductController::status_update:1416-1419` '
+            . 'reads `productOfThisShop(...)` and answers `invalid_prodcut` inline. The misspelling is one of #298\'s keys and belongs to that backlog.',
+        "v2/v3\tProductController.php::status_update\tright only: status_update_successfully" =>
+            'The same success sentence as `updated_successfully` above, spelled for this action by '
+            . '`RestAPI/v3/seller/ProductController::status_update`. A sentence, not a check.',
+        "v2/v3\tRefundController.php::refund_details\tright only: not_found" =>
+            'Both sides refuse a line that is not theirs, through different machinery. '
+            . '`RestAPI/v2/seller/RefundController::refund_details:76-79` reads `OrderDetail::ofSeller(...)->find(...)` and answers '
+            . '`$this->recordNotFound(code: \'order-details\', message: \'not_found\')` -- the key is the helper\'s argument, which the census cannot '
+            . 'read. `RestAPI/v3/seller/RefundController:113-117` builds the same `order-details`/`not_found` 404 inline, and additionally narrows by '
+            . 'the markets the token was granted (card #263).',
+        "v2/v3\tSellerController.php::shop_info_update\tleft only: Shop info updated successfully!" =>
+            'One success sentence, two spellings. `RestAPI/v2/seller/SellerController::shop_info_update:149` answers '
+            . '`translate(\'Shop info updated successfully!\')`, with spaces and a bang in the key itself; v3 answers the underscored key. #298\'s '
+            . 'spelling family, and a report rather than a refusal either way.',
+        "v2/v3\tSellerController.php::shop_info_update\tright only: Shop_info_updated_successfully" =>
+            'The other spelling of the same sentence: `RestAPI/v3/seller/SellerController::shop_info_update:337`, which its '
+            . '`shop_info_update_second_step` twin at :361 answers too.',
+        "v2/v3\tSellerController.php::withdraw_request\tleft only: invalid_withdraw_request" =>
+            'The lowercase spelling of one key. `RestAPI/v2/seller/SellerController::withdraw_request` refuses a withdrawal method the platform does '
+            . 'not offer vendors with `invalid_withdraw_request`; v3 refuses the same thing with the capitalised spelling in the next line. One key, '
+            . 'two cases: #298\'s family.',
+        "v2/v3\tSellerController.php::withdraw_request\tright only: Invalid_withdraw_request" =>
+            'The capitalised spelling: `RestAPI/v3/seller/SellerController::withdraw_request:442`, and its `withdraw_request_update` twin at :499. '
+            . 'Both versions ask `VendorWithdrawalMethod::offeredToVendors()`, so the check is on both sides.',
+        "v2/v3\tOrderController.php::details\tright only: order_not_found" =>
+            'One side refuses and the other answers nothing, which the census cannot tell apart. '
+            . '`RestAPI/v3/seller/OrderController::details:214-222` asks whether the order is theirs AND in a market the token was granted, and 404s if '
+            . 'not. `RestAPI/v2/seller/OrderController::details:84` reads `OrderDetail::ofSeller(...)->where(\'order_id\', $id)->get()` and returns the '
+            . 'collection, so an order that is not theirs comes back as an empty list rather than a refusal. The seller scope IS on both sides; what v2 '
+            . 'lacks is the market narrowing, which is K-09\'s question for the v2 tree and not a word difference.',
+        "v2/v3\tOrderController.php::assign_delivery_man\tleft only: Order_not_found" =>
+            'The capitalised spelling of one key. `RestAPI/v2/seller/OrderController::assign_delivery_man:114-116` reads the order with `seller_id` and '
+            . '`seller_is` and refuses `Order_not_found`; the v3 twin refuses the same thing with the lowercase spelling. #298\'s family, four actions wide.',
+        "v2/v3\tOrderController.php::assign_delivery_man\tright only: order_not_found" =>
+            'The lowercase spelling of the same refusal in `RestAPI/v3/seller/OrderController::assign_delivery_man`, after the same seller scope. One '
+            . 'check, two cases.',
+        "v2/v3\tOrderController.php::amount_date_update\tleft only: Order_not_found" =>
+            'The same spelling pair one action on: `RestAPI/v2/seller/OrderController::amount_date_update:154-156` reads the order scoped by `seller_id` '
+            . 'and `seller_is` and refuses with the capitalised key.',
+        "v2/v3\tOrderController.php::amount_date_update\tright only: order_not_found" =>
+            'The lowercase half of the same refusal in `RestAPI/v3/seller/OrderController::amount_date_update`. Both bound the courier charge with '
+            . '`Order::DELIVERY_CHARGE_RULES` (card #162), so the money check is on both sides too.',
+        "v2/v3\tOrderController.php::order_detail_status\tleft only: Order_not_found" =>
+            'The third action of the spelling family: `RestAPI/v2/seller/OrderController::order_detail_status` refuses an order that is not the seller\'s '
+            . 'with the capitalised key, after the same `seller_id`/`seller_is` read.',
+        "v2/v3\tOrderController.php::order_detail_status\tright only: order_not_found" =>
+            'Its lowercase half in `RestAPI/v3/seller/OrderController::order_detail_status`. The three money gates this action applies were given to v2 '
+            . 'by card #180, so the checks match and only the spelling does not.',
+        "v2/v3\tOrderController.php::assign_third_party_delivery\tleft only: Order_not_found" =>
+            'The fourth action of the spelling family: `RestAPI/v2/seller/OrderController::assign_third_party_delivery` refuses with the capitalised key '
+            . 'after the seller-scoped read.',
+        "v2/v3\tOrderController.php::assign_third_party_delivery\tright only: order_not_found" =>
+            'Its lowercase half in `RestAPI/v3/seller/OrderController::assign_third_party_delivery`. Same check, same scope, one capital letter apart.',
+        "v2/v3\tChatController.php::send_message\tleft only: type_something" =>
+            'Both sides refuse a message with nothing in it; v3\'s refusal lives in a FormRequest the census cannot read. '
+            . '`RestAPI/v2/seller/ChatController::send_message:209-214` declares `\'message\' => \'required\'` with this sentence. '
+            . '`RestAPI/v3/seller/ChatController::send_message` takes `App\Http\Requests\API\v3\SellerSendMessageRequest`, whose rules declare '
+            . '`\'message\' => \'required_without_all:file,media\'` and whose `messages()` answers `translate(\'type_something\') . \'!\'`. v3 is '
+            . 'deliberately wider: an attachment with no text is a legitimate chat message, and v2 refuses one.',
+        "web/v1\tCartController.php::addToCart\tright only: Product ID is required!" =>
+            'The refusal lives one layer down on the website\'s side. `RestAPI/v1/CartController::addToCart:151-156` validates `id` and `quantity` at the '
+            . 'controller and names the field, then calls `CartManager::add_to_cart()` anyway. `Web/CartController::addToCart:182` hands the request '
+            . 'straight to that same manager, which refuses a product it cannot find at `CartManager:920` with '
+            . '`[\'status\' => 0, \'message\' => translate(\'Product_is_unavailable\')]` -- and a null id finds nothing. Both refuse a post with no '
+            . 'product in it; v1 just says which field was missing.',
+    ];
+
+    /**
+     * A check one side never got. Each names the card that owns it -- a defect is closed and driven, never pinned here, and the line
+     * leaves this list when the fix lands.
+     *
+     * @var array<string, string>
+     */
+    private const OPEN = [
+        "v2/v3\tauth/LoginController.php::login\tright only: your_account_is_in_review_process" =>
+            '`RestAPI/v3/seller/auth/LoginController::login:117` reads `elseif (isset($seller) && $seller[\'status\'] == \'pending\')`, and '
+            . '`auth(\'seller\')->attempt($data)` is inside the FIRST branch only -- so this sentence is answered whatever password was sent, and an '
+            . 'unauthenticated caller learns that an address belongs to a seller awaiting approval. The vendor panel refuses the same state only after '
+            . '`Hash::check` has passed, which the admin/vendor register records as the line between an account-state message and a credential oracle. '
+            . 'Card #307.',
+        "v2/v3\tauth/LoginController.php::login\tright only: please-wait_for_admin_approval" =>
+            'The second half of the same sentence, built by the same pre-password branch at '
+            . '`RestAPI/v3/seller/auth/LoginController::login:119` and answered with `loginStatus: pending`, which is the part the seller app reads. '
+            . 'Card #307.',
+        "v2/v3\tSellerController.php::account_delete\tright only: please_make_sure_you_don`t_have_any_ongoing_order" =>
+            '`RestAPI/v3/seller/SellerController::account_delete:686` refuses to close an account with an order of theirs in pending, confirmed, '
+            . 'processing or out_for_delivery. `RestAPI/v2/seller/SellerController::account_delete:387-407` asks nothing at all: it resolves the token '
+            . 'and calls `$seller->delete()`. Card #306.',
+        "v2/v3\tSellerController.php::account_delete\tright only: please_clear_all_the_transaction_with_admin" =>
+            'The second of the three clearance questions `RestAPI/v3/seller/SellerController::account_delete:690` asks, through '
+            . '`checkAdminCommissionAmountClearance()` -- commission owed against what the wallet records as given. v2\'s twin asks none of them. '
+            . 'Card #306.',
+        "v2/v3\tSellerController.php::account_delete\tright only: please_clear_all_the_transaction_with_delivery_man" =>
+            'The third, at `RestAPI/v3/seller/SellerController::account_delete:694`: a courier of theirs still holding cash or carrying a balance. v2 '
+            . 'also skips the coupon cleanup v3 does at :698, so a deleted seller\'s coupons stay live. Card #306.',
+        "v2/v3\tOrderController.php::update_payment_status\tright only: Can not change payment status before order delivered!" =>
+            '`RestAPI/v3/seller/OrderController::update_payment_status:702` refuses to record payment on a cash-on-delivery order the courier has not '
+            . 'delivered. `RestAPI/v2/seller/OrderController::update_payment_status:410-455` has no such condition: it refuses a deleted customer and '
+            . 'refuses paid->unpaid (the gate card #179 gave it) and then writes. Two readers act on that column -- the digital download and '
+            . '`OrderManager`\'s cash collection. Card #305.',
+        "web/v1\tCartController.php::addProductRestockRequest\tleft only: Product_is_unavailable" =>
+            '`Web/CartController::addProductRestockRequest:678` reads '
+            . '`if (!$product && !StorefrontCatalog::offers(product: Product::find($request[\'id\'])))`, and `getWebFirstWhereActive` applies `active()` '
+            . 'without the storefront scope -- so for an active product this storefront does not offer the first operand is false and the refusal never '
+            . 'fires. Card #304, which also owns the missing customer gate on `routes/web/routes.php:391`.',
+        "web/v1\tCartController.php::addProductRestockRequest\tright only: invalid_product" =>
+            '`RestAPI/v1/CartController::addProductRestockRequest:260` wraps the whole action in `if ($product && $user != \'offline\')` and 403s this '
+            . 'key otherwise, so the customer app refuses a guest. The website\'s twin assigns `$user` at :676 and never reads it, and its route carries '
+            . 'no `customer` middleware where both sibling restock routes do -- so a guest\'s request is filed with a null customer_id. Card #304.',
+    ];
+
+    public function test_both_runs_answer_in_the_shape_this_register_reads(): void
+    {
+        $this->assertFileExists(base_path(self::CENSUS));
+
+        foreach (array_keys(self::PAIRS) as $pair) {
+            $this->assertNotEmpty($this->measuredFor($pair), "the census answered nothing at all for {$pair}, which is not a result but a broken tool");
+        }
+    }
+
+    #[DataProvider('thePairsThisRegisterPins')]
+    public function test_every_difference_the_census_prints_has_been_read(string $pair): void
+    {
+        $unread = array_values(array_filter(
+            $this->measuredFor($pair),
+            fn (string $line): bool => !$this->isAccounted($line),
+        ));
+
+        $this->assertSame([], $unread, implode("\n", [
+            "One side of the {$pair} pair says something its twin does not, and nobody has read it:",
+            ...$unread,
+            'Read both methods. A ROLE or a WORDING goes in the list of that name with the reason. A check one side never got is a',
+            'defect: open a card, close it with a driven test, and the line goes away on its own.',
+        ]));
+    }
+
+    #[DataProvider('thePairsThisRegisterPins')]
+    public function test_no_line_of_this_register_describes_a_difference_the_census_no_longer_reports(string $pair): void
+    {
+        $measured = $this->measuredFor($pair);
+        $mine = array_filter($this->accounted(), static fn (string $line): bool => str_starts_with($line, $pair . "\t"));
+        $gone = array_values(array_diff($mine, $measured));
+
+        $this->assertSame([], $gone, implode("\n", [
+            "This register accounts for {$pair} differences the census no longer prints, so it describes a tree that has moved on:",
+            ...$gone,
+            'A line goes away when the two sides are made to say one thing, which is usually the fix: delete it in the same commit.',
+        ]));
+    }
+
+    public function test_no_line_is_filed_under_two_verdicts(): void
+    {
+        $counts = array_count_values($this->accounted());
+
+        $this->assertSame(
+            [],
+            array_keys(array_filter($counts, static fn (int $times): bool => $times > 1)),
+            'a line is filed twice, so the register does not say which verdict it carries',
+        );
+    }
+
+    /** A family stands in for many lines, so a line it covers may not ALSO be filed by hand: that would hide one of the two from a reader. */
+    public function test_no_line_a_family_covers_is_also_filed_by_hand(): void
+    {
+        $both = array_values(array_filter($this->accounted(), fn (string $line): bool => $this->familyFor($line) !== null));
+
+        $this->assertSame([], $both, implode("\n", [
+            'These lines are covered by a family AND filed by hand, so the register says two things about each:',
+            ...$both,
+            'Keep the family and delete the hand-written line, or narrow the family so it no longer reaches that line.',
+        ]));
+    }
+
+    /**
+     * A family's reading is a claim about structure rather than about one method, so the claim itself is checked.
+     *
+     * Without this, removing `seller_api_auth` from the v3 route group would leave 49 lines still "read" by a reading that had become
+     * false -- the register would be asserting that v3 refuses an expired token when nothing did.
+     */
+    #[DataProvider('theClaimsTheFamiliesRestOn')]
+    public function test_the_structural_claim_each_family_rests_on_still_holds(string $claim): void
+    {
+        match ($claim) {
+            'the v3 seller routes declare seller_api_auth' => $this->assertStringContainsString(
+                "'seller_api_auth'",
+                (string) file_get_contents(base_path('routes/rest_api/v3/seller.php')),
+                'the v3 seller routes no longer declare seller_api_auth, so the family reading that rests on it is no longer true',
+            ),
+            default => $this->fail("the family claim `{$claim}` is checked by nothing"),
+        };
+    }
+
+    /** @return array<string, array{string}> */
+    public static function theClaimsTheFamiliesRestOn(): array
+    {
+        $cases = [];
+        foreach (self::FAMILIES as $name => $family) {
+            $cases[$name] = [$family['claim']];
+        }
+
+        return $cases;
+    }
+
+    /** @return array<string, array{string}> */
+    public static function thePairsThisRegisterPins(): array
+    {
+        $cases = [];
+        foreach (array_keys(self::PAIRS) as $pair) {
+            $cases[$pair] = [$pair];
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('readings')]
+    public function test_every_reading_names_the_code_it_was_read_from(string $line, string $reason): void
+    {
+        $this->assertGreaterThan(80, strlen($reason), "the reading of `{$line}` is too short to be a reading");
+        $this->assertMatchesRegularExpression('/::|\.php|Service|Controller|Middleware/', $reason, "the reading of `{$line}` names no code");
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function readings(): array
+    {
+        $cases = [];
+        foreach ([...self::ROLES, ...self::WORDINGS, ...self::OPEN] as $line => $reason) {
+            $cases[str_replace("\t", ' ', $line)] = [$line, $reason];
+        }
+
+        foreach (self::FAMILIES as $name => $family) {
+            $cases["family: {$name}"] = [$name, $family['reason']];
+        }
+
+        return $cases;
+    }
+
+    private function isAccounted(string $line): bool
+    {
+        return in_array($line, $this->accounted(), true) || $this->familyFor($line) !== null;
+    }
+
+    /** Which family covers this line, if any: an exact refusal text on a named side of a named pair. */
+    private function familyFor(string $line): ?string
+    {
+        foreach (self::FAMILIES as $name => $family) {
+            if ($line === $family['pair'] . "\t" . $this->actionOf($line) . "\t" . $family['side'] . ' only: ' . $family['text']) {
+                return $name;
+            }
+        }
+
+        return null;
+    }
+
+    private function actionOf(string $line): string
+    {
+        return explode("\t", $line)[1] ?? '';
+    }
+
+    /** @return list<string> */
+    private function accounted(): array
+    {
+        return [...array_keys(self::ROLES), ...array_keys(self::WORDINGS), ...array_keys(self::OPEN)];
+    }
+
+    /**
+     * One run of the census, folded to one line per DIFFERENCE and prefixed with the pair's name -- so a new word under an action
+     * somebody has already read is a new line here, and has to be read too.
+     *
+     * @return list<string>
+     */
+    private function measuredFor(string $pair): array
+    {
+        [$left, $right] = self::PAIRS[$pair];
+
+        exec(
+            'LEFT=' . escapeshellarg($left) . ' RIGHT=' . escapeshellarg($right) . ' php ' . escapeshellarg(base_path(self::CENSUS)),
+            $output,
+            $status,
+        );
+        $this->assertSame(0, $status, "the census did not run for {$pair}");
+
+        $lines = [];
+        $action = null;
+        foreach ($output as $line) {
+            if (str_starts_with($line, '=== ')) {
+                $action = substr($line, 4);
+                continue;
+            }
+
+            if ($action !== null && preg_match('/^  (left|right)\s+only: (.+)$/', $line, $matches)) {
+                $lines[] = $pair . "\t" . $action . "\t" . $matches[1] . ' only: ' . $matches[2];
+            }
+        }
+
+        return $lines;
+    }
+}

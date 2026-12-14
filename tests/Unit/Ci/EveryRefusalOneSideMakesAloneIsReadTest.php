@@ -24,10 +24,12 @@ use Tests\TestCase;
  * unnoticed. A line in a list the census no longer prints fails too, because the register would then be describing a tree that has moved
  * on -- and a line leaving is usually GOOD news, so the fix and the deletion belong in one commit.
  *
- * Scope. The register pins the census's DEFAULT run, `app/Http/Controllers/Admin` against `app/Http/Controllers/Vendor`. The tool also
- * reads `RestAPI/v2/seller` against `v3/seller` and `Web` against `RestAPI/v1` when `LEFT`/`RIGHT` name them, and those two runs are not
- * pinned here: they were read once (v3 strictly stricter than v2 but for the money rule; the Web pair's two differences are both a refusal
- * living one layer down in `CartManager`) and no session has had to read them again. Pinning them is this register's own next task.
+ * Scope. This register pins the census's DEFAULT run, `app/Http/Controllers/Admin` against `app/Http/Controllers/Vendor`. The tool also
+ * reads `RestAPI/v2/seller` against `v3/seller` and `Web` against `RestAPI/v1` when `LEFT`/`RIGHT` name them, and those two runs are pinned
+ * by {@see EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest} -- a class of its own so that a failure names ONE pair. Reading them
+ * found four checks one side never got (cards #304 to #307), which is what the earlier note here, that they had been "read once" and
+ * needed no second reading, had been hiding: the one reading behind it was that v3 is strictly stricter than v2 but for the money rule,
+ * and that is true of the product forms and false of the login, the account delete and the payment status.
  *
  * What the census cannot see, measured while reading these rows, and so neither can this register:
  *
