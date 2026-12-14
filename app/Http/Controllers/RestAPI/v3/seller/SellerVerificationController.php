@@ -59,6 +59,14 @@ class SellerVerificationController extends Controller
     )]
     public function submit(Request $request): JsonResponse
     {
+        // Before the upload is stored, for the reason the panel's own store() states: the file is written first and the row that names
+        // it second, so an installation with no table answered a 500 and kept the file.
+        if (!$this->verification->available()) {
+            return response()->json([
+                'errors' => [['code' => 'verification', 'message' => translate(SellerVerificationService::NOT_AVAILABLE)]],
+            ], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'document_type' => $this->verification->documentTypeRule(),
             'document_number' => 'nullable|string|max:120',

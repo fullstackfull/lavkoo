@@ -25,6 +25,12 @@
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('submit_a_document') }}</h5></div>
                     <div class="card-body">
+                        {{-- The screen offers what the server can accept. Where this installation never loaded the documents table the
+                             store() action refuses every submission, so the form is replaced by the reason rather than left to be filled
+                             in and bounced. --}}
+                        @if (!$verificationAvailable)
+                            <p class="mb-0 text-muted fs-12">{{ translate(\App\Services\Marketplace\SellerVerificationService::NOT_AVAILABLE) }}</p>
+                        @else
                         <form action="{{ route('vendor.business-settings.seller-verification.store') }}" method="post" enctype="multipart/form-data">
                             @csrf
                             <div class="mb-3">
@@ -60,6 +66,7 @@
                             </div>
                             <button class="btn btn-primary w-100">{{ translate('submit_for_review') }}</button>
                         </form>
+                        @endif
                     </div>
                 </div>
             </div>

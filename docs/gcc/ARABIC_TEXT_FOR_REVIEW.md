@@ -510,6 +510,19 @@ current head after each merge; it is reproducible, so it is not frozen.
 | `resources/lang/sa/new-messages.php` | `shipping_method_is_unavailable` | طريقة الشحن هذه غير متاحة |
 | `resources/lang/sa/new-messages.php` | `this_order_has_no_due_payment_to_pay` | لا يوجد مبلغ مستحق للدفع على هذا الطلب |
 
+## PR 229
+
+Added by hand on 2026-12-14, not by a run of the tool. The tool's first form reads the REMOTE pull request refs, so a line can only reach this
+file after the commit that adds it is pushed -- and `scripts/ci/arabic-review-guard.php` refuses that push until the line is here, which is a
+circle. The one line below is therefore written out the way the frozen part above is, with the same columns the tool produces. The
+open-pull-requests section itself is still the 2026-12-07 run against `main` at `7df7b0f0`, three merges behind today's `47b612a9`; regenerating
+it, and extending the merged part to the current head, is a piece of work of its own and is named as open in `EXECUTION_STATE.md`.
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/sa/new-messages.php` | `verification_is_not_available_on_this_installation` | التحقق من المستندات غير متاح على هذا التثبيت |
+| `resources/lang/ae/new-messages.php` | `verification_is_not_available_on_this_installation` | التحقق من المستندات غير متاح على هذا التثبيت |
+
 ## Open pull requests
 
 Generated on 2026-12-07 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at 7df7b0f0. A line `main` already has is not on it, however a branch

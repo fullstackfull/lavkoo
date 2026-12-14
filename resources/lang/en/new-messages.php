@@ -11924,4 +11924,5 @@ return [
 	'The_uploaded_file_type_is_not_supported' => 'The uploaded file type is not supported',
 	'Uploading_ZIP_files_is_currently_unavailable_in_demo_mode' => 'Uploading ZIP files is currently unavailable in demo mode',
 	'The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes' => 'The languages a product is posted in must be a list of language codes',
+	'verification_is_not_available_on_this_installation' => 'Document verification is not available on this installation',
 ];
