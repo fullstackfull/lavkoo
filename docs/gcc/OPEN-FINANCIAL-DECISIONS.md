@@ -5,9 +5,10 @@ is not a technical one: each option moves real money in a different direction, a
 pays its customers and its couriers. Every figure below is **measured**, with the test or the line of code that produced it named, so the
 decision can be taken on numbers rather than on description.
 
-Sections 7 (2026-11-25) and 8 (2026-11-30) are the two whose **safe default is already running**: each is listed because a reporting
-property is open, not because money is waiting on it. Section 8 is the one place in this file where a figure a reader is shown is
-measurably wrong today, and the reason it is a question rather than a fix is that correcting it moves that figure.
+Sections 7 (2026-11-25), 8 (2026-11-30), 10 (2026-12-09) and 12 (2026-12-14) are the ones whose **safe default is already running**:
+each is listed because a property is open, not because money is waiting on it. Section 8 is the one place in this file where a figure a
+reader is shown is measurably wrong today, and the reason it is a question rather than a fix is that correcting it moves that figure.
+Section 12 is the one where what is open is a POWER rather than a figure, and where today's default is the permissive reading.
 
 The owner's instruction of 2026-11-24: *do not assume the loyalty point price, the courier settlement currency, or change the refund
 behaviour automatically; implement the independent safe parts and prepare the cases that need a decision with the impact of each option.*
@@ -757,7 +758,65 @@ shared writer's figure and that the reading moves nothing there, and pins that o
 the whole reason no shipped installation moves when the owner answers. A site this class does not know is paid the shared writer's figure,
 because a new path that credits a referrer has no history to preserve.
 
+## 12. Whether an operator may take a recorded payment back out of the record (G-14, card #283)
+
+### What the platform does today
+
+Four surfaces write `orders.payment_status`, and three of them belong to the SHOP. All three refuse to move a PAID order back to unpaid,
+and all three say the same sentence, `when_payment_status_paid_then_you_can\`t_change_payment_status_paid_to_unpaid`:
+
+| Surface | Marking an unpaid order paid | Putting a paid order back to unpaid |
+|---|---|---|
+| vendor panel (`Vendor\Order\OrderController::updatePaymentStatus:906`) | written | refused |
+| seller API v3, the live seller app (`RestAPI\v3\seller\OrderController:690` and `:783`) | written | refused |
+| seller API v2, the older seller app (`RestAPI\v2\seller\OrderController::update_payment_status:449`) | written | refused since card #179; it wrote whichever word was posted before that |
+| **admin panel (`Admin\Order\OrderController::updatePaymentStatus:1094`)** | written | **written** |
+
+Measured by `tests/Feature/Fulfillment/APaidOrderIsNotPutBackToUnpaidTest` (10 cases), which drives all four and reads the order back.
+
+**What an un-paid order costs, in the two places that read the column and act on it**, measured in that same test rather than described:
+
+  - The customer loses the download they paid for. `RestAPI\v1\OrderController::digital_product_download()` answers
+    `Payment_must_be_confirmed_first` to any order whose `payment_status !== 'paid'`, before it looks at the file, the buyer or the OTP.
+  - A third-party courier is dispatched to collect the WHOLE order amount in cash on an order already paid by card. `OrderManager` works the
+    figure out as `$order->payment_status === 'paid' ? 0 : (float) $order->order_amount`, so the buyer is asked to pay a second time at the
+    door by a courier the platform cannot recall.
+
+Neither cost is an argument for forbidding the correction. A payment marked in error is a real thing -- an offline transfer credited to the
+wrong order, a gateway note read twice -- and the person who has to correct it is the operator. They are arguments for the change having a
+name against it, which is what the code half already does.
+
+### The options
+
+**12A. As today: the admin may un-pay, and every un-pay writes an audit line.** The asymmetry stands as a role difference: a shop may say
+money came in and may not say it did not; the platform's own operator may do both. This is what ships.
+
+**12B. One rule: no surface may move a paid order back to unpaid.** The shop's own condition, applied to the admin panel. It costs nothing
+that any surface can do today except the admin's correction -- and that correction then happens in the database instead, by somebody with a
+console, where nothing at all records it. The column becomes one the platform can write and never unwrite.
+
+**12C. 12A, with the refusal switch on: a correction that cannot be recorded is refused.** `gcc.staff.sensitive_actions.money_required`
+(`GCC_ADMIN_MONEY_ACTION_AUDIT_REQUIRED`) already turns `AuditLogger`'s swallowed failure into a refusal, and
+`OrderPaymentStatusByHand::change()` already runs the write and its line in one transaction on every installation, so with the switch on a
+line that cannot be written takes the status change back with it. The cost is that an operator with a full or unreachable audit store cannot
+make the correction at all. It needs no code change to adopt: it is one environment variable.
+
+### What is blocked until it is answered
+
+Nothing. The platform ships on **12A** with the line always written, because 12B takes away something an operator can do today and 12C can
+refuse a correction somebody needs. G-14's audit-trail criterion is MET on 12A.
+
+### Done already, needing no decision
+
+The change records itself. `App\Services\Fulfillment\OrderPaymentStatusByHand` is the one place the admin panel's write goes through; it
+records `order.payment_recorded_by_hand` or `order.payment_unrecorded_by_hand` with the two words that moved, the order amount, the payment
+method, the order status, the customer, the seller and **the market of the ORDER** rather than of the request -- a panel request is bound to
+no storefront on purpose, so without that the line of a Kuwaiti order would be filed under no market in a trail six markets share. A write
+that changes nothing records nothing, because a line reading "paid to paid" is noise in a trail somebody reads to answer a question. Driven
+by `tests/Feature/Security/AnOrderUnPaidByHandRecordsItselfTest` (11 cases). The reason the power stays is in that class's own docblock, so
+a reader who finds the asymmetry finds the reason with it.
+
 ## How to answer
 
-One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*, *"11A"*. Each answer is written
+One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*, *"11A"*, *"12A"*. Each answer is written
 into `docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.

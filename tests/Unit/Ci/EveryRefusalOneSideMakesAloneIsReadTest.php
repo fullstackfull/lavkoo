@@ -138,7 +138,7 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
      */
     private const OPEN = [
         "Order/OrderController.php::updatePaymentStatus\tright only: when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid" =>
-            '`Admin/Order/OrderController::updatePaymentStatus` is the only surface that can put a paid order back to unpaid, and whether it should be able to is an owner\'s question, not a session\'s -- `Vendor/Order/OrderController::updatePaymentStatus` refuses it, and so do the seller app and both API versions. Card #283, and OPEN-FINANCIAL-DECISIONS.md.',
+            '`Admin/Order/OrderController::updatePaymentStatus` is the only surface that can put a paid order back to unpaid, and whether it should be able to is an owner\'s question, not a session\'s -- `Vendor/Order/OrderController::updatePaymentStatus` refuses it, and so do the seller app and both API versions. Card #283. The question is written out for the owner, with the four-surface table measured and what each answer costs, as section 12 of `docs/gcc/OPEN-FINANCIAL-DECISIONS.md`; the recording half needed no decision and is done (`App\\Services\\Fulfillment\\OrderPaymentStatusByHand`, driven by `Tests\\Feature\\Security\\AnOrderUnPaidByHandRecordsItselfTest`).',
     ];
 
     public function test_the_census_runs_and_answers_in_the_shape_this_register_reads(): void
