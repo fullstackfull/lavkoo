@@ -14151,3 +14151,45 @@ is checked is that the documents a session reads cannot disagree about it. And C
 staff-scope jobs and the SQLite shard that were red are expected to turn, on the strength of 2,033 tests / 50,587 assertions /
 26 skipped / 0 failures locally over `tests/Feature/StaffScope` with `tests/Feature/PlatformAdmin`, which is the pair the red job
 runs, but expected is not measured.
+
+## Round 20, third pass -- the one surface that can un-pay an order now says who did
+
+Card #283. `orders.payment_status` is written by four surfaces. Three belong to the SHOP and may only ever move it towards `paid`:
+`Vendor\Order\OrderController::updatePaymentStatus` refuses with its own sentence, `RestAPI\v2\seller\OrderController` with the condition
+round 18 put there, and `RestAPI\v3\seller\OrderController` at both of its writers. The fourth is the ADMIN panel, and it is the only
+surface that can take a recorded payment back out of the record. **That table was already driven** --
+`tests/Feature/Fulfillment/APaidOrderIsNotPutBackToUnpaidTest` holds it, including the admin's right pinned so no later reader harmonises
+it away, and both costs of a wrongly un-paid order measured: the customer's digital download is refused outright, and a third-party
+courier is dispatched to collect the whole amount in cash on an order already paid by card. What was missing was the other half of that
+right. `Order` is in no subject map `AuditTrail` watches, so no observer wrote a line, and the screen called nothing: the trail recorded a
+coupon's discount being edited and said **nothing at all** about a payment being un-recorded.
+
+**The decision, with its reason.** The power stays. A payment marked in error happens -- an offline transfer credited to the wrong order, a
+gateway note read twice -- and the person who has to correct it is the operator. Taking the right away would leave the platform with a
+column it can write and never unwrite, and the correction would be made in the database instead, where nothing records it at all. So the
+answer to "may an operator un-pay an order" is yes, and the answer to "may they do it untraceably" is no. This is not an open owner
+decision: the role difference was already a recorded choice in the code and this pass keeps it exactly as it was, adding only the line.
+No seller-facing surface was loosened, and none of the four existing refusals was touched.
+
+**What was built.** `app/Services/Fulfillment/OrderPaymentStatusByHand` (125 lines), reached from the admin action with `app()` and
+nothing else: `tests/Feature/Security/AnOrderUnPaidByHandRecordsItselfTest::test_no_surface_of_the_shops_reaches_the_recorder` asserts
+that the vendor panel and both seller API versions do not name it and still carry their own refusal. The line goes through
+`SensitiveAdminAction::performMoneyAction()`, which is the trade `AuditLogger::record()` was written for: the line is **unconditional**, so
+the gap closes on a shipping installation and not only on one that has turned a switch on, and only the REFUSAL sits behind
+`gcc.staff.sensitive_actions.money_required`, which ships off. The transaction is the recorder's own rather than
+`performMoneyAction()`'s, because that one opens none while the refusal is off -- the write and its line are atomic on every installation,
+and only whether a missing line may STOP them follows the switch.
+
+Two action names, not one: `order.payment_recorded_by_hand` and `order.payment_unrecorded_by_hand`, so a reader asking which orders were
+un-paid filters on the action rather than reading each payload. The market is the ORDER'S, read off its own snapshot the way
+`RefundController` reads it, because a panel request is bound to no storefront on purpose. A request posting the word the order already
+holds decided nothing and records nothing: this screen answers `status_change_successfully` to such a request and always has, and a line
+reading "paid to paid" would be noise in a trail somebody reads to answer a question.
+
+**Five teeth, each applied alone and each file restored byte-identical (`md5sum -c`: both OK).** Taking the recorder call out of the
+controller: 6 errors and 1 failure. Recording the no-op too: 1 failure. One action name for both directions: 1. Dropping the `country:`
+argument: 1. Replacing `performMoneyAction()` with a bare call, so the fail-closed mark is never taken: 1.
+
+**What this pass does NOT claim.** It does not change who may write the column, does not record the shop's three surfaces (they can only
+move it one way, and that is a different card if it is ever wanted), and raises no tracker criterion: G-14's audit-trail criterion is
+already MET with its own citations, and this is one more recorded action on a branch, not a claim about `main`.
