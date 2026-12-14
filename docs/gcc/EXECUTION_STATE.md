@@ -13674,6 +13674,96 @@ which is 11 files once the ones already inside `tests/Feature/Security` are take
 **And the whole suite is CI's answer, not a local one**, on four SQLite shards and both real engines -- which is the
 verification this change is actually owed, and is what the push that carries it asks for.
 
+## Round 19, hundred and sixty-sixth pass -- a payout hold an operator can set, and nothing that holds
+
+`payout_holding_days` is an operator setting of the policy registry's finance group -- `type int, default 0, min 0,
+max 180`, labelled `days_an_earning_is_held_before_it_becomes_available`, help text
+`a_floor_on_top_of_the_category_return_window_zero_leaves_the_return_window_alone`. **It moved nothing.** It was named
+by no file outside the registry that declares it: not a service, not a command, not a view, not a test. An operator
+could open the finance tab -- `PlatformPolicyController` renders every group of `PolicyRegistry::GROUPS` generically, so
+the key had a real screen, a real label and a real bound -- promise their sellers a fourteen-day hold, save it, read it
+back, and every earning would still mature on the category's return window alone.
+
+**The writer it should have reached is one place, and only one.** `vendor_ledger_entries.available_at` is written at
+exactly two call sites, the earning and its commission, both inside `OrderManager::addOrderDetailsData`, sharing one
+`$availableAt` on purpose -- `releaseMatured()` matures only entries whose `available_at` is not null, so a commission
+debit left behind would settle the GROSS earning. That one expression read `now()->addDays(max(0, $returnWindowDays))`.
+
+**It is now `max(0, $returnWindowDays, $holdingDays)`**, the figure read through `Policy`. A floor, exactly as the key's
+own help text promises, and not a replacement: a category whose return window is longer keeps it, because **a
+marketplace cannot promise to pay before the window in which the customer may still send the goods back**. The default
+of 0 leaves `max()` returning the window, so a platform that has not set the figure sees no change of any kind.
+
+**How the key was found, which is the part worth keeping.** Its two finance siblings are read -- `payout_minimum_amount`
+by `PayoutController` and `SellerPayoutController`, `payout_dual_control_amount` by `PayoutService` -- and that is what
+made the rest worth measuring. A census over all 73 keys of the registry answered **exactly one** named nowhere outside
+it, and zero keys that are read only by a view. So this was one key of 73, and the other 72 reach code.
+
+**Driven** in `tests/Feature/Marketplace/CommissionAndLedgerPerSubOrderLineTest`, which already drove this writer at the
+default, with two new cases beside it:
+
+- **30 days, above every window**: every line is held by the floor, the commission moves with its earning, and the lines
+  that matured on different days -- the case already there asserts they do, because the window is resolved per line --
+  now share one date;
+- **5 days, between the 3-day category and the 7-day global**: the short line rises to 5 and **the long line keeps its
+  7**, which is the half that says "floor" rather than "answer".
+
+Two figures and not one, because a literal in the writer would pass whichever single figure was chosen. Both are inside
+the registry's bounds, since a figure outside them is clamped by `Policy` before the writer sees it and the case would
+then be measuring the clamp. The figure is set through `Policy::save()` -- what the admin screen's own `update()` calls
+-- so the row is the row the screen leaves behind, cast and bounded by the registry rather than typed into
+`business_settings` by hand; it flushes the settings cache itself, which also empties the fixture's tax stub, so the
+helper puts the stub back.
+
+**Four mutations, each applied alone, the file restored byte-identical after each** (`diff -q` against the saved copy):
+
+| mutation | what went red |
+| --- | --- |
+| the floor taken away (`max(0, $returnWindowDays)`) | both new cases -- `2026-07-15 10:00:00` expected, `2026-06-22 10:00:00` actual -- while the pre-existing maturity case stayed green, which is the proof the floor is additive |
+| the figure made a REPLACEMENT rather than a floor | the 5-day case AND the pre-existing default case, since a replacement at 0 matures everything today |
+| a literal `30` in place of the policy read | the same two |
+| the policy read removed entirely | the new census, naming ` - payout_holding_days` |
+
+**And the family is now guarded.** `tests/Unit/Architecture/EveryPolicyTheRegistryOffersIsAppliedByTheApplicationTest`
+measures every key the registry offers against the code that names it, so a rule offered on an operator's screen that
+nothing applies is red in the commit that declares it. It is the sibling of `EveryGccSwitchIsReadByTheApplicationTest`
+for the other place this platform declares tunable behaviour, and it scans the roots the application RUNS --
+`app`, `routes`, `database`, `Modules`, `bootstrap` -- with `tests` and `resources/views` deliberately absent: a key
+named only by a test is not applied, and a key named only by a Blade file is shown and not obeyed.
+
+**Its first draft stayed green under its own mutation, and that is card 276's lesson one surface over.** With the
+production read deleted, `payout_holding_days` was still found -- in the twelve-line docblock written above the fix.
+The scan now strips comments with `token_get_all()` before matching (two passes: `grep -rlI` for candidate files, then
+tokenise only those), and it proves that rule on source of its own: one case asserts a key named only in a comment reads
+as unapplied, and the same key in code reads as applied. Re-run against mutation four, it fails as it should.
+
+**Checks.** `CommissionAndLedgerPerSubOrderLineTest` **9 tests / 123 assertions / 0 failures / 00:02.670**; the new
+census alone **2 tests / 8 assertions / 0 failures / 00:00.208**.
+
+**What a change to `OrderManager` is owed, and what it was given locally.** The net answers essentially the whole suite
+for this file -- every feature test boots the application and `tests/Support/LanguageFiles.php` alone is read by 329 of
+them -- and card 258's rule forbids killing such a run, so the local verification is the part of the suite that holds
+the order and the money: the eight directories through which an earning, its commission, a refund, a settlement, a till
+sale and a referral reward pass, each run on its own.
+
+| directory | tests | assertions | failures |
+| --- | --- | --- | --- |
+| `tests/Feature/Marketplace` | 267 | 1,006 | 0 |
+| `tests/Feature/Wallet` | 773 | 2,844 | 0 (1 skipped) |
+| `tests/Feature/Checkout` | 156 | 508 | 0 |
+| `tests/Feature/Refund` | 100 | 316 | 0 |
+| `tests/Feature/Loyalty` | 128 | 408 | 0 |
+| `tests/Feature/Money` | 120 | 44,467 | 0 |
+| `tests/Feature/Pos` | 397 | 1,354 | 0 |
+| `tests/Feature/Referral` | 103 | 284 | 0 |
+| **total** | **2,044** | **51,187** | **0** |
+
+The run completed rather than being stopped, and `git status resources/lang` was empty afterwards, which is card 258's
+measured distinction between a finished run and a killed one.
+
+**And the whole suite is CI's answer, not a local one**, on four SQLite shards and both real engines, which is what the
+push that carries a change to `OrderManager` asks for.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

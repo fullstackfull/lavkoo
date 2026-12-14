@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\Referral\WhatAReferralRewardPays;
+use App\Services\Platform\Policy;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Analytics\Analytics;
@@ -1343,13 +1344,28 @@ class OrderManager
                 $ledger = app(\App\Services\Marketplace\VendorLedger::class);
 
                 $returnWindowDays = (int) app(\App\Services\Marketplace\CategoryGovernanceService::class)->returnWindowDays($categoryId);
+
+                // THE MARKETPLACE'S OWN FLOOR, on top of the category's return window.
+                //
+                // `payout_holding_days` is what the finance group of the policy registry promises a seller about when
+                // they are paid: "days an earning is held before it becomes available", "a floor on top of the category
+                // return window; zero leaves the return window alone". Until ROUND 20 it was the one key of the 73 in
+                // that registry that NO code read -- an operator set it on the finance tab, it was stored in
+                // `business_settings`, and every earning still matured on the category's window alone. It is a floor and
+                // not a replacement, so a category whose return window is longer keeps its own: a marketplace cannot
+                // promise to pay sooner than the window during which the money may still go back to the customer.
+                //
+                // Zero, the default, leaves `max()` returning the window, so a platform that has not set it sees no
+                // change of any kind.
+                $holdingDays = app(Policy::class)->int('payout_holding_days');
+
                 // The earning and its commission MUST mature together. releaseMatured() only matures
                 // pending entries whose available_at is set (whereNotNull('available_at')); a commission
                 // debit booked with a NULL available_at would stay pending forever, so settlement (which
                 // claims only `available`) would settle the GROSS earning and withdrawable (balance −
                 // pending) would add the pending commission debit back — the marketplace would collect no
                 // commission and the seller could draw the gross. Same timestamp => both mature as one.
-                $availableAt = now()->addDays(max(0, $returnWindowDays));
+                $availableAt = now()->addDays(max(0, $returnWindowDays, $holdingDays));
 
                 // Whose money this is: the company the ORDER was stamped with when it was placed, read once for both entries. The order's own
                 // frozen copy, never a fresh lookup of the registry, so a company that changes later never reaches money already recorded, and
