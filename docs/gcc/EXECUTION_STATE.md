@@ -14935,3 +14935,141 @@ the census's own add-up test. The net this change names ran green: **36 files, 3
 `uploadDigitalFileAfterSell`, the four `Shipping/ShippingMethodController` actions, `Promotion/ClearanceSaleController::updateDiscountAmount`,
 `DashboardController::getRealTimeActivities`, `ProfileController::getUpdateView` and `POS/POSController::index` -- saying of each whether it
 is a role, a wording, or a check one side never got, in the shape the thirty-four asymmetries of card #151 were read.
+
+## Round 20, sixteenth pass — a clearance entry whose product is gone, and the census's first register (card #297)
+
+`docs/gcc/tools/which_refusals_one_side_makes_alone.php` prints the actions where one of a twinned pair of controllers
+refuses something its twin does not. #296 named its unread rows as the next task; reading all 21 for
+`app/Http/Controllers/Admin` against `app/Http/Controllers/Vendor` produced three different things.
+
+**The defect.** `StockClearanceProductService::checkConditions()` answered `$product ? ... : null`, so a product that cannot be
+found read as "nothing is wrong" and the posted figure was written with no rule applied at all. The state is reachable:
+`Vendor\Product\ProductController::delete` clears a deleted product's cart, wishlist, flash-deal and deal-of-the-day rows and
+NOT its `stock_clearance_products` row, and that table carries no foreign key, so the entry outlives the product. Measured
+through the real vendor route before the fix -- `discount_type=flat, discount_amount=-500` stored on the entry, answered
+`status => true` with `Update successfully`. Both reachable surfaces are driven, the vendor panel and the seller API behind the
+seller app. The admin screen was already answering 404 `product_not_found` first, and that is the key the new refusal uses, so
+no wording enters the application.
+
+**The translation.** `Admin/Auth/LoginController::logout` flashed `translate('logged out successfully')` where the vendor
+panel's twin flashes `translate('logged_out_successfully')`. Two spellings are two keys and only one is translated:
+`resources/lang/sa/messages.php:4437` holds the snake key with Arabic and the pilot market holds no spaced spelling at all, so
+a Saudi operator read the humanised key where a seller of the same market read Arabic; `ae` holds the spaced key with the
+ENGLISH sentence. The admin panel now names the key its twin names, which all seven locales hold.
+
+**The register.** The census had none, so a row read three rounds ago looked exactly like one nobody had opened.
+`EveryRefusalOneSideMakesAloneIsReadTest` files all 35 differences under one of three verdicts -- ROLES (13), WORDINGS (20),
+OPEN (2) -- each with the reading it came from, and fails both on a difference in none of them and on a filed line the census
+no longer prints. The two OPEN rows are the vendor till that warns `access_denied!!` and renders anyway, and the paid-to-unpaid
+question of #283; both have cards (#299, #283).
+
+Measuring why `NoWordIsAskedForInASpellingNoTranslatorWroteTest` could not catch the logout key -- its punctuation clause only
+considers keys in NO language file, and this one is in `en` -- found 451 keys in the same shape, which became card #298.
+
+**Head at the end of this pass: `f5cd84d0`**, read back from GitHub and equal to local. All four gates green on it.
+
+## Round 20, seventeenth pass — the shipping-method edit view for a method that is not there (card #300)
+
+A WORDINGS row of the register the pass before had just built: `Shipping/ShippingMethodController::getUpdateView`, left only
+`shipping_method_is_unavailable`. `Admin/Shipping/ShippingMethodController::getUpdateView` handed whatever the repository
+answered to `admin-views.shipping-method.update-view`, null included, and that view reads `$method['id']` to build the form's
+action -- so an id no row matches was a 500 on a GET, from a stale bookmark, an old e-mail link or a typed address. The vendor
+panel's twin has always refused and redirected. `ScopeShippingToStaffCountries::handle()` returns `$next($request)` the moment
+`StaffCountryScope::bind()` answers null, so an operator who is not restricted to a set of countries -- the ordinary case --
+reaches the controller with any id at all, which is what makes it reachable rather than theoretical.
+
+The same method also refused `$id == 1` with `back()` and no message. That looked like a protected platform default and is not
+one: `update()`, `updateStatus()` and `delete()` in the same file take any id, 1 included, and
+`admin-views/shipping-method/index.blade.php:352` renders the edit link for every row it lists. The branch stopped an operator
+SEEING a row they may already rewrite and delete, and stopped them silently, so it is removed and the refusal that remains is
+the one about a row that is not there. `shipping_method_is_unavailable` is the key `RestAPI/v1/ShippingMethodController` and
+`Customer/SystemController` already answer for a method that cannot be served, with a text in all seven locales.
+
+**Tests:** `TheMethodEditScreenSaysWhenThereIsNoSuchMethodTest` -- the unknown id redirects to the index, the refusal is read
+back out of `laravel-toaster-magic::messages`, and ids 1 and 7 both still open with their own row; reverting the controller
+fails all three. `shipping_methods` has no create migration here, so the fixture builds and drops it, and `cost` is declared
+with production's own `DECIMAL(40,20) NOT NULL DEFAULT 0` after the nullability guard caught a `decimal(10,2)` nullable first
+draft -- the ceiling was left alone and the fixture corrected, which is the rule #296 set.
+
+**Head at the end of this pass: `49fb9186`**, read back from GitHub and equal to local, 86 commits ahead of the branch point
+`75cf9f0d`. All four gates green on it. The net: 686 tests, 6,597 assertions, 0 failures.
+
+## Round 20, eighteenth pass — three refusal spellings every reader's language is written under (card #298)
+
+#297's logout finding named the blind spot in `NoWordIsAskedForInASpellingNoTranslatorWroteTest`: its two clauses stop at "is
+this key in any language file at all", so a key that IS in `en` and missing from `bd` and `in` passes both. That is not a
+quiet failure. `translate()` matches with `array_key_exists` in the ACTIVE locale's `messages.php` and `new-messages.php` and
+nowhere else -- no fallback -- and a key it cannot find it WRITES into that locale's `new-messages.php` with the humanised key
+as the text, then serves it. So the reader gets manufactured English, filed in their own language file as though a translator
+had put it there.
+
+**What was measured, key by key and locale by locale, before any call moved.** `access_denied` is held by `sa`, `ae` and `ks`
+only (25 sites). `access_denied!` is held by `ae` alone, and in English even there (4 sites). `not_configured` is held by all
+seven, but `bd` and `in` hold the ENGLISH `Not configured` under it (31 sites). The targets are `access_Denied` and
+`Not_Configured`, each held by all seven with all five non-Latin locales in their own script. `access_denied!!` -- also held by
+all seven -- was REJECTED as a target because `ae`'s text for it is the English `Access denied!!`: moving there would have
+taken Arabic from an Arabic reader to give Bengali to a Bengali one. That rule, **a respelling may cost no reader the language
+they already read**, is a condition in the census and is driven by a planted case.
+
+**60 calls move, in 51 files.** `resources/lang/en/messages.php` and `es/new-messages.php` held `access Denied` for the target
+where the spelling it replaces said `Access denied`; both now say `Access denied`, so no reader's sentence changes. No Arabic,
+Bengali or Hindi text is touched.
+
+**The measurement mistake worth keeping.** The clause must read the key `translate()` really looks up, not the literal in the
+source: `getOrPutTranslateMessageValueByKey()` strips `"` and turns spaces into underscores BEFORE both `array_key_exists`
+calls. A first census that skipped that normalisation counted 473 keys at 1,144 sites, and its three widest rows -- the two
+upload-widget labels at 132 sites between them and the seller API session sentence at 60 -- were phantoms that already
+resolved through the underscored spelling the files hold. 103 files and 281 call sites had been rewritten before
+`app/Utils/language.php` was read. All 95 touched files were restored with `git checkout --` and only the three real pairs
+reapplied; the normalisation is now a method of its own with that mistake recorded on it.
+
+**The ceiling.** The third clause carries 358 keys (696 sites, 373 files) in the shape
+`FixturesKeepProductionsNullabilityTest` uses, with the three corrected spellings pinned by name, a floor of 300 so it cannot
+go quiet, and a test that the census reads all seven locales this platform ships. The widest of the remaining rows, for
+whoever takes the backlog: `Paid_Amount` -> `paid_amount` (22), `currency` -> `Currency` (19), `sku` -> `SKU` (18), `sl` ->
+`SL` (14), `disabled` -> `Disabled` (10).
+
+**Tests:** `ARefusalRespelledAnswersInTheReadersOwnLanguageTest` asks `translate()` for each corrected key under
+`Session::put('local', $locale)` for sa, ae, bd, in and ks and requires an answer in that script, not the humanised English; it
+reads the OLD spellings' state out of the files rather than asking for them, because asking would write them; and it greps the
+tree for any call that asks for an old spelling. Tooth: reverting one call in `Vendor/Auth/RegisterController` fails exactly
+two tests, the driven one and the census's pin.
+
+**A git hazard this pass hit twice, recorded for the next session.** A same-size edit to a language file can be invisible to
+`git status`, `git diff`, `git add` and `git checkout --`, because the index's cached stat matches the file on disk (this
+container restored the file with an mtime of 1980-01-01 and the edit did not change its size). `touch` is not a reliable fix
+and `git add` still skipped it; what works is `git update-index --cacheinfo 100644,$(git hash-object -w <path>),<path>`. The
+reliable detector is a blob-hash sweep -- `git ls-files -s` against `git hash-object --stdin-paths` -- and when writing one,
+split the path on the TAB, not on whitespace: seven tracked paths in this repository contain a space, and splitting on
+whitespace truncated them and desynchronised the whole comparison into a false 8,474-file answer.
+
+## Round 20, nineteenth pass — the register caught its own commit (card #298's consequence)
+
+The 197-file net for `cdf033df` ran **4,308 tests, 33,542 assertions** and reported **2 failures**, both in
+`EveryRefusalOneSideMakesAloneIsReadTest`, the register the sixteenth pass had built four commits earlier. Four of the 29
+`access_denied` call sites the respelling moved are the VENDOR side of a pair the register holds, so the census began printing
+`right only: access_Denied` for three `Shipping/ShippingMethodController` actions and for
+`Order/OrderController::uploadDigitalFileAfterSell`, while the register still filed them as `access_denied`. Both halves went
+red at once, which is the design: the four printed lines were in none of the three verdicts, and the four filed lines described
+differences the census no longer reports.
+
+Only the key's spelling moved. Each reading stands unchanged -- the three shipping rows are the ownership scope
+(`ownedByCurrentSeller()` before each write and before the read, where every method is the platform's to an operator), and the
+digital-file row is the vendor's `OrderDetail::ofSeller(...)` covering a line that is missing and a line that is somebody
+else's with one sentence, deliberately. `POS/POSController.php::index right only: access_denied!!` keeps its spelling, because
+`access_denied!!` was measured and rejected as a respelling target: `ae` holds the English sentence under it.
+
+**This is the first time a census register this programme built has caught a later commit of this programme's own**, which is
+the whole reason #297 wrote it instead of leaving each pass to re-read the same rows.
+
+**Tooth:** putting one of the four keys back to `access_denied` fails the register twice over, once as unread and once as
+stale; restored from a byte copy with `md5sum -c ... OK`. The net this change names ran green: **28 files, 295 tests, 5,434
+assertions, 0 failures, 1 skipped**.
+
+**Head at the end of this pass: `eb6fe76ae6c0cdb5f15b13dc1f941bc6b1593e68`**, read back from GitHub and equal to local, 88
+commits ahead of `origin/main` (`47b612a9`). All four gates green on it.
+
+**Next task for #298's family:** the 358-key spelling backlog the new census reports (696 sites, 373 files), widest first --
+`Paid_Amount` -> `paid_amount` (22), `currency` -> `Currency` (19), `sku` -> `SKU` (18), `sl` -> `SL` (14), `disabled` ->
+`Disabled` (10). Each needs the same locale-by-locale measurement before it moves, and each will move register rows the same
+way this one did: respell and re-file in the same commit.
