@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Promotion;
 use App\Contracts\Repositories\DealOfTheDayRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Http\Requests\Admin\ProductIDRequest;
@@ -46,7 +47,7 @@ class DealOfTheDayController extends BaseController
         $deals = $this->dealOfTheDayRepo->getListWhere(
             orderBy: ['id'=>'desc'],
             searchValue: requestString('searchValue') ?: null,
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.deal.day-index', compact('deals', 'products'));
     }

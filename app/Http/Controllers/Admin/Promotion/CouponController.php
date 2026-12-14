@@ -23,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use App\Enums\PagedList;
 
 class CouponController extends BaseController
 {
@@ -58,7 +59,7 @@ class CouponController extends BaseController
         if ($request->filled('status')) {
             $filters['status'] = (int) $request['status'];
         }
-        $coupons = $this->couponRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, dataLimit: getWebConfig(name: 'pagination_limit'));
+        $coupons = $this->couponRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, dataLimit: PagedList::sizeOrTheShopsDefault());
         $customers = $this->customerRepo->getListWhereNotIn([0]);
         return view('admin-views.coupon.add-new', compact('coupons', 'customers'));
     }

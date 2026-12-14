@@ -60,6 +60,7 @@ use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
 use App\Contracts\Repositories\OrderTransactionRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
+use App\Enums\PagedList;
 
 class VendorController extends BaseController
 {
@@ -672,13 +673,13 @@ class VendorController extends BaseController
                 whereInFilters: $filtersBy,
                 relations: ['product'],
                 nullFields: ['delivery_man_id'],
-                dataLimit: getWebConfig(name: 'pagination_limit'));
+                dataLimit: PagedList::sizeOrTheShopsDefault());
         } else {
             $reviews = $this->reviewRepo->getListWhereIn(
                 orderBy: ['id' => 'desc'],
                 filters: ['added_by' => 'seller', 'product_user_id' => $seller['id']],
                 relations: ['product'],
-                dataLimit: getWebConfig(name: 'pagination_limit'));
+                dataLimit: PagedList::sizeOrTheShopsDefault());
         }
         return view('admin-views.vendor.view.review', [
             'seller' => $seller,
@@ -723,7 +724,7 @@ class VendorController extends BaseController
             filters: ['approved' => $request['approved']],
             nullFilters: ['delivery_man_id'],
             relations: ['seller','seller.shop'],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.vendor.withdraw', compact('withdrawRequests'));
     }

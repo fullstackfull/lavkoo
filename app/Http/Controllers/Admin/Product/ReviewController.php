@@ -25,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use App\Enums\PagedList;
 
 class ReviewController extends BaseController
 {
@@ -83,7 +84,7 @@ class ReviewController extends BaseController
                 whereInFilters: $filtersBy,
                 relations: ['product', 'customer', 'reply', 'order.details'],
                 nullFields: ['delivery_man_id'],
-                dataLimit: getWebConfig(name: 'pagination_limit')
+                dataLimit: PagedList::sizeOrTheShopsDefault()
             );
         } else {
             $filters = [
@@ -105,7 +106,7 @@ class ReviewController extends BaseController
                 orderBy: ['id' => 'desc'],
                 filters: $filters,
                 relations: ['product', 'customer'],
-                dataLimit: getWebConfig(name: 'pagination_limit')
+                dataLimit: PagedList::sizeOrTheShopsDefault()
             );
         }
 
@@ -113,7 +114,7 @@ class ReviewController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['has_reviews' => true],
             relations: ['category', 'brand', 'seller'],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
         $product = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
@@ -236,7 +237,7 @@ class ReviewController extends BaseController
                 whereInFilters: $filtersBy,
                 relations: ['product', 'customer'],
                 nullFields: ['delivery_man_id'],
-                dataLimit: getWebConfig(name: 'pagination_limit'));
+                dataLimit: PagedList::sizeOrTheShopsDefault());
         } else {
             if ($request['vendor_id'] != null) {
                 $filters['product_user_id'] = $request['vendor_id'];
@@ -247,7 +248,7 @@ class ReviewController extends BaseController
                 orderBy: ['id' => 'desc'],
                 filters: $filters,
                 relations: ['product', 'customer'],
-                dataLimit: getWebConfig(name: 'pagination_limit'));
+                dataLimit: PagedList::sizeOrTheShopsDefault());
         }
         $data = [
             'data-from' => 'admin',

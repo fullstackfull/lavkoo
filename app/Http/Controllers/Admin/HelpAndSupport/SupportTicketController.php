@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
+use App\Enums\PagedList;
 
 class SupportTicketController extends BaseController
 {
@@ -39,7 +40,7 @@ class SupportTicketController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['priority' => $request['priority'], 'status' => $request['status']],
             relations: ['customer'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.support-ticket.view', compact('tickets'));
     }

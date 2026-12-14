@@ -99,8 +99,14 @@ enum PagedList
      *
      * A configured zero is the same answer as no setting at all -- a page of no rows is not a page -- so both fall back to
      * `DEFAULT_DATA_LIMIT`, which is the default every repository in this application already declares for the parameter.
+     *
+     * `$asked` defaults to null because most sites that page name no size of their own: they read the setting and
+     * nothing else, so `sizeOrTheShopsDefault()` with no argument IS their whole question. Round 20 measured 63 such
+     * sites -- 61 handing the raw setting to a non-nullable `int|string $dataLimit`, one handing it to Eloquent's
+     * `perPage`, which answers a page of the model's own 15 rather than refusing, and one applying a floor of 20 of
+     * its own while the read three lines below it in the same method applied none.
      */
-    public static function sizeOrTheShopsDefault(mixed $asked): int
+    public static function sizeOrTheShopsDefault(mixed $asked = null): int
     {
         $size = (int) ($asked ?? getWebConfig(name: 'pagination_limit'));
 

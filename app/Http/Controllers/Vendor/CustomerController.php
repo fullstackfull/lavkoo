@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\PasswordResetRepositoryInterface;
+use App\Enums\PagedList;
 use App\Events\CustomerRegistrationEvent;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\CustomerRequest;
@@ -48,7 +49,7 @@ class CustomerController extends BaseController
     {
         $customers = $this->customerRepo->getCustomerNameList(
             request: $request,
-            dataLimit: getWebConfig(name: 'pagination_limit'),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
             servedBySeller: app(CustomersASellerMayServe::class)->panelSeller(),
         );
         return response()->json($customers);

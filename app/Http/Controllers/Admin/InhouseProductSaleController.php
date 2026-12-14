@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use Illuminate\Contracts\View\View;
@@ -34,7 +35,7 @@ class InhouseProductSaleController extends BaseController
         $products = $this->productRepo->getListWhere(
             filters: ['added_by'=>'in_house', 'category_id'=>$request['category_id']],
             relations: ['orderDetails'],
-            dataLimit: getWebConfig(name: 'pagination_limit'),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view('admin-views.report.inhouse-product-sale', compact('categories', 'products'));
     }

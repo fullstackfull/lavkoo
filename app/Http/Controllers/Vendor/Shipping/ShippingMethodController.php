@@ -20,6 +20,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
+use App\Enums\PagedList;
 
 class ShippingMethodController extends BaseController
 {
@@ -81,7 +82,7 @@ class ShippingMethodController extends BaseController
         $shippingMethods = $this->shippingMethodRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             filters: ['creator_id' => $vendorId, 'creator_type' => 'seller'],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view(ShippingMethod::INDEX[VIEW], compact('shippingMethods', 'allCategoryShippingCost', 'shippingType'));
     }

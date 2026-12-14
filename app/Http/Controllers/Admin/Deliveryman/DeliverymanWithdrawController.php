@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Deliveryman;
 use App\Contracts\Repositories\DeliveryManWalletRepositoryInterface;
 use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\DeliverymanWithdraw as DeliverymanWithdrawExport;
+use App\Enums\PagedList;
 use App\Events\WithdrawStatusUpdateEvent;
 use App\Exports\DeliveryManWithdrawRequestExport;
 use App\Http\Controllers\Controller;
@@ -44,7 +45,7 @@ class DeliverymanWithdrawController extends Controller
             searchValue: requestString('searchValue') ?: null,
             filters: ['admin_id' => 0, 'whereNotNull' => 'delivery_man_id', 'status' => $request['status']],
             relations: ['deliveryMan'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.delivery-man.withdraw.index', compact('withdrawRequests'));
     }
@@ -56,7 +57,7 @@ class DeliverymanWithdrawController extends Controller
             searchValue: requestString('searchValue') ?: null,
             filters: ['admin_id' => 0, 'whereNotNull' => 'delivery_man_id', 'status' => $request['status']],
             relations: ['deliveryMan'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return response()->json([
             'view' => view('admin-views.delivery-man.withdraw._table', compact('withdrawRequests'))->render(),

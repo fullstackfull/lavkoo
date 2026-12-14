@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Settings;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\DeliveryCountryCodeRepositoryInterface;
 use App\Contracts\Repositories\DeliveryZipCodeRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\ViewPaths\Admin\DeliveryRestriction;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\DeliveryCountryCodeAddRequest;
@@ -56,7 +57,7 @@ class DeliveryRestrictionController extends BaseController
         $offset = $request['offset'];
         $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
         $totalSize = $storedCountries->count();
-        $paginationLimit = (int)(getWebConfig(name: 'pagination_limit') ? getWebConfig(name: 'pagination_limit') : 20);
+        $paginationLimit = PagedList::sizeOrTheShopsDefault();
         $results = $storedCountries->forPage($currentPage, $paginationLimit);
         $storedCountries = new LengthAwarePaginator(items: $results, total: $totalSize, perPage: $paginationLimit, currentPage: $currentPage, options: [
             'path' => Paginator::resolveCurrentPath(),
@@ -67,7 +68,7 @@ class DeliveryRestrictionController extends BaseController
         $zipCodeAreaRestrictionStatus = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'delivery_zip_code_area_restriction']);
         $zipCodeFieldStatus = getWebConfig(name: 'zip_code_field_status');
         $storedCountryCode = $storedCountries->pluck('country_code')->toArray();
-        $storedZip = $this->deliveryZipCodeRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('search_zip_code') ?: null, dataLimit: getWebConfig(name: 'pagination_limit'));
+        $storedZip = $this->deliveryZipCodeRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('search_zip_code') ?: null, dataLimit: PagedList::sizeOrTheShopsDefault());
         return view('admin-views.business-settings.delivery-restriction', compact('countries', 'storedCountries', 'storedCountryCode', 'storedZip', 'countryRestrictionStatus', 'zipCodeAreaRestrictionStatus', 'zipCodeFieldStatus') + ['addressZipNotice' => $this->addressNotice->forPage()]);
     }
 

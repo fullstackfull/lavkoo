@@ -39,6 +39,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use App\Enums\PagedList;
 
 class RefundController extends BaseController
 {
@@ -80,7 +81,7 @@ class RefundController extends BaseController
             whereHas: 'order',
             whereHasFilters: ['seller_is' => $request['type']],
             relations: ['order', 'order.seller', 'order.deliveryMan', 'product', 'customer', 'orderDetails'],
-            dataLimit: getWebConfig('pagination_limit'),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view('admin-views.refund.list', compact('refundList', 'status', 'walletStatus', 'walletAddRefund'));
     }

@@ -31,6 +31,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Modules\Auction\app\Services\AuctionVendorWalletStatsService;
+use App\Enums\PagedList;
 
 class DashboardController extends BaseController
 {
@@ -126,7 +127,7 @@ class DashboardController extends BaseController
             orderBy: ['id' => 'desc'],
             filters: ['vendorId' => $vendorId],
             relations: ['seller'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
         $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(filters: VendorWithdrawalMethod::OFFERED_TO_VENDORS, dataLimit: 'all');

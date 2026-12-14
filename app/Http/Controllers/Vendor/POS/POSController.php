@@ -11,6 +11,7 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\LedgerActor;
+use App\Enums\PagedList;
 use App\Enums\SessionKey;
 use App\Http\Controllers\BaseController;
 use App\Services\CartService;
@@ -74,7 +75,7 @@ class POSController extends BaseController
         $filter['seller_id'] = $vendorId;
         $searchValue = $request['searchValue'] ?? null;
         if (!empty($searchValue)) {
-            $allSearchResults = $this->productRepo->getWebListWithScope(searchValue: $searchValue, scope: 'active', filters: $filter, whereIn: $filterWhereIn, dataLimit: getWebConfig('pagination_limit'));
+            $allSearchResults = $this->productRepo->getWebListWithScope(searchValue: $searchValue, scope: 'active', filters: $filter, whereIn: $filterWhereIn, dataLimit: PagedList::sizeOrTheShopsDefault());
             if ($allSearchResults->count() > 0) {
                 $firstProductType = $allSearchResults->first()?->product_type;
                 if (!$request->has('product_type')) {
@@ -98,7 +99,7 @@ class POSController extends BaseController
                 'clearanceSale' => function ($query) {
                     return $query->active();
                 }
-            ], dataLimit: getWebConfig('pagination_limit')
+            ], dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $cartId = $this->cartService->aWalkInCounterNameNoHeldCounterHolds();
         $this->cartService->getNewCartSession(cartId: $cartId);

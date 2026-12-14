@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\DeliveryMan;
 
 use App\Contracts\Repositories\EmergencyContactRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\EmergencyContactRequest;
 use App\Services\DeliveryManService;
@@ -38,7 +39,7 @@ class EmergencyContactController extends BaseController
      */
     public function index(?Request $request, ?string $type = null): \Illuminate\Contracts\View\View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
-        $contacts = $this->emergencyContactRepo->getListWhere(filters: ['user_id' => auth('seller')->id()], dataLimit: getWebConfig(name: 'pagination_limit'));
+        $contacts = $this->emergencyContactRepo->getListWhere(filters: ['user_id' => auth('seller')->id()], dataLimit: PagedList::sizeOrTheShopsDefault());
         return view('vendor-views.delivery-man.emergency-contact.index', compact('contacts'));
     }
 

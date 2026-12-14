@@ -21,6 +21,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Exports\DeliveryManWithdrawRequestExport;
 use Throwable;
+use App\Enums\PagedList;
 
 class DeliveryManWithdrawController extends BaseController
 {
@@ -56,7 +57,7 @@ class DeliveryManWithdrawController extends BaseController
                 'status' => $request['status'] ?? "all",
             ],
             relations: ['deliveryMan'],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view(DeliveryManWithdraw::INDEX[VIEW], compact('withdrawRequests'));
     }
@@ -78,7 +79,7 @@ class DeliveryManWithdrawController extends BaseController
                 'status' => $request['status']
             ],
             relations: ['deliveryMan'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return response()->json([
             'view' => view(DeliveryManWithdraw::INDEX[TABLE_VIEW], compact('withdrawRequests'))->render(),

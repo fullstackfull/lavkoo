@@ -22,6 +22,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
+use App\Enums\PagedList;
 
 class ShippingMethodController extends BaseController
 {
@@ -62,7 +63,7 @@ class ShippingMethodController extends BaseController
             orderBy: ['id' => 'desc'],
             searchValue: requestString('order_search') ?: null,
             filters: ['creator_type' => 'admin'],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $allCategoryIds = $this->categoryRepo->getListWhere(filters: ['position' => 0], dataLimit: 'all')->pluck('id')->toArray();
 

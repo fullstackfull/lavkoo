@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Enums\PagedList;
 
 class CustomerWalletController extends BaseController
 {
@@ -85,7 +86,7 @@ class CustomerWalletController extends BaseController
         ];
 
         $data = $this->walletTransactionRepo->getListWhereSelect(filters: $filters, dataLimit: 'all');
-        $transactions = $this->walletTransactionRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, relations: ['user'], dataLimit: getWebConfig(name: 'pagination_limit'));
+        $transactions = $this->walletTransactionRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, relations: ['user'], dataLimit: PagedList::sizeOrTheShopsDefault());
         $customer = "all";
         if (isset($request['customer_id']) && $request['customer_id'] != 'all' && !is_null($request['customer_id']) && $request->has('customer_id')) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);

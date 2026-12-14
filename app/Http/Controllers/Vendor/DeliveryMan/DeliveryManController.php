@@ -6,6 +6,7 @@ use App\Contracts\Repositories\DeliveryManRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\DeliveryMan as DeliveryManExport;
+use App\Enums\PagedList;
 use App\Enums\ViewPaths\Vendor\Dashboard;
 use App\Exports\DeliveryManListExport;
 use App\Http\Controllers\BaseController;
@@ -94,7 +95,7 @@ class DeliveryManController extends BaseController
             searchValue: $searchValue,
             filters: ['seller_id' => auth('seller')->id(), 'sort_by' => $request['sort_by'] ?? 'latest'],
             relations: $relations,
-            dataLimit: getWebConfig(name: 'pagination_limit'),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
 
         return view('vendor-views.delivery-man.list', compact('deliveryMen', 'searchValue'));
@@ -199,7 +200,7 @@ class DeliveryManController extends BaseController
             searchValue: $searchValue,
             filters: $filters,
             relations: ['order'],
-            dataLimit: getWebConfig(name: 'pagination_limit'));
+            dataLimit: PagedList::sizeOrTheShopsDefault());
 
         $total = $reviews->total();
         $averageRatting = $reviews->avg('rating');
@@ -238,7 +239,7 @@ class DeliveryManController extends BaseController
             searchValue: $searchValue,
             filters: ['seller_id' => $vendorId, 'sort_by' => $request['sort_by'] ?? 'latest'],
             relations: $relations,
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $active = $deliveryMens->where('is_active', 1)->count();
         $inactive = $deliveryMens->where('is_active', 0)->count();

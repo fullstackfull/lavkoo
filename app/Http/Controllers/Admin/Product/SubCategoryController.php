@@ -19,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use App\Enums\PagedList;
 
 class SubCategoryController extends BaseController
 {
@@ -62,7 +63,7 @@ class SubCategoryController extends BaseController
             filters: ['position' => 1],
             whereIn: ['parent_id' => $parentCategoryIDs],
             relations: ['parent'],
-            dataLimit: getWebConfig(name: 'pagination_limit'));
+            dataLimit: PagedList::sizeOrTheShopsDefault());
 
         $categoriesWithTrans = $this->categoryRepo->getListWhereIn(
             orderBy: $orderBy,
@@ -70,7 +71,7 @@ class SubCategoryController extends BaseController
             filters: ['position' => 1],
             whereIn: ['parent_id' => $parentCategoryIDs],
             relations: ['translations', 'seo'],
-            dataLimit: getWebConfig(name: 'pagination_limit'));
+            dataLimit: PagedList::sizeOrTheShopsDefault());
 
         $parentCategories = $this->categoryRepo->getListWhere(
             orderBy: ['name' => 'asc'],

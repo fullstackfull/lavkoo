@@ -14267,3 +14267,48 @@ setting. What is NOT yet measured, and is the card's first task: how many other 
 register did not move for either card. Six teeth in all: five for #284 (the inline copy restored, 2 failures; the tax added back, 1; only
 a named self-delivery charged the courier's fee, 1; a column dropped from the row, 1 error and 1 failure; in-house shipping not taken off
 the seller, 1) and one for #285 (the sentence taken back out, 3). Every file restored byte-identical.
+
+### Round 20, fifth pass -- one reader for how many rows a page holds (card #286)
+
+**The census #286 asked for, taken. It is 68 sites, not the 35 the card first wrote, and they fail in four different ways.**
+`pagination_limit` is a `business_settings` row nothing seeds: it exists only once an operator opens Business Settings and saves that
+page, so on a fresh installation `getWebConfig(name: 'pagination_limit')` returns NULL. What that null did depended entirely on where it
+was handed to:
+
+| shape | sites | what the absent setting did |
+| --- | --- | --- |
+| `dataLimit: getWebConfig(name: 'pagination_limit')` | 36 | `null` to a non-nullable `int\|string $dataLimit`: TypeError, so a 500 |
+| `dataLimit: getWebConfig('pagination_limit')` | 25 | the same 500 |
+| `->paginate(getWebConfig(name: 'pagination_limit'))` | 5 | Eloquent reads `?int $perPage = null` as "the model's own", so the list quietly answered 15 rows instead of the shop's size |
+| `->paginate(perPage: getWebConfig(...))` | 1 | the same quiet 15 |
+| `(int)(getWebConfig(...) ? getWebConfig(...) : 20)` | 1 | floored at TWENTY, and read the setting twice to do it |
+
+That last row is `Admin/Settings/DeliveryRestrictionController`, and it is the one worth reading twice: the method floors the figure at 20
+on line 59, and the `dataLimit:` read eleven lines below it, in the same method, floored at nothing at all. One method, two answers to one
+question, neither of them the application's own.
+
+**The first grep missed one of its own shapes.** `dataLimit:getWebConfig(name: 'pagination_limit')` -- no space after the colon, in
+`Vendor/DeliveryMan/DeliveryManWalletController` -- is not matched by a pattern written with the space, which is how a 36th site read as
+35. The census here is token-based for that reason: it walks PHP tokens, finds `getWebConfig` calls whose first argument is the setting,
+and so cannot be fooled by whitespace, and does not read a mention inside a comment or docblock as a read.
+
+**A second reader, which was never broken and was still the problem.** `Helpers::pagination_limit()` queried `business_settings` itself
+and fell back to a 25 written into its own body. Its twelve `->paginate()` callers always got the right figure. But it meant the
+application held three answers to one question -- the owner's, the helper's, and the 20 -- two of which disagreed with the third, and the
+figure was written down in three places. It now delegates to the owner, so the setting is read once and the floor is written once.
+
+**What was built.** `PagedList::sizeOrTheShopsDefault()` already existed: card #245 built it for exactly this and reached five sites. It
+gained `mixed $asked = null`, so a site that names no size of its own asks with no argument at all, and all 68 now do. Card #245's five
+callers still pass `$request['limit']` and are untouched. `getListWhere()`'s parameter was NOT widened to accept null: that is card
+#160's recorded anti-pattern, 243 repository methods declare it non-nullable, and the type is what caught this.
+
+**One behaviour change, recorded rather than hidden.** On a shop with no page size saved, the delivery-restriction screen used to page by
+20 and now pages by 25. Every other screen's figure is unchanged where the setting is present, and the four shapes above all answered
+differently where it was absent, so there was no single prior behaviour to preserve.
+
+**The runs.** `tests/Unit/Architecture/EveryPageSizeComesFromTheOneOwnerTest` 5 tests / 17 assertions;
+`tests/Feature/Catalog/AProductPageIsServedWhereNoPageSizeIsConfiguredTest` 6 / 19. Four teeth, each applied alone and restored
+byte-identical: the seller's product page reading the setting raw again gave the TypeError verbatim --
+`ReviewRepository::getListWhere(): Argument #5 ($dataLimit) must be of type string|int, null given ... ProductController.php on line
+540` -- plus 2 failures; the helper querying the table again, 2 failures; one module site left raw, 1; a file calling the owner without
+importing it, 1 on the import guard. `php -l` clean on all 44 files touched.

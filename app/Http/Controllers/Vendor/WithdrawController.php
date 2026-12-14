@@ -22,6 +22,7 @@ use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
+use App\Enums\PagedList;
 
 class WithdrawController extends BaseController
 {
@@ -66,7 +67,7 @@ class WithdrawController extends BaseController
             searchValue: requestString('search') ?: null ?? null,
             filters: array_merge(['vendorId' => $vendorId], $filters ?? []),
             relations: ['seller'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
         $defaultMethods = $this->vendorWithdrawMethodInfoRepo->getListWhere(
@@ -161,7 +162,7 @@ class WithdrawController extends BaseController
                 'whereNull' => 'delivery_man_id',
             ],
             relations: ['seller'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return response()->json([
             'view' => view('vendor-views.withdraw._table', compact('withdrawRequests'))->render(),

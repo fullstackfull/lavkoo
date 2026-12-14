@@ -50,6 +50,7 @@ use Modules\Auction\app\Enums\AuctionStatus;
 use Modules\Auction\app\Enums\WithdrawStatus;
 use Modules\Auction\app\Models\AuctionProduct;
 use Modules\Auction\app\Models\AuctionWithdraw;
+use App\Enums\PagedList;
 
 class CustomerController extends BaseController
 {
@@ -261,7 +262,7 @@ class CustomerController extends BaseController
                 filters: ['customer_id' => $id, 'is_guest' => '0',  'from' => $request['from'], 'to' => $request['to'],'date_type' => $dateType],
                 whereIn: $filterWhereIn,
                 relations: ['details', 'customer', 'seller.shop'],
-                dataLimit: getWebConfig('pagination_limit'));
+                dataLimit: PagedList::sizeOrTheShopsDefault());
             $addressCopies = $customer->addresses->mapWithKeys(static fn (ShippingAddress $address): array => [$address->id => AddressSnapshot::build($address)])->all();
             $incompleteAddressIds = $customer->addresses
                 ->filter(fn (ShippingAddress $address): bool => $this->addressGuard->problems(address: $address, channel: AddressChannel::Panel) !== [])

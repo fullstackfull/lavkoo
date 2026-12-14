@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BrandRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\SeoMetaInfoRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
+use App\Enums\PagedList;
 use App\Exports\BrandListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\BrandAddRequest;
@@ -46,7 +47,7 @@ class BrandController extends BaseController
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
             relations: ['storage','seo'],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $language = getWebConfig(name: 'pnc_language') ?? [];
         $defaultLanguage = $language[0];
