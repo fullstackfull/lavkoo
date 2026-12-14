@@ -36,7 +36,9 @@ use Tests\TestCase;
  *   - a refusal that lives in a FormRequest. `RestAPI/v3/seller/ChatController::send_message` takes a `SellerSendMessageRequest`, whose
  *     `messages()` carries `translate('type_something')`; the census reads the method body and sees nothing.
  *   - a refusal made through a trait. Five v2 actions refuse with `$this->recordNotFound(code: ..., message: 'not_found')` from
- *     `App\Traits\ResponseHandler`, so the key is the helper's argument and not a `translate()` call the census can read.
+ *     `App\Traits\ResponseHandler`, so the key is the helper's argument and not a `translate()` call the census can read; and since card
+ *     #306 both versions' `SellerController::account_delete` ask their three clearance questions in
+ *     `App\Traits\ClosesASellerAccountOnlyWhenNothingIsOutstanding`, so v2's method body holds none of the three sentences it now says.
  *   - a refusal made from a shared private method. `RestAPI/v3/seller/ProductController` makes four of its refusals in
  *     `refuseWhatBothOfThisApisProductFormsRefuse()` (#248's collapse), which the census cannot attribute to the two actions that call it.
  */
@@ -75,6 +77,39 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
                 . 'no longer authorizes, with the same words; only the layer differs, and the census reads method bodies. The two v3 actions that DO '
                 . 'carry the sentence inline (`ProductController::getRestockRequestList`, `::getRestockRequestBrands`) are the ones that resolve the '
                 . 'seller themselves, and they were made to say the same thing for a client matching on the message.',
+        ],
+        'both versions ask the three account-closing questions in a trait; only v3 asks them in the method body' => [
+            'pair' => 'v2/v3',
+            'side' => 'right',
+            'text' => 'please_make_sure_you_don`t_have_any_ongoing_order',
+            'claim' => 'both versions close an account through ClosesASellerAccountOnlyWhenNothingIsOutstanding',
+            'reason' => 'Not a missing check since card #306: the same question, moved. `RestAPI/v2/seller/SellerController::account_delete` used to '
+                . 'resolve the token and call `$seller->delete()`, which is what made this line and the two below it an OPEN card -- a seller closed '
+                . 'their shop from the older app with a parcel still out for delivery. Both versions now ask through '
+                . '`App\\Traits\\ClosesASellerAccountOnlyWhenNothingIsOutstanding::whatThisSellerMustSettleBeforeClosing()`, which carries the keys '
+                . 'and the order v3 has always used, so the answer is the same on both. The census reads method bodies, so v2\'s now holds none of the '
+                . 'three sentences it says -- the trait blind spot this register\'s own scope paragraph names. Driven for both calls in '
+                . '`Tests\\Feature\\Security\\ASellerAccountClosesOnlyWhenNothingIsOutstandingTest`.',
+        ],
+        'the commission question of the same trait, which refuses nothing on either side' => [
+            'pair' => 'v2/v3',
+            'side' => 'right',
+            'text' => 'please_clear_all_the_transaction_with_admin',
+            'claim' => 'both versions close an account through ClosesASellerAccountOnlyWhenNothingIsOutstanding',
+            'reason' => 'The second of the three, in the same trait method and therefore in neither method body. It is also the one that cannot '
+                . 'refuse: it compares `sum(order_transactions.admin_commission)` against `seller_wallets.admin_commission`, a column that table has '
+                . 'never had, so the right-hand side is 0 and a sum of a non-negative column is never below it. Card #308 owns which figure belongs '
+                . 'there; the measured truth is pinned, for both calls, by '
+                . '`ASellerAccountClosesOnlyWhenNothingIsOutstandingTest::test_a_seller_with_unsettled_admin_commission_still_closes_their_account`.',
+        ],
+        'the courier question of the same trait' => [
+            'pair' => 'v2/v3',
+            'side' => 'right',
+            'text' => 'please_clear_all_the_transaction_with_delivery_man',
+            'claim' => 'both versions close an account through ClosesASellerAccountOnlyWhenNothingIsOutstanding',
+            'reason' => 'The third of the three, in the same trait method. v2 also skipped the coupon cleanup that goes with the closing, which is '
+                . 'not a refusal and so was never a census line: `ClosesASellerAccountOnlyWhenNothingIsOutstanding::closeTheAccountOf()` now deletes the '
+                . 'seller\'s own coupons on both calls, and the test above asserts the platform\'s and another shop\'s survive it.',
         ],
     ];
 
@@ -213,17 +248,6 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const OPEN = [
-        "v2/v3\tSellerController.php::account_delete\tright only: please_make_sure_you_don`t_have_any_ongoing_order" =>
-            '`RestAPI/v3/seller/SellerController::account_delete:686` refuses to close an account with an order of theirs in pending, confirmed, '
-            . 'processing or out_for_delivery. `RestAPI/v2/seller/SellerController::account_delete:387-407` asks nothing at all: it resolves the token '
-            . 'and calls `$seller->delete()`. Card #306.',
-        "v2/v3\tSellerController.php::account_delete\tright only: please_clear_all_the_transaction_with_admin" =>
-            'The second of the three clearance questions `RestAPI/v3/seller/SellerController::account_delete:690` asks, through '
-            . '`checkAdminCommissionAmountClearance()` -- commission owed against what the wallet records as given. v2\'s twin asks none of them. '
-            . 'Card #306.',
-        "v2/v3\tSellerController.php::account_delete\tright only: please_clear_all_the_transaction_with_delivery_man" =>
-            'The third, at `RestAPI/v3/seller/SellerController::account_delete:694`: a courier of theirs still holding cash or carrying a balance. v2 '
-            . 'also skips the coupon cleanup v3 does at :698, so a deleted seller\'s coupons stay live. Card #306.',
         "v2/v3\tOrderController.php::update_payment_status\tright only: Can not change payment status before order delivered!" =>
             '`RestAPI/v3/seller/OrderController::update_payment_status:702` refuses to record payment on a cash-on-delivery order the courier has not '
             . 'delivered. `RestAPI/v2/seller/OrderController::update_payment_status:410-455` has no such condition: it refuses a deleted customer and '
@@ -317,8 +341,31 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
                 (string) file_get_contents(base_path('routes/rest_api/v3/seller.php')),
                 'the v3 seller routes no longer declare seller_api_auth, so the family reading that rests on it is no longer true',
             ),
+            'both versions close an account through ClosesASellerAccountOnlyWhenNothingIsOutstanding' => $this->assertTheThreeClosingQuestionsAreAskedInTheTrait(),
             default => $this->fail("the family claim `{$claim}` is checked by nothing"),
         };
+    }
+
+    /**
+     * Both `account_delete` methods ask the trait, and the trait is where the three sentences live.
+     *
+     * Three readings rest on this: if a version stopped asking the trait, its own body would have to carry the questions again, and the
+     * census lines they answer would be a missing check once more rather than a difference of layer.
+     */
+    private function assertTheThreeClosingQuestionsAreAskedInTheTrait(): void
+    {
+        foreach (['v2', 'v3'] as $version) {
+            $this->assertStringContainsString(
+                'whatThisSellerMustSettleBeforeClosing',
+                (string) file_get_contents(base_path("app/Http/Controllers/RestAPI/{$version}/seller/SellerController.php")),
+                "seller API {$version} no longer asks the shared trait what a seller must settle before closing",
+            );
+        }
+
+        $trait = (string) file_get_contents(base_path('app/Traits/ClosesASellerAccountOnlyWhenNothingIsOutstanding.php'));
+        foreach (['please_make_sure_you_don`t_have_any_ongoing_order', 'please_clear_all_the_transaction_with_admin', 'please_clear_all_the_transaction_with_delivery_man'] as $key) {
+            $this->assertStringContainsString($key, $trait, "the trait no longer says `{$key}`, so the family reading that rests on it is not true");
+        }
     }
 
     /** @return array<string, array{string}> */

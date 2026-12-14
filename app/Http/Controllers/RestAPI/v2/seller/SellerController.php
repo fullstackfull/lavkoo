@@ -20,12 +20,13 @@ use App\Models\WithdrawRequest;
 use App\Models\OrderTransaction;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Traits\ClosesASellerAccountOnlyWhenNothingIsOutstanding;
 use App\Traits\SellerOwnedRecords;
 use Illuminate\Support\Facades\Validator;
 
 class SellerController extends Controller
 {
-    use SellerOwnedRecords;
+    use ClosesASellerAccountOnlyWhenNothingIsOutstanding, SellerOwnedRecords;
 
     public function shop_info(Request $request):JsonResponse
     {
@@ -395,10 +396,18 @@ class SellerController extends Controller
             ], 401);
         }
 
-        if($seller->id){
-            ImageManager::delete('/seller/' . $seller['image']);
+        // The same three questions the seller app's own call asks, and the same coupon cleanup, from one place (#306). This call used to
+        // resolve the token and delete: a seller could close their account with an order still on its way, with money unsettled between
+        // them and a courier, and with their discounts left live for customers to keep claiming.
+        $outstanding = $this->whatThisSellerMustSettleBeforeClosing(sellerId: $seller->id);
 
-            $seller->delete();
+        if ($outstanding !== null) {
+            return response()->json(['status' => 'error', 'key' => $outstanding['key'], 'message' => $outstanding['message']], 403);
+        }
+
+        if($seller->id){
+            $this->closeTheAccountOf(seller: $seller);
+
             return response()->json(['message' => translate('Your_account_deleted_successfully!!')],200);
 
         }else{

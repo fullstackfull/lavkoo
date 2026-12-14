@@ -10,7 +10,6 @@ use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\SellerUpdateRequest;
 use App\Http\Requests\API\v3\ShopInfoUpdateRequest;
-use App\Models\Coupon;
 use App\Models\DeliveryMan;
 use App\Models\Order;
 use App\Models\OrderTransaction;
@@ -26,6 +25,7 @@ use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
 use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\WithdrawRequestService;
+use App\Traits\ClosesASellerAccountOnlyWhenNothingIsOutstanding;
 use App\Traits\FileManagerTrait;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\BackEndHelper;
@@ -45,7 +45,7 @@ use phpDocumentor\Reflection\Types\Boolean;
 
 class SellerController extends Controller
 {
-    use FileManagerTrait, SellerOwnedRecords;
+    use ClosesASellerAccountOnlyWhenNothingIsOutstanding, FileManagerTrait, SellerOwnedRecords;
 
     public function __construct(
         private readonly OrderTransactionRepository $orderTransactionRepo,
@@ -683,44 +683,19 @@ class SellerController extends Controller
     public function account_delete(Request $request): JsonResponse
     {
         $seller = $request->seller;
-        if ($this->getCountOfOngoingOrderStatus(sellerId: $request->seller->id) > 0) {
-            return response()->json(['status' => 'error', 'key' => 'ongoing_order_left', 'message' => translate('please_make_sure_you_don`t_have_any_ongoing_order')], 403);
+        $outstanding = $this->whatThisSellerMustSettleBeforeClosing(sellerId: $seller->id);
+
+        if ($outstanding !== null) {
+            return response()->json(['status' => 'error', 'key' => $outstanding['key'], 'message' => $outstanding['message']], 403);
         }
 
-        if (!$this->checkAdminCommissionAmountClearance(sellerId: $request->seller->id)) {
-            return response()->json(['status' => 'error', 'key' => 'admin_commission_not_paid', 'message' => translate('please_clear_all_the_transaction_with_admin')], 403);
-        }
-
-        if ($this->getCountOfDeliveryManTransactionNotClearWithSeller(sellerId: $request->seller->id) > 0) {
-            return response()->json(['status' => 'error', 'key' => 'delivery_man_transaction_left', 'message' => translate('please_clear_all_the_transaction_with_delivery_man')], 403);
-        }
         if ($seller->id) {
-            Coupon::where(['coupon_bearer' => 'seller', 'seller_id' => $seller->id])->delete();
-            ImageManager::delete('/seller/' . $seller['image']);
-            $seller->delete();
+            $this->closeTheAccountOf(seller: $seller);
+
             return response()->json(['message' => translate('Your_account_deleted_successfully!!')], 200);
         } else {
             return response()->json(['message' => 'access_denied!!'], 403);
         }
-    }
-
-    protected function checkAdminCommissionAmountClearance($sellerId)
-    {
-        $adminCommission = OrderTransaction::where(['seller_is' => 'seller', 'seller_id' => $sellerId])->sum('admin_commission') ?? 0;
-        $sellerGivenToAdmin = SellerWallet::where('seller_id', $sellerId)->first()->admin_commission ?? 0;
-        return $adminCommission >= $sellerGivenToAdmin;
-    }
-
-    protected function getCountOfDeliveryManTransactionNotClearWithSeller($sellerId): int
-    {
-        return DeliveryMan::with('wallet')->whereHas('wallet', function ($query) {
-            return $query->where('current_balance', '!=', 0)->where('cash_in_hand', '!=', 0);
-        })->where('seller_id', $sellerId)->get()->count();
-    }
-
-    protected function getCountOfOngoingOrderStatus($sellerId): int
-    {
-        return Order::whereIn('order_status', ['pending', 'confirmed', 'out_for_delivery', 'processing'])->where(['seller_is' => 'seller', 'seller_id' => $sellerId])->get()->count();
     }
 
     protected function getVendorEarning(object|array $seller, string|Carbon $from, string|Carbon $to, array $range, string $type): array
