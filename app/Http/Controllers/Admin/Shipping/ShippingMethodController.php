@@ -129,16 +129,35 @@ class ShippingMethodController extends BaseController
     }
 
     /**
-     * @param string|int $id
-     * @return View|RedirectResponse
+     * The edit form of one shipping method, or a refusal if there is no such method.
+     *
+     * Two things were wrong here and the second is why the first was never noticed.
+     *
+     * The method was handed to the view whatever the lookup answered, null included, and
+     * `admin-views.shipping-method.update-view` reads `$method['id']` to build the form's action, so an id no row matches was a 500 on a
+     * GET an operator reaches by following a stale link or editing the address bar. Its own twin,
+     * `Vendor\Shipping\ShippingMethodController::getUpdateView`, has always refused and redirected. Same family as 8cb4c881 and card
+     * #160.
+     *
+     * And the id 1 was refused with `back()` and no message at all, which looked like a protected platform default and is not one:
+     * `update()`, `updateStatus()` and `delete()` in this same file take ANY id, 1 included, and `admin-views.shipping-method.index`
+     * renders the edit link for every row it lists. So the branch stopped an operator SEEING a row they may already rewrite and delete,
+     * and stopped them silently. Whatever row 1 is in an installed database -- `shipping_methods` has no create migration in this
+     * repository, so nothing here can say -- the read is no narrower than the writes beside it, and the refusal that is left is the one
+     * about a row that is not there.
+     *
+     * `shipping_method_is_unavailable` is the key `RestAPI/v1/ShippingMethodController` and `Customer/SystemController` already answer for
+     * a method that cannot be served, and it has a text in all seven locales, so no new word enters the application.
      */
     public function getUpdateView(string|int $id): View|RedirectResponse
     {
-        if ($id != 1) {
-            $method = $this->shippingMethodRepo->getFirstWhere(params: ['id' => $id]);
-            return view('admin-views.shipping-method.update-view', compact('method'));
+        $method = $this->shippingMethodRepo->getFirstWhere(params: ['id' => $id]);
+        if (!$method) {
+            ToastMagic::error(translate('shipping_method_is_unavailable'));
+            return redirect()->route('admin.business-settings.shipping-method.index');
         }
-        return back();
+
+        return view('admin-views.shipping-method.update-view', compact('method'));
     }
 
     /**

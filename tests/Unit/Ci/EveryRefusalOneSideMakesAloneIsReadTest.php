@@ -106,6 +106,8 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'The success sentence of `Admin/Shipping/ShippingMethodController::update`, generic where the vendor\'s is specific.',
         "Shipping/ShippingMethodController.php::update\tright only: Shipping_method_status_updated_successfully" =>
             'The vendor\'s `Vendor/Shipping/ShippingMethodController::update` reports a whole-method edit with the sentence its own `updateStatus` uses, so a seller who edits a method reads that its STATUS was updated. A wrong sentence rather than a missing one, and the same key at both sites.',
+        "Shipping/ShippingMethodController.php::getUpdateView\tleft only: shipping_method_is_unavailable" =>
+            'Added by the commit that closed the admin half of this row, so both sides now refuse a method they cannot reach and the words differ for the reason the ROLES entry below gives: `Admin/Shipping/ShippingMethodController::getUpdateView` refuses a method that is not THERE, the vendor one that is not THEIRS. The key is the one `RestAPI/v1/ShippingMethodController` and `Customer/SystemController` already answer for a method that cannot be served.',
         "Shipping/ShippingMethodController.php::delete\tright only: Shipping_method_deleted_successfully" =>
             'One side is silent, which the census cannot tell from one side being different: `Vendor/Shipping/ShippingMethodController::delete` says the method was deleted, and `Admin/Shipping/ShippingMethodController::delete` returns `redirect()->back()` with no message of any kind.',
         "DashboardController.php::getRealTimeActivities\tleft only: products_have_restock_request" =>
