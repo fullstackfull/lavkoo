@@ -15073,3 +15073,81 @@ commits ahead of `origin/main` (`47b612a9`). All four gates green on it.
 `Paid_Amount` -> `paid_amount` (22), `currency` -> `Currency` (19), `sku` -> `SKU` (18), `sl` -> `SL` (14), `disabled` ->
 `Disabled` (10). Each needs the same locale-by-locale measurement before it moves, and each will move register rows the same
 way this one did: respell and re-file in the same commit.
+
+## Round 20, twentieth pass — the vendor till warned and then served itself (card #299)
+
+`Vendor/POS/POSController::index` read the two switches that decide whether a seller has a till at all -- the platform's
+`seller_pos` and the seller's own `pos_status` -- answered `ToastMagic::warning(translate('access_denied!!'))` when either was
+off, **and then returned the till view anyway**. It was the only reading of either switch in the whole vendor till. The `pos`
+group is **eighteen routes across three controllers**, and `CartController` (nine) and `POSOrderController` (three,
+`placeOrder` among them) read neither, so a seller the platform had not opened the till to could add lines, take cash and
+place a sale through the very screen the warning had just appeared on. Only the sidebar hid the link
+(`layouts/vendor/partials/_side-bar` asks `$sellerPOS == 1 && $seller['pos_status'] == 1`), and a hidden link is not a closed
+door.
+
+`sellers.pos_status` is `$table->boolean('pos_status')->default(0)`
+(`2022_02_01_214654_add_pos_status_to_sellers_table`), so OFF is the state of every newly approved seller. This is the
+ordinary case, not an edge of it.
+
+**The gate is on the route GROUP, not on the screen that used to ask.** `App\Http\Middleware\EnsureTheTillIsOpenToThisSeller`,
+aliased `vendor.till` in `bootstrap/app.php` and carried by `Route::group(['prefix' => 'pos', ...])`, reads the seller the way
+the controller read it, passes the request through when both switches are on, and otherwise answers `translate('access_Denied')`
+-- 403 JSON to a request that expects JSON, like the seller app's own twin
+(`RestAPI/v3/seller/POSController::get_invoice`, which answers that key for this condition), and the message plus the vendor
+dashboard to a panel screen. All seven locales hold `access_Denied` in their own script (`en, sa, bd, in, ks` in
+`messages.php`; `ae, es` in `new-messages.php`), so no new word enters the application. The warning, and the
+`VendorRepositoryInterface` and `ToastMagic` the removal left with no other caller in that file, are gone.
+
+**The twin's own 500 went with it.** `get_invoice` read `BusinessSetting::where('type', 'seller_pos')->first()->value`, which
+is a 500 wherever that row is not installed -- #245's family exactly. It is `getWebConfig(name: 'seller_pos')` now, which
+answers null for a missing row, and `null == 0` holds, so the till is refused rather than crashed.
+
+**The fixtures had to say the till is open, because none of them did.** `BuildsPosSchema`'s `sellers` had no `pos_status` at
+all, and `VendorPanelTestCase` declared it `tinyInteger(...)->default(1)` -- the opposite of production's default, which is the
+one thing about this column that matters. Both now carry production's `boolean('pos_status')->default(0)`, `seller_pos` is
+seeded 1 beside the other switches in each, and the four worlds that drive a vendor till route state `'pos_status' => 1` on
+their seller (`PosTillTestCase`, `PosStockConcurrencyTest`, `ThePanelTillsOfAStoppedMarketSellNothingTest`, and
+`VendorPanelTestCase`'s two). The two in-test `seller_pos` inserts that the base now makes redundant were removed, so the
+setting has one owner per world.
+
+`TheVendorTillOpensOnlyWhenBothSwitchesDoTest` is the statement: **12 tests, 48 assertions**. It reads the eighteen routes out
+of the router rather than listing them, so a route added to the group is a route it covers; it drives every one of them with
+each switch closed in turn and pins all eighteen answers at 302; it pins the 403 and the exact JSON for a request that expects
+JSON, the sale that writes no order and takes no stock, and a freshly inserted seller refused on the column default alone. Two
+controls hold the other line: with both of the vendor's switches off, **the admin till still takes a line**, and no route
+outside `vendor.pos.*` carries the alias.
+
+One measurement inside that test is worth keeping: **`gatherMiddleware()` cannot be asked of every route in the table.** It
+instantiates each controller to read the middleware declared inside it, and the first one that reaches a provider needing
+credentials ends the run -- here `Kreait\Firebase\Factory::withServiceAccount(): Argument #1 must be of type array|string,
+null given`. The guard reads `$route->middleware()`, which is where a group's alias lands at registration.
+
+**Tooth:** pulling `'middleware' => ['vendor.till']` off the group fails **10 of the 12**; the two that stay green are the two
+admin controls, which is what a control is for. Restored from a byte copy with `md5sum -c ... OK`.
+
+**The register moved with the code.** `which_refusals_one_side_makes_alone.php` no longer prints any `POS/POSController` row
+(20 actions with differing words, down to 19), and `EveryRefusalOneSideMakesAloneIsReadTest`'s stale OPEN row for it was
+deleted in the same commit -- the practice the nineteenth pass learned. OPEN now holds one row, #283's.
+
+**The net is the whole suite this time.** `bootstrap/app.php` is in the changed set and every test loads it, so
+`which_tests_name.php` names **1,534 files**. It was run as batches by directory rather than as one command:
+
+| batch | tests | assertions | failures | skipped |
+|---|---|---|---|---|
+| `tests/Feature/Pos`, `Concurrency/PosStockConcurrencyTest`, `Checkout/ThePanelTillsOfAStoppedMarketSellNothingTest`, `Unit/Ci`, `Unit/Http/Middleware` | 921 | 78,880 | 0 | 8 |
+| `tests/Feature/Security` (all 23 vendor-panel classes) | 5,004 | 19,762 | 0 | 17 |
+| `tests/Unit`, `tests/Fixtures`, `tests/Feature/Localization`, `tests/Feature/Storefront` | 9,626 | 869,603 | 0 | 155 |
+
+**15,551 tests, 968,245 assertions, 0 failures, 180 skipped** in all. `language-files-unchanged.php` was run on the working
+tree after the last batch: *the run left resources/lang exactly as it was*.
+
+**Head at the end of this pass: `e0a481ca69d300223ace022c345e140501a82811`**, read back from GitHub and equal to local, **90
+commits ahead** of `origin/main` (`47b612a9`). The other three gates ran green on that commit before it was pushed.
+
+**Operator note, added to `SERVER_PREFLIGHT.md` as C8:** this gate changes behaviour on a live server. Read
+`SELECT pos_status, COUNT(*) FROM sellers GROUP BY pos_status;` and the `seller_pos` row before this merges, not after. The
+sidebar already hid the link in both cases, so a seller on 0 had no way in but a saved URL -- but a server whose sellers are
+mostly on 0 should be looked at by somebody.
+
+**Noted and NOT changed:** `bootstrap/app.php` aliases `'storefront.wallet'` **twice** (lines 178 and 181) -- a duplicate
+array key PHP resolves silently to the same class. Out of this card's scope; it wants a card of its own.
