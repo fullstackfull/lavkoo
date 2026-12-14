@@ -40,7 +40,9 @@ use Tests\TestCase;
  * paid BEFORE it is delivered, which v3 refuses. That is v2's workflow and not an oversight:
  * {@see \App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst} says v2 is the one channel that refuses to deliver any unpaid order, cash
  * included, "and the same app has `update-payment-status` to record the cash with". Adding v3's refusal there would deadlock every COD
- * delivery on the legacy app. Pinned below so a later reader does not close it by symmetry.
+ * delivery on the legacy app. Pinned below so a later reader does not close it by symmetry. Card #305 asked for that symmetry and was
+ * corrected rather than taken; the asymmetry is filed as a role difference, with this reason, in
+ * {@see \Tests\Unit\Ci\EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest}.
  */
 class APaidOrderIsNotPutBackToUnpaidTest extends TestCase
 {

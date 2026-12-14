@@ -119,6 +119,17 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const ROLES = [
+        "v2/v3\tOrderController.php::update_payment_status\tright only: Can not change payment status before order delivered!" =>
+            'Two consistent models of the same cash-on-delivery order, and carrying this refusal across would deadlock the older app. '
+            . '`RestAPI/v3/seller/OrderController::update_payment_status:702` refuses to record payment on a COD order the courier has not '
+            . 'delivered, and v3 lets that order be marked delivered while it is still unpaid, so on v3 the money is recorded after the door. '
+            . 'v2 is the other way round: `RestAPI/v2/seller/OrderController::order_detail_status` refuses to deliver ANY unpaid order, cash '
+            . 'included -- the one channel of the five that does, measured in the table in `App\\Services\\Payments\\WhenADeliveryNeedsItsMoneyFirst` '
+            . '-- so on v2 the cash has to be recordable before the delivery, and `update_payment_status` is what records it. Adding v3\'s '
+            . 'condition would leave every COD order on the legacy app neither deliverable (unpaid) nor payable (undelivered). Pinned, with that '
+            . 'reason, by `Tests\\Feature\\Fulfillment\\APaidOrderIsNotPutBackToUnpaidTest::test_the_older_seller_app_still_records_cash_before'
+            . '_the_delivery_it_refuses_without`, written so a later reader does not close this line by symmetry. Card #305 asked for the '
+            . 'symmetry and is corrected, not taken. The paid->unpaid gate the same v2 method DOES carry is card #179\'s.',
         "v2/v3\tauth/LoginController.php::login\tright only: your_account_is_in_review_process" =>
             'Two models of one state, not a missing check -- since card #307 put a credential check in front of the branch that says it. '
             . '`RestAPI/v3/seller/auth/LoginController::login:113` now reads '
@@ -248,11 +259,6 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const OPEN = [
-        "v2/v3\tOrderController.php::update_payment_status\tright only: Can not change payment status before order delivered!" =>
-            '`RestAPI/v3/seller/OrderController::update_payment_status:702` refuses to record payment on a cash-on-delivery order the courier has not '
-            . 'delivered. `RestAPI/v2/seller/OrderController::update_payment_status:410-455` has no such condition: it refuses a deleted customer and '
-            . 'refuses paid->unpaid (the gate card #179 gave it) and then writes. Two readers act on that column -- the digital download and '
-            . '`OrderManager`\'s cash collection. Card #305.',
         "web/v1\tCartController.php::addProductRestockRequest\tleft only: Product_is_unavailable" =>
             '`Web/CartController::addProductRestockRequest:678` reads '
             . '`if (!$product && !StorefrontCatalog::offers(product: Product::find($request[\'id\'])))`, and `getWebFirstWhereActive` applies `active()` '
