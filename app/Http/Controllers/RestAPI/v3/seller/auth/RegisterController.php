@@ -24,8 +24,8 @@ class RegisterController extends Controller
     {
         if (!app(VendorService::class)->isRegistrationOpen()) {
             return response()->json([
-                'message' => translate('access_denied') . '!!',
-                'error' => translate('access_denied') . '!!',
+                'message' => translate('access_Denied') . '!!',
+                'error' => translate('access_Denied') . '!!',
             ], 403);
         }
         if (Admin::masterAdminUsesEmail($request['email'])) {

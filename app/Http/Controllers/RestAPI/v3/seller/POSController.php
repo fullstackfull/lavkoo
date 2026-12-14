@@ -712,7 +712,7 @@ class POSController extends Controller
         $seller = $request->seller;
         $seller_pos = BusinessSetting::where('type', 'seller_pos')->first()->value;
         if ($seller->pos_status == 0 || $seller_pos == 0) {
-            return response()->json(['message' => translate('access_denied!')], 403);
+            return response()->json(['message' => translate('access_Denied')], 403);
         }
 
         // One order read by its id, bound like the order list (K-09): a till receipt is an order detail by another name.

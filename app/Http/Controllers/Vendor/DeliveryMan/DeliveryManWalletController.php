@@ -169,7 +169,7 @@ class DeliveryManWalletController extends BaseController
         );
 
         if ($collection === CourierCashCollection::NotThisSellersCourier) {
-            ToastMagic::warning(translate('access_denied') . '!');
+            ToastMagic::warning(translate('access_Denied') . '!');
             return redirect()->back();
         }
 

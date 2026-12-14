@@ -183,9 +183,9 @@ class EmployeeController extends BaseController
     private function refuse(Request $request): RedirectResponse|JsonResponse
     {
         if ($request->ajax()) {
-            return response()->json(data: ['status' => 'error', 'message' => translate('access_denied')], status: 403);
+            return response()->json(data: ['status' => 'error', 'message' => translate('access_Denied')], status: 403);
         }
-        ToastMagic::warning(translate('access_denied'));
+        ToastMagic::warning(translate('access_Denied'));
 
         return redirect()->route('admin.employee.list');
     }

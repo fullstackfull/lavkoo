@@ -104,7 +104,7 @@ class ShippingMethodController extends BaseController
     public function updateStatus(Request $request): JsonResponse
     {
         if (!$this->ownedByCurrentSeller($request['id'])) {
-            return response()->json(['message' => translate('access_denied'), 'success' => 0], 403);
+            return response()->json(['message' => translate('access_Denied'), 'success' => 0], 403);
         }
         $this->shippingMethodRepo->update(id: $request['id'], data: ['status' => $request['status']]);
         return response()->json([
@@ -121,7 +121,7 @@ class ShippingMethodController extends BaseController
     {
         $shippingMethod = $this->shippingMethodRepo->getFirstWhere(params: ['id' => $id, 'creator_id' => auth('seller')->id(), 'creator_type' => 'seller']);
         if (!$shippingMethod) {
-            ToastMagic::error(translate('access_denied'));
+            ToastMagic::error(translate('access_Denied'));
             return redirect()->route(ShippingMethod::INDEX[ROUTE]);
         }
         return view(ShippingMethod::UPDATE[VIEW], compact('shippingMethod'));
@@ -135,7 +135,7 @@ class ShippingMethodController extends BaseController
     public function update(ShippingMethodRequest $request, string|int $id): RedirectResponse
     {
         if (!$this->ownedByCurrentSeller($id)) {
-            ToastMagic::error(translate('access_denied'));
+            ToastMagic::error(translate('access_Denied'));
             return redirect()->route(ShippingMethod::INDEX[ROUTE]);
         }
         $this->shippingMethodRepo->update(id: $id, data: $this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'seller'));

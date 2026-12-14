@@ -52,7 +52,7 @@
                                     </p>
                                 </div>
                                 <span class="badge bg-{{ $row['channels'][$mailChannel]['configured'] ? ($row['channels'][$mailChannel]['active'] ? 'success' : 'secondary') : 'light text-dark' }}">
-                                    {{ $row['channels'][$mailChannel]['configured'] ? ($row['channels'][$mailChannel]['active'] ? translate('in_use') : translate('switched_off')) : translate('not_configured') }}
+                                    {{ $row['channels'][$mailChannel]['configured'] ? ($row['channels'][$mailChannel]['active'] ? translate('in_use') : translate('switched_off')) : translate('Not_Configured') }}
                                 </span>
                             </div>
 

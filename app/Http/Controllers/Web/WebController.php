@@ -308,7 +308,7 @@ class WebController extends Controller
             ?? $this->robotsMetaContentRepo->getFirstWhere(['page_name' => 'default']);
 
         if (getWebConfig('business_mode') === 'single') {
-            Toastr::warning(translate('access_denied') . ' !!');
+            Toastr::warning(translate('access_Denied') . ' !!');
             return back();
         }
 

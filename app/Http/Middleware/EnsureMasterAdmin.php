@@ -24,7 +24,7 @@ class EnsureMasterAdmin
         }
 
         if ($request->ajax()) {
-            return response()->json(data: ['status' => 'error', 'message' => translate('access_denied')], status: 403);
+            return response()->json(data: ['status' => 'error', 'message' => translate('access_Denied')], status: 403);
         }
         ToastMagic::error(translate('access_Denied') . '!');
 

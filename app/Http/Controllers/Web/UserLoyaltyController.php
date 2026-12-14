@@ -58,7 +58,7 @@ class UserLoyaltyController extends Controller
                 'transactionRange' => $request['transaction_range'] ?? '',
             ]);
         } else {
-            Toastr::warning(translate('access_denied'));
+            Toastr::warning(translate('access_Denied'));
             return redirect()->route('home');
         }
     }

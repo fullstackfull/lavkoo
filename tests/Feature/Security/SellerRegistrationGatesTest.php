@@ -180,7 +180,7 @@ class SellerRegistrationGatesTest extends TestCase
 
         $response = $this->register($door, $headers);
 
-        $this->assertStringContainsString(translate('access_denied'), (string) $response->getContent());
+        $this->assertStringContainsString(translate('access_Denied'), (string) $response->getContent());
         $this->assertStringNotContainsString('"status":1', (string) $response->getContent());
     }
 

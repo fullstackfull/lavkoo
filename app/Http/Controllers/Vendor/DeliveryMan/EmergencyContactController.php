@@ -66,7 +66,7 @@ class EmergencyContactController extends BaseController
     {
         $emergencyContact = $this->getOwnEmergencyContact(id: $id);
         if (!$emergencyContact) {
-            ToastMagic::error(translate('access_denied') . '!');
+            ToastMagic::error(translate('access_Denied') . '!');
             return back();
         }
         $this->emergencyContactRepo->update(id: $emergencyContact['id'], data: $this->emergencyContactService->getEmergencyContactUpdateData(request: $request));

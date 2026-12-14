@@ -1026,7 +1026,7 @@ class OrderController extends BaseController
         // file on any order_detail by supplying another vendor's id, or the in-house shop's line that shares the seller's id.
         $orderDetails = OrderDetail::ofSeller(sellerId: auth('seller')->id())->find($request['order_id']);
         if (!$orderDetails) {
-            ToastMagic::error(translate('access_denied'));
+            ToastMagic::error(translate('access_Denied'));
             return back();
         }
         $digitalFileAfterSell = $this->digitalFiles->replace(oldName: $orderDetails['digital_file_after_sell'], file: $request->file('digital_file_after_sell'));

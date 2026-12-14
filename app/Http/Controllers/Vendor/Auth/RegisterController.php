@@ -50,7 +50,7 @@ class RegisterController extends BaseController
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
         if (!$this->vendorService->isRegistrationOpen()) {
-            ToastMagic::warning(translate('access_denied') . '!!');
+            ToastMagic::warning(translate('access_Denied') . '!!');
             return redirect('/');
         }
         $vendorRegistrationHeader = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'vendor_registration_header'])['value']);
@@ -70,7 +70,7 @@ class RegisterController extends BaseController
     {
         if (!$this->vendorService->isRegistrationOpen()) {
             return response()->json([
-                'error' => translate('access_denied') . '!!',
+                'error' => translate('access_Denied') . '!!',
             ]);
         }
         $result = RecaptchaService::verificationStatus(request: $request, session: SessionKey::VENDOR_RECAPTCHA_KEY, action: "register");
