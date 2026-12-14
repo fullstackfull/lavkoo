@@ -390,6 +390,22 @@ class SellerStatusAccessTest extends TestCase
         $this->assertGuest('seller');
     }
 
+    /**
+     * The five steps and their values. The ORDER they are stored in is the engine's, not this code's, so it is not asserted.
+     *
+     * `shops.setup_guide_app` is a native `json` column (`2025_05_19_125200`), and MySQL's JSON type normalises an object's keys
+     * rather than keeping the bytes it was handed: it sorts them by length, then by value. So the writer's literal order --
+     * `shop_setup, add_new_product, order_setup, withdraw_setup, payment_information` -- comes back as
+     * `shop_setup, order_setup, withdraw_setup, add_new_product, payment_information` on MySQL 8, which is that rule exactly
+     * (10, 11, 14, 15, 19 characters). On SQLite a `json` column is TEXT and the bytes survive, so an order-sensitive assertion
+     * passes there and fails on the engine production runs. Measured: job 151756523708 of run 49318815231, the one failure in
+     * 8,116 tests.
+     *
+     * Nothing reads these keys in order. `RestAPI\v3\seller\SellerController::updateSetupGuideApp()` decodes the object, sets one
+     * key BY NAME and writes it back, and the app reads each step by name; the panel's own guide is built in code by
+     * `app/Utils/panel-helpers.php`, not from this column. So `ksort` here drops a property the storage owns while keeping both the
+     * key set and the types, which is what the test is for.
+     */
     public function test_an_approved_seller_signing_in_on_the_app_is_given_the_setup_guide(): void
     {
         $sellerId = $this->seller(['email' => self::EMAIL]);
@@ -397,9 +413,14 @@ class SellerStatusAccessTest extends TestCase
 
         $this->signInOnTheApp()->assertOk()->assertJsonStructure(['token']);
 
+        $guide = json_decode((string) $this->setupGuideOf($sellerId), true);
+        $this->assertIsArray($guide, 'the column holds no JSON object at all');
+        ksort($guide);
+
         $this->assertSame(
-            ['shop_setup' => 0, 'add_new_product' => 0, 'order_setup' => 0, 'withdraw_setup' => 0, 'payment_information' => 0],
-            json_decode((string) $this->setupGuideOf($sellerId), true),
+            ['add_new_product' => 0, 'order_setup' => 0, 'payment_information' => 0, 'shop_setup' => 0, 'withdraw_setup' => 0],
+            $guide,
+            'the five steps, each not yet done; the order they are stored in is the engine\'s',
         );
     }
 

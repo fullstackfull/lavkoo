@@ -15151,3 +15151,197 @@ mostly on 0 should be looked at by somebody.
 
 **Noted and NOT changed:** `bootstrap/app.php` aliases `'storefront.wallet'` **twice** (lines 178 and 181) -- a duplicate
 array key PHP resolves silently to the same class. Out of this card's scope; it wants a card of its own.
+
+## Round 20, twenty-first pass — one middleware alias per key (card #301)
+
+The twentieth pass's closing note is this pass's card. `bootstrap/app.php` declared `'storefront.wallet' =>
+\App\Http\Middleware\EnsureWalletIsOpenInStorefront::class` **twice**, at lines 178 and 181, the second after the
+`storefront.method` entry and its comment. PHP resolves a duplicate literal key in an array literal silently, last writer
+winning, and here both wrote the same class, so **nothing behaved differently**: the question was whether a reader could still
+trust the file, and whether the next duplicate would be two different classes.
+
+**The behaviour was measured, not assumed.** A scratch script booted the application
+(`require vendor/autoload.php; $app = require bootstrap/app.php; $app->make(Illuminate\Contracts\Console\Kernel::class)
+->bootstrap();` -- the `withMiddleware` callback runs during bootstrap, so a router read before it has no aliases at all) and
+dumped `$app->make('router')->getMiddleware()`. With the duplicate and without it, the two dumps are **identical, 49 aliases
+either way**. The file was then restored from a byte copy and `md5sum` re-verified. So the fix is the deletion of exactly one
+line, and the commit says so rather than claiming a behaviour change.
+
+**The guard is the point of the pass.** `EveryMiddlewareIsWiredTest` gained `test_no_middleware_alias_is_declared_twice()` and
+a `aliasesDeclaredIn()` helper that reads every `'key' => Class::class,` line out of the file with one regular expression and
+keeps duplicates, so `array_count_values` can find them. It asserts the scan read something before it asserts what it read --
+a scan that matches nothing is not a passing guard. **Tooth:** with the duplicate line put back, it fails naming
+`0 => 'storefront.wallet'`; with it gone, 46 alias lines and 46 distinct keys.
+
+**The net was not paid in full, and the commit message says why.** `bootstrap/app.php` is loaded by every test, so
+`which_tests_name.php` answers the whole suite for any change to it. The alias-map equality above is a stronger statement
+about this particular change than a suite run would be, so `tests/Unit/Architecture tests/Unit/Ci` was run instead:
+**1,088 tests, 79,855 assertions, 0 failures, 150 skipped**, 2 min 17 s.
+
+Head after this pass: **`f2137be930c7cf0a121e751674cf0038cfa3083b`**, read back from GitHub and equal to local, **99 commits
+ahead** of `origin/main` (`47b612a9`). All four gates green on that commit before it was pushed.
+
+## Round 20, twenty-second pass — the account-closing commission question reads a column that does not exist (card #308)
+
+`ClosesASellerAccountOnlyWhenNothingIsOutstanding::adminCommissionIsCleared()` compared the commission summed out of
+`order_transactions` against **`SellerWallet::...->admin_commission`**. `seller_wallets` has no `admin_commission` column --
+`commission_given` is the only commission figure on the table -- so the right-hand side was `null ?? 0`, every comparison was
+`$sum >= 0`, and the question **refused nothing**. A seller could close their account with the platform's commission on a
+delivered order still unpaid, and their coupons went on living.
+
+**Which figure the question should read took the measurement.** `commission_given` is not the answer: `DeliverySettlement`
+writes it and the settlement row in the same breath (`bookTheMoneyAlreadyTaken()` flips the prepaid row to `disburse` and adds
+to `commission_given`; `bookTheMoneyCollectedOnDelivery()` inserts its row with `'status' => 'disburse'` and adds the same
+figure), and **nothing clears a hold row when an order is cancelled or returned** -- a grep of every `OrderTransaction` writer
+says so -- so a cancelled prepaid order leaves a `hold` row standing for ever and a wallet-figure comparison would hold such
+an account open permanently. The rows themselves are the answer, and the platform already asks this exact question elsewhere:
+`PaymentsPanel::codNotDisbursed()` (monitoring finding F7) looks for a **delivered** order whose transaction row is not yet
+`disburse`.
+
+So the predicate is now the same question the panel asks:
+
+```php
+return OrderTransaction::query()
+    ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
+    ->where('status', '!=', 'disburse')
+    ->whereHas('order', static fn ($query) => $query->where('order_status', 'delivered'))
+    ->doesntExist();
+```
+
+`!= 'disburse'` rather than `== 'hold'` so an unknown future status **fails closed**. `Order` and `OrderTransaction` both
+carry `StaffCountryOrderScope`, and `Order` also `SellerMarketOrderScope`, so this question's reach equals the ongoing-order
+question's beside it -- recorded in the docblock rather than left to be rediscovered. The now-unused `SellerWallet` import
+went with the old body.
+
+**The statement:** `ASellerAccountClosesOnlyWhenNothingIsOutstandingTest` lost the test that asserted the old behaviour
+(*"a seller with unsettled admin commission still closes their account"*) and gained four: a delivered order never settled is
+refused **403 `admin_commission_not_paid`** and the seller's coupon survives; a delivered order that was settled does not hold
+the account open; **a settlement left on hold by a cancelled or returned order does not hold it open either** (both states);
+and the commission question is asked **before** the courier one, so the operator is told the first thing wrong, not the
+second. The dead `commissionOf()` helper -- which wrote a transaction whose `order_id` matched no order, and so could never
+have been seen by a `whereHas` -- became `settlementOf()`, which writes a real order in a stated state and the settlement row
+against it. `orderOf()` returns the order id now, because the row needs it.
+
+**Tooth:** with the old comparison put back, **4 of the 22 tests fail** -- both refusal tests on both call paths -- and one
+reports `delivery_man_transaction_left`, which is the ordering test catching the wrong answer arriving first. Trait restored
+from a byte copy, `md5sum` re-verified, re-run green.
+
+**Net:** `tests/Feature/Catalog Currency Security Storefront Wallet tests/Unit/Architecture Ci Localization` --
+**14,004 tests, 141,263 assertions, 0 failures, 174 skipped**, 60 min. The migration register was rebuilt after it: no drift.
+The seller-API census guard was re-read in the same commit, because its ROLES entry had described this question as *"the
+commission question of the same trait, which refuses nothing on either side"* -- true when it was written, and now a sentence
+that would have been left standing as a lie.
+
+Head after this pass: **`6bcec74f86943f71f4a5161172dc41cd1be8eaed`**, read back from GitHub and equal to local, **100 commits
+ahead** of `origin/main`. All four gates green on that commit before it was pushed.
+
+## Round 20, twenty-third pass — the un-pay question, written where its own register said it already was (card #283)
+
+`EveryRefusalOneSideMakesAloneIsReadTest` carries one `OPEN` row, and its reason ended *"Card #283, and
+OPEN-FINANCIAL-DECISIONS.md."* **That document held no entry for it.** A citation that names a document the reader can open
+and find nothing in is worse than no citation, because it costs the reader the trip. This pass is that entry.
+
+**The recording half needed no decision and was already done.** `App\Services\Fulfillment\OrderPaymentStatusByHand` records
+every by-hand payment-status change with its before and after, driven by `AnOrderUnPaidByHandRecordsItselfTest` -- G-14's
+audit requirement, closed in an earlier pass. What was never put to the owner is the **power itself**: whether an operator may
+take a recorded payment back out of the record at all.
+
+New **section 12 of `OPEN-FINANCIAL-DECISIONS.md`**, in the file's own house shape (what the platform does today / the options
+/ what is blocked until it is answered / done already, needing no decision), with the four surfaces measured rather than
+remembered:
+
+| surface | line | what it does |
+| --- | --- | --- |
+| vendor panel | `:906` | refuses: `when_payment_status_paid_then_you_can't_change_payment_status_paid_to_unpaid` |
+| seller API v3 | `:690`, `:783` | refuses, same key |
+| seller API v2 | `:449` | refuses, same key -- **since card #179**, which closed it |
+| admin panel | `Admin\Order\OrderController::updatePaymentStatus:1094` | **writes it** |
+
+and what an un-paid order then costs: the digital download is refused by `digital_product_download()`, and a courier is
+dispatched to collect the whole amount **in cash**. Three options are costed -- **12A** as today (the admin keeps the power,
+the three seller surfaces keep refusing), **12B** one rule everywhere, **12C** 12A with
+`GCC_ADMIN_MONEY_ACTION_AUDIT_REQUIRED` on -- and `## How to answer` gained `"12A"` to its one-line example list, so the owner
+can answer this the way they answered the others.
+
+**Two of the file's own claims were corrected in the same commit.** Its head sentence named sections 7, 8 and 10 as those
+whose safe default already runs; section 12's safe default runs too, so it names 12 as well, dated.
+
+`EveryRefusalOneSideMakesAloneIsReadTest` -- **39 tests, 78 assertions, 0 failures** -- now cites the section by number and
+states that the recording half is done and by what.
+
+**Net:** `tests/Feature/Catalog Fulfillment Loyalty Payments Referral Refund Reports Security Storefront Wallet
+tests/Unit/Architecture Ci Localization` -- **16,803 tests, 154,653 assertions, 0 failures, 239 skipped**.
+
+Head after this pass: **`8d053cc583bdc639964e92ee2b0d10b8f17af7aa`**, read back from GitHub and equal to local, **101 commits
+ahead** of `origin/main`. All four gates green on that commit before it was pushed; the tree was clean after it.
+
+## Round 20, twenty-fourth pass — the one real CI red: a setup guide asserted in an order MySQL does not keep (card #309)
+
+Sixteen queued pull-request notifications were read. **Thirteen** were the `Deployment overlay (artifact, deploys nothing)`
+failure -- OWNER_DECISION_REGISTER section 0 row 12, reported once on PR 229 already and deliberately not re-reported. One was
+the subscription's own rules event. **Two were real**, and they were the same test on two jobs of run 49318815231
+(head `a5b103c9`): `Fulfillment + security tests, MySQL 8` (job 151756523708) and `Fulfillment, security and customer tests,
+MySQL 8` (job 151756523888). Both logs were downloaded and read. Each shows **exactly one** failure in 8,116 tests and 78,375
+assertions, with 12 skips that are the expected environment ones:
+`SellerStatusAccessTest::test_an_approved_seller_signing_in_on_the_app_is_given_the_setup_guide`, *"Failed asserting that two
+arrays are identical"*, with `'add_new_product' => 0` moving from the second position to the fourth.
+
+**The application is not wrong; the assertion was.** `shops.setup_guide_app` is a native `json` column
+(`2025_05_19_125200_add_setup_guide_column_in_shops_table`). **MySQL's JSON type normalises an object's keys** rather than
+storing the bytes it was given: it sorts them by length, then by value. The writer,
+`RestAPI\v3\seller\auth\LoginController::startTheSetupGuide()`, writes the five steps in the order a reader would write them --
+`shop_setup, add_new_product, order_setup, withdraw_setup, payment_information`. MySQL hands back
+`shop_setup, order_setup, withdraw_setup, add_new_product, payment_information`, which is **10, 11, 14, 15, 19 characters**:
+that rule exactly, not a coincidence.
+
+**No engine available in this container can reproduce it.** SQLite's `json` is TEXT and the bytes survive. The container's own
+server is **MariaDB 10.11**, whose `json` is `LONGTEXT` with a check constraint, so the bytes survive there too. This red
+exists on MySQL 8 and nowhere else, and the CI job is the only instrument that can see it.
+
+`assertSame` over an associative array compares key ORDER as well as keys and values. So the fix drops the one property the
+storage owns and keeps everything the test is actually for:
+
+```php
+$guide = json_decode((string) $this->setupGuideOf($sellerId), true);
+$this->assertIsArray($guide, 'the column holds no JSON object at all');
+ksort($guide);
+
+$this->assertSame(
+    ['add_new_product' => 0, 'order_setup' => 0, 'payment_information' => 0, 'shop_setup' => 0, 'withdraw_setup' => 0],
+    $guide,
+    'the five steps, each not yet done; the order they are stored in is the engine\'s',
+);
+```
+
+`assertIsArray` runs ahead of `ksort` so that a column holding no object fails legibly instead of raising a `TypeError`
+inside `ksort`. The key set, the five values and their types stay asserted; `assertSame` stays strict, so `'0'` would still
+fail where `0` passes.
+
+**Dropping the order is safe because nothing reads these keys in order.**
+`RestAPI\v3\seller\SellerController::updateSetupGuideApp()` decodes the object, sets one key **by name** and writes it back;
+the app reads each step by name; and the panel's own guide is built in code by `app/Utils/panel-helpers.php`, not from this
+column. A test that asserts a property no caller depends on is testing the storage engine, which is what this one was doing.
+
+**The family was swept and this is its only member.** The other thirty-odd `json_decode` comparisons in `tests/` are immune by
+construction: single-key objects, where order cannot differ (`['approved' => 0]`, `['status' => ...]`, the audit before/after
+pairs); JSON **arrays**, which MySQL reorders never -- only object keys (`ProductImageDeleteTest`'s image lists,
+`ProductSharedFileTest`); reads of one key or one scalar (`GatewayImageUploadTest`, `VendorOrderEditProductsTest`); and values
+read from a file or from rendered HTML rather than through a column (`OverlayDeploymentTest`,
+`TheRecordedShapesAreCurrentTest`, `AdvancedSearchResultPartialTest`). No census was built, because a census of one row is a
+sentence.
+
+**The gap this leaves is card #310, opened and not started.** `HarnessColumnTypesMatchProductionTest` says of itself that it
+reads the shared fixtures in `tests/Support` and not the tables a single test file builds inline. Measured this pass:
+**840 `Schema::create` calls across 336 test files**. Two of them -- `VendorPanelTestCase:123-124` and
+`VendorShopOwnershipTest:116-117` -- build `setup_guide` and `setup_guide_app` as `->text()` where production declares
+`->json()`, which is rule 2 of that guard's own statement ("a text where production has a `json`"). The cost is now measured
+rather than argued: **a `text` column does not renormalise keys**, so an inline fixture of the wrong kind HIDES this failure,
+and this test found it only because its own fixture (`BuildsSellerMarketWorld:489-490`) is faithful.
+
+**Net:** `tests/Feature/Catalog Security Storefront Wallet tests/Unit/Architecture Ci Localization`, as
+`which_tests_name.php` named it -- **13,980 tests, 141,230 assertions, 0 failures, 174 skipped**, 1 PHPUnit deprecation, 55:57.
+`language-files-unchanged.php` was run on the working tree afterwards: the run left `resources/lang` exactly as it was.
+
+**This commit is deliberately the last of round 20.** The handoff, these four sections and the fix travel in it together, so
+the run it starts is not cancelled by a second push. The twelve most recent runs on this branch all read `cancelled`, each
+superseded by the next push; this one is to be left alone until it reports, and the round merges on its evidence.
