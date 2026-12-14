@@ -14216,3 +14216,54 @@ market-bound files, all four `StaffScope` files (the directory whose omission ma
 because the census file already mentioned every column word the register counts. And `scripts/ci/language-files-unchanged.php`, which
 reads the WORKING TREE and so could not be believed while a phpunit process was live, ran on a quiet tree for the first time this round:
 *the run left resources/lang exactly as it was.*
+
+## Round 20, fourth pass -- the seller's two surfaces, and the guard that could not see a subscript
+
+Two cards of the admin/vendor twin family, both from `docs/gcc/tools/which_refusals_one_side_makes_alone.php`, and one new card the
+second one's own test found.
+
+**Card #284 -- the seller's spreadsheet of the order-transaction report.** Four call sites format this report's row. Three ask
+`TransactionReportService::getOrderTransactionListFormatedData()`: the seller's SCREEN, the admin's screen and the admin's spreadsheet.
+The fourth, `Vendor/TransactionReportController::orderTransactionExportExcel`, recomputed it inline in about forty lines, so a seller who
+opened their own screen and their own export side by side was shown two different reports -- and the export was the copy that was wrong,
+in both directions.
+
+TEN MONEY COLUMNS PRINTED ZERO. The document is shared by both panels' sheets and reads the SERVICE's field names. The inline copy set
+none of `product_discount`, `coupon_discount`, `referral_discount`, `discounted_amount`, `shipping_charge`, `edit_due_amount`,
+`edit_return_amount`, `deliveryman_incentive`, `admin_discount` or `vendor_discount`. Each read fell through to the `OrderTransaction`
+model, whose table carries none of the ten, and `orderMoney()` tolerates a null amount and prints the symbol with a zero -- not a 500
+anybody reports, but a sheet of zeros a seller has no reason to disbelieve. THE ONE FIGURE BOTH COPIES COMPUTED DISAGREED BY THE TAX: the
+inline seller net income was `order_amount + tax - admin_commission`, and the tax is the tax authority's money, which the service credits
+to nobody. The same copy caught only `delivery_type == 'self_delivery'` where the service also catches an order whose delivery type was
+never written, and never touched `shipping_cost` under in-house shipping, where the service takes it off the seller.
+
+The fix is the swap, not new arithmetic. Whether the service's own seller-income rule is RIGHT -- two of its terms are commented out --
+stays the owner's call, as round 18's card #237 recorded; what is settled is that the seller's two surfaces answer it the same way.
+
+**Why #237's guard missed it, which is the part worth keeping.** `test_the_rows_of_the_transaction_report_are_built_in_one_place` read
+the four files for `'vendor_net_income' =>`, an array literal. The surviving copy assigned by SUBSCRIPT,
+`$transaction['vendor_net_income'] = ...`, which that reading cannot see. **Measured: with the inline copy restored and the old
+literal-only reading, the guard PASSES.** It now asks for the field by either means of writing it. This is the second guard of this round
+whose reading was the thing at fault rather than the code it reads, after the A2-10 census and its class-constant root -- and in both
+cases the correction was to the reading, with a test pinning the shape that fooled it.
+
+**Card #285 -- the seller's product page.** Both halves of `Product/ProductController::getView` refused a product that is not there, so
+that row was about the WORDS: the admin's showed `product_not_found`, the seller's returned a bare redirect with no message of any kind.
+A seller following a stale link landed back on their own product list with nothing to say why, and so did a seller asking for a product
+that is someone else's -- that lookup is scoped on `user_id` and `added_by`, so it was never a leak, but the silence meant a product they
+may not see read exactly like one that no longer exists. The refusal stays BELOW the tax read rather than moving to the top as the
+admin's is, because the lookup it refuses on is the scoped one and its eager loads depend on that read; the one lookup that could be
+asked first also requires `status`, so refusing on it would take a seller's own OFF-SALE product away from them, and the view renders
+that page on purpose. Nothing in `resources/lang` moved: the key already has text in all seven locales.
+
+**Card #286, new, from #285's own happy-path test.** `Vendor/Product/ProductController::getView` ends by asking the reviews list for
+`getWebConfig(name: 'pagination_limit')`, and `ReviewRepository::getListWhere()` declares `string|int $dataLimit`. With that setting
+absent the page is a TypeError -- card #245's family at a line that card did not reach. Reproduced here before the fixture seeded the
+setting. What is NOT yet measured, and is the card's first task: how many other call sites hand that same null to a non-nullable
+`$dataLimit`.
+
+**The runs.** `tests/Feature/Reports` 91 tests / 253 assertions; `tests/Feature/Catalog` 1,002 / 2,832; `tests/Unit/Architecture` with
+`Storefront/OrderCurrencyOnEverySurfaceTest` 617 / 2,708; `tests/Unit/Ci` 423 / 77,231 -- no failures anywhere, and the migration
+register did not move for either card. Six teeth in all: five for #284 (the inline copy restored, 2 failures; the tax added back, 1; only
+a named self-delivery charged the courier's fee, 1; a column dropped from the row, 1 error and 1 failure; in-house shipping not taken off
+the seller, 1) and one for #285 (the sentence taken back out, 3). Every file restored byte-identical.
