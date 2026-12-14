@@ -2,18 +2,13 @@
 
 namespace Tests\Feature\Reports;
 
-use App\Models\Coupon;
-use App\Models\DeliveryMan;
-use App\Models\Order;
-use App\Models\OrderDetail;
 use App\Models\OrderTransaction;
-use App\Models\Seller;
 use App\Models\Shop;
-use App\Models\User;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Tests\Support\BuildsATransactionReportRow;
 use Tests\TestCase;
 
 /**
@@ -57,6 +52,8 @@ use Tests\TestCase;
  */
 class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
 {
+    use BuildsATransactionReportRow;
+
     /** Every money row of the document, against the column of the screen it totals. */
     private const ROW_OF_THE_DOCUMENT_TO_COLUMN_OF_THE_SCREEN = [
         'total_ordered_product_price' => 'total_product_amount',
@@ -313,7 +310,15 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
         }
     }
 
-    /** And the rows themselves are built in one place, so there is no second copy to drift from. */
+    /**
+     * And the rows themselves are built in one place, so there is no second copy to drift from.
+     *
+     * The reading asks for the row's own field BY ANY MEANS OF WRITING IT, because asking only for the array literal is how a fourth
+     * copy survived this guard for a round: `Vendor/TransactionReportController::orderTransactionExportExcel` recomputed the whole row
+     * for the seller's spreadsheet and set each field by subscript -- `$transaction['vendor_net_income'] = ...` -- which no reading of
+     * `'vendor_net_income' =>` can see. What that copy cost the seller is
+     * {@see TheVendorsSheetOfThisReportPrintsWhatItsScreenPrintsTest}: ten money columns printed as zero, and the tax credited to them.
+     */
     public function test_the_rows_of_the_transaction_report_are_built_in_one_place(): void
     {
         $builders = [];
@@ -325,7 +330,9 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
                 'app/Http/Controllers/Vendor/TransactionReportController.php',
             ] as $path
         ) {
-            if (str_contains((string) file_get_contents(base_path($path)), "'vendor_net_income' =>")) {
+            $source = (string) file_get_contents(base_path($path));
+
+            if (preg_match('/(?:\[\s*)?\x27vendor_net_income\x27(?:\s*\])?\s*(?:=>|=)/', $source) === 1) {
                 $builders[] = $path;
             }
         }
@@ -403,71 +410,5 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
     private function totalsOfTheDocument(Collection $transactions): array
     {
         return (new TransectionReportPdfService($transactions))->calculateTotals();
-    }
-
-    private function aTransaction(
-        array $transaction = [],
-        array $order = [],
-        array $line = [],
-        ?array $coupon = null,
-        ?int $deliverymanOfSeller = null,
-    ): OrderTransaction {
-        $theOrder = (new Order())->forceFill(array_merge([
-            'id' => 1,
-            'is_guest' => 0,
-            'seller_is' => 'seller',
-            'order_amount' => 0,
-            'shipping_cost' => 0,
-            'edit_due_amount' => 0,
-            'edit_return_amount' => 0,
-            'deliveryman_charge' => 0,
-            'delivery_man_id' => null,
-            'delivery_type' => null,
-            'discount_amount' => 0,
-            'discount_type' => null,
-            'extra_discount' => 0,
-            'is_shipping_free' => 0,
-            'coupon_discount_bearer' => 'inhouse',
-            'free_delivery_bearer' => null,
-            'refer_and_earn_discount' => 0,
-            'shipping_responsibility' => 'sellerwise_shipping',
-        ], $order));
-
-        // Set by hand, both of them: `isset($order->coupon)` and `isset($order->deliveryMan)` LOAD a relation that is not set, so
-        // leaving either alone is a query, and a null relation is the honest shape of an order with no coupon and no deliveryman.
-        $theOrder->setRelation('coupon', $coupon === null ? null : (new Coupon())->forceFill($coupon));
-        $theOrder->setRelation(
-            'deliveryMan',
-            $deliverymanOfSeller === null ? null : (new DeliveryMan())->forceFill(['seller_id' => $deliverymanOfSeller]),
-        );
-
-        $theTransaction = (new OrderTransaction())->forceFill(array_merge([
-            'id' => 1,
-            'order_id' => 1,
-            'seller_is' => 'seller',
-            'status' => 'disburse',
-            'order_amount' => 0,
-            'admin_commission' => 0,
-            'delivery_charge' => 0,
-            'tax' => 0,
-            'delivered_by' => 'admin',
-            'payment_method' => 'cash_on_delivery',
-        ], $transaction));
-
-        $theTransaction->setRelation('order', $theOrder);
-        $theTransaction->setRelation('orderDetails', collect([
-            (new OrderDetail())->forceFill(array_merge([
-                'order_id' => 1,
-                'order_details_sum_price' => 0,
-                'order_details_sum_discount' => 0,
-            ], $line)),
-        ]));
-        $theTransaction->setRelation('customer', (new User())->forceFill(['id' => 7, 'f_name' => 'A', 'l_name' => 'Reader']));
-        $theTransaction->setRelation(
-            'seller',
-            (new Seller())->forceFill(['id' => 31])->setRelation('shop', (new Shop())->forceFill(['name' => 'A shop'])),
-        );
-
-        return $theTransaction;
     }
 }
