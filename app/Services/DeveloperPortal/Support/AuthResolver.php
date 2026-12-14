@@ -2,7 +2,10 @@
 
 namespace App\Services\DeveloperPortal\Support;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * What a caller must present, and how often they may call.
@@ -18,6 +21,9 @@ use Illuminate\Routing\Route;
  */
 class AuthResolver
 {
+    /** What each named limiter allows, read from the limiter once and reused for every route that declares it. */
+    private array $figures = [];
+
     /** Middleware that authenticates, and the scheme each one represents. */
     private const SCHEMES = [
         'App\Http\Middleware\Authenticate:api' => [
@@ -296,9 +302,15 @@ class AuthResolver
     /**
      * The tightest rate limit on this route.
      *
-     * Several throttles can apply at once — the api group's 3000/minute plus a 20/minute on the
-     * login route — and the one a client will actually hit is the smallest. Reporting the group's
-     * limit would tell a developer they have 3000 attempts at a password.
+     * Several throttles can apply at once — the api group's ceiling plus a 20/minute on the login
+     * route — and the one a client will actually hit is the smallest. Reporting the group's limit
+     * would tell a developer they have thousands of attempts at a password.
+     *
+     * A NAMED limiter carries no number on the route: since ROUND 20 the api group reads
+     * `throttle:api-requests`, whose figure is the operator's `api_requests_per_minute`. The name
+     * alone would have emptied the portal's rate-limit section and dropped the 429 from the OpenAPI
+     * document for every endpoint whose only limit is the group's, both of which skip an endpoint
+     * with no `requests`. So a named limiter is ASKED for its figure, the way a request asks it.
      *
      * @return array<string, mixed>|null
      */
@@ -314,9 +326,20 @@ class AuthResolver
             $arguments = explode(',', $matches[1] !== '' ? $matches[1] : ($matches[2] ?? ''));
 
             if (!is_numeric($arguments[0] ?? null)) {
-                // A named limiter (throttle:global) — report the name; its numbers live in the
-                // RateLimiter definition rather than on the route.
-                $tightest ??= ['limiter' => trim((string) ($arguments[0] ?? '')), 'requests' => null, 'minutes' => null];
+                // A named limiter (throttle:api-requests) — its numbers live in the RateLimiter
+                // definition rather than on the route, so they are read from there.
+                $named = trim((string) ($arguments[0] ?? ''));
+                $figure = $this->figureOf($named);
+
+                if ($figure === null) {
+                    $tightest ??= ['limiter' => $named, 'requests' => null, 'minutes' => null];
+
+                    continue;
+                }
+
+                if ($tightest === null || ($tightest['requests'] ?? PHP_INT_MAX) > $figure['requests']) {
+                    $tightest = ['limiter' => $named] + $figure;
+                }
 
                 continue;
             }
@@ -330,6 +353,45 @@ class AuthResolver
         }
 
         return $tightest;
+    }
+
+    /**
+     * What a named limiter allows, asked of the limiter itself and read once per name.
+     *
+     * The closure is called with a bare request, which has no user resolver, so it takes the
+     * unauthenticated branch of any limiter that has one — the figure is the same either way, and it
+     * is the figure this method is after, not the bucket. A limiter that answers with anything but a
+     * `Limit` (a `Response`, which is how a limiter refuses outright) has no figure to report, and a
+     * name nothing registered has none either.
+     *
+     * @return array{requests: int, minutes: int}|null
+     */
+    private function figureOf(string $limiter): ?array
+    {
+        if (array_key_exists($limiter, $this->figures)) {
+            return $this->figures[$limiter];
+        }
+
+        $callback = RateLimiter::limiter($limiter);
+        $answer = $callback === null ? null : $callback(new Request());
+        $tightest = null;
+
+        foreach (is_array($answer) ? $answer : [$answer] as $limit) {
+            if (!$limit instanceof Limit) {
+                continue;
+            }
+
+            $figure = [
+                'requests' => (int) $limit->maxAttempts,
+                'minutes' => max(1, (int) round($limit->decaySeconds / 60)),
+            ];
+
+            if ($tightest === null || $tightest['requests'] > $figure['requests']) {
+                $tightest = $figure;
+            }
+        }
+
+        return $this->figures[$limiter] = $tightest;
     }
 
     /**

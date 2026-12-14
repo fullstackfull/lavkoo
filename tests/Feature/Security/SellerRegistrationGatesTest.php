@@ -203,7 +203,8 @@ class SellerRegistrationGatesTest extends TestCase
      * **THE BOUND, and the asymmetry it closes.** Creating accounts in bulk is as much an attack on a registration door as guessing one
      * password is on a login door. The WEBSITE's door was already inside `throttle:auth` -- its registration group is nested in the
      * `vendor/auth` group, whose own comment calls itself the brute-force barrier -- and so is the customer's on api/v1, whose comment
-     * calls the API group's `throttle:3000,1` ceiling "effectively none". The two seller API doors were the ones that sat outside it,
+     * calls the API group's own ceiling -- 3,000 a minute per client on its default -- "effectively none". The two seller
+     * API doors were the ones that sat outside it,
      * each in a registration group that declared no middleware at all, one line below the throttled group
      * in its own file. Now all three answer the attempt past the admin's figure with 429.
      *

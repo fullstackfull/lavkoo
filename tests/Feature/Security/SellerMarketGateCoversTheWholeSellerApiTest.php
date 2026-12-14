@@ -131,7 +131,7 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
         'POST api/v3/seller/auth/firebase-auth-token-store' => 'the door: hands over a Firebase token to be exchanged. `throttle:auth`',
         'POST api/v3/seller/auth/firebase-auth-verify' => 'the door: exchanges that token for a credential. `throttle:auth`',
         'POST api/v3/seller/auth/check-vendor-exist-info' => 'the door: answers whether an account exists, which has to be answerable before anyone can sign in. `throttle:auth`',
-        'POST api/v3/seller/registration' => 'the door that CREATES a shop. It carried no throttle of its own until ROUND 20 -- the API group\'s `throttle:3000,1` flood ceiling was all that paced it, where the website\'s own seller registration and the customer\'s both sit inside `throttle:auth` -- and now carries `throttle:auth` too, driven in SellerRegistrationGatesTest',
+        'POST api/v3/seller/registration' => 'the door that CREATES a shop. It carried no throttle of its own until ROUND 20 -- the API group\'s own flood ceiling, 3,000 a minute per client by default, was all that paced it, where the website\'s own seller registration and the customer\'s both sit inside `throttle:auth` -- and now carries `throttle:auth` too, driven in SellerRegistrationGatesTest',
         'GET|HEAD api/v3/seller/products/barcode/sheet' => 'a link the app hands to the phone\'s browser, which holds no token: `signed:relative` is the credential, it names the seller and the product and dies in ten minutes (`ProductBarcodeSheetService::LINK_LIFETIME_IN_MINUTES`), and because nothing can bind a principal here the handler narrows the read to the SHOP\'s own grant through `SellerMarketScope::narrowQueryToTheShopGrant()`',
     ];
 

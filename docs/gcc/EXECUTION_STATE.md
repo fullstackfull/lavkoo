@@ -13584,6 +13584,96 @@ directory the net named, `tests/Unit/Ci`: **414 tests / 77,159 assertions / 0 fa
 `docs/gcc/` and that one test file changed; no migration, no model and no route was touched, and the register's rows,
 classes, justifications and rollback statements are all as they were -- only the last cell of 77 of them moved.
 
+## Round 19, hundred and sixty-fifth pass -- the operator's API ceiling reached nothing, and its one bucket was everyone's
+
+`api_requests_per_minute` is an operator setting of the policy registry, labelled
+`api_requests_allowed_per_minute_per_client`, between 60 and 100,000, defaulting to 3,000. **It moved nothing.** It was
+read by one limiter, named `global`, and the ONLY occurrence of `throttle:global` anywhere in the tree was a comment
+inside `AuthResolver` explaining what a named limiter looks like. No route, no group and no module declared it. The
+`api` middleware group carried the literal `throttle:3000,1` instead, so an operator who lowered the figure to pace a
+noisy integration changed a number on a screen and nothing happened.
+
+**And the second half is worse than the first.** `RateLimiter::for('global', fn ($request) => Limit::perMinute(...))`
+carried **no `->by()` at all**. A limiter with no key is ONE BUCKET: had anything ever declared it, the first client to
+spend the figure would have shut the API for every other client on the platform -- the exact opposite of what the
+setting's own label says, and a denial of service any one caller could have caused on purpose.
+
+**The `api` group now declares the limiter, and the limiter is keyed.** `throttle:api-requests`, and
+`Limit::perMinute(app(Policy::class)->int('api_requests_per_minute'))->by($request->user()?->getAuthIdentifier() ??
+$request->route()?->getDomain() . '|' . $request->ip())`.
+
+**THE PARTITION IS LARAVEL'S OWN, TO THE LETTER, AND THAT IS THE POINT.** `ThrottleRequests::resolveRequestSignature()`
+keys a numeric throttle by the authenticated identifier where there is one and by the route's domain and the source
+address otherwise; the `->by()` above is that expression written out. So a platform on the default 3,000 sees **no
+change of any kind** -- same ceiling, same buckets -- and the only difference is that the operator's figure now reaches
+the door. What an operator CAN now do is tighten it, and the registry's floor of 60 is the tightest: one request a
+second each. Said plainly because it is a behaviour change on every API request: **an operator who had already lowered
+this figure, believing it did nothing, will find that it now does.**
+
+**One consequence was found before it shipped, and fixed in the same commit.** `AuthResolver::rateLimit()` reports the
+tightest limit on a route, and for a NAMED limiter it reported the name with `requests => null`. Two readers skip an
+endpoint whose `requests` is null -- `DeveloperPortalService::rateLimits()` (line 513) and `OpenApiGenerator` (line 380)
+-- so the switch would have **emptied the developer portal's rate-limit section and dropped the 429 from the OpenAPI
+document for every endpoint whose only limit is the group's**. A named limiter is now ASKED for its figure, the way a
+request asks it, once per name.
+
+**Driven** in `Tests\Feature\Security\TheApiCeilingIsTheOperatorsFigureTest`, 7 cases:
+
+- the `api` group declares the limiter AND carries no numeric ceiling beside it, so which of two applies cannot depend
+  on their order;
+- the ceiling is whatever figure the operator set -- asked with **two** figures, 3 and 7, because one would also be
+  passed by a literal;
+- the key differs between two source addresses, is never empty, and IS the authenticated identifier when there is one;
+- the group really answers 429 after the figure and only for the address that spent it, driven over a route of the
+  test's own that carries nothing but the group;
+- and, **in both directions, that no limiter is registered which nothing declares and no route declares a limiter
+  nothing registers**. That census is the one that would have caught `global` on the day it was written: nine limiters
+  are registered, and before this pass one of them was declared by nothing.
+
+The figure cases bind a `Policy` of their own into the container rather than writing a settings row: what the registry
+stores and clamps is `PolicyRegistryLegalSeparationTest`'s subject, and the clamp is why these use 3 and 7 -- spending a
+real bucket would cost 61 requests.
+
+**Four mutations, each applied alone, every file restored byte-identical after** (`diff -q` against the saved copy):
+
+| mutation | what went red |
+| --- | --- |
+| the `api` group back to `throttle:3000,1` | the structural case (`does not contain 'throttle:api-requests'`), the end-to-end case (`200 is identical to 429`) and the dead-limiter census |
+| the limiter's `->by()` removed | the partition case, and the end-to-end case at its last assertion -- `429 is not identical to 429`, which IS one bucket for everyone |
+| the policy read replaced by the literal 3000 | the two-figure case (`3000 is identical to 3`), the end-to-end case and the portal case |
+| the portal's `figureOf()` reverted to the name alone | the portal case |
+
+**Four statements about the old literal were corrected in the same commit, because the change makes them false**:
+the comment above `myfatoorah-status`, `AuthResolver`'s own docblock, the rate-limit comment in `routes/rest_api/v1/api.php`
+and the one in `routes/rest_api/v3/seller.php`, plus the two test docblocks that quote it -- pass 163's own lesson about
+a claim that was true when it was written. The DISCOVERY reports and this stretch's handoff keep the literal: they are
+records of a date, and rewriting them would be the dishonest kind of tidy.
+
+**And a gap this pass could not close, recorded rather than quietly skipped:** no criterion of any axis asks about the
+API's rate limit at all. `grep` over every tracker for `api_requests_per_minute`, "API rate" and "requests per minute"
+answers nothing; the nearest row is G-01's admin sign-in throttle, which is about `throttle:auth`. So this is a defect
+found by reading the policy registry against the routes, not by a criterion, and the note goes on that row for a reader
+who arrives there.
+
+**Checks.** The new class **7 tests / 27 assertions / 0 failures / 00:00.614**.
+
+**What a change to `bootstrap/app.php` is owed, and what it was given instead, said plainly.** The local net answers the
+whole suite for this file, because every feature test boots it: **28,202 tests**. That run was started and then stopped
+at **1,062 tests in ten minutes**, which is five and a half hours for the whole, and it was stopped rather than left
+because card 258's rule applies -- a KILLED run leaves its last test's writes in `resources/lang` and nothing puts them
+back (it was killed cleanly, and `git status resources/lang` was empty afterwards). So the local verification is the
+part of the suite that can NOTICE this change, chosen mechanically rather than by eye: `tests/Feature/Security`, which
+drives more of the API end to end than any other directory, and **every file in the tree that names a throttle, a
+limiter, `rateLimit` or the portal manifest** -- `grep -rln
+"throttle:\|RateLimiter::\|rateLimit\|api-requests\|api_requests_per_minute" tests/` plus the manifest's own readers,
+which is 11 files once the ones already inside `tests/Feature/Security` are taken out.
+
+- `tests/Feature/Security`: **4,906 tests / 19,534 assertions / 0 failures / 17 skipped / 12:09.525**.
+- the 11 files named above, each run on its own: **196 tests / 2,576 assertions / 0 failures**.
+
+**And the whole suite is CI's answer, not a local one**, on four SQLite shards and both real engines -- which is the
+verification this change is actually owed, and is what the push that carries it asks for.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

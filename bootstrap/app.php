@@ -99,7 +99,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\RecordAnalytics::class,
         ]);
         $middleware->group('api', [
-            'throttle:3000,1',
+            // The operator's own ceiling, `api_requests_per_minute`, read at request time and keyed per
+            // client. It was the literal `throttle:3000,1` until ROUND 20, while the setting of that name
+            // fed a limiter no route declared; the limiter's docblock in RouteServiceProvider says what
+            // changed and what deliberately did not.
+            'throttle:api-requests',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\RecordHttpTelemetry::class,
             \App\Http\Middleware\MonitorRequest::class,
