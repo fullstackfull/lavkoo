@@ -172,9 +172,9 @@ abstract class OrderNotificationTestCase extends ApiAddressTestCase
             $table->string('button_url')->nullable();
             $table->string('footer_text')->nullable();
             $table->string('copyright_text')->nullable();
-            $table->text('pages')->nullable();
-            $table->text('social_media')->nullable();
-            $table->text('hide_field')->nullable();
+            $table->json('pages')->nullable();
+            $table->json('social_media')->nullable();
+            $table->json('hide_field')->nullable();
             $table->integer('button_content_status')->default(1);
             $table->integer('product_information_status')->default(1);
             $table->integer('order_information_status')->default(1);

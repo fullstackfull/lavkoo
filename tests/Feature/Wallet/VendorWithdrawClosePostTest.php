@@ -318,7 +318,7 @@ class VendorWithdrawClosePostTest extends TestCase
             $table->unsignedBigInteger('admin_id')->nullable();
             $table->decimal('amount', 16, 2)->default(0);
             $table->unsignedBigInteger('withdrawal_method_id')->nullable();
-            $table->text('withdrawal_method_fields')->nullable();
+            $table->json('withdrawal_method_fields')->nullable();
             $table->string('transaction_note')->nullable();
             $table->unsignedTinyInteger('approved')->default(0);
             $table->string('request_method_type')->nullable();

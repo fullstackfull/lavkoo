@@ -1,6 +1,6 @@
 # Lavkoo GCC — Current Project Status & Handoff Index
 
-**Last update:** 2026-12-08. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 18 are merged into `main`** and round 19 is open. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
+**Last update:** 2026-12-14. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 20 are merged into `main`** and round 21 is open. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
 
 ## What is true today
 

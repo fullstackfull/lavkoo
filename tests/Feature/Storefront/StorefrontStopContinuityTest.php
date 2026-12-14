@@ -376,7 +376,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
             $table->text('description')->nullable();
             $table->text('reply')->nullable();
             $table->string('status')->default('open');
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->timestamps();
         });
         Schema::create('support_ticket_convs', function (Blueprint $table) {
@@ -386,7 +386,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
             $table->text('customer_message')->nullable();
             $table->text('admin_message')->nullable();
             $table->integer('position')->default(0);
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->timestamps();
         });
         Schema::create('chattings', function (Blueprint $table) {
@@ -397,7 +397,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->text('message')->nullable();
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->boolean('sent_by_customer')->default(false);
             $table->boolean('sent_by_seller')->default(false);
             $table->boolean('sent_by_admin')->default(false);

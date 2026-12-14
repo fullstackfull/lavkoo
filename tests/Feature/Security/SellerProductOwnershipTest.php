@@ -437,7 +437,7 @@ class SellerProductOwnershipTest extends TestCase
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->integer('rating')->default(5);
             $table->text('comment')->nullable();
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

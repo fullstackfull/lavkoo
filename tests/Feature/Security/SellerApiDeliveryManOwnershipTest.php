@@ -241,7 +241,7 @@ class SellerApiDeliveryManOwnershipTest extends TestCase
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->text('message')->nullable();
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->boolean('sent_by_seller')->default(false);
             $table->boolean('seen_by_seller')->default(true);
             $table->boolean('seen_by_customer')->default(true);

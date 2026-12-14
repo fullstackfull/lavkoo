@@ -585,6 +585,12 @@ that text is live and was read long ago. The thirteen pull requests of part 1 ar
 lines to `main`, so this run finds them on `main` and leaves them to the merged part above, which is the whole of what this regeneration changed. Its summary
 row read four while its own table listed six, so the figure to trust is the merged part's, measured from the merge itself.
 
+**This heading overstates one thing, checked on 2026-12-14: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`,
+head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on this repository at all. The tool reads
+`refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list -- deliberately:
+those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
+nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
+
 71 lines in 1 pull request.
 
 | PR | Lines | Title |

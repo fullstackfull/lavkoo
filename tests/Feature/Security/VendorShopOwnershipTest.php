@@ -113,8 +113,8 @@ class VendorShopOwnershipTest extends TestCase
             $table->dateTime('vacation_start_date')->nullable();
             $table->dateTime('vacation_end_date')->nullable();
             $table->string('vacation_note')->nullable();
-            $table->text('setup_guide')->nullable();
-            $table->text('setup_guide_app')->nullable();
+            $table->json('setup_guide')->nullable();
+            $table->json('setup_guide_app')->nullable();
         });
     }
 

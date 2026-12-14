@@ -700,9 +700,9 @@ class ProductCopyToCountryTest extends TestCase
             $table->string('action');
             $table->string('subject_type')->nullable();
             $table->string('subject_id')->nullable();
-            $table->text('before')->nullable();
-            $table->text('after')->nullable();
-            $table->text('context')->nullable();
+            $table->json('before')->nullable();
+            $table->json('after')->nullable();
+            $table->json('context')->nullable();
             $table->string('ip_address')->nullable();
             $table->text('user_agent')->nullable();
             $table->timestamps();

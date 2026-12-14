@@ -552,13 +552,13 @@ class CustomerOrderEditPayDueAmountTest extends TestCase
             $table->decimal('order_due_amount', 40, 20)->default(0);
             $table->string('order_due_payment_status')->nullable();
             $table->string('order_due_payment_method')->nullable();
-            $table->text('order_due_payment_info')->nullable();
+            $table->json('order_due_payment_info')->nullable();
             $table->string('order_due_transaction_ref')->nullable();
             $table->text('order_due_payment_note')->nullable();
             $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->string('order_return_payment_status')->nullable();
             $table->string('order_return_payment_method')->nullable();
-            $table->text('order_return_payment_info')->nullable();
+            $table->json('order_return_payment_info')->nullable();
             $table->string('order_return_transaction_ref')->nullable();
             $table->text('order_return_payment_note')->nullable();
             $table->timestamps();

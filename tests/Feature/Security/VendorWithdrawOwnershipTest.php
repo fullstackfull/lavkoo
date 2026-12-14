@@ -62,7 +62,7 @@ class VendorWithdrawOwnershipTest extends VendorPanelTestCase
             $table->tinyInteger('approved')->default(0);
             $table->text('transaction_note')->nullable();
             $table->unsignedBigInteger('withdrawal_method_id')->nullable();
-            $table->text('withdrawal_method_fields')->nullable();
+            $table->json('withdrawal_method_fields')->nullable();
             $table->string('request_method_type')->nullable();
             $table->timestamps();
         });

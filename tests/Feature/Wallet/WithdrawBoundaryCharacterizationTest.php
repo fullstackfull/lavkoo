@@ -127,7 +127,7 @@ class WithdrawBoundaryCharacterizationTest extends TestCase
             $table->unsignedBigInteger('admin_id')->nullable();
             $table->decimal('amount', 40, 20)->default(0);
             $table->unsignedBigInteger('withdrawal_method_id')->nullable();
-            $table->longText('withdrawal_method_fields')->nullable();
+            $table->json('withdrawal_method_fields')->nullable();
             $table->longText('transaction_note')->nullable();
             $table->boolean('approved')->default(false);
             $table->string('request_method_type')->nullable();

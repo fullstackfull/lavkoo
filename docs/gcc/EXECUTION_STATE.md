@@ -15407,3 +15407,85 @@ merge. That is the failure the owner has named as unacceptable -- a reader who b
 and it is why the guard requires the declared head to appear in the pass that records its merge, never on its own. The figures were
 re-read rather than copied: `count.php` still prints **359 requirements, 1,775 criteria, 1,583 MET, 114 CODED, 78 MISSING**, in code
 1,697 of 1,775 (96%), proven 1,583 of 1,775 (89%) -- a merge moves none of them, which is the point.
+
+## Round 21, second pass — the inline census's `json` group closes, and what it cost to measure (card #310)
+
+**What the group was.** `InlineTablesDoNotDivergeFurtherFromProductionTest` has carried, since 2026-12-05, a census of the tables a
+single test file builds inline in its own `Schema::create`: 316 divergences from production's declared types over 116 files, each
+file's count a ceiling. One of its four named groups was **31 `text` and 1 `longText` where production declares `json`**. Production
+validates a `json` column; a `text` takes anything, so a fixture of that shape lets a test build a row production would refuse.
+
+**Measured first, with the scanner, not grep.** `ColumnTypeFidelity::divergencesIn('tests', <not tests/Support>)` filtered to the rows
+whose production type is of kind `json`: **32 declarations, over 20 files and 19 distinct columns**, the widest being
+`withdraw_requests.withdrawal_method_fields` (5 files), `chattings.attachment` and `reviews.attachment` (3 each), then
+`order_edit_histories.order_due_payment_info`, `integration_settings.settings`, `vendor_withdraw_method_infos.method_info`,
+`shops.setup_guide` and `shops.setup_guide_app` (2 each). Thirty-one were `->text(...)`, one `->longText(...)`, and **all 32 were
+already `->nullable()`**, so no row's nullability changed with its type. *Correction to the card, which said 23 files: it is 20. The
+figure came from counting headings in a per-file listing rather than from the scanner's own `count`.*
+
+**The change.** Each of the 32 declarations now reads `$table->json('<column>')->nullable()`, written at its own file and line, every
+one asserted to hold the exact `->text('<column>')` or `->longText('<column>')` it replaced -- not a `sed` over the tree, because the
+same column name appears in files where production does NOT declare `json` (`refund_requests.payment_info` is cast `string` and takes
+the bare word `'wallet'`; `offline_payments.payment_info` is the `json` one).
+
+**The engine is the instrument, and it was checked before it was trusted.** This container's only server is MariaDB 10.11
+(`/usr/sbin/mysqld` is a symlink to `mariadbd`), which declares a `json` column as `longtext ... CHECK (json_valid(...))`. By hand on
+that server: `INSERT ... VALUES ('{"a":1}')` is accepted and `INSERT ... VALUES ('wallet')` is refused with
+`ERROR 4025 (23000): CONSTRAINT 't.payload' failed`. So a run against it proves what the fixtures now accept. The **56 test files that
+build or inherit the 20** -- the 18 concrete files, plus every subclass of `VendorPanelTestCase` and `OrderNotificationTestCase`, whose
+declarations their children inherit -- were run with `DB_CONNECTION=mysql DB_STRICT_TESTS=1` against it: **1,122 tests, 9,305
+assertions, 0 failures**. Every write those tests make into the 32 columns parses as JSON.
+
+**What moved in the census.** `DIVERGENCES_TODAY` 316 -> 284. Twelve rows came down (`SellerProductOwnershipTest` 40 -> 39,
+`OrderNotificationTestCase` 9 -> 6, `SellerApiOrderScopingTest` 8 -> 7, `StorefrontStopContinuityTest` 6 -> 3,
+`StorefrontByIdReadsTest` and `WithdrawBoundaryCharacterizationTest` 6 -> 5, `VendorOrderEditProductsTest` 5 -> 4,
+`VendorPanelTestCase` 4 -> 1, `VendorWithdrawClosePostTest` 4 -> 3, `SellerApiPayoutOwnershipTest` and
+`SellerWorkContinuesWhileAMarketIsStoppedTest` 3 -> 1, `VendorWithdrawOwnershipTest` 2 -> 1) and **eight rows left it entirely**,
+each file having diverged in nothing but a `json` column: `ProductCopyToCountryTest`, `CustomerOrderEditPayDueAmountTest`,
+`VendorShopOwnershipTest`, `ApiDuePaymentOwnershipTest`, `ProviderAndAccountCountryTest`, `MarketMessagingAccountTest`,
+`SellerApiDeliveryManOwnershipTest` and `VendorCouponChatAndPosShopOwnershipTest`. The census is 116 rows -> 108, so the floor
+`FILES_WITH_A_DIVERGENCE_AT_LEAST = 100` still holds and was not touched; `INLINE_DECLARATIONS_AT_LEAST = 6000` is about how much the
+scan reads, which a type change does not move.
+
+**The cost the group carries, written into the guard's own docblock.** A `json` column does not keep an object's keys in the order they
+were written: MySQL 8 sorts them by length and then by value, while SQLite's `json` is TEXT and MariaDB's a checked LONGTEXT, so both
+keep the bytes. An assertion comparing a decoded object with a literal therefore passes on two engines and fails on the third -- which
+is the whole of round 20's one CI red, `SellerStatusAccessTest::test_an_approved_seller_signing_in_on_the_app_is_given_the_setup_guide`
+on `shops.setup_guide_app` (job 151756523708 of run 49318815231), where `'add_new_product' => 0` moved from second place to fourth.
+The docblock now states the rule the group leaves behind: **a test that reads one of these columns sorts the keys or names them one at
+a time, and may not assert a whole object in a written order.** Twenty files' fixtures just became able to produce that failure, so the
+rule is recorded where the next person to widen the group will read it, not only in this history.
+
+**Checked.** The census guard itself: 3 tests, 7 assertions, 0 failures. Tooth: put `->text('setup_guide')` back in one file and
+`test_no_file_diverges_from_production_more_than_its_census_row_allows` fails with `VendorShopOwnershipTest.php: 1 now, 0 allowed`;
+restore it and the guard is green again -- so the 284 is measured from the tree, not declared.
+
+**The group cannot reopen quietly, and that is the same tooth.** The guard reads `self::CENSUS[$file] ?? 0`, so a file with no row is
+allowed no divergence at all. The eight files that left the census are therefore held at zero by the guard itself, and a new test file
+that declares `text` where production declares `json` fails for the same reason -- which is exactly what the tooth above measured, on a
+file whose row had just been deleted. Nothing further is needed to hold the group closed.
+
+## Round 21, third pass — the first line a reader sees was read by nothing
+
+`TheHubAndStatusDescribeTodayTest` was written on 2026-12-08 because the two documents a session opens first had gone materially
+stale, and it has six properties: the figures are the counter's, both documents name the newest round, neither says nothing is
+merged, no prose carries a pull-request count, the history stays, and the head they name is the head the record declares. All six
+read the section headed `## What is true today` and the hub's opening.
+
+**STATUS.md's own first paragraph, three lines above that section, was read by none of them.** On 2026-12-14 it said:
+
+> **Last update:** 2026-12-08. [...] **Rounds 14 to 18 are merged into `main`** and round 19 is open.
+
+Five rounds and six days stale, while the section immediately below it correctly said seven rounds and `1a47e320`. The opening is
+what a reader reads first, and this programme's own rule for that section -- "the one place where going quietly stale is
+indistinguishable from lying" -- applies to the line above it with more force, not less.
+
+The opening now reads "**Rounds 14 to 20 are merged into `main`** and round 21 is open", and it says which lines are checked and
+which are not, so the next reader knows. A seventh property was added to the guard:
+`test_the_status_opening_names_the_newest_round_as_well_as_the_section()`, with `statusOpening()` -- everything above the section --
+beside the existing `todaySection()`. Tooth: put the stale sentence back and exactly that test fails; restore it and the guard is
+green at **12 tests, 218 assertions, 0 failures**.
+
+What it does and does not ask: that the opening NAMES the newest round, by the same mechanism as the section, which is the smallest
+check that would have caught this. It does not read the rest of the sentence -- "Rounds 14 to 20" is prose a reader must still write
+truthfully -- because a guard that tried to parse a range would be a second counter, and this programme has one.
