@@ -118,6 +118,12 @@ satisfied by it and only the market bound can keep it out.
 - **The run to read is 49180479496**, dispatched on `8b95e37b` at 23:43.
 - **The deployment overlay stays red and is not this branch's.** Re-measured on this head: the branch deletes 0 files
   versus `main`, and the intersection between its changed files and the 97 items `build-overlay.php` refuses on is 0.
+  **The job's own named reason, read 2026-12-14 from job 151294612225:** `app/Traits/ErrorLogsTrait.php is deleted by the
+  release: an overlay adds and modifies files, it never deletes one.` That deletion is commit `b66ce0c1` ("A 404's
+  redirect was applied to every market, and nothing ever logged one"), which `git merge-base --is-ancestor` confirms is
+  already on `main` -- so the overlay is comparing the release against the deployed baseline, not against `main`, and the
+  file it names left the tree in an earlier merged round. Four heads have now reported it (`58758bdd`, `8b95e37b`,
+  `e063b105`, `eb734e04`) and none was commented on, which is what the first comment said would happen.
   Already explained once in the comment on fullstackfull/lavkoo#229, which states later heads will not be commented on
   again.
 - **The five names left on the ratchet** are a separate increment, each needing its own driven case: a signed-link sheet
