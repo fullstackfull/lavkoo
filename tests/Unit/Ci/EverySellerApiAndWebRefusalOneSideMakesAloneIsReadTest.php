@@ -119,6 +119,16 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const ROLES = [
+        "web/v1\tCartController.php::addProductRestockRequest\tleft only: Product_is_unavailable" =>
+            'The website is bound to a storefront and the app\'s v1 half is not, so only one of them can ask this. '
+            . '`Web/CartController::addProductRestockRequest:701` refuses with it, and the `&&` that reads as a dead operand is the '
+            . 'refusal being narrowed on purpose: `getWebFirstWhereActive()` ends in `Product::scopeInCurrentStorefront()`, so for a product '
+            . 'another storefront sells it finds nothing while `Product::find()` still reads the row, and `StorefrontCatalog::offers()` then says '
+            . 'no. A product that is merely inactive takes the other path -- `offers()` says yes about its own country -- and is accepted as it '
+            . 'always was, which is what commit 63619b18 set out to keep. `RestAPI/v1/CartController::addProductRestockRequest:260` asks no '
+            . 'storefront question at all. Both halves are driven by '
+            . '`Tests\\Feature\\Storefront\\StorefrontCartEdgesTest::test_a_restock_request_for_a_product_only_another_storefront_sells_is_refused_and_creates_nothing` '
+            . 'and its `_while_storefronts_are_off_` twin. Card #304 read this line as unreachable and is corrected.',
         "v2/v3\tOrderController.php::update_payment_status\tright only: Can not change payment status before order delivered!" =>
             'Two consistent models of the same cash-on-delivery order, and carrying this refusal across would deadlock the older app. '
             . '`RestAPI/v3/seller/OrderController::update_payment_status:702` refuses to record payment on a COD order the courier has not '
@@ -157,6 +167,20 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const WORDINGS = [
+        "web/v1\tCartController.php::addProductRestockRequest\tleft only: please_login_your_account" =>
+            'The website\'s half of the refusal the line below makes, in the words that surface already uses for it. Card #304 put it there: '
+            . '`Web/CartController::addProductRestockRequest:696` now refuses a caller who is signed in to nothing, because '
+            . '`RestockProductService::getProductRestockRequestAddData()` names the asker from `auth(\'customer\')->id()` and the column is '
+            . 'nullable, so the row was filed naming nobody. The key is the one `Web/WebController::storeWishlist()` answers the same caller '
+            . 'with, kept in this method\'s own JSON shape because the button posts by AJAX. Driven by '
+            . '`Tests\\Feature\\Security\\ARestockRequestNamesTheCustomerWhoAskedTest`.',
+        "web/v1\tCartController.php::addProductRestockRequest\tright only: invalid_product" =>
+            'One key for two questions, and the identity half now has its twin above. '
+            . '`RestAPI/v1/CartController::addProductRestockRequest:260` runs its whole body inside `if ($product && $user != \'offline\')` and '
+            . 'answers this one 403 for either half: a caller with no customer, which the website refuses as `please_login_your_account`, and a '
+            . 'product `getWebFirstWhereActive()` does not return, which the website deliberately still accepts -- the storefront reading above '
+            . 'says why. `Tests\\Feature\\Security\\ARestockRequestNamesTheCustomerWhoAskedTest::test_the_app_refuses_the_same_caller_with_its_own_sentence` '
+            . 'drives this side, beside the website\'s, so the pair is read as one.',
         "v2/v3\tauth/LoginController.php::login\tleft only: Invalid credential or account no verified yet" =>
             'One sentence where v3 says three. `RestAPI/v2/seller/auth/LoginController::login:53` answers a single `auth-001` message for a missing '
             . 'account, a wrong password and an unapproved one alike, so it is no enumeration oracle of any kind. v3\'s generic half is the next line, '
@@ -259,15 +283,6 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const OPEN = [
-        "web/v1\tCartController.php::addProductRestockRequest\tleft only: Product_is_unavailable" =>
-            '`Web/CartController::addProductRestockRequest:678` reads '
-            . '`if (!$product && !StorefrontCatalog::offers(product: Product::find($request[\'id\'])))`, and `getWebFirstWhereActive` applies `active()` '
-            . 'without the storefront scope -- so for an active product this storefront does not offer the first operand is false and the refusal never '
-            . 'fires. Card #304, which also owns the missing customer gate on `routes/web/routes.php:391`.',
-        "web/v1\tCartController.php::addProductRestockRequest\tright only: invalid_product" =>
-            '`RestAPI/v1/CartController::addProductRestockRequest:260` wraps the whole action in `if ($product && $user != \'offline\')` and 403s this '
-            . 'key otherwise, so the customer app refuses a guest. The website\'s twin assigns `$user` at :676 and never reads it, and its route carries '
-            . 'no `customer` middleware where both sibling restock routes do -- so a guest\'s request is filed with a null customer_id. Card #304.',
     ];
 
     public function test_both_runs_answer_in_the_shape_this_register_reads(): void

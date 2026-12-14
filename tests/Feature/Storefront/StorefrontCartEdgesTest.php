@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
 use App\Utils\CartManager;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +15,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\BuildsTheRestockRequestTables;
 
 /**
  * The places where a cart crosses storefronts or loses its product: logging in with a guest cart that holds two countries, a row whose
@@ -26,6 +26,7 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
 {
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
+    use BuildsTheRestockRequestTables;
 
     private const GUEST_ID = 777;
 
@@ -368,7 +369,7 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
 
     public function test_a_restock_request_for_a_product_only_another_storefront_sells_is_refused_and_creates_nothing(): void
     {
-        $this->makeTheRestockTables();
+        $this->buildTheRestockRequestTables();
         $customer = $this->makeCustomer();
         $this->switchStorefrontsOn();
         $this->actingAs($customer, 'customer');
@@ -382,7 +383,7 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
 
     public function test_while_storefronts_are_off_a_restock_request_for_a_product_that_is_not_active_is_taken_as_it_always_was(): void
     {
-        $this->makeTheRestockTables();
+        $this->buildTheRestockRequestTables();
         $customer = $this->makeCustomer();
         DB::table('products')->where('id', 1)->update(['status' => 0]);
         $this->actingAs($customer, 'customer');
@@ -395,7 +396,7 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
 
     public function test_a_restock_request_for_a_product_the_storefront_sells_is_taken(): void
     {
-        $this->makeTheRestockTables();
+        $this->buildTheRestockRequestTables();
         $customer = $this->makeCustomer();
         $this->switchStorefrontsOn();
         $this->actingAs($customer, 'customer');
@@ -407,38 +408,6 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
     private function restockRequestFor(int $productId): \Illuminate\Http\JsonResponse
     {
         return app(WebCartController::class)->addProductRestockRequest(Request::create('/cart/product-restock-request', 'POST', ['id' => $productId, 'product_variation_code' => '']));
-    }
-
-    private function makeTheRestockTables(): void
-    {
-        foreach (['restock_products', 'restock_product_customers', 'product_compares', 'wishlists'] as $table) {
-            Schema::dropIfExists($table);
-        }
-        Schema::create('restock_products', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->string('variant')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('restock_product_customers', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('restock_product_id');
-            $table->unsignedBigInteger('customer_id')->nullable();
-            $table->string('variant')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('product_compares', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('wishlists', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('customer_id')->nullable();
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->timestamps();
-        });
     }
 
     /** The shop's own shipping with a cost per product: the mode in which the summary WRITES a line's shipping cost. */
