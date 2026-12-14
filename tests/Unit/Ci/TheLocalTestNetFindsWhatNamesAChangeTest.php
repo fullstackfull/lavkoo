@@ -79,6 +79,15 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
     /** The other guard of that tree: a `translate()` key on it must have text in en, sa and ae or this goes red. */
     private const THE_OWNED_SURFACE_GUARD = 'tests/Feature/Localization/TranslateDoesNotRewriteALanguageFileTest.php';
 
+    /** A fixture that declares tables, which is what the two census guards below measure. */
+    private const A_FIXTURE_THE_CENSUSES_MEASURE = 'tests/Support/BuildsStorefrontAddressSchema.php';
+
+    /** Its ceiling went stale when d42b91cf made six fixtures faithful, and this guard holds `private const TREE = 'tests'`. */
+    private const THE_NULLABILITY_CENSUS = 'tests/Unit/Architecture/FixturesKeepProductionsNullabilityTest.php';
+
+    /** The other guard of that tree, which holds the same bare literal. */
+    private const THE_INLINE_TABLE_CENSUS = 'tests/Unit/Architecture/InlineTablesDoNotDivergeFurtherFromProductionTest.php';
+
     private function repositoryRoot(): string
     {
         return dirname(__DIR__, 3);
@@ -538,6 +547,45 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
             'the tool it runs: docs/gcc/audits/2026-11-24-post-merge-assessment/count.php',
             $answer['output'],
             "the second hop is what reaches that guard, and the net did not say it took it:\n" . $answer['output'],
+        );
+    }
+
+    /**
+     * The guards whose tree is the WHOLE suite, which the slash condition on an ancestor directory hid.
+     *
+     * `FixturesKeepProductionsNullabilityTest` and `InlineTablesDoNotDivergeFurtherFromProductionTest` each hold
+     * `private const TREE = 'tests'` and measure every fixture in it, so a fixture made faithful lowers their census and a fixture made
+     * laxer raises it. `tests` is a top-level name, and the ancestor rule left every top-level name out: measured on 2026-12-14, the net's
+     * answer for a changed fixture held 12 test files and neither census. d42b91cf made six fixtures faithful, the first guard's ceiling
+     * went stale, and CI said so (run 49263289346, job 151562797061) where this tool had not.
+     *
+     * The teeth are the reason that condition exists, so they are asserted beside the lift: a bare `app` selected 125 test files and is
+     * also a config key, a disk name and a role name in this codebase, so a change under `app/` must still not put `app` in the needles.
+     */
+    public function test_a_changed_fixture_reaches_the_guards_whose_tree_is_the_whole_suite(): void
+    {
+        $named = $this->net(self::A_FIXTURE_THE_CENSUSES_MEASURE);
+
+        $this->assertContains(
+            'tests',
+            $this->lookedUpIn($named['output']),
+            "the suite's own tree is not looked up, so a guard that measures every fixture in it is reached by nothing:\n"
+                . $named['output'],
+        );
+
+        foreach ([self::THE_NULLABILITY_CENSUS, self::THE_INLINE_TABLE_CENSUS] as $census) {
+            $this->assertContains(
+                'tests',
+                $this->reasonsIn($named['output'])[$census] ?? [],
+                $census . " measures every fixture of the suite and was not reached through the tree it names:\n" . $named['output'],
+            );
+        }
+
+        $this->assertNotContains(
+            'app',
+            $this->lookedUpIn($this->net(self::A_CLASS_WITH_TESTS)['output']),
+            'the bare top-level `app` is a needle again, which selects 125 test files for any change under app/ because the word is also '
+                . 'a config key, a disk name and a role name here',
         );
     }
 

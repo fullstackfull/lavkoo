@@ -68,6 +68,23 @@ if ($changed === []) {
  */
 const LOOKED_UP = ['.php', '.json', '.md', '.yml', '.yaml'];
 
+/**
+ * The top-level directories whose BARE name is a path in this codebase and nothing else, so a guard that walks the tree holds it as a
+ * quoted literal and the slash condition below must be lifted for it.
+ *
+ * `tests` is the only one measured so far. On 2026-12-14 the quoted literal `'tests'` appeared in 18 test files and every one of the 18
+ * walks that tree (`RecursiveDirectoryIterator(base_path('tests'))`, `private const TREE = 'tests'`, `filesNamed('tests', ...)`); there
+ * was no other reading of the word. `'app'` selects 125 test files and is also a config key, a disk name and a role name, which is why
+ * the bare rule was measured and rejected in the hundred and forty-second pass; `'public'` selects 60, `'routes'` 38, `'storage'` and
+ * `'database'` 29 each, `'config'` 26. None of those is added here without the same reading of what the word means in each hit.
+ *
+ * Why it matters: `FixturesKeepProductionsNullabilityTest` and `InlineTablesDoNotDivergeFurtherFromProductionTest` both hold
+ * `private const TREE = 'tests'`, so a fixture made faithful moves their census and the net could not name them. `d42b91cf` made six
+ * fixtures faithful, left the first guard's ceiling stale, and that failure reached CI (run 49263289346, job 151562797061) instead of
+ * this tool.
+ */
+const BARE_TREES_THAT_ARE_ONLY_PATHS = ['tests'];
+
 // The generator pass reads the change WHOLE, test files included, because a generator that walks `tests/` is moved by a new test file and
 // by nothing else: that is how `MigrationRegisterIsCompleteTest` went red on `4df28848` for a commit whose only register-moving file was
 // the test it added. The lookup below then drops the test files, as it always has -- a test is what the net is looking FOR.
@@ -294,7 +311,8 @@ function namedIn(string $needle): array
 /**
  * The ancestor directories of a changed file that a guard could hold as a path, deepest first.
  *
- * The top-level name is left out: see the block that calls this for the measurement that condition rests on.
+ * The top-level name is left out unless BARE_TREES_THAT_ARE_ONLY_PATHS names it: see the block that calls this for the measurement that
+ * condition rests on, and that constant for the reading of the one name it lifts.
  *
  * @return list<string>
  */
@@ -306,6 +324,12 @@ function directoriesAbove(string $path): array
         if (is_dir($directory)) {
             $directories[] = $directory;
         }
+    }
+
+    $top = explode('/', $path)[0];
+
+    if (in_array($top, BARE_TREES_THAT_ARE_ONLY_PATHS, true) && is_dir($top)) {
+        $directories[] = $top;
     }
 
     return $directories;

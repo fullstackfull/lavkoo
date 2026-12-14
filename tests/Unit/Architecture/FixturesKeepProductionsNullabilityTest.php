@@ -65,10 +65,10 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
     private const PRODUCTION_COLUMNS_AT_LEAST = 1800;       // 1,914 today
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 948;
+    private const DIVERGENCES_TODAY = 942;
 
-    /** How the 948 split by direction, so the docblock's two numbers are checked and not just written. */
-    private const LAXER_TODAY = 702;
+    /** How the 942 split by direction, so the docblock's two numbers are checked and not just written. */
+    private const LAXER_TODAY = 696;
     private const STRICTER_TODAY = 246;
 
     /**
@@ -77,6 +77,11 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
      * A number here is a ceiling for that file, not a target: lower it when a file is cleaned, delete the row when it
      * reaches zero, and never raise one without naming the column and why production's own nullability cannot be used.
      * One row has been raised since, and it says which column and why on the row itself.
+     *
+     * Four rows reached zero on 2026-12-14 and were deleted, which is the only way a file leaves this census: the inline
+     * `taxes` table of `TaxReportsNeedNoLooseSqlModeTest`, `StorefrontTaxApproveCommandTest`, `StorefrontTaxCommandTest`
+     * and `StorefrontTaxReadinessTest` became `TaxesTable::createOnceAndWiden()` in d42b91cf, and that owner carries
+     * production's nullability. Two more rows were lowered by the same commit and say so on the row.
      *
      * @var array<string, int>
      */
@@ -95,7 +100,8 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Support/BuildsStaffScopeWorld.php'                                                     => 23,
         'tests/Support/BuildsFulfillmentSchema.php'                                                   => 16,
         // 16 -> 15 on 2026-12-13: the five-column `digital_product_variations` this schema declared is now the owner's seven.
-        'tests/Support/BuildsStorefrontAddressSchema.php'                                             => 15,
+        // 15 -> 14 on 2026-12-14: and its own `taxes` now comes from `TaxesTable::createOnceAndWiden()` (d42b91cf).
+        'tests/Support/BuildsStorefrontAddressSchema.php'                                             => 14,
         'tests/Feature/Security/SellerApiPosOwnershipTest.php'                                        => 14,
         'tests/Feature/Storefront/OrderNotificationTestCase.php'                                      => 13,
         'tests/Support/BuildsMarketingConsentSchema.php'                                              => 13,
@@ -152,7 +158,8 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         // declaration moved to Tests\Support\ProviderFulfillmentsTable with production's own nullability.
         'tests/Feature/Security/SellerApiOrderLineOwnershipTest.php'                                  => 3,
         'tests/Feature/Security/SellerCustomerLookupsStayWithTheShopTest.php'                         => 5,
-        'tests/Feature/Security/SellerMarketGateCoversTheWholeSellerApiTest.php'                      => 5,
+        // 5 -> 4 on 2026-12-14: its inline `taxes` is now `TaxesTable::createOnceAndWiden()` (d42b91cf).
+        'tests/Feature/Security/SellerMarketGateCoversTheWholeSellerApiTest.php'                      => 4,
         'tests/Feature/Security/SocialLoginConfirmationTest.php'                                      => 5,
         'tests/Feature/Security/VendorOrderHandlerOwnershipTest.php'                                  => 5,
         'tests/Feature/SellerV3/DeliveryManOrderCountsTest.php'                                       => 5,
@@ -262,7 +269,6 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Shipping/ADeliveryFigureIsNeverBelowZeroTest.php'                              => 1,
         'tests/Feature/StaffScope/ACouponListAndANewCouponStayInTheEmployeesMarketsTest.php'          => 1,
         'tests/Feature/StaffScope/StaffShippingRoutesTest.php'                                        => 1,
-        'tests/Feature/StaffScope/TaxReportsNeedNoLooseSqlModeTest.php'                               => 1,
         'tests/Feature/Storefront/AMarketIsNotReadyWithoutShippingOfItsOwnTest.php'                   => 1,
         'tests/Feature/Storefront/AdminProductCountryTest.php'                                        => 1,
         'tests/Feature/Storefront/AdminProductCountryViewTest.php'                                    => 1,
@@ -277,9 +283,6 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Storefront/StorefrontOrderEditMoneyTest.php'                                   => 1,
         'tests/Feature/Storefront/StorefrontRecoveryLinkTest.php'                                     => 1,
         'tests/Feature/Storefront/StorefrontShippingTypeTest.php'                                     => 1,
-        'tests/Feature/Storefront/StorefrontTaxApproveCommandTest.php'                                => 1,
-        'tests/Feature/Storefront/StorefrontTaxCommandTest.php'                                       => 1,
-        'tests/Feature/Storefront/StorefrontTaxReadinessTest.php'                                     => 1,
         'tests/Feature/Wallet/MarketAnswersFromItsAccountTest.php'                                    => 1,
         'tests/Feature/Wallet/ReturnCreditTest.php'                                                   => 1,
         'tests/Feature/Wallet/VendorWithdrawClosePostTest.php'                                        => 1,
