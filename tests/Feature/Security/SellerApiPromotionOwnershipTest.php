@@ -145,6 +145,22 @@ class SellerApiPromotionOwnershipTest extends TestCase
         $this->assertTrue(DB::table('stock_clearance_products')->where('id', self::OTHER_SELLERS_CLEARANCE_ROW)->exists());
     }
 
+    /**
+     * The same hole the vendor panel had, through the API behind the seller app: the entry is the caller's own, so the ownership read
+     * passes, and the product read beside it finds nothing because the product has been deleted. `checkConditions` used to call that
+     * "nothing is wrong" and the figure was written with no rule applied.
+     */
+    public function test_an_entry_whose_product_is_gone_is_not_repriced_by_any_figure_at_all(): void
+    {
+        DB::table('products')->where('id', self::OWN_CLEARED_PRODUCT)->delete();
+
+        $response = $this->sellerApi('POST', 'clearance-sale/product-discount-update', ['product_id' => self::OWN_CLEARED_PRODUCT, 'discount_amount' => -500, 'discount_type' => 'flat']);
+
+        $this->assertSame([10.0, 1], $this->clearanceRow(self::OWN_CLEARANCE_ROW));
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertFalse($response->json('status'));
+    }
+
     // ---- coupons: changing ----
 
     public function test_a_platform_wide_admin_coupon_cannot_be_rewritten_by_a_seller(): void

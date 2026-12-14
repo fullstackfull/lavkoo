@@ -70,7 +70,13 @@ class LoginController extends BaseController
     {
         $authType = auth('admin')->id() == 1 ? 'admin' : 'employee';
         $this->adminService->logout();
-        session()->flash('success', translate('logged out successfully'));
+        // The key the vendor panel's own logout names, and the one the language files hold a translation for. This line named
+        // `'logged out successfully'` -- the same sentence written as prose rather than as a key -- and the two are different keys:
+        // `resources/lang/sa/messages.php` translates `logged_out_successfully` and holds no spaced spelling at all, so an operator
+        // reading Saudi Arabic was shown the humanised key while a seller logging out of the other panel was shown Arabic. In `ae` the
+        // spaced spelling exists and its text is ENGLISH, which is the same gap one step further on. See
+        // `Tests\Unit\Localization\BothPanelsSayGoodbyeInTheReadersLanguageTest`.
+        session()->flash('success', translate('logged_out_successfully'));
         if ($authType == 'employee') {
             return redirect('login/' . getWebConfig(name: 'employee_login_url'));
         } else {
