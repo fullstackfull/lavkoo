@@ -84,7 +84,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
     private const THE_NARROWINGS = [
         'productOfThisShop(', 'narrowQuery(', 'narrowToTheWorkingMarket(', 'narrowByOrder(', 'ownsProduct(',
         'productIdsInTheGrant(', 'theGrantAsAWhereIn(', 'marketGuard(', 'anyProductOutsideTheGrant(',
-        'ownedClearanceProduct(', 'mayReadOrder(',
+        'ownedClearanceProduct(', 'mayReadOrder(', 'narrowQueryToTheShopGrant(',
     ];
 
     /**
@@ -288,12 +288,25 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * `where('vendor_id', $vendorId)` -- and the report's own figures (visitors, sessions, revenue) are shop-wide by
      * construction, so narrowing the NAMES alone would blank a name beside a figure that still counts the market it came from,
      * which is worse than either answer. Whether that whole report should be per-market is the meaning question again, on a
-     * bigger surface. And the signed-link sheet is its own question.
+     * bigger surface.
+     *
+     * **The signed-link sheet was the fifth, and it was a missing bound.** `ProductBarcodeSheetController::show` is the one read of
+     * this API with no principal to ask: its route carries `signed:relative` alone, outside both `seller_api_auth` and
+     * `seller_market`, because the link is opened in the phone's browser, which holds no token. So `boundGrant()` is null there and
+     * `narrowQuery()` returns the query untouched -- which is why the bound had to be a new shape,
+     * {@see \App\Services\Marketplace\SellerMarketScope::narrowQueryToTheShopGrant()}, reading the SHOP's own grant by the id
+     * the signature names. A staff member is held to their own rows and never past the shop's, so a bound read from the shop's
+     * grant can only keep what minted the link was already allowed to mint. Two holes closed with it: a link minted inside the
+     * grant printed for the rest of its ten minutes after the grant was narrowed, and `api/v2/seller`'s own
+     * `barcode_generate` mints a link by the shop clause alone -- that surface is a recorded, owner-reviewed increment which may
+     * name no market at all ({@see \Tests\Feature\Security\TheLegacySellerApiIsOutsideTheMarketGateTest}), so the sheet is
+     * where its link can be bound. Driven both ways in
+     * {@see \Tests\Feature\Security\SellerMarketRowBoundTest::test_a_signed_barcode_sheet_prints_only_a_product_of_the_granted_markets()},
+     * which mints the link the way the legacy app does.
      *
      * @return list<string>
      */
     private const STILL_UNBOUND_ELSEWHERE = [
-        'ProductBarcodeSheetController::show',
         'SellerAnalyticsController::withProductNames',
         'SellerController::shop_info',
         'SellerFinanceControlController::pricingPolicy',
@@ -321,8 +334,8 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
         $this->assertSame(
             self::STILL_UNBOUND_ELSEWHERE,
             $measured,
-            'the unbound reads of the seller API are exactly the nine this test records: a new one is a gap of this commit, '
-            . 'and one that is gone is a line to delete from the list in the commit that closed it',
+            'the unbound reads of the seller API are exactly the ' . count(self::STILL_UNBOUND_ELSEWHERE) . ' this test records: a new '
+            . 'one is a gap of this commit, and one that is gone is a line to delete from the list in the commit that closed it',
         );
     }
 

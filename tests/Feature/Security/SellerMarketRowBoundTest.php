@@ -5,6 +5,7 @@ namespace Tests\Feature\Security;
 use App\Models\Product;
 use App\Models\ProductPriceChange;
 use App\Services\Marketplace\SellerMarketTotals;
+use App\Services\ProductBarcodeSheetService;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -966,6 +967,63 @@ class SellerMarketRowBoundTest extends TestCase
         $this->assertSame('not_installed', $answer->json('state'));
         $this->assertSame(0, $answer->json('total_size'));
         $this->assertSame([], $answer->json('changes'));
+    }
+
+    /**
+     * The signed barcode sheet prints a product of the granted markets and refuses one outside them (K-09).
+     *
+     * The one read of this API with no principal to ask. Its route carries `signed:relative` alone
+     * (`routes/rest_api/v3/seller.php:92`) because the link is opened in the phone's browser, which holds no token: neither
+     * `seller_api_auth` nor `seller_market` runs, so `SellerMarketScope::boundGrant()` is null and the narrowing every other read
+     * takes would return the query untouched. {@see \App\Services\Marketplace\SellerMarketScope::narrowQueryToTheShopGrant()}
+     * reads the shop's own grant by the id the signature names instead.
+     *
+     * **The link here is minted the way the LEGACY app mints it** -- straight from
+     * {@see \App\Services\ProductBarcodeSheetService::getLink()} for any product of the shop, with no market bound in front of it
+     * -- which is exactly what `api/v2/seller/products/barcode/generate` does, and what v3's own `barcode_generate` no longer does.
+     * So this case proves the bound where it has to hold: at the sheet, whatever minted the link. It also closes the window
+     * between minting and narrowing, because a link stays valid for ten minutes after it is signed.
+     */
+    public function test_a_signed_barcode_sheet_prints_only_a_product_of_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+
+        $refused = $this->get($this->barcodeSheetLinkFor(productId: self::PRODUCT_OUTSIDE));
+
+        $refused->assertStatus(404);
+        $this->assertSame('product', $refused->json('errors.0.code'), 'the sheet of another market\'s product is answered as no product at all');
+        $this->assertStringNotContainsString('CODE' . self::PRODUCT_OUTSIDE, $refused->getContent(), 'and its code is nowhere in the answer');
+    }
+
+    /** The same link for a product of the granted market is still a sheet: the bound narrows and does not simply refuse. */
+    public function test_a_signed_barcode_sheet_of_a_granted_product_is_still_printed(): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->get($this->barcodeSheetLinkFor(productId: self::PRODUCT_INSIDE))->assertStatus(200);
+    }
+
+    /** A shop granted nothing at all is narrowed by nothing, so the sheet is what it always was. */
+    public function test_a_signed_barcode_sheet_is_unchanged_for_a_shop_with_no_grant(): void
+    {
+        $this->switchMarketScopesOn();
+
+        foreach ([self::PRODUCT_INSIDE, self::PRODUCT_OUTSIDE] as $productId) {
+            $this->get($this->barcodeSheetLinkFor(productId: $productId))->assertStatus(200);
+        }
+    }
+
+    /**
+     * The link the apps are handed, signed for one product of this shop.
+     *
+     * Built by the service itself rather than written out here, so the test cannot sign a link in a shape the application does not
+     * produce -- and so a change to what the link carries breaks this with the apps rather than behind them.
+     */
+    private function barcodeSheetLinkFor(int $productId): string
+    {
+        $product = Product::withoutGlobalScopes()->findOrFail($productId);
+
+        return app(ProductBarcodeSheetService::class)->getLink(product: $product, quantity: 1);
     }
 
     /**

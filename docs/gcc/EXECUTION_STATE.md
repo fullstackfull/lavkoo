@@ -13341,6 +13341,56 @@ assertions / 0 failures / 150 skipped / 01:25.169**, against the five failures t
 list for this change -- fifteen files across `tests/Feature/Cart`, `Concurrency`, `Currency`, `Loyalty`, `Pos`, `Reports`,
 `SalesChannels`, `Security`, `Wallet` and `tests/Unit/Architecture` -- **195 / 818 / 0 failures / 13 skipped / 00:30.187**.
 
+## Round 19, hundred and sixty-first pass -- the one product read with no principal to ask
+
+`ProductBarcodeSheetController::show` was the last of the five names on the market-bound ratchet that was a missing bound
+rather than a question about what a figure means. It is now narrowed, and the narrowing had to be a new shape.
+
+**Why `narrowQuery()` could not be used.** The route is `Route::get('products/barcode/sheet', ...)->middleware('signed:relative')`
+(`routes/rest_api/v3/seller.php:92`), deliberately outside both `seller_api_auth` and `seller_market`: the app answers the
+seller a bare link, which the phone's browser opens, and a browser holds no token. So no middleware resolved a
+`SellerPrincipal`, nothing called `SellerMarketScope::bind()`, and `boundGrant()` reads null on that request --
+`narrowQuery()` would have returned the query untouched and the census would have called the method bound. The grant is
+still a fact about the shop, the rows of its own account, so it is read by seller id:
+
+    public function narrowQueryToTheShopGrant(Builder $query, int|string $sellerId, string $column = StorefrontCatalog::COLUMN): Builder
+
+`grantOfShop()` behind it is `grantInForce()` for a shop: the stored rows kept to the markets the platform serves while
+the switch is on, and the market left behind while the kill switch holds. Both narrowings now turn a grant into a clause
+through one private method, so they cannot disagree about what `[]` means or what a table without the market column does.
+
+**It can only ever narrow.** A staff member is held to their own rows and never past the shop's
+(`SellerMarketScope::grantOf()`), so whatever minted a link was held to the shop's grant or to less. Reading the SHOP's
+grant at the sheet therefore keeps what the minting surface already allowed and takes nothing else away.
+
+**Two holes closed with it, and the second is the one worth stating.** A link lasts ten minutes, so one minted inside the
+grant used to print for the rest of its life after the grant was narrowed. And the LEGACY app's mint is bound as well:
+`RestAPI/v2/seller/ProductController::barcode_generate` reads `Product::ofSeller(...)->where('id', ...)` with no market
+bound at all, where v3's own `barcode_generate` goes through `productOfThisShop()`. `api/v2/seller` is outside the market
+gate by measurement and on purpose -- `Tests\Feature\Security\TheLegacySellerApiIsOutsideTheMarketGateTest` counts its
+58 routes, reproduces the exposure on the answers, and holds that directory to naming no market at all, because binding
+it is a separate owner-reviewed increment. So the bound belongs where the sheet is actually made, and that is what this
+pass did: the driven case mints the link the way the legacy app mints it, straight from
+`ProductBarcodeSheetService::getLink()` for any product of the shop, and the sheet refuses it.
+
+**Driven**, in `Tests\Feature\Security\SellerMarketRowBoundTest`, three cases: the sheet of an ungranted market's
+product is a 404 whose `errors.0.code` is `product` and whose body carries none of that product's code; the same link for
+a granted product is still a 200; and a shop granted nothing is unchanged, both products printing. Two mutations, each
+applied alone with the source restored byte-identical after:
+
+- the bound reverted to the plain `Product::ofSeller(...)` read -- `Expected response status code [404] but received 200`;
+- the bound swapped for the ordinary request-bound `narrowQuery()` -- the same 200, which is the measurement that the
+  shop-grant read is doing the work and not the request.
+
+**Checks.** The three cases alone 3 tests / 6 assertions / 0 failures / 00:00.849. The census class after the entry was
+removed and `narrowQueryToTheShopGrant(` added to its list of narrowings: 32 / 189 / 0. `tests/Unit/Marketplace`,
+`tests/Unit/Architecture`, `tests/Feature/Marketplace` and `tests/Feature/SellerV3`: **929 / 3,650 / 0 failures / 150
+skipped / 01:24.826**.
+
+**One correction to a message I did not write.** The ratchet's failure text still said "the unbound reads of the seller
+API are exactly the nine this test records" after card 271 cut the list from nine to five. It now counts the list itself,
+so it cannot say a number the list does not hold.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
