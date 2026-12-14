@@ -14679,3 +14679,110 @@ in those directories did not move.
 **Next task for #291:** nothing of the fix. What it leaves open is the guard: no test compares a fixture's declaration of a
 table against the migration that owns it, which is why seven shapes could stand. The three owner classes are the pattern a
 guard would check against, and there is now a third one to check.
+
+---
+
+## Round 20, eleventh pass — one guard for every owned table, in place of a fourth copy (card #292)
+
+**Head at the end of this pass: `6743102c56d7875339a99a666db42aead1541fea`**, read back from GitHub and equal to local, 77 commits
+ahead of `origin/main`. All four gates green on it.
+
+Card #291 named this as what its fix left open: *no test compares a fixture's declaration of a table against the migration that
+owns it, which is why seven shapes could stand.* Reading the tree first corrected the shape of the answer. Four classes in
+`tests/Support` already own a table outright -- `SystemTaxSetupsTable` (#240), `DigitalProductVariationsTable` (#241),
+`ProviderFulfillmentsTable` (#264) and `TaxesTable` (#291) -- and three of them already had a guard of their own,
+`OneFixtureDeclares<Table>Test`, around 180 lines each asking the same four questions. `TaxesTable`, a day old, had none: a
+twelfth fixture could have declared `taxes` for itself and every test would still have passed.
+
+So the questions that are the SAME for every owner are now asked once, in
+`tests/Unit/Architecture/EveryTableAnOwnerClassOwnsIsOwnedInFactTest`, over whatever owners the tree holds -- discovered by
+reading `tests/Support/*.php` for `public static function declare(Blueprint $table)` plus an entry point, so a fifth owner is
+covered the day it lands and no fourth copy is written:
+
+| the question | what it catches |
+| --- | --- |
+| the owners are found, and each names one table | a renamed method or moved directory leaving a guard that iterates over nothing |
+| no other file under `tests/` declares an owned table | the twelfth fixture; allowances are the three per-table guards, which plant narrow tables on purpose |
+| every column an owner declares is one its migration declares | an owner inventing `tax_percentage` where production has `tax_rate` |
+| a narrow table built FIRST ends with the owner's whole shape | the shadowing itself, with the gap stated: `taxes.name`, `digital_product_variations.product_id` |
+| every owner is called by something | an owner nobody uses, and fixtures declaring its table some other way |
+
+**What it deliberately does not ask.** The type, width and nullability of a column: `HarnessColumnTypesMatchProductionTest`,
+`TheHarnessKeepsLaravelsStringLengthTest` and `FixturesKeepProductionsNullabilityTest` already hold `tests/Support` to
+production's own, through the shared rules in `Tests\Support\ColumnTypeFidelity`, and a second copy of those rules is what that
+class exists to prevent. And whether an owner declares EVERY production column: `ProviderFulfillmentsTable` leaves out the money
+block, whose precision one migration states and another widens, and `generation`, so a test may hold two shipments of one order.
+A narrower owner is a decision, and that class states its own.
+
+One reading correction worth recording: `ColumnTypeFidelity::production()` cannot see `id`, `created_at` or `updated_at`,
+because `$table->id()` and `$table->timestamps()` name no column for a scanner to read. Measured: `taxes` reports five columns,
+not seven. The guard exempts those three by name, with the reason.
+
+**Five tests, six assertions, green. Six teeth, every file restored from a byte snapshot and checksummed:**
+
+| tooth | result |
+| --- | --- |
+| a fixture declares `taxes` again | 1 failure |
+| `name` taken off `TaxesTable::declare()` | 1 |
+| `product_id` added to `WIDENABLE` **with an `addOne()` arm**, so it is really added | 1 |
+| an invented column `tax_nickname` | 2 (invented, and the shape no longer whole) |
+| `declare()` renamed, so discovery goes quiet | 1 |
+| a fifth owner class nobody calls | 1 |
+
+The third tooth is the one worth noting: putting `product_id` in `WIDENABLE` alone changed nothing, because `addOne()`'s `match`
+has a `default => null` arm. The first attempt measured the tooth, not the guard, and was corrected rather than reported.
+
+**Next task for #292:** none of its own. The three per-table guards now overlap this one on three of their cases; collapsing
+them to the table-specific facts they alone carry (the wrong defaults two fixtures inherited, the seeded row, the completeness
+each table needs) is a tidy-up, not a gap, and it would trade a working guarantee for tidiness if done carelessly.
+
+---
+
+## Round 20, twelfth pass — a KYC submission nothing could hold, and the file it left behind (card #293)
+
+**Head at the end of this pass: `16dcc91b5cfe33b9a458e69936d0e19f439c4efb`**, read back from GitHub and equal to local, 79
+commits ahead of `origin/main`. All four gates green on it.
+
+`seller_verification_documents` is one of the tables that arrive with the installation dump rather than with a migration of this
+repository -- card #290 recorded that as open, and it is why nothing in CI builds its production shape. The codebase treats its
+absence as a real state wherever it READS it: `SellerVerificationService::documentsFor()` answers an empty collection,
+`SellerCenter\Counts` leaves the pending badge at zero, the admin list runs no query. The WRITE asked nothing. `submit()` went
+straight to `SellerVerificationDocument::create()`, which on such an install is `SQLSTATE[42S02] Base table or view not found`
+-- a 500 on both of its callers, the vendor panel's `store()` and the seller app's `submit()`, which are the only two there are.
+
+**The 500 was the smaller half.** Both controllers call `storeDocumentFile()` FIRST and `submit()` second, so by the time the
+insert failed the seller's upload was already on the private `local` disk under a high-entropy name. No row would ever name it
+and nothing sweeps that directory, so every retry left another copy of up to 5 MB behind.
+
+The fix follows the idiom `Storefront\ShippingRuleDrafts` already uses for its own absent table -- `available()` plus a refusal
+carrying a language key -- in three places, each for its own reason:
+
+  * the service answers `available()`, reading the same `Schema::hasTable` its reads do, and `submit()` throws
+    `RuntimeException(self::NOT_AVAILABLE)` when it is false, so a caller added later cannot reach `create()` either;
+  * both controllers ask BEFORE storing the file -- a toast and `back()` on the panel, a 403 carrying the same `errors` shape
+    `Helpers::validationErrorProcessor()` produces on the app -- which is what stops the orphan;
+  * the screen states the reason in place of a form nothing can accept, the rule #290 set for this same screen.
+
+No migration is written for the table, on purpose: production's shape for it is in the dump, and a migration written from a
+guess would become the shape every fixture-fidelity guard compares a fixture against.
+
+**Ten tests, 27 assertions, green. Four teeth, every file restored from a byte snapshot and checksummed:** the panel's check
+removed (2 failures -- the refusal and the orphaned file), the app's (2), the service's throw (1), the screen's `@if` (1). The
+layering shows in the numbers: with a controller check gone the service's throw still catches it, so the case fails on the
+refusal's shape rather than erroring on a 500.
+
+**The mechanical net** (`which_tests_name.php`'s own file list, which the language files drag out to 60 files): **1,438 tests,
+9,641 assertions, 1 failure** -- the migration register, moved by the new test files naming column words -- then green after
+`build_migration_register.php` (12 tests, 1,199 assertions).
+
+**The refusal's words.** `verification_is_not_available_on_this_installation` has English, Saudi and UAE text. The Arabic line
+was put on the native reader's list by hand, in a `## PR 229` section that says so: `list_arabic_strings.py`'s first form reads
+the REMOTE pull request refs, so a line reaches the list only after the commit that adds it is pushed -- and
+`arabic-review-guard.php` refuses that push until the line is on the list, which is a circle. Tooth for the gate itself: with
+that section taken out the guard names both files, both line numbers and the text; with it back, green.
+
+**Next task for #293:** the list's own staleness, which this pass worked around rather than fixed. Its `Open pull requests`
+section is the 2026-12-07 run against `main` at `7df7b0f0`, three merges behind today's `47b612a9`, and its merged part stops at
+round 17. Regenerating both -- `list_arabic_strings.py <checkout>` after `git fetch origin '+refs/pull/*/head:refs/remotes/pull/*'`,
+and `--merged <base>..<head>` for what has landed since -- is a piece of work of its own, and until it is done every new Arabic
+line needs the same hand-written entry.
