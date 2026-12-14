@@ -14559,3 +14559,123 @@ storefront-sign-in net plus `tests/Unit/Security`; 567 / 2,372 / 150 skipped on 
 configuration-endpoint net. 0 failures. Four gates green on `563f43cb`.
 
 **Next task for #289:** nothing. The card is closed.
+
+---
+
+## Round 20, ninth pass — a KYC document filed under a type the gate can read (card #290)
+
+**Head at the end of this pass: `f4160c2c6b46e9ff134f4c5215dcc69a46e583e5`**, read back from GitHub and EQUAL to local.
+74 commits ahead of `origin/main` (`47b612a9`). Working tree clean.
+
+**The defect.** `SellerVerificationService::overallStatus()` groups a seller's documents by `document_type` and asks
+`$byType->get($type)` for each type `requiredDocumentTypes()` names — so the word a seller files under has to be the word
+the required list uses, character for character. Both submit paths asked for `required|string|max:60`:
+
+| surface | file | line |
+| --- | --- | --- |
+| vendor panel | `app/Http/Controllers/Vendor/Marketplace/SellerVerificationController.php` | 55 |
+| seller app (v3) | `app/Http/Controllers/RestAPI/v3/seller/SellerVerificationController.php` | 63 |
+
+So `Identity`, `id card` or `passport` were accepted, stored, listed for the admin and approvable, and the seller stayed
+`unverified` however many documents were approved. With `require_kyc_for_payout` on, `isPayoutEligible()` stayed false with
+every document approved and nothing on any screen saying why. The vendor's own form already knew the answer and could not
+enforce it: `<input list="required-doc-list">` is a **datalist**, which suggests — the browser submits whatever is typed.
+The seller app has no form of its own at all.
+
+**Built.** `SellerVerificationService::documentTypeRule(): array`, the one place either surface asks:
+
+```php
+return $required === []
+    ? ['required', 'string', 'max:60']
+    : ['required', 'string', 'max:60', Rule::in($required)];
+```
+
+The empty branch is deliberate and documented in the method: an empty `kyc_required_documents` means "require nothing",
+`overallStatus()` answers `not_required`, and a `Rule::in([])` would refuse every submission instead of none. Both
+controllers now ask `$this->verification->documentTypeRule()`, and the vendor form offers the required list as a `<select>`
+where it is non-empty, keeping the free-text box only where nothing is required.
+
+**The register that was wrong, not stale.** The two `document_type` entries came out of
+`EveryUnboundedWordIsAccountedForTest::ACCOUNTED_FOR`, where they had been excused because "the documents a market requires
+differ per market". That is an argument for taking the vocabulary **from** that market's own list, not for taking any word
+at all, and the register now says so at the position the excuse stood. The census tool
+(`which_words_one_side_bounds_alone.php`) answers 6 fields where it answered 7.
+
+**Driven.** `Tests\Feature\Security\AKycDocumentIsFiledUnderATypeTheGateCanReadTest`, 15 tests / 39 assertions, both
+surfaces in one class: `VendorPanelTestCase` for the panel, the same world plus an `auth_token` column for the v3 API. The
+table has no migration in this repository (the installation dump owns it, and the service guards every read on
+`Schema::hasTable`), so the case builds it from the model's own fillable list and casts. Five teeth, each restored from a
+byte snapshot with `md5sum -c` OK afterwards:
+
+| tooth | failures |
+| --- | --- |
+| the vendor panel asks `string\|max:60` again | 1 |
+| the seller app asks `string\|max:60` again | 2 |
+| the empty-required-set branch is dropped | 3 |
+| the length bound is dropped where nothing is required | 2 |
+| the form goes back to suggesting with a datalist | 1 |
+
+**Net.** The mechanical net (`which_tests_name.php`): 897 tests / 78,565 assertions / 0 failures, after regenerating
+`docs/gcc/MIGRATION_REGISTER.md` — the new test file joined the file counts of two columns (`expires_at`, `granted_by`),
+which is the generator's own output and nothing else. Four gates green on `f4160c2c`.
+
+**Next task for #290:** nothing. The card is closed. The one thing it did NOT settle, and is not a defect of this change:
+`seller_verification_documents` has no migration in this repository, so nothing in CI builds the production shape of the
+table and every case that needs it infers one.
+
+---
+
+## Round 20, tenth pass — the two reds CI found, on heads this round had already left behind (card #291)
+
+**Head at the end of this pass: `d42b91cf41565acbfda15fc911b8ded8cb847c97`**, read back from GitHub and EQUAL to local.
+76 commits ahead of `origin/main` (`47b612a9`). Four gates green on it.
+
+Dispatch run **49244038982** (head `027eb184`, started 08:25:50Z) reached **6 failures / 41 success / 5 skipped** with 13 jobs
+still running. All six reduce to **two** causes, and neither is in the work of the pass that was running when they appeared:
+
+| cause | jobs |
+| --- | --- |
+| a register naming a file that had stopped naming the column | SQLite `storefront-security-channels` on PHP 8.2 and 8.3; strict-mode storefront MariaDB; marketplace-and-ledger MariaDB |
+| the `taxes` fixture declaring one column of production's seven | Catalog on MariaDB 11.4.2; Catalog on MySQL 8 |
+
+**The register (`6b70ac24`).** `OrderStorefrontSnapshotTest::test_this_service_is_the_only_place_in_the_application_that_names_the_rate_column`
+named `Vendor/TransactionReportController.php`, which stopped naming `orders.currency_rate` at `67c9da8c` — the commit that
+collapsed its forty inline lines into `TransactionReportService`, which is in the register itself and reads the rate for it now.
+The entry came out with the reason and the commit written where it stood. Worth saying what the failure caught, because this
+direction of a census reads as bookkeeping: the list is only a guarantee while a name that LEAVES it fails here too.
+
+**The fixture (`d42b91cf`).** `Modules/TaxModule/app/Traits/VatTaxManagement.php:44` asks
+`Tax::where(['is_active' => 1, 'is_default' => 1])`. `BuildsProductCatalog` and `RunsBulkImport` declared `taxes` with `id`
+alone, so on MySQL that is `Unknown column 'is_active' in 'where clause'` and on SQLite it is no error at all: with no column
+of that name in scope the engine reads `"is_active"` as a string literal. Eleven fixtures declared the table, in **seven**
+shapes:
+
+| what was declared | fixtures |
+| --- | --- |
+| production's seven, correctly | `StorefrontTaxCommandTest` |
+| six: production's minus `country_code` | `BuildsStorefrontAddressSchema` |
+| the same six with `decimal(8, 2)` — six decimals narrower than `double(23, 8)` | `SellerMarketGateCoversTheWholeSellerApiTest` |
+| the same six with `decimal(8, 3)` | `StorefrontTaxApproveCommandTest`, `StorefrontTaxReadinessTest` |
+| the same six with `is_default` defaulting **true** where production defaults **false** | `TaxReportsNeedNoLooseSqlModeTest` |
+| two: `id`, `is_active` | `ProductExportCountryTest`, `BulkImportTargetsAChosenCountryTest`, `StaffBulkImportTest` |
+| one: `id` | `BuildsProductCatalog`, `RunsBulkImport` |
+
+`Tests\Support\TaxesTable` now owns it, beside `SystemTaxSetupsTable` and `DigitalProductVariationsTable` and built the same
+way: `declare()` with production's shape, `createOnceAndWiden()` for the fixture that gets there second. `name` is NOT NULL as
+production has it; the one insert in the tree that omitted it (`RunsBulkImport`, three `['id' => n]` rows) names its rows, and
+it is the one column the widening will not add to a table that already stands.
+
+**Measured on a real engine, locally.** MariaDB 10.11.14 was started in this container and `phpunit.mysql.xml` pointed at it,
+which is how CI runs these jobs. The two formerly-erroring classes: **12 tests, 32 assertions, green**. The tooth put the
+one-column table back and ran both engines in one pass: MariaDB gave CI's exact `Unknown column 'is_active' in 'WHERE'`, SQLite
+passed 12/12. `BuildsProductCatalog` was restored from a byte copy and checksummed.
+
+Then the whole group, not just the two classes that erred: `tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme`
+-- the three directories CI hands that job -- on the same MariaDB, through `phpunit.mysql.xml`: **1,148 tests, 3,274
+assertions, 0 failures and 0 errors** in 6 min 10 s, with one skip and the one pre-existing PHPUnit deprecation. That is the
+measurement that answers CI's two Catalog jobs, which reported eight errors each; the eight are gone and the other 1,146 cases
+in those directories did not move.
+
+**Next task for #291:** nothing of the fix. What it leaves open is the guard: no test compares a fixture's declaration of a
+table against the migration that owns it, which is why seven shapes could stand. The three owner classes are the pattern a
+guard would check against, and there is now a third one to check.
