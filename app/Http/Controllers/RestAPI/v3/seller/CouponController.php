@@ -8,6 +8,7 @@ use App\Http\Resources\Seller\PosCustomerResource;
 use App\Models\Coupon;
 use App\Models\User;
 use App\Services\Coupon\CouponDiscount;
+use App\Services\Coupon\CouponFigures;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Utils\Convert;
 use App\Utils\Helpers;
@@ -88,6 +89,20 @@ class CouponController extends Controller
             return response()->json(['message' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
+        // A share of a hundred per cent or more is not a share, and this route asked nothing of it: the panels refuse it and the seller
+        // app's own screen refuses it at `> 100`, so a coupon of exactly a hundred passed the form as well as the route. The OTHER rule
+        // of {@see CouponFigures} -- an amount above the minimum purchase -- is deliberately not asked here: round 15 measured its
+        // absence, left it, and recorded that which surface is right is the owner's
+        // ({@see \Tests\Feature\Coupon\SellerCouponIsStoredAtFaceValueTest::test_the_app_takes_a_flat_discount_above_the_minimum_purchase_that_the_panel_refuses}).
+        $refusal = CouponFigures::refusalForAPercentageThatIsNotAShare(
+            discountType: $request->discount_type,
+            discount: $request->discount,
+        );
+
+        if ($refusal !== null) {
+            return response()->json(['message' => translate($refusal)], 403);
+        }
+
         $coupon = new Coupon();
         $coupon->added_by = 'seller';
         $coupon->coupon_type = $request->coupon_type;
@@ -137,6 +152,16 @@ class CouponController extends Controller
             'min_purchase.required' => translate('minimum_purchase_is_required'),
 
         ]);
+
+        // The same ceiling as the store route above, asked for the same reason and leaving the same rule unasked.
+        $refusal = CouponFigures::refusalForAPercentageThatIsNotAShare(
+            discountType: $request->discount_type,
+            discount: $request->discount,
+        );
+
+        if ($refusal !== null) {
+            return response()->json(['message' => translate($refusal)], 403);
+        }
 
         $coupon = $this->findOwnCoupon(sellerId: $seller->id, id: $id);
         if (!$coupon) {

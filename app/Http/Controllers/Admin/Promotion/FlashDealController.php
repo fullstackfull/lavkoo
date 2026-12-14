@@ -8,6 +8,7 @@ use App\Contracts\Repositories\FlashDealRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\SeoMetaInfoRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Http\Requests\Admin\FlashDealAddRequest;
@@ -56,7 +57,7 @@ class FlashDealController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['deal_type' => 'flash_deal'],
             withCount: ['products' => 'products'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $flashDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'flash_deal_priority'])['value']);
         return view('admin-views.deal.flash-index', compact('flashDeals', 'flashDealPriority'));
@@ -139,7 +140,7 @@ class FlashDealController extends BaseController
             scope: "active",
             whereIn: ['id' => $flashDealProducts],
             relations: ['brand', 'category', 'seller.shop'],
-            dataLimit: getWebConfig('pagination_limit'));
+            dataLimit: PagedList::sizeOrTheShopsDefault());
 
         if (!empty($deal_id)) {
             $assignedProductIds = $this->flashDealProductRepo->getListWhere(filters: ['flash_deal_id' => $deal_id])->pluck('product_id')->toArray();

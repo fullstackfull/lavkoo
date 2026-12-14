@@ -9,6 +9,7 @@ use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Models\StockClearanceSetup;
 use App\Services\ClearanceSaleService;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\ProductService;
 use App\Services\StockClearanceProductService;
 use App\Traits\SellerOwnedRecords;
@@ -29,6 +30,7 @@ class ClearanceSaleController extends Controller
         private readonly StockClearanceSetupRepositoryInterface   $stockClearanceSetupRepo,
         private readonly ClearanceSaleService                     $clearanceSaleService,
         private readonly ProductService                           $productService,
+        private readonly SellerMarketScope                        $markets,
     )
     {
     }
@@ -37,7 +39,14 @@ class ClearanceSaleController extends Controller
     {
         $seller = $request->seller;
         $stockClearanceProducts = $this->stockClearanceProductRepo->getListWhere(
-            filters: ['added_by' => 'vendor', 'user_id' => $seller->id],
+            // A clearance row carries no market of its own -- it belongs to the market its product does -- so the bound of
+            // this request arrives as the product ids its grant reaches, and as no clause at all while it is not narrowed
+            // (K-09). Without it a token granted one market read the whole shop's clearance list.
+            filters: [
+                'added_by' => 'vendor',
+                'user_id' => $seller->id,
+                'product_ids' => $this->markets->productIdsInTheGrant(sellerId: $seller->id),
+            ],
             relations: ['product' => function ($query) {
                 return $query->with(['brand', 'category', 'seller.shop', 'clearanceSale' => function ($query) {
                     return $query;
@@ -86,6 +95,13 @@ class ClearanceSaleController extends Controller
             dataLimit: 'all'
         );
         if ($clearanceProductLists->count() < count(array_unique($productIds))) {
+            return $this->recordNotFound(code: 'product', message: 'product_not_found');
+        }
+
+        // The read above asks whose shop the product is in, which is not whose market (K-09): a token granted Saudi alone
+        // could put a Kuwaiti product of its own shop on clearance, and that writes a price. The answer is the one the shop
+        // check gives, so a product outside the grant is indistinguishable from one that is not there.
+        if ($this->markets->anyProductOutsideTheGrant($productIds)) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');
         }
 
@@ -196,7 +212,14 @@ class ClearanceSaleController extends Controller
     public function deleteAllClearanceProduct(Request $request): JsonResponse
     {
         $seller = $request->seller;
-        $this->stockClearanceProductRepo->delete(params: ['added_by' => 'vendor', 'user_id' => $seller->id]);
+        // "Remove every clearance product" is the shop's, and a token granted one market must not take another market's rows
+        // with it (K-09). `product_ids` is the bound and not a column; null while the request is not narrowed, which deletes
+        // exactly what it always deleted.
+        $this->stockClearanceProductRepo->delete(params: [
+            'added_by' => 'vendor',
+            'user_id' => $seller->id,
+            'product_ids' => $this->markets->productIdsInTheGrant(sellerId: $seller->id),
+        ]);
 
         return response()->json([
             'message' => translate('all_stock_clearance_products_removed_successfully')
@@ -251,8 +274,20 @@ class ClearanceSaleController extends Controller
         ]);
     }
 
+    /**
+     * The clearance row of this shop for the product named, or null -- including when the request's grant does not reach that
+     * product (K-09).
+     *
+     * One bound for the three methods that ask: the status switch, the discount write and the delete. Null rather than a
+     * refusal of its own, so each caller answers with the `clearance_product_not_found` it already answers, and a row of
+     * another market is indistinguishable from a row that is not there.
+     */
     private function ownedClearanceProduct(Request $request, array $relations = []): ?Model
     {
+        if ($this->markets->anyProductOutsideTheGrant([$request['product_id']])) {
+            return null;
+        }
+
         return $this->stockClearanceProductRepo->getFirstWhere(
             params: ['product_id' => $request['product_id'], 'added_by' => 'vendor', 'user_id' => $request->seller->id],
             relations: $relations,

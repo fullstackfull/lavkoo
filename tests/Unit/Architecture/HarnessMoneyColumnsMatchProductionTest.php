@@ -138,10 +138,6 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
             'count' => 4,
             'why' => 'one closure creates seventeen tables of the digital catalogue, so a column it adds belongs to all of them; `payout_amount` and `exchange_rate` are declared by no migration at all. It was five while that closure also built `digital_product_variations`, whose price it declared decimal(24,8) -- its create migration\'s precision, and not production\'s since the 2026-05-07 sweep widened every money column to decimal(40,20). That table has an owner now ({@see \Tests\Support\DigitalProductVariationsTable}), which is the only way a shared closure stops being able to get one table\'s precision wrong.',
         ],
-        'tests/Support/DigitalProductVariationsTable.php' => [
-            'count' => 2,
-            'why' => 'the price of the one table this file owns, declared twice -- once in `declare()`, which builds the table, and once in `addOne()`, which widens a narrower one. Both take a bare `Blueprint`, so no enclosing call names the table and the scan reports the table unread; what it reads of each -- `decimal(\'price\', 40, 20)` -- is production\'s own precision. The pair is checked against production by name instead, in {@see \Tests\Unit\Architecture\OneFixtureDeclaresDigitalProductVariationsTest::test_the_owner_carries_the_widened_money_precision_the_sweep_gave_production}, which reads the figure out of `ColumnTypeFidelity::production()` rather than trusting a literal. Teaching the scan that a method taking a `Blueprint` declares its own class\'s table would read both, and belongs in a change of its own.',
-        ],
     ];
 
     /** @var ?array<string, array{current: array{0: int, 1: int}, states: array<string, string>}> */

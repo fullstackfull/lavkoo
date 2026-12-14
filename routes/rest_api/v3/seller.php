@@ -82,7 +82,14 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
         Route::post('logout', [VendorLoginController::class, 'logout']);
     });
 
-    Route::group(['prefix' => 'registration', 'namespace' => 'auth'], function () {
+    /*
+     * Rate limited, for the same reason the door above it is. Creating accounts in bulk is as much an attack on this
+     * API as guessing one password, and the `api` group's own ceiling -- the operator's `api_requests_per_minute`,
+     * 3,000 a minute per client by default -- is a flood ceiling rather than a barrier. The website's seller
+     * registration already sits inside `throttle:auth` (it is nested in the `vendor/auth` group), and so does the
+     * customer's on api/v1 -- these two API doors were the ones that did not.
+     */
+    Route::group(['prefix' => 'registration', 'namespace' => 'auth', 'middleware' => ['throttle:auth']], function () {
         Route::controller(RegisterController::class)->group(function () {
             Route::post('/', 'store');
         });

@@ -40,10 +40,37 @@ use PHPUnit\Framework\TestCase;
  *
  * Whether the cited test actually proves the criterion. No test can check that; a person reads it. This checks only that a card does not
  * contradict itself, which is the failure that wastes a reader's time whether or not the citations are good.
+ *
+ * ## The one shape the rule gets wrong, and what is done about it
+ *
+ * ROUND 20, 2026-12-14: the first card appeared whose criteria are ALL met and whose `none` row is still the truest line on it, because
+ * the row is about something no criterion of the card covers. I1-09's five criteria are about push and e-mail; its `none` row is about
+ * SMS and WhatsApp, which are in section `(5) What remains` and in no criterion at all. Deleting that row would hide a real gap, and
+ * widening the rule to read what a row is ABOUT is a judgement no scan makes. So such a card is REGISTERED by name with its reason, and
+ * the register is checked in both directions: an entry whose card the scan would no longer report fails, so it cannot rot into a
+ * standing excuse. Reading I1-09 also found two clauses of the row that WERE stale -- a failed FCM send and the delivery log, both
+ * driven by `NotificationAttemptsAreStoredAndRetriedTest` -- which were corrected in the same pass, so the register holds a row that
+ * has been read rather than one that was merely excused.
  */
 class ACardNeverSaysItHasNoTestWhileItsCriteriaCiteOneTest extends TestCase
 {
     private const TRACKER = 'docs/gcc/tracker';
+
+    /**
+     * A card whose `none` row is about something none of its criteria covers, by file and card, with the reason.
+     *
+     * Keyed by the CARD and not by a line number, because a line moves whenever anything above it is edited and a register keyed on
+     * one would excuse whatever took its place.
+     *
+     * @var array<string, string>
+     */
+    private const A_NONE_ROW_ABOUT_SOMETHING_NO_CRITERION_COVERS = [
+        'axis-i-marketing-policies-and-operations.md:I1-09' => 'All five criteria are about PUSH and E-MAIL -- one referral '
+            . 'notification, one abandoned-cart reminder, a replayed business event, what every attempt stores, and a failed send '
+            . 'retried a capped number of times -- and every one of them is proven. The `none` row is about SMS and WhatsApp, which the card '
+            . 'carries in section (5) as what remains and which no criterion of it mentions, so the row and the criteria are about '
+            . 'different things and neither is stale.',
+    ];
 
     public function test_no_card_claims_no_test_while_all_its_criteria_cite_tests_that_exist(): void
     {
@@ -71,6 +98,45 @@ class ACardNeverSaysItHasNoTestWhileItsCriteriaCiteOneTest extends TestCase
 
         $this->assertGreaterThan(300, $cards, 'far fewer cards were read than the 359 of 2026-12-08: the card heading has probably changed shape');
         $this->assertGreaterThan(300, $withCriteria, 'cards are being found but their acceptance criteria are not');
+    }
+
+    public function test_every_registered_card_is_one_the_scan_would_otherwise_report(): void
+    {
+        $wouldReport = [];
+
+        foreach ($this->trackerFiles() as $file) {
+            $text = (string) file_get_contents($file);
+
+            foreach ($this->cardsIn($text) as $card) {
+                $marks = $this->criteriaMarksOf($card['body']);
+
+                if ($marks === [] || array_filter($marks, static fn (string $mark): bool => $mark !== 'MET') !== []) {
+                    continue;
+                }
+
+                if ($this->citedTestsThatExist($card['body']) === []
+                    || $this->noneRowsOf($card['body'], $text, $card['offset']) === []) {
+                    continue;
+                }
+
+                $wouldReport[] = basename($file) . ':' . $card['id'];
+            }
+        }
+
+        foreach (self::A_NONE_ROW_ABOUT_SOMETHING_NO_CRITERION_COVERS as $card => $reason) {
+            $this->assertContains(
+                $card,
+                $wouldReport,
+                "{$card} is registered as a card whose `none` row is about something no criterion covers, and the scan would not "
+                    . 'report it any more: the row or the criteria changed, so take the entry out rather than leave a standing excuse',
+            );
+            $this->assertGreaterThan(
+                120,
+                strlen($reason),
+                "{$card} is registered without a reason long enough to be one; which of its criteria the row is NOT about has to be "
+                    . 'written down, or the register is a way of silencing the guard',
+            );
+        }
     }
 
     /**
@@ -109,6 +175,10 @@ class ACardNeverSaysItHasNoTestWhileItsCriteriaCiteOneTest extends TestCase
             }
 
             if ($this->citedTestsThatExist($card['body']) === []) {
+                continue;
+            }
+
+            if (isset(self::A_NONE_ROW_ABOUT_SOMETHING_NO_CRITERION_COVERS[$file . ':' . $card['id']])) {
                 continue;
             }
 

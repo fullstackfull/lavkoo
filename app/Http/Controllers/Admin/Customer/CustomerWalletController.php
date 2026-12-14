@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Customer;
 
+use App\Enums\PagedList;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Contracts\Repositories\AddFundBonusCategoriesRepositoryInterface;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
@@ -85,7 +86,7 @@ class CustomerWalletController extends BaseController
         ];
 
         $data = $this->walletTransactionRepo->getListWhereSelect(filters: $filters, dataLimit: 'all');
-        $transactions = $this->walletTransactionRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, relations: ['user'], dataLimit: getWebConfig(name: 'pagination_limit'));
+        $transactions = $this->walletTransactionRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, relations: ['user'], dataLimit: PagedList::sizeOrTheShopsDefault());
         $customer = "all";
         if (isset($request['customer_id']) && $request['customer_id'] != 'all' && !is_null($request['customer_id']) && $request->has('customer_id')) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);

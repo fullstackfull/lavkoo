@@ -3,17 +3,22 @@
 namespace Tests\Feature\Security;
 
 use App\Models\Product;
+use App\Models\ProductPriceChange;
 use App\Services\Marketplace\SellerMarketTotals;
+use App\Services\ProductBarcodeSheetService;
 use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\GrantsSellerMarkets;
+use Tests\Support\ProviderFulfillmentsTable;
 use Tests\TestCase;
 
 /**
@@ -49,7 +54,22 @@ class SellerMarketRowBoundTest extends TestCase
     /** A product in a market no test grants, priced and stocked so a figure of it is unmistakable in any total. */
     private const PRODUCT_OUTSIDE = 977;
 
+    /** The review of the product inside the grant, and the one of the product outside it. */
+    private const REVIEW_INSIDE = 9551;
+
+    private const REVIEW_OUTSIDE = 9771;
+
+    /** The clearance setup of the shop, and the clearance row of each of its two products. */
+    private const CLEARANCE_SETUP = 9601;
+
+    private const CLEARANCE_INSIDE = 9611;
+
+    private const CLEARANCE_OUTSIDE = 9612;
+
     private const PRODUCT_INSIDE = 955;
+
+    /** A second product of the granted market, so a cart can hold a digital line that is not its last line. */
+    private const SECOND_PRODUCT_INSIDE = 956;
 
     /** The restock request of the product in the ungranted market: the only row of the three restock endpoints that names it. */
     private const RESTOCK_OUTSIDE = 8801;
@@ -75,9 +95,37 @@ class SellerMarketRowBoundTest extends TestCase
         $this->createTheSellerLedger();
         $this->createTheDigitalCatalogueTables();
         $this->createTheSellerCentreTables();
+        $this->createTheReviewTables();
+        $this->createTheClearanceTables();
 
         $this->insertSellerProduct(id: self::PRODUCT_INSIDE, sellerId: self::SELLER, market: 'SA', stock: 5, unitPrice: 10);
         $this->insertSellerProduct(id: self::PRODUCT_OUTSIDE, sellerId: self::SELLER, market: self::UNGRANTED_MARKET, stock: 777, unitPrice: 99999);
+
+        // One review on each of the shop's two products. A review carries no market of its own, so which of these a token reaches
+        // is decided entirely by the product the endpoint reads through.
+        DB::table('reviews')->insert([
+            ['id' => self::REVIEW_INSIDE, 'product_id' => self::PRODUCT_INSIDE, 'customer_id' => 1, 'comment' => 'in the grant', 'rating' => 5, 'status' => 1],
+            ['id' => self::REVIEW_OUTSIDE, 'product_id' => self::PRODUCT_OUTSIDE, 'customer_id' => 1, 'comment' => 'outside the grant', 'rating' => 1, 'status' => 1],
+        ]);
+
+        // The shop's clearance sale: one setup and one row per product. Like a review, a clearance row carries no market of
+        // its own, so which of these a token reaches is decided by the product the endpoint reads through.
+        DB::table('stock_clearance_setups')->insert([
+            'id' => self::CLEARANCE_SETUP, 'setup_by' => 'vendor', 'user_id' => self::SELLER, 'is_active' => 1,
+            'discount_type' => 'percentage', 'discount_amount' => 5,
+        ]);
+        DB::table('stock_clearance_products')->insert([
+            [
+                'id' => self::CLEARANCE_INSIDE, 'added_by' => 'vendor', 'user_id' => self::SELLER,
+                'setup_id' => self::CLEARANCE_SETUP, 'product_id' => self::PRODUCT_INSIDE, 'is_active' => 1,
+                'discount_type' => 'percentage', 'discount_amount' => 5,
+            ],
+            [
+                'id' => self::CLEARANCE_OUTSIDE, 'added_by' => 'vendor', 'user_id' => self::SELLER,
+                'setup_id' => self::CLEARANCE_SETUP, 'product_id' => self::PRODUCT_OUTSIDE, 'is_active' => 1,
+                'discount_type' => 'percentage', 'discount_amount' => 5,
+            ],
+        ]);
     }
 
     protected function tearDown(): void
@@ -85,6 +133,13 @@ class SellerMarketRowBoundTest extends TestCase
         // The clock is put back whether or not a case moved it: a frozen clock left behind narrows the next test's
         // windows, and a suite that passes only when it runs first is worse than one that fails.
         Carbon::setTestNow();
+
+        // Created by one case only, and dropped whether or not that case reached its own last line.
+        Schema::dropIfExists('provider_fulfillments');
+
+        // The same, for the recorder's table: one case needs it there and one needs it absent, so neither setUp nor tearDown
+        // may assume which.
+        Schema::dropIfExists('product_price_changes');
 
         $this->dropTheSellerCentreTables();
         $this->dropTheMarketGrantTable();
@@ -104,11 +159,23 @@ class SellerMarketRowBoundTest extends TestCase
      * Every shape of reading one order by its id. Each is a route of its own, and before this each answered 200 with another
      * market's record while `orders/list` on the same token refused it.
      *
+     * The last was added when the source census was corrected rather than when a bound was: `OrderController::details` and
+     * `::shipmentHolds` already refused on `SellerMarketScope::mayReadOrder()`, and
+     * {@see \Tests\Unit\Architecture\TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest} had been reading
+     * `OrderDetail::ofSeller()` as a product read with no narrowing. `details` has exactly one route of its own
+     * (`routes/rest_api/v3/seller.php:229`, `orders/{id}`) -- measured: `orders/details/{id}` is not one, because
+     * `products/details/{id}` at line 179 belongs to the product controller.
+     *
      * @return array<string, array{0: string}>
      */
     public static function singleOrderReads(): array
     {
-        return ['the order detail' => ['%d'], 'its financial breakdown' => ['%d/breakdown'], 'its invoice' => ['%d/invoice']];
+        return [
+            'the order detail' => ['%d'],
+            'its financial breakdown' => ['%d/breakdown'],
+            'its invoice' => ['%d/invoice'],
+            'why its shipment is held' => ['%d/shipment-holds'],
+        ];
     }
 
     #[DataProvider('singleOrderReads')]
@@ -131,6 +198,42 @@ class SellerMarketRowBoundTest extends TestCase
                 "orders/{$shape} must carry nothing of an order in a market the token was not granted",
             );
         }
+    }
+
+    /**
+     * The reason a shipment is held is written by the dispatcher and says why a seller's parcel has not left. It belongs to the
+     * order, so a token granted Saudi alone must not be told why a Kuwaiti order of the same shop is held -- and a 404 alone
+     * would not show that: `SellerHeldShipments::ofOrder()` answers an empty list when the table is absent, so a case with no
+     * held rows at all passes whether the bound is there or not. This one puts a hold on each side of the grant and names the
+     * text.
+     */
+    public function test_the_reason_a_shipment_is_held_is_told_only_for_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+        ProviderFulfillmentsTable::createFresh();
+
+        DB::table('provider_fulfillments')->insert([
+            ProviderFulfillmentsTable::aShipmentOf(orderId: 101, holdReason: 'held_inside_the_grant'),
+            ProviderFulfillmentsTable::aShipmentOf(orderId: 102, holdReason: 'held_outside_the_grant'),
+        ]);
+
+        $inside = $this->sellerApi('get', 'orders/101/shipment-holds');
+
+        $inside->assertStatus(200);
+        $this->assertSame(
+            ['held_inside_the_grant'],
+            array_column((array) $inside->json('holds'), 'reason_code'),
+            'the hold of an order the grant reaches is told',
+        );
+
+        $outside = $this->sellerApi('get', 'orders/102/shipment-holds');
+
+        $outside->assertStatus(404);
+        $this->assertStringNotContainsString(
+            'held_outside_the_grant',
+            $outside->getContent(),
+            'why another market\'s shipment is held is not told to a token that was not granted that market',
+        );
     }
 
     public function test_the_order_detail_answers_exactly_the_orders_the_order_list_answers(): void
@@ -215,6 +318,160 @@ class SellerMarketRowBoundTest extends TestCase
             [self::PRODUCT_INSIDE],
             array_column((array) $answer->json('products'), 'id'),
             "products/{$list} must hold the granted market and nothing else",
+        );
+    }
+
+    /**
+     * The shop's review surface: a list and two writes, each of which reached a review through the shop clause alone
+     * (`Product::ofSeller()`, or `added_by`/`user_id` written out), so a token granted one market read and altered the reviews of
+     * the shop's products in every other market. A review hangs off a product and carries no market itself, which is why these
+     * three could not be closed by the route gate: the gate refuses a request that NAMES an ungranted market and this one names
+     * none.
+     */
+    public function test_the_review_list_holds_only_the_granted_markets_reviews(): void
+    {
+        $this->grantSaudiAlone();
+
+        $answer = $this->sellerApi('get', 'shop-product-reviews?limit=50&offset=1');
+
+        $answer->assertStatus(200);
+        $this->assertSame(
+            [self::REVIEW_INSIDE],
+            array_column((array) $answer->json('reviews'), 'id'),
+            'the review list must hold the granted market and nothing else',
+        );
+    }
+
+    /**
+     * The same list with a search term, which is a second query of its own and had the same hole twice over: the product-id list
+     * the term is resolved to, and the `whereHas` the reviews are read through. The term is a word in BOTH products' names
+     * (`insertSellerProduct` names them "Product <id>"), so what narrows the answer is the bound and not the search.
+     */
+    public function test_the_searched_review_list_holds_only_the_granted_markets_reviews(): void
+    {
+        $this->grantSaudiAlone();
+
+        $answer = $this->sellerApi('get', 'shop-product-reviews?limit=50&offset=1&search=Product');
+
+        $answer->assertStatus(200);
+        $this->assertSame(
+            [self::REVIEW_INSIDE],
+            array_column((array) $answer->json('reviews'), 'id'),
+            'the searched review list must hold the granted market and nothing else',
+        );
+    }
+
+    public function test_approving_a_review_of_another_market_changes_nothing(): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->sellerApi('get', 'shop-product-reviews-status?id=' . self::REVIEW_INSIDE . '&status=0')->assertStatus(200);
+        $this->assertSame(0, (int) DB::table('reviews')->where('id', self::REVIEW_INSIDE)->value('status'));
+
+        $this->sellerApi('get', 'shop-product-reviews-status?id=' . self::REVIEW_OUTSIDE . '&status=0')->assertStatus(404);
+        $this->assertSame(
+            1,
+            (int) DB::table('reviews')->where('id', self::REVIEW_OUTSIDE)->value('status'),
+            "a review of a market outside the grant keeps the status it had",
+        );
+    }
+
+    public function test_replying_to_a_review_of_another_market_writes_no_reply(): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->sellerApi('post', 'shop-product-reviews-reply', ['review_id' => self::REVIEW_INSIDE, 'reply_text' => 'thank you'])
+            ->assertStatus(200);
+        $this->assertSame(1, DB::table('review_replies')->where('review_id', self::REVIEW_INSIDE)->count());
+
+        $this->sellerApi('post', 'shop-product-reviews-reply', ['review_id' => self::REVIEW_OUTSIDE, 'reply_text' => 'thank you'])
+            ->assertStatus(404);
+        $this->assertSame(
+            0,
+            DB::table('review_replies')->where('review_id', self::REVIEW_OUTSIDE)->count(),
+            'a reply is not written to a review of a market the token cannot read',
+        );
+    }
+
+    /**
+     * The shop's clearance sale: a list, three writes that each name one product, and a delete that names none.
+     *
+     * Every one of them reached its row through `added_by`/`user_id` -- the shop clause -- and a clearance row names a product
+     * rather than a market, so a token granted Saudi alone read, altered and DELETED the clearance rows of the shop's products
+     * in every other market. The shop-wide delete is the worst of the five: one call took another market's prices off sale.
+     */
+    public function test_the_clearance_list_holds_only_the_granted_markets_rows(): void
+    {
+        $this->grantSaudiAlone();
+
+        $answer = $this->sellerApi('get', 'clearance-sale/product-list?limit=50&offset=1');
+
+        $answer->assertStatus(200);
+        $this->assertSame(
+            [self::CLEARANCE_INSIDE],
+            array_column((array) $answer->json('products'), 'id'),
+            'the clearance list must hold the granted market and nothing else',
+        );
+        $this->assertSame(1, $answer->json('total_size'), 'the count answered is the count of the rows answered');
+    }
+
+    public function test_putting_a_product_of_another_market_on_clearance_writes_nothing(): void
+    {
+        $this->grantSaudiAlone();
+        DB::table('stock_clearance_products')->delete();
+
+        $this->sellerApi('post', 'clearance-sale/product-add', [
+            'products' => [['id' => self::PRODUCT_OUTSIDE, 'discount_amount' => 5, 'discount_type' => 'percentage']],
+        ])->assertStatus(404);
+
+        $this->assertSame(
+            0,
+            DB::table('stock_clearance_products')->count(),
+            'a product of a market outside the grant is not put on clearance: a clearance row moves a price',
+        );
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: array<string, mixed>}>
+     */
+    public static function clearanceWritesThatNameOneProduct(): array
+    {
+        return [
+            'the status switch' => ['product-status-update', ['is_active' => 0]],
+            'the discount write' => ['product-discount-update', ['discount_amount' => 50, 'discount_type' => 'percentage']],
+            'the delete' => ['product-delete', []],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('clearanceWritesThatNameOneProduct')]
+    public function test_a_clearance_write_naming_another_markets_product_changes_nothing(string $route, array $payload): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->sellerApi('post', 'clearance-sale/' . $route, $payload + ['product_id' => self::PRODUCT_OUTSIDE])
+            ->assertStatus(404);
+
+        $row = DB::table('stock_clearance_products')->where('id', self::CLEARANCE_OUTSIDE)->first();
+
+        $this->assertNotNull($row, 'the clearance row of a market outside the grant is still there');
+        $this->assertSame(1, (int) $row->is_active, 'it is still on sale');
+        $this->assertSame(5.0, (float) $row->discount_amount, 'it still carries the discount it carried');
+    }
+
+    public function test_removing_every_clearance_product_removes_only_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->sellerApi('post', 'clearance-sale/all-product-delete')->assertStatus(200);
+
+        $this->assertSame(
+            [self::CLEARANCE_OUTSIDE],
+            DB::table('stock_clearance_products')->orderBy('id')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(),
+            '"remove every clearance product" is the granted markets\' every, and not the shop\'s: one call took the prices '
+            . 'of every other market off sale',
         );
     }
 
@@ -659,6 +916,167 @@ class SellerMarketRowBoundTest extends TestCase
         $this->assertSame(1, $answer->json('delivered.lines'));
         $this->assertStringNotContainsString('55555', $answer->getContent(), 'no figure of a market the token was refused is in the answer');
         $this->assertStringNotContainsString('111110', $answer->getContent(), 'nor the sum of them');
+    }
+
+    /**
+     * The shop's own pricing history, which is a ROW PER PRICE CHANGE naming the product it moved -- so unlike a figure about the
+     * shop, every row of it belongs to exactly one market. A token granted Saudi alone was answered the previous price, the new
+     * price, who changed it and why for the same shop's products in every other market: the only clause this read carried was
+     * the shop's own (`products.added_by = 'seller'` and `products.user_id`), and a shop is in all six.
+     *
+     * The row outside the grant carries this seller's own id in `product_price_changes.seller_id` on purpose. The shop is
+     * satisfied by it, so only the market bound can keep that row out of the answer, and a bound removed here fails the case
+     * rather than being covered for by the shop clause.
+     */
+    public function test_the_price_history_holds_only_the_products_of_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+        $this->createTheRecordersPriceChangeTable();
+        $this->recordAPriceChange(productId: self::PRODUCT_INSIDE, previousPrice: 10, newPrice: 12, reason: 'inside_the_grant');
+        $this->recordAPriceChange(productId: self::PRODUCT_OUTSIDE, previousPrice: 77777, newPrice: 88888, reason: 'outside_the_grant');
+
+        $answer = $this->sellerApi('get', 'seller-center/finance/price-changes')->assertStatus(200);
+
+        $this->assertSame('ok', $answer->json('state'));
+        $this->assertSame(1, $answer->json('total_size'), 'one of the two changes is readable, not both');
+        $this->assertSame(
+            [self::PRODUCT_INSIDE],
+            array_column($answer->json('changes'), 'product_id'),
+            'and it is the change on the product of the granted market',
+        );
+        $this->assertStringNotContainsString('88888', $answer->getContent(), 'no price of a market the token was refused is in the answer');
+        $this->assertStringNotContainsString('outside_the_grant', $answer->getContent(), 'nor the reason it was changed');
+    }
+
+    /**
+     * And the same screen where the recorder's table has never been created -- which is every installation this repository can
+     * build on its own, because no migration here creates `product_price_changes`. `PriceChangeRecorder::record()` and
+     * `PricingRiskProducer::extremeChanges()` both ask `Schema::hasTable` and do nothing without it; this read did not, so the
+     * route was a 500 rather than an answer.
+     *
+     * `not_installed` rather than an empty page: an empty page says this shop's prices have never changed, which is a different
+     * claim and a false one.
+     */
+    public function test_a_price_history_with_no_table_behind_it_is_answered_rather_than_thrown(): void
+    {
+        $this->grantSaudiAlone();
+        Schema::dropIfExists('product_price_changes');
+
+        $answer = $this->sellerApi('get', 'seller-center/finance/price-changes')->assertStatus(200);
+
+        $this->assertSame('not_installed', $answer->json('state'));
+        $this->assertSame(0, $answer->json('total_size'));
+        $this->assertSame([], $answer->json('changes'));
+    }
+
+    /**
+     * The signed barcode sheet prints a product of the granted markets and refuses one outside them (K-09).
+     *
+     * The one read of this API with no principal to ask. Its route carries `signed:relative` alone
+     * (`routes/rest_api/v3/seller.php:92`) because the link is opened in the phone's browser, which holds no token: neither
+     * `seller_api_auth` nor `seller_market` runs, so `SellerMarketScope::boundGrant()` is null and the narrowing every other read
+     * takes would return the query untouched. {@see \App\Services\Marketplace\SellerMarketScope::narrowQueryToTheShopGrant()}
+     * reads the shop's own grant by the id the signature names instead.
+     *
+     * **The link here is minted the way the LEGACY app mints it** -- straight from
+     * {@see \App\Services\ProductBarcodeSheetService::getLink()} for any product of the shop, with no market bound in front of it
+     * -- which is exactly what `api/v2/seller/products/barcode/generate` does, and what v3's own `barcode_generate` no longer does.
+     * So this case proves the bound where it has to hold: at the sheet, whatever minted the link. It also closes the window
+     * between minting and narrowing, because a link stays valid for ten minutes after it is signed.
+     */
+    public function test_a_signed_barcode_sheet_prints_only_a_product_of_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+
+        $refused = $this->get($this->barcodeSheetLinkFor(productId: self::PRODUCT_OUTSIDE));
+
+        $refused->assertStatus(404);
+        $this->assertSame('product', $refused->json('errors.0.code'), 'the sheet of another market\'s product is answered as no product at all');
+        $this->assertStringNotContainsString('CODE' . self::PRODUCT_OUTSIDE, $refused->getContent(), 'and its code is nowhere in the answer');
+    }
+
+    /** The same link for a product of the granted market is still a sheet: the bound narrows and does not simply refuse. */
+    public function test_a_signed_barcode_sheet_of_a_granted_product_is_still_printed(): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->get($this->barcodeSheetLinkFor(productId: self::PRODUCT_INSIDE))->assertStatus(200);
+    }
+
+    /** A shop granted nothing at all is narrowed by nothing, so the sheet is what it always was. */
+    public function test_a_signed_barcode_sheet_is_unchanged_for_a_shop_with_no_grant(): void
+    {
+        $this->switchMarketScopesOn();
+
+        foreach ([self::PRODUCT_INSIDE, self::PRODUCT_OUTSIDE] as $productId) {
+            $this->get($this->barcodeSheetLinkFor(productId: $productId))->assertStatus(200);
+        }
+    }
+
+    /**
+     * The link the apps are handed, signed for one product of this shop.
+     *
+     * Built by the service itself rather than written out here, so the test cannot sign a link in a shape the application does not
+     * produce -- and so a change to what the link carries breaks this with the apps rather than behind them.
+     */
+    private function barcodeSheetLinkFor(int $productId): string
+    {
+        $product = Product::withoutGlobalScopes()->findOrFail($productId);
+
+        return app(ProductBarcodeSheetService::class)->getLink(product: $product, quantity: 1);
+    }
+
+    /**
+     * The recorder's own table, created by no migration in this repository: {@see \App\Services\Marketplace\PriceChangeRecorder}
+     * writes it where the installation has it and does nothing where it has not. The columns are the model's own
+     * ({@see ProductPriceChange}) in the money shape the rest of this platform uses, decimal(40,20).
+     *
+     * Created by the case that reads rows, not in setUp, so that the case asking what an installation WITHOUT it is answered
+     * has an installation without it. Dropped in tearDown either way.
+     */
+    private function createTheRecordersPriceChangeTable(): void
+    {
+        Schema::dropIfExists('product_price_changes');
+
+        Schema::create('product_price_changes', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->decimal('previous_price', 40, 20)->nullable();
+            $table->decimal('new_price', 40, 20);
+            $table->decimal('previous_discount', 40, 20)->nullable();
+            $table->decimal('new_discount', 40, 20)->nullable();
+            $table->string('previous_discount_type')->nullable();
+            $table->string('new_discount_type')->nullable();
+            $table->string('source');
+            $table->string('reason')->nullable();
+            $table->string('actor_type')->nullable();
+            $table->unsignedBigInteger('actor_id')->nullable();
+            $table->string('actor_name')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /** One recorded move, written as the recorder writes it: the shop's own id on the row, whatever market its product is in. */
+    private function recordAPriceChange(int $productId, float $previousPrice, float $newPrice, string $reason): void
+    {
+        DB::table('product_price_changes')->insert([
+            'product_id' => $productId,
+            'seller_id' => self::SELLER,
+            'previous_price' => $previousPrice,
+            'new_price' => $newPrice,
+            'previous_discount' => null,
+            'new_discount' => null,
+            'previous_discount_type' => null,
+            'new_discount_type' => null,
+            'source' => ProductPriceChange::SOURCE_SELLER_UI,
+            'reason' => $reason,
+            'actor_type' => 'seller',
+            'actor_id' => self::SELLER,
+            'actor_name' => 'The shop itself',
+            'created_at' => '2026-11-01 10:00:00',
+            'updated_at' => '2026-11-01 10:00:00',
+        ]);
     }
 
     /**
@@ -1152,6 +1570,116 @@ class SellerMarketRowBoundTest extends TestCase
             array_column((array) $this->sellerApi('get', 'pos/product-list?limit=50&offset=1&name=Product')->json('products'), 'id'),
             'and a search in the till is bound too',
         );
+    }
+
+    /**
+     * The three reads the till takes through a POSTED id, which the bound had been put on none of: pricing a cart, deciding whether
+     * a sale needs a customer, and selling. The grant and not the working market, for the reason the scan gives beside its own
+     * bound -- a cart line names a product id the caller already holds, as a barcode does.
+     */
+    public function test_the_tills_cart_is_priced_only_within_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+
+        $refused = $this->sellerApi('post', 'pos/get-tax-amount', $this->tillCart([self::PRODUCT_OUTSIDE]));
+
+        $this->assertSame(404, $refused->getStatusCode(), 'a cart line of another market is not priced');
+        $this->assertNull($refused->json('modified_cart'), 'and no line of it comes back priced');
+        $this->assertStringNotContainsString('99999', $refused->getContent(), 'and no price of another market is quoted');
+
+        $priced = $this->sellerApi('post', 'pos/get-tax-amount', $this->tillCart([self::PRODUCT_INSIDE]));
+
+        $this->assertSame(200, $priced->getStatusCode(), 'the granted market is still priced exactly as it was');
+        $this->assertSame([self::PRODUCT_INSIDE], array_column((array) $priced->json('modified_cart'), 'id'));
+    }
+
+    public function test_a_till_sale_of_another_markets_product_writes_nothing(): void
+    {
+        $this->grantSaudiAlone();
+        $before = [DB::table('orders')->count(), DB::table('order_details')->count()];
+
+        $answer = $this->sellerApi('post', 'pos/place-order', [
+            'customer_id' => 0, 'payment_method' => 'cash', 'paid_amount' => 999999,
+            'cart' => [$this->tillLine(self::PRODUCT_OUTSIDE)], 'modified_cart' => [$this->tillLine(self::PRODUCT_OUTSIDE)],
+        ]);
+
+        $this->assertTrue((bool) $answer->json('product_not_available'), 'a product of another market is not sellable at this till');
+        $this->assertSame(
+            $before,
+            [DB::table('orders')->count(), DB::table('order_details')->count()],
+            'and no order and no line is written for it',
+        );
+        $this->assertSame(777, (int) DB::table('products')->where('id', self::PRODUCT_OUTSIDE)->value('current_stock'), 'its stock is untouched');
+    }
+
+    /**
+     * The walk-in gate asks whether the cart holds a DIGITAL product, because a file has to be sent somewhere and a sale with no
+     * customer has no address. Two things were wrong with the asking: it examined only the last line of the cart, and it examined
+     * products of markets the token may not read.
+     */
+    public function test_a_digital_line_that_is_not_the_last_line_still_makes_the_till_ask_for_a_customer(): void
+    {
+        $this->grantSaudiAlone();
+        DB::table('products')->where('id', self::PRODUCT_INSIDE)->update(['product_type' => 'digital']);
+        $this->insertSellerProduct(id: self::SECOND_PRODUCT_INSIDE, sellerId: self::SELLER, market: 'SA', stock: 5, unitPrice: 10);
+        $before = [DB::table('orders')->count(), DB::table('order_details')->count()];
+
+        $lines = [$this->tillLine(self::PRODUCT_INSIDE), $this->tillLine(self::SECOND_PRODUCT_INSIDE)];
+        $answer = $this->sellerApi('post', 'pos/place-order', [
+            'customer_id' => 0, 'payment_method' => 'cash', 'paid_amount' => 999999, 'cart' => $lines, 'modified_cart' => $lines,
+        ]);
+
+        $this->assertTrue(
+            (bool) $answer->json('checkProductTypeForWalkingCustomer'),
+            'a digital product in any position of the cart makes a nameless sale ask for a customer, not only in the last',
+        );
+        $this->assertSame(
+            $before,
+            [DB::table('orders')->count(), DB::table('order_details')->count()],
+            'and nothing is sold: the gate is above the write, so a cart that has to name a customer writes no order',
+        );
+    }
+
+    public function test_the_type_of_a_product_in_another_market_decides_nothing_at_the_till(): void
+    {
+        $this->grantSaudiAlone();
+        DB::table('products')->where('id', self::PRODUCT_OUTSIDE)->update(['product_type' => 'digital']);
+
+        $answer = $this->sellerApi('post', 'pos/place-order', [
+            'customer_id' => 0, 'payment_method' => 'cash', 'paid_amount' => 999999,
+            'cart' => [$this->tillLine(self::PRODUCT_OUTSIDE)], 'modified_cart' => [$this->tillLine(self::PRODUCT_OUTSIDE)],
+        ]);
+
+        $this->assertNull(
+            $answer->json('checkProductTypeForWalkingCustomer'),
+            'the till does not read the type of a product this token may not read: answering this says the cart holds a digital '
+            . 'product, which is a fact about a row of another market',
+        );
+        $this->assertTrue((bool) $answer->json('product_not_available'), 'the sale is refused for what it is: a product this till cannot sell');
+    }
+
+    /**
+     * The cart line shape the seller app's till posts, as `SellerApiPosOwnershipTest` records it: `extra_discount_type` is the
+     * closed pair the app's own dropdown offers, and the line carries the figures `getOrderDetailsAddData()` reads.
+     *
+     * @param list<int> $productIds
+     * @return array<string, mixed>
+     */
+    private function tillCart(array $productIds): array
+    {
+        return [
+            'cart' => array_map(fn (int $productId): array => $this->tillLine($productId), $productIds),
+            'coupon_discount_amount' => 0, 'extra_discount' => 0, 'extra_discount_type' => 'amount',
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function tillLine(int $productId): array
+    {
+        return [
+            'id' => $productId, 'quantity' => 1, 'variant' => null, 'variant_key' => null, 'digital_variation_price' => 0,
+            'price' => 10, 'discounted_price' => 10, 'discount' => 0, 'applied_tax_amount' => 0, 'variation' => [],
+        ];
     }
 
     /** The rendered contents of the spreadsheet a request downloaded: what the file would actually carry. */

@@ -7,6 +7,7 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Contracts\Repositories\WithdrawalMethodRepositoryInterface;
 use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
+use App\Enums\PagedList;
 use App\Exports\VendorWithdrawRequest;
 use App\Http\Controllers\BaseController;
 use App\Services\VendorWalletService;
@@ -66,7 +67,7 @@ class WithdrawController extends BaseController
             searchValue: requestString('search') ?: null ?? null,
             filters: array_merge(['vendorId' => $vendorId], $filters ?? []),
             relations: ['seller'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
         $defaultMethods = $this->vendorWithdrawMethodInfoRepo->getListWhere(
@@ -161,7 +162,7 @@ class WithdrawController extends BaseController
                 'whereNull' => 'delivery_man_id',
             ],
             relations: ['seller'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return response()->json([
             'view' => view('vendor-views.withdraw._table', compact('withdrawRequests'))->render(),

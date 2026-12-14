@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer\Auth;
 use App\Enums\SessionKey;
 use Carbon\Carbon;
 use App\Models\User;
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
 use App\Utils\RequestText;
 use App\Utils\SMSModule;
@@ -82,13 +83,12 @@ class ForgotPasswordController extends Controller
 
         session()->put('forgot_password_identity', $request['identity']);
         $verificationBy = 'phone';
-        $otpIntervalTime = getWebConfig(name: 'otp_resend_time') ?? 1;
         $smsErrorMsg = translate('something_went_wrong.') . ' ' . translate('please_try_again_after_sometime');
 
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['identity']]);
 
-        if (isset($OTPVerificationData) && Carbon::parse($OTPVerificationData->created_at)->diffInSeconds() < $otpIntervalTime) {
-            $time = $otpIntervalTime - Carbon::parse($OTPVerificationData->created_at)->diffInSeconds();
+        if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData->created_at)) {
+            $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($OTPVerificationData->created_at);
             Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
             return back();
         } else {
@@ -191,10 +191,9 @@ class ForgotPasswordController extends Controller
         $customer = $this->customerPasswordResetService->findCustomer(identity: base64_decode(RequestText::of($request['identity'])));
         if ($customer) {
             $tokenInfo = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $customer['phone']]);
-            $otpIntervalTime = getWebConfig(name: 'otp_resend_time') ?? 1;
 
-            if (isset($tokenInfo) && Carbon::parse($tokenInfo->updated_at)->diffInSeconds() < $otpIntervalTime) {
-                $time = $otpIntervalTime - Carbon::parse($tokenInfo->updated_at)->diffInSeconds();
+            if (isset($tokenInfo) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($tokenInfo->updated_at)) {
+                $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($tokenInfo->updated_at);
                 Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
                 return redirect()->back();
             } else {
@@ -275,7 +274,7 @@ class ForgotPasswordController extends Controller
             return redirect()->route('customer.auth.recover-password');
         }
 
-        $otp_resend_time = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+        $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
         $token_time = Carbon::parse($token_info->created_at);
         $convert_time = $token_time->addSeconds((int)$otp_resend_time);
         $time_count = $convert_time > Carbon::now() ? Carbon::now()->diffInSeconds($convert_time) : 0;
@@ -409,7 +408,7 @@ class ForgotPasswordController extends Controller
         $identity = base64_decode(RequestText::of($request['identity']));
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $maxOTPHitTime = getWebConfig(name: 'otp_resend_time') ?? 60; // seconds
+        $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
         $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
         $verificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity]);
         $customer = $this->customerPasswordResetService->findCustomer(identity: $identity);

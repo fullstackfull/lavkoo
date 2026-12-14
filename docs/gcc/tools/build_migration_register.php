@@ -24,6 +24,14 @@
  */
 
 const REPOSITORY_ROOT = __DIR__ . '/../../..';
+
+/**
+ * How a test file names a thing: as a whole identifier, with no letter, digit or underscore either side of it.
+ *
+ * `tests/Unit/Ci/MigrationRegisterIsCompleteTest` reads this out of this file and applies it to the new-table rows itself, so the rule
+ * is declared once and checked against the register rather than trusted.
+ */
+const NAMES_IT = '/(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])/';
 const REGISTER = 'docs/gcc/MIGRATION_REGISTER.md';
 const BOUNDARY = '2026_11_07';
 const BASELINE = '698aa1e';
@@ -643,7 +651,15 @@ function rollbackShape(string $body, string $source, string $path): array
     return ['restores by its own statements', ''];
 }
 
-/** Every file under `tests/` keyed by path, read once: the verification column is which of them name the thing a migration made. */
+/**
+ * Every file under `tests/` keyed by path, read once and with its COMMENTS REMOVED: the verification column is which of them name the
+ * thing a migration made, and a sentence about a column is not a test of it.
+ *
+ * The stripping is the half that was missing. Before it, `str_contains($source, $name)` counted any file whose prose happened to carry
+ * the word: 727 of 1,885 files were credited with verifying the `storefront` column, and the docblock of a route census -- which creates
+ * no table and runs no migration -- was counted for `prefix` because it quoted `['prefix' => 'registration']` while explaining a route
+ * group. A column name inside a docblock says what a file is ABOUT; only the code says what it touches.
+ */
 function testSources(): array
 {
     $sources = [];
@@ -652,24 +668,52 @@ function testSources(): array
 
     foreach ($directory as $file) {
         if ($file->isFile() && str_ends_with((string) $file->getFilename(), '.php')) {
-            $sources[(string) $file->getPathname()] = (string) file_get_contents((string) $file->getPathname());
+            $sources[(string) $file->getPathname()] = withoutComments((string) file_get_contents((string) $file->getPathname()));
         }
     }
 
     return $sources;
 }
 
-/** How many test files name this thing, and the shortest path among them, which is the one a reader opens first. */
-function verifiedBy(array $names, array $tests): array
+/** One PHP source with every comment and docblock replaced by a newline, so that prose cannot name a column. */
+function withoutComments(string $source): string
+{
+    $code = '';
+
+    foreach (token_get_all($source) as $token) {
+        if (!is_array($token)) {
+            $code .= $token;
+
+            continue;
+        }
+
+        $code .= $token[0] === T_COMMENT || $token[0] === T_DOC_COMMENT ? "\n" : $token[1];
+    }
+
+    return $code;
+}
+
+/**
+ * How many test files name this thing, and the shortest path among them, which is the one a reader opens first.
+ *
+ * Two rules, and each exists because its absence was measured on this register:
+ *
+ *  - a name counts as a WHOLE IDENTIFIER, never as part of a longer one. `orders` matched `order_details`, `reorder` and
+ *    `OrdersTest`; `country` matched `countryCode` and `storefront_country`. 658 files were credited with verifying
+ *    `widen_orders_transaction_ref`, and the honest figure is 527.
+ *  - a file that REQUIRES THE MIGRATION ITSELF names what it made, whatever words it uses afterwards. Nine new tables are reached only
+ *    through their own model or service -- `seller_market_scopes` through `SellerMarketScope`, `amazon_feed_submissions` through
+ *    `AmazonFeedSubmission` -- and the four files that run `database_path('migrations/..._create_seller_market_scopes_table.php')`
+ *    verify that table more directly than any file that merely spells it. Without this clause the strict rule reports zero for all nine
+ *    and the register's own summary sentence becomes false.
+ */
+function verifiedBy(array $names, array $tests, string $migration = ''): array
 {
     $hits = [];
 
     foreach ($tests as $path => $source) {
-        foreach ($names as $name) {
-            if (str_contains($source, $name)) {
-                $hits[] = 'tests' . substr($path, strlen((string) realpath(REPOSITORY_ROOT . '/tests')));
-                break;
-            }
+        if (namesIt($source, $names, $migration)) {
+            $hits[] = 'tests' . substr($path, strlen((string) realpath(REPOSITORY_ROOT . '/tests')));
         }
     }
 
@@ -679,6 +723,22 @@ function verifiedBy(array $names, array $tests): array
     usort($preferred, static fn (string $a, string $b): int => strlen($a) <=> strlen($b));
 
     return [count($hits), $preferred[0] ?? ''];
+}
+
+/** Whether one test file's CODE names any of these things, or runs the migration that made them. */
+function namesIt(string $source, array $names, string $migration): bool
+{
+    if ($migration !== '' && str_contains($source, $migration)) {
+        return true;
+    }
+
+    foreach ($names as $name) {
+        if (preg_match(sprintf(NAMES_IT, preg_quote($name, '/')), $source) === 1) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /** Everything the register says about one migration, all of it read out of the migration itself. */
@@ -746,7 +806,11 @@ function describe(string $path, array $tests): array
     };
 
     [$rollbackShape, $rollbackWhy] = rollback($source, $path);
-    [$testCount, $firstTest] = verifiedBy($creates !== [] ? $creates : ($alters !== [] ? $addedToExisting ?: $alters : [basename($path, '.php')]), $tests);
+    [$testCount, $firstTest] = verifiedBy(
+        $creates !== [] ? $creates : ($alters !== [] ? $addedToExisting ?: $alters : [basename($path, '.php')]),
+        $tests,
+        basename($path),
+    );
 
     return [
         'path' => $path,
@@ -858,7 +922,7 @@ function build(): string
 
     foreach ($rows as $row) {
         foreach ($row['creates'] as $table) {
-            if (verifiedBy([$table], $tests)[0] === 0) {
+            if (verifiedBy([$table], $tests, $row['file'])[0] === 0) {
                 $unnamed[] = $table;
             }
         }

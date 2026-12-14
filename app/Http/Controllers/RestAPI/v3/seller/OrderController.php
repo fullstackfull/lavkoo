@@ -13,6 +13,7 @@ use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Events\OrderStatusEvent;
 use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\SellerInvoiceService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\OrderStorefront;
@@ -628,7 +629,7 @@ class OrderController extends Controller
                     refereeId: $customer->id,
                     beneficiaryId: $referredByUser->id,
                     orderId: $order->id,
-                    credit: fn () => CustomerManager::create_wallet_transaction($referredByUser->id, floatval($refEarningExchangeRate), 'add_fund_by_admin', 'earned_by_referral', origin: LedgerOrigin::order(id: $order->id)),
+                    credit: fn () => CustomerManager::create_wallet_transaction($referredByUser->id, WhatAReferralRewardPays::amountFor(site: WhatAReferralRewardPays::SELLER_API_V3_ORDER_DETAIL_STATUS, setting: $refEarningExchangeRate), 'add_fund_by_admin', 'earned_by_referral', origin: LedgerOrigin::order(id: $order->id)),
                 );
             }
         }
@@ -953,7 +954,7 @@ class OrderController extends Controller
                             refereeId: $customer->id,
                             beneficiaryId: $referredByUser->id,
                             orderId: $order['id'],
-                            credit: fn () => CustomerManager::create_wallet_transaction($referredByUser->id, floatval($refEarningExchangeRate), 'add_fund_by_admin', 'earned_by_referral', origin: LedgerOrigin::order(id: $order['id'])),
+                            credit: fn () => CustomerManager::create_wallet_transaction($referredByUser->id, WhatAReferralRewardPays::amountFor(site: WhatAReferralRewardPays::SELLER_API_V3_UPDATE_ORDER_DETAILS, setting: $refEarningExchangeRate), 'add_fund_by_admin', 'earned_by_referral', origin: LedgerOrigin::order(id: $order['id'])),
                         );
                     }
                 }

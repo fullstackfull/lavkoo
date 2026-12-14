@@ -11,6 +11,7 @@ use App\Contracts\Repositories\VendorWithdrawMethodInfoRepositoryInterface;
 use App\Contracts\Repositories\WithdrawalMethodRepositoryInterface;
 use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\WithdrawRequest;
 use App\Repositories\BrandRepository;
@@ -126,7 +127,7 @@ class DashboardController extends BaseController
             orderBy: ['id' => 'desc'],
             filters: ['vendorId' => $vendorId],
             relations: ['seller'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
         $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(filters: VendorWithdrawalMethod::OFFERED_TO_VENDORS, dataLimit: 'all');

@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Enums\GlobalConstant;
+use App\Enums\PagedList;
 use App\Models\AddFundBonusCategories;
 use App\Models\OrderStatusHistory;
 use App\Models\ShippingMethod;
@@ -676,14 +677,18 @@ class Helpers
         return $string;
     }
 
-    public static function pagination_limit()
+    /**
+     * How many rows one page of a report holds.
+     *
+     * Kept under the name twelve `->paginate()` calls already ask by, but the answer is the one owner's. It used to read
+     * `business_settings` itself and fall back to a 25 written here, which was the SAME answer the shop's setting gives by a
+     * second route -- and `Admin/Settings/DeliveryRestrictionController` had a third, `(int)(getWebConfig(...) ? ... : 20)`,
+     * which floored at TWENTY while the read three lines below it in the same method floored at nothing at all. One reader
+     * means a shop that has configured no page size is answered the same figure on every screen it has.
+     */
+    public static function pagination_limit(): int
     {
-        $pagination_limit = BusinessSetting::where('type', 'pagination_limit')->first();
-        if ($pagination_limit != null) {
-            return $pagination_limit->value;
-        } else {
-            return 25;
-        }
+        return PagedList::sizeOrTheShopsDefault();
     }
 
     public static function gen_mpdf($view, $file_prefix, $file_postfix)

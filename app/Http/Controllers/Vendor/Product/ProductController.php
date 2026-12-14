@@ -22,6 +22,7 @@ use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\WebConfigKey;
 use App\Exports\ProductListExport;
 use App\Exports\RestockProductListExport;
@@ -509,6 +510,17 @@ class ProductController extends BaseController
 
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $id, 'user_id' => $vendorId, 'added_by' => 'seller'], relations: $relations);
         if (!$product) {
+            // The same sentence the admin's own `getView` says, and the same one this controller says at its six other product reads: a
+            // seller following a stale link, or a bookmark to a product they have since deleted, used to land back on their list with
+            // nothing at all to say why. The refusal itself was already here; only the word was missing.
+            //
+            // It stays BELOW the tax read rather than moving to the top as the admin's does, because the seller's lookup is scoped to
+            // them (`user_id`, `added_by`) and the relations it eager-loads depend on `$productWiseTaxRelation`. Asking first would mean
+            // a second query for an existence check, and the read above it is a cached config read with no side effect. The one lookup
+            // that COULD be asked first is `$productActive`, and that one also requires `status`, so refusing on it would stop a seller
+            // opening their own INACTIVE product -- a page the view renders on purpose, with its unavailable block hidden
+            // (`resources/views/vendor-views/product/view.blade.php:89`).
+            ToastMagic::error(translate('product_not_found') . '!');
             return redirect()->route('vendor.products.list', ['type' => 'all']);
         }
         $isActive = $this->productRepo->getWebFirstWhereActive(params: ['id' => $id]);
@@ -525,7 +537,7 @@ class ProductController extends BaseController
             }
         }
 
-        $reviews = $this->reviewRepo->getListWhere(orderBy: ['created_at' => 'desc'], filters: ['product_id' => ['product_id' => $id], 'whereNull' => ['column' => 'delivery_man_id']], dataLimit: getWebConfig(name: 'pagination_limit'));
+        $reviews = $this->reviewRepo->getListWhere(orderBy: ['created_at' => 'desc'], filters: ['product_id' => ['product_id' => $id], 'whereNull' => ['column' => 'delivery_man_id']], dataLimit: PagedList::sizeOrTheShopsDefault());
         return view('vendor-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'isActive', 'totalSellerProducts', 'productWiseTax'));
     }
 

@@ -352,9 +352,10 @@ class OrderStorefrontSnapshotTest extends TestCase
             // Reads the rate into the GROUP BY of the per-vendor product-sale totals, for the same reason and with the same guard: without
             // it two currencies of one vendor would be summed into a single figure. Writes nothing.
             'app/Http/Controllers/Admin/VendorProductSaleReportController.php',
-            // Reads the order's rate onto the seller's copy of the settlement document's row, for the same reason as the admin path below;
-            // writes nothing, and the two values travel as plain attributes because the template is handed the records themselves here.
-            'app/Http/Controllers/Vendor/TransactionReportController.php',
+            // `app/Http/Controllers/Vendor/TransactionReportController.php` was here: it carried the order's rate onto the seller's copy
+            // of the settlement row itself. It stopped naming the column at 67c9da8c, which collapsed its forty inline lines into the one
+            // row builder its own SCREEN already asked -- `TransactionReportService`, listed below, which reads the rate for it now. The
+            // entry came out because this test failed on it: the list is only a guarantee while a name that leaves it fails here too.
             // Reads the order's rate to decide whether the row's stored amount can be shown in the order's own currency; writes nothing.
             'app/Models/RefundTransaction.php',
             // Reads the order's rate onto the flat row the settlement document is handed, so every figure on that row is printed in the

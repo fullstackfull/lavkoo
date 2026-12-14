@@ -2,6 +2,7 @@
 
 namespace Modules\Blog\app\Http\Controllers\Admin;
 
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -107,7 +108,7 @@ class BlogCategoryController extends Controller
             })
             ->orderBy('updated_at', 'desc')
             ->paginate(
-                perPage: getWebConfig(name: 'pagination_limit'),
+                perPage: PagedList::sizeOrTheShopsDefault(),
                 columns: ['*'],
                 pageName: 'page',
                 page: $page

@@ -3,6 +3,7 @@
 namespace Modules\Blog\app\Http\Controllers\Admin;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Traits\FileManagerTrait;
 use App\Traits\SettingsTrait;
@@ -83,7 +84,7 @@ class BlogController extends Controller
                 $query->whereBetween('publish_date', [$startDate, $endDate]);
             })->when(!empty($filters['category_id']) && $filters['category_id'] != 'all', function ($query) use ($filters) {
                 return $query->where(['category_id' => $filters['category_id']]);
-            })->paginate(getWebConfig(name: 'pagination_limit'));
+            })->paginate(PagedList::sizeOrTheShopsDefault());
 
         return view('blog::admin-views.blog.index', compact('blogs', 'categories', 'searchValue', 'titleData', 'subTitleData', 'languages', 'defaultLanguage', 'blogId'));
     }
@@ -101,7 +102,7 @@ class BlogController extends Controller
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
             ->orderBy('updated_at', 'desc')
-            ->paginate(getWebConfig(name: 'pagination_limit'));
+            ->paginate(PagedList::sizeOrTheShopsDefault());
         $languages = getWebConfig(name: 'pnc_language') ?? null;
         $defaultLanguage = $languages[0];
         return view('blog::admin-views.blog.create', compact('categories', 'languages', 'defaultLanguage'));
@@ -198,7 +199,7 @@ class BlogController extends Controller
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
             ->orderBy('updated_at', 'desc')
-            ->paginate(getWebConfig(name: 'pagination_limit'));
+            ->paginate(PagedList::sizeOrTheShopsDefault());
         return view('blog::admin-views.blog.edit', compact('categories', 'blog', 'languages', 'defaultLanguage'));
     }
 
@@ -361,7 +362,7 @@ class BlogController extends Controller
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
             ->orderBy('updated_at', 'desc')
-            ->paginate(getWebConfig(name: 'pagination_limit'));
+            ->paginate(PagedList::sizeOrTheShopsDefault());
         return view('blog::admin-views.blog.draft-edit', compact('blog', 'categories', 'languages', 'defaultLanguage'));
     }
 

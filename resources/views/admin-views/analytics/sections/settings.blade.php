@@ -52,7 +52,7 @@
                 @if (!config('analytics.privacy.store_country'))
                     {{ translate('not_stored') }}
                 @else
-                    {{ config('analytics.privacy.country_header') ?: translate('not_configured') }}
+                    {{ config('analytics.privacy.country_header') ?: translate('Not_Configured') }}
                 @endif
             </strong>
         </li>

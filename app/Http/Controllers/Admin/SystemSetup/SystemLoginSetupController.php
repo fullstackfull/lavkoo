@@ -9,6 +9,7 @@ use App\Contracts\Repositories\SettingRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\LoginSetupRequest;
+use App\Http\Requests\Admin\OtpSetupRequest;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
 use App\Traits\SettingsTrait;
@@ -152,7 +153,7 @@ class SystemLoginSetupController extends BaseController
             'temporaryBlockTime', 'maximumLoginHit', 'temporaryLoginBlockTime'));
     }
 
-    public function updateOtpSetup(Request $request): RedirectResponse
+    public function updateOtpSetup(OtpSetupRequest $request): RedirectResponse
     {
         $this->businessSettingRepo->updateOrInsert(type: 'maximum_otp_hit', value: $request['maximum_otp_hit']);
         $this->businessSettingRepo->updateOrInsert(type: 'otp_resend_time', value: $request['otp_resend_time']);

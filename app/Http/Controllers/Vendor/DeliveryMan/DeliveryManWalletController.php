@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor\DeliveryMan;
 use App\Contracts\Repositories\DeliveryManRepositoryInterface;
 use App\Contracts\Repositories\DeliveryManTransactionRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\ViewPaths\Vendor\Dashboard;
 use App\Enums\ViewPaths\Vendor\DeliveryManWallet;
 use App\Enums\Wallet\CourierCashCollection;
@@ -82,7 +83,7 @@ class DeliveryManWalletController extends BaseController
     {
         $searchValue = $request['search'];
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['seller_id' => auth('seller')->id(), 'id' => $id], relations: ['wallet']);
-        $orders = $this->orderRepo->getDeliveryManOrderListWhere(addedBy: 'seller', searchValue: $searchValue, filters: ['delivery_man_id' => $id], dataLimit: getWebConfig(name: 'pagination_limit'));
+        $orders = $this->orderRepo->getDeliveryManOrderListWhere(addedBy: 'seller', searchValue: $searchValue, filters: ['delivery_man_id' => $id], dataLimit: PagedList::sizeOrTheShopsDefault());
         return view(DeliveryManWallet::ORDER_HISTORY[VIEW], compact('deliveryMan', 'orders', 'searchValue'));
     }
 
@@ -114,7 +115,7 @@ class DeliveryManWalletController extends BaseController
                 'delivery_man_id'=>  $id,
                 'seller_id'=>  $vendorId,
                 ],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $totalEarn = self::delivery_man_total_earn($id);
         $withdrawableBalance = self::delivery_man_withdrawable_balance($id);
@@ -136,7 +137,7 @@ class DeliveryManWalletController extends BaseController
         $transactions = $this->deliveryManTransactionRepo->getListWhere(
             orderBy:['id'=>'desc'],
             filters: ['delivery_man_id' => $deliveryMan['id'], 'transaction_type' => 'cash_in_hand'],
-            dataLimit:getWebConfig(name: 'pagination_limit'),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view(DeliveryManWallet::CASH_COLLECT[VIEW], compact('deliveryMan', 'transactions'));
     }
@@ -168,7 +169,7 @@ class DeliveryManWalletController extends BaseController
         );
 
         if ($collection === CourierCashCollection::NotThisSellersCourier) {
-            ToastMagic::warning(translate('access_denied') . '!');
+            ToastMagic::warning(translate('access_Denied') . '!');
             return redirect()->back();
         }
 

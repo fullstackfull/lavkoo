@@ -2,6 +2,8 @@
 
 namespace App\Utils;
 
+use App\Services\Referral\WhatAReferralRewardPays;
+use App\Services\Platform\Policy;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Analytics\Analytics;
@@ -615,8 +617,14 @@ class OrderManager
      *
      * ON, the figure of per cent is not compared with money at all. What is compared is the discount the coupon would actually give
      * ({@see CouponDiscount::of}), so a percentage is judged as a share of the eligible value, and a coupon whose share is larger than the
-     * lines it applies to -- which needs a figure above 100, something the admin form refuses and only a direct edit of the table can
-     * produce -- is told the true sentence. A money coupon is judged by the same number under both readings and so does not move.
+     * lines it applies to -- which needs a figure of 100 or more -- is told the true sentence. A money coupon is judged by the same number
+     * under both readings and so does not move.
+     *
+     * Where such a figure comes from, corrected: this said it was "something the admin form refuses and only a direct edit of the table can
+     * produce", and that was false of four of the six screens that write the column. Only the vendor panel's two asked the rule, through
+     * `CouponService::checkConditions`; the admin panel kept its own copy of the AMOUNT rule and no ceiling at all, and the seller API's two
+     * writers asked neither. All six now ask {@see \App\Services\Coupon\CouponFigures}, so a stored figure of 100 or more is a direct edit
+     * of the table, or a coupon written before that change.
      *
      * A cart with nothing eligible at all (`<= 0`) keeps the minimum sentence under both readings. Its honest sentence is a third one
      * again, and a message nobody asked for is a message nobody has read in Arabic.
@@ -964,7 +972,12 @@ class OrderManager
                     orderId: $order['id'],
                     credit: fn () => self::createWalletTransaction(
                         user_id: $referredByUser['id'],
-                        amount: usdToDefaultCurrency(amount: $refEarningExchangeRate),
+                        // The one place the figure this reward pays is decided, because five sites hand their wallet writer two
+                        // different amounts for it (E-16). This site's own figure is the rule's default, to the halalah.
+                        amount: WhatAReferralRewardPays::amountFor(
+                            site: WhatAReferralRewardPays::SHARED_WRITER,
+                            setting: $refEarningExchangeRate,
+                        ),
                         transaction_type: 'add_fund_by_admin',
                         reference: 'earned_by_referral',
                         origin: LedgerOrigin::order(id: $orderId)
@@ -1337,13 +1350,28 @@ class OrderManager
                 $ledger = app(\App\Services\Marketplace\VendorLedger::class);
 
                 $returnWindowDays = (int) app(\App\Services\Marketplace\CategoryGovernanceService::class)->returnWindowDays($categoryId);
+
+                // THE MARKETPLACE'S OWN FLOOR, on top of the category's return window.
+                //
+                // `payout_holding_days` is what the finance group of the policy registry promises a seller about when
+                // they are paid: "days an earning is held before it becomes available", "a floor on top of the category
+                // return window; zero leaves the return window alone". Until ROUND 20 it was the one key of the 73 in
+                // that registry that NO code read -- an operator set it on the finance tab, it was stored in
+                // `business_settings`, and every earning still matured on the category's window alone. It is a floor and
+                // not a replacement, so a category whose return window is longer keeps its own: a marketplace cannot
+                // promise to pay sooner than the window during which the money may still go back to the customer.
+                //
+                // Zero, the default, leaves `max()` returning the window, so a platform that has not set it sees no
+                // change of any kind.
+                $holdingDays = app(Policy::class)->int('payout_holding_days');
+
                 // The earning and its commission MUST mature together. releaseMatured() only matures
                 // pending entries whose available_at is set (whereNotNull('available_at')); a commission
                 // debit booked with a NULL available_at would stay pending forever, so settlement (which
                 // claims only `available`) would settle the GROSS earning and withdrawable (balance −
                 // pending) would add the pending commission debit back — the marketplace would collect no
                 // commission and the seller could draw the gross. Same timestamp => both mature as one.
-                $availableAt = now()->addDays(max(0, $returnWindowDays));
+                $availableAt = now()->addDays(max(0, $returnWindowDays, $holdingDays));
 
                 // Whose money this is: the company the ORDER was stamped with when it was placed, read once for both entries. The order's own
                 // frozen copy, never a fresh lookup of the registry, so a company that changes later never reaches money already recorded, and

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lists every line with Arabic text that unmerged work adds, for the native Arabic reader (master tracker M1-13).
 
-usage: list_arabic_strings.py <checkout of lavkoo> [--no-fetch] > ARABIC_TEXT_FOR_REVIEW.md
+usage: list_arabic_strings.py <checkout of lavkoo> [--no-fetch] [--head <number>=<revision> ...] > ARABIC_TEXT_FOR_REVIEW.md
        list_arabic_strings.py --apps <name>=<checkout of the app> [<name>=<checkout> ...] >> ARABIC_TEXT_FOR_REVIEW.md
        list_arabic_strings.py --merged <base>..<head> <checkout of lavkoo> >> ARABIC_TEXT_FOR_REVIEW.md
 
@@ -9,6 +9,12 @@ The first form is the server: it reads the remote's pull request refs (`git fetc
 pull request in ascending order, the lines its head adds to resources/lang compared with the merge base with origin/main. A line that an earlier pull request already adds
 (a stacked pull request carries the lines of its base) is listed once, under the lowest number, and a line origin/main ALREADY HAS is not listed at all: a branch that has
 not been rebased reports what the baseline changed since as its own addition, and that text is live and was read long ago.
+
+`--head <number>=<revision>` reads one pull request's head from a LOCAL revision instead of the remote ref, which is what a line that is not pushed yet needs: the gate
+(`scripts/ci/arabic-review-guard.php`) refuses a commit whose Arabic is not on this list, and this form reads the remote's refs -- so a line could not be listed until it
+was pushed and could not be pushed until it was listed, and two passes wrote a section by hand to get out of that circle. What a local revision produces is what the
+ordinary run reproduces once the push lands: both read the same `resources/lang` diff from the same merge base, and a later commit that only touches `docs/` moves none of
+the rows. The number need not have a remote ref at all, so the first pass of a new pull request can list its text before the pull request exists.
 
 The second form is the two Flutter apps, whose strings the register named and this list did not hold. An app has no pull request refs in an ordinary clone and its
 translations are keyed JSON rather than PHP, so it is read from its REMOTE BRANCHES instead: for every branch of `origin` except `main`, the lines it adds to the
@@ -201,6 +207,21 @@ def merged(range_, repo):
         table_of(unattributed)
 
 
+def heads(repo, arguments):
+    """The head to read for each pull request, by number: its remote ref, or the revision `--head <number>=<revision>` names.
+
+    A number given on the command line wins over the remote ref of the same number, and a number with no remote ref is read all the same.
+    """
+    named = {}
+    for index, argument in enumerate(arguments):
+        if argument == '--head':
+            number, _, revision = arguments[index + 1].partition('=')
+            named[int(number)] = revision
+    reading = {number: 'refs/remotes/pull/%d' % number for number in pull_numbers(repo)}
+    reading.update(named)
+    return collections.OrderedDict(sorted(reading.items())), named
+
+
 def main():
     if sys.argv[1] == '--apps':
         return apps(sys.argv[2:])
@@ -210,11 +231,12 @@ def main():
     repo = sys.argv[1]
     if '--no-fetch' not in sys.argv:
         subprocess.run(['git', '-C', repo, 'fetch', 'origin', '+refs/pull/*/head:refs/remotes/pull/*', '--quiet'], check=True)
+    reading, named = heads(repo, sys.argv[2:])
     seen, by_pull, titles = set(), collections.OrderedDict(), {}
-    for number in pull_numbers(repo):
-        titles[number] = git(repo, 'log', '-1', '--format=%s', 'refs/remotes/pull/%d' % number).strip()
+    for number, ref in reading.items():
+        titles[number] = git(repo, 'log', '-1', '--format=%s', ref).strip()
         fresh = []
-        for path, key, text in added_arabic(repo, 'origin/main', 'refs/remotes/pull/%d' % number, ['resources/lang']):
+        for path, key, text in added_arabic(repo, 'origin/main', ref, ['resources/lang']):
             if (path, key, text) not in seen:
                 seen.add((path, key, text))
                 fresh.append((path, key, text))
@@ -230,6 +252,10 @@ def main():
     print('**Nothing here has been read by a native reader.** The outcome of that reading is recorded in [REVIEW_GATES.md](REVIEW_GATES.md), never here.')
     print()
     print('%d line%s in %d pull request%s.' % (total, '' if total == 1 else 's', len(by_pull), '' if len(by_pull) == 1 else 's'))
+    for number in sorted(named):
+        print()
+        print("Pull request %d's head was read from `%s` (%s) in this run rather than from the remote ref, which is what a line adds to this list before it is pushed."
+              % (number, named[number], git(repo, 'rev-parse', '--short', named[number]).strip()))
     print()
     print('| PR | Lines | Title |')
     print('|---|---:|---|')

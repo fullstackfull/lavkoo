@@ -23,7 +23,7 @@
 
     $stateTitle = static fn (string $state) => match ($state) {
         'failed' => translate('this_could_not_be_read'),
-        'not_configured' => translate('not_configured'),
+        'not_configured' => translate('Not_Configured'),
         default => translate('no_data'),
     };
 

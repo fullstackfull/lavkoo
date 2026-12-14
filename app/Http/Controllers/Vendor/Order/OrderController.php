@@ -32,6 +32,7 @@ use App\Models\ReferralCustomer;
 use App\Repositories\WalletTransactionRepository;
 use App\Services\CustomerWalletService;
 use App\Services\Marketplace\CustomersASellerMayServe;
+use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\DeliveryCountryCodeService;
 use App\Services\DeliveryManWalletService;
@@ -803,7 +804,13 @@ class OrderController extends BaseController
                     orderId: $order['id'],
                     credit: fn () => $this->walletTransactionRepo->addWalletTransaction(
                         user_id: $referredByUser['id'],
-                        amount: floatval($refEarningExchangeRate),
+                        // Asked of the one rule, whose default is this site's own figure: the stored setting, which the writer then
+                        // divides by the default currency's rate, leaving a quarter of what the shared writer leaves on a SAR store
+                        // (E-16, open financial decision 11).
+                        amount: WhatAReferralRewardPays::amountFor(
+                            site: WhatAReferralRewardPays::VENDOR_PANEL,
+                            setting: $refEarningExchangeRate,
+                        ),
                         transactionType: 'add_fund_by_admin',
                         reference: 'earned_by_referral',
                         origin: LedgerOrigin::order(id: $order['id'])),
@@ -1019,7 +1026,7 @@ class OrderController extends BaseController
         // file on any order_detail by supplying another vendor's id, or the in-house shop's line that shares the seller's id.
         $orderDetails = OrderDetail::ofSeller(sellerId: auth('seller')->id())->find($request['order_id']);
         if (!$orderDetails) {
-            ToastMagic::error(translate('access_denied'));
+            ToastMagic::error(translate('access_Denied'));
             return back();
         }
         $digitalFileAfterSell = $this->digitalFiles->replace(oldName: $orderDetails['digital_file_after_sell'], file: $request->file('digital_file_after_sell'));

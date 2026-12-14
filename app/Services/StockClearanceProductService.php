@@ -61,15 +61,32 @@ class StockClearanceProductService
         }
     }
 
+    /**
+     * Whether the discount a clearance screen posted for ONE product may be written, and what to say when it may not.
+     *
+     * A product that cannot be found is a refusal and not a pass. It used to be a pass: `$product ? ... : null` answered "nothing is
+     * wrong" for a null product, and both callers that can reach this with one then wrote the figure with no rule applied at all. The
+     * reachable state is an entry whose product has been deleted -- `Vendor\Product\ProductController::delete` clears the cart, wishlist,
+     * flash-deal and deal-of-the-day rows of a deleted product and NOT its `stock_clearance_products` row, and that table has no foreign
+     * key -- so `getOwnClearanceProduct()` finds the entry while the product read beside it, which demands `added_by = seller` and the
+     * seller's own id, finds nothing. Measured on 2026-12-14 through the real route: `discount_type=flat, discount_amount=-500` was stored
+     * on the entry and answered `status => true` with `update_successfully`
+     * (VendorClearanceSaleOwnershipTest::test_an_entry_whose_product_is_gone_is_not_repriced_by_any_figure_at_all). Every rule below needs
+     * the product -- the unit price, the lowest variation price -- so with no product there is nothing to judge the figure against, which
+     * is the whole reason it cannot be a pass.
+     *
+     * The admin screen is unaffected either way: it answers 404 `product_not_found` before it reaches here. The key named below is the one
+     * both of the other two callers already show for the same condition, so no wording is introduced.
+     */
     public function checkConditions(object|array $request, object|array|null $product, object|array $config): array
     {
-        $wrong = $product ? $this->whatIsWrongWithAPostedDiscount(
+        $wrong = $product === null ? 'product_not_found' : $this->whatIsWrongWithAPostedDiscount(
             amount: $request['discount_amount'] ?? null,
             discountType: $request['discount_type'] ?? null,
             product: $product,
             config: $config,
             notAPositiveFigure: 'Discount_amount_can_not_be_less_than_zero',
-        ) : null;
+        );
 
         return [
             'status' => $wrong === null,

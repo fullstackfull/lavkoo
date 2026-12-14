@@ -166,7 +166,7 @@ class UserProfileController extends Controller
             return redirect()->route('home');
         }
 
-        Toastr::warning(translate('access_denied') . '!!');
+        Toastr::warning(translate('access_Denied') . '!!');
         return back();
     }
 
@@ -230,7 +230,7 @@ class UserProfileController extends Controller
             $needs_completion = $this->storefrontAddresses->needsCompletion($shippingAddress);
             return view(VIEW_FILE_NAMES['account_address_edit'], compact('shippingAddress', 'country_restrict_status', 'zip_restrict_status', 'delivery_countries', 'delivery_zipcodes', 'countriesName', 'countriesCode', 'unified_address', 'needs_completion'));
         } else {
-            Toastr::warning(translate('access_denied'));
+            Toastr::warning(translate('access_Denied'));
             return back();
         }
     }

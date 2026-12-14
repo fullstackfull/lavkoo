@@ -32,6 +32,7 @@ class SellerVerificationController extends BaseController
             'requiredDocuments' => $this->verification->requiredDocumentTypes(),
             'overallStatus' => $this->verification->overallStatus($sellerId),
             'kycRequiredForPayout' => $this->verification->isKycRequiredForPayout(),
+            'verificationAvailable' => $this->verification->available(),
         ]);
     }
 
@@ -51,8 +52,17 @@ class SellerVerificationController extends BaseController
 
     public function store(Request $request): RedirectResponse
     {
+        // Asked BEFORE the upload is stored, not after: `storeDocumentFile()` writes the seller's file to the private disk and the row
+        // that names it is written afterwards, so an installation with no `seller_verification_documents` table used to answer a 500
+        // with the file already on disk and nothing that would ever reference or sweep it.
+        if (!$this->verification->available()) {
+            ToastMagic::error(translate(SellerVerificationService::NOT_AVAILABLE));
+
+            return back();
+        }
+
         $validated = $request->validate([
-            'document_type' => 'required|string|max:60',
+            'document_type' => $this->verification->documentTypeRule(),
             'document_number' => 'nullable|string|max:120',
             'expires_at' => 'nullable|date',
             'document_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',

@@ -11,6 +11,7 @@ use Tests\Support\ApprovesStorefrontTax;
 use Tests\Support\BuildsStorefrontMoneyWorld;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\TestCase;
+use Tests\Support\TaxesTable;
 
 /**
  * D1-07: gcc:storefront:tax-approve records the decision of a person with the authority that the tax of a storefront is approved, or that it was decided, in a document,
@@ -31,14 +32,7 @@ class StorefrontTaxApproveCommandTest extends TestCase
         foreach (['order_taxes', 'tax_additional_setups', 'system_tax_setups', 'taxables', 'taxes'] as $table) {
             Schema::dropIfExists($table);
         }
-        Schema::create('taxes', function ($table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->decimal('tax_rate', 8, 3)->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_default')->default(false);
-            $table->timestamps();
-        });
+        TaxesTable::createOnceAndWiden();
         $this->createTaxModuleTables();
         $this->seedTheTaxRates();
         $this->buildTheTablesOfAStorefrontDecision(settingPrefix: 'storefront_tax_approval_');

@@ -2,6 +2,7 @@
 
 namespace Modules\TaxModule\app\Http\Controllers;
 
+use App\Enums\PagedList;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -46,7 +47,7 @@ class TaxVatController extends Controller
                 return $query->where('country_code', $request['country_code']);
             })
             ->orderBy('id', 'desc')
-            ->paginate(getWebConfig(name: 'pagination_limit'))->appends($request->all());
+            ->paginate(PagedList::sizeOrTheShopsDefault())->appends($request->all());
 
         $existTaxVatData = Tax::exists();
 

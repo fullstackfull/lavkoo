@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Promotion;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\FlashDealRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -32,7 +33,7 @@ class FeaturedDealController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['deal_type' => 'feature_deal'],
             withCount: ['products' => 'products'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $featureDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'feature_deal_priority'])['value']);
         return view('admin-views.deal.feature-index', compact('flashDeals', 'featureDealPriority'));

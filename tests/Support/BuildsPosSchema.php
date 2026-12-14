@@ -68,6 +68,10 @@ trait BuildsPosSchema
             $table->id();
             $table->string('f_name')->nullable();
             $table->string('status')->default('approved');
+            // Whether the platform has opened the till to this seller, read by `vendor.till` on the whole `pos` route group.
+            // The default is production's (`2022_02_01_214654_add_pos_status_to_sellers_table`), so a world that wants a
+            // working vendor till has to say so, as a newly approved seller's would have to.
+            $table->boolean('pos_status')->default(0);
             $table->timestamps();
             $table->softDeletes();
         });
@@ -397,6 +401,8 @@ trait BuildsPosSchema
             'pagination_limit' => json_encode(10),
             'wallet_status' => 1,
             'loyalty_point_status' => 0,
+            // The platform's own half of the vendor till switch, the other half of what `vendor.till` asks.
+            'seller_pos' => 1,
             'company_name' => json_encode('LAVKOO'),
         ] as $type => $value) {
             if (DB::table('business_settings')->where('type', $type)->doesntExist()) {

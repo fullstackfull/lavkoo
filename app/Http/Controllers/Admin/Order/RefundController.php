@@ -14,6 +14,7 @@ use App\Contracts\Repositories\RefundTransactionRepositoryInterface;
 use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\RefundRequest as RefundRequestExportFile;
 use App\Enums\LedgerActor;
+use App\Enums\PagedList;
 use App\Events\RefundEvent;
 use App\Exports\RefundRequestExport;
 use App\Http\Controllers\BaseController;
@@ -80,7 +81,7 @@ class RefundController extends BaseController
             whereHas: 'order',
             whereHasFilters: ['seller_is' => $request['type']],
             relations: ['order', 'order.seller', 'order.deliveryMan', 'product', 'customer', 'orderDetails'],
-            dataLimit: getWebConfig('pagination_limit'),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view('admin-views.refund.list', compact('refundList', 'status', 'walletStatus', 'walletAddRefund'));
     }

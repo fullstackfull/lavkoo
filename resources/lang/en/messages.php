@@ -2243,7 +2243,7 @@ return [
     "Please_login_from_the_admin_login_page" => "Please login from the admin login page",
     "welcome_to_dashboard" => "welcome to dashboard",
     "hi" => "hi",
-    "access_Denied" => "access Denied",
+    "access_Denied" => "Access denied",
     "edit_Role" => "edit Role",
     "role_updated_successfully" => "role updated successfully",
     "digit_after_decimal_point_indicates_the_zeros_after_the_decimal_point." => "digit after decimal point indicates the zeros after the decimal point.",

@@ -59,7 +59,7 @@
                                 <div><span class="key">{{ translate('live_since') }}</span><span>:</span><span class="value">{{ $card['goLiveAt'] }}</span></div>
                             @endif
                             <div><span class="key">{{ translate('webhook') }}</span><span>:</span>
-                                <span class="value">{{ $card['webhookConfigured'] ? translate('secret_configured') : translate('not_configured') }}</span></div>
+                                <span class="value">{{ $card['webhookConfigured'] ? translate('secret_configured') : translate('Not_Configured') }}</span></div>
                         </div>
 
                         <div class="d-flex flex-wrap gap-3 mb-3">

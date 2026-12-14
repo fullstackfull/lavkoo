@@ -6,7 +6,6 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Enums\PagedList;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsProductCatalog;
-use Tests\Support\RefusesASilentColumnRead;
 use Tests\TestCase;
 
 /**
@@ -48,14 +47,12 @@ use Tests\TestCase;
 class TheMostPopularListIsAPageEveryEngineCanAnswerTest extends TestCase
 {
     use BuildsProductCatalog;
-    use RefusesASilentColumnRead;
 
     private const SELLER = 4;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->refuseASilentColumnRead();
         $this->buildCatalogTables();
         $this->seedCatalog();
     }

@@ -1242,6 +1242,24 @@ return [
         ],
     ],
 
+    'referral' => [
+        // What the first-order referral reward PAYS, when five writers disagree about the unit (E-16, finding R-039). The measured
+        // table is in `App\Services\Referral\WhatAReferralRewardPays`: with the setting at 10 and a SAR default of 3.75 per USD,
+        // the shared writer in `OrderManager` leaves 10.00 in the ledger and the other four sites leave 2.67, because the ledger is
+        // stored in USD, every wallet writer divides by the default currency's rate, and only the shared writer multiplies by it
+        // first. The referrer is paid the reward or a quarter of it according to which surface marked the order delivered.
+        //
+        //   'as_each_writer_does_today'    the default: the table as it runs, site by site, unchanged
+        //   'one_figure_for_every_writer'  every site hands the writer the shared writer's figure, so the ledger stores the setting
+        //
+        // Which figure is right is a question about the unit a wallet credit is stored in, which is E-16 and the owner's:
+        // docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 11. An unrecognised value is read as the default.
+        'what_a_referral_reward_pays' => env(
+            'GCC_WHAT_A_REFERRAL_REWARD_PAYS',
+            App\Services\Referral\WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY,
+        ),
+    ],
+
     'coupons' => [
         'limits' => [
             // I1-14. OFF by default and the whole feature is dormant behind it: no ledger row is written, no cap and no budget is read,
@@ -1963,10 +1981,32 @@ return [
     |
     | It is read in a test tear-down and nowhere else, so it has no meaning on a live site.
     |
+    | `silent_column_reads_are_failures`: whether a test that read a column NO table in its world declares is FAILED for it.
+    |
+    | ON by default, because unlike the switch above this IS the gate and not a question of blame. Laravel's SQLite grammar
+    | double-quotes every identifier and SQLite reads a double-quoted identifier that resolves to nothing as a string
+    | literal, so `select "stock_limit" from "sellers"` against a table without that column answers the string
+    | `stock_limit` for every row and the code quietly takes a fallback branch. The test passes; MySQL says
+    | `Unknown column 'stock_limit' in 'field list'` on the next CI round. Measured twice in one day on run 49053974875
+    | (`taxables.tax_for` and `sellers.stock_limit`), which is the round trip this is here to stop paying.
+    |
+    | With it off nothing is wired: no query listener, no teardown callback, no schema read, and a run behaves exactly as it
+    | did before the gate existed -- which is what it is for, when a session needs to see the fallback branch itself. The
+    | verdict is given on SQLite alone, because on MySQL and MariaDB the engine refuses the read without being asked.
+    |
+    | It is read in a test set-up and nowhere else, so it has no meaning on a live site either.
+    |
     */
 
     'tests' => [
         'language_file_writes_are_failures' => filter_var(env('GCC_TEST_LANGUAGE_FILE_WRITES_ARE_FAILURES', false), FILTER_VALIDATE_BOOLEAN),
+        // ON by default, and the only switch of this config that is ON without being installation behaviour: it is read by
+        // `Tests\Support\RefusesASilentColumnRead` in a test's set-up and by nothing else, so no application code, no route, no
+        // screen and no job can reach it. What it decides is whether the SUITE fails a test that read a column no table in its
+        // world declares -- the one fixture mistake SQLite answers with the column's own name instead of refusing, which cost this
+        // branch two CI round trips in one day on run 49053974875 (`taxables.tax_for` and `sellers.stock_limit`). Shipping it off
+        // would be shipping the gate off, which is the whole of it; a Saudi installation is unchanged to the line either way.
+        'silent_column_reads_are_failures' => filter_var(env('GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
     /*

@@ -161,7 +161,7 @@ trait GrantsSellerMarkets
 
         foreach ([
             'digital_product_authors', 'digital_product_publishing_houses', 'product_seos', 'product_tag', 'tags', 'translations',
-            'system_tax_setups', 'product_vat_taxes', 'reviews', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
+            'system_tax_setups', 'product_vat_taxes', 'reviews', 'review_replies', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
             'publishing_houses', 'authors', 'brands', 'taxables', 'taxes',
         ] as $table) {
             Schema::dropIfExists($table);
@@ -527,6 +527,97 @@ trait GrantsSellerMarkets
     }
 
     /**
+     * The review tables, as production declares them.
+     *
+     * `reviews` hangs off a product and carries NO market and no seller of its own, so the three review endpoints of
+     * `SellerController` have to reach the product to answer whose market a review is in -- which is why they are driven here and
+     * not left to the source census. `review_replies` is exactly
+     * {@see database/migrations/2024_05_20_133216_create_review_replies_table.php}, `added_by` and `added_by_id` included:
+     * `shopProductReviewReply` writes both, and the copy of this table in `BuildsProductCatalog` declares neither, so a reply
+     * driven against that one would fail on the column rather than on the bound.
+     */
+    protected function createTheReviewTables(): void
+    {
+        Schema::dropIfExists('reviews');
+        Schema::dropIfExists('review_replies');
+
+        Schema::create('reviews', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('product_id')->nullable();
+            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->unsignedBigInteger('delivery_man_id')->nullable();
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->text('comment')->nullable();
+            $table->json('attachment')->nullable();
+            $table->integer('rating')->default(5);
+            $table->boolean('status')->default(true);
+            $table->boolean('is_saved')->default(false);
+            $table->timestamps();
+        });
+
+        Schema::create('review_replies', function (Blueprint $table) {
+            $table->id();
+            $table->integer('review_id');
+            $table->integer('added_by_id')->nullable();
+            $table->string('added_by');
+            $table->text('reply_text')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * The clearance-sale tables, as production declares them after the money widening.
+     *
+     * A clearance row carries NO market and no product owner of its own: it names a `product_id` and the shop that added it, so
+     * which market a clearance row belongs to is the market of its product, and every one of the five product reaches of
+     * `ClearanceSaleController` has to ask the grant to answer whose row it is (K-09).
+     *
+     * `added_by` and `setup_by` are NOT NULL, as `2024_11_02_075931_create_stock_clearance_products_table` and
+     * `2024_11_02_075917_create_stock_clearance_setups_table` declare them, and both `discount_amount` columns are
+     * DECIMAL(40,20): `2026_05_07_000001_update_all_decimal_columns_to_40_20.php` widened them from the 18,12 those migrations
+     * created, so a fixture at 18,12 would measure a precision the installation no longer has.
+     */
+    protected function createTheClearanceTables(): void
+    {
+        Schema::dropIfExists('stock_clearance_products');
+        Schema::dropIfExists('stock_clearance_setups');
+
+        Schema::create('stock_clearance_products', function (Blueprint $table) {
+            $table->id();
+            $table->string('added_by');
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
+            $table->boolean('is_active')->default(0);
+            $table->string('discount_type')->default('percentage')->nullable();
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
+        });
+
+        Schema::create('stock_clearance_setups', function (Blueprint $table) {
+            $table->id();
+            $table->string('setup_by');
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
+            $table->boolean('is_active')->default(0);
+            $table->string('discount_type')->default('percentage')->nullable();
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->string('offer_active_time')->nullable();
+            $table->time('offer_active_range_start')->nullable();
+            $table->time('offer_active_range_end')->nullable();
+            $table->boolean('show_in_homepage')->default(0);
+            $table->boolean('show_in_homepage_once')->default(0);
+            $table->boolean('show_in_shop')->default(1);
+            $table->timestamp('duration_start_date')->nullable();
+            $table->timestamp('duration_end_date')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
+        });
+    }
+
+    /**
      * The tables the seller-centre screens read, which the installation dump owns and this repository does not.
      *
      * Built because a controller that answers 500 on a missing table cannot prove anything about narrowing: a refusal matrix over
@@ -819,7 +910,7 @@ trait GrantsSellerMarkets
         Schema::dropIfExists('vendor_ledger_entries');
         foreach ([
             'digital_product_authors', 'digital_product_publishing_houses', 'product_seos', 'product_tag', 'tags', 'translations',
-            'system_tax_setups', 'product_vat_taxes', 'reviews', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
+            'system_tax_setups', 'product_vat_taxes', 'reviews', 'review_replies', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
             'digital_product_variations', 'publishing_houses', 'authors', 'brands', 'taxables', 'taxes',
         ] as $table) {
             Schema::dropIfExists($table);

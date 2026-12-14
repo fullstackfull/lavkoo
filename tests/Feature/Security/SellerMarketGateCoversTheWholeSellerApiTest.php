@@ -14,6 +14,7 @@ use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\Support\GrantsSellerMarkets;
 use Tests\TestCase;
+use Tests\Support\TaxesTable;
 
 /**
  * K-09.2, the half a matrix of surfaces cannot give: NO AUTHENTICATED SELLER ROUTE ESCAPES THE MARKET GATE.
@@ -26,6 +27,15 @@ use Tests\TestCase;
  * Asked here, and the answer is a census rather than a hope: **20 authenticated seller routes carry no market gate.** One is deliberate and
  * documented in the route file itself (signing out: being unable to see anything must never stop a seller handing their credential back).
  * The other nineteen are the AI writing helpers of `Modules/AI`, which take text and images from the request and read no market's rows.
+ *
+ * **And the half this file could not see until ROUND 20: NINE ROUTES REACH THIS API WITH NO CREDENTIAL AT ALL.** The census above reads
+ * the routes that carry the token gate and asks whether they also carry the market gate; a route with no token gate is skipped by it,
+ * because there is no principal for a market gate to read, and skipped again by the count -- so it was measured by nothing. That is how
+ * `GET api/v3/seller/products/barcode/sheet` lived through the whole market-bound programme: a signed link the app hands the phone's
+ * browser, reading a product by the shop clause alone, named by no census and caught only by the source ratchet in
+ * `Tests\Unit\Architecture\TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest`. `WITHOUT_A_SELLER_CREDENTIAL` now names all
+ * nine with what authorises each in a credential's place, and the last case states the partition: the routes inside the gate, plus the
+ * named exceptions to it, plus the credential-less doors, ARE the routing table. There is no fourth place for a route to sit unasked.
  *
  * **There was a twenty-first, and it read money.** `GET api/v3/seller/get-vat-tax-report-list` carried the token gate and not the market
  * gate, and `VendorTaxReportController::vendorWiseTaxes` narrowed by `shop_id` and by nothing else -- so a token granted Saudi Arabia alone
@@ -97,6 +107,33 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
         'POST api/v3/seller/auction/product/generate-title-suggestions' => 'AI helper: writes text from the request',
         'POST api/v3/seller/auction/product/setup-auto-fill' => 'AI helper: writes text from the request',
         'GET|HEAD api/v3/seller/auction/product/generate-limit-check' => 'AI helper: answers the shop\'s own quota, which is not per market',
+    ];
+
+    /**
+     * Every route of this API that reaches it with NO seller credential at all, with what authorises it in place of one.
+     *
+     * Without this list such a route is counted NOWHERE. Both cases above read the routes that carry the TOKEN gate and ask whether they
+     * also carry the market gate; a route that carries no token gate is skipped by each of them, by the same `continue`, and skipped
+     * again by the count below. That is not a hypothetical: `GET api/v3/seller/products/barcode/sheet` sat in that blind spot through
+     * the whole market-bound programme, reading a product by the shop clause alone, and the one file in the tree that named it was the
+     * ratchet in `Tests\Unit\Architecture\TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest`.
+     *
+     * A route that reaches a seller API with no credential is a decision about who may knock, so each is named here with what stands in a
+     * credential's place: a login throttle, a signature, or nothing but the API group's flood ceiling because the route is the door
+     * itself.
+     *
+     * @var array<string, string>
+     */
+    private const WITHOUT_A_SELLER_CREDENTIAL = [
+        'POST api/v3/seller/auth/login' => 'the door: it is how a credential is got. Paced by `throttle:auth`, three attempts a minute per source address by default (`auth_attempts_per_minute`)',
+        'POST api/v3/seller/auth/forgot-password' => 'the door: asks for a reset code. `throttle:auth`',
+        'POST api/v3/seller/auth/verify-otp' => 'the door: spends a reset code. `throttle:auth`',
+        'PUT api/v3/seller/auth/reset-password' => 'the door: sets a password from a verified code. `throttle:auth`',
+        'POST api/v3/seller/auth/firebase-auth-token-store' => 'the door: hands over a Firebase token to be exchanged. `throttle:auth`',
+        'POST api/v3/seller/auth/firebase-auth-verify' => 'the door: exchanges that token for a credential. `throttle:auth`',
+        'POST api/v3/seller/auth/check-vendor-exist-info' => 'the door: answers whether an account exists, which has to be answerable before anyone can sign in. `throttle:auth`',
+        'POST api/v3/seller/registration' => 'the door that CREATES a shop. It carried no throttle of its own until ROUND 20 -- the API group\'s own flood ceiling, 3,000 a minute per client by default, was all that paced it, where the website\'s own seller registration and the customer\'s both sit inside `throttle:auth` -- and now carries `throttle:auth` too, driven in SellerRegistrationGatesTest',
+        'GET|HEAD api/v3/seller/products/barcode/sheet' => 'a link the app hands to the phone\'s browser, which holds no token: `signed:relative` is the credential, it names the seller and the product and dies in ten minutes (`ProductBarcodeSheetService::LINK_LIFETIME_IN_MINUTES`), and because nothing can bind a principal here the handler narrows the read to the SHOP\'s own grant through `SellerMarketScope::narrowQueryToTheShopGrant()`',
     ];
 
     private const VAT_REPORT = 'get-vat-tax-report-list';
@@ -215,6 +252,61 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
 
         $this->assertGreaterThan(200, $authenticated, 'the seller API has shrunk unrecognisably; read the table before trusting this file');
         $this->assertSame($authenticated - count(self::OUTSIDE_THE_GATE), $inside, 'the routes inside the gate are all of them but the named exceptions');
+    }
+
+    /**
+     * The other half of the census, and the half that was missing: a route carrying no token gate is skipped by both cases above, so
+     * until this one existed it was measured by nothing at all.
+     */
+    public function test_every_seller_route_with_no_credential_is_named_with_what_authorises_it_instead(): void
+    {
+        $withoutACredential = [];
+
+        foreach ($this->sellerApiRoutes() as $route) {
+            if (in_array(self::AUTH_GATE, $this->middlewareOf($route), true)) {
+                continue;
+            }
+
+            $withoutACredential[] = implode('|', $route->methods()) . ' ' . $route->uri();
+        }
+
+        sort($withoutACredential);
+        $named = array_keys(self::WITHOUT_A_SELLER_CREDENTIAL);
+        sort($named);
+
+        $this->assertSame(
+            $named,
+            $withoutACredential,
+            'a route reaches this seller API with no credential and is named nowhere. It is answered to anyone who can reach the host, '
+            . 'so decide what authorises it -- a signature, a login throttle, or the token gate it should have carried -- and record it '
+            . 'in WITHOUT_A_SELLER_CREDENTIAL with that reason. One that reads a seller\'s rows cannot be given the market gate, '
+            . 'because nothing binds a principal without the token gate: it narrows by the SHOP\'s own grant instead, the way the '
+            . 'barcode sheet does.',
+        );
+    }
+
+    /**
+     * The partition, so that "counted nowhere" cannot be reached again: the size of this API is the routes inside the market gate, plus
+     * the named exceptions that carry a token and no market, plus the named routes that carry no credential -- and nothing else.
+     */
+    public function test_every_route_of_this_api_is_counted_by_one_of_the_three_lists(): void
+    {
+        $routes = $this->sellerApiRoutes();
+        $inside = 0;
+
+        foreach ($routes as $route) {
+            $declared = $this->middlewareOf($route);
+
+            $inside += in_array(self::AUTH_GATE, $declared, true) && in_array(self::MARKET_GATE, $declared, true) ? 1 : 0;
+        }
+
+        $this->assertSame(
+            count($routes),
+            $inside + count(self::OUTSIDE_THE_GATE) + count(self::WITHOUT_A_SELLER_CREDENTIAL),
+            'the three lists no longer account for every route of this API. A route is inside the market gate, or named in '
+            . 'OUTSIDE_THE_GATE with why it carries a token and no market, or named in WITHOUT_A_SELLER_CREDENTIAL with what authorises '
+            . 'it instead; there is no fourth place for one to sit, and a route in none of them is a route no test is asking about.',
+        );
     }
 
     // ---- the bound, driven -------------------------------------------------------------------------------------------------------
@@ -428,14 +520,7 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
         });
 
         Schema::dropIfExists('taxes');
-        Schema::create('taxes', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->decimal('tax_rate', 8, 2)->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_default')->default(false);
-            $table->timestamps();
-        });
+        TaxesTable::createOnceAndWiden();
         DB::table('taxes')->insert(['id' => 1, 'name' => 'VAT', 'tax_rate' => 15, 'is_active' => 1, 'is_default' => 1]);
     }
 }

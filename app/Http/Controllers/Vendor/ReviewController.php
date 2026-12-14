@@ -7,6 +7,7 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewReplyRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\ViewPaths\Vendor\Review;
 use App\Exports\CustomerReviewListExport;
 use App\Http\Controllers\BaseController;
@@ -77,7 +78,7 @@ class ReviewController extends BaseController
                 whereInFilters: $whereInFilters,
                 relations: ['product', 'customer', 'reply'],
                 nullFields: ['delivery_man_id'],
-                dataLimit: getWebConfig('pagination_limit'));
+                dataLimit: PagedList::sizeOrTheShopsDefault());
         } else {
             $whereInFilters = [
                 'product_id' => $request['product_id'] ? [$request['product_id']] : [],
@@ -90,7 +91,7 @@ class ReviewController extends BaseController
                 whereInFilters: $whereInFilters,
                 relations: ['product', 'customer', 'reply'],
                 globalScope: false,
-                dataLimit: getWebConfig('pagination_limit'),
+                dataLimit: PagedList::sizeOrTheShopsDefault(),
             );
         }
 
@@ -98,7 +99,7 @@ class ReviewController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['seller_id' => $vendorId, 'added_by' => 'seller', 'has_reviews' => true],
             whereNotIn:['request_status' => [0,2]],
-            dataLimit: getWebConfig('pagination_limit'),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
 
 
@@ -173,7 +174,7 @@ class ReviewController extends BaseController
                 whereInFilters: $whereInFilters,
                 relations: ['product', 'customer'],
                 nullFields: ['delivery_man_id'],
-                dataLimit: getWebConfig('pagination_limit'));
+                dataLimit: PagedList::sizeOrTheShopsDefault());
         } else {
             $whereInFilters = [
                 'product_id' => $request['product_id'] ? [$request['product_id']] : [],
@@ -186,7 +187,7 @@ class ReviewController extends BaseController
                 whereInFilters: $whereInFilters,
                 relations: ['product', 'customer'],
                 globalScope: false,
-                dataLimit: getWebConfig('pagination_limit'),
+                dataLimit: PagedList::sizeOrTheShopsDefault(),
 
             );
         }

@@ -93,7 +93,9 @@ abstract class VendorPanelTestCase extends TestCase
             $table->string('image')->nullable();
             $table->string('password')->nullable();
             $table->string('status')->default('approved');
-            $table->tinyInteger('pos_status')->default(1);
+            // Production's shape and default (`2022_02_01_214654_add_pos_status_to_sellers_table`): a newly approved
+            // seller has no till, so the sellers seeded below say in so many words that theirs is open.
+            $table->boolean('pos_status')->default(0);
             $table->integer('stock_limit')->default(0);
             $table->rememberToken();
             $table->timestamps();
@@ -227,11 +229,15 @@ abstract class VendorPanelTestCase extends TestCase
             DB::table('sellers')->insert([
                 'id' => $sellerId, 'f_name' => $firstName, 'l_name' => 'Pharmacy', 'phone' => '05000000' . $sellerId,
                 'email' => strtolower($firstName) . '@example.test', 'password' => bcrypt(self::OWN_PASSWORD), 'status' => 'approved',
-                'created_at' => now(), 'updated_at' => now(),
+                'pos_status' => 1, 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
 
-        DB::table('business_settings')->insert(['type' => 'pagination_limit', 'value' => '25', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('business_settings')->insert([
+            ['type' => 'pagination_limit', 'value' => '25', 'created_at' => now(), 'updated_at' => now()],
+            // The platform's half of the vendor till switch, which `vendor.till` asks of every `vendor/pos/*` route.
+            ['type' => 'seller_pos', 'value' => '1', 'created_at' => now(), 'updated_at' => now()],
+        ]);
 
         DB::table('shops')->where('id', self::IN_HOUSE_SHOP)->update([
             'seller_id' => 0, 'name' => 'Marketplace In-house', 'address' => 'Marketplace HQ, Riyadh', 'contact' => '0111111111',

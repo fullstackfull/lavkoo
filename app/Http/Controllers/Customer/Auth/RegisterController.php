@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer\Auth;
 
 use Carbon\Carbon;
 use App\Models\User;
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
 use App\Models\Wishlist;
 use App\Utils\SMSModule;
@@ -222,7 +223,7 @@ class RegisterController extends Controller
         $OTPIdentity = $request['type'] && base64_decode($request['type']) == 'phone_verification' ? $user['phone'] : $user['email'];
         $token = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $OTPIdentity]);
         if ($token) {
-            $otpResendTime = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+            $otpResendTime = app(OneTimeCodeResendInterval::class)->seconds();
             $tokenTime = Carbon::parse($token['created_at']);
             $convertTime = $tokenTime->addSeconds((int)$otpResendTime);
             $getTime = $convertTime > Carbon::now() ? Carbon::now()->diffInSeconds($convertTime) : 0;
@@ -256,7 +257,7 @@ class RegisterController extends Controller
         }
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $maxOTPHitTime = getWebConfig(name: 'otp_resend_time') ?? 60; // seconds
+        $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
         $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
         $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 5;
         $firebaseOTPVerification = getWebConfig(name: 'firebase_otp_verification') ?? [];
@@ -523,7 +524,7 @@ class RegisterController extends Controller
         }
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $maxOTPHitTime = getWebConfig(name: 'otp_resend_time') ?? 60; // seconds
+        $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
         $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
         $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 5;
         $phoneVerification = getLoginConfig(key: 'phone_verification');

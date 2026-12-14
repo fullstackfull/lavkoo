@@ -15,6 +15,7 @@ use Tests\Support\BuildsStaffReportWorld;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
+use Tests\Support\TaxesTable;
 
 /**
  * The two tax report endpoints that asked the SERVER to stop enforcing `ONLY_FULL_GROUP_BY`, driven with the request gone.
@@ -165,14 +166,7 @@ class TaxReportsNeedNoLooseSqlModeTest extends TestCase
     private function createTaxRateTable(): void
     {
         Schema::dropIfExists('taxes');
-        Schema::create('taxes', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->double('tax_rate', 23, 8)->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_default')->default(true);
-            $table->timestamps();
-        });
+        TaxesTable::createOnceAndWiden();
     }
 
     private function aVendorWithAShop(): void

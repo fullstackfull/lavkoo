@@ -374,11 +374,7 @@ trait BuildsProductCatalog
         if ($taxSetupWasAbsent) {
             SystemTaxSetupsTable::seedTheDefaultSetup();
         }
-        if (!Schema::hasTable('taxes')) {
-            Schema::create('taxes', function (Blueprint $table) {
-                $table->id();
-            });
-        }
+        TaxesTable::createOnceAndWiden();
         if (!Schema::hasTable('taxables')) {
             Schema::create('taxables', function (Blueprint $table) {
                 $table->id();

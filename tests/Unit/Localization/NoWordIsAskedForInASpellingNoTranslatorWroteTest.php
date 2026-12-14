@@ -42,6 +42,30 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     /** @var list<string> every directory whose PHP asks for words */
     private const DIRECTORIES_THAT_ASK_FOR_WORDS = ['app', 'resources/views', 'Modules', 'tests'];
 
+    /**
+     * The backlog of the third clause, measured on this tree with the six spellings below already corrected.
+     *
+     * A CEILING, never a target: lower it when a family of calls is corrected, and never raise it. The figure is keys, not call sites --
+     * 696 sites in 373 files sit behind it.
+     */
+    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 358;
+
+    /**
+     * Corrected in the increment that wrote the third clause, widest reach first, and pinned so a revert fails by name.
+     *
+     * `not_configured` is held by all seven locales, but `bd` and `in` hold the ENGLISH `Not configured` under it, where they hold their
+     * own languages under `Not_Configured`: 31 call sites, 30 files. `access_denied` is held by `sa`, `ae` and `ks` and by nobody else, so
+     * `bd`, `in` and `es` were shown the humanised key, and `access_denied!` is held by `ae` alone, in English: 25 and 4 sites. All three
+     * move to a spelling that is each of the five non-Latin locales' own language.
+     *
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
+     */
+    private const SPELLINGS_THIS_BRANCH_CORRECTED = [
+        'not_configured' => 'Not_Configured',
+        'access_denied' => 'access_Denied',
+        'access_denied!' => 'access_Denied',
+    ];
+
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
     {
         $mismatched = $this->keysWhoseSpellingNobodyWrote(
@@ -64,6 +88,106 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $this->assertSame([], $mismatched, $this->report($mismatched, 'differ from a translated key only by punctuation or spacing, and'
             . ' that key\'s English says the same words'));
+    }
+
+    /**
+     * The third spelling, and the one the first two cannot see: a key the language files DO hold, but not in every locale.
+     *
+     * Clause one asks about a case no file holds and clause two about a key in no file at all. Both stop at "is it held". A key held by
+     * four locales and asked for while a sibling spelling is held by seven is held, so neither clause looks at it -- and the three readers
+     * whose locale lacks it are shown the humanised English key all the same, which is what `translate()` manufactures and files. 73 of
+     * these keys have a sibling that is not merely held more widely but TRANSLATED more widely, and that is the measure used here: a
+     * locale "reads its own language" when its text for the key carries a character outside ASCII, which is true of `sa`, `ae`, `bd`, `in`
+     * and `ks` and of nothing this tree ships for `en` or `es` (every `es` text measured on this tree is English). 361 keys were in this
+     * state when the clause was written, over 785 call sites.
+     *
+     * A sibling is only reported when it costs no reader anything: its English must say the same words (clause two's condition), it must
+     * give MORE locales their own language, and every locale that reads its own language under the asked spelling must still read its own
+     * language under the sibling. `access_denied` is why that last condition is written down -- `access_denied!!` is held by all seven
+     * where `access_denied` is held by four, but `ae`'s text for it is the English `Access denied!!`, so pointing the call there would take
+     * the Arabic away from an Arabic reader. `access_Denied`, also seven, is Arabic in `ae`, so that is the sibling reported.
+     *
+     * This clause carries a CEILING and not an empty list, in the shape `FixturesKeepProductionsNullabilityTest` uses for the same reason:
+     * the backlog is 358 keys over 696 call sites in 373 files, and correcting them is many increments of work, while an inventory naming
+     * each would be 358 lines nobody reads. The number may only fall. Three spellings were corrected in the increment that wrote it --
+     * `not_configured`, `access_denied` and `access_denied!`, 89 call sites in 51 files -- and they are pinned by name below, so a revert
+     * fails loudly rather than being absorbed by the ceiling.
+     */
+    public function test_no_reader_is_shown_english_where_a_sibling_spelling_would_give_them_their_own_language(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: $this->keysTheSourceAsksFor(),
+            textsByLocale: $this->textsEveryLocaleHolds(),
+        );
+
+        foreach (self::SPELLINGS_THIS_BRANCH_CORRECTED as $key => $sibling) {
+            $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
+                . ' wrote for more readers; this call was corrected once already');
+        }
+
+        $this->assertLessThanOrEqual(self::SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE, count($costly), $this->reportOfCostlySpellings($costly));
+        $this->assertGreaterThan(300, count($costly), 'the census found almost none of the keys it found when it was written, so it has'
+            . ' stopped reading the tree; lower the ceiling deliberately when the family is really closed, and say what closed it');
+    }
+
+    public function test_the_census_reports_a_spelling_that_costs_a_reader_their_own_language(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['a_planted_key' => ['a/planted/file.php']],
+            textsByLocale: [
+                'en' => ['a_planted_key' => 'A planted key', 'A_Planted_Key' => 'A planted key'],
+                'sa' => ['a_planted_key' => 'مفتاح مزروع', 'A_Planted_Key' => 'مفتاح مزروع'],
+                'bd' => ['A_Planted_Key' => 'রোপিত কী'],
+            ],
+        );
+
+        $this->assertSame(['a_planted_key' => 'A_Planted_Key'], array_map(
+            static fn (array $finding): string => $finding['sibling'],
+            $costly,
+        ), 'the census did not report a key whose sibling spelling is translated for one more locale, so it has no teeth');
+    }
+
+    public function test_a_sibling_that_would_cost_a_locale_its_own_language_is_left_alone(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['a_planted_key' => ['a/planted/file.php']],
+            textsByLocale: [
+                // The `access_denied` shape: the sibling reaches one more locale and loses Arabic in the locale that had it.
+                'en' => ['a_planted_key' => 'A planted key', 'A_Planted_Key' => 'A planted key'],
+                'sa' => ['a_planted_key' => 'مفتاح مزروع', 'A_Planted_Key' => 'A planted key'],
+                'bd' => ['A_Planted_Key' => 'রোপিত কী'],
+                'in' => ['A_Planted_Key' => 'रोपित कुंजी'],
+            ],
+        );
+
+        $this->assertSame([], $costly, 'the census reported a sibling that would take Arabic away from the one locale that reads it');
+    }
+
+    public function test_a_sibling_whose_english_says_something_else_is_left_alone(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['a_planted_key' => ['a/planted/file.php']],
+            textsByLocale: [
+                'en' => ['a_planted_key' => 'A planted key', 'A_Planted_Key' => 'Something else entirely'],
+                'sa' => ['a_planted_key' => 'مفتاح مزروع', 'A_Planted_Key' => 'شيء آخر تماما'],
+                'bd' => ['A_Planted_Key' => 'সম্পূর্ণ অন্য কিছু'],
+            ],
+        );
+
+        $this->assertSame([], $costly, 'the census reported a sibling whose English says something else, which is a different sentence and'
+            . ' not a spelling of this one');
+    }
+
+    public function test_the_census_reads_every_locale_this_platform_ships(): void
+    {
+        $texts = $this->textsEveryLocaleHolds();
+
+        $this->assertSame(['en', 'sa', 'ae', 'bd', 'in', 'ks', 'es'], array_keys($texts), 'the locales this platform ships have changed;'
+            . ' the measure of "reads its own language" below was derived for these seven and must be re-derived');
+        foreach ($texts as $locale => $words) {
+            $this->assertGreaterThan(1000, count($words), "locale {$locale} came back with almost no words, so the reader of the language"
+                . ' files has stopped reading and every clause above would pass whatever the source said');
+        }
     }
 
     public function test_the_census_reads_the_words_this_application_really_asks_for(): void
@@ -171,6 +295,125 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         ksort($mismatched);
 
         return $mismatched;
+    }
+
+    /**
+     * The key `translate()` really looks up, which is NOT the literal the call passes.
+     *
+     * `getOrPutTranslateMessageValueByKey()` strips double quotes and turns every SPACE into an underscore before its two
+     * `array_key_exists` calls. So `translate('or drag and drop')` reads the key `or_drag_and_drop`, and a census that compares the literal
+     * with the language files reports a key as missing that the application resolves perfectly. That mistake was made here first: a
+     * measurement of this family counted 473 keys, of which the three widest -- the two upload-widget labels at 132 call sites and the
+     * seller API session sentence at 60 -- were phantoms, resolved all along by the underscored spelling the files hold. Everything else
+     * about a key is matched exactly: case, punctuation, a trailing exclamation mark.
+     */
+    private function theKeyTranslateLooksUp(string $key): string
+    {
+        return str_replace(' ', '_', str_replace('"', '', $key));
+    }
+
+    /**
+     * Every key asked for whose sibling spelling gives MORE locales their own language, and costs none of them theirs.
+     *
+     * @param array<string, list<string>> $asked key => the files that ask for it
+     * @param array<string, array<string, string>> $textsByLocale locale => key => the text that locale holds for it
+     * @return array<string, array{sibling: string, reads_own_now: list<string>, reads_own_then: list<string>, sites: int}>
+     */
+    private function spellingsThatCostAReaderTheirOwnLanguage(array $asked, array $textsByLocale): array
+    {
+        $loosely = static fn (string $text): string => strtolower(preg_replace('/[^a-z0-9]+/i', '', $text));
+
+        // A locale reads its own language when its text carries a character outside ASCII. True of sa, ae, bd, in and ks; nothing this
+        // tree ships for en or es is anything but English, so neither can be gained or lost by a spelling and both simply never count.
+        $readsOwnLanguage = static function (string $key) use ($textsByLocale): array {
+            $locales = [];
+            foreach ($textsByLocale as $locale => $words) {
+                if (isset($words[$key]) && preg_match('/[^\x00-\x7F]/', $words[$key]) === 1) {
+                    $locales[] = $locale;
+                }
+            }
+
+            return $locales;
+        };
+
+        $spellings = [];
+        foreach ($textsByLocale as $words) {
+            foreach (array_keys($words) as $key) {
+                $spellings[$loosely((string) $key)][(string) $key] = true;
+            }
+        }
+
+        $costly = [];
+        foreach ($asked as $key => $files) {
+            $lookup = $this->theKeyTranslateLooksUp($key);
+            $now = $readsOwnLanguage($lookup);
+            $best = null;
+            foreach (array_keys($spellings[$loosely($lookup)] ?? []) as $sibling) {
+                if ($sibling === $lookup) {
+                    continue;
+                }
+                $english = $textsByLocale['en'][$sibling] ?? null;
+                if ($english === null || $loosely($english) !== $loosely($lookup)) {
+                    continue;
+                }
+
+                $then = $readsOwnLanguage($sibling);
+                if (count($then) <= count($now) || array_diff($now, $then)) {
+                    continue;
+                }
+                if ($best === null || count($then) > count($best['reads_own_then']) || (count($then) === count($best['reads_own_then'])
+                        && $sibling < $best['sibling'])) {
+                    $best = ['sibling' => $sibling, 'reads_own_now' => $now, 'reads_own_then' => $then, 'sites' => count($files)];
+                }
+            }
+
+            if ($best !== null) {
+                $costly[$key] = $best;
+            }
+        }
+
+        ksort($costly);
+
+        return $costly;
+    }
+
+    /** @return array<string, array<string, string>> locale => key => text, empty texts left out because `translate()` returns them */
+    private function textsEveryLocaleHolds(): array
+    {
+        $texts = [];
+        foreach (['en', 'sa', 'ae', 'bd', 'in', 'ks', 'es'] as $locale) {
+            $texts[$locale] = [];
+            foreach (['messages', 'new-messages'] as $file) {
+                $path = base_path("resources/lang/{$locale}/{$file}.php");
+                $words = file_exists($path) ? include $path : [];
+                if (!is_array($words)) {
+                    continue;
+                }
+                foreach ($words as $key => $text) {
+                    if (is_scalar($text) && trim((string) $text) !== '') {
+                        $texts[$locale][(string) $key] = (string) $text;
+                    }
+                }
+            }
+        }
+
+        return $texts;
+    }
+
+    /** @param array<string, array{sibling: string, reads_own_now: list<string>, reads_own_then: list<string>, sites: int}> $costly */
+    private function reportOfCostlySpellings(array $costly): string
+    {
+        uasort($costly, static fn (array $left, array $right): int => $right['sites'] <=> $left['sites']);
+        $worst = array_slice($costly, 0, 12, preserve_keys: true);
+
+        return count($costly) . ' key(s) are asked for in a spelling that gives fewer readers their own language than a sibling spelling'
+            . ' translators wrote. The ceiling may only fall, so correct the calls -- never add the asked spelling to resources/lang to'
+            . ' make it resolve. Widest reach first:' . PHP_EOL . implode(PHP_EOL, array_map(
+                static fn (string $key, array $finding): string => sprintf("  %-46s own %d/7 -> %-46s own %d/7  (%d site(s))", "'{$key}'",
+                    count($finding['reads_own_now']), "'{$finding['sibling']}'", count($finding['reads_own_then']), $finding['sites']),
+                array_keys($worst),
+                $worst,
+            ));
     }
 
     private function englishOf(string $key): ?string

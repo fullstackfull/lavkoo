@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor\Coupon;
 use App\Contracts\Repositories\CouponRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\ViewPaths\Vendor\Coupon;
 use App\Exports\CouponListExport;
 use App\Http\Controllers\BaseController;
@@ -60,7 +61,7 @@ class CouponController extends BaseController
             orderBy: ['id' => 'desc'],
             searchValue: $searchValue,
             filters: ['added_by' => 'seller', 'vendorId' => $vendorId],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $customers = $this->customerRepo->getListWhereNotIn([0]);
         return view(Coupon::INDEX[VIEW], compact('coupons', 'customers', 'searchValue'));

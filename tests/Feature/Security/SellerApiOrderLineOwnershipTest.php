@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsSellerApiOrders;
+use Tests\Support\ProviderFulfillmentsTable;
 use Tests\TestCase;
 
 /**
@@ -292,7 +293,7 @@ class SellerApiOrderLineOwnershipTest extends TestCase
      */
     public function test_the_seller_reads_why_their_own_shipment_is_held_and_nothing_else(): void
     {
-        $this->createProviderFulfillmentsTable();
+        ProviderFulfillmentsTable::createFresh();
         $this->aHeldShipment(orderId: self::OWN_ORDER, reason: 'hold_route_unsupported', detail: 'Torod said: ERR_UNSUPPORTED_ROUTE');
 
         $response = $this->sellerApi('GET', 'orders/' . self::OWN_ORDER . '/shipment-holds');
@@ -310,7 +311,7 @@ class SellerApiOrderLineOwnershipTest extends TestCase
 
     public function test_an_order_with_nothing_held_answers_an_empty_list(): void
     {
-        $this->createProviderFulfillmentsTable();
+        ProviderFulfillmentsTable::createFresh();
 
         $response = $this->sellerApi('GET', 'orders/' . self::OWN_ORDER . '/shipment-holds');
 
@@ -320,7 +321,7 @@ class SellerApiOrderLineOwnershipTest extends TestCase
 
     public function test_the_holds_of_another_sellers_order_are_not_found(): void
     {
-        $this->createProviderFulfillmentsTable();
+        ProviderFulfillmentsTable::createFresh();
         $this->aHeldShipment(orderId: self::OTHER_SELLERS_ORDER, reason: 'hold_route_unsupported');
 
         $response = $this->sellerApi('GET', 'orders/' . self::OTHER_SELLERS_ORDER . '/shipment-holds');
@@ -332,7 +333,7 @@ class SellerApiOrderLineOwnershipTest extends TestCase
     /** The in-house shop's lines carry id 1 as well, so a seller whose id is 1 must still not read its order. */
     public function test_the_holds_of_the_in_house_order_sharing_the_sellers_id_are_not_found(): void
     {
-        $this->createProviderFulfillmentsTable();
+        ProviderFulfillmentsTable::createFresh();
         $this->aHeldShipment(orderId: self::IN_HOUSE_ORDER, reason: 'hold_route_unsupported');
 
         $response = $this->sellerApi('GET', 'orders/' . self::IN_HOUSE_ORDER . '/shipment-holds');
@@ -344,7 +345,7 @@ class SellerApiOrderLineOwnershipTest extends TestCase
     /** A shipment that is not held is not a reason to show the seller anything. */
     public function test_only_held_shipments_are_listed(): void
     {
-        $this->createProviderFulfillmentsTable();
+        ProviderFulfillmentsTable::createFresh();
         $this->aHeldShipment(orderId: self::OWN_ORDER, reason: 'hold_route_unsupported');
         $this->aHeldShipment(orderId: self::OWN_ORDER, reason: null, status: 'dispatched');
 
@@ -362,33 +363,14 @@ class SellerApiOrderLineOwnershipTest extends TestCase
         $this->assertSame([], $response->json('holds'));
     }
 
-    private function createProviderFulfillmentsTable(): void
-    {
-        Schema::dropIfExists('provider_fulfillments');
-        Schema::create('provider_fulfillments', function (Blueprint $table): void {
-            $table->id();
-            $table->string('reference')->nullable();
-            $table->unsignedBigInteger('order_id');
-            $table->string('provider')->nullable();
-            $table->string('status')->default('pending');
-            $table->string('hold_reason')->nullable();
-            $table->text('last_error_message')->nullable();
-            $table->timestamps();
-        });
-    }
-
     private function aHeldShipment(int $orderId, ?string $reason, ?string $detail = null, string $status = 'held'): void
     {
-        DB::table('provider_fulfillments')->insert([
-            'reference' => 'PF-' . $orderId . '-' . $status . '-' . ($reason ?? 'none'),
-            'order_id' => $orderId,
-            'provider' => 'torod_point',
-            'status' => $status,
-            'hold_reason' => $reason,
-            'last_error_message' => $detail,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        DB::table('provider_fulfillments')->insert(ProviderFulfillmentsTable::aShipmentOf(
+            orderId: $orderId,
+            holdReason: $reason,
+            lastError: $detail,
+            status: $status,
+        ));
     }
 
     private function assertNotFound(TestResponse $response, string $code): void

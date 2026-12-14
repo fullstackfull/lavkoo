@@ -68,6 +68,23 @@ if ($changed === []) {
  */
 const LOOKED_UP = ['.php', '.json', '.md', '.yml', '.yaml'];
 
+/**
+ * The top-level directories whose BARE name is a path in this codebase and nothing else, so a guard that walks the tree holds it as a
+ * quoted literal and the slash condition below must be lifted for it.
+ *
+ * `tests` is the only one measured so far. On 2026-12-14 the quoted literal `'tests'` appeared in 18 test files and every one of the 18
+ * walks that tree (`RecursiveDirectoryIterator(base_path('tests'))`, `private const TREE = 'tests'`, `filesNamed('tests', ...)`); there
+ * was no other reading of the word. `'app'` selects 125 test files and is also a config key, a disk name and a role name, which is why
+ * the bare rule was measured and rejected in the hundred and forty-second pass; `'public'` selects 60, `'routes'` 38, `'storage'` and
+ * `'database'` 29 each, `'config'` 26. None of those is added here without the same reading of what the word means in each hit.
+ *
+ * Why it matters: `FixturesKeepProductionsNullabilityTest` and `InlineTablesDoNotDivergeFurtherFromProductionTest` both hold
+ * `private const TREE = 'tests'`, so a fixture made faithful moves their census and the net could not name them. `d42b91cf` made six
+ * fixtures faithful, left the first guard's ceiling stale, and that failure reached CI (run 49263289346, job 151562797061) instead of
+ * this tool.
+ */
+const BARE_TREES_THAT_ARE_ONLY_PATHS = ['tests'];
+
 // The generator pass reads the change WHOLE, test files included, because a generator that walks `tests/` is moved by a new test file and
 // by nothing else: that is how `MigrationRegisterIsCompleteTest` went red on `4df28848` for a commit whose only register-moving file was
 // the test it added. The lookup below then drops the test files, as it always has -- a test is what the net is looking FOR.
@@ -138,6 +155,34 @@ $hits = [];
 foreach ($needles as $needle => $from) {
     foreach (namedIn((string) $needle) as $file) {
         $hits[$file][(string) $needle] = true;
+    }
+}
+
+// A guard over a TREE names the tree and nothing in it, and neither lookup above can reach it. `NoSecondStockEngineTest` holds
+// `app/Services/Storefront` and `app/Services/Catalog` and asks which files of those trees name the stock figure at all; it names no
+// class, so the class lookup misses it, and the directory fallback below cannot help either, because that fires only for a file nothing
+// names and a service of this programme is named by its own tests. So when `TheVariantsASellerFormPosts` was added to that tree, the
+// net's answer held neither that guard nor the second guard of the same tree, and the census went red in CI on `75cf9f0d` -- in ALL
+// SEVEN required test jobs, each with that one failure, on a head that then merged.
+//
+// Every ancestor directory of a changed file is therefore looked up, with ONE condition that is the whole difference between this rule
+// and the named-directory rule measured and rejected in the hundred and forty-second pass: the ancestor must have a slash in it, so the
+// top-level name is never a needle. `'app'`, `'public'`, `'storage'` and `'config'` are also config keys, disk names and role names in
+// this codebase, and a bare one selected 123 test files for any change under `app/`. A literal with a slash is a path and nothing else.
+//
+// And the match is on the QUOTED literal, not on the text: measured on 2026-12-13, `app/Services/Catalog` appears somewhere in 108 test
+// files and inside quotes in 2. Prose discusses paths; a guard that reads a tree holds it as a string. Across seven representative
+// changed paths the quoted rule selected between 2 and 7 test files each, where the text rule selected between 33 and 142.
+//
+// Read from the unfiltered change, as the generator pass is, so that adding a file under `tests/` also reaches the guards that name
+// that directory -- which is the shape of the four meta-guard reds a new unit directory caused on run 47919429049.
+foreach ($allChanged as $path) {
+    foreach (directoriesAbove((string) $path) as $directory) {
+        $needles[$directory] = $path;
+
+        foreach (namedAsAPathIn($directory) as $file) {
+            $hits[$file][$directory] = true;
+        }
     }
 }
 
@@ -259,6 +304,51 @@ function declaredNameIn(string $source): ?string
 function namedIn(string $needle): array
 {
     exec('grep -rl --include=*.php ' . escapeshellarg($needle) . ' tests 2>/dev/null', $files);
+
+    return $files;
+}
+
+/**
+ * The ancestor directories of a changed file that a guard could hold as a path, deepest first.
+ *
+ * The top-level name is left out unless BARE_TREES_THAT_ARE_ONLY_PATHS names it: see the block that calls this for the measurement that
+ * condition rests on, and that constant for the reading of the one name it lifts.
+ *
+ * @return list<string>
+ */
+function directoriesAbove(string $path): array
+{
+    $directories = [];
+
+    for ($directory = dirname($path); str_contains($directory, '/'); $directory = dirname($directory)) {
+        if (is_dir($directory)) {
+            $directories[] = $directory;
+        }
+    }
+
+    $top = explode('/', $path)[0];
+
+    if (in_array($top, BARE_TREES_THAT_ARE_ONLY_PATHS, true) && is_dir($top)) {
+        $directories[] = $top;
+    }
+
+    return $directories;
+}
+
+/**
+ * The test files that hold this directory as a QUOTED string, which is how a guard that reads a tree names it.
+ *
+ * An optional trailing slash, because `base_path('app/Services/')` and `base_path('app/Services')` are the same tree. Not
+ * `namedIn()`, because that matches the text of a file and these paths are discussed in prose as often as they are read: the
+ * difference is 108 test files against 2 for `app/Services/Catalog`.
+ *
+ * @return list<string>
+ */
+function namedAsAPathIn(string $directory): array
+{
+    $quoted = '[\'"]' . str_replace('.', '\\.', $directory) . '/?[\'"]';
+
+    exec('grep -rlE --include=*.php ' . escapeshellarg($quoted) . ' tests 2>/dev/null', $files);
 
     return $files;
 }

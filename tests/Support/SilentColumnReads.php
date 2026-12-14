@@ -54,6 +54,31 @@ final class SilentColumnReads
     private const SQLITE_GIVES_EVERY_TABLE = ['rowid'];
 
     /**
+     * SQLite's name for the row an UPSERT would have inserted, which its `DO UPDATE` clause reads to keep the new value:
+     * `insert into "provider_cities" (...) values (...) on conflict ("provider", "external_id") do update set
+     * "name_ar" = "excluded"."name_ar"`. It is not a table any fixture builds and not one the catalogue lists -- the engine
+     * provides it for the length of the statement. Allowed only in a statement that has such a clause, on the same reasoning
+     * as the catalogue's columns: a blanket allowance would accept a column genuinely named `excluded`. The columns read off
+     * it are the target table's own, so they are answered by the world like any others.
+     */
+    private const THE_UPSERT_PROVIDES = ['excluded'];
+
+    /**
+     * The words SQL spells itself with, which an alias read is never allowed to collect.
+     *
+     * The juxtaposition pattern below looks for a bare word after a closing parenthesis, and SQL puts one of these there
+     * too: `where (a = ? or b = ?) and c`, `order by field(status, ?) desc, id`, `... in (select id from y) and z = ?`.
+     * A word this reader collects counts as DECLARED, so a keyword slipping through would be a blind spot rather than a
+     * false alarm -- hence the list, and hence the teeth that assert a real missing column is still named.
+     */
+    private const WORDS_SQL_SPELLS_ITSELF_WITH = [
+        'and', 'as', 'asc', 'between', 'by', 'case', 'cross', 'desc', 'distinct', 'else', 'end', 'escape', 'except',
+        'exists', 'from', 'full', 'group', 'having', 'in', 'inner', 'intersect', 'into', 'is', 'join', 'left', 'like',
+        'limit', 'natural', 'not', 'null', 'offset', 'on', 'or', 'order', 'outer', 'returning', 'right', 'select',
+        'set', 'then', 'union', 'using', 'values', 'when', 'where', 'window', 'with',
+    ];
+
+    /**
      * Every name the statements declare: the columns, tables and indexes created or altered while the test ran. A fixture
      * that drops and rebuilds a table inside one test is covered, because the rebuild is in the log even when the live
      * schema has moved on.
@@ -88,6 +113,7 @@ final class SilentColumnReads
             $introduced = array_flip(array_merge(
                 self::aliasesIn($statement),
                 self::readsTheCatalogue($statement) ? self::COLUMNS_THE_CATALOGUE_ANSWERS_WITH : [],
+                self::updatesOnConflict($statement) ? self::THE_UPSERT_PROVIDES : [],
             ));
             foreach (self::quotedIn($statement) as $identifier) {
                 if (isset($known[$identifier]) || isset($introduced[$identifier])) {
@@ -116,6 +142,12 @@ final class SilentColumnReads
         return false;
     }
 
+    /** An UPSERT: the only shape in which SQLite provides the `excluded` row, and only for the length of the statement. */
+    private static function updatesOnConflict(string $statement): bool
+    {
+        return stripos($statement, 'on conflict') !== false && stripos($statement, 'do update') !== false;
+    }
+
     private static function declaresItsNames(string $statement): bool
     {
         $firstWord = strtolower(strtok(ltrim($statement), " \t\n("));
@@ -135,11 +167,38 @@ final class SilentColumnReads
         return array_values(array_filter(array_unique($matches[1]), static fn (string $name): bool => $name !== ''));
     }
 
-    /** The names a statement introduces itself, which resolve to nothing before it runs and are not a fixture's business. */
+    /**
+     * The names a statement introduces itself, which resolve to nothing before it runs and are not a fixture's business.
+     *
+     * Both spellings, because the writer decides which: Laravel's grammar quotes an alias it builds (`"table" as
+     * "foreign_table"`), and a raw expression written in the application quotes nothing (`MAX(created_at) as loaded_at`).
+     * The second was measured, not imagined -- the address overview reads
+     * `... MAX(created_at) as loaded_at from "address_cities" ... order by "loaded_at" desc`, which declares the alias
+     * unquoted and reads it back QUOTED, so only the quoted half was seen and the alias was reported as a missing column in
+     * 18 tests of tests/Feature/Address.
+     *
+     * The unquoted pattern also collects the type of a `cast("x" as integer)`, which costs nothing: a bare word is never
+     * reported, so the only loss would be a statement that casts to a type AND reads a quoted column of that exact name.
+     *
+     * The third was measured on the first whole-suite run with this gate on: SQL lets an alias be declared by
+     * JUXTAPOSITION, with no `as` at all, and the money reports do it --
+     * `select IFNULL(sum(admin_commission),0) as sums, YEAR(created_at) year, MONTH(created_at) month from
+     * "order_transactions" ... group by "year", "month"`, with the orders variant adding `DAY(created_at) day,
+     * DAYNAME(created_at) day_of_week`. Both halves of each alias are the same word, so this was 39 verdict lines
+     * across five tests of tests/Feature/StaffScope. The pattern is kept narrow on purpose -- a bare word after a
+     * closing parenthesis, followed by a comma, the end of the statement, or `from` -- and every word SQL spells itself
+     * with is dropped, because a word collected here counts as declared and a keyword through this door would hide a
+     * real missing column rather than report a false one.
+     */
     private static function aliasesIn(string $statement): array
     {
-        preg_match_all('/\bas\s+"([^"]+)"/i', $statement, $matches);
+        preg_match_all('/\bas\s+"([^"]+)"/i', $statement, $quoted);
+        preg_match_all('/\bas\s+([A-Za-z_][A-Za-z0-9_]*)/i', $statement, $bare);
+        preg_match_all('/\)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?=,|$|\bfrom\b)/i', $statement, $juxtaposed);
 
-        return $matches[1];
+        return array_merge($quoted[1], $bare[1], array_filter(
+            $juxtaposed[1],
+            static fn (string $word): bool => !in_array(strtolower($word), self::WORDS_SQL_SPELLS_ITSELF_WITH, true),
+        ));
     }
 }

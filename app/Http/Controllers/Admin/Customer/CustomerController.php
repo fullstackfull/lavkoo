@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Customer;
 
+use App\Enums\PagedList;
 use App\Http\Requests\Admin\CustomerProfileUpdateRequest;
 use App\Enums\Address\AddressChannel;
 use App\Models\ShippingAddress;
@@ -261,7 +262,7 @@ class CustomerController extends BaseController
                 filters: ['customer_id' => $id, 'is_guest' => '0',  'from' => $request['from'], 'to' => $request['to'],'date_type' => $dateType],
                 whereIn: $filterWhereIn,
                 relations: ['details', 'customer', 'seller.shop'],
-                dataLimit: getWebConfig('pagination_limit'));
+                dataLimit: PagedList::sizeOrTheShopsDefault());
             $addressCopies = $customer->addresses->mapWithKeys(static fn (ShippingAddress $address): array => [$address->id => AddressSnapshot::build($address)])->all();
             $incompleteAddressIds = $customer->addresses
                 ->filter(fn (ShippingAddress $address): bool => $this->addressGuard->problems(address: $address, channel: AddressChannel::Panel) !== [])

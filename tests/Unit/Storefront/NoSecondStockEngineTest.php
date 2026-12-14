@@ -58,11 +58,17 @@ class NoSecondStockEngineTest extends TestCase
      * legitimate writer, `ProductCopyToCountry`, puts `current_stock => 0` in a `NOT_CARRIED` constant that is merged into a
      * `forceFill()` sixty lines further down, and NO statement-scoped pattern catches that. A scan that misses a real writer is worse
      * than no scan, because it reads as a clean bill of health. So the question asked here is the one that cannot be slipped past --
-     * does this file mention the figure at all -- and the answer is a list of two with a reason each.
+     * does this file mention the figure at all -- and the answer is a list with a reason each.
+     *
+     * Because the question is asked at that level, a file that names the POSTED FIELD `current_stock` is on this list too, and its
+     * reason says so: the scan cannot tell a request field from a column, and narrowing it to tell them apart would reopen the hole
+     * the paragraph above closed. What the list is for is the reading, and the reading has to distinguish them -- a service that reads
+     * what a form stated is not a service that touches the shelf.
      */
     private const MENTIONS_THE_STOCK_FIGURE = [
         'app/Services/Storefront/ProductPageSignalsService.php' => 'READS it: a physical product with none left is shown as out of stock',
         'app/Services/Catalog/ProductCopyToCountry.php' => 'WRITES zero into a NEW country row, which is the row-per-country design itself: stock belongs to one country and is not copied',
+        'app/Services/Catalog/TheVariantsASellerFormPosts.php' => 'READS the POSTED FIELD of that name -- the shelf a seller\'s form states when it posts no variants -- and answers it as `stock_count` for the caller to write; it reads and writes no product row',
     ];
 
     public function test_no_migration_but_the_named_five_creates_a_table_that_holds_a_quantity(): void

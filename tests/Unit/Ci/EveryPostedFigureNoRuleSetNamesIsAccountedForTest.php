@@ -77,9 +77,14 @@ use Tests\TestCase;
  * (AQuantityTheCartTakesIsWholeUnitsTest). `CartService::getQuantityAndUpdateTime` joined them for the same reason: its subtraction is
  * behind the till door that the commit before this one shut.
  *
- * What is left below is no longer one family. `CouponService::checkConditions` is money; the rest are stock and catalogue figures on
- * seller and admin screens. Each wants reading on its own terms. The census reports 21 rows now; 3 of them are still unread, against
- * the 52 this register opened with, and all three of those are `CouponService::checkConditions`.
+ * What is left below is no longer one family, and none of it is still unread. The census reports 20 rows now, every one of them
+ * answered, against the 52 this register opened with. The last three unread lines were the `CouponService::checkConditions`
+ * comparisons, and they left the census on 2026-12-14 without a rule set being added: the two questions moved into
+ * `App\Services\Coupon\CouponFigures`, which is handed typed parameters instead of reading the request, so there is no longer a posted
+ * value beside an operator for the census to see. What refuses the word `banana` in those fields is what always refused it --
+ * `Coupon::MONEY_FIGURE_RULES`, in each of the six writers' own rule sets. What the move added is the percentage ceiling that four of
+ * those six never applied; the amount rule stays absent from the two seller-API writers on purpose, which is round 15's pin
+ * (EveryCouponWriterJudgesItsFiguresTest holds both halves).
  *
  * The blind spot named two paragraphs up -- a figure handed straight to something typed, with no operator beside it -- is half closed, and
  * closing it is why the count went UP by two while nothing was broken. The census now reads a posted value handed to one of PHP's own
@@ -234,13 +239,12 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
     /**
      * A question nobody has answered yet. Each is a site to read, not a defect that has been proved.
      *
+     * Empty since 2026-12-14, which is the register working rather than the register unused: a line the census prints with no answer
+     * fails the test below on the next run, and belongs here until someone has read the site it names.
+     *
      * @var list<string>
      */
-    private const NOT_YET_READ = [
-        "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>",
-        "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>=",
-        "app/Services/CouponService.php\tcheckConditions()\tmin_purchase\t>",
-    ];
+    private const NOT_YET_READ = [];
 
     public function test_the_census_runs_and_answers_in_the_shape_this_register_reads(): void
     {

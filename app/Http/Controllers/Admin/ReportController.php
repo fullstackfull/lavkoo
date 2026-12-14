@@ -322,7 +322,7 @@ class ReportController extends Controller
                 });
         })
             ->select(
-                DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility=' . ($type == 'seller' ? '"sellerwise_shipping" AND seller_is="seller"' : '"inhouse_shipping" OR seller_is="admin"') . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive'),
+                DB::raw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility=" . ($type == 'seller' ? "'sellerwise_shipping' AND seller_is='seller'" : "'inhouse_shipping' OR seller_is='admin'") . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
@@ -340,7 +340,7 @@ class ReportController extends Controller
         $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
             ->select(
-                DB::raw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer'),
+                DB::raw("sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer='admin' THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
@@ -498,7 +498,7 @@ class ReportController extends Controller
                 $query->where('seller_id', '!=', '0');
             });
         })
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility=' . ($type == 'seller' ? '"sellerwise_shipping" AND seller_is="seller"' : '"inhouse_shipping" OR seller_is="admin"') . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility=" . ($type == 'seller' ? "'sellerwise_shipping' AND seller_is='seller'" : "'inhouse_shipping' OR seller_is='admin'") . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
             ->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
@@ -518,7 +518,7 @@ class ReportController extends Controller
         $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
+            ->selectRaw("sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer='admin' THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
             ->orderByRaw('max(created_at) desc')->get();
 
@@ -656,7 +656,7 @@ class ReportController extends Controller
             });
         })
             ->select(
-                DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility=' . ($type == 'seller' ? '"sellerwise_shipping" AND seller_is="seller"' : '"inhouse_shipping" OR seller_is="admin"') . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive'),
+                DB::raw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility=" . ($type == 'seller' ? "'sellerwise_shipping' AND seller_is='seller'" : "'inhouse_shipping' OR seller_is='admin'") . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
@@ -675,7 +675,7 @@ class ReportController extends Controller
         $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
             ->select(
-                DB::raw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer'),
+                DB::raw("sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer='admin' THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
@@ -810,7 +810,7 @@ class ReportController extends Controller
                 $query->where('seller_id', '!=', '0');
             });
         })
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility=' . ($type == 'seller' ? '"sellerwise_shipping" AND seller_is="seller"' : '"inhouse_shipping" OR seller_is="admin"') . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, YEAR(created_at) year, MONTH(created_at) month')
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility=" . ($type == 'seller' ? "'sellerwise_shipping' AND seller_is='seller'" : "'inhouse_shipping' OR seller_is='admin'") . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, YEAR(created_at) year, MONTH(created_at) month')
             ->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
@@ -830,7 +830,7 @@ class ReportController extends Controller
         $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year, MONTH(created_at) month')
+            ->selectRaw("sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer='admin' THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year, MONTH(created_at) month")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
 
@@ -969,7 +969,7 @@ class ReportController extends Controller
             ->where(['order_type' => 'default_type', 'order_status' => 'delivered', 'is_shipping_free' => '0'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility=' . ($type == 'seller' ? '"sellerwise_shipping" AND seller_is="seller"' : '"inhouse_shipping" OR seller_is="admin"') . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, YEAR(created_at) year')
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility=" . ($type == 'seller' ? "'sellerwise_shipping' AND seller_is='seller'" : "'inhouse_shipping' OR seller_is='admin'") . ' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, YEAR(created_at) year')
             ->groupBy(DB::raw('YEAR(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC')->get();
 
@@ -987,7 +987,7 @@ class ReportController extends Controller
         $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year')
+            ->selectRaw("sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer='admin' THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year")
             ->groupBy(DB::raw('YEAR(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC')->get();
 
@@ -1546,7 +1546,7 @@ class ReportController extends Controller
             'seller_is' => 'seller',
         ])
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, seller_id'
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, seller_id"
                 . ($perCurrency ? ', currency_code, currency_rate' : ''))
             ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
             ->orderByRaw('max(created_at) desc')->get();

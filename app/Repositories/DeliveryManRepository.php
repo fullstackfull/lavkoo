@@ -46,7 +46,7 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface
                     foreach ($searchTerms as $term) {
                         $query->orWhere('f_name', 'like', "%$term%")
                             ->orWhere('l_name', 'like', "%$term%")
-                            ->orWhereRaw('CONCAT(f_name, " ", l_name) like ?', ["%$term%"])
+                            ->orWhereRaw("CONCAT(f_name, ' ', l_name) like ?", ["%$term%"])
                             ->orWhere('email', 'like', "%$term%")
                             ->orWhere('full_phone', 'like', "%$term%");
                     }

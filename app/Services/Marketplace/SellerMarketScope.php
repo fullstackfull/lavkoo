@@ -119,12 +119,21 @@ final class SellerMarketScope
     {
         $market = $this->theMarketLeftBehind();
 
-        if ($market === null) {
-            return null;
-        }
+        return $market === null ? null : $this->narrowedToTheMarketLeftBehind(market: $market, granted: $this->grantOf($principal));
+    }
 
-        $granted = $this->grantOf($principal);
-
+    /**
+     * One grant held to the one market left behind, whether it was read for a principal or for a shop.
+     *
+     * The market is passed in rather than read here because {@see theMarketLeftBehind()} asks the database whether the grant table
+     * exists, and a caller that has already asked must not ask again to narrow what it got.
+     *
+     * @param  list<string>|null  $granted
+     *
+     * @return list<string>
+     */
+    private function narrowedToTheMarketLeftBehind(string $market, ?array $granted): array
+    {
         return $granted === null ? [$market] : array_values(array_intersect($granted, [$market]));
     }
 
@@ -166,12 +175,56 @@ final class SellerMarketScope
      */
     public function grantOf(SellerPrincipal $principal): ?array
     {
-        $ceiling = $this->storedMarketsOfShop($principal);
+        $ceiling = $this->marketsGrantedToShop(sellerId: $principal->sellerId());
         $stored = $principal->staffId() === null ? $ceiling : $this->heldUnderTheShop(
             staffMarkets: $this->storedMarketsOf($principal),
             shopMarkets: $ceiling,
         );
 
+        return $this->keptToTheMarketsThePlatformServes(stored: $stored);
+    }
+
+    /**
+     * What a SHOP is granted right now, read by its id, for a read that has no principal to ask (K-09).
+     *
+     * {@see grantInForce()} is the answer every ordinary read takes, and it needs a {@see SellerPrincipal}, which the token
+     * middleware resolved. One read of this API has no token behind it: the barcode sheet is opened in the phone's browser from a
+     * signed link, so no middleware ran and no principal exists. The grant is a fact about the shop all the same -- the rows of its
+     * own account -- so it is read here by seller id instead of skipped.
+     *
+     * This is the SHOP's grant and never a staff member's, which is why it can only narrow and never widen: a staff member is held
+     * to their own rows and never past the shop's ({@see grantOf()}), so whatever minted the link was held to this or to less.
+     *
+     * The same two branches as {@see grantInForce()}, for the same reason: a switch turned off must not widen a surface, so a shop
+     * held to the market left behind is held to it here too.
+     *
+     * @return list<string>|null the markets in force for the shop, or null when it is not narrowed at all
+     */
+    public function grantOfShop(int|string $sellerId): ?array
+    {
+        $stored = $this->keptToTheMarketsThePlatformServes(stored: $this->marketsGrantedToShop(sellerId: $sellerId));
+
+        if ($this->enabled()) {
+            return $stored;
+        }
+
+        $market = $this->theMarketLeftBehind();
+
+        return $market === null ? null : $this->narrowedToTheMarketLeftBehind(market: $market, granted: $stored);
+    }
+
+    /**
+     * A stored grant kept to the markets the platform actually serves, sorted, with no market named twice.
+     *
+     * A row naming a market the platform has since dropped grants nothing, and null stays null: no row is no limit, which is a
+     * different answer from a row that reaches nothing.
+     *
+     * @param  list<string>|null  $stored
+     *
+     * @return list<string>|null
+     */
+    private function keptToTheMarketsThePlatformServes(?array $stored): ?array
+    {
         if ($stored === null) {
             return null;
         }
@@ -221,9 +274,9 @@ final class SellerMarketScope
      *
      * @return list<string>|null
      */
-    private function storedMarketsOfShop(SellerPrincipal $principal): ?array
+    public function marketsGrantedToShop(int|string $sellerId): ?array
     {
-        $stored = $this->rowsOfShop($principal->sellerId())
+        $stored = $this->rowsOfShop(sellerId: (int) $sellerId)
             ->pluck('country')
             ->map(static fn ($country): string => (string) $country)
             ->all();
@@ -521,23 +574,78 @@ final class SellerMarketScope
      *
      * The one narrowing every list of this API uses — products, their reports, their exports, their bulk jobs and the rules that
      * change them all read the same column — so the surfaces cannot disagree about what a staff member may see. A query that is
-     * not narrowed is returned untouched, so a seller with no grant reads exactly the list they always read.
-     *
-     * A grant of nothing keeps nothing: `[]` is a scope that reaches no market, never read as "no limit".
+     * not narrowed is returned untouched, so a seller with no grant reads exactly the list they always read. What a grant comes
+     * to as a clause is {@see keepTheMarketsOf()}, which the shop-grant narrowing below asks as well.
      */
     public function narrowQuery(Builder $query, string $column = StorefrontCatalog::COLUMN): Builder
     {
-        $bound = $this->boundGrant();
+        return $this->keepTheMarketsOf(grant: $this->boundGrant(), query: $query, column: $column);
+    }
 
-        if ($bound === null) {
+    /**
+     * Keeps the rows of a query whose market the SHOP is granted, for the one read with no principal to ask (K-09).
+     *
+     * The barcode sheet. Its link is signed for one product of one shop and opened in the phone's browser, which holds no token,
+     * so `seller_api_auth` and `seller_market` never ran on it and {@see boundGrant()} is null: {@see narrowQuery()} would return
+     * the query untouched and the sheet would print whatever the shop clause alone reached. The grant is read from the shop's own
+     * rows instead, by {@see grantOfShop()}.
+     *
+     * Two things close with it. A link minted inside the grant and opened after the grant was narrowed stops printing, where it
+     * used to print for the rest of its ten minutes. And the sheet the LEGACY app mints is bound as well: `api/v2/seller` reads a
+     * product by the shop clause alone and is a recorded, owner-reviewed increment of its own
+     * ({@see \Tests\Feature\Security\TheLegacySellerApiIsOutsideTheMarketGateTest}, which holds that directory to naming no
+     * market at all), so the bound belongs here, where the sheet is actually made, and not there.
+     */
+    public function narrowQueryToTheShopGrant(Builder $query, int|string $sellerId, string $column = StorefrontCatalog::COLUMN): Builder
+    {
+        return $this->keepTheMarketsOf(grant: $this->grantOfShop(sellerId: $sellerId), query: $query, column: $column);
+    }
+
+    /**
+     * The one place a grant is turned into a clause, so the two narrowings above cannot disagree about what one means.
+     *
+     * A grant of nothing keeps nothing: `[]` is a scope that reaches no market, never read as "no limit". A table without the
+     * market column keeps nothing either -- the bound cannot be applied, so it is not quietly dropped.
+     *
+     * @param  list<string>|null  $grant
+     */
+    private function keepTheMarketsOf(?array $grant, Builder $query, string $column): Builder
+    {
+        if ($grant === null) {
             return $query;
         }
 
-        if ($bound === [] || !Schema::hasColumn($query->getModel()->getTable(), $column)) {
+        if ($grant === [] || !Schema::hasColumn($query->getModel()->getTable(), $column)) {
             return $query->whereRaw('1 = 0');
         }
 
-        return $query->whereIn($query->qualifyColumn($column), $bound);
+        return $query->whereIn($query->qualifyColumn($column), $grant);
+    }
+
+    /**
+     * The ids of this shop's products that lie in the granted markets, or null while the request is not narrowed (K-09).
+     *
+     * For the reads this API makes through a REPOSITORY, where there is no query to hand {@see self::narrowQuery()} and so no
+     * column to put the bound on: the two restock screens and the two dashboard lists of the product controller, and the shop's
+     * clearance-sale list, whose own table carries no market -- a clearance row belongs to the market its product does.
+     *
+     * Null and not an empty list when the request is not narrowed, which is every seller while the switch is off: a caller can
+     * then tell "every product of this shop" from "no product at all", and nobody is handed an `IN` list of a whole catalogue to
+     * answer a question that had no bound on it. `isset($filters['product_ids'])` is false for null in the repositories that take
+     * this, which is the same thing said in their vocabulary.
+     *
+     * @return list<int>|null
+     */
+    public function productIdsInTheGrant(int|string $sellerId): ?array
+    {
+        if ($this->boundGrant() === null) {
+            return null;
+        }
+
+        return $this->narrowQuery(Product::ofSeller(sellerId: $sellerId))
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\HelpAndSupport;
 
 use App\Contracts\Repositories\ContactRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\ContactRequest;
 use App\Services\ContactService;
@@ -35,7 +36,7 @@ class ContactController extends BaseController
         $contacts = $this->contactRepo->getListWhere(
             orderBy: ['id'=>'desc'],
             searchValue: requestString('searchValue') ?: null,
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.contacts.list', compact('contacts'));
     }
@@ -46,7 +47,7 @@ class ContactController extends BaseController
             orderBy: ['id'=>'desc'],
             searchValue: requestString('searchValue') ?: null,
             filters: ['reply' => $request['status']],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return response()->json(
             [

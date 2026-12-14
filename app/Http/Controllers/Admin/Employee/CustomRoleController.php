@@ -67,7 +67,7 @@ class CustomRoleController extends BaseController
     public function getUpdateView($id): View|RedirectResponse
     {
         if ($this->isMasterRole(id: $id)) {
-            ToastMagic::warning(translate('access_denied'));
+            ToastMagic::warning(translate('access_Denied'));
             return back();
         }
         $employeeRolePermission = GlobalConstant::EMPLOYEE_ROLE_MODULE_PERMISSION;
@@ -78,7 +78,7 @@ class CustomRoleController extends BaseController
     public function update(CustomRoleRequest $request): RedirectResponse
     {
         if ($this->isMasterRole(id: $request['id'])) {
-            ToastMagic::warning(translate('access_denied'));
+            ToastMagic::warning(translate('access_Denied'));
             return back();
         }
         $data = [
@@ -139,6 +139,6 @@ class CustomRoleController extends BaseController
 
     private function refuseTheMasterRole(): JsonResponse
     {
-        return response()->json(['success' => 0, 'message' => translate('access_denied')], 403);
+        return response()->json(['success' => 0, 'message' => translate('access_Denied')], 403);
     }
 }

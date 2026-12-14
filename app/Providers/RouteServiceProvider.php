@@ -293,10 +293,10 @@ class RouteServiceProvider extends ServiceProvider
             Limit::perMinute(600)->by('ip:' . (string) $request->ip()),
         ]);
 
-        // The payment-status endpoint the app polls. The `api` group allows 3000 a minute, which is far
-        // too generous for a route that can cost one MyFatoorah read per request. The app's own polling
-        // tops out near ten requests per payment, so this leaves plenty of room for several customers
-        // behind one address while cutting the ceiling by a factor of thirty.
+        // The payment-status endpoint the app polls. The `api` group allows the operator's figure, 3000 a
+        // minute by default, which is far too generous for a route that can cost one MyFatoorah read per
+        // request. The app's own polling tops out near ten requests per payment, so this leaves plenty of
+        // room for several customers behind one address while cutting the ceiling by a factor of thirty.
         RateLimiter::for('myfatoorah-status', static fn (Request $request): Limit => Limit::perMinute(90)->by($request->ip()));
 
         /*
@@ -318,9 +318,30 @@ class RouteServiceProvider extends ServiceProvider
          */
         RateLimiter::for('public-payment-endpoints', static fn (Request $request): Limit => Limit::perMinute(600)->by($request->ip()));
 
-        RateLimiter::for('global', function (Request $request) {
-            return Limit::perMinute(app(Policy::class)->int('api_requests_per_minute'));
-        });
+        /*
+         * THE API's OWN CEILING, and the operator's figure for it.
+         *
+         * `api_requests_per_minute` has been an operator setting since the policy registry was written, labelled
+         * "api_requests_allowed_per_minute_per_client" and defaulting to 3,000. Until ROUND 20 it moved NOTHING: it was
+         * read by a limiter named `global` that NO ROUTE DECLARED -- the only mention of `throttle:global` in the tree
+         * was a comment -- while the `api` middleware group carried the literal `throttle:3000,1`. An operator who
+         * lowered it to pace a noisy integration changed a number on a screen and nothing else. And had anything ever
+         * declared that limiter, it carried no `->by()` at all, so it would have been ONE BUCKET FOR THE WHOLE
+         * PLATFORM: the first client to spend the figure would have shut the API for everyone, which is the opposite of
+         * what its own label says.
+         *
+         * The `api` group now declares this limiter, so the figure a person sets is the figure the API enforces.
+         *
+         * THE PARTITION IS THE ONE LARAVEL'S OWN NUMERIC THROTTLE USED, deliberately and to the letter: the
+         * authenticated identifier where there is one, otherwise the route's domain and the source address, which is
+         * `ThrottleRequests::resolveRequestSignature()` written out. A platform on the default 3,000 therefore sees no
+         * change of any kind -- same ceiling, same buckets -- and what changed is only that the operator's figure now
+         * reaches the door. The figure cannot be set below 60 a minute per client (`PolicyRegistry`), so the tightest
+         * an operator can make this is one request a second each.
+         */
+        RateLimiter::for('api-requests', static fn (Request $request): Limit => Limit::perMinute(
+            app(Policy::class)->int('api_requests_per_minute'),
+        )->by($request->user()?->getAuthIdentifier() ?? $request->route()?->getDomain() . '|' . $request->ip()));
 
         RateLimiter::for('auth', function (Request $request) {
             return Limit::perMinute(app(Policy::class)->int('auth_attempts_per_minute'))->by($request->ip());

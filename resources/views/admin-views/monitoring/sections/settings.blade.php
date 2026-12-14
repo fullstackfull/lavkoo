@@ -208,7 +208,7 @@
                                          metrics and is never printed on a page anyone with
                                          dashboard access can open. --}}
                                     <span class="mon-pill mon-pill--{{ $row['configured'] ? 'ok' : 'info' }}">
-                                        {{ $row['configured'] ? translate('configured') : translate('not_configured') }}
+                                        {{ $row['configured'] ? translate('configured') : translate('Not_Configured') }}
                                     </span>
                                 @elseif (!empty($row['editable']))
                                     <div class="d-flex align-items-center gap-2">
@@ -293,7 +293,7 @@
                             <td>
                                 @if ($row['secret'])
                                     <span class="mon-pill mon-pill--{{ $row['configured'] ? 'ok' : 'info' }}">
-                                        {{ $row['configured'] ? translate('configured') : translate('not_configured') }}
+                                        {{ $row['configured'] ? translate('configured') : translate('Not_Configured') }}
                                     </span>
                                 @else
                                     <code>{{ $row['value'] }}</code>

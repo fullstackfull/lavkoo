@@ -53,6 +53,8 @@ class AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest extends TestCase
 
     public function test_a_where_on_a_column_that_is_not_there_answers_nothing_on_sqlite_and_raises_on_mysql(): void
     {
+        $this->readsAMissingColumnOnPurpose('this case IS the asymmetry: it asks the engine what it says about a column that is not there');
+
         $this->buildProbeTable();
 
         $raised = null;

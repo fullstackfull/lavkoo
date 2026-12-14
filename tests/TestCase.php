@@ -20,11 +20,13 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\Support\LanguageFiles;
+use Tests\Support\RefusesASilentColumnRead;
 use Tests\Support\RestoresLanguageFiles;
 
 abstract class TestCase extends BaseTestCase
 {
     use CreatesApplication;
+    use RefusesASilentColumnRead;
     use RestoresLanguageFiles;
 
     /** Whether this run has already said that it shares its working tree with another, which it says once. */
@@ -83,6 +85,11 @@ abstract class TestCase extends BaseTestCase
         $this->rememberLanguageFiles();
         $this->restoreLanguageFiles();
         $this->refuseToNameAnOffendingTestWhileAnotherRunSharesTheTree();
+
+        // Last, so the log holds what the TEST ran and not what this method ran building its world. A column no table in
+        // this test's world declares is the one fixture mistake SQLite answers instead of refusing, and it has cost this
+        // branch two CI round trips in one day; `Tests\Support\RefusesASilentColumnRead` says what it narrows and why.
+        $this->refuseASilentColumnRead();
     }
 
     /**

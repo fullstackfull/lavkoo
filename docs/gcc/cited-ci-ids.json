@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-13 02:47 UTC",
-    "asked_of_github": 1,
-    "ids_cited": 321,
+    "measured": "2026-12-14 04:04 UTC",
+    "asked_of_github": 8,
+    "ids_cited": 335,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2185,6 +2185,88 @@
                 }
             ]
         },
+        "49072485470": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "150949099382",
+                    "name": "Tests, SQLite (PHP 8.2, the-rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949099420",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949099470",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949099504",
+                    "name": "Tests, SQLite (PHP 8.3, the-rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158080",
+                    "name": "Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158687",
+                    "name": "Marketplace and ledger tests, MySQL 8",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158756",
+                    "name": "Storefront tests, MySQL 8",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158810",
+                    "name": "Storefront tests, MariaDB 11.4.2",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158871",
+                    "name": "Marketplace and ledger tests, MariaDB 11.4.2",
+                    "conclusion": "failure"
+                }
+            ]
+        },
+        "49145791630": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "151181024279",
+                    "name": "Tests, SQLite (PHP 8.3, the-rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "151181024315",
+                    "name": "Tests, SQLite (PHP 8.2, storefront-security-channels)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "151181024358",
+                    "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "151181024413",
+                    "name": "Tests, SQLite (PHP 8.2, the-rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "151183868658",
+                    "name": "Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)",
+                    "conclusion": "failure"
+                }
+            ]
+        },
         "131221083251": {
             "conclusion": "failure",
             "kind": "job",
@@ -3818,6 +3900,56 @@
             "head_sha": "d18bb3d5",
             "cited_in": [
                 "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "49072485470": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "75cf9f0d",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "49145791630": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "be959dc3",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "49173047884": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "59381c2b",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "49193607120": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "41692031",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-e-wallets-loyalty-and-financial-records.md",
+                "axis-g-admin-panel-and-staff-permissions.md",
+                "axis-i-marketing-policies-and-operations.md",
+                "axis-j-flutter-customer-app.md",
+                "axis-k-flutter-seller-app.md",
+                "axis-l-gcc-20-super-admin.md"
             ]
         },
         "131221083251": {
@@ -5899,6 +6031,116 @@
             "run": "49019096874",
             "cited_in": [
                 "axis-a-six-country-base-and-customer-identity.md"
+            ]
+        },
+        "151268083437": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.2, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49173047884",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151268083518": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49173047884",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151268083524": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.2, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49173047884",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151268083612": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49173047884",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151334395546": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MySQL 8.0 (concurrency)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "151334395760": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MariaDB 11.4.2 (concurrency)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "151334396059": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-k-flutter-seller-app.md"
+            ]
+        },
+        "151334396110": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-k-flutter-seller-app.md"
+            ]
+        },
+        "151334396118": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-k-flutter-seller-app.md"
+            ]
+        },
+        "151334396221": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-k-flutter-seller-app.md"
             ]
         }
     }

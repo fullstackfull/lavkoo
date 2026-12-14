@@ -58,7 +58,7 @@ class UserWalletController extends Controller
             ]);
 
         } else {
-            Toastr::warning(translate('access_denied!'));
+            Toastr::warning(translate('access_Denied'));
             return redirect()->route('home');
         }
     }

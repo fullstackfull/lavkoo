@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Contracts\Repositories\OrderRepositoryInterface;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\PayoutService;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\SellerUpdateRequest;
 use App\Http\Requests\API\v3\ShopInfoUpdateRequest;
-use App\Models\Coupon;
 use App\Models\DeliveryMan;
 use App\Models\Order;
 use App\Models\OrderTransaction;
@@ -25,6 +25,7 @@ use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
 use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\WithdrawRequestService;
+use App\Traits\ClosesASellerAccountOnlyWhenNothingIsOutstanding;
 use App\Traits\FileManagerTrait;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\BackEndHelper;
@@ -44,7 +45,7 @@ use phpDocumentor\Reflection\Types\Boolean;
 
 class SellerController extends Controller
 {
-    use FileManagerTrait, SellerOwnedRecords;
+    use ClosesASellerAccountOnlyWhenNothingIsOutstanding, FileManagerTrait, SellerOwnedRecords;
 
     public function __construct(
         private readonly OrderTransactionRepository $orderTransactionRepo,
@@ -53,6 +54,7 @@ class SellerController extends Controller
         private readonly ProductRepositoryInterface $productRepo,
         private readonly ReviewRepositoryInterface  $reviewRepo,
         private readonly WithdrawRequestService     $withdrawRequestService,
+        private readonly SellerMarketScope          $markets,
     )
     {
     }
@@ -90,15 +92,14 @@ class SellerController extends Controller
     public function shop_product_reviews(Request $request):JsonResponse
     {
         $seller = $request->seller;
-        $product_ids = Product::where(['user_id' => $seller['id'], 'added_by' => 'seller'])->pluck('id')->toArray();
 
         if ($request->has('search')) {
             $key = searchTerms($request['search']);
-            $product_id = Product::where('added_by', 'seller')->where('user_id', $seller->id)->where(function ($q) use ($key) {
+            $product_id = $this->markets->narrowQuery(Product::where('added_by', 'seller')->where('user_id', $seller->id)->where(function ($q) use ($key) {
                 foreach ($key as $value) {
                     $q->where('name', 'like', "%{$value}%");
                 }
-            })->pluck('id')->toArray();
+            }))->pluck('id')->toArray();
             $product_id = !empty($product_id) ? $product_id : [0];
 
             $customer_id = User::where(function ($q) use ($key) {
@@ -109,7 +110,7 @@ class SellerController extends Controller
             })->pluck('id')->toArray();
 
             $reviews = Review::whereHas('product', function ($query) use ($seller) {
-                $query->where('added_by', 'seller')->where('user_id', $seller->id);
+                $this->markets->narrowQuery($query->where('added_by', 'seller')->where('user_id', $seller->id));
             })
                 ->with(['product', 'reply'])
                 ->when($product_id, function ($query) use ($product_id, $customer_id) {
@@ -131,7 +132,7 @@ class SellerController extends Controller
                 });
         } else {
             $reviews = Review::with(['product', 'customer', 'reply'])->whereHas('product', function ($query) use ($seller) {
-                $query->where('user_id', $seller->id)->where('added_by', 'seller');
+                $this->markets->narrowQuery($query->where('user_id', $seller->id)->where('added_by', 'seller'));
             })
                 ->when(($request['product_id'] != null && $request['product_id'] != 0), function ($query) use ($request) {
                     $query->where('product_id', $request['product_id']);
@@ -165,7 +166,10 @@ class SellerController extends Controller
     public function shopProductReviewReply(Request $request): JsonResponse
     {
         $seller = $request->seller;
-        if (!Review::whereHas('product', fn ($query) => $query->ofSeller(sellerId: $seller['id']))->whereKey($request['review_id'])->exists()) {
+        if (!Review::whereHas(
+            'product',
+            fn ($query) => $this->markets->narrowQuery($query->ofSeller(sellerId: $seller['id'])),
+        )->whereKey($request['review_id'])->exists()) {
             return $this->recordNotFound(code: 'review', message: 'review_not_found');
         }
 
@@ -197,7 +201,10 @@ class SellerController extends Controller
     {
         // A review that has since been deleted used to fatal here rather than answer, so the app
         // received a 500 HTML page in place of a JSON error it could show.
-        $review = Review::whereHas('product', fn ($query) => $query->ofSeller(sellerId: $request->seller['id']))->find($request['id']);
+        $review = Review::whereHas(
+            'product',
+            fn ($query) => $this->markets->narrowQuery($query->ofSeller(sellerId: $request->seller['id'])),
+        )->find($request['id']);
         if (!$review) {
             return $this->recordNotFound(code: 'review', message: 'review_not_found');
         }
@@ -676,44 +683,19 @@ class SellerController extends Controller
     public function account_delete(Request $request): JsonResponse
     {
         $seller = $request->seller;
-        if ($this->getCountOfOngoingOrderStatus(sellerId: $request->seller->id) > 0) {
-            return response()->json(['status' => 'error', 'key' => 'ongoing_order_left', 'message' => translate('please_make_sure_you_don`t_have_any_ongoing_order')], 403);
+        $outstanding = $this->whatThisSellerMustSettleBeforeClosing(sellerId: $seller->id);
+
+        if ($outstanding !== null) {
+            return response()->json(['status' => 'error', 'key' => $outstanding['key'], 'message' => $outstanding['message']], 403);
         }
 
-        if (!$this->checkAdminCommissionAmountClearance(sellerId: $request->seller->id)) {
-            return response()->json(['status' => 'error', 'key' => 'admin_commission_not_paid', 'message' => translate('please_clear_all_the_transaction_with_admin')], 403);
-        }
-
-        if ($this->getCountOfDeliveryManTransactionNotClearWithSeller(sellerId: $request->seller->id) > 0) {
-            return response()->json(['status' => 'error', 'key' => 'delivery_man_transaction_left', 'message' => translate('please_clear_all_the_transaction_with_delivery_man')], 403);
-        }
         if ($seller->id) {
-            Coupon::where(['coupon_bearer' => 'seller', 'seller_id' => $seller->id])->delete();
-            ImageManager::delete('/seller/' . $seller['image']);
-            $seller->delete();
+            $this->closeTheAccountOf(seller: $seller);
+
             return response()->json(['message' => translate('Your_account_deleted_successfully!!')], 200);
         } else {
             return response()->json(['message' => 'access_denied!!'], 403);
         }
-    }
-
-    protected function checkAdminCommissionAmountClearance($sellerId)
-    {
-        $adminCommission = OrderTransaction::where(['seller_is' => 'seller', 'seller_id' => $sellerId])->sum('admin_commission') ?? 0;
-        $sellerGivenToAdmin = SellerWallet::where('seller_id', $sellerId)->first()->admin_commission ?? 0;
-        return $adminCommission >= $sellerGivenToAdmin;
-    }
-
-    protected function getCountOfDeliveryManTransactionNotClearWithSeller($sellerId): int
-    {
-        return DeliveryMan::with('wallet')->whereHas('wallet', function ($query) {
-            return $query->where('current_balance', '!=', 0)->where('cash_in_hand', '!=', 0);
-        })->where('seller_id', $sellerId)->get()->count();
-    }
-
-    protected function getCountOfOngoingOrderStatus($sellerId): int
-    {
-        return Order::whereIn('order_status', ['pending', 'confirmed', 'out_for_delivery', 'processing'])->where(['seller_is' => 'seller', 'seller_id' => $sellerId])->get()->count();
     }
 
     protected function getVendorEarning(object|array $seller, string|Carbon $from, string|Carbon $to, array $range, string $type): array

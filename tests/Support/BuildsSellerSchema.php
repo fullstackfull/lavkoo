@@ -20,11 +20,11 @@ trait BuildsSellerSchema
     {
         $this->buildCoreSchema();
 
-        $registrationShopColumns = array_fill_keys(
+        $shopColumnsTheSellerFlowsRead = array_fill_keys(
             ['slug', 'address', 'contact', 'image', 'banner', 'bottom_banner', 'image_storage_type', 'banner_storage_type', 'bottom_banner_storage_type', 'tax_identification_number', 'tin_certificate', 'tin_certificate_storage_type'],
             'string',
-        ) + ['tin_expire_date' => 'date'];
-        $missingShopColumns = array_filter($registrationShopColumns, static fn (string $type, string $column): bool => !Schema::hasColumn('shops', $column), ARRAY_FILTER_USE_BOTH);
+        ) + ['tin_expire_date' => 'date', 'setup_guide_app' => 'json'];
+        $missingShopColumns = array_filter($shopColumnsTheSellerFlowsRead, static fn (string $type, string $column): bool => !Schema::hasColumn('shops', $column), ARRAY_FILTER_USE_BOTH);
         Schema::table('shops', function (Blueprint $table) use ($missingShopColumns) {
             foreach ($missingShopColumns as $column => $type) {
                 $table->{$type}($column)->nullable();

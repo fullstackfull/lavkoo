@@ -144,25 +144,27 @@ class StaffScopeDocTest extends TestCase
         // 45 since the product-identity lane added POST admin/products/copy-to-country/{id}.
         $this->assertStringContainsString('The rules of the 45 routes', $this->doc);
         $this->assertStringContainsString('The rules of the 49 routes', $this->doc);
-        $this->assertStringContainsString('The rules of the 87 routes', $this->doc);
-        // 60 since the ledger payouts came inside the regime with G-14's money switch: the four stock screens' 17 actions, plus the
-        // reviews, the returns, the fulfilments, the commission rules, the scorecard, the settlements and the brand registry that it
-        // settles by a refusal, and the payouts screen's six.
-        $this->assertStringContainsString('the rule of each of their 60 actions', $this->doc);
-        $this->assertSame(60, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        $this->assertStringContainsString('The rules of the 113 routes', $this->doc);
+        // 64 since the gateway routing rules came inside the regime (D2-06): the four stock screens' 17 actions, plus the reviews, the
+        // returns, the fulfilments, the commission rules, the scorecard, the settlements and the brand registry that it settles by a
+        // refusal, the payouts screen's six, and the routing screen's four.
+        $this->assertStringContainsString('the rule of each of their 64 actions', $this->doc);
+        $this->assertSame(64, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         // And the count does not move with the money switch: with it on the payout actions take their own rules in place of `none`, so the
         // doc's figure describes the registry in either state.
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
-        $this->assertSame(60, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        $this->assertSame(64, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => false]);
         // Slice 6: the ten integration controllers and the four cost controllers, and the doc states both figures beside the registries.
         $integrations = array_sum(array_map(static fn (string $controller): int => count(StaffIntegrationRoutes::rulesOf($controller)), StaffIntegrationRoutes::controllers()));
         $costs = array_sum(array_map(static fn (string $controller): int => count(StaffCostRoutes::rulesOf($controller)), StaffCostRoutes::controllers()));
         $this->assertStringContainsString(sprintf('the rule of each of their %d actions', $integrations), $this->doc);
         $this->assertStringContainsString(sprintf('the rule of each of their %d cost actions', $costs), $this->doc);
-        // 102 since G-10 put ThemeManagementController's fifteen actions in this registry: the library, the versions, the assets and the
-        // version export, each judged by the market of the theme it names rather than by the employee's list.
-        $this->assertSame(102, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
+        // 113 since F-15 put the last two theme screens in this registry as well: the global styles, whose two actions name a version by
+        // id, and the App Builder, whose nine include the two page writes that name a page. G-10 had put ThemeManagementController's
+        // fifteen actions here before them -- the library, the versions, the assets and the version export, each judged by the market of
+        // the theme it names rather than by the employee's list.
+        $this->assertSame(113, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
         $this->assertSame(49, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
     }
 
@@ -280,6 +282,30 @@ class StaffScopeDocTest extends TestCase
 
         $this->assertGreaterThan($start, $end);
         $this->assertSame($routes, substr_count(substr($this->doc, $start, $end - $start), "\n| `"));
+    }
+
+    /**
+     * What slice 5 decided about the gateway routing rules, and what it decided to leave OUT beside them (D2-06).
+     *
+     * Both halves are a decision somebody has to be able to read: that a routing rule is judged by the market it carries itself, and that
+     * the exchange rates and the address catalogue are not narrowed, with the reason each and the question each waits on. A decision only
+     * this session knows is the thing these documents exist to stop.
+     */
+    public function test_the_doc_records_what_slice_5_decided_about_the_routing_rules_and_what_stays_out(): void
+    {
+        foreach ([
+            'The gateway routing rules (D2-06)', '`payment_routing_rules.storefront`', 'StaffCountryPaymentRoutingScope',
+            'PaymentRoutingRule::storefrontMatches()', 'the exchange rates', '`ExchangeRateController`', 'The address catalogue',
+            'is a DESTINATION, not a market', 'POST admin/marketplace/exchange-rates/bulk-update',
+        ] as $text) {
+            $this->assertStringContainsString(
+                $text,
+                $this->doc,
+                "the document does not carry \"{$text}\". If those words ARE in the document but a line wrap falls inside them, rewrap "
+                . 'the paragraph: a needle has to sit on one line, because the reader who checks a decision finds it with `grep` and not '
+                . 'with a parser. That is what went wrong here twice in round 20.',
+            );
+        }
     }
 
     public function test_the_doc_carries_no_placeholder_of_its_generator(): void

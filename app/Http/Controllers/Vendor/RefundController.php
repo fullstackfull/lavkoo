@@ -12,6 +12,7 @@ use App\Contracts\Repositories\RefundStatusRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\RefundRequest as RefundRequestExportFile;
 use App\Enums\LedgerActor;
+use App\Enums\PagedList;
 use App\Enums\ViewPaths\Vendor\Refund;
 use App\Events\RefundEvent;
 use App\Exports\RefundRequestExport;
@@ -85,7 +86,7 @@ class RefundController extends BaseController
             whereHas: 'order',
             whereHasFilters: ['seller_is' => 'seller', 'seller_id' => $vendorId],
             relations: ['customer'],
-            dataLimit: getWebConfig('pagination_limit'),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
 
         );
         return view('vendor-views.refund.index', compact('refundList', 'searchValue'));

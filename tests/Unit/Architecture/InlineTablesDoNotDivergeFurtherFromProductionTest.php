@@ -59,7 +59,7 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
     private const FILES_WITH_A_DIVERGENCE_AT_LEAST = 100;
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 319;
+    private const DIVERGENCES_TODAY = 316;
 
     /**
      * What each file that builds a table inline diverges from production by, measured 2026-12-05, largest first.
@@ -105,7 +105,10 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         'tests/Feature/Storefront/AdminStorefrontMenuTest.php'                             => 3,
         'tests/Feature/Storefront/SellerWorkContinuesWhileAMarketIsStoppedTest.php'        => 3,
         'tests/Feature/Storefront/StorefrontBannerTest.php'                                => 3,
-        'tests/Feature/Storefront/StorefrontCartEdgesTest.php'                             => 3,
+        // StorefrontCartEdgesTest left this census on 2026-12-14: its three were the restock tables' two keys and
+        // `customer_id`, declared `unsignedBigInteger` where production declares a four-byte `integer`. The four tables
+        // it built inline are now `Tests\Support\BuildsTheRestockRequestTables`, in production's own types, and the
+        // file builds no table of its own.
         // 4 -> 3 on 2026-12-13: the two-column `digital_product_variations` this file declared -- `id` and `product_id`, and
         // nothing a digital variation is made of -- is now the owner's seven.
         'tests/Feature/Storefront/StorefrontCartGuardTest.php'                             => 3,

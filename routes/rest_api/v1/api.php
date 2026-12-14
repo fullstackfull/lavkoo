@@ -116,8 +116,9 @@ Route::get('/cash', function () {
 
     /*
      * Rate limited: login, OTP verification/resend and password reset are credential-stuffing and
-     * OTP-brute-force targets. The only limit before this was the global api group's
-     * throttle:3000,1 — effectively none.
+     * OTP-brute-force targets. The only limit before this was the api group's own ceiling — the
+     * literal throttle:3000,1 when this was written, the operator's api_requests_per_minute since
+     * ROUND 20, and on its default the same figure. Either way a flood ceiling, not a barrier.
      */
     Route::group(['prefix' => 'auth', 'middleware' => ['throttle:auth']], function () {
         Route::controller(PassportAuthController::class)->group(function () {

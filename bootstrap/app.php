@@ -99,7 +99,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\RecordAnalytics::class,
         ]);
         $middleware->group('api', [
-            'throttle:3000,1',
+            // The operator's own ceiling, `api_requests_per_minute`, read at request time and keyed per
+            // client. It was the literal `throttle:3000,1` until ROUND 20, while the setting of that name
+            // fed a limiter no route declared; the limiter's docblock in RouteServiceProvider says what
+            // changed and what deliberately did not.
+            'throttle:api-requests',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\RecordHttpTelemetry::class,
             \App\Http\Middleware\MonitorRequest::class,
@@ -174,11 +178,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'storefront.wallet' => \App\Http\Middleware\EnsureWalletIsOpenInStorefront::class,
             // Names the way to pay a route takes (storefront.method:cash_on_delivery) and refuses it in a storefront that has switched it off (D2-V2).
             'storefront.method' => \App\Http\Middleware\EnsureStorefrontOffersPaymentMethod::class,
-            'storefront.wallet' => \App\Http\Middleware\EnsureWalletIsOpenInStorefront::class,
             // Adopted by the admin screens that work on the products of one country, so their money is that country's (GCC-05).
             'money.market' => \App\Http\Middleware\ScopeMoneyToMarket::class,
             // Asks an employee to type their own password again before an action that changes who may do what (G-14). Off by default.
             'admin_step_up' => \App\Http\Middleware\EnsureAdminStepUp::class,
+            // The vendor panel's till, which two switches open: the platform's `seller_pos` and the seller's own `pos_status`.
+            // Adopted by the whole `pos` route group, because the controller that read them only warned and served the till anyway.
+            'vendor.till' => \App\Http\Middleware\EnsureTheTillIsOpenToThisSeller::class,
         ]);
     })
     // The schedule itself lives in App\Console\ScheduleDefinition, so the monitoring page can

@@ -8,19 +8,22 @@ use App\Http\Controllers\Admin\Promotion\DealOfTheDayController;
 use App\Http\Controllers\Admin\Promotion\FlashDealController;
 use App\Http\Controllers\Admin\Promotion\MostDemandedController;
 use App\Http\Controllers\Admin\Commerce\CollectionController;
+use App\Http\Controllers\Admin\Settings\AppBuilderController;
 use App\Http\Controllers\Admin\Settings\InhouseShopController;
 use App\Http\Controllers\Admin\Settings\SeoHealthController;
 use App\Http\Controllers\Admin\Settings\SeoTranslationController;
 use App\Http\Controllers\Admin\Settings\SiteMapController;
 use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Controllers\Admin\Settings\ThemeManagementController;
+use App\Http\Controllers\Admin\Settings\ThemeSettingsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
  * The promotion and storefront-content screens of the admin panel that a staff country scope covers (GCC-14c, slice 4), and what each of
  * their actions names or lists: the flash deals, the deal of the day, the clearance sale, the most-demanded entries, the banners, the
- * in-house shop page, the theme builder, the two SEO screens, the site map and the collection preview.
+ * in-house shop page, the theme library, the theme builder, the global styles, the App Builder, the two SEO screens, the site map and the
+ * collection preview.
  *
  * Every action of these controllers has a rule: a list of parts, as the order screens' rules are. The middleware of the controllers
  * (`ScopePromotionsToStaffCountries`) reads it for an employee who is restricted to some countries, and a route without a rule is REFUSED to
@@ -182,6 +185,31 @@ final class StaffPromotionRoutes
             // Stops previewing whatever this employee's own session was previewing. It names nothing and reads nothing of anybody else's.
             'stopPreview' => ['none'],
         ],
+        // The global styles: the colours, the type and the branding of every page of one market's shop front at once. The screen takes a
+        // version id from the form, so it is judged by the market of the theme that version belongs to -- the same question the library
+        // asks of a publish, and the one write of the theme system that had nobody asking it.
+        ThemeSettingsController::class => [
+            // No version named is this storefront's own newest draft, which `ThemeManager` resolves; a version NAMED is one the employee
+            // asked for by id, and is judged.
+            'index' => ['theme_version.input:version?'],
+            'update' => ['theme_version.input:version_id'],
+        ],
+        // The App Builder: the same engine entered as the app. Its page writes name a page by the id the form posts, so each is judged by
+        // the market of the theme the page hangs off.
+        AppBuilderController::class => [
+            // The front door redirects into the builder, and the five read screens compose the theme the resolver answers for the
+            // storefront being composed -- already one of this employee's markets. None of them names a row by id.
+            'index' => ['none'],
+            'pages' => ['none'],
+            'sections' => ['none'],
+            'media' => ['none'],
+            'templates' => ['none'],
+            'health' => ['none'],
+            // A page is CREATED in the theme the resolver answers for, which is already one of theirs.
+            'storePage' => ['none'],
+            'updatePage' => ['experience_page.input:page_id'],
+            'deletePage' => ['experience_page.input:page_id'],
+        ],
         SeoTranslationController::class => [
             // The screen is polymorphic: `entity_type` says what kind of row `entity_id` is, and only `product` makes it a product id. The
             // list of the twenty most recent translations is narrowed by `StaffCountryProductRowScope` on the model, which leaves the rows
@@ -245,6 +273,8 @@ final class StaffPromotionRoutes
         'theme_section' => [['table' => 'theme_sections', 'column' => 'theme_version_id'], ['table' => 'theme_versions', 'column' => 'theme_id']],
         'theme_block' => [['table' => 'theme_blocks', 'column' => 'theme_section_id'], ['table' => 'theme_sections', 'column' => 'theme_version_id'], ['table' => 'theme_versions', 'column' => 'theme_id']],
         'theme_asset' => [['table' => 'theme_assets', 'column' => 'theme_id']],
+        // A page of the experience hangs off the theme directly, like an asset: `experience_pages.theme_id` (F-69 made the page rows).
+        'experience_page' => [['table' => 'experience_pages', 'column' => 'theme_id']],
     ];
 
     /** The entity the SEO screens call a product; every other kind of row they handle names no product. */

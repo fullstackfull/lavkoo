@@ -671,9 +671,32 @@ class CartController extends Controller
         ], 200);
     }
 
+    /**
+     * A restock request names the customer who asked for it.
+     *
+     * `RestockProductService::getProductRestockRequestAddData()` takes the id from `auth('customer')`, and `restock_product_customers`
+     * declares `customer_id` nullable, so a caller who is signed in to nothing wrote a row naming nobody: the seller is told somebody
+     * wants the product back, with nobody to tell when it comes back, and the next such caller is answered `Already_Requested` because
+     * the de-duplication read matches one null against another. Nothing above this method asked -- the route carries no `customer`
+     * middleware, unlike `order-again` beside it -- and the `$user` this method read was never used.
+     *
+     * The app's own half refuses that caller: {@see \App\Http\Controllers\RestAPI\v1\CartController::addProductRestockRequest()} runs
+     * its whole body inside `if ($product && $user != 'offline')` and answers 403 `invalid_product`. The website's button shows the login
+     * modal before it posts (`product-restock-request-button`, `custom.js`), so this gate answers only what the button does not reach --
+     * which is any other caller of the route. The answer keeps this method's own JSON shape, as the wishlist's AJAX half does it
+     * ({@see \App\Http\Controllers\Web\WebController::storeWishlist()}).
+     *
+     * The product question below is NOT the app's, and its `&&` is deliberate: a request for a product that is merely inactive is taken
+     * as it always was, and only a product another storefront sells is refused -- `getWebFirstWhereActive()` ends in
+     * `Product::scopeInCurrentStorefront()`, so for that product it finds nothing while `Product::find()` still reads the row the
+     * storefront may not sell. Both halves are pinned by {@see \Tests\Feature\Storefront\StorefrontCartEdgesTest}.
+     */
     public function addProductRestockRequest(Request $request): JsonResponse
     {
-        $user = Helpers::getCustomerInformation();
+        if (!auth('customer')->check()) {
+            return response()->json(['status' => 'error', 'message' => translate('please_login_your_account')], 200);
+        }
+
         $product = $this->productRepo->getWebFirstWhereActive(params: ['id' => $request['id']]);
         if (!$product && !StorefrontCatalog::offers(product: Product::find($request['id']))) {
             return response()->json(['status' => 'error', 'message' => translate('Product_is_unavailable')], 200);

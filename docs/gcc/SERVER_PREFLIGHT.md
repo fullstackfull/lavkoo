@@ -42,6 +42,7 @@ All of these select named setting keys. They decide the rules marked in the last
 | C5 | The tax module | `SELECT id, tax_type, country_code, is_default, is_active, is_included FROM system_tax_setups;` and `SELECT COUNT(*), SUM(is_active) FROM taxes;` | the tax snapshot per country and whether prices include tax |
 | C6 | Payment gateways that are on (names only) | `SELECT key_name, settings_type, mode, is_active FROM addon_settings WHERE settings_type = 'payment_config' ORDER BY key_name;` (never `live_values` or `test_values`) | the gateway currency rules of GCC-05 and the Saudi continuity pack |
 | C7 | GCC switches in the environment | `grep -E '^(GCC_\|DIGITAL_FILES_PRIVATE)' .env` (these are booleans and a country code; if anything else is on those lines, report the names only) | whether any dormant GCC code is already on |
+| C8 | How many sellers the till is open to | `SELECT pos_status, COUNT(*) FROM sellers GROUP BY pos_status;` and the `seller_pos` row of C3 | whether the vendor till's gate takes a working till away from anybody. The gate (`vendor.till`) now REFUSES every `vendor/pos/*` route when `seller_pos` is 0 or that seller's `pos_status` is 0; before it, `POS/POSController::index` warned and served the till anyway, and the other seventeen routes read neither switch. The sidebar already hid the link in both cases, so a seller on 0 had no way in but a saved URL -- but a server whose sellers are mostly on 0 should be read before this merges, not after |
 
 ## D. Data facts that decide the rehearsal of the migrations
 

@@ -3,7 +3,6 @@
 namespace Tests\Feature\Storefront;
 
 use App\Services\Storefront\StorefrontCurrency;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\TaxModule\app\Models\SystemTaxSetup;
@@ -13,6 +12,7 @@ use Tests\Support\ApprovesStorefrontTax;
 use Tests\Support\BuildsStorefrontMoneyWorld;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\TestCase;
+use Tests\Support\TaxesTable;
 
 /**
  * GCC-05 and D1-07: gcc:storefront:tax records the tax setup a storefront is taxed with, in place of nothing: a storefront with none is never taxed with the platform's.
@@ -31,15 +31,7 @@ class StorefrontTaxCommandTest extends TestCase
 
         $this->buildStorefrontMoneyWorld();
         $this->dropTaxTables();
-        Schema::create('taxes', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->double('tax_rate', 23, 8)->default(0);
-            $table->string('country_code', 20)->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_default')->default(false);
-            $table->timestamps();
-        });
+        TaxesTable::createOnceAndWiden();
         $this->createTaxModuleTables();
         $this->seedTheTaxRates();
     }

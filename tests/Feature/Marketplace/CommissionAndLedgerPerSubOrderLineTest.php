@@ -7,6 +7,7 @@ use App\Models\OrderItemCommission;
 use App\Models\User;
 use App\Models\VendorLedgerEntry;
 use App\Services\Marketplace\CommissionEngine;
+use App\Services\Platform\Policy;
 use App\Utils\OrderManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
@@ -52,6 +53,17 @@ class CommissionAndLedgerPerSubOrderLineTest extends TestCase
 
     /** One category sets its own, shorter window, so two lines of the SAME seller mature on different days. */
     private const SHORT_RETURN_WINDOW_DAYS = 3;
+
+    /**
+     * `payout_holding_days` above both windows, so the marketplace's floor is what holds every line.
+     *
+     * Within the registry's bounds for the key (0 to 180), because a figure outside them is clamped by `Policy` before it
+     * reaches the writer and the case would be measuring the clamp rather than the floor.
+     */
+    private const LONG_HOLDING_DAYS = 30;
+
+    /** And one BETWEEN the two windows: it raises the 3-day category and must leave the 7-day one alone. */
+    private const MIDDLE_HOLDING_DAYS = 5;
 
     private const GLOBAL_RATE = 10.0;
 
@@ -233,6 +245,88 @@ class CommissionAndLedgerPerSubOrderLineTest extends TestCase
             ->unique();
 
         $this->assertGreaterThan(1, $windows->count(), 'the window is resolved per line, so lines of one seller can mature on different days');
+    }
+
+    /**
+     * `payout_holding_days` above every window: the marketplace's own floor decides, and the per-line difference goes away.
+     *
+     * The case above is the same writer with the figure at its default of 0, which is why that one still reads the category's
+     * window alone and this one does not: the floor is `max(window, held)` and 0 never raises anything. The two cases here set
+     * two different figures, 30 and 5, so a literal in the writer would fail one of them whichever literal it was.
+     */
+    public function test_the_marketplaces_own_holding_period_is_a_floor_over_every_lines_return_window(): void
+    {
+        $this->operatorHolds(days: self::LONG_HOLDING_DAYS);
+
+        $this->checkout();
+
+        foreach ($this->sellerLines() as $line) {
+            $earning = $this->earningOf($line);
+            $charge = VendorLedgerEntry::where([
+                'reference_type' => 'order_details',
+                'reference_id' => $this->detailOf($line)->id,
+                'entry_type' => VendorLedgerEntry::TYPE_COMMISSION_CHARGE,
+            ])->first();
+
+            $this->assertSame(
+                Carbon::now()->addDays(self::LONG_HOLDING_DAYS)->toDateTimeString(),
+                $earning->available_at->toDateTimeString(),
+                "line {$line['product_id']}: the held days are longer than this line's window, so they are what holds it",
+            );
+            $this->assertTrue(
+                $earning->available_at->equalTo($charge->available_at),
+                "line {$line['product_id']}: the floor must move the commission with the earning, or settlement pays the gross",
+            );
+        }
+
+        $dates = collect($this->sellerLines())
+            ->map(fn (array $line) => $this->earningOf($line)->available_at->toDateTimeString())
+            ->unique();
+
+        $this->assertCount(
+            1,
+            $dates,
+            'above every window the floor is the only thing deciding, so the lines that matured on different days now share one',
+        );
+    }
+
+    /**
+     * `payout_holding_days` between the two windows: it raises the line below it and leaves the line above it alone.
+     *
+     * This is the half that says the figure is a FLOOR and not the answer. A marketplace cannot promise to pay sooner than the
+     * window during which the customer may still send the goods back, so a 5-day hold does not shorten a 7-day window; and the
+     * 3-day category, which the operator's figure is longer than, is held for 5.
+     */
+    public function test_a_holding_period_shorter_than_a_window_raises_only_the_lines_below_it(): void
+    {
+        $this->operatorHolds(days: self::MIDDLE_HOLDING_DAYS);
+
+        $this->checkout();
+
+        foreach ($this->sellerLines() as $line) {
+            $this->assertSame(
+                Carbon::now()->addDays(max($this->returnWindowOf($line), self::MIDDLE_HOLDING_DAYS))->toDateTimeString(),
+                $this->earningOf($line)->available_at->toDateTimeString(),
+                "line {$line['product_id']}: whichever of the two is longer",
+            );
+        }
+
+        $short = collect($this->sellerLines())->first(fn (array $line) => $this->returnWindowOf($line) < self::MIDDLE_HOLDING_DAYS);
+        $long = collect($this->sellerLines())->first(fn (array $line) => $this->returnWindowOf($line) > self::MIDDLE_HOLDING_DAYS);
+
+        $this->assertNotNull($short, 'the basket must hold a line whose window is shorter than the figure, or this case proves nothing');
+        $this->assertNotNull($long, 'and one whose window is longer, or the floor could be replacing the window and still pass');
+
+        $this->assertSame(
+            Carbon::now()->addDays(self::MIDDLE_HOLDING_DAYS)->toDateTimeString(),
+            $this->earningOf($short)->available_at->toDateTimeString(),
+            'the short-window line is held by the marketplace figure',
+        );
+        $this->assertSame(
+            Carbon::now()->addDays(self::GLOBAL_RETURN_WINDOW_DAYS)->toDateTimeString(),
+            $this->earningOf($long)->available_at->toDateTimeString(),
+            'and the long-window line keeps its own window, which the figure must not shorten',
+        );
     }
 
     public function test_the_in_house_line_is_snapshotted_and_reaches_no_ledger(): void
@@ -459,6 +553,21 @@ class CommissionAndLedgerPerSubOrderLineTest extends TestCase
 
         $this->writeCommissionRules();
         Cache::flush();
+    }
+
+    /**
+     * The figure an operator sets on the finance tab of the platform policies, written through the platform's own writer.
+     *
+     * `Policy::save()` is what `Admin\Settings\PlatformPolicyController::update()` calls, so the row this leaves behind is the
+     * row the admin screen leaves behind -- cast and bounded by the registry's own declaration rather than typed into
+     * `business_settings` by hand. It flushes the cache itself (`getWebConfig` holds the whole table for three hours), which
+     * also empties the tax stub this fixture put there, so the stub is put back.
+     */
+    private function operatorHolds(int $days): void
+    {
+        app(Policy::class)->save(['payout_holding_days' => $days]);
+
+        $this->useTaxIncludedPrices();
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Product;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\SeoMetaInfoRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
+use App\Enums\PagedList;
 use App\Exports\CategoryListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\CategoryUpdateRequest;
@@ -49,14 +50,14 @@ class SubSubCategoryController extends BaseController
             relations: ['parent' => function ($query) {
                 return $query->with(['parent']);
             }],
-            dataLimit: getWebConfig(name: 'pagination_limit'));
+            dataLimit: PagedList::sizeOrTheShopsDefault());
 
         $categoriesWithTrans = $this->categoryRepo->getListWhere(
             orderBy: ['updated_at' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
             filters: ['position' => 2],
             relations: ['translations', 'seo', 'parent'],
-            dataLimit: getWebConfig(name: 'pagination_limit'));
+            dataLimit: PagedList::sizeOrTheShopsDefault());
 
         $parentCategories = $this->categoryRepo->getListWhere(
             filters: ['position' => 0],

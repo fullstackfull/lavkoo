@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\HelpAndSupport;
 
 use App\Contracts\Repositories\SupportTicketConvRepositoryInterface;
 use App\Contracts\Repositories\SupportTicketRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\SupportTicketRequest;
 use App\Repositories\SupportTicketRepository;
@@ -39,7 +40,7 @@ class SupportTicketController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['priority' => $request['priority'], 'status' => $request['status']],
             relations: ['customer'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.support-ticket.view', compact('tickets'));
     }

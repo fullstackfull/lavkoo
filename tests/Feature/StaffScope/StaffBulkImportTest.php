@@ -25,6 +25,7 @@ use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\SystemTaxSetupsTable;
 use Tests\TestCase;
+use Tests\Support\TaxesTable;
 
 /**
  * What a restricted employee's bulk import does (GCC-14c, slice 1). The sheet has no country column, so every row takes one country: the employee's only country when
@@ -80,10 +81,7 @@ class StaffBulkImportTest extends TestCase
         // Guarded: more than one world builder creates this table, and a test that builds two of them raised "table already exists" before a single assertion ran.
         // Through the one owner: this declared three of the table's eight columns.
         SystemTaxSetupsTable::createOnceAndWiden();
-        Schema::create('taxes', function (Blueprint $table) {
-            $table->id();
-            $table->boolean('is_active')->default(true);
-        });
+        TaxesTable::createOnceAndWiden();
         Schema::create('taxables', function (Blueprint $table) {
             $table->id();
             $table->string('taxable_type');

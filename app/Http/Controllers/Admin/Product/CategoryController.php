@@ -6,6 +6,7 @@ use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\SeoMetaInfoRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
+use App\Enums\PagedList;
 use App\Exports\CategoryListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\CategoryAddRequest;
@@ -62,7 +63,7 @@ class CategoryController extends BaseController
                     return $query->where('is_active', 1);
                 });
             }] : [],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
         $categoriesWithTrans = $this->categoryRepo->getListWhere(
@@ -74,7 +75,7 @@ class CategoryController extends BaseController
                     return $query->where('is_active', 1);
                 });
             }, 'translations', 'seo'] : ['translations', 'seo'],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
         $languages = getWebConfig(name: 'pnc_language') ?? null;

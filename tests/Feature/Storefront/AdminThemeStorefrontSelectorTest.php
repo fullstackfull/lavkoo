@@ -2,18 +2,26 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Http\Controllers\Admin\Settings\AppBuilderController;
 use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Controllers\Admin\Settings\ThemeManagementController;
+use App\Http\Controllers\Admin\Settings\ThemeSettingsController;
+use App\Models\ExperiencePage;
 use App\Models\Theme;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Staff\StaffCountryScope;
+use App\Services\Staff\StaffPromotionRoutes;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemePermissionService;
 use App\Services\Theme\ThemeStorefrontSelection;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use ReflectionMethod;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsStorefrontVisibilityWorld;
 use Tests\Support\BuildsThemeWorld;
@@ -297,6 +305,146 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         self::assertSame(ThemeVersion::STATUS_PUBLISHED, $saudiDraft->fresh()->status, 'the same call, by an employee of that market');
     }
 
+    /**
+     * The RE-SKIN of criterion 3, which the library's own refusal did not cover.
+     *
+     * `ThemeSettingsController::update` checked the demo mode and `canManageStyles()` -- both of which say WHAT this employee may do -- and
+     * then took the version id straight from the form. An employee scoped to the Emirates could post the Saudi draft's id and write the
+     * colours, the type and the branding of every page of the Saudi shop front. `canManageStyles()` is no bar at all here: `can()` grants
+     * every capability but PUBLISH to a role that merely holds the coarse `themes_and_addons` module.
+     */
+    public function test_an_employee_scoped_to_one_market_cannot_repaint_another_markets_storefront(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $saudiDraft = $this->draftOf($this->saudi);
+
+        $answer = app(ThemeSettingsController::class)->update(
+            Request::create('/admin/theme/settings/update', 'POST', [
+                'version_id' => $saudiDraft->id,
+                'settings' => ['colors' => ['primary' => '#000000']],
+            ]),
+        );
+
+        self::assertNull($saudiDraft->fresh()->settings, 'the Saudi storefront was not repainted');
+        self::assertInstanceOf(RedirectResponse::class, $answer);
+    }
+
+    public function test_the_unrestricted_twin_of_that_refusal_repaints(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['SA']);
+        $saudiDraft = $this->draftOf($this->saudi);
+
+        app(ThemeSettingsController::class)->update(
+            Request::create('/admin/theme/settings/update', 'POST', [
+                'version_id' => $saudiDraft->id,
+                'settings' => ['colors' => ['primary' => '#000000']],
+            ]),
+        );
+
+        self::assertSame(
+            '#000000',
+            $saudiDraft->fresh()->settings['colors']['primary'] ?? null,
+            'the same call, by an employee of that market',
+        );
+    }
+
+    /** Reading another market's global styles is reading its branding, its colours and its type, so the screen refuses rather than renders. */
+    public function test_an_employee_scoped_to_one_market_is_not_shown_another_markets_global_styles(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $saudiDraft = $this->draftOf($this->saudi);
+
+        self::assertInstanceOf(
+            RedirectResponse::class,
+            app(ThemeSettingsController::class)->index(Request::create('/admin/theme/settings', 'GET', ['version' => $saudiDraft->id])),
+        );
+
+        // The unrestricted twin, and the same screen with NO version named: what the resolver answers for this employee's own storefront,
+        // which is a page and not a refusal.
+        self::assertInstanceOf(View::class, app(ThemeSettingsController::class)->index(Request::create('/admin/theme/settings')));
+    }
+
+    /**
+     * The App Builder's page writes are the same shape: a page id from the form and nothing asking whose shop front the page is part of.
+     */
+    public function test_an_employee_scoped_to_one_market_cannot_rename_or_delete_a_page_of_another_markets_shop_front(): void
+    {
+        $page = $this->givePage(theme: $this->saudi, slug: 'offers');
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+
+        app(AppBuilderController::class)->updatePage(
+            Request::create('/admin/app-builder/pages/update', 'POST', ['page_id' => $page->id, 'title' => 'Renamed from another market']),
+        );
+        app(AppBuilderController::class)->deletePage(
+            Request::create('/admin/app-builder/pages/delete', 'POST', ['page_id' => $page->id]),
+        );
+
+        $after = ExperiencePage::query()->find($page->id);
+
+        self::assertNotNull($after, 'the Saudi page was not deleted');
+        self::assertSame($page->title, $after->title, 'and it was not renamed');
+    }
+
+    public function test_the_unrestricted_twin_of_that_refusal_renames_and_deletes(): void
+    {
+        $page = $this->givePage(theme: $this->saudi, slug: 'offers');
+        $this->signInAsRestrictedEmployee(countries: ['SA']);
+
+        app(AppBuilderController::class)->updatePage(
+            Request::create('/admin/app-builder/pages/update', 'POST', ['page_id' => $page->id, 'title' => 'Offers']),
+        );
+
+        self::assertSame('Offers', ExperiencePage::query()->find($page->id)?->title, 'the same call, by an employee of that market');
+
+        app(AppBuilderController::class)->deletePage(
+            Request::create('/admin/app-builder/pages/delete', 'POST', ['page_id' => $page->id]),
+        );
+
+        self::assertNull(ExperiencePage::query()->find($page->id), 'and the delete goes through for them');
+    }
+
+    /**
+     * The other half of the fix: the registry the scope middleware reads.
+     *
+     * The inline refusals above are what a merchant meets; this is what stops the NEXT action added to either screen from being unguarded,
+     * because `ScopePromotionsToStaffCountries` answers 404 to a restricted employee for any action with no rule. A page of the experience
+     * reaches its theme through `experience_pages.theme_id`, which is the chain this adds.
+     */
+    public function test_the_registry_judges_every_action_of_the_two_screens_and_reads_a_page_by_its_theme(): void
+    {
+        $page = $this->givePage(theme: $this->saudi, slug: 'offers');
+
+        foreach ([ThemeSettingsController::class, AppBuilderController::class] as $controller) {
+            foreach (get_class_methods($controller) as $method) {
+                $declared = new ReflectionMethod($controller, $method);
+                // The inherited half of a controller -- `middleware()`, `callAction()` and the rest of Laravel's base -- is no screen of
+                // its own, so only what this class declares is an action a rule has to judge.
+                if ($method === '__construct' || $declared->getDeclaringClass()->getName() !== $controller) {
+                    continue;
+                }
+                self::assertNotNull(
+                    StaffPromotionRoutes::ruleOf(controller: $controller, method: $method),
+                    $controller . '::' . $method . ' has no rule, so a restricted employee meets a 404 rather than the screen',
+                );
+            }
+        }
+
+        $named = StaffPromotionRoutes::whatAPartNames(
+            request: Request::create('/admin/app-builder/pages/update', 'POST', ['page_id' => $page->id]),
+            part: 'experience_page.input:page_id',
+        );
+
+        self::assertSame([$this->saudi->id], $named['themes'] ?? null, 'the page is judged by the market of the theme it hangs off');
+
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+
+        self::assertFalse(StaffPromotionRoutes::isCovered(
+            request: Request::create('/admin/app-builder/pages/update', 'POST', ['page_id' => $page->id]),
+            rule: ['experience_page.input:page_id'],
+            scope: $this->boundScope(),
+        ));
+    }
+
     public function test_a_theme_that_could_not_be_loaded_is_never_workable(): void
     {
         self::assertFalse(app(ThemePermissionService::class)->mayWorkOn(null), 'no theme is not "every theme"');
@@ -366,6 +514,20 @@ class AdminThemeStorefrontSelectorTest extends TestCase
     {
         return app(\App\Services\Theme\ThemeManager::class)
             ->createDraftFrom(ThemeVersion::query()->where('theme_id', $theme->id)->published()->firstOrFail());
+    }
+
+    /**
+     * The scope as the middleware hands it to the registry: bound for the employee who is signed in.
+     *
+     * `boundCountries()` reads the CURRENT request of the container, not whatever request `bind()` was handed, so the binding has to land
+     * on that one -- binding a request built here sets the attribute on an object nothing else reads.
+     */
+    private function boundScope(): StaffCountryScope
+    {
+        $scope = app(StaffCountryScope::class);
+        $scope->bind(request: request(), admin: auth('admin')->user());
+
+        return $scope;
     }
 
     /** An employee whose role holds the theme module and who is scoped to the given markets. */

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer\Auth;
 
 use Carbon\Carbon;
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
 use App\Utils\SMSModule;
 use App\Utils\CartManager;
@@ -103,11 +104,10 @@ class CustomerAuthController extends Controller
 
 
         $phoneNumber = $request['phone'];
-        $OTPIntervalTime = getWebConfig(name: 'otp_resend_time') ?? 60;
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $phoneNumber]);
 
-        if (isset($OTPVerificationData) && Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds() < $OTPIntervalTime) {
-            $time = $OTPIntervalTime - Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds();
+        if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData['created_at'])) {
+            $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($OTPVerificationData['created_at']);
             if (request()->ajax()) {
                 return response()->json([
                     'status' => 0,
@@ -354,7 +354,7 @@ class CustomerAuthController extends Controller
         }
 
         $token = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $this->identityFrom($request)]);
-        $otpResendTime = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+        $otpResendTime = app(OneTimeCodeResendInterval::class)->seconds();
         if ($token) {
             $token_time = Carbon::parse($token['created_at']);
             $convertTime = $token_time->addSeconds((int)$otpResendTime);
@@ -406,7 +406,7 @@ class CustomerAuthController extends Controller
         $firebaseOTPVerification = getWebConfig(name: 'firebase_otp_verification') ?? [];
         $identity = $this->identityFrom($request);
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $maxOTPHitTime = getWebConfig(name: 'otp_resend_time') ?? 60; // seconds
+        $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
         $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
         $verificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity]);
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity, 'token' => $request['token']]);
@@ -609,7 +609,7 @@ class CustomerAuthController extends Controller
             return back();
         }
         $token = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $user['phone']]);
-        $otpResendTime = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+        $otpResendTime = app(OneTimeCodeResendInterval::class)->seconds();
 
         // Time Difference in Minutes
         if ($token) {

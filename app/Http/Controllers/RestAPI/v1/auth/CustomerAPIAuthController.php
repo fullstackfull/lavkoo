@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v1\auth;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegistrationProof;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Platform\PasswordPolicy;
@@ -239,11 +240,10 @@ class CustomerAPIAuthController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
-        $OTPIntervalTime = getWebConfig(name: 'otp_resend_time') ?? 60;// seconds
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['phone']]);
 
-        if (isset($OTPVerificationData) && Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds() < $OTPIntervalTime) {
-            $time = $OTPIntervalTime - Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds();
+        if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData['created_at'])) {
+            $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($OTPVerificationData['created_at']);
             $errors = [];
             $errors[] = [
                 'code' => 'otp',
@@ -324,11 +324,10 @@ class CustomerAPIAuthController extends Controller
 
         $emailVerification = $this->loginSetupRepo->getFirstWhere(params: ['key' => 'email_verification'])?->value ?? 0;
         if ($emailVerification == 1) {
-            $OTPIntervalTime = getWebConfig(name: 'otp_resend_time') ?? 60;// seconds
             $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['email']]);
 
-            if (isset($OTPVerificationData) && Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds() < $OTPIntervalTime) {
-                $time = $OTPIntervalTime - Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds();
+            if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData['created_at'])) {
+                $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($OTPVerificationData['created_at']);
 
                 $errors = [];
                 $errors[] = [
@@ -444,7 +443,7 @@ class CustomerAPIAuthController extends Controller
         }
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $maxOTPHitTime = getWebConfig(name: 'otp_resend_time') ?? 60;// seconds
+        $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds();// seconds
         $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
 
         $verify = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['email'], 'token' => $request['token']]);
@@ -878,11 +877,10 @@ class CustomerAPIAuthController extends Controller
         $customer = $this->customerPasswordResetService->findCustomer(identity: $identity, kind: $request['type']);
 
         if (isset($customer)) {
-            $OTPIntervalTime = getWebConfig(name: 'otp_resend_time') ?? 60;
             $passwordVerificationData = DB::table('password_resets')->where('user_type', 'customer')->where('identity', $identity)->first();
 
-            if (isset($passwordVerificationData) && Carbon::parse($passwordVerificationData?->created_at)->DiffInSeconds() < $OTPIntervalTime) {
-                $time = $OTPIntervalTime - Carbon::parse($passwordVerificationData?->created_at)->DiffInSeconds();
+            if (isset($passwordVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($passwordVerificationData?->created_at)) {
+                $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($passwordVerificationData?->created_at);
                 return response()->json(['errors' => [['code' => 'otp', 'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')]]], 403);
             }
 

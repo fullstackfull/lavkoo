@@ -14710,6 +14710,7 @@ return [
 	'developer_capture_an_api_surface_snapshot' => 'Developer capture an api surface snapshot',
 	'publishing_this_draft_as_it_is' => 'نشر هذه المسودة كما هي',
 	'Are_you_sure_you_want_to_delete_this_vendor' => 'Are you sure you want to delete this vendor',
+	'Code_is_required!' => 'Code is required!',
 	'Code_with_a_minimum_length_requirement_of_6_characters' => 'Code with a minimum length requirement of 6 characters',
 	'welcome_back' => 'Welcome back',
 	'تسجيل_الدخول' => 'تسجيل الدخول',
@@ -18636,4 +18637,7 @@ return [
 	'are_not_supported' => 'غير مدعومة',
 	'The_uploaded_file_type_is_not_supported' => 'نوع الملف الذي تم تحميله غير مدعوم',
 	'Uploading_ZIP_files_is_currently_unavailable_in_demo_mode' => 'تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية',
+	'The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes' => 'يجب أن تكون اللغات التي يُنشر بها المنتج قائمة من رموز اللغات',
+	'verification_is_not_available_on_this_installation' => 'التحقق من المستندات غير متاح على هذا التثبيت',
+	'Ready_product_upload_is_required!' => 'مطلوب رفع المنتج الجاهز!',
 ];

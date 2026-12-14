@@ -7,6 +7,7 @@ use App\Contracts\Repositories\BrandRepositoryInterface;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Http\Requests\Admin\BannerAddRequest;
@@ -56,7 +57,7 @@ class BannerController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['theme' => theme_root_path()],
             whereInFilters: ['banner_type' => array_keys($bannerTypes)],
-            dataLimit: getWebConfig(name: 'pagination_limit'),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         // A category page banner heads whichever page the shopper is standing on —
         // main, sub or sub-sub — so the picker offers the whole tree, each entry

@@ -8,6 +8,12 @@ repository, without asking for approval per feature or per technical decision. F
 production deploy, production data, real balance migration, activating a country before G0 closes, weakening a security
 or financial control. A pending owner decision stops its own task, never the project.
 
+**`main` of record: `47b612a9`** — round 19, pull request [228](https://github.com/fullstackfull/lavkoo/pull/228), merged
+2026-12-13. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
+`tests/Unit/Ci/TheHubAndStatusDescribeTodayTest` reads it and goes red unless `docs/gcc/README.md`'s opening and the "What is true
+today" section of `docs/gcc/STATUS.md` name the same head: the commit that records a merge is therefore the commit that updates all
+three. A head that WAS `main` belongs in the round section that was true when it was written, never here.
+
 ---
 
 ## Round 13 (2026-12-03) — the two CI 717 failures fixed at the root, and the two rows whose only hold was a CI read
@@ -12316,6 +12322,1542 @@ regression in either case, but neither could stay as written:
 
 `TheLocalTestNetFindsWhatNamesAChangeTest`: **11 tests, 900 assertions, green** (9 and 892 before).
 
+## Round 19, hundred and forty-third pass -- a posted `lang` that is not a list, in all four seller product halves
+
+The hundred and forty-first pass pinned which INDEX of the posted `lang` list each half reads. This pass asks the
+question one step earlier: what the four halves do when what was posted is not a list at all. The answer was measured,
+shape by shape, against every one of the four -- v3 `add_new`, v3 `updateProduct`, v2 `add_new`, v2 `update` -- and it
+is a different failure each time, none of them an answer a client can act on:
+
+| what was posted as `lang` | what the four halves did with it, on 2026-12-13 |
+|---|---|
+| `sa` -- one code, not a list | `TypeError: array_search(): Argument #2 ($haystack) must be of type array, string given`, raised at v3 `ProductController.php` 674 and its three twins |
+| `{"first":"sa","second":"en"}` -- a map | `ErrorException: Undefined array key "first"`: the key `array_search` finds is the map's OWN key, which is not an index into the text lists, and the row is written with a null name |
+| `["sa",["en"]]` -- a list with a nested array in it | the product row saves, and the translations insert then raises `QueryException: Array to string conversion` -- a product half written |
+| `[]` -- a list with nothing in it | v3 saved the FIRST posted locale's text and answered `تمت إضافة المنتج بنجاح!`; v2 refused |
+
+The last row is the only place the two versions already differed, and the reason is the encoding: v2 takes `lang` as a
+posted array, so an empty one fails the `'lang' => 'required'` rule that both versions ask (v3 616, v2 168), while v3
+takes the same post as the json string `"[]"`, which `required` passes.
+
+**Why the validator's own refusal did not catch any of this.** Both halves of both versions DO return
+`['errors' => Helpers::validationErrorProcessor($validator)]` when the bag is not empty -- and that return stands
+BELOW the indexing in all four. The hundred and sixteenth pass moved it up once already, from below the variation
+loop, for exactly this reason. It cannot be moved above the indexing as well: v3 `add_new` registers
+`refuseAReadyDigitalFileTheInstallationWillNotTake` on the same validator further down, and a return above that call
+would swallow the refusal it makes.
+
+**What was built.** `app/Services/Catalog/TheLocaleListAProductFormPosts.php`, in the shape the two owners beside it
+already have (`TheDiscountAProductFormPosts`, `UploadsAnInstallationWillTake`): it answers the posted locales as a
+`list<string>`, or null when what was posted is not one, and it carries the refusal sentence. v3 posts the list as a
+json string and v2 as an array, so the owner decodes a string first and then asks both the same question. Each of the
+four halves calls it where the list is first needed -- v3 after `refuseWhatBothOfThisApisProductFormsRefuse` (651,
+997), v2 after the shared discount refusal (231, 465) -- and answers the refusal there, in its own half's shape: 403
+on v3, bare on v2, as every other refusal of those methods is shaped.
+
+**Pinned, not changed.** A `lang` that IS a list of codes but does not carry the asked locale: `array_search()`
+answers `false`, PHP reads `false` as the index `0`, and the row takes the FIRST posted locale's text. Two cases of
+the new test hold that still. It is the behaviour of every installation today, the fallback is harmless where the
+first locale is the shop's own, and nothing measured says which locale such a post should land in.
+
+`tests/Feature/Catalog/APostedLanguageListIsAListInEverySellerFormTest.php` drives all four halves against all five
+shapes -- 44 cases, green after the change, 20 errors and 18 failures before it. The refusal key
+`The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes` was given its text in `en`, `sa` and `ae`,
+the three locales `TranslateDoesNotRewriteALanguageFileTest` requires of a key on an owned surface, and the Arabic
+line is on the reader's list with no native reading claimed.
+
+## Round 19, hundred and forty-fourth pass -- `main` went red on a census, and the net that should have said so
+
+Pull request 228 merged at 09:31:55Z and `main` moved to `47b612a9`. The run read here, 49072485470, failed
+nine jobs: the two deployment jobs that are red by design, and **seven required test jobs**. Every one of the seven
+reports `Failures: 1` and the same single assertion --
+`Tests\Unit\Storefront\NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`:
+
+| job | tests | assertions | failures |
+|---|---|---|---|
+| SQLite, PHP 8.2 and 8.3 | 14,964 | 967,182 | 1 |
+| strict-mode MariaDB | 6,479 | 101,140 | 1 |
+| Marketplace + ledger, both engines | 6,969 | 37,520 | 1 |
+| Storefront, both engines | 7,886 | 67,515 | 1 |
+
+(CORRECTED 2026-12-14, round 20: this paragraph called 49072485470 "the run on the merged head", and it is not -- it is the
+PULL REQUEST's own run, on `75cf9f0d`, the branch head that was merged. The run on the merged head is
+[49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088), which failed the same seven required jobs on the
+same single assertion, so every figure in the table stands. Read either and the conclusion is the same; cite the second one for
+what `main` itself is doing.)
+
+Reproduced locally, identically. The cause is the hundred and forty-third pass's own new file. That census scans
+`app/Services/Storefront` and `app/Services/Catalog` for the text `current_stock` and holds a named reason for every
+file that mentions it, so that a second stock engine cannot be added quietly. `TheVariantsASellerFormPosts.php`
+mentions the name -- as the POSTED FIELD a seller's form sends, which it reads and answers as `stock_count` for the
+caller to write. It reads no product row and writes none.
+
+**Answered with a census row, not a narrower scan.** The scan is at mention level on purpose: the previous paragraph
+of that guard's own docblock records that a scan which tells a request field from a column is a scan that can be
+walked past by naming the column in a string. So the file was added to `MENTIONS_THE_STOCK_FIGURE` with the reason
+written out, and the docblock now says why a file naming the posted field belongs on the list.
+
+**The net said nothing was watching.** `docs/gcc/tools/which_tests_name.php` answered five test files for
+`app/Services/Catalog/TheLocaleListAProductFormPosts.php` and named **neither** guard of that tree -- not the census
+above and not `TranslateDoesNotRewriteALanguageFileTest`, which requires a `translate()` key on an owned surface to
+have text in `en`, `sa` and `ae`. Both guards name the TREE as a path and no class in it, which is a fourth shape the
+net had not learnt: the hundred and forty-second pass taught it the generator hop, and this is the one beside it.
+
+**Why widening to a directory is safe here and was not before.** The net already fell back to a changed file's
+directory, but only for a file nothing names at all, and only as a text search -- and a text search for a directory
+is unusable: measured on 2026-12-13 across seven representative changed paths it selected 33 to 142 test files each,
+which is the answer a session runs, waits for, and learns nothing from. A search for the directory as a QUOTED path
+selects 2 to 7. Of this repository's 1,878 test files, **59** carry a directory literal at all; the most-named
+directory is `database/migrations`, in 10; `app/Services/Catalog` is held by exactly 2, and they are the two guards
+above. So every change is now looked up by the directories above it as well, by quoted path, and the answer for that
+class went from 5 files naming neither guard to 10 files naming both, each with `app/Services/Catalog` printed as the
+reason.
+
+**One case of the net's guard was rewritten rather than the rule reverted.**
+`test_a_file_nothing_names_falls_back_to_its_directory` asserted that a file something DOES name is never widened to
+its directory, "which would bury the answer in its neighbours". That premise is true of the raw-text fallback and
+false of the quoted lookup, and the difference was measured rather than assumed: `docs/gcc/tools` is held quoted by
+2 test files and appears as text in 26; the answer for a generator in it has 13 rows, and the directory is the reason
+on exactly those 2 -- the other 11 are there for reasons of their own. The nameless-card half of the case stands
+unchanged, and the widening claim is now a case of its own, which asserts that every row reached through a directory
+holds that directory as a quoted path of its own, and that a guard naming a SIBLING file in it is not swept in.
+Mutating the matcher back to a text search kills it.
+
+## Round 19, hundred and forty-fifth pass -- the same referral reward, paid five ways, and the two calls whose order decides it
+
+The duplicate net's largest pair (988 shared runs, `Vendor\Order\OrderController::updateStatus` against the admin's) led to the
+first-order referral reward, and the measurement is not the one the pair suggested. `ref_earning_exchange_rate` is a figure in
+the DEFAULT currency to the operator and a figure in USD to the database: the admin screen labels the field with
+`getCurrencySymbol(type: 'default')`, shows `Convert::default($stored)`, saves `currencyConverter($posted)`. The wallet ledger is
+stored in USD too and every writer divides what it is handed by the same rate (`WalletPosting::of` -> `Convert::usd`). So what
+the referrer is paid is decided by what each site hands its writer, and five sites hand it two different things. On a SAR store
+at 3.75, with the operator having typed 10:
+
+| site | hands the writer | the referrer is paid |
+|---|---|---|
+| `OrderManager::generateReferBonusForFirstOrder`, the shared writer | `usdToDefaultCurrency($stored)` | **10.00 SAR** |
+| `Vendor\Order\OrderController::updateStatus` | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v3\seller\OrderController::order_detail_status`, the live seller app | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v3\seller\OrderController::updateOrderDetails` | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v2\delivery_man\DeliveryManController::update_order_status` | `floatval($stored)` | **10.00 SAR**, not its own figure |
+
+The last row is the pass's own finding, and it corrects the reading this pass started with. Two routes call BOTH writers, and
+`ReferralRewardService::creditOnce` allows one grant row per referral, so in those two **whichever call comes first pays and the
+other is dead code**. Seller API v3 has its inline credit ABOVE the shared writer, so the seller app pays 2.67 and the shared
+writer's call there is dead. The courier's app has it BELOW, so the shared writer pays 10.00 and the courier's own inline credit
+is dead -- and its conditions are narrower than the shared writer's in every other respect, so there is no order it pays and the
+shared writer does not. The same two calls, in the opposite order, pay a referrer two different amounts. The existing
+characterization test had already pinned both figures with the comment *"The shared writer runs first in this request, so its
+amount is the one credited"*; this pass only had to read it rather than assume the four `floatval` sites were four live sites.
+
+**Nothing was fixed, deliberately.** `ReferralRewardCharacterizationTest` records the split as *"NOT ENDORSED, and left as it is
+... Which of the two is right is a question about the unit a wallet credit is stored in, which is E-16's"*, and E-16 is IN
+PROGRESS and open at `tracker/owner-decisions.md:159`. So the pass built the owner's answer instead of guessing it:
+`App\Services\Referral\WhatAReferralRewardPays` holding every reading with the table above measured in its docblock, the key
+`gcc.referral.what_a_referral_reward_pays` defaulting to `as_each_writer_does_today`, all five sites asking it, and **section 11
+of `OPEN-FINANCIAL-DECISIONS.md`** -- the first section that document has gained since the tenth, with three options because
+"one figure" has two readings and both had to be written down.
+
+`tests/Feature/Referral/EveryReferralWriterPaysOneFigureTest` (16 cases) pins each site's figure under both readings, pins that
+the courier already pays the shared writer's figure whichever reading is set, pins that an unrecognised value reads as today's
+behaviour, and pins that on a single-currency store the two readings agree -- which is why no shipped installation moves when the
+owner answers. Its last case is a census: every mention of the reference `earned_by_referral` under `app` whose surrounding call
+credits a wallet must name the reader, so a sixth site cannot be added paying a figure nobody chose. Two of the five pass their
+reference as a named argument on a line of its own, so the window and not the line is what is read, and the five reach the one
+locked writer through THREE entry points (`CustomerManager::create_wallet_transaction`, `OrderManager::createWalletTransaction`,
+`WalletTransactionRepository::addWalletTransaction`), so the credit is recognised by the shape of the name rather than a list of
+three. Teeth: putting `floatval($refEarningExchangeRate)` back at the vendor panel turns that census red.
+
+`tests/Feature/Referral` is **102 tests / 278 assertions green**, up from 87 / 246, with every characterization pin untouched:
+the default moves no figure at any of the five sites, which is the whole point of shipping on today's behaviour.
+
+## Round 19, hundred and forty-sixth pass -- who may move a delivered order, and why the missing guard has to stay missing
+
+The 988-run pair's other half. Four of the five channels that write `orders.order_status` refuse EVERY move out of `delivered` with
+one message, `order_is_already_delivered` -- the vendor panel (`:681`), seller API v2 (`:287`), seller API v3 (`:549`) and the
+courier's app (`:179`). The admin panel has no such refusal, so it writes whichever of the eight statuses is posted. Measured:
+
+| channel | asked to record a RETURN on a delivered order |
+|---|---|
+| admin panel | **writes `returned`**, "Status change successfully" |
+| vendor panel | refused, stays `delivered` |
+| seller API v2 | refused |
+| seller API v3, the live seller app | refused |
+| courier's app | refused |
+
+and the admin panel writes all eight statuses the column may hold, including `canceled` and `processing`, on an order already
+delivered.
+
+**The first reading of this was wrong and the test is what corrected it.** "Four refuse, one does not" reads as a missing guard to
+copy across, and this pass started to copy it. `returned` and `failed` are two of those eight statuses, nothing under `app` writes
+either of them to that column outside a status screen's own claim (`RefundClaims::claimOrderStatus`), and a delivered parcel coming
+back is exactly what they are for -- so the admin panel's freedom IS the platform's only way to record a return, and adding the
+vendor's refusal to it would have taken the return path away. The guard that looks missing has to stay missing until somebody
+decides what should replace it.
+
+What the measurement leaves is two questions, neither of them a session's:
+
+1. **No seller-facing surface can record that a delivered parcel came back.** A vendor, the live seller app and the courier are each
+   answered `order_is_already_delivered` for `returned` in exactly the words they are answered for a re-open. The refusal does not
+   distinguish "a delivered order is finished" from "this parcel came back", and the first is what the message says, so the second
+   is very unlikely to have been meant.
+2. **The admin panel may also move a delivered order back into the live pipeline, or cancel it.** A cancellation restores the line's
+   units (`OrderRepository::updateStockOnOrderStatusChange` treats `canceled`, `returned` and `failed` alike) although the parcel is
+   with the customer. The stock move is idempotent per line, so nothing is counted twice; what it is not is a return.
+
+`tests/Feature/Fulfillment/WhoMayMoveADeliveredOrderTest` is **17 tests / 37 assertions green** and changes no behaviour: the four
+channels' refusal of a return, a cancel and a re-open; that the words are the same for a return as for a re-open; the admin panel's
+eight statuses as characterization, NOT ENDORSED; and the gap as one assertion -- a return is recordable from the admin panel and
+from no other surface. One thing the test taught on the way: the courier's app bounds the posted status to
+`delivered,canceled,returned,out_for_delivery` of its own, so asking it for `confirmed` measures its status list and not its
+already-delivered refusal; each channel is now asked for a re-open its own list accepts. The finding is recorded on D1-11's status
+criterion with both questions written out, and no switch was added, because until the owner answers, every surface keeps the answer
+it has today.
+
+## Round 19, hundred and forty-seventh pass -- the shop's reviews were the shop's, not the grant's (K-09, ratchet 19 -> 16)
+
+Round 19's hundred and forty-third pass left `TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest` holding a list of
+**nineteen** reads in the seller API v3 directory that reach a product and ask no market. That list is a ratchet: it fails when it
+grows and when it shrinks, so the only way to shorten it is to bind what it names. Three of the nineteen were the shop's review
+surface in `RestAPI/v3/seller/SellerController` -- the list, the approve-and-hide write, and the reply -- and all three reached a
+product by `ofSeller(sellerId: ...)` alone, which is the SHOP and not the grant. A token granted Saudi alone therefore read,
+approved and answered the reviews of that shop's Kuwaiti products: the `market_scope` gate decides whether to answer at all, and
+without a row bound the answer is still every market's.
+
+Five queries now ask `$this->markets->narrowQuery(...)`:
+
+| where | the query |
+|---|---|
+| `shop_product_reviews` | the search branch's `Product::...->pluck('id')`, which decides which products' reviews are listed |
+| `shop_product_reviews` | the plain list's `whereHas('product', ...)` |
+| `shop_product_reviews` | the searched list's `whereHas('product', ...)` -- a separate builder; only the first had been looked at |
+| `shop_product_reviews_status` | the `whereHas` of the approve-and-hide write |
+| `shopProductReviewReply` | the `whereHas` of the reply write |
+
+A sixth product query went away instead of being bound. `shop_product_reviews` opened with a whole
+`Product::where(['user_id' => ..., 'added_by' => 'seller'])->pluck('id')->toArray()` into `$product_ids`, and nothing below read
+that variable -- a table scan that answered nobody. It is deleted, not narrowed.
+
+Driven, not reasoned. `tests/Feature/Security/SellerMarketRowBoundTest` gained four cases -- the list, the searched list,
+approving another market's review, replying to one -- and the whole file is **71 tests / 286 assertions green**. The searched case
+uses the term `Product`, which matches BOTH fixture products' names, so what narrows the answer is the bound and not the search;
+with `search=a` the list came back empty for the uninteresting reason that the term matched nothing. Teeth: taking the bound off
+the status write turns `test_approving_a_review_of_another_market_changes_nothing` from 404 straight back to 200, and the
+controller was restored from a copy afterwards. The driven side needed a world, so `createTheReviewTables()` in
+`tests/Support/GrantsSellerMarkets` declares `reviews` and `review_replies` as production's own migrations declare them,
+`added_by` and `added_by_id` included, which the catalogue trait's older copy of `reviews` lacks.
+
+The architecture census is **30 tests / 131 assertions green with the ratchet three names shorter**, which is the proof rather
+than a side effect. `SellerController::shop_info` is deliberately left on the list: whether a seller-centre header shows the
+shop's own total or the granted market's is a question about what the screen MEANS, and narrowing a query is not how a session
+answers that. Sixteen reads of the directory's other controllers remain, named one by one in the test's own constant.
+
+## Round 19, hundred and forty-eighth pass -- a run that is KILLED puts the language files back too
+
+Task 258 said a full-suite run writes three validator keys into `en/new-messages.php` and the restore trait did not cover it. **The
+premise was wrong, and the measurement says so twice.** `Tests\TestCase::setUp` (lines 83-84) calls `rememberLanguageFiles()` AND
+`restoreLanguageFiles()`, so the files are put back BEFORE every test as well as after it, and the restore is unconditional --
+`gcc.tests.language_file_writes_are_failures` decides only whether the test that wrote is also FAILED. In CI, dispatch run
+**49127418726** finished 53 jobs with zero failures and the step "The run left the language files as they were" `success` in every
+one of them, including `Tests, SQLite (PHP 8.2, the-rest)`, `(PHP 8.3, the-rest)` and both `storefront-security-channels` shards,
+which between them run the whole suite and each carry that step twice. A run that FINISHES leaves `resources/lang` exactly as it
+was.
+
+What left the three keys was the 461-file run I stopped BY HAND. PHP CLI runs neither a test's `tearDown` nor a
+`register_shutdown_function` on SIGINT or SIGTERM, so the one state a killed run can leave behind is the writes of the test it was
+in the middle of -- and the next run's `setUp` put them back, which is why the tree looked clean afterwards and why this was nearly
+filed as a gap in the restore. The restore has no gap. **The WINDOW does:** a commit made while those keys sit in the tree carries
+them, `language-files-unchanged` then fails the head that was pushed, and a key a test invented is indistinguishable from one a
+feature added -- the same trap that cost two CI rounds in one day.
+
+So the window is closed. `LanguageFiles::remember()` now arranges, once per process, for SIGINT and SIGTERM to restore and then
+re-raise: the handler calls `self::restore()`, puts the default disposition back, and sends the signal to this process again, so a
+killed run still dies OF the signal it was sent and a caller reads the status the kill meant. It is guarded by `function_exists`,
+because CI's PHP need not have pcntl and its absence is no error -- it only means a killed run leaves what it always left. SIGKILL
+is handled by nothing, by design.
+
+Driven in a CHILD process, which is the only honest way to measure a kill. `test_a_run_killed_by_a_signal_puts_the_language_files_back`
+`proc_open`s a `php -r` that requires `vendor/autoload.php` alone, takes the copy, writes one key into `en/new-messages.php` with
+`getLanguageFileContents()` -- production's own writer, so the bytes are the bytes `translate()` would write -- prints what it did,
+and SIGTERMs itself; the parent asserts the child reached the write, that it died of signal 15 and not of a clean exit, and that the
+file is byte for byte what it was. A second case asserts both dispositions are a `Closure` in this very process, so neither signal
+can be dropped from the pair. **Teeth, measured in both directions:** removing the one call turns both cases red -- the child's key
+`zz_killed_run_17664` left in the file, and SIGINT reading as an integer rather than a handler -- and the file was put back
+afterwards, by the parent test's own `tearDown`, which is the mechanism demonstrating itself.
+
+`tests/Feature/Localization` is 15 tests / 50 assertions green (13 before), and two measurements of the child's plumbing rather than
+assumptions about it: `php -r <code> <arg>` puts the first argument at `$argv[1]`, and `proc_get_status()` carries `termsig` only
+once a status reports the child stopped running, so the helper waits for the reap before reading it.
+
+## Round 19, hundred and forty-ninth pass -- the shop's clearance sale was the shop's, not the grant's (K-09)
+
+Five product reaches of `ClearanceSaleController` carried the shop clause and no market bound, so a token granted Saudi alone read,
+switched off, re-priced and **deleted** the clearance rows of the shop's products in every other market. A clearance row is like a
+review: it names a `product_id` and the shop that added it and carries no market of its own, so which market it belongs to is the
+market of its product, and the bound has to be asked of the product at every one of the five call sites.
+
+The worst of the five is the one that names no product at all. `deleteAllClearanceProduct` deleted by `['added_by' => 'vendor',
+'user_id' => $seller->id]`, so **one call took every other market's prices off sale** -- the only row-destroying gap found on this
+axis so far.
+
+`productIdsInTheGrant()` is now public on `SellerMarketScope` (line 557), where the two clearance call sites and the product
+controller's private helper all read it; that helper delegates rather than holding a second copy, and the census row that pinned it
+was re-pointed at `sellerMarkets->productIdsInTheGrant(` so a recursive self-call could not satisfy it. The repository takes the
+bound as a filter and not a column: `getListWhere` gained an `isset`-guarded `->when(..., whereIn('product_id', ...))`, and
+`delete()` splits `product_ids` out of its where array before applying it as a `whereIn`. Both are additive -- `null` while the
+request is not narrowed deletes and lists exactly what they always did -- which is what keeps the switch-off path untouched.
+
+`ownedClearanceProduct()` is the bound for the three writes that name one product (the status switch, the discount write, the
+delete): it asks `anyProductOutsideTheGrant()` and answers null, so each caller returns the `clearance_product_not_found` it
+already returned and another market's row is indistinguishable from a row that is not there.
+
+**The census needed a second look, not a quicker one.** Adding `ownedClearanceProduct(` to `THE_NARROWINGS` lets the source census
+read the three writes as bound, and the ratchet went 16 -> 14. But the indirection is NOT checked the way
+`productOfThisShop(` and `ownsProduct(` are: those are product reads themselves, so they sit in the census's own measured lists and
+a helper that stopped narrowing turns its own entry red. `ownedClearanceProduct()` reads a CLEARANCE row, so `unboundReadsIn()`
+never looks at it -- measured: taking the guard out leaves the census green. So
+`test_the_clearance_helper_three_writes_trust_asks_the_grant_itself` asserts its one line by name, and that the three callers both
+reach their row through it and answer its null; removing the guard turns that test red, which is what the claim in the docblock now
+says and what the measurement shows.
+
+Driven in `tests/Feature/Security/SellerMarketRowBoundTest`, which is 77 tests / 305 assertions green (71 before), against a
+`createTheClearanceTables()` built from production's own two migrations -- `added_by` and `setup_by` NOT NULL, and both
+`discount_amount` columns DECIMAL(40,20), as `2026_05_07_000001_update_all_decimal_columns_to_40_20.php` widened them from the
+18,12 the create migrations declare. Six cases: the list holds only the granted market's row and answers the count it answers, the
+add writes nothing for a product outside the grant, the three single-product writes each leave the ungranted row on sale with the
+discount it carried, and "remove every clearance product" removes the granted market's and leaves the other market's where it is.
+
+**Teeth, each bound removed on its own:** the list's `product_ids` 1 failure, the add's grant check 1, the helper's guard 3 (its
+three callers), the delete-all's `product_ids` 1, the repository's `getListWhere` half 1, the repository's `delete` half 1. The
+architecture census is 31 tests / 146 assertions green.
+
+Fourteen seller-API reads remain in `STILL_UNBOUND_ELSEWHERE`, over nine controllers: the two order reads, the four till reads, the
+barcode sheet (reached by a signed link rather than a token, so what should bound it is a different question), the analytics
+activity feed, four `SellerController` reads including `shop_info`'s single figures, the finance pricing policy, the inventory
+overview and the return product names.
+
+## Round 19, hundred and fiftieth pass -- two "unbound" order reads were the census reading an order line as a product
+
+`OrderController::details` and `::shipmentHolds` were the next two names on the seller API's ratchet, and **neither was a
+gap.** Both already refuse on `SellerMarketScope::mayReadOrder()` before they read anything: `details` takes `collect()` instead
+of the lines and answers `order_not_found`, `shipmentHolds` ANDs it into `$isTheirs` and answers the same. What put them on the
+list was the census's own reading: `A_PRODUCT_READ` holds `ofSeller(`, and that matches `OrderDetail::ofSeller()` exactly as
+readily as `Product::ofSeller()`, so a method that reads an order LINE was measured as reaching a product with no narrowing.
+
+The bound an order-line read needs is the ORDER's. A line of an order the grant reaches is in scope by construction -- that is
+what `narrowOrders()` means -- and narrowing the line's product a second time would be a second rule for one question, which is
+the thing this axis has been collapsing all round. So `mayReadOrder(` joins `THE_NARROWINGS` and the ratchet goes **14 -> 12**,
+over eight controllers rather than nine.
+
+**A question is not a clause, and that is the risk the token carries.** `narrowQuery()` cannot be ignored: it is applied to the
+query or it is not there. `mayReadOrder()` can be asked and its answer dropped, and the census would read that method as bound.
+So `test_every_order_read_that_asks_the_grant_also_refuses_on_its_answer` globs the directory, collects every method whose body
+names it, asserts each also names `order_not_found`, and asserts the list of askers is **exactly** the four measured today:
+`invoice`, `shipmentHolds`, `breakdown`, `details`. A fifth caller is a line to add in the commit that writes it, and its refusal
+is checked the moment it is. Teeth: renaming one caller's refusal key to anything else turns the test red and names the method.
+
+Driven, because the source half proves nothing on its own. `singleOrderReads` gained `%d/shipment-holds`, so the held-shipment
+route is now driven for the market bound as well as for seller ownership (`SellerApiOrderLineOwnershipTest` had the latter). A
+404 alone would not have been enough: `SellerHeldShipments::ofOrder()` answers an empty list when `provider_fulfillments` is
+absent, so a case with no held rows passes whether the bound is there or not. `test_the_reason_a_shipment_is_held_is_told_only_for_the_granted_markets`
+builds the table as the service reads it, holds one shipment on each side of the grant, and names the text: the granted order's
+`held_inside_the_grant` is answered, the Kuwaiti order's `held_outside_the_grant` appears nowhere in a 404 body. Why a seller's
+parcel has not left is the dispatcher's words about one order, and a token granted Saudi alone has no business reading Kuwait's.
+
+**Teeth, each bound removed on its own:** `shipmentHolds` 2 failures (the route shape and the hold's text), `details` 1.
+`SellerMarketRowBoundTest` is **79 tests / 316 assertions** green (77 before), the census **32 / 189** (31 before).
+
+One correction measured rather than assumed: `orders/details/{id}` is NOT a route. `routes/rest_api/v3/seller.php:179` is
+`products/details/{id}` on the PRODUCT controller, and `details` of the order controller has exactly one route, `orders/{id}` at
+line 229. The shape was added to the provider, measured as a 404 on a granted order, and removed.
+
+## Round 19, hundred and fifty-first pass -- the fixture I copied was wrong, and the guard that said so cannot see the fix
+
+**The verification run of the hundred and fiftieth pass failed two tests, and both were about the fixture that pass
+added.** `FixturesKeepProductionsNullabilityTest` reported
+`tests/Feature/Security/SellerMarketRowBoundTest.php: 2 now, 0 allowed` and the total laxer count at 706 where 704 were
+allowed: the `provider_fulfillments` table that pass built declared `reference` and `provider` NULLABLE, where
+production's `database/migrations/2026_11_05_100000_create_provider_fulfillment_tables.php:44,46` declares neither
+nullable. A test that can write such a row proves whatever it proves of data the live database would refuse.
+
+**It was a copy.** The declaration came verbatim from `SellerApiOrderLineOwnershipTest`, which had the same two columns
+nullable and every string at Laravel's default 255 where production states a length -- and whose census row already
+allowed five. So the guard did not catch a typo; it caught a shape spreading, which is the one thing a per-file ceiling
+can see and an inventory cannot.
+
+**One declaration, not two, and it is `Tests\Support\ProviderFulfillmentsTable`.** It carries production's own
+nullability and production's own widths for the columns the hold paths read, plus the four production refuses to leave
+empty, so a row this fixture writes is a row production would take. It deliberately does NOT declare the money block:
+those columns carry a precision that one migration states and
+`2026_12_14_100000_carry_three_decimals_on_provider_fulfillment_money.php` widens, and a fixture that states a stale
+precision is the defect card #241 closed in nine files. `createFresh()` drops and builds, because both callers did that
+already, and there is no widening path: nine world builders shared `digital_product_variations`, and two shared this.
+
+**The finding that outlasts the fix: an owner class is invisible to all four fidelity guards.** MEASURED, not inferred.
+`ColumnTypeFidelity::declarationsUnder('tests/Support')` attributes **zero** declarations to `provider_fulfillments`,
+and the thirteen it attributes to `digital_product_variations` all come from other world builders --
+`BuildsApiAddressSchema`, `BuildsOrderPipelineSchema`, `BuildsPosSchema`, `BuildsSellerApiOrders` -- and none from
+`DigitalProductVariationsTable` itself. The scanner reads a declaration's table from the `Schema::create` that encloses
+it, and an owner class declares its columns in a `declare(Blueprint $table)` method that the create CALLS. So moving a
+declaration into an owner class moves it out of sight of the guards for kind, width, precision and nullability: that is
+why lowering one census row by two raised no other count. Pinned as
+`test_the_fidelity_scanner_still_cannot_see_an_owner_classs_declaration`, which goes red the day the scanner follows the
+call -- and then says what to re-measure.
+
+**So the check is RUN rather than read.** `OneFixtureDeclaresProviderFulfillmentsTest` builds the table and compares the
+BUILT column against production's own declaration (`Schema::getColumns()` against `ColumnTypeFidelity::production()`,
+at least seven columns compared), refuses a row missing each of the four production requires, and keeps the one-owner
+rule with the needle composed so the guard does not have to exempt itself from it.
+
+**Checks.** Architecture directory **536 tests / 2,301 assertions** green (531 before, +5 the new guard).
+`SellerMarketRowBoundTest` and `SellerApiOrderLineOwnershipTest` together **111 tests / 421 assertions** green. Teeth:
+`provider` made nullable again fails exactly two cases -- the nullability comparison, naming
+`2026_11_05_100000_create_provider_fulfillment_tables.php:46`, and the row-refusal case -- and the owner was restored
+from a backup afterwards. The nullability census row went 5 -> 3 with the reason on the row, and `DIVERGENCES_TODAY`
+950 -> 948 and `LAXER_TODAY` 704 -> 702 with it, because that total is asserted against the rows.
+
+## Round 19, hundred and fifty-second pass -- the scanner could not read an owner class, for two reasons at once
+
+Pass 151 measured that `ColumnTypeFidelity::declarationsUnder('tests/Support')` attributed ZERO declarations to
+`provider_fulfillments`, and that of the 13 it attributed to `digital_product_variations` not one came from
+`DigitalProductVariationsTable`. That is the whole of the collapse this round has been doing: every shape moved into an
+owner class left the sight of the four guards that read kind, width, precision and nullability. This pass closes it,
+and what the closing changed is the finding.
+
+**Two reads were missing, and the first alone reaches neither owner that matters.**
+
+| the read | what it is | what it alone resolves |
+|---|---|---|
+| the delegation | the table in force at every `self::m(` / `static::m(` is collected in the same pass, and a declaration whose table is unread takes the table of the method it is declared in -- when that method is called under exactly one table. Two tables and it stays unread: a guess is worse than a gap | 11 of 171 unattributed declarations in `tests/Support`: the `addOne()` match arms of `DigitalProductVariationsTable` and `SystemTaxSetupsTable`, both called from inside a `Schema::table('t', ...)` that names the table |
+| the reserved word | `declare` is a PHP keyword, so `public static function declare(Blueprint $table)` is tokenized `T_DECLARE`, and `methodNameAt()` -- which asked for `T_STRING` -- answered null. `ProviderFulfillmentsTable`'s seven columns therefore had no METHOD either, not just no table, so the delegation had nothing to key on | the three owners' `declare()` bodies, which is where a shape is stated rather than widened |
+
+With both, 30 declarations across `ProviderFulfillmentsTable`, `DigitalProductVariationsTable` and
+`SystemTaxSetupsTable` are attributed, and `tests/Support` falls from 171 unattributed declarations to 141.
+
+**What it changed in the censuses: one entry, and not one row.** Measured on a patched copy before anything was
+written into the tree, then again in the tree: `production()` stays 1,914 columns -- migrations delegate to nothing, so
+25 declarations are unread there before and after, and the standard every fixture is held to did not move. Type
+divergences stay **0** in `tests/Support` and **319** in `tests`. Nullability stays **948**: 702 laxer, 246 stricter,
+over the same 200 files, with not one census row of
+`FixturesKeepProductionsNullabilityTest` changing. The three owner classes were already written against production's
+own shape; the guards simply could not see them.
+
+The one thing that did move is `HarnessMoneyColumnsMatchProductionTest::UNREADABLE`, whose
+`tests/Support/DigitalProductVariationsTable.php` entry claimed 2 unreadable declarations and was deleted -- the guard
+itself said so (`is listed as having 2 unreadable declaration(s) and has none: delete the entry`), and that entry's own
+reason ended "Teaching the scan that a method taking a `Blueprint` declares its own class's table would read both, and
+belongs in a change of its own". This is that change. `GrantsSellerMarkets`'s four stay unreadable: one closure there
+creates seventeen tables, so a column it adds belongs to all of them, which no delegation rule can resolve.
+
+**Checks.** `TheScannerReadsAnOwnerClasssDeclarationTest`, the new file, drives the scanner with four snippets and the
+tree: **5 tests / 9 assertions** green. The fidelity family together -- nullability, type, money, inline, TEXT-default,
+production-is-silent, both owner guards and the new one -- **51 tests / 212 assertions** green. The Architecture
+directory **541 tests / 2,309 assertions** green (536 before, +5). `tests/Unit/Ci` **413 tests / 74,601 assertions**
+green, after the register moved one count (42 -> 43 test files for
+`2026_12_14_100000_carry_three_decimals_on_provider_fulfillment_money.php`, which the new file's prose names).
+
+**Teeth, measured one read at a time.** With `methodNameAt()` put back to `T_STRING` only: exactly **3** failures --
+the reserved-word snippet, the tree-wide attribution case, and `OneFixtureDeclaresProviderFulfillmentsTest`'s shape.
+With the delegation resolution removed instead: exactly **5** -- those three, the arrow-closure snippet, and the money
+guard's unreadable census, which is the one that forced the entry deletion. The scanner was restored from a backup
+after each and the 19 cases are green again.
+
+`OneFixtureDeclaresProviderFulfillmentsTest::test_the_fidelity_scanner_still_cannot_see_an_owner_classs_declaration`
+was the line pinned in pass 151 to go red the day this was done. It went red, and is now
+`test_the_fidelity_guards_read_this_owners_declaration`, asserting the seven columns and which four production refuses
+to leave empty. The file's own run-time check stays: the guards read TEXT, and only building the table shows that the
+engine refuses the row.
+
+## Round 19, hundred and fifty-third pass -- the verdict every test asks for, and what the suite answered
+
+Card 250 built the instrument and wired it into ONE fixture trait and two test files, which left the rest of the suite
+unmeasured -- `tests/Feature` alone is 24,683 tests, counted here rather than guessed. Pass 134 wrote down what turning it
+on waited for, and both halves are answered here.
+
+**The hatch, which is what made a global verdict safe.** A test that reads a missing column ON PURPOSE now says so:
+`readsAMissingColumnOnPurpose($because)`. Two tests in the tree do, and the second was found by the measurement rather
+than by reading -- `AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest`, the test that PROVES the asymmetry by asking the
+engine what it says about `no_such_column`. The users are a census in `ASilentColumnReadIsRefusedLocallyTest`, asserted
+whole with `assertSame`, because a hatch nobody counts is an off switch.
+
+**Three narrowings, each measured rather than cautious.**
+
+| narrowing | the measurement behind it |
+|---|---|
+| SQLite only | a connection's own query grammar wraps `sellers.stock_limit` as `"sellers"."stock_limit"` on SQLite and as `` `sellers`.`stock_limit` `` on MySQL, read from the grammars themselves. The detector reads DOUBLE-QUOTED identifiers -- the same fact that makes the mistake silent on SQLite and loud elsewhere -- so on MySQL and MariaDB it has nothing to read and nothing to do: the engine refuses with `Unknown column` |
+| a test that has already failed is left alone | Laravel rethrows a teardown callback's exception after `tearDown`, so the verdict would replace the failure the test was written to report |
+| the statement log is keyed by the statement | a page that lists twenty products runs one select twenty times; the verdict reads text, so twenty copies cost twenty passes and say nothing the first does not |
+
+`gcc.tests.silent_column_reads_are_failures` ships **ON**, unlike `language_file_writes_are_failures` beside it: that
+one decides who is BLAMED for a restore that happens either way, this one IS the gate. Off wires nothing at all -- no
+listener, no teardown callback, no schema read -- which is what a session needs when it wants to watch the fallback
+branch itself. Nothing in `.github/workflows/ci.yml` or `phpunit.xml` sets the variable, so the default holds in CI; the
+MySQL jobs set `DB_CONNECTION: mysql`, where the verdict is inert by design, and the SQLite jobs get it.
+
+**Checks.** Every directory measured with the verdict ON, each read from the run's own
+summary. `tests/Feature/Security tests/Unit/Architecture tests/Unit/Ci`: **5,833 tests, 96,358 assertions, 0 failures**.
+`tests/Feature/Catalog`: **980 tests, 2,785 assertions**, one failure, which was the second hatch user and is now declared.
+`tests/Feature/Refund Wallet Coupon Money`: **1,178 tests, 48,141 assertions, 0 failures, 02:52.903** -- the same 1,178
+tests pass 134 measured at **159 failures** with the two false-positive families still open. The cost of the gate, on those
+same four directories with it off: **02:47.342**, the identical 48,141 assertions, so 5.6 s over 1,178 tests and no
+assertion of its own while it passes. `tests/Feature/Address`: **1,347 tests, 60 failures**, which is the next pass.
+
+The whole-suite half was measured by CI and not locally, after a local attempt showed why: `tests/Feature` alone is
+**24,683 tests** at about 2.3 a second here, near three hours, where the two SQLite shards of a dispatch run are
+complementary by construction -- one `--filter` of `SHARD_PATTERN` and one `--exclude-filter` of the same pattern -- and so
+are the whole suite between them. The local attempt was stopped at 1,123 tests with the tree clean (no stranded
+`resources/lang` writes, card 258's hazard), and its progress characters were mapped against `phpunit --list-tests` order
+rather than re-run, which named all 18 of its failures without spending the run again.
+
+`Tests\TestCase::setUp()` asks for the verdict LAST, after the world is built, so the log holds what the TEST ran and
+not what the set-up ran. The two explicit calls that started this -- `CallsSellerProductApi`, whose missing columns
+cost the two CI rounds of run 49053974875, and `TheMostPopularListIsAPageEveryEngineCanAnswerTest` -- are redundant now
+and are gone; `test_the_seller_api_fixture_asks_for_the_verdict` became `test_every_test_asks_for_the_verdict`, which
+reads `tests/TestCase.php` and asserts the switch ships on.
+
+## Round 19, hundred and fifty-fourth pass -- the verdict read an unquoted alias and SQLite's upsert row as missing columns
+
+The pass before this turned the verdict on for every test and measured `tests/Feature/Address` at **60 failures of 1,347**.
+Reading all 60 messages says they are the detector's own blind spots and not one fixture short of a column: the card opened
+on the theory that these suites rest on an inferred copy of `shipping_addresses` (16 columns) and `business_settings` (4),
+which both fixtures' docblocks admit, and the theory was wrong. Two shapes, 18 and 42 tests, and nothing else.
+
+**An alias a raw expression declares UNQUOTED and reads back QUOTED.** The address overview asks
+
+```sql
+select source, COUNT(*) as city_rows, MAX(source_updated_at) as snapshot_at, MAX(created_at) as loaded_at
+from "address_cities" where ("source" is null or "source" != ?) group by "source" order by "loaded_at" desc limit 1
+```
+
+`aliasesIn()` matched `/\bas\s+"([^"]+)"/i` alone -- the form Laravel's grammar builds when it quotes an alias for you. A
+raw expression written in the application quotes nothing, so `loaded_at` was introduced unquoted and read back quoted in
+the ORDER BY: the detector saw the quoted half and had nothing that introduced it. It now collects both spellings. The bare
+pattern also picks up the type of a `cast("x" as integer)`, which costs nothing, because a bare word is never reported and
+the only loss would be a statement that casts to a type AND reads a quoted column of that exact name.
+
+**SQLite's `excluded`.** The provider-city sync writes `... on conflict ("provider", "external_id") do update set
+"name_ar" = "excluded"."name_ar"`: `excluded` is the engine's name for the row the insert would have written, provided for
+the length of the statement and declared by no fixture -- the same kind of name as `rowid`, which `SQLITE_GIVES_EVERY_TABLE`
+already allows everywhere. This one is allowed only inside a statement carrying both `on conflict` and `do update`, on the
+reasoning `COLUMNS_THE_CATALOGUE_ANSWERS_WITH` already follows: a blanket allowance would accept a column genuinely named
+`excluded`. The columns read off the pseudo-table are the target's own and are answered by the world like any others.
+
+**Checks.** `ASilentColumnReadIsRefusedLocallyTest` **18 tests, 26 assertions** green -- three cases added, one per
+statement verbatim from the run, and `test_neither_narrowing_blinds_the_detector_to_a_real_missing_column`, which asserts an
+identifier nothing declares is STILL named inside each of the two newly allowed shapes, so neither allowance is a hole the
+next missing column slips through. `tests/Feature/Address` on the fixed tree: **1,347 tests, 6,028 assertions, 0 failures,
+1 skipped, 06:41.055**, against 1,347 / 6,088 / 60 before -- the 60-assertion difference is exactly the 60 teardown `fail()`
+calls that are gone. Working tree clean after both runs.
+
+Asked and answered in the same pass: no other engine-provided name source exists here to trip the same way. `json_each`,
+`json_tree`, `generate_series`, `fts5` and `matchinfo` appear nowhere in `app/` or `Modules/`.
+
+**And the switch itself was shipping on, undeclared.** `EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest` went red the moment
+`tests/Unit/Ci` was run on the tree that added `gcc.tests.silent_column_reads_are_failures`: "These switches ship ON and are
+not declared: GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES." It had been red since the commit that added the switch, because
+that commit's checks ran the directories the change touched and not this one -- the same shape as the register count of the
+pass before, and the reason the local net exists. The guard is right and the answer is its own mechanism: the switch is now
+named in `MAY_SHIP_ON` with the reason beside the line, as the other two are. The reason is that it is **not installation
+behaviour at all** -- read by `Tests\Support\RefusesASilentColumnRead` in a test's set-up and by nothing else, so no
+application code, route, screen or job can reach it, and the property the guard protects (nothing on an installation changes
+until a switch is turned on deliberately) is untouched by a switch no installation can read. Off would be the gate off,
+which is the whole of it. `commentAbove()` reads the contiguous `//` lines immediately above the switch's own line, so the
+reasoning sits there and not only in the section's block comment, where the next reader would have to go looking;
+`test_the_two_that_ship_on_still_carry_the_reason_beside_the_line` is renamed, because there are three. 4 tests /
+15 assertions, the same counts the tracker cites.
+
+## Round 19, hundred and fifty-fifth pass -- the till's three posted ids, and the gate that read only the last line of a cart
+
+`TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest::STILL_UNBOUND_ELSEWHERE` is a ratchet, and its first three
+names were the TILL: `POSCartController::getTaxAmountCart` priced a cart of posted ids with `Product::ofSeller()` alone,
+`POSController::isDigitalProductExist` counted the digital ones among them the same way, and `::ownedCartProduct` is the one
+read that both the line writer and the sale's own refusal reach a product through. So a token granted Saudi Arabia alone
+priced, and SOLD at a counter, a product of a market it could not read anywhere else on this API.
+
+**Which bound, and why it was not a preference.** A till is the one surface where the whole grant and the working market are
+different questions, and the file answers it twice already, in its own comments: `get_product_by_barcode` asks
+`narrowQuery()` -- the grant -- because "a barcode is a product id by another name", while `product_list` asks
+`narrowToTheWorkingMarket()` because without it "a till open in Dubai offered Riyadh's shelf". A cart line names a product
+id the caller already holds, exactly as a scan does; a list OFFERS a shelf. So all three take the grant, and the rule a
+reader can carry away is the distinction and not the three call sites: what the till OFFERS is held to the one market it is
+open in, what it is HANDED is held to the grant.
+
+**No new refusal was invented, because each one already had the right one.** `getTaxAmountCart` compares the rows it got
+with the ids it was posted and answers 404 `product_not_found` when they differ -- so a narrowed read refuses the cart
+rather than quietly leaving a line out of the tax, which would be a wrong total. `cartRefusalResponse()` answers
+`product_not_available` on a null product, which is what a product that is not there already earns, and it sits above the
+stock take, the wallet and the order write, so the refused sale leaves the shelf, the balance and the books where they were.
+`isDigitalProductExist`'s count decides whether a nameless walk-in sale is refused; narrowed, the type of a row this token
+may not read decides nothing, and the sale naming it is refused a few lines on for what it is.
+
+**The same read showed a second defect, older than the bound.** `isDigitalProductExist` built its id list as
+
+```php
+foreach ($cartList as $cart) {
+    if (is_array($cart)) {
+        $cartIDs = [$cart['id']];     // overwrites, every pass
+    }
+}
+```
+
+so only the LAST line of a cart was ever examined: a cart of [a digital book, a bottle of water] in that order was answered
+"no digital product" and sold to a nameless walk-in. That gate exists because a digital file has to be sent somewhere, which
+is the 500 of 2026-12-12 (`All three tills 500 after a committed digital sale when the customer has no e-mail`) seen from
+the other side -- that pass stopped the crash after the sale, and this one stops the sale that has nowhere to send the file.
+One character class, `$cartIDs[] =`.
+
+**Checks, and the teeth.** Four driven cases in `Tests\Feature\Security\SellerMarketRowBoundTest`, beside the existing till
+case. Each was proved by MUTATION, one at a time, the file restored from the untouched source after each: the tax endpoint
+unbound prices the ungranted market's product and the 99999 figure comes back (`test_the_tills_cart_is_priced_only_within_
+the_granted_markets` red); the cart-line read unbound sells it and writes the order and the line
+(`test_a_till_sale_of_another_markets_product_writes_nothing` red); the digital count unbound answers
+`checkProductTypeForWalkingCustomer` for a product of another market, which is a fact about a row the token may not read
+(`test_the_type_of_a_product_in_another_market_decides_nothing_at_the_till` red); and the overwriting loop put back lets the
+digital line through (`test_a_digital_line_that_is_not_the_last_line_still_makes_the_till_ask_for_a_customer` red). All four
+red as they must be, measured and printed rather than reasoned about.
+
+`SellerMarketRowBoundTest` with the five POS suites that drive these same two routes -- `SellerApiPosOwnershipTest`,
+`PosOrderRecordsItsMarketTest`, `TheTillPricesItsCartInItsOwnMarketTest`, `TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest`
+and `PosSingleCompanyTest` -- **157 tests, 673 assertions, 0 failures**, which is where the loop fix had to be looked at
+rather than assumed: it REFUSES carts that went through before, and nothing in the suite was resting on the broken reading.
+
+**The ratchet went twelve to nine, and now says what the nine ARE.** It fails when it shrinks as well as when it grows, so
+the three names came off in this commit. Its docblock no longer leaves the remainder as a count: two
+(`SellerController::close_withdraw_request`, `::withdraw_request_update`) read a `WithdrawRequest` and not a product at all,
+the same measurement artefact as the two order reads of the pass before, because `ofSeller(` is a scope both tables carry;
+six are one figure per shop where the bound is a question about what the screen MEANS, and one of those six
+(`SellerInventoryController::overview`) already answers a `perMarket()` block beside its totals, while another
+(`SellerReturnController::productNames`) is handed ids that come from the seller's own return rows; and
+`ProductBarcodeSheetController::show` is reached by a signed link rather than a token, so there is no principal to ask for a
+grant. A reader should not have to re-derive that, and now does not.
+
+## Round 19, hundred and fifty-sixth pass -- the verdict's third shape was a string literal wearing a column's clothes
+
+The pass before this changed six files at the till, and the local net's own command -- `which_tests_name.php` over those
+six -- named 95 files and ran **1,261 tests, 13,744 assertions, 10 failures, 13 skipped**. All ten were in one class the
+till change does not touch, `Tests\Feature\Storefront\OrderCurrencyOnEverySurfaceTest`, and all ten were the same verdict:
+`Tests\Support\RefusesASilentColumnRead` naming `0`, ` `, ` (` and `)` as columns nothing declared, read by
+`CustomerRepository`'s customer picker. Red since `be959dc3`, the commit that turned the verdict on for every test, and
+found here only because the net asks what names a change rather than what a change touches.
+
+They are not columns. They are **SQL string literals written with double quotes**:
+
+```php
+DB::raw("id, IF(id <> '0', CONCAT(f_name, ' ', COALESCE(l_name, ''), ' (', phone ,')'), ...) as text")
+```
+
+is how the line reads now; it read `IF(id <> "0", CONCAT(f_name, " ", ...` before. SQLite has a documented misfeature for
+compatibility with older code: a double-quoted word is an **identifier**, and only if no object of that name is in scope
+does the engine fall back to treating it as a string literal. So the statement answered correctly -- and the detector, which
+reads a statement's identifiers and asks the world to declare each one, saw four identifiers nothing could declare. The
+verdict was right about what it saw.
+
+**The census, and why narrowing the detector was the wrong answer.** Ten distinct texts are double-quoted inside raw SQL
+across `app/` and `Modules/`: `0`, the empty string, a space, ` (` and `)` -- which no shape test would call an
+identifier -- and `admin`, `seller`, `self_delivery`, `inhouse_shipping` and `sellerwise_shipping`, which every shape test
+would. Exactly five of each. A rule like "ignore a quoted token that cannot be a column name" would have silenced the
+`CustomerRepository` half and left the money reports' half red, and a rule loose enough to silence both would be a hole
+wide enough for any missing column with an ordinary name. The source is what was wrong, so the source was fixed.
+
+**And it is not a defect on a running store, which is worth writing down because the first reading said it was.** MySQL
+reads `"x"` as a string literal whenever `ANSI_QUOTES` is off. `config/database.php:59` sets `'strict' => false`, so
+Laravel pins the session mode to `NO_ENGINE_SUBSTITUTION` alone (`MySqlConnector::getSqlMode()` line 143), and neither of
+Laravel's strict sets includes `ANSI_QUOTES` either; `.github/workflows/ci.yml` sets no `sql_mode` at all. Today's money
+reports therefore answer the right figures on every engine this programme runs. What is wrong is that they answer them by
+depending on a mode, on a fallback, and on the absence of a column: the day a table in one of these statements gains a
+column named `seller`, `admin` or `self_delivery`, SQLite stops comparing a column with a word and starts comparing a
+column with a column, and the report prints a different number with nothing failing. That is the shape of the hazard, and
+it is why the fix is in the source and not in the detector.
+
+**The fix.** Single quotes, the one delimiter every engine in play reads as a string, applied by PHP's own tokeniser
+(`token_get_all`) so that only `T_CONSTANT_ENCAPSED_STRING` tokens inside a raw-SQL call could move and no `"` anywhere
+else in the file could. **38 PHP string literals holding 75 double-quoted SQL strings**, across five files: 37 literals by
+the transformer over `Admin/ReportController`, `Admin/TransactionReportController`, `Vendor/TransactionReportController`
+and `CustomerRepository`, `php -l` asserted on each after rewriting; the thirty-eighth, `DeliveryManRepository`'s
+`orWhereRaw('CONCAT(f_name, " ", l_name) like ?', ...)`, by hand, because **my own regex census had missed it** and the new
+guard's tokeniser named it on its first run. 28 lines changed, 28 added and 28 removed -- delimiters and nothing else, the
+whole diff read line by line to say so.
+
+**The guard.** `tests/Unit/Architecture/EveryRawSqlStringLiteralIsSingleQuotedTest` censuses `app/`, `Modules/`, `tests/`
+and `database/` for a `"` inside any of 18 raw-SQL entry points (`DB::raw`, `DB::statement`, `->whereRaw`, `->selectRaw`,
+`->orderByRaw`, `->joinSub` and the rest), by walking the call's own parentheses to depth zero and collecting the string
+tokens inside. Because that reader is the only thing standing between this family and the next one,
+`theShapesTheReaderHasToName()` gives it **eight teeth of its own**: the same SQL in a single-quoted and in a
+double-quoted PHP argument, an escaped `\"`, a `"` in a string that is not SQL at all, a `"` in a comment, a nested call,
+a concatenation, and a raw call with no literal in it. The lesson of the missed site is written into the docblock, since a
+census is only ever as good as what it can see.
+
+**Checks.** `EveryRawSqlStringLiteralIsSingleQuotedTest` **12 tests, 12 assertions** green (its first run was 1 failure,
+naming `DeliveryManRepository`). `tests/Feature/Reports` + `OrderCurrencyOnEverySurfaceTest` + all of
+`tests/Unit/Architecture`: **699 tests, 2,909 assertions, 0 failures, 163 skipped, 03:09.583** -- the ten reds green, and
+the report suites, which assert the figures themselves, saying the numbers did not move. The mutation: one literal in
+`Vendor/TransactionReportController` put back to `"seller"` (with `php -l` confirming the file still parses, after a first
+attempt that did not and produced 7 ERRORS rather than a red), and **both teeth bit** -- the source guard failed naming
+the file and the SQL, and `VendorTransactionReportFiguresPerDateFilterTest` failed with the verdict printing
+`seller  read by: select sum((CASE WHEN coupon_discount_bearer="seller" ...`. Source restored and confirmed byte-identical.
+
+## Round 19, hundred and fifty-seventh pass -- the whole suite, measured, and the three shapes left in it
+
+The verdict was turned on for every test two passes ago with the whole-suite half left to CI, because `tests/Feature`
+alone is 24,683 tests at about 2.3 a second locally. Run 49145791630 is that measurement. Its two SQLite shards are
+complementary by construction -- one `--filter` and one `--exclude-filter` of the same pattern -- so together they are the
+whole suite:
+
+| shard | tests | assertions | failures | errors | skipped | time |
+| --- | --- | --- | --- | --- | --- | --- |
+| the rest | 15,058 | 967,710 | 208 | 3 | 447 | 36:00.423 |
+| storefront, security, channels | 13,093 | 80,999 | 292 | 0 | 34 | 01:02:08.125 |
+| strict-mode MariaDB 11.4.2 (fulfillment, costs and the rest) | 6,526 | 101,336 | 1 | 0 | 167 | 20:31.202 |
+
+**28,151 tests and 500 numbered failures on the two SQLite shards, which are 476 distinct test methods** -- PHPUnit gives
+a data-set row its own number, and twelve entries in each shard are a second row of a method already in the list --
+**and 475 of those 476 are the verdict.** The one exception is the same test on both the SQLite shard and the MariaDB one
+-- `EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest::test_every_switch_with_a_boolean_default_ships_off`, closed one
+commit later by `344069ee`. Nothing else in the whole suite is red for any other reason, which is worth saying plainly:
+the gate's cost is exactly the five shapes below and nothing is hiding behind them.
+
+The 929 verdict lines are five shapes, with nothing unclassified. A test can name two shapes, which is why the
+test column sums to 477 and not 475:
+
+| lines | tests | shape |
+| --- | --- | --- |
+| 399 | 116 | an alias declared with `AS`, unquoted, read back quoted -- pass 154 |
+| 312 | 293 | SQLite's `excluded` -- pass 154 |
+| 135 | 35 | a double-quoted SQL string literal -- the pass before this |
+| 49 | 15 | **an alias declared by juxtaposition, with no `AS`** |
+| 34 | 18 | **a real column the test world does not declare** |
+
+**An alias with no `AS` at all.** SQL lets juxtaposition declare one, and three queries do it:
+`IFNULL(sum(admin_commission),0) as sums, YEAR(created_at) year, MONTH(created_at) month ... group by "year", "month"`,
+the orders variant that adds `DAY(created_at) day, DAYNAME(created_at) day_of_week`, and the seller analytics panel's
+`COUNT(*) events, COUNT(DISTINCT visitor_id) visitors`. `aliasesIn()` matched `as "x"` and bare `as x`; `expr x` was
+invisible, and the GROUP BY's quoted half had nothing that introduced it. The pattern added is deliberately narrow -- a
+bare word after a closing parenthesis, followed by a comma, the statement's end, or `from` -- and every word SQL spells
+itself with is dropped from what it collects. That list is not decoration: a name this reader collects counts as
+DECLARED, so a keyword through that door would HIDE a missing column rather than invent one, and
+`order by field("status", ?) desc, "desc"` is the shape that would otherwise teach the detector that a column named
+`desc` exists.
+
+**And eleven columns no fixture declared, which is what the instrument is for** -- though where to declare them was the
+part this pass got wrong first. Each is read by exactly ONE test class: `sellers.cm_firebase_token` by
+`BroadcastMarketTest`, whose recipient filter SQLite answered with the column's own name for every row, so the list was
+never empty and never right; `products.variant_product` and `products.published` by `StockReconciliationTest`;
+`carts.quantity` and `carts.price` by `PlatformTokenIsolationTest`; `orders.checked` and `order_details.refund_request`
+by `SellerApiPermissionGateTest`; and the clearance pair by `SellerPublicSerializationTest`. That last one is the
+interesting one: it leaves both tables to `FillsMissingTables`, a deliberate filler that invents a table the engine
+reports missing and adds a missing COLUMN as a nullable string -- **but only when the engine reports one**, and SQLite
+never reports `"offer_active_time"` as missing, because with no such column in scope it reads the double-quoted word as
+a STRING LITERAL and answers. So on MySQL the filler worked and on SQLite the clearance window was compared against five
+of its own names.
+
+**The first placement put each column in the shared fixture that builds the table, and that was wrong four times out of
+five.** It passed the ten suites every shape names -- 134 tests, 1,040 assertions, 0 failures -- and then the sweep over
+every test whose world reaches one of those fixtures answered **1,435 errors in 53 classes and 10 golden-answer
+failures**:
+
+- `stock_clearance_setups" already exists`, 591 entries in 24 classes. **Ten** fixtures and test classes already create
+  that pair with an unguarded `Schema::create`, each for its own world; a declaration in a shared fixture is a
+  duplicate-table error in every test that uses both.
+- `duplicate column name: cm_firebase_token`, 573 in 23 classes, from five unguarded `Schema::table('sellers', ...)`
+  top-ups -- `FakesPushNotifications`, `OrderNotificationTestCase` and three test classes of their own.
+- `duplicate column name: refund_request`, 271 in 6 classes, from `BuildsSellerMarketWorld`'s OWN opt-in method.
+- and ten golden answers moved, because `v3/seller/OrderController::list()` answers bare models: `"checked": false` and
+  `"refund_request": 0` appeared in every serialised order of `SellerOrderMarketTest`.
+
+The last two are the same lesson, and that fixture's docblock had already written it down: *"Opt-in and separate from
+the world's own `Schema::create` ... a column added to this table appears in every serialised order, and the other tests
+of this world compare their answers against golden files these columns would move."* So the corrected placement is the
+one the tree already uses: **each column is declared where the one test that reads it lives, or asked for through the
+opt-in method that already declares it.** `SellerApiPermissionGateTest` now calls `giveOrdersTheColumnsTheAnswerCarries()`
+and `giveOrdersTheColumnsItsWritersWrite()`, which it compares no golden answer against; `BroadcastMarketTest` and
+`SellerPublicSerializationTest` declare theirs themselves, guarded by `hasColumn`/`hasTable`, with production's own
+columns, order and nullability copied from the two 2024-11-02 migrations and `discount_amount` at the 40,20 that
+`2026_05_07_000001` leaves it. Only `BuildsFulfillmentSchema` keeps its four, because nothing else declares them: and
+one of those four was wrong too -- `products.published` was declared `boolean` on the strength of a `boolean` in
+`BuildsProductCatalog`, which is `banners.published`, a different table. No migration declares `products.published` at
+all, so the only evidence is the dump and the cast, both `integer`, which is what `GrantsSellerMarkets` records and what
+`HarnessFixturesAgreeWhereProductionIsSilentTest` went red over.
+
+**The instrument's own footing, which the three ERRORS were.** `everyNameThisWorldHas()` asks the world what it declares
+with `Schema::getTables()` and `Schema::getColumnListing()`, and those are real queries, so every `DB::listen` the test
+armed fires on them. Three cases of `LegacyCommissionSlotTest` arm one that THROWS -- to prove their own code answers a
+connection that went away rather than reporting a zero -- and the throw came back out of the detector's bookkeeping
+inside `beforeApplicationDestroyed`, turning a passing test into an error. The detector's queries are not the code under
+test, so the connection's event dispatcher is now unset around them and restored in a `finally`.
+
+**Checks.** The ten suites every shape named -- the detector's own cases, `BroadcastMarketTest`, `StaffReportScreensTest`,
+`StaffSixCountryReportMatrixTest`, `LegacyCommissionSlotTest`, `StockReconciliationTest`, `PlatformTokenIsolationTest`,
+`SellerApiPermissionGateTest`, `SellerPublicSerializationTest` and `SellerAnalyticsRevenueIsNotAMixedSumTest` --
+**134 tests, 1,040 assertions, 0 failures, 0 errors**, against 20 failures and 3 errors before; and the needers with a
+sample of all three collision families and the golden-answer class, **726 tests, 8,608 assertions, 0 failures, 0
+errors**. Four mutations, each applied alone with the source restored byte-identical after:
+
+- the juxtaposition pattern taken out of `aliasesIn()` -> **18 failures**;
+- the keyword list emptied, so a keyword counts as a declared name -> **1 failure**, the `desc` tooth;
+- `$connection->unsetEventDispatcher()` removed, the try/finally left standing so the file still parses -> **4 errors**,
+  the three of `LegacyCommissionSlotTest` and the new tooth, which printed the query it fired on
+  (`select exists (select 1 from pragma_compile_options where compile_options = ...`);
+- `cm_firebase_token` taken off the sellers fixture -> **12 failures**.
+
+Citing run 49145791630 on the tracker also meant re-collecting `docs/gcc/cited-ci-ids.json` (322 -> 323 ids) and moving
+`EveryCiIdTheTrackerCitesIsRealAndGreenTest::IDS_COLLECTED` with it, because a cited id the record does not hold is an id
+nothing says exists. The run is in the record as `conclusion: failure`, which is what it is: its SQLite shards ran the
+PRE-fix detector on purpose, and the guard's other half is satisfied because the line that cites it says so.
+
+**The sweep.** Every one of the 433 test files whose class hierarchy reaches `BuildsApiAddressSchema`,
+`BuildsFulfillmentSchema` or `BuildsSellerMarketWorld`, plus the detector's own test, `tests/Unit/Architecture`
+and `tests/Unit/Ci`: **10,261 tests, 137,307 assertions, 0 failures, 0 errors, 227 skipped, 01:02:08.420** --
+against 1,435 errors and 17 failures on the same files before the placement was corrected. The file list was built
+by hand and not by the local net, which does not follow a trait through a class hierarchy: `grep -rl` for the three
+trait names finds 330 runnable files and the hierarchy closure finds 433, and the 103 it misses are the subclasses
+of six abstract test cases -- `ApiAddressTestCase` alone has 136.
+
+## Round 19, hundred and fifty-eighth pass -- a refusal the forms declare, and the one that said two things
+
+The duplicate net's v2 seller product pair (792 shared runs) was read for its remaining asymmetries. Both findings are in
+the message arrays, and both come from the same place: the panel's own add form, which these four halves were copied from
+and whose fields are not quite theirs.
+
+**A key that named a field the validator has not got.** Both ADD halves -- v2 at `ProductController.php:193` and v3 at
+`:632`, as the tree stood before this commit -- declared
+
+    'image.required' => translate('Product thumbnail is required!'),
+
+while the rule the same array sits beside is `'thumbnail' => ['required', new StoredFileNames()]`. Laravel matches a
+custom message by `<field>.<rule>`, exactly, so `image.required` matched nothing: the one sentence anybody wrote for this
+refusal had never been shown. Driven, before the fix, both halves answer
+
+    {"errors":[{"code":"thumbnail","message":"The thumbnail field is required."}]}
+
+-- Laravel's own English, in all seven markets, for a platform whose Arabic is a tracked requirement. The name is not a
+typo. The panel's add form really does call the field `image` (`ProductAddRequest`: `$rules['image'] = 'required'` when no
+`existing_thumbnail` is posted, and the message key is built as `'image' . '.' . 'required'`), so the array was right
+where it was copied FROM and wrong where it was copied TO. The seller apps renamed the field and kept the key.
+
+**One refusal with two sentences.** `code.required` asked for `Code is required!` on add and `Product code sku is
+required!` on update, in both versions -- the same refusal, of the same field, by the same app, in two wordings. Which one
+is right is not a matter of taste here, because `translate()` decides it:
+
+| what the call asks for | the key `translate()` looks up | locales holding text for it |
+| --- | --- | --- |
+| `Code is required!` | `Code_is_required!` | bd, es, in, ks, sa (5 of 7) |
+| `Product code sku is required!` | `Product_code_sku_is_required!` | none, in any spelling |
+
+`translate()` looks a key up as `str_replace(' ', '_', $key)` and `array_key_exists` in the active locale alone. A key no
+file holds is WRITTEN into that locale's `new-messages.php` with `ucfirst(str_replace('_', ' ', removeSpecialCharacters($key)))`
+as its text and served -- so the update half's refusal was manufactured from its own key, as `Code sku is required`
+(English, and without the stop the author wrote), and filed as though a translator had written it. That write is the one
+`scripts/ci/language-files-unchanged.php` exists to catch in a test run; in production nothing catches it. Both halves now
+ask for the add's key.
+
+`en` and `ae` were the two locales holding no text for the surviving key, so both halves would have gone on manufacturing
+one there. They were given it -- and not by inventing a sentence: `resources/lang/en/messages.php` already held
+
+    "Code is required!" => "Code is required!",
+
+a translator's line filed under a spelling the code can never ask for, because `translate()` replaces the spaces first.
+The words were already the platform's; only the spelling was unreachable. `ae` took the same English its three siblings in
+that file take (`Product_images_is_required!`, `Product_name_is_required!`, `Product_thumbnail_is_required!` are all
+English there), which is why this pass adds no Arabic line and needs nothing from the reader's list.
+
+**What the existing spelling guard could not see.** `NoWordIsAskedForInASpellingNoTranslatorWroteTest` reports a key that
+is in NO language file but differs from a held key only by case, or only by punctuation, when that key's English says the
+same words. `Code_is_required!` IS in a language file -- five of them -- so it is not in the set that clause reads, and the
+two locales that lack it are invisible to it. `Product_code_sku_is_required!` is in none, and no held key differs from it
+by punctuation alone, so it falls in the 1,198 keys that guard's docblock sets aside as needing WORDING, which is the
+native reader's criterion and not a branch's to invent. Settling on the key a translator has already written is the move
+that needs no wording at all.
+
+**The ratchet.** `EverySellerProductFormRefusalIsTheOneItDeclaresTest::test_every_message_key_names_a_field_its_own_rules_declare`
+reads both controllers' source and reports any message key whose field that same `Validator::make` call does not declare.
+It is read from the source, not driven, because a dead key does not fail at runtime -- it falls back, which is exactly how
+this one survived. The call's arguments are split by bracket depth rather than by a pattern: the two files write the same
+call in four layouts, and a pattern that matched three of them reported the fourth as declaring no messages at all, which
+is the very shape being looked for. It allows `current_stock` and the `qty_`/`price_` prefixes, which
+`PostedProductFigures::rules()` adds at runtime and no literal array declares. Measured on the fixed tree: 10 `Validator::make`
+calls across the two files, 41 message keys between the four that declare any, none dead.
+
+**Checks.** The new class is 10 tests / 26 assertions green, and 7 of those 10 fail on the unfixed controllers: the two
+thumbnail cases on `The thumbnail field is required.`, the two update code cases on `Product code sku is required!`, both
+census data sets naming `image.required` with its line, and the self-check on the key the fix turns on. With the pair's
+neighbours and both localization directories (`SellerProductFileNamesTest`, `SellerProductCodeGatesTest`,
+`ProductFormGatesTest`, `BothV3ProductFormsRefuseTheSameTaxAndDiscountTest`, `tests/Unit/Localization`,
+`tests/Feature/Localization`): **147 tests, 454 assertions, 0 failures**. `tests/Unit/Ci`, `tests/Unit/Architecture` and
+`tests/Fixtures/LanguageFileGuard`: **967 tests, 79,088 assertions, 0 failures, 150 skipped**. The local net answered the
+whole suite for this change, because a language file moved. A local whole-suite pass was started and **stopped by hand at
+2,124 of 28,183 tests with nothing red**, because it was measured at about 4.5 hours while CI runs the same 28,183 tests as
+two complementary SQLite shards in parallel, on two PHP versions, beside the MySQL and MariaDB jobs -- a strictly wider
+measurement of the same tree. That run is **49174829330**, dispatched on this head. The stop left `resources/lang`
+untouched (the gate was re-run after it), which is not guaranteed in general: a killed run can leave its last test's
+writes, measured in pass 148. The migration
+register was regenerated; one reachability count moved 130 -> 131, because the new test file holds the word `prefix` and
+`provider_cities` has a column of that name -- the register's own footnote says the count is reachability, not a claim.
+
+Commit `acb6863c`, remote `acb6863c6e61efa919182a1b1a8c0fad8f51e847`. Four gates green against it.
+
+## Round 19, hundred and fifty-ninth pass -- the census that read `RestockProduct::` as a product read
+
+`Tests\Unit\Architecture\TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest` is the ratchet over the seller API's
+product reads: it names every method that reaches a product, subtracts the ones that carry a market bound, and holds the
+remainder in `STILL_UNBOUND_ELSEWHERE`, failing when that list grows OR shrinks. It had nine names. Five of them do not
+read a product, and the needles that put them there were hiding two reads that do.
+
+**What the needles matched.** The list was
+
+    private const A_PRODUCT_READ = ['Product::', 'productRepo->', 'ofSeller(', 'ownsProduct(', 'restockProductRepo->'];
+
+and two of those five are not what they look like:
+
+| name on the list | what actually matched | in |
+| --- | --- | --- |
+| `SellerAnalyticsController::activities` | `Product::` inside `RestockProduct::whereHas('product', ...)` | a restock count |
+| `SellerController::getSellerInfo` | `Product::` inside `AuctionProduct::query()` | an auction check |
+| `SellerController::close_withdraw_request` | `ofSeller(` on `WithdrawRequest::ofSeller()` | a withdrawal decision |
+| `SellerController::withdraw_request_update` | `ofSeller(` on `WithdrawRequest::ofSeller()` | a withdrawal decision |
+| `SellerInventoryController::overview` | `ofSeller(` on `StockMovement::ofSeller($sellerId)` | a stock total |
+
+`Product::` is a SUBSTRING of two other class names in this directory, and `ofSeller(` is a scope at least four tables
+carry. So the docblock's own account of the remainder was wrong on its own terms: two of the five were filed as "one
+figure per shop", for figures that are not products at all, and one was described as already answering a `perMarket()`
+block beside its totals -- true of the method, irrelevant to a product read it does not make.
+
+The needle for the model is now `/(?<![A-Za-z_])Product::/` -- a `Product::` with no letter or underscore in front of it
+-- and `ofSeller(` is gone entirely: every `Product::ofSeller()` in the directory is already a `Product::`, and a bare
+`->ofSeller()` on a product query appears only inside closures that are themselves in a narrowed method. Measured with
+the needle dropped: **no method of `OrderController` or `RefundController` is read as a product read any more**, which is
+what the `mayReadOrder(` entry of `THE_NARROWINGS` had been there to excuse. That entry stays -- the rule it states is
+still the rule -- but it no longer subtracts anything, and its docblock now says so.
+
+**What the needles were hiding.** A read made through the QUERY builder names no model, so `DB::table('products')` had to
+be added, and two methods appeared that nothing had ever measured: `SellerAnalyticsController::withProductNames` and
+`SellerFinanceControlController::priceChanges`. The census went 9 -> 6 before anything was fixed.
+
+**`priceChanges` was a real K-09 gap.** `GET seller-center/finance/price-changes` answers a ROW PER PRICE CHANGE naming
+its product -- previous price, new price, who changed it and why -- and the only clause it carried was the shop's own:
+
+    ->whereIn('product_id', DB::table('products')
+        ->where(['added_by' => 'seller', 'user_id' => $request->seller->id])
+        ->select('id'))
+
+A shop is in all six markets, so a token granted Saudi alone was reading the pricing history of the same shop's products
+in every other one. Now narrowed through `SellerMarketScope::narrowQuery()`, which reads the market column's name from
+`StorefrontCatalog` and checks the table carries it. The read the fixed endpoint issues, from the driven case:
+
+    select count(*) as aggregate from "product_price_changes"
+      where "product_id" in (select "id" from "products"
+        where ("added_by" = seller and "user_id" = 1) and "products"."storefront_country" in (SA))
+
+**And the same route was a 500 on every installation this repository can build.** No migration here creates
+`product_price_changes`. `PriceChangeRecorder::record()` and `PricingRiskProducer::extremeChanges()` both ask
+`Schema::hasTable` and do nothing without it; this read did not, so the whole route threw. It now answers 200 with
+`state: not_installed` -- the word `SellerAnalyticsController::index()` already uses for its own absent tables -- rather
+than an empty page, which would say this shop's prices have never changed, a different claim and a false one. The normal
+answer gained `state: 'ok'` so the two are distinguishable by the app.
+
+One comment was corrected rather than added to: it said the read was "scoped through the products table as well as on the
+denormalised seller_id", and the query has never touched `product_price_changes.seller_id` -- its own justification
+sentence explains why it should not. It now says `rather than`.
+
+**Driven**, both in `Tests\Feature\Security\SellerMarketRowBoundTest`, each proved by a mutation applied alone with the
+source restored byte-identical after:
+
+- `test_the_price_history_holds_only_the_products_of_the_granted_markets` -- a change row on the granted market's product
+  and one on the ungranted market's, the second carrying this seller's own id in `product_price_changes.seller_id` on
+  purpose, so the shop clause is satisfied by it and only the market bound can keep it out. With the bound removed:
+  `one of the two changes is readable, not both -- Failed asserting that 2 is identical to 1`.
+- `test_a_price_history_with_no_table_behind_it_is_answered_rather_than_thrown`. With the guard removed:
+  `SQLSTATE[HY000]: General error: 1 no such table: product_price_changes`.
+
+`withProductNames` was read and left alone, and is on the list with its measured reason: its ids come from the top-25 of
+a report whose events are read `where('vendor_id', $vendorId)`, and the report's own figures (visitors, sessions,
+revenue) are shop-wide by construction -- narrowing the NAMES alone would blank a name beside a figure that still counts
+the market it came from, which is worse than either answer. Whether that whole report should be per-market is the meaning
+question again, on a bigger surface.
+
+The ratchet is NINE -> FIVE: `ProductBarcodeSheetController::show` (a signed link, no principal to ask for a grant),
+`SellerController::shop_info` and `SellerFinanceControlController::pricingPolicy` (one figure per shop),
+`SellerReturnController::productNames` and `SellerAnalyticsController::withProductNames` (a name looked up for ids that
+are already the shop's own rows).
+
+**Checks.** The two driven cases alone, 2 tests / 10 assertions / 0 failures. The whole census class after the refinement,
+`TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest`, 32 / 189 / 0 in 00:02.133. The local net's own answer for
+these three files -- `tests/Feature/Currency`, `tests/Feature/Marketing`, `tests/Feature/Security`, `tests/Feature/Wallet`,
+`tests/Unit/Architecture`, `tests/Unit/Ci` -- **6,840 tests / 102,065 assertions / 0 failures / 168 skipped / 16:45.684**,
+and `git status` empty after it, so the run put `resources/lang` back. Each mutation applied alone with the source
+restored byte-identical after. The four gates against the pushed head: leak-guard "nothing that looks like a secret or
+personal data was added", arabic-review-guard "every Arabic line this change adds is on the reader's list",
+language-files-unchanged "the run left resources/lang exactly as it was", documentation-only `false`. Citations:
+unresolved 0 of 9,263 followed. The one PHPUnit deprecation every run of this branch carries (the deprecated XML schema)
+is unchanged and predates it.
+
+## Round 19, hundred and sixtieth pass -- the verdict measured over the whole suite, and no sixth shape
+
+The silent-column-read verdict is asked for by `Tests\TestCase::setUp()` for EVERY test, behind
+`gcc.tests.silent_column_reads_are_failures`, which ships ON: `config/gcc.php:2009` reads
+`filter_var(env('GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES', true), FILTER_VALIDATE_BOOLEAN)` and no job of
+`.github/workflows/ci.yml` sets that variable. So a green SQLite run is a run with the verdict armed for every test, which
+is the only thing that makes the measurement below mean anything.
+
+The card this closes said: *the switch itself waits on a measurement of the remaining ~13,700 tests and on a disarm hatch
+for the one test that reads a missing column on purpose.* Both are now satisfied, and the second is in the tree rather
+than promised: `RefusesASilentColumnRead::readsAMissingColumnOnPurpose(string $because)`, called by exactly two tests --
+`ASilentColumnReadIsRefusedLocallyTest::test_the_engine_either_answers_the_name_or_refuses_the_read` and
+`AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest` -- each of which exists to show the engine answering a missing column
+with its own name, with the users of the hatch a census in the first of those files, so a new one is declared in the
+commit that needs it rather than appearing quietly.
+
+**The measurement.** Run **49173047884**, dispatched on `59381c2b`. Its two SQLite shards are complementary by
+construction -- `ci.yml:129-131` gives `storefront-security-channels` the `--filter` and `the-rest` the
+`--exclude-filter` of the same pattern -- so one PHP version's pair IS the whole suite, and PHP 8.2's pair is complete and
+green:
+
+| job | shard | result |
+| --- | --- | --- |
+| 151268083524 | SQLite, PHP 8.2, storefront-security-channels | **13,097 tests / 80,719 assertions / 0 failures / 34 skipped / 42:37.326** |
+| 151268083437 | SQLite, PHP 8.2, the-rest | **15,076 / 969,687 / 0 failures / 447 skipped / 43:07.214** |
+| 151268083612 | SQLite, PHP 8.3, the-rest | 15,076 / 969,687 / 0 failures / 447 skipped (the same selection on the other PHP) |
+
+**28,173 tests with the verdict armed for every one of them, and no failure.** The comparison that matters is with the
+first whole-suite measurement of the same instrument: **28,151 tests, 500 numbered failures, 476 distinct test methods,
+475 of them the verdict**, classified into five shapes. All five are closed -- the `AS` alias read back quoted and
+SQLite's `excluded` (pass 154), the double-quoted string literal (`9f4be34e`), the alias declared by juxtaposition and
+the eleven columns no fixture declared (`59381c2b`) -- and the sixth shape the card was watching for **does not exist**.
+No job of run 49173047884 has failed.
+
+The fourth shard, `SQLite (PHP 8.3, storefront-security-channels)` (job 151268083518), was still running when this was
+first written. It finished green at 23:42 -- **13,097 tests / 80,719 assertions / 0 failures / 34 skipped /
+01:09:14.534**, the same counts as its 8.2 twin on the same selection -- so the verdict is now measured on both PHP
+minors and there is no PHP-version difference to find. Its job id was deliberately not cited while it was unfinished,
+for the reason the next paragraph gives; it is cited now that it has finished, which is why the record holds 328 ids
+rather than 327. Eight MySQL and MariaDB jobs of that run were still in progress at 23:45, none of them failed; each is
+a narrower selection of the same suite, so neither the card nor this pass rests on them.
+
+**What one MET flip cost, which is the part worth recording.** Flipping axis-m:429 from CODED to MET turned five guards
+red, and every one of them had a named one-command fix rather than an editing job:
+
+- `ExecutiveAssessmentIsCurrentTest` (three cases) -- `php docs/gcc/tools/refresh_executive_assessment.php` rewrote
+  `EXECUTIVE_ASSESSMENT.md` from the counter: **1,581 MET / 116 CODED -> 1,582 / 115**, and axis M's own row 253/39 -> 254/38.
+- `TheHubAndStatusDescribeTodayTest` -- `STATUS.md`'s "What is true today" carried 1,581 and 116 in prose; both corrected
+  by hand, which is the whole point of that guard: a criterion that moves in any axis file makes the section red until
+  somebody updates it.
+- `EveryCiIdTheTrackerCitesIsRealAndGreenTest` -- `php docs/gcc/tools/collect_cited_ci_ids.php --since=docs/gcc/cited-ci-ids.json`
+  asked GitHub about the newly cited ids. **It then refused the first attempt, and was right to:**
+  `151268083518 is a JOB that had not finished when it was cited, which is not evidence of anything`. An unfinished RUN may
+  be cited beside a finished green job of its own; an unfinished JOB may not be cited at all. So the fourth shard was first
+  named by its shard name alone and the record held **327** ids; once the job finished green its id was cited and the record
+  re-collected to **328**, nothing in `not_found` either time. The guard was right twice: it refused the id that proved
+  nothing, and it accepted the same id once it did.
+
+**Checks.** `tests/Unit/Ci` + `tests/Unit/Architecture` after all four documents were corrected: **966 tests / 79,101
+assertions / 0 failures / 150 skipped / 01:25.169**, against the five failures the flip caused. The local net's own file
+list for this change -- fifteen files across `tests/Feature/Cart`, `Concurrency`, `Currency`, `Loyalty`, `Pos`, `Reports`,
+`SalesChannels`, `Security`, `Wallet` and `tests/Unit/Architecture` -- **195 / 818 / 0 failures / 13 skipped / 00:30.187**.
+
+## Round 19, hundred and sixty-first pass -- the one product read with no principal to ask
+
+`ProductBarcodeSheetController::show` was the last of the five names on the market-bound ratchet that was a missing bound
+rather than a question about what a figure means. It is now narrowed, and the narrowing had to be a new shape.
+
+**Why `narrowQuery()` could not be used.** The route is `Route::get('products/barcode/sheet', ...)->middleware('signed:relative')`
+(`routes/rest_api/v3/seller.php:92`), deliberately outside both `seller_api_auth` and `seller_market`: the app answers the
+seller a bare link, which the phone's browser opens, and a browser holds no token. So no middleware resolved a
+`SellerPrincipal`, nothing called `SellerMarketScope::bind()`, and `boundGrant()` reads null on that request --
+`narrowQuery()` would have returned the query untouched and the census would have called the method bound. The grant is
+still a fact about the shop, the rows of its own account, so it is read by seller id:
+
+    public function narrowQueryToTheShopGrant(Builder $query, int|string $sellerId, string $column = StorefrontCatalog::COLUMN): Builder
+
+`grantOfShop()` behind it is `grantInForce()` for a shop: the stored rows kept to the markets the platform serves while
+the switch is on, and the market left behind while the kill switch holds. Both narrowings now turn a grant into a clause
+through one private method, so they cannot disagree about what `[]` means or what a table without the market column does.
+
+**It can only ever narrow.** A staff member is held to their own rows and never past the shop's
+(`SellerMarketScope::grantOf()`), so whatever minted a link was held to the shop's grant or to less. Reading the SHOP's
+grant at the sheet therefore keeps what the minting surface already allowed and takes nothing else away.
+
+**Two holes closed with it, and the second is the one worth stating.** A link lasts ten minutes, so one minted inside the
+grant used to print for the rest of its life after the grant was narrowed. And the LEGACY app's mint is bound as well:
+`RestAPI/v2/seller/ProductController::barcode_generate` reads `Product::ofSeller(...)->where('id', ...)` with no market
+bound at all, where v3's own `barcode_generate` goes through `productOfThisShop()`. `api/v2/seller` is outside the market
+gate by measurement and on purpose -- `Tests\Feature\Security\TheLegacySellerApiIsOutsideTheMarketGateTest` counts its
+58 routes, reproduces the exposure on the answers, and holds that directory to naming no market at all, because binding
+it is a separate owner-reviewed increment. So the bound belongs where the sheet is actually made, and that is what this
+pass did: the driven case mints the link the way the legacy app mints it, straight from
+`ProductBarcodeSheetService::getLink()` for any product of the shop, and the sheet refuses it.
+
+**Driven**, in `Tests\Feature\Security\SellerMarketRowBoundTest`, three cases: the sheet of an ungranted market's
+product is a 404 whose `errors.0.code` is `product` and whose body carries none of that product's code; the same link for
+a granted product is still a 200; and a shop granted nothing is unchanged, both products printing. Two mutations, each
+applied alone with the source restored byte-identical after:
+
+- the bound reverted to the plain `Product::ofSeller(...)` read -- `Expected response status code [404] but received 200`;
+- the bound swapped for the ordinary request-bound `narrowQuery()` -- the same 200, which is the measurement that the
+  shop-grant read is doing the work and not the request.
+
+**Checks.** The three cases alone 3 tests / 6 assertions / 0 failures / 00:00.849. The census class after the entry was
+removed and `narrowQueryToTheShopGrant(` added to its list of narrowings: 32 / 189 / 0. `tests/Unit/Marketplace`,
+`tests/Unit/Architecture`, `tests/Feature/Marketplace` and `tests/Feature/SellerV3`: **929 / 3,650 / 0 failures / 150
+skipped / 01:24.826**.
+
+**And the wide read, which the commit promised and this paragraph is where it lands.** `tests/Feature/Security`,
+`tests/Feature/Catalog`, `tests/Feature/StaffScope` and `tests/Unit/Ci`: **7,157 tests / 120,503 assertions / 0 failures /
+31 skipped / 22:47.289**, one PHPUnit deprecation, which is the suite's own and not this change's. The net
+(`docs/gcc/tools/which_tests_name.php`) answers 1,511 files for a change that touches `SellerMarketScope.php` -- that is
+effectively the whole suite, because the service is read everywhere -- and these four directories are the part of it a
+session can run inside one round while CI runs the rest. `language-files-unchanged` was deliberately deferred while that
+run was live, because it scans the WORKING TREE and a live run writes through it; run afterwards it reports
+`resources/lang` exactly as it was, exit 0.
+
+**One correction to a message I did not write.** The ratchet's failure text still said "the unbound reads of the seller
+API are exactly the nine this test records" after card 271 cut the list from nine to five. It now counts the list itself,
+so it cannot say a number the list does not hold.
+
+## Round 19, hundred and sixty-second pass -- the route no census asked about, because it had no credential to ask for
+
+The pass before this one bound the signed barcode sheet. This one answers the question that pass raised and did not settle:
+how a product read of the seller API went through the entire market-bound programme without any census naming it.
+
+**Because a route with no credential is skipped by every case that counts.** `SellerMarketGateCoversTheWholeSellerApiTest`
+reads the routing table and asks, of each route, whether it carries the market gate; but it asks that only of routes that
+carry the TOKEN gate, because the market gate reads the principal the token gate puts on the request, and a gate with no
+principal to read is no gate. Both census cases open with the same `continue`, and so did the count. A route with neither
+gate therefore fell through all three, and the sheet is exactly that route: `signed:relative` and nothing else.
+
+**Measured, by running the case with an empty list and reading the failure.** Nine routes reach `api/v3/seller` with no
+seller credential at all:
+
+    POST     api/v3/seller/auth/login                      the door: it is how a credential is got
+    POST     api/v3/seller/auth/forgot-password            |
+    POST     api/v3/seller/auth/verify-otp                 |  each inside `throttle:auth`, three attempts a minute
+    PUT      api/v3/seller/auth/reset-password             |  per source address by default
+    POST     api/v3/seller/auth/firebase-auth-token-store  |
+    POST     api/v3/seller/auth/firebase-auth-verify       |
+    POST     api/v3/seller/auth/check-vendor-exist-info    |
+    POST     api/v3/seller/registration                    the door that CREATES a shop -- and carries no throttle of its own
+    GET|HEAD api/v3/seller/products/barcode/sheet          the signed link, bound to the shop's grant by the pass before this
+
+It had to be measured by running a case rather than by reading the file, because `php artisan route:list` cannot run in
+this container at all: `AppServiceProvider` reads settings from the database at boot, so outside the test harness the
+route table is unreadable (`SQLSTATE[HY000] [2002] Connection refused`, and with the testing env `no such table:
+business_settings`). A hand-rolled parser of the route file was tried first and gave a WRONG answer -- it never popped
+`Route::group` from its stack, so the one route that sits outside every group, the sheet at line 92, was not reported.
+The harness is the only thing in this repository that can read its own routing table, so the harness measures it.
+
+**The partition, which is the actual guard.** `test_every_route_of_this_api_is_counted_by_one_of_the_three_lists` asserts
+that the size of the table IS the routes inside the gate plus the two recorded lists:
+
+    265 routes  =  236 inside the market gate  +  20 named exceptions  +  9 with no credential
+
+so a route added anywhere now fails a case by name, whichever bucket its author forgot. (The `235 gated` recorded earlier
+in the K-09.2 row was true when it was measured: the VAT report route gained the gate afterwards, which is the one that
+moved.)
+
+**Two mutations, each applied alone, the route file restored byte-identical after each and the class re-run green:**
+
+- an ungated route added to the file -- the new case failed naming `GET|HEAD api/v3/seller/products/barcode/mutation-probe`,
+  and the partition failed 265 against 266;
+- `seller_api_auth` added to the sheet's own route -- the two lists failed in OPPOSITE directions, the sheet arriving in
+  the authenticated-exception list and leaving the credential-less one, which is the measurement that the two lists are
+  complementary and not merely both present.
+
+**Two findings measured off the same route table, recorded as cards and NOT taken here**, because neither is this card and
+both change what a request is answered:
+
+- the operator-facing policy `api_requests_per_minute` (default 3,000) is read only by the `global` rate limiter, and
+  `throttle:global` is declared by no route in the repository -- the single hit is a comment. The `api` middleware group
+  carries the literal `throttle:3000,1` instead, so the operator's number moves nothing. Its limiter also has no `->by()`,
+  which would make it one bucket for the whole platform while its own label says `per_client`.
+- seller account creation carries no throttle on EITHER API version: both `POST api/v3/seller/registration` and
+  `POST api/v2/seller/registration` sit in a group that declares no middleware, one line below the `auth` group whose own
+  comment calls itself a brute-force target. All three customer and delivery-man account doors sit inside `throttle:auth`,
+  and the customer file's comment calls the API ceiling "effectively none".
+
+**Checks.** The class: 11 tests / 11 assertions / 0 failures / 3 skipped (the VAT cases, which need a real engine) /
+00:01.227. The net names `tests/Unit/Ci` for a change to a test file; with the census class and the nullability register
+it reads: **430 tests / 76,810 assertions / 0 failures / 3 skipped / 00:51.077**.
+
+## Round 19, hundred and sixty-third pass -- the door that creates a shop had no barrier, on both API versions
+
+The census of the pass before this named nine routes that reach the seller API with no credential. Writing down what
+authorises each one is how this was found: eight of the nine have a throttle or a signature, and the ninth had neither.
+
+**`POST api/v3/seller/registration` and `POST api/v2/seller/registration` each sat in a registration group that declared
+no middleware at all**, one line below the group whose own comment in the same file calls itself a brute-force target.
+So creating seller accounts was paced only by the `api` group's `throttle:3000,1`, a flood ceiling.
+
+**Every other account-creation door on this platform is throttled, and two of them say why in a comment.** The WEBSITE's
+seller registration is nested inside the `vendor/auth` group that carries `throttle:auth` ("captcha removed by product
+decision -- this is now the brute-force barrier"). The customer's `register`, `registration-with-otp` and
+`registration-with-social-media` are inside `throttle:auth` on api/v1, under a comment that calls the API ceiling
+"throttle:3000,1 -- effectively none". The delivery man's door is inside it too. The two seller API doors were the
+exception, and nothing recorded that they were.
+
+**Both now carry `throttle:auth`**, which is `Limit::perMinute(app(Policy::class)->int('auth_attempts_per_minute'))
+->by($request->ip())` -- the operator's own figure, three a minute by default, between 1 and 600. Nothing else was
+touched: the handlers, the validators and the gates are as they were, and a seller registering once sees no difference.
+
+**Driven** in `Tests\Feature\Security\SellerRegistrationGatesTest`, over the same three-door data provider the rest of
+that file uses, so the website is a CONTROL and not a fourth assertion:
+
+- `test_a_public_door_refuses_more_registrations_from_one_address_than_the_admin_allows` sends exactly the policy's
+  number of registrations from one address, asserts none of them was refused by the limiter -- a barrier tighter than
+  the operator's figure is a defect in the other direction -- and asserts the next one is 429. The figure is read from
+  the policy, never written as a literal, because a literal pins the default instead of the rule.
+- `test_the_registration_limit_is_per_address_and_not_a_bucket_for_everyone` spends one address's whole figure and then
+  registers from another, because a limiter keyed by nothing would pass the first case and shut the door for everybody.
+
+That file's `setUp` stands `ThrottleRequests` down for every other case, because none of them is about it; these two put
+it back with `withMiddleware()`, and its `Cache::flush()` means each starts on an empty bucket.
+
+**Two mutations, each applied alone and the route file restored byte-identical after:** the throttle taken off the v3
+group failed the `api v3` case alone (`Failed asserting that 200 is identical to 429`), and off the v2 group failed the
+`api v2` case alone. The website's case passed in both, which is the control doing its job.
+
+**Nothing else in the suite is paced differently**, measured rather than assumed: the limiter's store is `array` in
+`phpunit.xml` for every run, CI included, so each test begins with an empty bucket and the only tests that could notice
+are the ones that register more than the figure within ONE case. `SellerSelfApprovalTest` posts six times across six
+cases and is green unchanged; `EverySellerApiRouteAsksWhoTheSellerIsTest` reads the table rather than driving it.
+
+**And a measurement tool was found to be counting the wrong thing, recorded as a card rather than fixed here.** The first
+draft of the new docblock contained the words `['prefix' => 'registration']`, and that alone moved
+`docs/gcc/MIGRATION_REGISTER.md`: `verifiedBy()` in the register's generator decides which tests verify a migration with
+`str_contains($source, $columnName)`, so `prefix` -- one of six columns of a `provider_cities` migration -- counted the
+new docblock as verification and the row went from 131 test files to 132. The same rule has one migration claiming
+**727 of the 1,885 test files** in the tree (`add_storefront_to_payment_routing_rules`, one column called `storefront`)
+and another 735. The docblock was reworded, so the register in the tree is unchanged and the number was not banked;
+the tool's own defect is written up with its figures and left for its own card.
+
+**Checks.** `SellerRegistrationGatesTest` 20 tests / 43 assertions / 0 failures / 4 skipped (the master-admin e-mail
+cases, which need a case-insensitive engine) / 00:05.197. `SellerSelfApprovalTest` 14 / 26 / 0.
+`MigrationRegisterIsCompleteTest` with the reworded docblock: green. The net's named files for the three changed paths:
+**207 tests / 4,718 assertions / 0 failures / 4 skipped**.
+
+**And the whole directory the throttle lives in, which the pass above deferred because it is a long run**:
+`tests/Feature/Security` -- **4,899 tests / 19,507 assertions / 0 failures / 17 skipped / 12:41.474**, one PHPUnit
+deprecation, which is the suite's own. Nothing in those 4,899 noticed a door that now refuses the fourth registration a
+minute, which is the measurement that paragraph promised rather than assumed.
+
+## Round 19, hundred and sixty-fourth pass -- the register's verification column counted words in sentences
+
+The pass before this found the defect by tripping over it and wrote it up as a card rather than taking it. This takes it.
+
+**`docs/gcc/MIGRATION_REGISTER.md` ends every row with "N test files, e.g. `path`", and N was
+`str_contains($source, $name)` over the whole of every file under `tests/`.** A substring is neither a word nor code,
+and the column was wrong in BOTH directions at once:
+
+- **too generous.** `orders` is inside `order_details`, `reorder` and `OrdersTest`; `country` is inside `countryCode`
+  and `storefront_country`; and a docblock explaining a route group counts as verification of a column it quotes while
+  explaining something else. One migration claimed **727 of the 1,885 test files** in the tree.
+- **blind.** Nine of the tables this programme adds are reached only through their own model or service --
+  `seller_market_scopes` through `SellerMarketScope`, `amazon_feed_submissions` through `AmazonFeedSubmission` -- so the
+  four files that RUN `database_path('migrations/..._create_seller_market_scopes_table.php')` were credited only by
+  accident, for the prose around the call.
+
+**The rule is now: a test file names a thing when its CODE names it as a whole identifier, or when it runs the migration
+that made it.** Comments and docblocks are stripped with `token_get_all()` before anything is matched, because a column
+name in a docblock says what a file is ABOUT and only its code says what it touches. The identifier rule is declared
+once, as `NAMES_IT` in the tool, and `MigrationRegisterIsCompleteTest` reads it out of the tool's source the way that
+file already reads `COLUMN_TYPES`, so there is one declaration of the rule and not two.
+
+**What it moved, read from the register and not from a scratch measurement: 77 of the 128 rows.** The four largest, and
+the one that went UP:
+
+| migration | was | is |
+| --- | ---: | ---: |
+| `add_storefront_to_payment_routing_rules` (one column, `storefront`) | 727 | 303 |
+| `add_country_to_provider_credentials_and_cities` | 735 | 555 |
+| `widen_orders_transaction_ref` | 658 | 527 |
+| `add_directory_columns_to_provider_cities_table` (the six columns of pass 163's accident) | 131 | 87 |
+| `add_payment_account_to_refund_tables` | 3 | **6** |
+
+That last row is the second clause earning its place: three more files run that migration without spelling either of its
+columns in code.
+
+**The register's own summary sentence survives, and now a reader can reproduce it.** "86 tables are new, and every one
+of them is named by at least one file under `tests/`" is unchanged in the diff -- but it was measured first: under the
+identifier rule ALONE, nine of the 86 fall to zero, and the sentence would have become false. The migration clause is
+what keeps it true, and it keeps it true by naming the files that actually run the thing.
+
+**Three mutations, each applied alone and both files restored byte-identical after:**
+
+- the tool's matcher put back to `str_contains` while `NAMES_IT` stayed declared, and the register regenerated: the new
+  case failed on the first row (`Failed asserting that 32 is identical to 31`), which is the drift it exists to catch;
+- the comment-stripping taken out of the tool's `testSources()`, register regenerated: the same failure, from the other
+  half of the rule;
+- the migration clause taken out of the TEST: `test_every_table_this_programme_adds_is_named_by_at_least_one_test_file`
+  failed naming `amazon_feed_submissions` -- the nine tables, from the inside.
+
+**The counting guard is new and recounts rather than reads.** `test_the_verification_column_counts_what_a_reader_can_recount`
+re-derives the figure for all 86 rows that create a table, by the declared rule, over the same files, and requires the
+register to agree. The duplication is deliberate: the rule is CHECKED here, not shared from there.
+
+**Checks.** `MigrationRegisterIsCompleteTest` **12 tests / 1,199 assertions / 0 failures / 00:03.798**. The whole
+directory the net named, `tests/Unit/Ci`: **414 tests / 77,159 assertions / 0 failures / 00:48.015**. Nothing outside
+`docs/gcc/` and that one test file changed; no migration, no model and no route was touched, and the register's rows,
+classes, justifications and rollback statements are all as they were -- only the last cell of 77 of them moved.
+
+## Round 19, hundred and sixty-fifth pass -- the operator's API ceiling reached nothing, and its one bucket was everyone's
+
+`api_requests_per_minute` is an operator setting of the policy registry, labelled
+`api_requests_allowed_per_minute_per_client`, between 60 and 100,000, defaulting to 3,000. **It moved nothing.** It was
+read by one limiter, named `global`, and the ONLY occurrence of `throttle:global` anywhere in the tree was a comment
+inside `AuthResolver` explaining what a named limiter looks like. No route, no group and no module declared it. The
+`api` middleware group carried the literal `throttle:3000,1` instead, so an operator who lowered the figure to pace a
+noisy integration changed a number on a screen and nothing happened.
+
+**And the second half is worse than the first.** `RateLimiter::for('global', fn ($request) => Limit::perMinute(...))`
+carried **no `->by()` at all**. A limiter with no key is ONE BUCKET: had anything ever declared it, the first client to
+spend the figure would have shut the API for every other client on the platform -- the exact opposite of what the
+setting's own label says, and a denial of service any one caller could have caused on purpose.
+
+**The `api` group now declares the limiter, and the limiter is keyed.** `throttle:api-requests`, and
+`Limit::perMinute(app(Policy::class)->int('api_requests_per_minute'))->by($request->user()?->getAuthIdentifier() ??
+$request->route()?->getDomain() . '|' . $request->ip())`.
+
+**THE PARTITION IS LARAVEL'S OWN, TO THE LETTER, AND THAT IS THE POINT.** `ThrottleRequests::resolveRequestSignature()`
+keys a numeric throttle by the authenticated identifier where there is one and by the route's domain and the source
+address otherwise; the `->by()` above is that expression written out. So a platform on the default 3,000 sees **no
+change of any kind** -- same ceiling, same buckets -- and the only difference is that the operator's figure now reaches
+the door. What an operator CAN now do is tighten it, and the registry's floor of 60 is the tightest: one request a
+second each. Said plainly because it is a behaviour change on every API request: **an operator who had already lowered
+this figure, believing it did nothing, will find that it now does.**
+
+**One consequence was found before it shipped, and fixed in the same commit.** `AuthResolver::rateLimit()` reports the
+tightest limit on a route, and for a NAMED limiter it reported the name with `requests => null`. Two readers skip an
+endpoint whose `requests` is null -- `DeveloperPortalService::rateLimits()` (line 513) and `OpenApiGenerator` (line 380)
+-- so the switch would have **emptied the developer portal's rate-limit section and dropped the 429 from the OpenAPI
+document for every endpoint whose only limit is the group's**. A named limiter is now ASKED for its figure, the way a
+request asks it, once per name.
+
+**Driven** in `Tests\Feature\Security\TheApiCeilingIsTheOperatorsFigureTest`, 7 cases:
+
+- the `api` group declares the limiter AND carries no numeric ceiling beside it, so which of two applies cannot depend
+  on their order;
+- the ceiling is whatever figure the operator set -- asked with **two** figures, 3 and 7, because one would also be
+  passed by a literal;
+- the key differs between two source addresses, is never empty, and IS the authenticated identifier when there is one;
+- the group really answers 429 after the figure and only for the address that spent it, driven over a route of the
+  test's own that carries nothing but the group;
+- and, **in both directions, that no limiter is registered which nothing declares and no route declares a limiter
+  nothing registers**. That census is the one that would have caught `global` on the day it was written: nine limiters
+  are registered, and before this pass one of them was declared by nothing.
+
+The figure cases bind a `Policy` of their own into the container rather than writing a settings row: what the registry
+stores and clamps is `PolicyRegistryLegalSeparationTest`'s subject, and the clamp is why these use 3 and 7 -- spending a
+real bucket would cost 61 requests.
+
+**Four mutations, each applied alone, every file restored byte-identical after** (`diff -q` against the saved copy):
+
+| mutation | what went red |
+| --- | --- |
+| the `api` group back to `throttle:3000,1` | the structural case (`does not contain 'throttle:api-requests'`), the end-to-end case (`200 is identical to 429`) and the dead-limiter census |
+| the limiter's `->by()` removed | the partition case, and the end-to-end case at its last assertion -- `429 is not identical to 429`, which IS one bucket for everyone |
+| the policy read replaced by the literal 3000 | the two-figure case (`3000 is identical to 3`), the end-to-end case and the portal case |
+| the portal's `figureOf()` reverted to the name alone | the portal case |
+
+**Four statements about the old literal were corrected in the same commit, because the change makes them false**:
+the comment above `myfatoorah-status`, `AuthResolver`'s own docblock, the rate-limit comment in `routes/rest_api/v1/api.php`
+and the one in `routes/rest_api/v3/seller.php`, plus the two test docblocks that quote it -- pass 163's own lesson about
+a claim that was true when it was written. The DISCOVERY reports and this stretch's handoff keep the literal: they are
+records of a date, and rewriting them would be the dishonest kind of tidy.
+
+**And a gap this pass could not close, recorded rather than quietly skipped:** no criterion of any axis asks about the
+API's rate limit at all. `grep` over every tracker for `api_requests_per_minute`, "API rate" and "requests per minute"
+answers nothing; the nearest row is G-01's admin sign-in throttle, which is about `throttle:auth`. So this is a defect
+found by reading the policy registry against the routes, not by a criterion, and the note goes on that row for a reader
+who arrives there.
+
+**Checks.** The new class **7 tests / 27 assertions / 0 failures / 00:00.614**.
+
+**What a change to `bootstrap/app.php` is owed, and what it was given instead, said plainly.** The local net answers the
+whole suite for this file, because every feature test boots it: **28,202 tests**. That run was started and then stopped
+at **1,062 tests in ten minutes**, which is five and a half hours for the whole, and it was stopped rather than left
+because card 258's rule applies -- a KILLED run leaves its last test's writes in `resources/lang` and nothing puts them
+back (it was killed cleanly, and `git status resources/lang` was empty afterwards). So the local verification is the
+part of the suite that can NOTICE this change, chosen mechanically rather than by eye: `tests/Feature/Security`, which
+drives more of the API end to end than any other directory, and **every file in the tree that names a throttle, a
+limiter, `rateLimit` or the portal manifest** -- `grep -rln
+"throttle:\|RateLimiter::\|rateLimit\|api-requests\|api_requests_per_minute" tests/` plus the manifest's own readers,
+which is 11 files once the ones already inside `tests/Feature/Security` are taken out.
+
+- `tests/Feature/Security`: **4,906 tests / 19,534 assertions / 0 failures / 17 skipped / 12:09.525**.
+- the 11 files named above, each run on its own: **196 tests / 2,576 assertions / 0 failures**.
+
+**And the whole suite is CI's answer, not a local one**, on four SQLite shards and both real engines -- which is the
+verification this change is actually owed, and is what the push that carries it asks for.
+
+## Round 19, hundred and sixty-sixth pass -- a payout hold an operator can set, and nothing that holds
+
+`payout_holding_days` is an operator setting of the policy registry's finance group -- `type int, default 0, min 0,
+max 180`, labelled `days_an_earning_is_held_before_it_becomes_available`, help text
+`a_floor_on_top_of_the_category_return_window_zero_leaves_the_return_window_alone`. **It moved nothing.** It was named
+by no file outside the registry that declares it: not a service, not a command, not a view, not a test. An operator
+could open the finance tab -- `PlatformPolicyController` renders every group of `PolicyRegistry::GROUPS` generically, so
+the key had a real screen, a real label and a real bound -- promise their sellers a fourteen-day hold, save it, read it
+back, and every earning would still mature on the category's return window alone.
+
+**The writer it should have reached is one place, and only one.** `vendor_ledger_entries.available_at` is written at
+exactly two call sites, the earning and its commission, both inside `OrderManager::addOrderDetailsData`, sharing one
+`$availableAt` on purpose -- `releaseMatured()` matures only entries whose `available_at` is not null, so a commission
+debit left behind would settle the GROSS earning. That one expression read `now()->addDays(max(0, $returnWindowDays))`.
+
+**It is now `max(0, $returnWindowDays, $holdingDays)`**, the figure read through `Policy`. A floor, exactly as the key's
+own help text promises, and not a replacement: a category whose return window is longer keeps it, because **a
+marketplace cannot promise to pay before the window in which the customer may still send the goods back**. The default
+of 0 leaves `max()` returning the window, so a platform that has not set the figure sees no change of any kind.
+
+**How the key was found, which is the part worth keeping.** Its two finance siblings are read -- `payout_minimum_amount`
+by `PayoutController` and `SellerPayoutController`, `payout_dual_control_amount` by `PayoutService` -- and that is what
+made the rest worth measuring. A census over all 73 keys of the registry answered **exactly one** named nowhere outside
+it, and zero keys that are read only by a view. So this was one key of 73, and the other 72 reach code.
+
+**Driven** in `tests/Feature/Marketplace/CommissionAndLedgerPerSubOrderLineTest`, which already drove this writer at the
+default, with two new cases beside it:
+
+- **30 days, above every window**: every line is held by the floor, the commission moves with its earning, and the lines
+  that matured on different days -- the case already there asserts they do, because the window is resolved per line --
+  now share one date;
+- **5 days, between the 3-day category and the 7-day global**: the short line rises to 5 and **the long line keeps its
+  7**, which is the half that says "floor" rather than "answer".
+
+Two figures and not one, because a literal in the writer would pass whichever single figure was chosen. Both are inside
+the registry's bounds, since a figure outside them is clamped by `Policy` before the writer sees it and the case would
+then be measuring the clamp. The figure is set through `Policy::save()` -- what the admin screen's own `update()` calls
+-- so the row is the row the screen leaves behind, cast and bounded by the registry rather than typed into
+`business_settings` by hand; it flushes the settings cache itself, which also empties the fixture's tax stub, so the
+helper puts the stub back.
+
+**Four mutations, each applied alone, the file restored byte-identical after each** (`diff -q` against the saved copy):
+
+| mutation | what went red |
+| --- | --- |
+| the floor taken away (`max(0, $returnWindowDays)`) | both new cases -- `2026-07-15 10:00:00` expected, `2026-06-22 10:00:00` actual -- while the pre-existing maturity case stayed green, which is the proof the floor is additive |
+| the figure made a REPLACEMENT rather than a floor | the 5-day case AND the pre-existing default case, since a replacement at 0 matures everything today |
+| a literal `30` in place of the policy read | the same two |
+| the policy read removed entirely | the new census, naming ` - payout_holding_days` |
+
+**And the family is now guarded.** `tests/Unit/Architecture/EveryPolicyTheRegistryOffersIsAppliedByTheApplicationTest`
+measures every key the registry offers against the code that names it, so a rule offered on an operator's screen that
+nothing applies is red in the commit that declares it. It is the sibling of `EveryGccSwitchIsReadByTheApplicationTest`
+for the other place this platform declares tunable behaviour, and it scans the roots the application RUNS --
+`app`, `routes`, `database`, `Modules`, `bootstrap` -- with `tests` and `resources/views` deliberately absent: a key
+named only by a test is not applied, and a key named only by a Blade file is shown and not obeyed.
+
+**Its first draft stayed green under its own mutation, and that is card 276's lesson one surface over.** With the
+production read deleted, `payout_holding_days` was still found -- in the twelve-line docblock written above the fix.
+The scan now strips comments with `token_get_all()` before matching (two passes: `grep -rlI` for candidate files, then
+tokenise only those), and it proves that rule on source of its own: one case asserts a key named only in a comment reads
+as unapplied, and the same key in code reads as applied. Re-run against mutation four, it fails as it should.
+
+**Checks.** `CommissionAndLedgerPerSubOrderLineTest` **9 tests / 123 assertions / 0 failures / 00:02.670**; the new
+census alone **2 tests / 8 assertions / 0 failures / 00:00.208**.
+
+**What a change to `OrderManager` is owed, and what it was given locally.** The net answers essentially the whole suite
+for this file -- every feature test boots the application and `tests/Support/LanguageFiles.php` alone is read by 329 of
+them -- and card 258's rule forbids killing such a run, so the local verification is the part of the suite that holds
+the order and the money: the eight directories through which an earning, its commission, a refund, a settlement, a till
+sale and a referral reward pass, each run on its own.
+
+| directory | tests | assertions | failures |
+| --- | --- | --- | --- |
+| `tests/Feature/Marketplace` | 267 | 1,006 | 0 |
+| `tests/Feature/Wallet` | 773 | 2,844 | 0 (1 skipped) |
+| `tests/Feature/Checkout` | 156 | 508 | 0 |
+| `tests/Feature/Refund` | 100 | 316 | 0 |
+| `tests/Feature/Loyalty` | 128 | 408 | 0 |
+| `tests/Feature/Money` | 120 | 44,467 | 0 |
+| `tests/Feature/Pos` | 397 | 1,354 | 0 |
+| `tests/Feature/Referral` | 103 | 284 | 0 |
+| **total** | **2,044** | **51,187** | **0** |
+
+The run completed rather than being stopped, and `git status resources/lang` was empty afterwards, which is card 258's
+measured distinction between a finished run and a killed one.
+
+**And the whole suite is CI's answer, not a local one**, on four SQLite shards and both real engines, which is what the
+push that carries a change to `OrderManager` asks for.
+
+## Round 19, hundred and sixty-seventh pass -- the operations centre's default was "show them"
+
+`MonitoringPermissionService::capabilityForTab()` is the ONE gate on the operations centre. The routes carry
+`module:system_settings` and nothing finer, by design: `MonitoringController::index` asks the map before it builds a
+panel, and `MonitoringNavigation::visibleGroups` asks it again before it advertises a tab, so the controller's check is
+"the second lock rather than the only one" in the navigation's own words. **And the map ended in
+`default => self::VIEW`, with `monitoring_view` listed in `IMPLIED_BY_MODULE`.** So a tab nobody had classified was
+readable by every role that could open the area at all.
+
+**MEASURED: 34 tabs, 14 of them on that default.** And this is not a hypothetical: the comments inside the map record
+the same escape **twice**, each caught by eye, one tab at a time --
+
+> 'webserver' was the one member of this group that was missing, so it fell through to the default and was readable by
+> anyone holding monitoring_view -- a page naming the nginx and PHP-FPM pools, their worker counts and their
+> configuration.
+
+-- and `PanelRegistry` states the hazard plainly: a new section is "a panel class and an entry in MonitoringNavigation,
+with nothing to add in the router or the controller". Nothing in that sentence is a decision about who may read it.
+
+**Three of the fourteen were misclassified by the map's own rules**, and each moves to the capability a precedent
+already written in the file points at:
+
+| tab | now asks for | the precedent |
+| --- | --- | --- |
+| `application` | `monitoring_infrastructure` | ApplicationPanel states the PHP build, the SAPI, the accelerator, the memory and upload limits and "the pool that serves it" -- the class of fact `webserver` was moved for |
+| `timeline` | `monitoring_infrastructure` | TimelinePanel lays `monitoring_deployments` beside the event axis, and "deployments" is that capability's own word for what it gates |
+| `integrations` | `monitoring_errors` | IntegrationsPanel publishes calls, failures, timeouts, client_errors, server_errors, rate_limited and the latency histogram per service and operation -- the OUTBOUND twin of `apis`, which moved for exactly that |
+
+**Said exactly, because the three are not equal: only the first two change who reads what.** `monitoring_errors` is in
+`IMPLIED_BY_MODULE` beside `monitoring_view`, so moving `integrations` there corrects a classification rather than
+shutting a door -- which was equally true of `apis` on the day it moved. `monitoring_infrastructure` is NOT implied, so
+`application` and `timeline` really do leave the working set: **a role holding the coarse module alone, which is what
+every role predating these capabilities holds, is refused both from today.**
+
+**And the structural half, which is the point of the pass.** The silent default is gone, from this map and from
+`AnalyticsPermissionService::capabilityForSection()` (17 sections, 14 on its own default, **none of them
+misclassified** -- `analytics_view` is that area's stated working set and no section was moved). Every tab and section
+is now named, the view-only ones included, so classifying one is a line somebody writes rather than a line nobody
+writes. An unnamed one answers a sentinel -- `monitoring_unclassified`, `analytics_unclassified` -- which is **not in
+`all()`**, so no role can be granted it and no operator can hold it. A tab added without a decision therefore **fails
+closed**: invisible to every employee, visible to the master admin, who is the person who can classify it.
+
+**Driven** in `tests/Feature/Security/TheOperationsCentreClassifiesEveryTabItOffersTest`, 12 cases: the census over
+every tab the navigation offers and every analytics section (which is what fails for the NEXT unclassified tab, rather
+than waiting for a reader); the sentinel in both directions, including that an employee holding every capability the
+role screen offers still cannot read an unclassified tab while role 1 can; the three moves, by data provider; that the
+outbound page asks what its inbound twin asks; the refusal driven end to end over HTTP for the two that really moved;
+that the same role still opens the working set and is still refused the six it never held; that the infrastructure
+grant opens them; and that the rail leaves out what the employee may not open.
+
+The allowed side is asserted on the service rather than over HTTP, and the reason is in the class docblock: a tab an
+employee MAY open builds its panel, and the panels read monitoring tables this test does not create. The refusals ARE
+driven end to end, because a refused request is answered before any panel runs.
+
+**Five mutations, each applied alone, both files restored byte-identical after each** (`diff -q`):
+
+| mutation | what went red |
+| --- | --- |
+| `default => self::VIEW` back, the explicit view arm removed | the sentinel case -- an unclassified tab reads as the working set again |
+| `application` and `timeline` back in the view arm | 5: both data-provider cases, the HTTP refusal, the infrastructure grant, and the rail |
+| `integrations` back in the view arm | its data-provider case and the inbound-twin case |
+| the sentinel added to `all()` | the sentinel case, at the assertion that it cannot be granted |
+| the analytics default back | the analytics sentinel case |
+
+**Where this sits in the tracker, and the correction it carries.** No criterion of any axis asks about the finer
+capabilities at all -- the rows of G-01 are about the coarse `module:` gate, and that gate is sound. G-01's own
+**(10) Next coding task** asked for "tests for the four finer capability services (Theme, Monitoring, Analytics,
+DeveloperPortal PermissionService)", and ROUND 19 marked that SUPERSEDED on the grounds that every criterion of the
+card was already MET. Both statements were true and the conclusion was too confident: the criteria were met and the
+finer services still held this. The note goes on that line, where a reader choosing the next task will meet it.
+
+**Checks.** The new class **12 tests / 37 assertions / 0 failures**. The local net answers five directories for a
+change to these two services -- `tests/Feature/Currency`, `tests/Feature/Security`, `tests/Feature/Wallet`,
+`tests/Unit/Ci`, `tests/Unit/Localization` -- and all five together are **6,147 tests / 99,661 assertions / 18
+skipped**, with **one failure, which was this change's own paperwork**: `MigrationRegisterIsCompleteTest` reported
+the register had drifted from its generator. It had, by one number. `widen_orders_transaction_ref` counts the files that
+name `orders` as a whole identifier, and `MonitoringNavigation` has a tab called `orders`, so the new test file
+joins that count: **527 -> 528**. The register is generated, not authored, so the fix is `php
+docs/gcc/tools/build_migration_register.php`, and that one line is the whole diff. The count is a reachability figure
+and the register says so itself, so 528 is the honest number rather than a claim that the new file verifies anything
+about `orders.transaction_ref`.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
@@ -12342,3 +13884,1484 @@ https://github.com/fullstackfull/lavkoo/pull/228#issuecomment-7652243105: both d
 numbers, the `BASELINE: 698aa1e` distinction between "what this change asks of a deployment" (`--base=origin/main`)
 and the overlay job (the pilot's own tree, 395 commits behind main), and why nothing in it is actionable inside
 this pull request.
+
+## Round 19, hundred and sixty-eighth pass -- the half of the theme permissions that was still only a capability
+
+`ThemeManagementController::refuseAnotherMarket()` says in its own docblock what F-15's third criterion closed: an
+employee scoped to the Emirates holding `theme_publish` "could publish, activate, delete, schedule, restore, export or
+**re-skin** the SAUDI storefront". Nine actions of that controller ask `ThemePermissionService::mayWorkOnTheThemeOf()`
+before they write. The re-skin was the word with nothing behind it.
+
+**What the four writes did.** `ThemeSettingsController::update` checked demo mode, then `canManageStyles()`, then that
+the version was a draft -- and then took **whatever `version_id` the form posted** and wrote `$version->settings`: the
+branding, the colours, the typography and the layout of every page of that market's shop front at once, followed by a
+storefront cache flush. `index` read whatever `version` the query named. `AppBuilderController::updatePage` and
+`deletePage` took **whatever `page_id` the form posted** and renamed, turned off or deleted a page of whatever theme
+that page hangs off. Neither controller registered `ScopePromotionsToStaffCountries`, and neither appeared in
+`StaffPromotionRoutes`, so the registry's fail-closed `abort_if` did not cover them either: there was no rule to be
+missing from, because the screen was not in the registry at all.
+
+**How it was found, which is the part worth keeping.** Not by reading the theme code. A per-capability reach
+measurement over the six admin capability services asked, for each of the 24 capabilities, how many application call
+sites ask for it. `ThemePermissionService::mayWorkOn`, `canEditTheme`, `canPublishTheme` and `canRestoreTheme` came
+back with **0 application callers -- tests only** -- and `mayWorkOnTheThemeOf` with **exactly one**, at
+`ThemeManagementController.php:737`. One call site for the question that is supposed to be asked by every theme write
+is the shape of a guard that was added where it was written and nowhere else. Reading the other three theme
+controllers from that figure found the four writes above.
+
+**The fix, in the shape the twin already uses.** A private `refuseAnotherMarket()` in each controller, returning
+`?RedirectResponse` so the caller reads `if ($refusal = $this->refuseAnotherMarket($x)) { return $refusal; }` and
+cannot forget the early return; the key it shows is `this_theme_belongs_to_another_market`, which the library already
+uses and which already has text in `en`, `ae` and `sa`, so no new word is added. In `update` the market is asked
+**before** the draft check on purpose: an employee who holds no market here should be told that, not that the version
+they named happens to be published. In `index` it is asked only when a version is NAMED -- the fallbacks resolve this
+storefront's own draft, which is already theirs. `storePage` needs no check at all: a page is CREATED in the theme the
+resolver answers for the storefront being composed. `mayWorkOnTheThemeOf` takes `ExperiencePage` as a fourth subject
+(`experience_pages.theme_id`, a hop its chain did not have), and the signature is the only change the service needed.
+
+**What was deliberately NOT changed.** `ThemePermissionService::can()` grants every capability but PUBLISH to a role
+that merely holds the coarse `themes_and_addons` module -- the backward-compatibility arm every role predating these
+capabilities relies on -- so `canManageStyles()` and `canEdit()` are weak gates on their own. That is the same shape as
+`IMPLIED_BY_MODULE` in the operations centre and it is a decision, not a defect: narrowing it would refuse roles that
+work today. It is also orthogonal to this pass. WHETHER an employee may repaint and WHICH market they may repaint are
+two questions, and only the second was missing.
+
+**And the registry half, which is what stops the NEXT action.** Both controllers now register the middleware and both
+have rules: `ThemeSettingsController` `index` → `theme_version.input:version?` and `update` →
+`theme_version.input:version_id`; `AppBuilderController`'s six read screens and `storePage` → `none`, `updatePage` and
+`deletePage` → `experience_page.input:page_id`, with a new `THEME_CHAINS` entry `experience_page` →
+`experience_pages.theme_id`. `ScopePromotionsToStaffCountries` answers 404 to a restricted employee for any action
+with **no** rule, so an action added to either screen tomorrow is refused until somebody classifies it.
+
+**Driven** in `tests/Feature/Storefront/AdminThemeStorefrontSelectorTest`, six new cases beside the eight that were
+already there: the repaint refused and its unrestricted twin repainting; the global styles of another market not
+shown; a page of another market's shop front neither renamed nor deleted, and its unrestricted twin doing both; and
+the registry case -- every method the two classes DECLARE has a rule, a page resolves to the market of its theme, and
+`isCovered` is false for an AE-scoped employee holding a Saudi page.
+
+**Five mutations, each applied alone, every file restored byte-identical after each** (`md5sum`):
+
+| mutation | what went red |
+| --- | --- |
+| `ThemeSettingsController::refuseAnotherMarket` always allows | 2: the repaint refusal and the global-styles read |
+| `AppBuilderController::refuseAnotherMarket` always allows | 1: the rename-and-delete refusal |
+| the `experience_page` theme chain removed | the registry case, at the assertion that a page names its theme's market |
+| `ThemeSettingsController`'s two rules removed | 2: both registry censuses of `StaffProductRouteInventoryTest` |
+| `ExperiencePage` dropped from `mayWorkOnTheThemeOf` | 2, as a TypeError at the AppBuilder refusal |
+
+**The paperwork the change moved, and what it cost.** `StaffScopeDocTest` went red first and said exactly which rows
+were missing: eleven, one per action of the two screens. The doc's slice-4 table is now **113 rows**, and the prose
+that counted them was corrected in the same edit -- it read "the rules of the 87 routes" while the table held 102.
+Both surveys of the registry then went red, which is the pair working as designed: `StaffProductInventory`'s
+`SCOPED_WITHOUT_PRODUCTS` had to name both controllers (neither reads a product: `grep -c product` is 0 in each), and
+the rule-shape regex of `StaffProductRouteInventoryTest` had to learn `experience_page`. One test of the new six was
+wrong twice before it was right: `get_class_methods()` returns Laravel's inherited `middleware()` and `callAction()`,
+so the sweep now filters on the declaring class; and `StaffCountryScope::boundCountries()` reads the CONTAINER's
+request, not whatever request `bind()` was handed, so a scope bound to a request built in the test was not restricted
+at all and the refusal read as covered.
+
+**Checks, all four gates and both nets.** The new six and the file they live in: **23 tests / 76 assertions**. The two
+registry censuses and the doc guard: **33 / 1,150**. The local net names 55 files and 15 directories for this change;
+the file list is **904 tests / 10,704 assertions / 0 failures** and the 15 directories together are **17,616 tests /
+199,385 assertions / 250 skipped / 8 PHPUnit deprecations / 0 failures** in 1h 04m, exit 0 with a `Tests:` line
+printed, which is the only way to know a phpunit run executed anything. Against the commit: `leak-guard` EXIT 0,
+`arabic-review-guard` EXIT 0, `documentation-only-change` prints `false`, and `language-files-unchanged` -- which has
+to wait for the tree to be free of a live run -- answers "the run left resources/lang exactly as it was".
+
+## Round 19, the first completed green run of this branch
+
+Run [49193607120](https://github.com/fullstackfull/lavkoo/actions/runs/49193607120), `workflow_dispatch`, head
+`416920313bb2d4a47bd564c9c52cd50ae2cd4d0f`, **conclusion `success`: 60 jobs succeeded, 5 skipped, 0 failed of 65**,
+01:43:43 to 03:33:24 UTC. It survived three pushes, which is what dispatching on the branch rather than on the pull
+request is for: `.github/workflows/ci.yml:23-27` sets `cancel-in-progress` only for `pull_request`, so a dispatched run
+sits in group `ci-refs/heads/<branch>` and the next push does not touch it.
+
+This is the run the last handoff's §4 said was missing in so many words -- "no completed green run is cited for this
+branch yet, so the ~105 MET rows and the ALTER walk of `5eb513c3` still wait on one". What it does NOT yet do is prove
+any particular row: a row is flipped by naming the JOB that ran its test, not the run that contained it, and
+`docs/gcc/cited-ci-ids.json` has not been re-collected against it. That is the next pass, not this one.
+
+## Round 20, first pass -- the run that proved rows, and the two documents that had not noticed a merge
+
+**The numbering, first, because it changes here.** The hundred and forty-fourth pass and everything after it was written on
+`claude/r20-the-stock-census-main-went-red-on-179717513021789`, which is round 20's branch: pull request 228 merged at 09:31:55Z on
+2026-12-13 and this branch was cut after it. Those passes are still headed "Round 19" and are left exactly as they are -- renumbering
+them would make every citation of a pass number wrong -- but the tracker has been dating its notes `ROUND 20, 2026-12-14` since the
+start of the day, so from here the record agrees with the tracker. This is round 20's first pass.
+
+**What the run proves, and what a run cannot prove.** Run [49193607120](https://github.com/fullstackfull/lavkoo/actions/runs/49193607120)
+is recorded in the section above: `workflow_dispatch`, head `41692031`, 60 jobs succeeded, 5 skipped, 0 failed of 65. A run is not
+evidence for a row; a JOB that executed the row's test is. So `docs/gcc/tests-to-ci-jobs.json` was built from it by
+`php docs/gcc/tools/map_tests_to_ci_jobs.php --run=49193607120` -- 1,079 classes, each mapped to the job of that run which ran it and
+the engine it ran on, with three groups whose coverage is conditional, two names an acceptance criterion cites that are in no file at
+all, and 77 names that only a card's prose proposes. Eight job logs were then read rather than their conclusions: the two concurrency
+jobs report `Tests: 1062, Assertions: 5265, Skipped: 1` on MySQL 8 and `5267` on MariaDB 11.4.2; fulfillment and security `7993 /
+77977 / 12` and `7993 / 77980 / 11`; checkout, payment and permissions `3200 / 13119 / 155` on both; storefront `7886 / 67516 / 18` on
+both. **No class any flipped row cites is in any job's skip list** -- the skips are `NothingReadsTheSharingKeyTest`, three PlatformAdmin
+classes and the rest, named in full in the tracker paragraphs that cite them -- and each class was proved present at the run's head with
+`git cat-file -e 41692031:<path>` and an md5 against the working copy.
+
+**One row flipped, and three left standing.** `axis-i`:208 was CODED on one thing only, that no CI job had read this head, and two jobs
+now have: it is **MET**. `axis-k`:204 said "and CI has not run this head" four times; all four now say the run has, and the row stays
+CODED, because what it waits on is four ratchets that are open, not a run. `axis-m`:1293 gained the second instrument described below.
+The counts moved 1,582 MET / 115 CODED to **1,583 / 114**, I-axis 159/25 to 160/24 and 85% to 86% proven, by
+`php docs/gcc/tools/refresh_executive_assessment.php`.
+
+**A claim that a run has not read something rots the moment one does.** That is the opposite fault to the one
+`EveryCiIdTheTrackerCitesIsRealAndGreenTest` watches: that guard refuses a citation to a run that does not exist or is not green, and
+nothing watched a row that goes on saying no run has read it after one has. A regex census over the four phrasings flagged 40 lines.
+Reading all 40 is what made the pass honest: **14 answer their own claim later on the same line** (`axis-a`:778, `axis-e`:26, 46 and
+113, `axis-g`:297 four times, `axis-i`:280 and 793, `axis-l`:324, `axis-m`:24, 287 and 309), and firing on those would have deleted the
+record of when the clause was open -- the crying-wolf fault this repository has already paid for twice. So the rule is narrowed to "the
+text AFTER the claim carries a CI id, or says in words that a run has since read it", which moves `axis-l`:324 out of the stale set and
+leaves **26**. Those 26 were rewritten in place into their past tense with a uniform citation sentence; nothing was deleted.
+`tests/Unit/Ci/NoCriterionLeavesAStaleNoRunClaimStandingTest.php` now holds the rule -- 6 tests / 16 assertions, reading the record and
+the tracker and calling out to nothing -- with one claim registered as unanswerable by this repository's CI at all
+(`axis-j-flutter-customer-app.md`:194, which waits on the customer app's own run) and the claim count pinned at 15 so a new one is
+noticed. Three teeth, each applied alone and each file restored byte-identical afterwards: one corrected claim put back into the
+present tense goes red naming `axis-l`:178; the record's `run_conclusion` set to `failure` goes red; the register emptied goes red
+naming the one claim it excuses.
+
+**The contradiction guard was right and the card was wrong.** Flipping `axis-i`:208 made
+`ACardNeverSaysItHasNoTestWhileItsCriteriaCiteOneTest` red on I1-09, whose `none` row said "No test of a failed FCM or SMS send, of a
+duplicate SMS or WhatsApp event, or of any delivery log" while its own criteria cite the tests for two of those three. Two clauses were
+genuinely stale -- `NotificationAttemptsAreStoredAndRetriedTest` drives a refused push as a final failure with the provider's own
+answer, and the attempts table IS the delivery log -- so the row now reads "No test of a failed SMS or WhatsApp send, or of a duplicate
+SMS or WhatsApp event", which is true and is what section (5) of the card has always said remains. The card is registered in the guard
+by CARD and not by line, with a rot check that fails if the registered card is one the scan would no longer report anyway.
+
+**The two documents a session opens first had not noticed a merge.** `docs/gcc/README.md` and the "What is true today" section of
+`docs/gcc/STATUS.md` both said five rounds are merged and `main` is `93551da3`. `main` is **`47b612a9`**: pull request 228 took round 19
+into it on 2026-12-13, which this record's own hundred and forty-fourth pass states. The guard added in round 19 for exactly this
+staleness (`TheHubAndStatusDescribeTodayTest`) checks the figures, the newest ROUND the record carries, and two refusals -- and a merge
+moves none of the three, so it saw nothing. Both documents now say six rounds, name `47b612a9`, and say the thing a reader most needs:
+**`main`'s own run on that head, [49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088), is red on seven
+required jobs**, every one of them the single assertion
+`NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`, which this branch fixed in its hundred and
+forty-fourth pass and which is still red on `main` until this branch merges. The record's own sentence naming run `49072485470` as "the
+run on the merged head" is corrected in place: that run is the pull request's, on `75cf9f0d`; the run on the merged head is
+`49093163088`. Both failed, with the same seven jobs and the same one assertion, so nothing the pass concluded changes.
+
+**What is NOT fixed here.** That the guard cannot see a merge is a gap in the guard, not in the documents, and it is carded rather than
+patched in this pass: a check that the head the two documents name is the newest `main` head the record itself records, which is
+network-free and has the same shape as the round check. Until it exists, the two documents can go stale again the next time a pull
+request merges, and only a reader will notice.
+
+**Checks.** `tests/Unit/Ci` is **420 tests / 77,204 assertions / 0 failures** (one PHPUnit deprecation, pre-existing). The migration
+register was rebuilt and moved by one row -- 13 test files to 14 for the coupon cap migration -- because the register's matcher counts a
+name as a whole identifier anywhere in a test file's code, the prose word "budget" in this pass's own register entry included. The
+honest figure is 13, so the word was changed rather than the count recorded, and the register is byte-identical to its committed copy
+again. `docs/gcc/cited-ci-ids.json` was re-collected with `--since`: **328 ids to 335**, eight asked of GitHub, none not found, seven
+added (the six jobs above and the run), none removed, and `IDS_COLLECTED` in the guard raised to match.
+
+The local net names 37 files and ten directories for this change, and every one of the 37 is inside those ten, so the
+directories are the whole net: `tests/Feature/Cart`, `Concurrency`, `Currency`, `Loyalty`, `Reports`, `SalesChannels`,
+`Security`, `Wallet`, `tests/Unit/Architecture` and `tests/Unit/Ci` together are **9,329 tests / 128,505 assertions / 348
+skipped / 1 PHPUnit deprecation / 0 failures** in 37m 04s, exit 0 with a `Tests:` line printed, which is the only way to know
+a phpunit run executed anything. All four gates: `leak-guard` EXIT 0, `arabic-review-guard` EXIT 0,
+`documentation-only-change` prints `false`, and `language-files-unchanged` -- run with the tree free of a live phpunit, which
+is the only time it can be believed -- answers "the run left resources/lang exactly as it was".
+
+## Round 20, second pass -- a gateway rule stays in the market it governs, and the guard that could not see a merge
+
+**Branch** `claude/r20-the-stock-census-main-went-red-on-179717513021789`, draft PR
+[229](https://github.com/fullstackfull/lavkoo/pull/229). Two commits: `b87077d0` (the gateway rule, 12 files, +608 -20) and
+`273672fb` (this stretch's handoff).
+
+**A screen that writes which payment gateways a shopper is offered carried no staff-country scope.**
+`admin/marketplace/payment-routing` writes `payment_routing_rules`, whose `storefront` column names the market a rule governs, and
+an employee restricted to Kuwait could read, rewrite and delete Saudi Arabia's rules. The screen was in no registry and in neither
+route survey, so nothing measured its absence either -- which is how it survived twelve siblings being brought inside the regime.
+It is the THIRTEENTH screen of slice 5, and the first judged by a market carried on the ROW rather than on the product or the
+seller: `StaffMarketplaceRoutes::partIsCovered()` answers a `payment_routing.*` part by reading `storefront` off the rule itself, or
+off the posted `storefront` for a new one, and refuses when that market is not the employee's. `update` is judged by BOTH parts, so
+a rule cannot be moved from one market into another, nor out of one by naming none. A rule whose market cannot be read refuses, and
+an unknown id is answered exactly as another market's rule, so the screen is not an id oracle.
+
+**The new scope is deliberately not `StaffCountryMarketRowScope`, and the difference is the whole point.** In that scope an
+unmarked row belongs to the DEFAULT storefront and is hidden from everyone else. Here an unmarked rule governs EVERY market, so it
+must be SHOWN to every employee and still not be writable by one: `StaffCountryPaymentRoutingScope` shows the unmarked rule and the
+employee's own, and the registry rules above refuse the write. The gate is half-closed on purpose. It is an Eloquent global scope
+rather than a `where` in the controller so that Laravel's parenthesising cannot let another market's rule through an `or`.
+`StorefrontMarketRows` gained `tableHasAMarketColumnNamed(table:, column:)` -- the generalisation of its own private
+`tableCarriesAMarket()`, which now delegates to it -- so the scope stays dormant until the column exists.
+
+**Two screens were weighed and left OUT, which is a decision and not an omission**, both now recorded in
+`docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md` as open owner decisions 18 and 19 with a test method that checks the record. The
+exchange rates (`ExchangeRateController`, `POST admin/marketplace/exchange-rates/bulk-update`) are one number per currency for the
+whole platform; narrowing them per country would mean one employee's rate differing from another's for the same currency, which is
+a pricing-authority question and belongs to a permission. The address catalogue is the other: `address_regions.country_code` is a
+DESTINATION, not a market -- it says where a parcel may go, not which shop front sells it -- so editing the shared catalogue is the
+owner's.
+
+**Checks.** The new test is **10 tests / 71 assertions** on SQLite and the same on MariaDB 10.11.14
+(`-c phpunit.mysql.xml`, `DB_STRICT_TESTS=1`, database `pharmacy_testing_pr`). `tests/Feature/StaffScope` with
+`tests/Unit/Marketplace` is **873 tests / 21,541 assertions / 12 skipped / 0 failures** in 4m 02s. `tests/Feature/Payments` with
+`tests/Unit/Payments` and `tests/Unit/Architecture` is **1,140 tests / 6,034 assertions / 150 skipped / 0 failures** in 1m 58s,
+which is what proves the new global scope leaves the checkout and storefront paths alone. `tests/Unit/Ci` is **420 tests /
+77,206 assertions / 0 failures** after the migration register was regenerated (four honest count moves; the address count did NOT
+move once a doc-test needle was reworded off the whole identifier `address_regions`, which the register would have counted as a
+test file naming the table). Five teeth, each measured red and each file then restored byte-identical: the middleware unregistered
+(7 failures), `update` judged by the route part alone (2), the model's `addGlobalScope` removed (1), the form offering every
+configured market (1), and the covered-market condition flipped to `$market === null || ...` (3).
+
+**A first draft of the resolver assertion was wrong, and the correction is worth keeping.** A routing rule's `storefront` is the
+SHOP it governs; its `country` is the parcel's DESTINATION. A rule naming a shop matches no shop-less caller
+(`PaymentRoutingRule::storefrontMatches()`), so the checkout resolver, called with no storefront being served, is narrowed by none
+of this: `assertSame(['tap', 'paytabs'], ...->resolve(['paytabs', 'tap'], 0.0, 'KW'))` plus the three rule ids is what proves the
+table was not narrowed under it. Confusing the two columns would have pinned the wrong behaviour as correct.
+
+**CI found a red this pass did not, and the cause was impatience rather than code.** `b87077d0` and the handoff `273672fb` were
+pushed before the local net finished, and three jobs on `273672fb` came back with exactly ONE failure each, the same one: `Staff
+scope tests, MySQL 8` ([151418618603](https://github.com/fullstackfull/lavkoo/actions/runs/49219743561/job/151418618603), 866 tests
+/ 21,585 assertions), `Strict-mode staff scope and platform tests, MariaDB 11.4.2`
+([151418618017](https://github.com/fullstackfull/lavkoo/actions/runs/49219743561/job/151418618017), 2,121 / 51,022) and `Tests,
+SQLite (PHP 8.3, the-rest)` ([151418521865](https://github.com/fullstackfull/lavkoo/actions/runs/49219743561/job/151418521865),
+15,108 / 970,316 / 447 skipped). The needle `is a DESTINATION, not a market` fell across a line wrap in item 19 of the slice
+document, so the words were in the document and the string was not. The needle had been reworded off the whole identifier
+`address_regions` -- which the migration register counts as a test file naming the table, so the needle itself had inflated a count
+-- and `tests/Feature/StaffScope` was not run again afterwards. `5145023e` rewraps item 19, changes nothing it says, and makes the
+assertion's own message name a line wrap as the likely cause, because this is the SECOND needle of round 20 to wrap this way (`the
+rule of each of their 64 actions` was the first).
+
+**The local net was stopped rather than waited out, and the reason is worth recording.** The two SQLite shards are complementary by
+construction -- one `--filter` of `SHARD_PATTERN` and one `--exclude-filter` of the same -- and
+`storefront-security-channels` was green on both PHP versions, so CI had already run the WHOLE SQLite suite on `273672fb` from a
+tree that cannot move: a strict superset of the 22 directories the net covers, on the same head. The net was stopped with
+`TaskStop`, every `phpunit` process confirmed gone, and the tree checked: `git status --porcelain` answered 0 lines, so the killed
+run left `resources/lang` alone and there was nothing to restore. `language-files-unchanged` was then run on the quiet tree -- "the
+run left resources/lang exactly as it was", EXIT 0 -- which is the fourth gate the first pass of this stretch still owed.
+
+**Card #282: the hub guard can see a merge now.** The guard added in round 19 for exactly this staleness checks the counter's
+figures, the newest ROUND the record carries and two refusals, and a merge moves none of the three, which is why both first-read
+documents could name `93551da3` for a day while `main` was `47b612a9`. This record now carries one declared line, "**`main` of
+record: `<head>`**", under the standing-authority block, and `TheHubAndStatusDescribeTodayTest` reads it: the record declares
+exactly one head and names it elsewhere in its own prose as well; `docs/gcc/README.md`'s opening and the "What is true today"
+section of `docs/gcc/STATUS.md` both name it; and none of those two plus `COLLABORATION.md` and `DECISIONS.md` carries a
+PRESENT-TENSE claim that `main` is a different commit. A dated past-tense reading is a record and is left alone, which is how
+STATUS.md's history section goes on saying `main` is `c5c04b7b`. No network and no `git`: `tests-sqlite` checks out at depth 1, so
+a `git cat-file` reality check would read as green for the wrong reason, and the three documents agreeing is the whole check. Four
+teeth, each applied alone and each file restored byte-identical (`md5sum -c` all OK): the declared line moved back to `93551da3`
+(2 failures), the hub's opening left naming the head before it (1), the declared line deleted (3), and `COLLABORATION.md` given a
+sentence naming another commit as `main` (1). `tests/Unit/Ci` is **423 tests / 77,225 assertions / 0 failures**, and the guard
+itself 11 tests / 213 assertions, up from 8.
+
+**What this pass does NOT claim.** Nothing network-free can check that the declared head is the true head of `main` on GitHub; what
+is checked is that the documents a session reads cannot disagree about it. And CI has not yet judged `6908f1c5`: the two
+staff-scope jobs and the SQLite shard that were red are expected to turn, on the strength of 2,033 tests / 50,587 assertions /
+26 skipped / 0 failures locally over `tests/Feature/StaffScope` with `tests/Feature/PlatformAdmin`, which is the pair the red job
+runs, but expected is not measured.
+
+## Round 20, third pass -- the one surface that can un-pay an order now says who did
+
+Card #283. `orders.payment_status` is written by four surfaces. Three belong to the SHOP and may only ever move it towards `paid`:
+`Vendor\Order\OrderController::updatePaymentStatus` refuses with its own sentence, `RestAPI\v2\seller\OrderController` with the condition
+round 18 put there, and `RestAPI\v3\seller\OrderController` at both of its writers. The fourth is the ADMIN panel, and it is the only
+surface that can take a recorded payment back out of the record. **That table was already driven** --
+`tests/Feature/Fulfillment/APaidOrderIsNotPutBackToUnpaidTest` holds it, including the admin's right pinned so no later reader harmonises
+it away, and both costs of a wrongly un-paid order measured: the customer's digital download is refused outright, and a third-party
+courier is dispatched to collect the whole amount in cash on an order already paid by card. What was missing was the other half of that
+right. `Order` is in no subject map `AuditTrail` watches, so no observer wrote a line, and the screen called nothing: the trail recorded a
+coupon's discount being edited and said **nothing at all** about a payment being un-recorded.
+
+**The decision, with its reason.** The power stays. A payment marked in error happens -- an offline transfer credited to the wrong order, a
+gateway note read twice -- and the person who has to correct it is the operator. Taking the right away would leave the platform with a
+column it can write and never unwrite, and the correction would be made in the database instead, where nothing records it at all. So the
+answer to "may an operator un-pay an order" is yes, and the answer to "may they do it untraceably" is no. This is not an open owner
+decision: the role difference was already a recorded choice in the code and this pass keeps it exactly as it was, adding only the line.
+No seller-facing surface was loosened, and none of the four existing refusals was touched.
+
+**What was built.** `app/Services/Fulfillment/OrderPaymentStatusByHand` (125 lines), reached from the admin action with `app()` and
+nothing else: `tests/Feature/Security/AnOrderUnPaidByHandRecordsItselfTest::test_no_surface_of_the_shops_reaches_the_recorder` asserts
+that the vendor panel and both seller API versions do not name it and still carry their own refusal. The line goes through
+`SensitiveAdminAction::performMoneyAction()`, which is the trade `AuditLogger::record()` was written for: the line is **unconditional**, so
+the gap closes on a shipping installation and not only on one that has turned a switch on, and only the REFUSAL sits behind
+`gcc.staff.sensitive_actions.money_required`, which ships off. The transaction is the recorder's own rather than
+`performMoneyAction()`'s, because that one opens none while the refusal is off -- the write and its line are atomic on every installation,
+and only whether a missing line may STOP them follows the switch.
+
+Two action names, not one: `order.payment_recorded_by_hand` and `order.payment_unrecorded_by_hand`, so a reader asking which orders were
+un-paid filters on the action rather than reading each payload. The market is the ORDER'S, read off its own snapshot the way
+`RefundController` reads it, because a panel request is bound to no storefront on purpose. A request posting the word the order already
+holds decided nothing and records nothing: this screen answers `status_change_successfully` to such a request and always has, and a line
+reading "paid to paid" would be noise in a trail somebody reads to answer a question.
+
+**Five teeth, each applied alone and each file restored byte-identical (`md5sum -c`: both OK).** Taking the recorder call out of the
+controller: 6 errors and 1 failure. Recording the no-op too: 1 failure. One action name for both directions: 1. Dropping the `country:`
+argument: 1. Replacing `performMoneyAction()` with a bare call, so the fail-closed mark is never taken: 1.
+
+**What this pass does NOT claim.** It does not change who may write the column, does not record the shop's three surfaces (they can only
+move it one way, and that is a different card if it is ever wanted), and raises no tracker criterion: G-14's audit-trail criterion is
+already MET with its own citations, and this is one more recorded action on a branch, not a claim about `main`.
+
+**The net caught one red, and it was the census, not the recorder.** The wide local run over `tests/Feature/Security`,
+`tests/Feature/Refund` and `tests/Feature/Fulfillment` -- 6,890 tests, 28,602 assertions, 69 skipped, 20m29s -- came back with exactly
+one failure, from `EveryReadOfAGuestBearingTableAsksBothHalvesTest`, naming `OrderPaymentStatusByHand.php:95`. The A2-10 census rooted
+statements on `Model::`, which matches a class-constant read as readily as a query; on a constant there is no statement to collect, so
+the reading ran on for up to 25 lines and judged what it found. Line 95 reads `Order::PAYMENT_STATUSES[0]` to pick between the two action
+names, and the audit context fourteen lines below carries `'customer_id' => ...` -- an array KEY in a `record()` call, not a filter.
+**Fifteen more constant reads were already in the source** before this branch (`Order::ORDER_STATUSES`, `Order::DELIVERY_CHARGE_RULES`,
+in both order panels and all three seller APIs) and were silent only because no `customer_id` happened to sit within the 25 lines after
+any of them: the shape was latent, and the collision was a matter of time. A query begins with a METHOD, which is camelCase here and in
+Eloquent, where a constant is upper-case -- so the root now requires a lower-case letter after `::`. Measured: **515 roots before, 499
+after, and every one of the 16 it stops counting is a constant read.** `Order::class` matches exactly as before, and 499 still clears the
+census's own `> 200` floor. Two rejected fixes, for the record: writing `'paid'` as a literal would put back the second copy of the status
+list that card #158 consolidated onto the model, and an entry in `WITHOUT_THE_FLAG_ON_PURPOSE` would keep a false reason alive, because
+that map is for real reads which need no flag. `test_a_constant_of_those_models_is_not_a_query_root()` pins both halves, and restoring the
+old root fails it AND brings the original red back.
+
+**The run table, with the tree quiet.** The nine files the wide net's three directories do not cover -- the Paymera callback, two Security
+market-bound files, all four `StaffScope` files (the directory whose omission made `273672fb` red) and both Storefront continuity files --
+394 tests, 18,631 assertions, 0 failures. `tests/Unit/Ci`: 423 tests, 77,227 assertions, 0 failures. The migration register did not move,
+because the census file already mentioned every column word the register counts. And `scripts/ci/language-files-unchanged.php`, which
+reads the WORKING TREE and so could not be believed while a phpunit process was live, ran on a quiet tree for the first time this round:
+*the run left resources/lang exactly as it was.*
+
+## Round 20, fourth pass -- the seller's two surfaces, and the guard that could not see a subscript
+
+Two cards of the admin/vendor twin family, both from `docs/gcc/tools/which_refusals_one_side_makes_alone.php`, and one new card the
+second one's own test found.
+
+**Card #284 -- the seller's spreadsheet of the order-transaction report.** Four call sites format this report's row. Three ask
+`TransactionReportService::getOrderTransactionListFormatedData()`: the seller's SCREEN, the admin's screen and the admin's spreadsheet.
+The fourth, `Vendor/TransactionReportController::orderTransactionExportExcel`, recomputed it inline in about forty lines, so a seller who
+opened their own screen and their own export side by side was shown two different reports -- and the export was the copy that was wrong,
+in both directions.
+
+TEN MONEY COLUMNS PRINTED ZERO. The document is shared by both panels' sheets and reads the SERVICE's field names. The inline copy set
+none of `product_discount`, `coupon_discount`, `referral_discount`, `discounted_amount`, `shipping_charge`, `edit_due_amount`,
+`edit_return_amount`, `deliveryman_incentive`, `admin_discount` or `vendor_discount`. Each read fell through to the `OrderTransaction`
+model, whose table carries none of the ten, and `orderMoney()` tolerates a null amount and prints the symbol with a zero -- not a 500
+anybody reports, but a sheet of zeros a seller has no reason to disbelieve. THE ONE FIGURE BOTH COPIES COMPUTED DISAGREED BY THE TAX: the
+inline seller net income was `order_amount + tax - admin_commission`, and the tax is the tax authority's money, which the service credits
+to nobody. The same copy caught only `delivery_type == 'self_delivery'` where the service also catches an order whose delivery type was
+never written, and never touched `shipping_cost` under in-house shipping, where the service takes it off the seller.
+
+The fix is the swap, not new arithmetic. Whether the service's own seller-income rule is RIGHT -- two of its terms are commented out --
+stays the owner's call, as round 18's card #237 recorded; what is settled is that the seller's two surfaces answer it the same way.
+
+**Why #237's guard missed it, which is the part worth keeping.** `test_the_rows_of_the_transaction_report_are_built_in_one_place` read
+the four files for `'vendor_net_income' =>`, an array literal. The surviving copy assigned by SUBSCRIPT,
+`$transaction['vendor_net_income'] = ...`, which that reading cannot see. **Measured: with the inline copy restored and the old
+literal-only reading, the guard PASSES.** It now asks for the field by either means of writing it. This is the second guard of this round
+whose reading was the thing at fault rather than the code it reads, after the A2-10 census and its class-constant root -- and in both
+cases the correction was to the reading, with a test pinning the shape that fooled it.
+
+**Card #285 -- the seller's product page.** Both halves of `Product/ProductController::getView` refused a product that is not there, so
+that row was about the WORDS: the admin's showed `product_not_found`, the seller's returned a bare redirect with no message of any kind.
+A seller following a stale link landed back on their own product list with nothing to say why, and so did a seller asking for a product
+that is someone else's -- that lookup is scoped on `user_id` and `added_by`, so it was never a leak, but the silence meant a product they
+may not see read exactly like one that no longer exists. The refusal stays BELOW the tax read rather than moving to the top as the
+admin's is, because the lookup it refuses on is the scoped one and its eager loads depend on that read; the one lookup that could be
+asked first also requires `status`, so refusing on it would take a seller's own OFF-SALE product away from them, and the view renders
+that page on purpose. Nothing in `resources/lang` moved: the key already has text in all seven locales.
+
+**Card #286, new, from #285's own happy-path test.** `Vendor/Product/ProductController::getView` ends by asking the reviews list for
+`getWebConfig(name: 'pagination_limit')`, and `ReviewRepository::getListWhere()` declares `string|int $dataLimit`. With that setting
+absent the page is a TypeError -- card #245's family at a line that card did not reach. Reproduced here before the fixture seeded the
+setting. What is NOT yet measured, and is the card's first task: how many other call sites hand that same null to a non-nullable
+`$dataLimit`.
+
+**The runs.** `tests/Feature/Reports` 91 tests / 253 assertions; `tests/Feature/Catalog` 1,002 / 2,832; `tests/Unit/Architecture` with
+`Storefront/OrderCurrencyOnEverySurfaceTest` 617 / 2,708; `tests/Unit/Ci` 423 / 77,231 -- no failures anywhere, and the migration
+register did not move for either card. Six teeth in all: five for #284 (the inline copy restored, 2 failures; the tax added back, 1; only
+a named self-delivery charged the courier's fee, 1; a column dropped from the row, 1 error and 1 failure; in-house shipping not taken off
+the seller, 1) and one for #285 (the sentence taken back out, 3). Every file restored byte-identical.
+
+### Round 20, fifth pass -- one reader for how many rows a page holds (card #286)
+
+**The census #286 asked for, taken. It is 68 sites, not the 35 the card first wrote, and they fail in four different ways.**
+`pagination_limit` is a `business_settings` row nothing seeds: it exists only once an operator opens Business Settings and saves that
+page, so on a fresh installation `getWebConfig(name: 'pagination_limit')` returns NULL. What that null did depended entirely on where it
+was handed to:
+
+| shape | sites | what the absent setting did |
+| --- | --- | --- |
+| `dataLimit: getWebConfig(name: 'pagination_limit')` | 36 | `null` to a non-nullable `int\|string $dataLimit`: TypeError, so a 500 |
+| `dataLimit: getWebConfig('pagination_limit')` | 25 | the same 500 |
+| `->paginate(getWebConfig(name: 'pagination_limit'))` | 5 | Eloquent reads `?int $perPage = null` as "the model's own", so the list quietly answered 15 rows instead of the shop's size |
+| `->paginate(perPage: getWebConfig(...))` | 1 | the same quiet 15 |
+| `(int)(getWebConfig(...) ? getWebConfig(...) : 20)` | 1 | floored at TWENTY, and read the setting twice to do it |
+
+That last row is `Admin/Settings/DeliveryRestrictionController`, and it is the one worth reading twice: the method floors the figure at 20
+on line 59, and the `dataLimit:` read eleven lines below it, in the same method, floored at nothing at all. One method, two answers to one
+question, neither of them the application's own.
+
+**The first grep missed one of its own shapes.** `dataLimit:getWebConfig(name: 'pagination_limit')` -- no space after the colon, in
+`Vendor/DeliveryMan/DeliveryManWalletController` -- is not matched by a pattern written with the space, which is how a 36th site read as
+35. The census here is token-based for that reason: it walks PHP tokens, finds `getWebConfig` calls whose first argument is the setting,
+and so cannot be fooled by whitespace, and does not read a mention inside a comment or docblock as a read.
+
+**A second reader, which was never broken and was still the problem.** `Helpers::pagination_limit()` queried `business_settings` itself
+and fell back to a 25 written into its own body. Its twelve `->paginate()` callers always got the right figure. But it meant the
+application held three answers to one question -- the owner's, the helper's, and the 20 -- two of which disagreed with the third, and the
+figure was written down in three places. It now delegates to the owner, so the setting is read once and the floor is written once.
+
+**What was built.** `PagedList::sizeOrTheShopsDefault()` already existed: card #245 built it for exactly this and reached five sites. It
+gained `mixed $asked = null`, so a site that names no size of its own asks with no argument at all, and all 68 now do. Card #245's five
+callers still pass `$request['limit']` and are untouched. `getListWhere()`'s parameter was NOT widened to accept null: that is card
+#160's recorded anti-pattern, 243 repository methods declare it non-nullable, and the type is what caught this.
+
+**One behaviour change, recorded rather than hidden.** On a shop with no page size saved, the delivery-restriction screen used to page by
+20 and now pages by 25. Every other screen's figure is unchanged where the setting is present, and the four shapes above all answered
+differently where it was absent, so there was no single prior behaviour to preserve.
+
+**The runs.** `tests/Unit/Architecture/EveryPageSizeComesFromTheOneOwnerTest` 5 tests / 17 assertions;
+`tests/Feature/Catalog/AProductPageIsServedWhereNoPageSizeIsConfiguredTest` 6 / 19. Four teeth, each applied alone and restored
+byte-identical: the seller's product page reading the setting raw again gave the TypeError verbatim --
+`ReviewRepository::getListWhere(): Argument #5 ($dataLimit) must be of type string|int, null given ... ProductController.php on line
+540` -- plus 2 failures; the helper querying the table again, 2 failures; one module site left raw, 1; a file calling the owner without
+importing it, 1 on the import guard. `php -l` clean on all 44 files touched.
+
+### Round 20 — the matrix that finally landed, on a head nineteen commits back (card #283)
+
+A `check_suite.completed` event arrived for `eec99f39`, which is **not** the pull request's head. Checked against the
+primary source before acting on it: PR 229 reports `head: b18e7f46`, `merge_commit_sha: abcae006`, so it is neither. It is
+**this branch's own commit of 04:51**, `A handoff for this stretch: the run that proved rows, and the merge nobody noticed`
+— nineteen commits behind the current head. A matrix queued hours ago had simply finished draining.
+
+**It is the first near-complete matrix of the round, and the run that produced it has no failures at all.** The figures
+first recorded here — 68 success, 27 cancelled, 5 skipped, 0 failure — came from `/commits/{sha}/check-runs`, which answers
+`filter=latest`: one check run per **name**, chosen by recency across **both** of this commit's check suites. That blend
+belongs to no single run, and it is why a failure that exists on this sha does not appear in it. Corrected below, per run,
+from `/actions/runs/{id}/jobs`.
+
+**`workflow_dispatch` run 49215386150 — the green matrix:**
+
+| conclusion | count | what they are |
+| --- | --- | --- |
+| success | 60 | **28 MariaDB 11.4.2 shards, 23 MySQL 8 shards**, 4 SQLite chunks (PHP 8.2 and 8.3 × two chunks), and 5 meta-guards: PHP syntax 8.2 and 8.3, `No secret or personal data added`, `Every Arabic line added is on the reader's list`, `What this change can affect` |
+| skipped | 5 | the three `pull_request`-only jobs, and the two this dispatch did not ask for |
+| failure | **0** | — |
+
+**`pull_request` run 49215351895 — the same sha, the same tree:** 23 success, 39 cancelled, 2 skipped, and **1 failure,
+`Deployment overlay (artifact, deploys nothing)`**. The engine shards it had running were cancelled by the next push; the
+dispatch run above is the one that was left alone to finish.
+
+So both real engines ran on this branch's code and passed. Earlier passes of this round recorded that no complete matrix had
+been read; what had actually been read was a series of heads whose matrices were cancelled by the next push before the engine
+shards finished. The engine coverage was there to be had, on the one head that was left alone long enough.
+
+**What this head's tree does and does not cover.** The commit is documentation-only against its parent, but the suite runs
+the whole tree at that point, which is the branch through `fc72e991` — every card up to #282. It does **not** cover the code
+of cards #284, #285 or #286, all of which landed after it. Those have the local runs recorded above and a matrix still
+building on `b18e7f46`.
+
+**Why the overlay check skipped here — and the correction of what this section first said.** This section first recorded
+that the skip came from `.github/workflows/ci.yml:195`, `if: needs.decide.outputs.documentation_only != 'true'`, gating "the
+five deployment jobs", and called it a mechanical confirmation. **Both halves of that are wrong**, and the evidence that
+breaks them sits on this very commit. The next wake supplied it: the overlay reported `failure` on `a4938e99`, which is
+itself documentation-only against its parent — impossible under the explanation recorded here.
+
+- **Line 195 gates the test matrix, not the deployment jobs.** `documentation_only` is the condition on `${{ matrix.group }},
+  ${{ matrix.engine }}` (195) and on six further test jobs (636, 795, 930, 999, 1084, 1160). No deployment job reads it.
+- **The overlay's only condition is the event.** `ci.yml:574` — `if: github.event_name == 'pull_request'`. The same holds for
+  `Saudi baseline expectations unchanged` (435) and `What this change asks of a deployment` (615). The other two of the
+  supposed five are gated on dispatch inputs: `inputs.rehearse_release_stages` (493), `inputs.measure_alter_time` (525).
+- **`eec99f39` both skipped it and failed it, on one tree.** The dispatch run skipped the overlay because a dispatch is not a
+  pull request. The pull-request run on the same sha **ran it, and it failed**. One commit cannot be documentation-only in
+  one run and code-bearing in the other, so documentation-only never decided this.
+- **And it could not have.** The `decide` job (40–71) sets `BASE: github.event.pull_request.base.sha` — **main**, not the
+  commit's parent — then diffs `"$BASE...HEAD"`. Every head of this branch carries code against main, so `documentation_only`
+  is `false` on all of them; on a non-pull-request event `BASE` is empty and the job prints `documentation_only=false`
+  outright. There is no head of this branch on which that output is `true`.
+
+What survives is the conclusion, now resting on the right mechanism: the overlay runs on every pull-request head of this
+round and fails there on the baseline backlog PR 229's comment **7676025028** describes; it is absent from dispatch runs
+because it is a pull-request-only job. Nothing in this branch's own code decides it either way.
+
+### Round 20, sixth pass — the five throttle figures, checked as the screen already says they are (card #287)
+
+`SystemLoginSetupController::updateOtpSetup` took a plain `Request` and wrote five security settings straight out of it:
+`maximum_otp_hit`, `otp_resend_time`, `temporary_block_time`, `maximum_login_hit`, `temporary_login_block_time`. No FormRequest,
+no inline check. Its own form declares `required` and `min="0"` on every one of them and carries a `data-required-msg` key for
+each, so the screen named four refusals and applied none — the shape of #175 (the login-URL screen), #199 and #207 (the two
+product forms), and the figure family of #163, #166 and #173.
+
+**What the gap let through, measured rather than reasoned about.**
+
+| posted | stored | what the gate then does |
+| --- | --- | --- |
+| `abc` | `abc` | `getWebConfig(name: 'maximum_otp_hit') ?? 5` answers `'abc'`, and the verify path's `$verificationData['otp_hit_count'] >= $maxOTPHit` is an integer against a non-numeric string, which PHP 8 settles as a string comparison: `'1' >= 'abc'` is false. The attempt block stops being reached. |
+| `-5` | `-5` | a block length that had already run out when it was written |
+| (absent) | NULL | the one case that was already safe: every read falls back to its own documented default on NULL |
+
+**The fix is the form's own bounds, not new ones.** `app/Http/Requests/Admin/OtpSetupRequest.php` asks
+`required|integer|min:0` of the two counts and `required|numeric|min:0` of the three times the form offers at `step="0.01"`,
+and gives `required` the five keys the form itself renders. `integer` and `numeric` carry more weight here than they look:
+without them Laravel's `min` measures a STRING, so `-5` has length 2 and passes — which is #208's family, a figure bounded by
+its character count, and tooth 2 below shows it.
+
+`messages()` gives wording to `required` alone. `integer`, `numeric` and `min` are left to the framework's own `validation`
+lines rather than five more keys to translate. Only `resources/lang/en/validation.php` exists, so those sentences reach a
+reader in another locale in English — which is where every other request class in this application already stands, and not
+something this change introduces.
+
+**Zero is still storable, deliberately, and that is the pass's other finding.** `UpdateClass.php:191-195` seeds all five at
+`0` for version 14.0, and `getOtpSetupView`'s `?? 0` posts `0` back when an operator opens the screen and presses Save
+without changing anything. On `0` the gates go quiet: `OneTimeCodeBlock::blockLength()` falls back to its default of 5 on
+NULL and on the empty string but not on `0`, and the verify path's `Carbon::parse($row['updated_at'])->diffInSeconds() <
+$maxOTPHitTime` is `positive < 0`, which Carbon 3.12.3 never satisfies. So the resend gate reads every row as unblocked and
+the attempt block is never reached.
+
+That is **pinned as characterisation and reported, not changed**, for the reason an earlier pass gave for the adjacent gap in
+`OneTimeCodeAttemptLimitTest::test_current_behaviour_attempts_spread_wider_than_the_resend_window_never_reach_the_block`:
+making `0` mean "use the default" changes which requests are refused on a live installation. Whether `0` ought to mean "off"
+— nothing in the code implements an "off", and `maximum_otp_hit = 0` reads as "every attempt is already too many" while
+`otp_resend_time = 0` reads as "never block", so the two cancel by arithmetic rather than by design — is the owner's
+decision and is named as this card's next task.
+
+**Driven.** `tests/Feature/Security/TheOtpThrottleFiguresAreCheckedTest.php`, 25 tests / 35 assertions. Five teeth, each
+measured by breaking the fix and restoring it (md5 verified both files back):
+
+| tooth | failures |
+| --- | --- |
+| the screen takes a plain `Request` again | 1 — the signature case alone |
+| the counts stop asking for a number | 11 — 5 word, 5 negative (because `min` then measures the string), 1 fraction |
+| the floor of zero goes | 5 — the negative cases |
+| `required` becomes `nullable` | 5 — the required cases |
+| one refusal says another field's sentence | 1 — the message case alone |
+
+Also corrected: `OneTimeCodeBlock`'s docblock cited `OneTimeCodeBlockTest`, which is in no test file. The pin it names is
+`tests/Feature/Security/OneTimeCodeResendBlockTest::test_current_behaviour_a_block_lasts_as_many_seconds_as_the_setting_names_minutes`.
+#115's family, one line.
+
+**Next task for #287:** decide whether `0` in these five figures should mean "the throttle is off" — which needs an explicit
+switch and a branch that reads it, not a figure that disables the gate by accident — or be refused outright with `min:1` and
+the form's `min` raised to match. Either way it changes which requests a live installation refuses, so it is the owner's
+call, not a session's.
+
+---
+
+## Round 20, seventh pass — one reader for the resend interval, and the figure the apps are told (card #288)
+
+**Head at the end of this pass: `dc14aeaa2f3ca39acccb543f0e8ec4e5bf0ff606`**, read back from GitHub with
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/<branch> --jq '.object.sha'` and EQUAL to local. 69 commits ahead of
+`origin/main` (`47b612a9`). Working tree clean.
+
+**The census.** `getWebConfig(name: 'otp_resend_time')` was read **46 times, in 34 lines, across 12 files** of `app/`, with
+three different fallbacks for the one setting:
+
+| shape | reads | what an absent row gave it |
+| --- | --- | --- |
+| `... ?? 60` | 15 | sixty seconds — among them `RestAPI/v1/ConfigController:262`, the figure a mobile app is TOLD to count down |
+| `getWebConfig(...) > 0 ? getWebConfig(...) : 0` | 12 | nought: no wait at all, and the setting read twice to decide it |
+| `... ?? 1` | 7 | ONE second — five of them the server paths that refuse an early resend |
+
+`installation/backup/database.sql`, the baseline every fresh install is built from, carries **no row** for the setting
+(`grep -c` returns nothing), and the only code that writes one unasked is `app/Traits/UpdateClass.php:192`, inside
+`if ($versionNumber == '14.0')`, which is an UPGRADE path. So the no-row case is the fresh install, not an edge: the app
+showed a customer sixty seconds while the server let the next code be asked for after one.
+
+An installation that DID take the `14.0` branch holds a row of **`0`** — `businessSettingGetOrInsert` seeds nought, not a
+working figure — and on such a row all three shapes already answered nought (`0 ?? 60` is `0`, because `??` catches only
+null). That is why the zero decision #287 handed to the owner is not a rare mis-entry: on every upgraded installation it is
+the stored state.
+
+**Built.** `app/Services/Identity/OneTimeCodeResendInterval.php`, a `#[Singleton]` beside `OneTimeCodeLifetime` and
+`OneTimeCodeBlock`. `WHAT_THE_APPS_ARE_TOLD = 60`, the figure the endpoint already published and the one the operator's own
+screen suggests. `seconds()` answers the published figure on NULL and on the empty string, floors a negative at nought —
+which the twelve ternary reads did and the fifteen `?? 60` reads did not — and leaves a stored zero as zero, deferring to
+#287's pinned decision rather than taking it. All 34 lines in the 12 files routed to it; the import added once per file in
+sorted position; no raw read of the setting left in `app/` or `Modules/`.
+
+**Deliberately not done, and recorded in the owner's docblock.** Fourteen call sites still write
+`Carbon::parse($row->created_at)->diffInSeconds() < $interval` and `$interval - Carbon::parse(...)->diffInSeconds()` by
+hand, and seven more reuse the same figure for a different question — the window in which `maximum_otp_hit` attempts must
+land for a block to be armed. Collapsing the first fourteen is not a rename: Carbon 3.12.3 signs and **floats** that
+difference, measured here as `30.001262`, so `60 - $elapsed` is `29.998738` and the three sites that concatenate it tell a
+customer to "please try again after 29.998738 seconds" (`CustomerAPIAuthController:247,332`, `CustomerAuthController:111`,
+`SocialAuthController:186,332`). `CarbonInterval::seconds(29.998738)->cascade()->forHumans()` prints "29 seconds" where the
+true remainder is thirty. That is a change to what a customer reads and wants a test that names it, so it is card #289 and
+not a side-effect of giving the setting a reader. `tooSoonAfter()` and `remainingSecondsAfter()` were written for it and
+then **removed** rather than left uncalled: dead code under this repository's own standards.
+
+**Driven.** `tests/Feature/Security/OneTimeCodeResendIntervalTest.php` (13 cases) and
+`tests/Unit/Architecture/EveryResendIntervalComesFromTheOneOwnerTest.php` (5 cases, a token-walking census over `app/` and
+`Modules/` that is blind to docblocks, comments and the eight `$otp_resend_time` variables). Seven teeth, each measured by
+breaking the fix and restoring it from a byte snapshot (`md5sum -c` OK on every file afterwards):
+
+| tooth | failures |
+| --- | --- |
+| a controller reads the setting itself again | 1 — the census |
+| the endpoint publishes a figure of its own again | 3 — the census, its own test, the file list |
+| a caller loses its import | 1 — the import case |
+| the published figure becomes one second | 2 — the no-row case and the sixty case |
+| the floor at nought is dropped | 2 — the two negative cases |
+| an empty value stops reading as no figure | 1 — the empty case |
+| the website's resend gate reads it raw with `?? 1` | 2 — the census and the new HTTP driver |
+
+**One existing test moved, because the change is real.**
+`CustomerPasswordResetWebTest::test_the_code_sent_again_by_the_website_resets_the_password` travelled **two seconds** before
+resending, which cleared the `?? 1` that path used to read; it now travels the interval. A new case,
+`test_a_resend_inside_the_interval_sends_no_second_code`, pins both halves: two seconds later nothing is texted, and after
+the interval the second code is. That is the HTTP-level driver for the whole card.
+
+**Nets.** 210 tests / 967 assertions on the one-time-code family plus `tests/Unit/Security`; 565 / 2,368 / 150 skipped on
+`tests/Unit/Architecture`; 290 / 1,652 / 9 skipped on the customer-auth and registration net; 161 / 465 on the
+configuration-endpoint and digital-files net. 0 failures anywhere. Four gates green on `dc14aeaa`.
+
+**Next task for #288:** nothing. The card is closed. Its successor is **#289**, the float in the remaining-time message.
+
+---
+
+## Round 20, eighth pass — whole seconds, not 29.998738 of them (card #289)
+
+**Head at the end of this pass: `563f43cbeb1bd56fe5133fbd371c4b38749c2eb9`**, read back from GitHub and EQUAL to local.
+71 commits ahead of `origin/main` (`47b612a9`). Working tree clean.
+
+**The measurement.** Carbon 3.12.3 signs and FLOATS `Carbon::parse($row->created_at)->diffInSeconds()`. Measured with
+`php -r` on a row written thirty seconds earlier: `float(30.001262)`. So the fourteen hand-written remainders
+`$interval - $elapsed` were `29.998738`, and:
+
+| what the site did with it | sites | what a customer got |
+| --- | --- | --- |
+| concatenated it into a sentence | 5 | "please try again after **29.998738** seconds" |
+| `CarbonInterval::seconds(...)->cascade()->forHumans()` | 9 | "**29** seconds", for a wait of nearly thirty — obey it and the gate is still shut |
+
+The five: `RestAPI/v1/auth/CustomerAPIAuthController` (three), `Customer/Auth/CustomerAuthController`,
+`Customer/Auth/SocialAuthController` (two).
+
+**Built.** `OneTimeCodeResendInterval::remainingSecondsAfter(mixed $issuedAt): int` and `tooSoonAfter(mixed $issuedAt): bool`.
+`remainingSecondsAfter` rounds **up** — the gate opens when the elapsed count REACHES the interval, so 29.998738 is a wait of
+thirty whole seconds and truncating it to 29 is the one answer that lies. `tooSoonAfter` keeps the `<` all fourteen sites
+compared with, so **which requests are refused does not move**: at an elapsed count of exactly the interval the measurement
+is a hair negative (`-1.9999999999243E-5`) and the gate opens, as before. Carbon's sign is kept rather than taken as an
+absolute: a future-dated row still reads as more than the interval, exactly as the replaced arithmetic did.
+
+**One deliberate loosening**, driven and recorded in the method's own docblock: a row with NO issue time answers nought
+instead of the full interval. `Carbon::parse(null)` and `Carbon::parse('')` both return the present moment (measured), so
+the replaced arithmetic read such a row as "issued just now" on every call and the code could never be asked for again —
+and only a resend would write the missing timestamp. The attempt counter is a separate gate and is untouched.
+
+**Left alone, now named.** Seven reads of the same setting ask whether `maximum_otp_hit` attempts all landed inside this
+window, which arms a temporary block. `THE_FILES_THAT_MAY_STILL_MEASURE_THE_WINDOW` in the census lists their five files
+with the reason, and the census FAILS if one of them stops doing it — so the exemption cannot quietly become stale.
+
+**Tidied with it:** two interval assignments that nothing read any more (`OrderController:885`, `WebController:1717`), the
+two stale `//minute` and `//second` comments on the live assignments, and one `use Carbon\Carbon;` left unused in
+`RestAPI/v1/auth/ForgotPasswordController`.
+
+**Driven.** `OneTimeCodeResendIntervalTest` 21 tests / 34 assertions (8 new);
+`EveryResendIntervalComesFromTheOneOwnerTest` 7 / 26 (2 new). Five teeth, each restored from a byte snapshot with
+`md5sum -c` OK afterwards:
+
+| tooth | failures |
+| --- | --- |
+| the remainder is truncated again instead of rounded up | 3 |
+| the row with no issue time loses its guard | 2 |
+| the gate closes on a code issued exactly the interval ago | 6 |
+| the remainder is handed back as a float | 7 |
+| one gate works the arithmetic out by hand again | 1 — the census |
+
+**Nets.** 616 tests / 2,876 assertions / 9 skipped on the one-time-code, customer-auth, registration, marketing and
+storefront-sign-in net plus `tests/Unit/Security`; 567 / 2,372 / 150 skipped on `tests/Unit/Architecture`; 53 / 227 on the
+configuration-endpoint net. 0 failures. Four gates green on `563f43cb`.
+
+**Next task for #289:** nothing. The card is closed.
+
+---
+
+## Round 20, ninth pass — a KYC document filed under a type the gate can read (card #290)
+
+**Head at the end of this pass: `f4160c2c6b46e9ff134f4c5215dcc69a46e583e5`**, read back from GitHub and EQUAL to local.
+74 commits ahead of `origin/main` (`47b612a9`). Working tree clean.
+
+**The defect.** `SellerVerificationService::overallStatus()` groups a seller's documents by `document_type` and asks
+`$byType->get($type)` for each type `requiredDocumentTypes()` names — so the word a seller files under has to be the word
+the required list uses, character for character. Both submit paths asked for `required|string|max:60`:
+
+| surface | file | line |
+| --- | --- | --- |
+| vendor panel | `app/Http/Controllers/Vendor/Marketplace/SellerVerificationController.php` | 55 |
+| seller app (v3) | `app/Http/Controllers/RestAPI/v3/seller/SellerVerificationController.php` | 63 |
+
+So `Identity`, `id card` or `passport` were accepted, stored, listed for the admin and approvable, and the seller stayed
+`unverified` however many documents were approved. With `require_kyc_for_payout` on, `isPayoutEligible()` stayed false with
+every document approved and nothing on any screen saying why. The vendor's own form already knew the answer and could not
+enforce it: `<input list="required-doc-list">` is a **datalist**, which suggests — the browser submits whatever is typed.
+The seller app has no form of its own at all.
+
+**Built.** `SellerVerificationService::documentTypeRule(): array`, the one place either surface asks:
+
+```php
+return $required === []
+    ? ['required', 'string', 'max:60']
+    : ['required', 'string', 'max:60', Rule::in($required)];
+```
+
+The empty branch is deliberate and documented in the method: an empty `kyc_required_documents` means "require nothing",
+`overallStatus()` answers `not_required`, and a `Rule::in([])` would refuse every submission instead of none. Both
+controllers now ask `$this->verification->documentTypeRule()`, and the vendor form offers the required list as a `<select>`
+where it is non-empty, keeping the free-text box only where nothing is required.
+
+**The register that was wrong, not stale.** The two `document_type` entries came out of
+`EveryUnboundedWordIsAccountedForTest::ACCOUNTED_FOR`, where they had been excused because "the documents a market requires
+differ per market". That is an argument for taking the vocabulary **from** that market's own list, not for taking any word
+at all, and the register now says so at the position the excuse stood. The census tool
+(`which_words_one_side_bounds_alone.php`) answers 6 fields where it answered 7.
+
+**Driven.** `Tests\Feature\Security\AKycDocumentIsFiledUnderATypeTheGateCanReadTest`, 15 tests / 39 assertions, both
+surfaces in one class: `VendorPanelTestCase` for the panel, the same world plus an `auth_token` column for the v3 API. The
+table has no migration in this repository (the installation dump owns it, and the service guards every read on
+`Schema::hasTable`), so the case builds it from the model's own fillable list and casts. Five teeth, each restored from a
+byte snapshot with `md5sum -c` OK afterwards:
+
+| tooth | failures |
+| --- | --- |
+| the vendor panel asks `string\|max:60` again | 1 |
+| the seller app asks `string\|max:60` again | 2 |
+| the empty-required-set branch is dropped | 3 |
+| the length bound is dropped where nothing is required | 2 |
+| the form goes back to suggesting with a datalist | 1 |
+
+**Net.** The mechanical net (`which_tests_name.php`): 897 tests / 78,565 assertions / 0 failures, after regenerating
+`docs/gcc/MIGRATION_REGISTER.md` — the new test file joined the file counts of two columns (`expires_at`, `granted_by`),
+which is the generator's own output and nothing else. Four gates green on `f4160c2c`.
+
+**Next task for #290:** nothing. The card is closed. The one thing it did NOT settle, and is not a defect of this change:
+`seller_verification_documents` has no migration in this repository, so nothing in CI builds the production shape of the
+table and every case that needs it infers one.
+
+---
+
+## Round 20, tenth pass — the two reds CI found, on heads this round had already left behind (card #291)
+
+**Head at the end of this pass: `d42b91cf41565acbfda15fc911b8ded8cb847c97`**, read back from GitHub and EQUAL to local.
+76 commits ahead of `origin/main` (`47b612a9`). Four gates green on it.
+
+Dispatch run **49244038982** (head `027eb184`, started 08:25:50Z) reached **6 failures / 41 success / 5 skipped** with 13 jobs
+still running. All six reduce to **two** causes, and neither is in the work of the pass that was running when they appeared:
+
+| cause | jobs |
+| --- | --- |
+| a register naming a file that had stopped naming the column | SQLite `storefront-security-channels` on PHP 8.2 and 8.3; strict-mode storefront MariaDB; marketplace-and-ledger MariaDB |
+| the `taxes` fixture declaring one column of production's seven | Catalog on MariaDB 11.4.2; Catalog on MySQL 8 |
+
+**The register (`6b70ac24`).** `OrderStorefrontSnapshotTest::test_this_service_is_the_only_place_in_the_application_that_names_the_rate_column`
+named `Vendor/TransactionReportController.php`, which stopped naming `orders.currency_rate` at `67c9da8c` — the commit that
+collapsed its forty inline lines into `TransactionReportService`, which is in the register itself and reads the rate for it now.
+The entry came out with the reason and the commit written where it stood. Worth saying what the failure caught, because this
+direction of a census reads as bookkeeping: the list is only a guarantee while a name that LEAVES it fails here too.
+
+**The fixture (`d42b91cf`).** `Modules/TaxModule/app/Traits/VatTaxManagement.php:44` asks
+`Tax::where(['is_active' => 1, 'is_default' => 1])`. `BuildsProductCatalog` and `RunsBulkImport` declared `taxes` with `id`
+alone, so on MySQL that is `Unknown column 'is_active' in 'where clause'` and on SQLite it is no error at all: with no column
+of that name in scope the engine reads `"is_active"` as a string literal. Eleven fixtures declared the table, in **seven**
+shapes:
+
+| what was declared | fixtures |
+| --- | --- |
+| production's seven, correctly | `StorefrontTaxCommandTest` |
+| six: production's minus `country_code` | `BuildsStorefrontAddressSchema` |
+| the same six with `decimal(8, 2)` — six decimals narrower than `double(23, 8)` | `SellerMarketGateCoversTheWholeSellerApiTest` |
+| the same six with `decimal(8, 3)` | `StorefrontTaxApproveCommandTest`, `StorefrontTaxReadinessTest` |
+| the same six with `is_default` defaulting **true** where production defaults **false** | `TaxReportsNeedNoLooseSqlModeTest` |
+| two: `id`, `is_active` | `ProductExportCountryTest`, `BulkImportTargetsAChosenCountryTest`, `StaffBulkImportTest` |
+| one: `id` | `BuildsProductCatalog`, `RunsBulkImport` |
+
+`Tests\Support\TaxesTable` now owns it, beside `SystemTaxSetupsTable` and `DigitalProductVariationsTable` and built the same
+way: `declare()` with production's shape, `createOnceAndWiden()` for the fixture that gets there second. `name` is NOT NULL as
+production has it; the one insert in the tree that omitted it (`RunsBulkImport`, three `['id' => n]` rows) names its rows, and
+it is the one column the widening will not add to a table that already stands.
+
+**Measured on a real engine, locally.** MariaDB 10.11.14 was started in this container and `phpunit.mysql.xml` pointed at it,
+which is how CI runs these jobs. The two formerly-erroring classes: **12 tests, 32 assertions, green**. The tooth put the
+one-column table back and ran both engines in one pass: MariaDB gave CI's exact `Unknown column 'is_active' in 'WHERE'`, SQLite
+passed 12/12. `BuildsProductCatalog` was restored from a byte copy and checksummed.
+
+Then the whole group, not just the two classes that erred: `tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme`
+-- the three directories CI hands that job -- on the same MariaDB, through `phpunit.mysql.xml`: **1,148 tests, 3,274
+assertions, 0 failures and 0 errors** in 6 min 10 s, with one skip and the one pre-existing PHPUnit deprecation. That is the
+measurement that answers CI's two Catalog jobs, which reported eight errors each; the eight are gone and the other 1,146 cases
+in those directories did not move.
+
+**Next task for #291:** nothing of the fix. What it leaves open is the guard: no test compares a fixture's declaration of a
+table against the migration that owns it, which is why seven shapes could stand. The three owner classes are the pattern a
+guard would check against, and there is now a third one to check.
+
+---
+
+## Round 20, eleventh pass — one guard for every owned table, in place of a fourth copy (card #292)
+
+**Head at the end of this pass: `6743102c56d7875339a99a666db42aead1541fea`**, read back from GitHub and equal to local, 77 commits
+ahead of `origin/main`. All four gates green on it.
+
+Card #291 named this as what its fix left open: *no test compares a fixture's declaration of a table against the migration that
+owns it, which is why seven shapes could stand.* Reading the tree first corrected the shape of the answer. Four classes in
+`tests/Support` already own a table outright -- `SystemTaxSetupsTable` (#240), `DigitalProductVariationsTable` (#241),
+`ProviderFulfillmentsTable` (#264) and `TaxesTable` (#291) -- and three of them already had a guard of their own,
+`OneFixtureDeclares<Table>Test`, around 180 lines each asking the same four questions. `TaxesTable`, a day old, had none: a
+twelfth fixture could have declared `taxes` for itself and every test would still have passed.
+
+So the questions that are the SAME for every owner are now asked once, in
+`tests/Unit/Architecture/EveryTableAnOwnerClassOwnsIsOwnedInFactTest`, over whatever owners the tree holds -- discovered by
+reading `tests/Support/*.php` for `public static function declare(Blueprint $table)` plus an entry point, so a fifth owner is
+covered the day it lands and no fourth copy is written:
+
+| the question | what it catches |
+| --- | --- |
+| the owners are found, and each names one table | a renamed method or moved directory leaving a guard that iterates over nothing |
+| no other file under `tests/` declares an owned table | the twelfth fixture; allowances are the three per-table guards, which plant narrow tables on purpose |
+| every column an owner declares is one its migration declares | an owner inventing `tax_percentage` where production has `tax_rate` |
+| a narrow table built FIRST ends with the owner's whole shape | the shadowing itself, with the gap stated: `taxes.name`, `digital_product_variations.product_id` |
+| every owner is called by something | an owner nobody uses, and fixtures declaring its table some other way |
+
+**What it deliberately does not ask.** The type, width and nullability of a column: `HarnessColumnTypesMatchProductionTest`,
+`TheHarnessKeepsLaravelsStringLengthTest` and `FixturesKeepProductionsNullabilityTest` already hold `tests/Support` to
+production's own, through the shared rules in `Tests\Support\ColumnTypeFidelity`, and a second copy of those rules is what that
+class exists to prevent. And whether an owner declares EVERY production column: `ProviderFulfillmentsTable` leaves out the money
+block, whose precision one migration states and another widens, and `generation`, so a test may hold two shipments of one order.
+A narrower owner is a decision, and that class states its own.
+
+One reading correction worth recording: `ColumnTypeFidelity::production()` cannot see `id`, `created_at` or `updated_at`,
+because `$table->id()` and `$table->timestamps()` name no column for a scanner to read. Measured: `taxes` reports five columns,
+not seven. The guard exempts those three by name, with the reason.
+
+**Five tests, six assertions, green. Six teeth, every file restored from a byte snapshot and checksummed:**
+
+| tooth | result |
+| --- | --- |
+| a fixture declares `taxes` again | 1 failure |
+| `name` taken off `TaxesTable::declare()` | 1 |
+| `product_id` added to `WIDENABLE` **with an `addOne()` arm**, so it is really added | 1 |
+| an invented column `tax_nickname` | 2 (invented, and the shape no longer whole) |
+| `declare()` renamed, so discovery goes quiet | 1 |
+| a fifth owner class nobody calls | 1 |
+
+The third tooth is the one worth noting: putting `product_id` in `WIDENABLE` alone changed nothing, because `addOne()`'s `match`
+has a `default => null` arm. The first attempt measured the tooth, not the guard, and was corrected rather than reported.
+
+**Next task for #292:** none of its own. The three per-table guards now overlap this one on three of their cases; collapsing
+them to the table-specific facts they alone carry (the wrong defaults two fixtures inherited, the seeded row, the completeness
+each table needs) is a tidy-up, not a gap, and it would trade a working guarantee for tidiness if done carelessly.
+
+---
+
+## Round 20, twelfth pass — a KYC submission nothing could hold, and the file it left behind (card #293)
+
+**Head at the end of this pass: `16dcc91b5cfe33b9a458e69936d0e19f439c4efb`**, read back from GitHub and equal to local, 79
+commits ahead of `origin/main`. All four gates green on it.
+
+`seller_verification_documents` is one of the tables that arrive with the installation dump rather than with a migration of this
+repository -- card #290 recorded that as open, and it is why nothing in CI builds its production shape. The codebase treats its
+absence as a real state wherever it READS it: `SellerVerificationService::documentsFor()` answers an empty collection,
+`SellerCenter\Counts` leaves the pending badge at zero, the admin list runs no query. The WRITE asked nothing. `submit()` went
+straight to `SellerVerificationDocument::create()`, which on such an install is `SQLSTATE[42S02] Base table or view not found`
+-- a 500 on both of its callers, the vendor panel's `store()` and the seller app's `submit()`, which are the only two there are.
+
+**The 500 was the smaller half.** Both controllers call `storeDocumentFile()` FIRST and `submit()` second, so by the time the
+insert failed the seller's upload was already on the private `local` disk under a high-entropy name. No row would ever name it
+and nothing sweeps that directory, so every retry left another copy of up to 5 MB behind.
+
+The fix follows the idiom `Storefront\ShippingRuleDrafts` already uses for its own absent table -- `available()` plus a refusal
+carrying a language key -- in three places, each for its own reason:
+
+  * the service answers `available()`, reading the same `Schema::hasTable` its reads do, and `submit()` throws
+    `RuntimeException(self::NOT_AVAILABLE)` when it is false, so a caller added later cannot reach `create()` either;
+  * both controllers ask BEFORE storing the file -- a toast and `back()` on the panel, a 403 carrying the same `errors` shape
+    `Helpers::validationErrorProcessor()` produces on the app -- which is what stops the orphan;
+  * the screen states the reason in place of a form nothing can accept, the rule #290 set for this same screen.
+
+No migration is written for the table, on purpose: production's shape for it is in the dump, and a migration written from a
+guess would become the shape every fixture-fidelity guard compares a fixture against.
+
+**Ten tests, 27 assertions, green. Four teeth, every file restored from a byte snapshot and checksummed:** the panel's check
+removed (2 failures -- the refusal and the orphaned file), the app's (2), the service's throw (1), the screen's `@if` (1). The
+layering shows in the numbers: with a controller check gone the service's throw still catches it, so the case fails on the
+refusal's shape rather than erroring on a 500.
+
+**The mechanical net** (`which_tests_name.php`'s own file list, which the language files drag out to 60 files): **1,438 tests,
+9,641 assertions, 1 failure** -- the migration register, moved by the new test files naming column words -- then green after
+`build_migration_register.php` (12 tests, 1,199 assertions).
+
+**The refusal's words.** `verification_is_not_available_on_this_installation` has English, Saudi and UAE text. The Arabic line
+was put on the native reader's list by hand, in a `## PR 229` section that says so: `list_arabic_strings.py`'s first form reads
+the REMOTE pull request refs, so a line reaches the list only after the commit that adds it is pushed -- and
+`arabic-review-guard.php` refuses that push until the line is on the list, which is a circle. Tooth for the gate itself: with
+that section taken out the guard names both files, both line numbers and the text; with it back, green.
+
+**Next task for #293:** the list's own staleness, which this pass worked around rather than fixed. Its `Open pull requests`
+section is the 2026-12-07 run against `main` at `7df7b0f0`, three merges behind today's `47b612a9`, and its merged part stops at
+round 17. Regenerating both -- `list_arabic_strings.py <checkout>` after `git fetch origin '+refs/pull/*/head:refs/remotes/pull/*'`,
+and `--merged <base>..<head>` for what has landed since -- is a piece of work of its own, and until it is done every new Arabic
+line needs the same hand-written entry.
+
+
+## Round 20, thirteenth pass — a line on the reader's list before it is pushed, and a list three merges stale (card #294)
+
+**Head at the end of this pass: `fce7c762f0345450d9d94038e02b4b97b173c780`**, read back from GitHub and equal to local, 81
+commits ahead of the branch point `75cf9f0d`. All four gates green on it.
+
+The twelfth pass named its own next task and this pass did it. Two faults, and the first was the reason the second was never
+noticed.
+
+**The circle.** `list_arabic_strings.py`'s first form reads the REMOTE pull request refs, so a line reaches the list only after
+the commit that adds it is pushed -- and `arabic-review-guard.php` refuses that push until the line is on the list. Every pass
+that added an Arabic line worked around it with a hand-written section. The tool now takes `--head <number>=<revision>`: the
+head of one pull request is read from a local revision instead of its remote ref, and the run says so in a line under the count,
+naming the revision and why it was read. Measured: `--head 229=HEAD` produces table rows IDENTICAL to the remote-ref run once
+the commit is pushed (`diff` of the `| \`resources...` rows: same rows).
+
+**The staleness, measured rather than assumed.** The committed file said "99 lines in 1 pull request" and "120 lines in 3
+merges"; fresh runs answered **75 lines in 2 pull requests** (220: 71, 229: 4) and **158 lines in 4 merges**
+(`--merged 7df7b0f0..47b612a9`). A python cross-check of every row of the fresh merged output against the committed file found
+**0 rows absent** -- and all **38 rows of the `#228` merge heading filed under "This branch's unpushed work, read from the
+working tree"**. Not missing: MIS-FILED. Text that merged to main three weeks ago was standing in the file as this branch's
+open work, which is the one thing the list's own preamble says it is not.
+
+**The gate now asks a second question**, and that is what makes the mis-filing a red rather than a reading. Besides "is every
+Arabic line this change ADDS on the list", `arabic-review-guard.php` reads the range the merged part states
+(`Generated by ... --merged A..B`), diffs `A..base` as two trees limited to `resources/lang`, and refuses any added Arabic row
+whose text is not in the part of the list ABOVE `## Open pull requests`. On the pre-change file: exit 1, 38 findings -- the same
+38 the python cross-check found, from a tool written to read the question from the other end.
+
+The regenerated file is 706 lines (was 744): part 2 is 158 lines in 4 merges, part 3 is 75 lines in 2 pull requests, and both
+hand-written sections are gone -- `## PR 229` and `## This branch's unpushed work`. The hand-written section was ALREADY a red:
+`AppArabicStringsAreOnTheReaderListTest::test_the_list_keeps_the_text_that_merged_before_a_reader_saw_it` counts `## PR`
+headings above the anchor, and against the pre-change file it failed, 14 against 13.
+
+**Seven teeth**, every file restored from a byte snapshot and checksummed. On the gate's new question: the pre-change list (exit
+1, 38 findings), `## Open pull requests` renamed (exit 2), the `Generated by ... --merged` line removed (exit 2), restored (exit
+0). On the guard: `$misfiled = []` (1 failure), `$this->landed = $this->reviewed[0]` (1). On the tool: dropping
+`reading.update(named)` (2 failures), neutering the "read from" note (1).
+
+One regex was wrong on the first attempt and the reason is in the constant's docblock: `/--merged\s+(\S+?)\.\.(\S+)/` matched
+the FILE'S OWN instructional sentence (`--merged <base>..<head>`), so the guard reported `'<base>' is not a commit this
+repository has`. Anchoring on the tool's own output (`Generated by[^\n]*`) fixed it.
+
+**Tests: 13 tests / 31 assertions (the existing guard test, three cases added), 3 / 14 (a new file for the local-head form),
+8 / 111 (`AppArabicStringsAreOnTheReaderListTest`, green on the regenerated file). The mechanical net of 21 files: 179 tests,
+6,788 assertions, 0 failures.**
+
+## Round 20, fourteenth pass — one judge for a coupon's two figures, asked by all six writers (card #295)
+
+**Head at the end of this pass: `8d84f16a4ffd1b4e235cc8d4a9c111c74c6270d3`**, read back from GitHub and equal to local, 82
+commits ahead of the branch point `75cf9f0d`. All four gates green on it.
+
+`CouponService::checkConditions` holds the two rules a coupon's discount has to answer -- an AMOUNT may not exceed the minimum
+purchase the same coupon demands, and a PERCENTAGE must be under a hundred -- and the vendor panel's two writers were the only
+ones that asked it. Measured over the six writers of `coupons.discount` / `min_purchase`:
+
+| writer | amount above the minimum | percentage at or above 100 |
+|---|---|---|
+| `Vendor\Coupon\CouponController::add` / `::update` | refused, via the service | refused, via the service |
+| `Admin\Promotion\CouponController::add` / `::update` | refused, its own inline copy | **NOT REFUSED** |
+| `RestAPI\v3\seller\CouponController::store` / `::update` | NOT REFUSED (pinned, see below) | **NOT REFUSED** |
+
+So `discount_type=percentage, discount=150` was written by four of the six. `CouponDiscount::of()` then hands the checkout
+`eligibleTotal * 1.5`, capped only by the coupon's own maximum discount -- on a cart of 200, a discount of 300 -- and with the
+shipped setting (`gcc.coupons.percentage_of_the_eligible_total` off) the eligibility read compares the FIGURE with the eligible
+total, so any cart that clears 150 takes it. `Coupon::MONEY_FIGURE_RULES` bounds all six (`nullable|numeric|min:0`, card #163)
+and names no maximum, which is why a validator could not be the answer: what the figure may hold depends on what `discount_type`
+says it IS.
+
+**The seller app asks both questions on its own screen** (`add_new_coupon_screen.dart`, the `> 100` and `> minimumPurchase`
+branches), so the API behind it was the server half of a check only the client made -- and the app's ceiling is `> 100` where
+the panel's is `>= 100`, so a coupon of exactly a hundred per cent passed the app's own form as well.
+
+`App\Services\Coupon\CouponFigures` is the one judge, answering a translation key or null, and each screen refuses in the shape
+it already used: a toast and a redirect for the vendor panel, `status => 0` for the admin panel's JSON, a 403 for the API. Both
+keys are already defined in all seven locales, so no wording is invented and `translate()` writes no language file.
+
+**What is NOT taken, and it was nearly taken by accident.** The first version of this judge gave the seller API both rules, and
+`SellerCouponIsStoredAtFaceValueTest::test_the_app_takes_a_flat_discount_above_the_minimum_purchase_that_the_panel_refuses`
+went red -- round 15 had MEASURED that absence, left it, and recorded that which surface is right is the owner's question
+(axis-i's face-value row: "TWO DIVERGENCES BETWEEN THE SURFACES ARE PINNED AS FACTS, not faults"). It can be left because its
+cost is a coupon nobody can spend rather than money: `getTotalCouponAmount` refuses an amount coupon larger than the lines it
+applies to on every cart. So the judge asks its two questions separately, the API asks the ceiling alone, and a new case pins
+that the API still STORES the upside-down amount coupon -- so this round cannot be read as having taken that question.
+
+`OrderManager::refusalOfACartTheCouponDoesNotFit`'s docblock rested on the claim that a figure above 100 is "something the admin
+form refuses and only a direct edit of the table can produce". That was false of four of the six writers; it now says so.
+
+**Two existing tests were named after the admin and drove the vendor:** `CouponMessageKeysTest`'s percentage case (the admin has
+no percentage refusal at all) and `AdminCouponMinimumMessageTest`'s docblock ("The admin and vendor coupon form refuses..."
+-- the admin's was its own copy). Both now name the surface they measure, and the latter's source assertion reads the judge,
+where the key's literal now lives.
+
+**Tests: `EveryCouponWriterJudgesItsFiguresTest`, 8 tests / 50 assertions, driving the real route of each of the six** (admin
+guard plus seller guard plus bearer token in one world, on `BuildsCouponOwnershipWorld`). `tests/Feature/Coupon` green at
+193 tests / 566 assertions. **Three teeth**, each on a restored, checksummed copy: the amount question answering null (1
+failure), the percentage question answering null (4), the API given the amount rule as well (2 -- this round's pin and round
+15's, which is the tooth that matters).
+
+**The register this pass emptied.** `EveryPostedFigureNoRuleSetNamesIsAccountedForTest`'s NOT_YET_READ list held exactly three
+lines and all three were these two comparisons, so moving them behind a typed judge made the census stop printing them and the
+register's own test say so: "a line goes away when the figure is bounded, which is good news: delete it from the register in
+the same commit." The list is empty for the first time since it opened at 52 unread, and the paragraph that quotes the count is
+corrected to the measured 20 rows, every one answered. It also says what did NOT happen: no rule set was added, the lines left
+because the comparison no longer sits beside a request read, and what refuses the word `banana` in those fields is what always
+refused it -- `Coupon::MONEY_FIGURE_RULES`, in each of the six writers' own rule sets.
+
+## Round 20, fifteenth pass — the ceiling the taxes commit left stale, and the tree the net could not name (card #296)
+
+**Head at the end of this pass: `0e1f473ef6de787da8736add43b127bc19176ba2`**, read back from GitHub and equal to local, 83
+commits ahead of the branch point `75cf9f0d`. All four gates green on it.
+
+The first CI run of this round that was allowed to finish rather than being superseded by the next push (run 49263289346 on
+`fce7c762`) found one failure in 6,573 tests, and it was a register this branch had itself made stale.
+`FixturesKeepProductionsNullabilityTest` carries a per-file CEILING of how far each fixture's nullability may diverge from
+production's, and `d42b91cf` ("One declaration of the taxes table, not eleven in seven shapes") moved six fixtures' inline
+`taxes` onto `TaxesTable::createOnceAndWiden()`, which carries production's shape. Six rows therefore described files that had
+improved past them, and the guard's fourth test refuses exactly that.
+
+Measured before the edit: **942 divergences live (laxer 696, stricter 246) against the register's 948 = 702 + 246** -- six
+fewer, all six in the laxer direction. `BuildsStorefrontAddressSchema` 15 -> 14 and `SellerMarketGateCoversTheWholeSellerApiTest`
+5 -> 4 each take a dated row note, as the rows of 2026-12-13 did; the four tax tests reached zero and their rows are deleted,
+which the census docblock now records as the only way a file leaves the register.
+
+**Why it escaped is the half worth keeping.** The local net looks up a changed file's ancestor directories, but only those with
+a slash in them: a bare top-level name is also a config key, a disk name and a role name in this codebase (`'app'` selects 125
+test files), and that rule was measured and REJECTED in the hundred and forty-second pass. Both census guards of the fixtures
+hold `private const TREE = 'tests'`, so the only needle that reaches them is the one the rule forbade, and the net's answer for
+a changed fixture held 12 test files and neither census.
+
+Measured on 2026-12-14: the quoted literal `'tests'` appears in **18 test files and all 18 walk that tree** --
+`RecursiveDirectoryIterator(base_path('tests'))`, `private const TREE = 'tests'`, `filesNamed('tests', ...)` -- with no other
+reading of the word anywhere in the suite, where `'app'` is 125, `'public'` 60, `'routes'` 38, `'storage'` and `'database'` 29
+each, `'config'` 26. So the lift is named and narrow: `BARE_TREES_THAT_ARE_ONLY_PATHS` holds `tests` and nothing else, with that
+reading on the constant and the measurement for each rejected name beside it. The net's answer for a changed fixture goes
+**12 -> 26** and now holds both censuses.
+
+**Tests: `TheLocalTestNetFindsWhatNamesAChangeTest` gains
+`test_a_changed_fixture_reaches_the_guards_whose_tree_is_the_whole_suite`** -- the tree is looked up, each census is reached
+THROUGH it, and, as the teeth of the very rule being lifted, a change under `app/` still does not put `app` in the needles
+(14 tests / 3,133 assertions). **Three teeth**, each restored from a byte copy and checksummed: emptying the constant fails it
+on the missing needle, adding `app` to the constant fails it on the rejected one, and leaving `DIVERGENCES_TODAY` at 948 fails
+the census's own add-up test. The net this change names ran green: **36 files, 343 tests, 7,318 assertions**.
+
+**Next task for #296:** the remaining rows of `docs/gcc/tools/which_refusals_one_side_makes_alone.php` that no pass has read --
+`uploadDigitalFileAfterSell`, the four `Shipping/ShippingMethodController` actions, `Promotion/ClearanceSaleController::updateDiscountAmount`,
+`DashboardController::getRealTimeActivities`, `ProfileController::getUpdateView` and `POS/POSController::index` -- saying of each whether it
+is a role, a wording, or a check one side never got, in the shape the thirty-four asymmetries of card #151 were read.
+
+## Round 20, sixteenth pass — a clearance entry whose product is gone, and the census's first register (card #297)
+
+`docs/gcc/tools/which_refusals_one_side_makes_alone.php` prints the actions where one of a twinned pair of controllers
+refuses something its twin does not. #296 named its unread rows as the next task; reading all 21 for
+`app/Http/Controllers/Admin` against `app/Http/Controllers/Vendor` produced three different things.
+
+**The defect.** `StockClearanceProductService::checkConditions()` answered `$product ? ... : null`, so a product that cannot be
+found read as "nothing is wrong" and the posted figure was written with no rule applied at all. The state is reachable:
+`Vendor\Product\ProductController::delete` clears a deleted product's cart, wishlist, flash-deal and deal-of-the-day rows and
+NOT its `stock_clearance_products` row, and that table carries no foreign key, so the entry outlives the product. Measured
+through the real vendor route before the fix -- `discount_type=flat, discount_amount=-500` stored on the entry, answered
+`status => true` with `Update successfully`. Both reachable surfaces are driven, the vendor panel and the seller API behind the
+seller app. The admin screen was already answering 404 `product_not_found` first, and that is the key the new refusal uses, so
+no wording enters the application.
+
+**The translation.** `Admin/Auth/LoginController::logout` flashed `translate('logged out successfully')` where the vendor
+panel's twin flashes `translate('logged_out_successfully')`. Two spellings are two keys and only one is translated:
+`resources/lang/sa/messages.php:4437` holds the snake key with Arabic and the pilot market holds no spaced spelling at all, so
+a Saudi operator read the humanised key where a seller of the same market read Arabic; `ae` holds the spaced key with the
+ENGLISH sentence. The admin panel now names the key its twin names, which all seven locales hold.
+
+**The register.** The census had none, so a row read three rounds ago looked exactly like one nobody had opened.
+`EveryRefusalOneSideMakesAloneIsReadTest` files all 35 differences under one of three verdicts -- ROLES (13), WORDINGS (20),
+OPEN (2) -- each with the reading it came from, and fails both on a difference in none of them and on a filed line the census
+no longer prints. The two OPEN rows are the vendor till that warns `access_denied!!` and renders anyway, and the paid-to-unpaid
+question of #283; both have cards (#299, #283).
+
+Measuring why `NoWordIsAskedForInASpellingNoTranslatorWroteTest` could not catch the logout key -- its punctuation clause only
+considers keys in NO language file, and this one is in `en` -- found 451 keys in the same shape, which became card #298.
+
+**Head at the end of this pass: `f5cd84d0`**, read back from GitHub and equal to local. All four gates green on it.
+
+## Round 20, seventeenth pass — the shipping-method edit view for a method that is not there (card #300)
+
+A WORDINGS row of the register the pass before had just built: `Shipping/ShippingMethodController::getUpdateView`, left only
+`shipping_method_is_unavailable`. `Admin/Shipping/ShippingMethodController::getUpdateView` handed whatever the repository
+answered to `admin-views.shipping-method.update-view`, null included, and that view reads `$method['id']` to build the form's
+action -- so an id no row matches was a 500 on a GET, from a stale bookmark, an old e-mail link or a typed address. The vendor
+panel's twin has always refused and redirected. `ScopeShippingToStaffCountries::handle()` returns `$next($request)` the moment
+`StaffCountryScope::bind()` answers null, so an operator who is not restricted to a set of countries -- the ordinary case --
+reaches the controller with any id at all, which is what makes it reachable rather than theoretical.
+
+The same method also refused `$id == 1` with `back()` and no message. That looked like a protected platform default and is not
+one: `update()`, `updateStatus()` and `delete()` in the same file take any id, 1 included, and
+`admin-views/shipping-method/index.blade.php:352` renders the edit link for every row it lists. The branch stopped an operator
+SEEING a row they may already rewrite and delete, and stopped them silently, so it is removed and the refusal that remains is
+the one about a row that is not there. `shipping_method_is_unavailable` is the key `RestAPI/v1/ShippingMethodController` and
+`Customer/SystemController` already answer for a method that cannot be served, with a text in all seven locales.
+
+**Tests:** `TheMethodEditScreenSaysWhenThereIsNoSuchMethodTest` -- the unknown id redirects to the index, the refusal is read
+back out of `laravel-toaster-magic::messages`, and ids 1 and 7 both still open with their own row; reverting the controller
+fails all three. `shipping_methods` has no create migration here, so the fixture builds and drops it, and `cost` is declared
+with production's own `DECIMAL(40,20) NOT NULL DEFAULT 0` after the nullability guard caught a `decimal(10,2)` nullable first
+draft -- the ceiling was left alone and the fixture corrected, which is the rule #296 set.
+
+**Head at the end of this pass: `49fb9186`**, read back from GitHub and equal to local, 86 commits ahead of the branch point
+`75cf9f0d`. All four gates green on it. The net: 686 tests, 6,597 assertions, 0 failures.
+
+## Round 20, eighteenth pass — three refusal spellings every reader's language is written under (card #298)
+
+#297's logout finding named the blind spot in `NoWordIsAskedForInASpellingNoTranslatorWroteTest`: its two clauses stop at "is
+this key in any language file at all", so a key that IS in `en` and missing from `bd` and `in` passes both. That is not a
+quiet failure. `translate()` matches with `array_key_exists` in the ACTIVE locale's `messages.php` and `new-messages.php` and
+nowhere else -- no fallback -- and a key it cannot find it WRITES into that locale's `new-messages.php` with the humanised key
+as the text, then serves it. So the reader gets manufactured English, filed in their own language file as though a translator
+had put it there.
+
+**What was measured, key by key and locale by locale, before any call moved.** `access_denied` is held by `sa`, `ae` and `ks`
+only (25 sites). `access_denied!` is held by `ae` alone, and in English even there (4 sites). `not_configured` is held by all
+seven, but `bd` and `in` hold the ENGLISH `Not configured` under it (31 sites). The targets are `access_Denied` and
+`Not_Configured`, each held by all seven with all five non-Latin locales in their own script. `access_denied!!` -- also held by
+all seven -- was REJECTED as a target because `ae`'s text for it is the English `Access denied!!`: moving there would have
+taken Arabic from an Arabic reader to give Bengali to a Bengali one. That rule, **a respelling may cost no reader the language
+they already read**, is a condition in the census and is driven by a planted case.
+
+**60 calls move, in 51 files.** `resources/lang/en/messages.php` and `es/new-messages.php` held `access Denied` for the target
+where the spelling it replaces said `Access denied`; both now say `Access denied`, so no reader's sentence changes. No Arabic,
+Bengali or Hindi text is touched.
+
+**The measurement mistake worth keeping.** The clause must read the key `translate()` really looks up, not the literal in the
+source: `getOrPutTranslateMessageValueByKey()` strips `"` and turns spaces into underscores BEFORE both `array_key_exists`
+calls. A first census that skipped that normalisation counted 473 keys at 1,144 sites, and its three widest rows -- the two
+upload-widget labels at 132 sites between them and the seller API session sentence at 60 -- were phantoms that already
+resolved through the underscored spelling the files hold. 103 files and 281 call sites had been rewritten before
+`app/Utils/language.php` was read. All 95 touched files were restored with `git checkout --` and only the three real pairs
+reapplied; the normalisation is now a method of its own with that mistake recorded on it.
+
+**The ceiling.** The third clause carries 358 keys (696 sites, 373 files) in the shape
+`FixturesKeepProductionsNullabilityTest` uses, with the three corrected spellings pinned by name, a floor of 300 so it cannot
+go quiet, and a test that the census reads all seven locales this platform ships. The widest of the remaining rows, for
+whoever takes the backlog: `Paid_Amount` -> `paid_amount` (22), `currency` -> `Currency` (19), `sku` -> `SKU` (18), `sl` ->
+`SL` (14), `disabled` -> `Disabled` (10).
+
+**Tests:** `ARefusalRespelledAnswersInTheReadersOwnLanguageTest` asks `translate()` for each corrected key under
+`Session::put('local', $locale)` for sa, ae, bd, in and ks and requires an answer in that script, not the humanised English; it
+reads the OLD spellings' state out of the files rather than asking for them, because asking would write them; and it greps the
+tree for any call that asks for an old spelling. Tooth: reverting one call in `Vendor/Auth/RegisterController` fails exactly
+two tests, the driven one and the census's pin.
+
+**A git hazard this pass hit twice, recorded for the next session.** A same-size edit to a language file can be invisible to
+`git status`, `git diff`, `git add` and `git checkout --`, because the index's cached stat matches the file on disk (this
+container restored the file with an mtime of 1980-01-01 and the edit did not change its size). `touch` is not a reliable fix
+and `git add` still skipped it; what works is `git update-index --cacheinfo 100644,$(git hash-object -w <path>),<path>`. The
+reliable detector is a blob-hash sweep -- `git ls-files -s` against `git hash-object --stdin-paths` -- and when writing one,
+split the path on the TAB, not on whitespace: seven tracked paths in this repository contain a space, and splitting on
+whitespace truncated them and desynchronised the whole comparison into a false 8,474-file answer.
+
+## Round 20, nineteenth pass — the register caught its own commit (card #298's consequence)
+
+The 197-file net for `cdf033df` ran **4,308 tests, 33,542 assertions** and reported **2 failures**, both in
+`EveryRefusalOneSideMakesAloneIsReadTest`, the register the sixteenth pass had built four commits earlier. Four of the 29
+`access_denied` call sites the respelling moved are the VENDOR side of a pair the register holds, so the census began printing
+`right only: access_Denied` for three `Shipping/ShippingMethodController` actions and for
+`Order/OrderController::uploadDigitalFileAfterSell`, while the register still filed them as `access_denied`. Both halves went
+red at once, which is the design: the four printed lines were in none of the three verdicts, and the four filed lines described
+differences the census no longer reports.
+
+Only the key's spelling moved. Each reading stands unchanged -- the three shipping rows are the ownership scope
+(`ownedByCurrentSeller()` before each write and before the read, where every method is the platform's to an operator), and the
+digital-file row is the vendor's `OrderDetail::ofSeller(...)` covering a line that is missing and a line that is somebody
+else's with one sentence, deliberately. `POS/POSController.php::index right only: access_denied!!` keeps its spelling, because
+`access_denied!!` was measured and rejected as a respelling target: `ae` holds the English sentence under it.
+
+**This is the first time a census register this programme built has caught a later commit of this programme's own**, which is
+the whole reason #297 wrote it instead of leaving each pass to re-read the same rows.
+
+**Tooth:** putting one of the four keys back to `access_denied` fails the register twice over, once as unread and once as
+stale; restored from a byte copy with `md5sum -c ... OK`. The net this change names ran green: **28 files, 295 tests, 5,434
+assertions, 0 failures, 1 skipped**.
+
+**Head at the end of this pass: `eb6fe76ae6c0cdb5f15b13dc1f941bc6b1593e68`**, read back from GitHub and equal to local, 88
+commits ahead of `origin/main` (`47b612a9`). All four gates green on it.
+
+**Next task for #298's family:** the 358-key spelling backlog the new census reports (696 sites, 373 files), widest first --
+`Paid_Amount` -> `paid_amount` (22), `currency` -> `Currency` (19), `sku` -> `SKU` (18), `sl` -> `SL` (14), `disabled` ->
+`Disabled` (10). Each needs the same locale-by-locale measurement before it moves, and each will move register rows the same
+way this one did: respell and re-file in the same commit.
+
+## Round 20, twentieth pass — the vendor till warned and then served itself (card #299)
+
+`Vendor/POS/POSController::index` read the two switches that decide whether a seller has a till at all -- the platform's
+`seller_pos` and the seller's own `pos_status` -- answered `ToastMagic::warning(translate('access_denied!!'))` when either was
+off, **and then returned the till view anyway**. It was the only reading of either switch in the whole vendor till. The `pos`
+group is **eighteen routes across three controllers**, and `CartController` (nine) and `POSOrderController` (three,
+`placeOrder` among them) read neither, so a seller the platform had not opened the till to could add lines, take cash and
+place a sale through the very screen the warning had just appeared on. Only the sidebar hid the link
+(`layouts/vendor/partials/_side-bar` asks `$sellerPOS == 1 && $seller['pos_status'] == 1`), and a hidden link is not a closed
+door.
+
+`sellers.pos_status` is `$table->boolean('pos_status')->default(0)`
+(`2022_02_01_214654_add_pos_status_to_sellers_table`), so OFF is the state of every newly approved seller. This is the
+ordinary case, not an edge of it.
+
+**The gate is on the route GROUP, not on the screen that used to ask.** `App\Http\Middleware\EnsureTheTillIsOpenToThisSeller`,
+aliased `vendor.till` in `bootstrap/app.php` and carried by `Route::group(['prefix' => 'pos', ...])`, reads the seller the way
+the controller read it, passes the request through when both switches are on, and otherwise answers `translate('access_Denied')`
+-- 403 JSON to a request that expects JSON, like the seller app's own twin
+(`RestAPI/v3/seller/POSController::get_invoice`, which answers that key for this condition), and the message plus the vendor
+dashboard to a panel screen. All seven locales hold `access_Denied` in their own script (`en, sa, bd, in, ks` in
+`messages.php`; `ae, es` in `new-messages.php`), so no new word enters the application. The warning, and the
+`VendorRepositoryInterface` and `ToastMagic` the removal left with no other caller in that file, are gone.
+
+**The twin's own 500 went with it.** `get_invoice` read `BusinessSetting::where('type', 'seller_pos')->first()->value`, which
+is a 500 wherever that row is not installed -- #245's family exactly. It is `getWebConfig(name: 'seller_pos')` now, which
+answers null for a missing row, and `null == 0` holds, so the till is refused rather than crashed.
+
+**The fixtures had to say the till is open, because none of them did.** `BuildsPosSchema`'s `sellers` had no `pos_status` at
+all, and `VendorPanelTestCase` declared it `tinyInteger(...)->default(1)` -- the opposite of production's default, which is the
+one thing about this column that matters. Both now carry production's `boolean('pos_status')->default(0)`, `seller_pos` is
+seeded 1 beside the other switches in each, and the four worlds that drive a vendor till route state `'pos_status' => 1` on
+their seller (`PosTillTestCase`, `PosStockConcurrencyTest`, `ThePanelTillsOfAStoppedMarketSellNothingTest`, and
+`VendorPanelTestCase`'s two). The two in-test `seller_pos` inserts that the base now makes redundant were removed, so the
+setting has one owner per world.
+
+`TheVendorTillOpensOnlyWhenBothSwitchesDoTest` is the statement: **12 tests, 48 assertions**. It reads the eighteen routes out
+of the router rather than listing them, so a route added to the group is a route it covers; it drives every one of them with
+each switch closed in turn and pins all eighteen answers at 302; it pins the 403 and the exact JSON for a request that expects
+JSON, the sale that writes no order and takes no stock, and a freshly inserted seller refused on the column default alone. Two
+controls hold the other line: with both of the vendor's switches off, **the admin till still takes a line**, and no route
+outside `vendor.pos.*` carries the alias.
+
+One measurement inside that test is worth keeping: **`gatherMiddleware()` cannot be asked of every route in the table.** It
+instantiates each controller to read the middleware declared inside it, and the first one that reaches a provider needing
+credentials ends the run -- here `Kreait\Firebase\Factory::withServiceAccount(): Argument #1 must be of type array|string,
+null given`. The guard reads `$route->middleware()`, which is where a group's alias lands at registration.
+
+**Tooth:** pulling `'middleware' => ['vendor.till']` off the group fails **10 of the 12**; the two that stay green are the two
+admin controls, which is what a control is for. Restored from a byte copy with `md5sum -c ... OK`.
+
+**The register moved with the code.** `which_refusals_one_side_makes_alone.php` no longer prints any `POS/POSController` row
+(20 actions with differing words, down to 19), and `EveryRefusalOneSideMakesAloneIsReadTest`'s stale OPEN row for it was
+deleted in the same commit -- the practice the nineteenth pass learned. OPEN now holds one row, #283's.
+
+**The net is the whole suite this time.** `bootstrap/app.php` is in the changed set and every test loads it, so
+`which_tests_name.php` names **1,534 files**. It was run as batches by directory rather than as one command:
+
+| batch | tests | assertions | failures | skipped |
+|---|---|---|---|---|
+| `tests/Feature/Pos`, `Concurrency/PosStockConcurrencyTest`, `Checkout/ThePanelTillsOfAStoppedMarketSellNothingTest`, `Unit/Ci`, `Unit/Http/Middleware` | 921 | 78,880 | 0 | 8 |
+| `tests/Feature/Security` (all 23 vendor-panel classes) | 5,004 | 19,762 | 0 | 17 |
+| `tests/Unit`, `tests/Fixtures`, `tests/Feature/Localization`, `tests/Feature/Storefront` | 9,626 | 869,603 | 0 | 155 |
+
+**15,551 tests, 968,245 assertions, 0 failures, 180 skipped** in all. `language-files-unchanged.php` was run on the working
+tree after the last batch: *the run left resources/lang exactly as it was*.
+
+**Head at the end of this pass: `e0a481ca69d300223ace022c345e140501a82811`**, read back from GitHub and equal to local, **90
+commits ahead** of `origin/main` (`47b612a9`). The other three gates ran green on that commit before it was pushed.
+
+**Operator note, added to `SERVER_PREFLIGHT.md` as C8:** this gate changes behaviour on a live server. Read
+`SELECT pos_status, COUNT(*) FROM sellers GROUP BY pos_status;` and the `seller_pos` row before this merges, not after. The
+sidebar already hid the link in both cases, so a seller on 0 had no way in but a saved URL -- but a server whose sellers are
+mostly on 0 should be looked at by somebody.
+
+**Noted and NOT changed:** `bootstrap/app.php` aliases `'storefront.wallet'` **twice** (lines 178 and 181) -- a duplicate
+array key PHP resolves silently to the same class. Out of this card's scope; it wants a card of its own.
+
+## Round 20, twenty-first pass — one middleware alias per key (card #301)
+
+The twentieth pass's closing note is this pass's card. `bootstrap/app.php` declared `'storefront.wallet' =>
+\App\Http\Middleware\EnsureWalletIsOpenInStorefront::class` **twice**, at lines 178 and 181, the second after the
+`storefront.method` entry and its comment. PHP resolves a duplicate literal key in an array literal silently, last writer
+winning, and here both wrote the same class, so **nothing behaved differently**: the question was whether a reader could still
+trust the file, and whether the next duplicate would be two different classes.
+
+**The behaviour was measured, not assumed.** A scratch script booted the application
+(`require vendor/autoload.php; $app = require bootstrap/app.php; $app->make(Illuminate\Contracts\Console\Kernel::class)
+->bootstrap();` -- the `withMiddleware` callback runs during bootstrap, so a router read before it has no aliases at all) and
+dumped `$app->make('router')->getMiddleware()`. With the duplicate and without it, the two dumps are **identical, 49 aliases
+either way**. The file was then restored from a byte copy and `md5sum` re-verified. So the fix is the deletion of exactly one
+line, and the commit says so rather than claiming a behaviour change.
+
+**The guard is the point of the pass.** `EveryMiddlewareIsWiredTest` gained `test_no_middleware_alias_is_declared_twice()` and
+a `aliasesDeclaredIn()` helper that reads every `'key' => Class::class,` line out of the file with one regular expression and
+keeps duplicates, so `array_count_values` can find them. It asserts the scan read something before it asserts what it read --
+a scan that matches nothing is not a passing guard. **Tooth:** with the duplicate line put back, it fails naming
+`0 => 'storefront.wallet'`; with it gone, 46 alias lines and 46 distinct keys.
+
+**The net was not paid in full, and the commit message says why.** `bootstrap/app.php` is loaded by every test, so
+`which_tests_name.php` answers the whole suite for any change to it. The alias-map equality above is a stronger statement
+about this particular change than a suite run would be, so `tests/Unit/Architecture tests/Unit/Ci` was run instead:
+**1,088 tests, 79,855 assertions, 0 failures, 150 skipped**, 2 min 17 s.
+
+Head after this pass: **`f2137be930c7cf0a121e751674cf0038cfa3083b`**, read back from GitHub and equal to local, **99 commits
+ahead** of `origin/main` (`47b612a9`). All four gates green on that commit before it was pushed.
+
+## Round 20, twenty-second pass — the account-closing commission question reads a column that does not exist (card #308)
+
+`ClosesASellerAccountOnlyWhenNothingIsOutstanding::adminCommissionIsCleared()` compared the commission summed out of
+`order_transactions` against **`SellerWallet::...->admin_commission`**. `seller_wallets` has no `admin_commission` column --
+`commission_given` is the only commission figure on the table -- so the right-hand side was `null ?? 0`, every comparison was
+`$sum >= 0`, and the question **refused nothing**. A seller could close their account with the platform's commission on a
+delivered order still unpaid, and their coupons went on living.
+
+**Which figure the question should read took the measurement.** `commission_given` is not the answer: `DeliverySettlement`
+writes it and the settlement row in the same breath (`bookTheMoneyAlreadyTaken()` flips the prepaid row to `disburse` and adds
+to `commission_given`; `bookTheMoneyCollectedOnDelivery()` inserts its row with `'status' => 'disburse'` and adds the same
+figure), and **nothing clears a hold row when an order is cancelled or returned** -- a grep of every `OrderTransaction` writer
+says so -- so a cancelled prepaid order leaves a `hold` row standing for ever and a wallet-figure comparison would hold such
+an account open permanently. The rows themselves are the answer, and the platform already asks this exact question elsewhere:
+`PaymentsPanel::codNotDisbursed()` (monitoring finding F7) looks for a **delivered** order whose transaction row is not yet
+`disburse`.
+
+So the predicate is now the same question the panel asks:
+
+```php
+return OrderTransaction::query()
+    ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
+    ->where('status', '!=', 'disburse')
+    ->whereHas('order', static fn ($query) => $query->where('order_status', 'delivered'))
+    ->doesntExist();
+```
+
+`!= 'disburse'` rather than `== 'hold'` so an unknown future status **fails closed**. `Order` and `OrderTransaction` both
+carry `StaffCountryOrderScope`, and `Order` also `SellerMarketOrderScope`, so this question's reach equals the ongoing-order
+question's beside it -- recorded in the docblock rather than left to be rediscovered. The now-unused `SellerWallet` import
+went with the old body.
+
+**The statement:** `ASellerAccountClosesOnlyWhenNothingIsOutstandingTest` lost the test that asserted the old behaviour
+(*"a seller with unsettled admin commission still closes their account"*) and gained four: a delivered order never settled is
+refused **403 `admin_commission_not_paid`** and the seller's coupon survives; a delivered order that was settled does not hold
+the account open; **a settlement left on hold by a cancelled or returned order does not hold it open either** (both states);
+and the commission question is asked **before** the courier one, so the operator is told the first thing wrong, not the
+second. The dead `commissionOf()` helper -- which wrote a transaction whose `order_id` matched no order, and so could never
+have been seen by a `whereHas` -- became `settlementOf()`, which writes a real order in a stated state and the settlement row
+against it. `orderOf()` returns the order id now, because the row needs it.
+
+**Tooth:** with the old comparison put back, **4 of the 22 tests fail** -- both refusal tests on both call paths -- and one
+reports `delivery_man_transaction_left`, which is the ordering test catching the wrong answer arriving first. Trait restored
+from a byte copy, `md5sum` re-verified, re-run green.
+
+**Net:** `tests/Feature/Catalog Currency Security Storefront Wallet tests/Unit/Architecture Ci Localization` --
+**14,004 tests, 141,263 assertions, 0 failures, 174 skipped**, 60 min. The migration register was rebuilt after it: no drift.
+The seller-API census guard was re-read in the same commit, because its ROLES entry had described this question as *"the
+commission question of the same trait, which refuses nothing on either side"* -- true when it was written, and now a sentence
+that would have been left standing as a lie.
+
+Head after this pass: **`6bcec74f86943f71f4a5161172dc41cd1be8eaed`**, read back from GitHub and equal to local, **100 commits
+ahead** of `origin/main`. All four gates green on that commit before it was pushed.
+
+## Round 20, twenty-third pass — the un-pay question, written where its own register said it already was (card #283)
+
+`EveryRefusalOneSideMakesAloneIsReadTest` carries one `OPEN` row, and its reason ended *"Card #283, and
+OPEN-FINANCIAL-DECISIONS.md."* **That document held no entry for it.** A citation that names a document the reader can open
+and find nothing in is worse than no citation, because it costs the reader the trip. This pass is that entry.
+
+**The recording half needed no decision and was already done.** `App\Services\Fulfillment\OrderPaymentStatusByHand` records
+every by-hand payment-status change with its before and after, driven by `AnOrderUnPaidByHandRecordsItselfTest` -- G-14's
+audit requirement, closed in an earlier pass. What was never put to the owner is the **power itself**: whether an operator may
+take a recorded payment back out of the record at all.
+
+New **section 12 of `OPEN-FINANCIAL-DECISIONS.md`**, in the file's own house shape (what the platform does today / the options
+/ what is blocked until it is answered / done already, needing no decision), with the four surfaces measured rather than
+remembered:
+
+| surface | line | what it does |
+| --- | --- | --- |
+| vendor panel | `:906` | refuses: `when_payment_status_paid_then_you_can't_change_payment_status_paid_to_unpaid` |
+| seller API v3 | `:690`, `:783` | refuses, same key |
+| seller API v2 | `:449` | refuses, same key -- **since card #179**, which closed it |
+| admin panel | `Admin\Order\OrderController::updatePaymentStatus:1094` | **writes it** |
+
+and what an un-paid order then costs: the digital download is refused by `digital_product_download()`, and a courier is
+dispatched to collect the whole amount **in cash**. Three options are costed -- **12A** as today (the admin keeps the power,
+the three seller surfaces keep refusing), **12B** one rule everywhere, **12C** 12A with
+`GCC_ADMIN_MONEY_ACTION_AUDIT_REQUIRED` on -- and `## How to answer` gained `"12A"` to its one-line example list, so the owner
+can answer this the way they answered the others.
+
+**Two of the file's own claims were corrected in the same commit.** Its head sentence named sections 7, 8 and 10 as those
+whose safe default already runs; section 12's safe default runs too, so it names 12 as well, dated.
+
+`EveryRefusalOneSideMakesAloneIsReadTest` -- **39 tests, 78 assertions, 0 failures** -- now cites the section by number and
+states that the recording half is done and by what.
+
+**Net:** `tests/Feature/Catalog Fulfillment Loyalty Payments Referral Refund Reports Security Storefront Wallet
+tests/Unit/Architecture Ci Localization` -- **16,803 tests, 154,653 assertions, 0 failures, 239 skipped**.
+
+Head after this pass: **`8d053cc583bdc639964e92ee2b0d10b8f17af7aa`**, read back from GitHub and equal to local, **101 commits
+ahead** of `origin/main`. All four gates green on that commit before it was pushed; the tree was clean after it.
+
+## Round 20, twenty-fourth pass — the one real CI red: a setup guide asserted in an order MySQL does not keep (card #309)
+
+Sixteen queued pull-request notifications were read. **Thirteen** were the `Deployment overlay (artifact, deploys nothing)`
+failure -- OWNER_DECISION_REGISTER section 0 row 12, reported once on PR 229 already and deliberately not re-reported. One was
+the subscription's own rules event. **Two were real**, and they were the same test on two jobs of run 49318815231
+(head `a5b103c9`): `Fulfillment + security tests, MySQL 8` (job 151756523708) and `Fulfillment, security and customer tests,
+MySQL 8` (job 151756523888). Both logs were downloaded and read. Each shows **exactly one** failure in 8,116 tests and 78,375
+assertions, with 12 skips that are the expected environment ones:
+`SellerStatusAccessTest::test_an_approved_seller_signing_in_on_the_app_is_given_the_setup_guide`, *"Failed asserting that two
+arrays are identical"*, with `'add_new_product' => 0` moving from the second position to the fourth.
+
+**The application is not wrong; the assertion was.** `shops.setup_guide_app` is a native `json` column
+(`2025_05_19_125200_add_setup_guide_column_in_shops_table`). **MySQL's JSON type normalises an object's keys** rather than
+storing the bytes it was given: it sorts them by length, then by value. The writer,
+`RestAPI\v3\seller\auth\LoginController::startTheSetupGuide()`, writes the five steps in the order a reader would write them --
+`shop_setup, add_new_product, order_setup, withdraw_setup, payment_information`. MySQL hands back
+`shop_setup, order_setup, withdraw_setup, add_new_product, payment_information`, which is **10, 11, 14, 15, 19 characters**:
+that rule exactly, not a coincidence.
+
+**No engine available in this container can reproduce it.** SQLite's `json` is TEXT and the bytes survive. The container's own
+server is **MariaDB 10.11**, whose `json` is `LONGTEXT` with a check constraint, so the bytes survive there too. This red
+exists on MySQL 8 and nowhere else, and the CI job is the only instrument that can see it.
+
+`assertSame` over an associative array compares key ORDER as well as keys and values. So the fix drops the one property the
+storage owns and keeps everything the test is actually for:
+
+```php
+$guide = json_decode((string) $this->setupGuideOf($sellerId), true);
+$this->assertIsArray($guide, 'the column holds no JSON object at all');
+ksort($guide);
+
+$this->assertSame(
+    ['add_new_product' => 0, 'order_setup' => 0, 'payment_information' => 0, 'shop_setup' => 0, 'withdraw_setup' => 0],
+    $guide,
+    'the five steps, each not yet done; the order they are stored in is the engine\'s',
+);
+```
+
+`assertIsArray` runs ahead of `ksort` so that a column holding no object fails legibly instead of raising a `TypeError`
+inside `ksort`. The key set, the five values and their types stay asserted; `assertSame` stays strict, so `'0'` would still
+fail where `0` passes.
+
+**Dropping the order is safe because nothing reads these keys in order.**
+`RestAPI\v3\seller\SellerController::updateSetupGuideApp()` decodes the object, sets one key **by name** and writes it back;
+the app reads each step by name; and the panel's own guide is built in code by `app/Utils/panel-helpers.php`, not from this
+column. A test that asserts a property no caller depends on is testing the storage engine, which is what this one was doing.
+
+**The family was swept and this is its only member.** The other thirty-odd `json_decode` comparisons in `tests/` are immune by
+construction: single-key objects, where order cannot differ (`['approved' => 0]`, `['status' => ...]`, the audit before/after
+pairs); JSON **arrays**, which MySQL reorders never -- only object keys (`ProductImageDeleteTest`'s image lists,
+`ProductSharedFileTest`); reads of one key or one scalar (`GatewayImageUploadTest`, `VendorOrderEditProductsTest`); and values
+read from a file or from rendered HTML rather than through a column (`OverlayDeploymentTest`,
+`TheRecordedShapesAreCurrentTest`, `AdvancedSearchResultPartialTest`). No census was built, because a census of one row is a
+sentence.
+
+**Card #310, opened by this pass and not started -- and a correction of my own first reading of it.** I first wrote that
+nothing reads the tables a single test file builds inline, on the strength of
+`HarnessColumnTypesMatchProductionTest`'s own sentence saying it reads only `tests/Support`. **That was wrong**, and the
+shared scanner says so in its first paragraph: `InlineTablesDoNotDivergeFurtherFromProductionTest` asks the same question of
+the inline tables. It is a CENSUS rather than an inventory -- **316 divergences over 119 files**, each file's count a ceiling
+that may fall and never rise -- and `VendorPanelTestCase` (4) and `VendorShopOwnershipTest` (2) are both in it. The two
+`setup_guide` pairs are counted. Nothing was unseen.
+
+What this pass adds is a **second cost for one of its four named groups**. The census's paragraph on
+*"31 `text` and 1 `longText` where production declares `json`"* gives one reason to care: MySQL validates a `json` column and
+refuses what does not parse, so a `text` fixture takes a row production would reject. This red is the other direction --
+**a `text` column does not NORMALISE an object's keys, and a `json` column does** -- so an inline fixture of the wrong kind
+does not merely accept too much, it **hides** an order-sensitive assertion that MySQL would fail. This test caught it only
+because its own fixture (`BuildsSellerMarketWorld:489-490`) is faithful.
+
+The group was measured exactly, with the census's own scanner: **32 declarations across 23 files and 19 distinct columns**,
+31 `text` and 1 `longText`. The widest are `withdraw_requests.withdrawal_method_fields` (5 files),
+`chattings.attachment` (3) and `reviews.attachment` (3). It is the obvious next closure increment and now has a measured
+reason to be one -- with one caution written into the card: the conversion is not purely mechanical, because turning a
+fixture column into a real `json` makes MySQL and MariaDB validate every write to it, so each column must be read against
+what the tests actually write before its declaration changes.
+
+**Net:** `tests/Feature/Catalog Security Storefront Wallet tests/Unit/Architecture Ci Localization`, as
+`which_tests_name.php` named it -- **13,980 tests, 141,230 assertions, 0 failures, 174 skipped**, 1 PHPUnit deprecation, 55:57.
+`language-files-unchanged.php` was run on the working tree afterwards: the run left `resources/lang` exactly as it was.
+
+**Round 20's application and test work ends at `a681f666`.** The handoff, these four sections and the fix travelled in it
+together so that the run it started would not be cancelled by a second push -- and then two DOCUMENTATION commits followed
+it, each cancelling that run in turn: `73e09964`, correcting my own first reading of card #310, and the one this paragraph is
+in, correcting the sentence that called `a681f666` the last commit of the round. Thirteen consecutive runs on this branch
+have now read `cancelled`, each superseded by the next push.
+
+Stating it so it cannot go stale again: **the run to read is whichever one is on the branch's current head**, and no claim
+that a particular commit is the final one survives the next push. The round merges on the evidence of a run that completes,
+and the tree it measures must be the one that merges.

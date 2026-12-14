@@ -5,9 +5,10 @@ is not a technical one: each option moves real money in a different direction, a
 pays its customers and its couriers. Every figure below is **measured**, with the test or the line of code that produced it named, so the
 decision can be taken on numbers rather than on description.
 
-Sections 7 (2026-11-25) and 8 (2026-11-30) are the two whose **safe default is already running**: each is listed because a reporting
-property is open, not because money is waiting on it. Section 8 is the one place in this file where a figure a reader is shown is
-measurably wrong today, and the reason it is a question rather than a fix is that correcting it moves that figure.
+Sections 7 (2026-11-25), 8 (2026-11-30), 10 (2026-12-09) and 12 (2026-12-14) are the ones whose **safe default is already running**:
+each is listed because a property is open, not because money is waiting on it. Section 8 is the one place in this file where a figure a
+reader is shown is measurably wrong today, and the reason it is a question rather than a fix is that correcting it moves that figure.
+Section 12 is the one where what is open is a POWER rather than a figure, and where today's default is the permissive reading.
 
 The owner's instruction of 2026-11-24: *do not assume the loyalty point price, the courier settlement currency, or change the refund
 behaviour automatically; implement the independent safe parts and prepare the cases that need a decision with the impact of each option.*
@@ -687,7 +688,135 @@ above measured in its docblock -- so the five cannot drift apart again, and 10A 
 (11 cases) pins each channel's answer under both readings, pins that the one rule loosens nothing and costs COD nothing, and asserts by
 `git grep` that exactly those five files ask the reader, so a sixth channel cannot be added without answering the question.
 
+## 11. What the first-order referral reward pays, when five writers disagree about the unit (E-16, finding R-039)
+
+### What the platform does today
+
+`ref_earning_exchange_rate` is a figure in the DEFAULT currency as far as the operator is concerned and a figure in USD as far as the
+database is concerned. The admin screen labels the field with `getCurrencySymbol(type: 'default')`, shows `Convert::default($stored)` and
+saves `currencyConverter($posted)`, which divides by the default currency's rate (`resources/views/admin-views/customer/customer-settings.blade.php`,
+`Admin\Customer\CustomerController::customerSettings`). The wallet ledger is stored in USD too, and every wallet writer divides what it is
+handed by that same rate (`CustomerWalletWriter` -> `WalletPosting::of` -> `Convert::usd`).
+
+So what the referrer is paid depends on what each site hands its writer, and five sites hand it two different things. Measured by
+`tests/Feature/Referral/EveryReferralWriterPaysOneFigureTest` and `ReferralRewardCharacterizationTest` on a store whose default currency is
+SAR at 3.75 to the dollar, with the operator having typed **10**:
+
+| Site | Hands the writer | The referrer is paid |
+|---|---|---|
+| `OrderManager::generateReferBonusForFirstOrder`, the shared writer | `usdToDefaultCurrency($stored)` | **10.00 SAR** |
+| `Vendor\Order\OrderController::updateStatus` | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v3\seller\OrderController::order_detail_status`, the live seller app | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v3\seller\OrderController::updateOrderDetails` | `floatval($stored)` | **2.67 SAR** |
+| `RestAPI\v2\delivery_man\DeliveryManController::update_order_status` | `floatval($stored)` | **10.00 SAR**, which is not its own figure: see below |
+
+The shared writer is reached from six places -- the admin panel (`Admin\Order\OrderController::updateStatus`), seller API v2
+(`RestAPI\v2\seller\OrderController::order_detail_status`), the website's order placement (`Web\WebController`), a module order's payment
+callback (`Utils\module-helper.php`), seller API v3's order-detail status and the courier's app -- and the last two are the two routes that
+call BOTH writers. `ReferralRewardService::creditOnce` allows one grant row per referral, so in those two routes **whichever call comes
+first is the one that pays, and the other is dead code**: the inline credit is above the shared writer in seller API v3 (so the seller app
+pays 2.67) and below it in the courier's app (so the courier pays 10.00). The same two calls, in the opposite order, pay a referrer two
+different amounts. Measured by `ReferralRewardCharacterizationTest` and pinned under both readings by
+`EveryReferralWriterPaysOneFigureTest`.
+
+The referrer is paid the reward, or a little over a quarter of it, according to which surface marked the order delivered -- for the same
+order, the same referrer and the same setting. The 10.00 row is the figure the admin screen's own label promises. **On a single-currency
+store the rate is 1 and all five agree**, which is why this has never shown on the shipped configuration, and it does not arise in Saudi
+Arabia while the riyal is the only currency.
+
+### The options
+
+**11A. One figure for every writer: the shared writer's.** Every site hands its writer the figure in the default currency, so the referrer
+is paid what the operator typed, whichever surface marked the order delivered. It pays MORE than three of the five sites do today (10.00
+against 2.67 on the fixture's store), so on a multi-currency store it raises what the vendor panel and the two seller API v3 routes have
+been paying, retroactively for nobody and from the next delivery onwards for everybody. It leaves the other two surfaces exactly as they
+are, which is asserted and not assumed.
+
+**11B. As each writer does today.** The table above stays as it is. A referrer's reward keeps depending on which surface a seller or an
+operator happened to use, and the gap stays invisible until somebody compares two referrals.
+
+**11C. One figure for every writer: the stored figure.** The other reading of "one figure" -- the three sites' own, applied to the shared
+writer too, so every referrer is paid 2.67 where the label says 10. This is internally consistent and makes the admin screen's label wrong
+rather than three of its channels; it is listed because it is the only other way to make the five agree, not because anything recommends it.
+
+### What is blocked until it is answered
+
+Nothing is blocked, and no referrer's wallet moves while it is open. The platform ships on **11B**, which is what it does today, site by
+site, to the halalah. 11A is one value of one setting, `gcc.referral.what_a_referral_reward_pays`
+(`GCC_WHAT_A_REFERRAL_REWARD_PAYS`), and needs no code change to adopt.
+
+E-16 ("One currency unit and rounding for wallet debits and credits") is the axis this belongs to, and this is the referral instance of its
+question, not a separate one: an answer of 11A or 11C is an answer about the unit a wallet credit is stored in, and should be given with
+E-16's other instances in mind rather than on its own.
+
+### Done already, needing no decision
+
+The question is now asked in ONE place by all five sites -- `App\Services\Referral\WhatAReferralRewardPays`, with the table above measured
+in its docblock -- so the five cannot drift further apart, and an unrecognised value of the setting reads as today's behaviour.
+`EveryReferralWriterPaysOneFigureTest` (15 cases) pins each site's figure under both readings, pins that the courier's app already pays the
+shared writer's figure and that the reading moves nothing there, and pins that on a single-currency store the two readings agree -- which is
+the whole reason no shipped installation moves when the owner answers. A site this class does not know is paid the shared writer's figure,
+because a new path that credits a referrer has no history to preserve.
+
+## 12. Whether an operator may take a recorded payment back out of the record (G-14, card #283)
+
+### What the platform does today
+
+Four surfaces write `orders.payment_status`, and three of them belong to the SHOP. All three refuse to move a PAID order back to unpaid,
+and all three say the same sentence, `when_payment_status_paid_then_you_can\`t_change_payment_status_paid_to_unpaid`:
+
+| Surface | Marking an unpaid order paid | Putting a paid order back to unpaid |
+|---|---|---|
+| vendor panel (`Vendor\Order\OrderController::updatePaymentStatus:906`) | written | refused |
+| seller API v3, the live seller app (`RestAPI\v3\seller\OrderController:690` and `:783`) | written | refused |
+| seller API v2, the older seller app (`RestAPI\v2\seller\OrderController::update_payment_status:449`) | written | refused since card #179; it wrote whichever word was posted before that |
+| **admin panel (`Admin\Order\OrderController::updatePaymentStatus:1094`)** | written | **written** |
+
+Measured by `tests/Feature/Fulfillment/APaidOrderIsNotPutBackToUnpaidTest` (10 cases), which drives all four and reads the order back.
+
+**What an un-paid order costs, in the two places that read the column and act on it**, measured in that same test rather than described:
+
+  - The customer loses the download they paid for. `RestAPI\v1\OrderController::digital_product_download()` answers
+    `Payment_must_be_confirmed_first` to any order whose `payment_status !== 'paid'`, before it looks at the file, the buyer or the OTP.
+  - A third-party courier is dispatched to collect the WHOLE order amount in cash on an order already paid by card. `OrderManager` works the
+    figure out as `$order->payment_status === 'paid' ? 0 : (float) $order->order_amount`, so the buyer is asked to pay a second time at the
+    door by a courier the platform cannot recall.
+
+Neither cost is an argument for forbidding the correction. A payment marked in error is a real thing -- an offline transfer credited to the
+wrong order, a gateway note read twice -- and the person who has to correct it is the operator. They are arguments for the change having a
+name against it, which is what the code half already does.
+
+### The options
+
+**12A. As today: the admin may un-pay, and every un-pay writes an audit line.** The asymmetry stands as a role difference: a shop may say
+money came in and may not say it did not; the platform's own operator may do both. This is what ships.
+
+**12B. One rule: no surface may move a paid order back to unpaid.** The shop's own condition, applied to the admin panel. It costs nothing
+that any surface can do today except the admin's correction -- and that correction then happens in the database instead, by somebody with a
+console, where nothing at all records it. The column becomes one the platform can write and never unwrite.
+
+**12C. 12A, with the refusal switch on: a correction that cannot be recorded is refused.** `gcc.staff.sensitive_actions.money_required`
+(`GCC_ADMIN_MONEY_ACTION_AUDIT_REQUIRED`) already turns `AuditLogger`'s swallowed failure into a refusal, and
+`OrderPaymentStatusByHand::change()` already runs the write and its line in one transaction on every installation, so with the switch on a
+line that cannot be written takes the status change back with it. The cost is that an operator with a full or unreachable audit store cannot
+make the correction at all. It needs no code change to adopt: it is one environment variable.
+
+### What is blocked until it is answered
+
+Nothing. The platform ships on **12A** with the line always written, because 12B takes away something an operator can do today and 12C can
+refuse a correction somebody needs. G-14's audit-trail criterion is MET on 12A.
+
+### Done already, needing no decision
+
+The change records itself. `App\Services\Fulfillment\OrderPaymentStatusByHand` is the one place the admin panel's write goes through; it
+records `order.payment_recorded_by_hand` or `order.payment_unrecorded_by_hand` with the two words that moved, the order amount, the payment
+method, the order status, the customer, the seller and **the market of the ORDER** rather than of the request -- a panel request is bound to
+no storefront on purpose, so without that the line of a Kuwaiti order would be filed under no market in a trail six markets share. A write
+that changes nothing records nothing, because a line reading "paid to paid" is noise in a trail somebody reads to answer a question. Driven
+by `tests/Feature/Security/AnOrderUnPaidByHandRecordsItselfTest` (11 cases). The reason the power stays is in that class's own docblock, so
+a reader who finds the asymmetry finds the reason with it.
+
 ## How to answer
 
-One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*. Each answer is written
+One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*, *"11A"*, *"12A"*. Each answer is written
 into `docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.

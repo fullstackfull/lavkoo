@@ -61,8 +61,32 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
     /** The guard two hops out: it names the refresh tool, which runs the counter, which counts the tracker. */
     private const THE_ASSESSMENTS_GUARD = 'tests/Unit/Ci/ExecutiveAssessmentIsCurrentTest.php';
 
-    /** The directory the generators live in, which the net's own tool globs and must not be mistaken for a needle. */
+    /** The directory the generators live in: a needle now, and the one whose neighbours measure whether widening to a tree is safe. */
     private const THE_TOOL_DIRECTORY = 'docs/gcc/tools';
+
+    /** A guard that holds the path of a SIBLING tool in that directory and says nothing about the directory itself. */
+    private const A_GUARD_THAT_NAMES_A_SIBLING_TOOL = 'tests/Unit/Ci/EveryUnboundedFigureIsAccountedForTest.php';
+
+    /** A class in a tree two guards name as a path, and that no test names by its own name. */
+    private const A_CLASS_IN_A_TREE_GUARDS_NAME = 'app/Services/Catalog/TheLocaleListAProductFormPosts.php';
+
+    /** The tree those guards name. */
+    private const THE_TREE_THEY_NAME = 'app/Services/Catalog';
+
+    /** The guard `main` went red on when a class was added to that tree: it names the tree and no class in it. */
+    private const THE_STOCK_CENSUS = 'tests/Unit/Storefront/NoSecondStockEngineTest.php';
+
+    /** The other guard of that tree: a `translate()` key on it must have text in en, sa and ae or this goes red. */
+    private const THE_OWNED_SURFACE_GUARD = 'tests/Feature/Localization/TranslateDoesNotRewriteALanguageFileTest.php';
+
+    /** A fixture that declares tables, which is what the two census guards below measure. */
+    private const A_FIXTURE_THE_CENSUSES_MEASURE = 'tests/Support/BuildsStorefrontAddressSchema.php';
+
+    /** Its ceiling went stale when d42b91cf made six fixtures faithful, and this guard holds `private const TREE = 'tests'`. */
+    private const THE_NULLABILITY_CENSUS = 'tests/Unit/Architecture/FixturesKeepProductionsNullabilityTest.php';
+
+    /** The other guard of that tree, which holds the same bare literal. */
+    private const THE_INLINE_TABLE_CENSUS = 'tests/Unit/Architecture/InlineTablesDoNotDivergeFurtherFromProductionTest.php';
 
     private function repositoryRoot(): string
     {
@@ -83,6 +107,25 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
         }
 
         return [];
+    }
+
+    /**
+     * The answer's rows as file => the reasons printed beside it, which is where a needle's REACH is read: `lookedUpIn()` says what was
+     * looked up and this says what each lookup caught.
+     *
+     * @return array<string, list<string>>
+     */
+    private function reasonsIn(string $output): array
+    {
+        $rows = [];
+
+        foreach (explode("\n", $output) as $line) {
+            if (preg_match('#^(tests/\S+)\s+(\S.*)$#', $line, $m) === 1) {
+                $rows[$m[1]] = explode(', ', trim($m[2]));
+            }
+        }
+
+        return $rows;
     }
 
     /** @return array{output: string, status: int} */
@@ -115,6 +158,49 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
             "the consent gate is named by the marketing tests and the net did not find them:\n" . $answer['output'],
         );
         $this->assertStringContainsString('./vendor/bin/phpunit ', $answer['output'], 'the net prints the command to run, which is the point of it');
+    }
+
+    /**
+     * The fourth shape: a guard that names the TREE a changed file is in, and nothing in it.
+     *
+     * `NoSecondStockEngineTest` holds `app/Services/Storefront` and `app/Services/Catalog` and asks which files of those trees name
+     * the stock figure at all. It names no class, so the class lookup cannot reach it; and the directory fallback cannot either,
+     * because that fires only for a file nothing names, and a service of this programme is named by its own tests. So when
+     * `TheVariantsASellerFormPosts` was added to that tree, the net's answer held neither it nor the second guard of the same tree,
+     * and the census went red in CI on `75cf9f0d` -- in all seven required test jobs, each with that one failure, on a head that
+     * then merged.
+     *
+     * The input here is a class of the same tree that neither guard names, so what is under test is the tree and not the class name.
+     * (This file itself holds the path, as the case's input; that reaches this file and neither of the two guards, which is the point.)
+     * The second guard is asserted as well as the first, because it is the one a reader most needs: a `translate()` key added to a
+     * class of this tree must have text in en, sa and ae, and nothing but this answer says so.
+     */
+    public function test_a_changed_class_reaches_the_guards_that_name_only_the_tree_it_is_in(): void
+    {
+        $this->assertFileExists($this->repositoryRoot() . '/' . self::A_CLASS_IN_A_TREE_GUARDS_NAME, self::A_CLASS_IN_A_TREE_GUARDS_NAME . ' is this case\'s input');
+        $this->assertSame(
+            [],
+            glob($this->repositoryRoot() . '/tests/**/*' . basename(self::A_CLASS_IN_A_TREE_GUARDS_NAME, '.php') . '*') ?: [],
+            'this case needs an input no test file is named after, so that the tree and not the class name is what reaches the guards',
+        );
+
+        $answer = $this->net(self::A_CLASS_IN_A_TREE_GUARDS_NAME);
+
+        $this->assertStringContainsString(
+            self::THE_STOCK_CENSUS,
+            $answer['output'],
+            "the stock census names the tree this class is in and the net did not reach it:\n" . $answer['output'],
+        );
+        $this->assertStringContainsString(
+            self::THE_OWNED_SURFACE_GUARD,
+            $answer['output'],
+            "the owned-surface guard names the same tree and the net did not reach it:\n" . $answer['output'],
+        );
+        $this->assertContains(
+            self::THE_TREE_THEY_NAME,
+            $this->lookedUpIn($answer['output']),
+            "the tree itself is what reaches those guards, so the net looked it up:\n" . $answer['output'],
+        );
     }
 
     public function test_a_changed_script_that_declares_no_class_is_looked_up_by_its_path(): void
@@ -158,8 +244,9 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
     }
 
     /**
-     * A guard over a SET of files names the set and not one of them, so a file nothing names falls back to its directory -- and only then.
-     * A tracker card is named by no test under its own path while the criterion guards read `docs/gcc/tracker` and would go red for it.
+     * A guard over a SET of files names the set and not one of them, so a file NOTHING names falls back to its directory, looked up as
+     * plain text. A tracker card is named by no test under its own path while the criterion guards read `docs/gcc/tracker` and would go
+     * red for it. The other lookup of a directory -- the quoted one that runs for every change, named or not -- is the case below.
      */
     public function test_a_file_nothing_names_falls_back_to_its_directory(): void
     {
@@ -186,16 +273,54 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
         } finally {
             @unlink($written);
         }
+    }
 
+    /**
+     * Every change is ALSO looked up by the directories above it, whether or not something names the file -- because a guard over a tree
+     * names the tree and no file in it, which is the shape that left `app/Services/Catalog` unreachable and let the stock census go red on
+     * `main` for a class the net had said nothing was watching.
+     *
+     * What keeps that widening from answering with the directory's every neighbour is that the lookup is for a QUOTED path and not for the
+     * text: measured 2026-12-13, `docs/gcc/tools` is held quoted by 2 test files and appears as text in 26, and the answer for a generator
+     * in it carries the directory as a reason on exactly those 2 -- the other 11 rows are there for reasons of their own. Read as text the
+     * same directory selects 26, and seven representative changed paths selected 33 to 142 files each, which is the unusable answer the
+     * case above describes.
+     */
+    public function test_the_directories_above_a_change_reach_only_the_guards_that_name_them_as_paths(): void
+    {
         $named = $this->net(self::A_SCRIPT_WITH_A_TEST);
 
-        // Against the needle LIST and not the text of the answer, because the claim is that the directory is not a needle -- while the
-        // needles of this very case are files inside that directory, and the generator pass prints `reads docs/gcc/tools` for the net's
-        // own tool, which globs it. A search of either as text answers yes to all three.
-        $this->assertNotContains(
+        $this->assertContains(
             self::THE_TOOL_DIRECTORY,
             $this->lookedUpIn($named['output']),
-            'a file something DOES name must not be widened to its directory, which would bury the answer in its neighbours',
+            "a changed file's own directory is looked up, so a guard that names only the tree is reached:\n" . $named['output'],
+        );
+
+        foreach ($this->reasonsIn($named['output']) as $file => $reasons) {
+            if (!in_array(self::THE_TOOL_DIRECTORY, $reasons, true)) {
+                continue;
+            }
+
+            $this->assertMatchesRegularExpression(
+                '#[\'"]' . preg_quote(self::THE_TOOL_DIRECTORY, '#') . '/?[\'"]#',
+                (string) file_get_contents($this->repositoryRoot() . '/' . $file),
+                $file . ' was reached through ' . self::THE_TOOL_DIRECTORY . ' while holding no quoted path of that directory, so the '
+                    . "tree lookup is reading prose and the answer to any change in a tree is that tree's every neighbour",
+            );
+        }
+
+        // The closing quote is the whole of the teeth, and a sibling file is what proves it bites: this guard holds a path to one TOOL in
+        // the directory and claims nothing about the directory, so a change to another tool beside it must not reach it.
+        $this->assertStringContainsString(
+            self::THE_TOOL_DIRECTORY,
+            (string) file_get_contents($this->repositoryRoot() . '/' . self::A_GUARD_THAT_NAMES_A_SIBLING_TOOL),
+            self::A_GUARD_THAT_NAMES_A_SIBLING_TOOL . ' no longer names anything in ' . self::THE_TOOL_DIRECTORY . ', so it cannot witness '
+                . 'the anchor; name another guard that holds a path to one file in that directory',
+        );
+        $this->assertNotContains(
+            self::THE_TOOL_DIRECTORY,
+            $this->reasonsIn($named['output'])[self::A_GUARD_THAT_NAMES_A_SIBLING_TOOL] ?? [],
+            'a guard that names a SIBLING file in the changed file\'s directory was reached as though it had named the directory',
         );
     }
 
@@ -422,6 +547,45 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
             'the tool it runs: docs/gcc/audits/2026-11-24-post-merge-assessment/count.php',
             $answer['output'],
             "the second hop is what reaches that guard, and the net did not say it took it:\n" . $answer['output'],
+        );
+    }
+
+    /**
+     * The guards whose tree is the WHOLE suite, which the slash condition on an ancestor directory hid.
+     *
+     * `FixturesKeepProductionsNullabilityTest` and `InlineTablesDoNotDivergeFurtherFromProductionTest` each hold
+     * `private const TREE = 'tests'` and measure every fixture in it, so a fixture made faithful lowers their census and a fixture made
+     * laxer raises it. `tests` is a top-level name, and the ancestor rule left every top-level name out: measured on 2026-12-14, the net's
+     * answer for a changed fixture held 12 test files and neither census. d42b91cf made six fixtures faithful, the first guard's ceiling
+     * went stale, and CI said so (run 49263289346, job 151562797061) where this tool had not.
+     *
+     * The teeth are the reason that condition exists, so they are asserted beside the lift: a bare `app` selected 125 test files and is
+     * also a config key, a disk name and a role name in this codebase, so a change under `app/` must still not put `app` in the needles.
+     */
+    public function test_a_changed_fixture_reaches_the_guards_whose_tree_is_the_whole_suite(): void
+    {
+        $named = $this->net(self::A_FIXTURE_THE_CENSUSES_MEASURE);
+
+        $this->assertContains(
+            'tests',
+            $this->lookedUpIn($named['output']),
+            "the suite's own tree is not looked up, so a guard that measures every fixture in it is reached by nothing:\n"
+                . $named['output'],
+        );
+
+        foreach ([self::THE_NULLABILITY_CENSUS, self::THE_INLINE_TABLE_CENSUS] as $census) {
+            $this->assertContains(
+                'tests',
+                $this->reasonsIn($named['output'])[$census] ?? [],
+                $census . " measures every fixture of the suite and was not reached through the tree it names:\n" . $named['output'],
+            );
+        }
+
+        $this->assertNotContains(
+            'app',
+            $this->lookedUpIn($this->net(self::A_CLASS_WITH_TESTS)['output']),
+            'the bare top-level `app` is a needle again, which selects 125 test files for any change under app/ because the word is also '
+                . 'a config key, a disk name and a role name here',
         );
     }
 

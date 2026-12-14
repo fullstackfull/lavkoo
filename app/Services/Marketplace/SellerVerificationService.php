@@ -8,6 +8,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use RuntimeException;
 
 /**
  * Resolves a seller's KYC standing and payout eligibility (Phase 3, Stage A).
@@ -30,6 +32,9 @@ class SellerVerificationService
     /** The document extensions a seller may upload. Server-controlled — the client extension is
      *  mapped onto this whitelist, never trusted, so an upload can't smuggle an executable one. */
     public const ALLOWED_FILE_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'];
+
+    /** What either surface says when the installation cannot hold a document, and the key `submit()` refuses with. */
+    public const NOT_AVAILABLE = 'verification_is_not_available_on_this_installation';
 
     public const STATUS_NOT_REQUIRED = 'not_required';
     public const STATUS_UNVERIFIED = 'unverified';
@@ -66,10 +71,49 @@ class SellerVerificationService
         return array_values(array_filter(array_map('trim', $list)));
     }
 
+    /**
+     * The rule for a posted `document_type`, so that what a seller may file is what the gate can read.
+     *
+     * `overallStatus()` groups a seller's documents by `document_type` and looks for exactly the strings
+     * {@see self::requiredDocumentTypes()} returns. Both submit paths used to accept `string|max:60`, so a seller who typed
+     * `Identity` or `id card` was told their document was submitted for review, the row was stored, an admin could approve it --
+     * and the seller stayed `unverified`, because `$byType->get('identity')` found nothing. With `require_kyc_for_payout` on,
+     * their payout stayed blocked and nothing said why. The vendor's own form already showed the right answer and could not
+     * enforce it: a `<datalist>` suggests, the browser still submits what was typed.
+     *
+     * Where the required set is EMPTY the bound is the column's width alone. An empty `kyc_required_documents` means "require
+     * nothing", `overallStatus()` answers `not_required`, and this class's own contract is that the screens stay usable; a
+     * `Rule::in([])` there would refuse every submission instead.
+     */
+    public function documentTypeRule(): array
+    {
+        $required = $this->requiredDocumentTypes();
+
+        return $required === []
+            ? ['required', 'string', 'max:60']
+            : ['required', 'string', 'max:60', Rule::in($required)];
+    }
+
+    /**
+     * Whether this installation can hold a KYC document at all.
+     *
+     * `seller_verification_documents` arrives with the installation dump, not with a migration of this repository, so an install that
+     * never loaded it has these screens and no table. Every READ already treats that as a real state -- {@see documentsFor()} answers
+     * an empty collection, `SellerCenter\Counts::pendingKyc()` leaves the badge at zero and the admin list runs no query -- and the
+     * WRITE asked nothing, so a seller pressing Submit got `SQLSTATE[42S02] Base table or view not found` and a 500 on both surfaces.
+     *
+     * The table is not declared here on purpose: production's shape for it is in the dump, and a migration written from a guess would
+     * become the shape every fixture-fidelity guard compares a fixture against.
+     */
+    public function available(): bool
+    {
+        return Schema::hasTable('seller_verification_documents');
+    }
+
     /** Every document a seller has submitted, newest first. */
     public function documentsFor(int|string $sellerId): Collection
     {
-        if (!Schema::hasTable('seller_verification_documents')) {
+        if (!$this->available()) {
             return collect();
         }
 
@@ -184,8 +228,21 @@ class SellerVerificationService
 
     // ---- write paths (each records an audit line) ----
 
+    /**
+     * Files one document for review.
+     *
+     * The refusal is here as well as in both controllers because a service that cannot store a row must not be asked to: a caller
+     * added later would otherwise reach `create()` on a table that is not there. The controllers ask FIRST, before the upload is
+     * written, which is what keeps an unstorable submission from leaving a file on the private disk that no row will ever name.
+     *
+     * @throws RuntimeException with the language key of why it was refused
+     */
     public function submit(int|string $sellerId, string $type, ?string $number = null, ?string $filePath = null, ?string $expiresAt = null): SellerVerificationDocument
     {
+        if (!$this->available()) {
+            throw new RuntimeException(self::NOT_AVAILABLE);
+        }
+
         $doc = SellerVerificationDocument::create([
             'seller_id' => $sellerId,
             'document_type' => $type,

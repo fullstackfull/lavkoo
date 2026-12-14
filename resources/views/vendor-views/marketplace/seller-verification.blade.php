@@ -25,19 +25,31 @@
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('submit_a_document') }}</h5></div>
                     <div class="card-body">
+                        {{-- The screen offers what the server can accept. Where this installation never loaded the documents table the
+                             store() action refuses every submission, so the form is replaced by the reason rather than left to be filled
+                             in and bounced. --}}
+                        @if (!$verificationAvailable)
+                            <p class="mb-0 text-muted fs-12">{{ translate(\App\Services\Marketplace\SellerVerificationService::NOT_AVAILABLE) }}</p>
+                        @else
                         <form action="{{ route('vendor.business-settings.seller-verification.store') }}" method="post" enctype="multipart/form-data">
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label fs-12" for="doc-type">{{ translate('document_type') }}</label>
-                                <input list="required-doc-list" class="form-control" id="doc-type" name="document_type" required maxlength="60"
-                                       placeholder="identity">
-                                <datalist id="required-doc-list">
-                                    @foreach ($requiredDocuments as $rd)
-                                        <option value="{{ $rd }}">{{ translate($rd) }}</option>
-                                    @endforeach
-                                </datalist>
+                                {{-- A datalist only SUGGESTS: the browser submits whatever is typed, and a document filed under a
+                                     type the required list does not name is invisible to `overallStatus()`, which groups by that
+                                     exact string. The server refuses one now (`SellerVerificationService::documentTypeRule()`), so
+                                     the choice here offers what the server accepts. Where nothing is required the list is empty and
+                                     there is nothing to choose from, so the free-text box stays. --}}
                                 @if (!empty($requiredDocuments))
+                                    <select class="form-control" id="doc-type" name="document_type" required>
+                                        @foreach ($requiredDocuments as $rd)
+                                            <option value="{{ $rd }}">{{ translate($rd) }}</option>
+                                        @endforeach
+                                    </select>
                                     <small class="text-muted">{{ translate('required') }}: {{ implode(', ', $requiredDocuments) }}</small>
+                                @else
+                                    <input type="text" class="form-control" id="doc-type" name="document_type" required maxlength="60"
+                                           placeholder="identity">
                                 @endif
                             </div>
                             <div class="mb-3">
@@ -54,6 +66,7 @@
                             </div>
                             <button class="btn btn-primary w-100">{{ translate('submit_for_review') }}</button>
                         </form>
+                        @endif
                     </div>
                 </div>
             </div>

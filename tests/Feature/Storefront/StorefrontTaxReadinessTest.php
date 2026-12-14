@@ -3,7 +3,6 @@
 namespace Tests\Feature\Storefront;
 
 use App\Services\Storefront\StorefrontTaxApproval;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\ApprovesStorefrontTax;
@@ -11,6 +10,7 @@ use Tests\Support\BuildsStorefrontMoneyWorld;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\Support\RecordsStorefrontLegalReview;
 use Tests\TestCase;
+use Tests\Support\TaxesTable;
 
 /**
  * GCC-05 and D1-07: the readiness command says, for each storefront that is switched on, which tax setup its orders are taxed with, its own or none (the platform's Saudi
@@ -34,14 +34,7 @@ class StorefrontTaxReadinessTest extends TestCase
         foreach (['products', 'coupons', 'shipping_types'] as $table) {
             Schema::dropIfExists($table);
         }
-        Schema::create('taxes', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->decimal('tax_rate', 8, 3)->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_default')->default(false);
-            $table->timestamps();
-        });
+        TaxesTable::createOnceAndWiden();
         $this->createTaxModuleTables();
         $this->seedTheTaxRates();
         DB::table('taxes')->insert(['id' => 4, 'name' => 'VAT of Kuwait', 'tax_rate' => 5, 'is_active' => 1, 'is_default' => 1]);

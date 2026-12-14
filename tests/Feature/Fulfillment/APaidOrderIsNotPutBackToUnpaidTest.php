@@ -22,7 +22,10 @@ use Tests\TestCase;
  * `RestAPI\v3\seller\OrderController` with `$order['payment_status'] == 'paid' && $request['payment_status'] != 'paid'`. The third,
  * `RestAPI\v2\seller\OrderController::update_payment_status`, validated the word, scoped the lookup to the seller, and then wrote
  * whichever of the two was posted. The admin's own right to do it is a deliberate role difference, asserted below so this change cannot be
- * read as having tightened every surface.
+ * read as having tightened every surface. What the admin's half OWES, because it is the only surface that can take a recorded payment
+ * back out of the record, is a line saying who did it: that is
+ * {@see \Tests\Feature\Security\AnOrderUnPaidByHandRecordsItselfTest}, and the reason the power stays is in
+ * {@see \App\Services\Fulfillment\OrderPaymentStatusByHand}.
  *
  * **What an un-paid order costs, in the two places that read the column and act on it.**
  *
@@ -37,7 +40,9 @@ use Tests\TestCase;
  * paid BEFORE it is delivered, which v3 refuses. That is v2's workflow and not an oversight:
  * {@see \App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst} says v2 is the one channel that refuses to deliver any unpaid order, cash
  * included, "and the same app has `update-payment-status` to record the cash with". Adding v3's refusal there would deadlock every COD
- * delivery on the legacy app. Pinned below so a later reader does not close it by symmetry.
+ * delivery on the legacy app. Pinned below so a later reader does not close it by symmetry. Card #305 asked for that symmetry and was
+ * corrected rather than taken; the asymmetry is filed as a role difference, with this reason, in
+ * {@see \Tests\Unit\Ci\EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest}.
  */
 class APaidOrderIsNotPutBackToUnpaidTest extends TestCase
 {

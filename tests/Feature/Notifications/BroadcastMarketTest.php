@@ -351,6 +351,18 @@ class BroadcastMarketTest extends ApiAddressTestCase
 
     private function createTheBroadcastTables(): void
     {
+        // Who the broadcast can be pushed to: `select "cm_firebase_token" from "sellers" where "status" = ? and
+        // "cm_firebase_token" is not null`. The world this class inherits builds `sellers` without the column, and
+        // SQLite answered the column's own NAME for every row rather than failing, so the recipient list was never
+        // empty and never right -- the silent-column-read verdict named it here. Declared as
+        // `2022_01_11_234310_add_firebase_toke_to_sellers_table` declares it, and asked for rather than added, because
+        // the column is a shared fixture's business the moment one of them starts declaring it. It is NOT declared in
+        // BuildsApiAddressSchema: five other fixtures and test cases add it to `sellers` with an unguarded
+        // `Schema::table`, so a shared declaration is a duplicate-column error in every test that uses both.
+        if (!Schema::hasColumn('sellers', 'cm_firebase_token')) {
+            Schema::table('sellers', static fn (Blueprint $table) => $table->string('cm_firebase_token')->nullable());
+        }
+
         Schema::dropIfExists('notifications');
         Schema::create('notifications', static function (Blueprint $table): void {
             $table->id();

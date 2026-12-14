@@ -5,7 +5,7 @@ namespace Tests\Unit\Ci;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Every GCC switch with a boolean default ships OFF, and the two that do not are declared here with the reason (M3-14).
+ * Every GCC switch with a boolean default ships OFF, and the three that do not are declared here with the reason (M3-14).
  *
  * The whole programme rests on one property: the GCC code is in the tree and dormant. Nothing on any installation changes until a
  * switch is turned on deliberately, which is what lets implementation land on a branch before G0 without touching a Saudi customer.
@@ -14,15 +14,21 @@ use PHPUnit\Framework\TestCase;
  * would end, in a file of over two thousand lines, under a sixty-line comment.
  *
  * So the config is read as source, every `env('GCC_…', true|false)` is found, and the default has to be `false` unless the switch is
- * named below. Two are:
+ * named below. Three are:
  *
  *   - `GCC_SALE_GATE_AT_THE_TILL`, whose comment records the sweep the default rests on and, more importantly, why ON changes nothing
  *     today: while storefronts are off `StorefrontSellingGate::maySell()` answers true for every market, so a Saudi till is unchanged
  *     to the line;
  *   - `GCC_PLATFORM_ADMIN_MFA_REQUIRED`, which fails CLOSED. A second factor that shipped off would be a security default inverted,
- *     and its comment says only `false`, `0`, `off` or `no` switch it off so that a typo leaves it on.
+ *     and its comment says only `false`, `0`, `off` or `no` switch it off so that a typo leaves it on;
+ *   - `GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES`, which is not installation behaviour at all. It is read by
+ *     `Tests\Support\RefusesASilentColumnRead` in a test's set-up and by nothing else -- no application code, route, screen or job
+ *     can reach it -- and what it decides is whether the SUITE fails a test that read a column no table in its world declares.
+ *     Shipping it off would be shipping the gate off, which is the whole of it. The property this guard protects is that nothing on
+ *     an installation changes; a switch no installation can read does not touch it, and that is why this one is named rather than
+ *     being an exception the rule has to grow a category for.
  *
- * Each of those two has to keep a reasoned comment above it. A switch allowed to default on because somebody wrote its name in a test
+ * Each of those three has to keep a reasoned comment above it. A switch allowed to default on because somebody wrote its name in a test
  * is not a decision; a switch allowed to default on because the reason is written next to it is.
  *
  * The count is a floor as well, because a guard over a file whose switches were deleted passes perfectly.
@@ -43,6 +49,8 @@ class EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest extends TestCase
     private const MAY_SHIP_ON = [
         'GCC_SALE_GATE_AT_THE_TILL' => 'ON changes nothing while storefronts are off: the selling gate answers true for every market',
         'GCC_PLATFORM_ADMIN_MFA_REQUIRED' => 'a second factor fails closed; a security default that shipped off would be inverted',
+        'GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES' => 'read in a test set-up and nowhere else, so it is not installation behaviour; '
+            . 'off is the gate off',
     ];
 
     /** Boolean-default switches counted on 2026-11-30. A floor: a config whose switches were deleted passes any rule about them. */
@@ -78,7 +86,7 @@ class EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest extends TestCase
         );
     }
 
-    public function test_the_two_that_ship_on_still_carry_the_reason_beside_the_line(): void
+    public function test_the_switches_that_ship_on_still_carry_the_reason_beside_the_line(): void
     {
         $source = $this->config();
         $defaults = $this->booleanDefaults();

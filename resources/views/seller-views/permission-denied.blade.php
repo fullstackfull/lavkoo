@@ -1,6 +1,6 @@
 @extends('layouts.seller.app')
 
-@section('title', translate('access_denied'))
+@section('title', translate('access_Denied'))
 
 @php
     /* The page frame renders; only the content is replaced, so the seller keeps their bearings

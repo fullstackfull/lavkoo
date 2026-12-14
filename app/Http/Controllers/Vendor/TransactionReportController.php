@@ -182,48 +182,15 @@ class TransactionReportController extends Controller
         $customer = isset($request['customer_id']) && $request['customer_id'] != 'all' ? $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]) : 'all';
 
         $transactions = self::order_transaction_table_data_filter($request)->latest('created_at')->get();
-        $transactions->map(function ($transaction) {
-            $transaction['adminCouponDiscount'] = ($transaction->order->coupon_discount_bearer == 'inhouse' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
-            $transaction['adminShippingDiscount'] = ($transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
-            $transaction['vendorCouponDiscount'] = ($transaction->order->coupon_discount_bearer == 'seller' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
-            $transaction['vendorShippingDiscount'] = ($transaction->order->free_delivery_bearer == 'seller' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
-            $transaction['total_product_amount'] = $transaction?->orderDetails[0]?->order_details_sum_price ?? 0;
-
-            $vendorNetIncome = 0;
-            if (isset($transaction->order->deliveryMan) && $transaction->order->deliveryMan->seller_id != '0') {
-                $vendorNetIncome += $transaction['delivery_charge'];
-            }
-            if ($transaction['seller_is'] == 'seller') {
-                $vendorNetIncome += $transaction['order_amount'] + $transaction['tax'] - $transaction['admin_commission'];
-            }
-            if ($transaction->order->delivery_type == 'self_delivery' && $transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction->order->seller_is == 'seller') {
-                $vendorNetIncome -= $transaction->order->deliveryman_charge;
-            }
-            if ($transaction['seller_is'] == 'seller') {
-                if ($transaction->order->shipping_responsibility == 'inhouse_shipping') {
-                    $vendorNetIncome += $transaction->order->coupon_discount_bearer == 'inhouse' ? $transaction['adminCouponDiscount'] : 0;
-                    $vendorNetIncome -= ($transaction->order->coupon_discount_bearer == 'seller' && isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type == 'free_delivery') ? $transaction['adminCouponDiscount'] : 0;
-                    $vendorNetIncome -= ($transaction->order->free_delivery_bearer == 'seller') ? $transaction['adminShippingDiscount'] : 0;
-
-                } elseif ($transaction->order->shipping_responsibility == 'sellerwise_shipping') {
-                    $vendorNetIncome += $transaction->order->coupon_discount_bearer == 'inhouse' ? $transaction['adminCouponDiscount'] : 0;
-                    $vendorNetIncome += $transaction->order->free_delivery_bearer == 'admin' ? $transaction['adminShippingDiscount'] : 0;
-                    $transaction['vendorShippingDiscount'] = 0;
-                }
-            }
-            $customer = $transaction->customer;
-            $transaction['vendor_net_income'] = $vendorNetIncome;
-            $transaction['payment_status'] = $transaction?->status ?? '';
-            $transaction['payment_method'] = $transaction?->payment_method ?? '';
-            $transaction['is_guest'] =  $transaction?->order?->is_guest ?? 0;
-            $transaction['delivered_by'] =  $transaction?->delivered_by ?? '';
-            $transaction['customer'] = !$transaction?->order?->is_guest && $transaction?->customer ? $transaction->customer : null;
-            $transaction['customer_name'] = $customer ? $customer?->f_name . ' ' . $customer?->l_name : ($transaction?->order?->is_guest ? translate('guest_customer') : translate('not_found'));
-            // The same two the admin path's formatted row carries, for the same document: what the order recorded its money in, so the
-            // seller's copy prints the dinars of a Kuwaiti sale and not the platform's conversion of them (D1-06).
-            $transaction['currency_code'] = $transaction?->order?->currency_code;
-            $transaction['currency_rate'] = $transaction?->order?->currency_rate;
-        });
+        // One row builder for this report, not two. The vendor's SHEET recomputed the row inline here, and the vendor's SCREEN
+        // (`order_transaction_list`) already asked the service -- so a seller reading the two side by side was shown two different
+        // reports. The sheet is the copy that was wrong in both directions. The shared template reads the SERVICE's field names, so ten
+        // money columns -- product_discount, coupon_discount, referral_discount, discounted_amount, shipping_charge, edit_due_amount,
+        // edit_return_amount, deliveryman_incentive, admin_discount, vendor_discount -- fell through to the transaction MODEL, which has
+        // no such columns, and `orderMoney()` tolerates null and printed the symbol with a zero: a sheet of zeros a seller has no reason
+        // to disbelieve. And the one figure both did compute disagreed by the TAX, which this copy added to the seller's net income.
+        // `data-from` stays `vendor`, so the document still hides the shop, customer and admin-income cells.
+        $transactionsTableData = $this->transactionReportService->getOrderTransactionListFormatedData($transactions);
 
         $data = [
             'data-from' => 'vendor',
@@ -233,7 +200,7 @@ class TransactionReportController extends Controller
             'dateType' => $dateType,
             'vendor' => $vendor,
             'customer' => $customer,
-            'transactions' => $transactions,
+            'transactions' => collect($transactionsTableData),
         ];
         return Excel::download(new OrderTransactionReportExport($data), Report::ORDER_TRANSACTION_REPORT_LIST);
     }
@@ -440,7 +407,7 @@ class TransactionReportController extends Controller
     {
 
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" AND seller_is="seller" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month')
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
 
@@ -464,7 +431,7 @@ class TransactionReportController extends Controller
         $year_month = date('Y-m', strtotime($start_date));
         $month = substr(date("F", strtotime("$year_month")), 0, 3);
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" AND seller_is="seller" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
             ->orderByRaw('max(created_at) desc')->get();
 
@@ -496,7 +463,7 @@ class TransactionReportController extends Controller
 
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
             ->select(
-                DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" AND seller_is="seller" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount'),
+                DB::raw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
@@ -522,7 +489,7 @@ class TransactionReportController extends Controller
         $dayName = [Carbon::today()->format('l')];
         $orders = self::order_transaction_date_common_query($request, Carbon::now()->startOfDay(), Carbon::now()->endOfDay())
             ->select(
-                DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" AND seller_is="seller" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount'),
+                DB::raw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
@@ -546,7 +513,7 @@ class TransactionReportController extends Controller
     {
 
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" AND seller_is="seller" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year')
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year")
             ->groupBy(DB::raw('YEAR(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC')->get();
 
@@ -761,7 +728,7 @@ class TransactionReportController extends Controller
     public function expense_transaction_same_year($request, $start_date, $end_date, $from_year, $number, $default_inc)
     {
         $orders = self::expense_chart_common_query($request)
-            ->selectRaw('sum((CASE WHEN coupon_discount_bearer="seller" THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer="seller" THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month')
+            ->selectRaw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
 
@@ -785,7 +752,7 @@ class TransactionReportController extends Controller
         $year_month = date('Y-m', strtotime($start_date));
         $month = substr(date("F", strtotime("$year_month")), 0, 3);
         $orders = self::expense_chart_common_query($request)
-            ->selectRaw('sum((CASE WHEN coupon_discount_bearer="seller" THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer="seller" THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
+            ->selectRaw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
             ->orderByRaw('max(created_at) desc')->get();
 
@@ -817,7 +784,7 @@ class TransactionReportController extends Controller
 
         $orders = self::expense_chart_common_query($request)
             ->select(
-                DB::raw('sum((CASE WHEN coupon_discount_bearer="seller" THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer="seller" THEN extra_discount ELSE 0 END)) as discount_amount'),
+                DB::raw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
@@ -844,7 +811,7 @@ class TransactionReportController extends Controller
 
         $orders = self::expense_chart_common_query($request)
             ->select(
-                DB::raw('sum((CASE WHEN coupon_discount_bearer="seller" THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer="seller" THEN extra_discount ELSE 0 END)) as discount_amount'),
+                DB::raw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
@@ -867,7 +834,7 @@ class TransactionReportController extends Controller
     public function expense_transaction_different_year($request, $start_date, $end_date, $from_year, $to_year)
     {
         $orders = self::expense_chart_common_query($request)
-            ->selectRaw('sum((CASE WHEN coupon_discount_bearer="seller" THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer="seller" THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year')
+            ->selectRaw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year")
             ->groupBy(DB::raw('YEAR(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC')->get();
 

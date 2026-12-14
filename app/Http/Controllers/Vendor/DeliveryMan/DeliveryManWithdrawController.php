@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\DeliveryMan;
 
 use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\ViewPaths\Vendor\Dashboard;
 use App\Enums\ViewPaths\Vendor\DeliveryManWithdraw;
 use App\Events\WithdrawStatusUpdateEvent;
@@ -56,7 +57,7 @@ class DeliveryManWithdrawController extends BaseController
                 'status' => $request['status'] ?? "all",
             ],
             relations: ['deliveryMan'],
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view(DeliveryManWithdraw::INDEX[VIEW], compact('withdrawRequests'));
     }
@@ -78,7 +79,7 @@ class DeliveryManWithdrawController extends BaseController
                 'status' => $request['status']
             ],
             relations: ['deliveryMan'],
-            dataLimit: getWebConfig('pagination_limit')
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return response()->json([
             'view' => view(DeliveryManWithdraw::INDEX[TABLE_VIEW], compact('withdrawRequests'))->render(),

@@ -502,7 +502,7 @@ class ProductController extends Controller
         // Ownership scope: a customer may only edit their OWN review's images (route is auth:api).
         $review = Review::where('id', $request['id'])->where('customer_id', auth('api')->id())->first();
         if (!$review) {
-            return response()->json(['message' => translate('access_denied')], 403);
+            return response()->json(['message' => translate('access_Denied')], 403);
         }
 
         $array = [];

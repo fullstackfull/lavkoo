@@ -110,6 +110,16 @@ class VendorClearanceSaleOwnershipTest extends VendorPanelTestCase
         $this->assertSame(['percentage', 25.0], array_slice($this->entryOf(self::OWN_PRODUCT), 0, 2));
     }
 
+    public function test_an_entry_whose_product_is_gone_is_not_repriced_by_any_figure_at_all(): void
+    {
+        DB::table('products')->where('id', self::OWN_PRODUCT)->delete();
+
+        $response = $this->signInAs(self::SELLER)->postJson('/vendor/clearance-sale/update-discount', ['product_id' => self::OWN_PRODUCT, 'discount_type' => 'flat', 'discount_amount' => -500]);
+
+        $response->assertOk()->assertJson(['status' => false]);
+        $this->assertSame(['percentage', 10.0, 1], $this->entryOf(self::OWN_PRODUCT));
+    }
+
     public function test_the_discount_of_an_entry_is_checked_against_the_sellers_own_setup_not_the_admins(): void
     {
         DB::table('stock_clearance_setups')->where('id', self::IN_HOUSE_SETUP)->update(['discount_type' => 'flat']);

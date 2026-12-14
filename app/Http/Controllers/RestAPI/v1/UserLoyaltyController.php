@@ -79,7 +79,7 @@ class UserLoyaltyController extends Controller
                 'transaction_types' => (array)$transactionTypes,
             ], 200);
         } else {
-            return response()->json(['message' => translate('access_denied!')], 422);
+            return response()->json(['message' => translate('access_Denied')], 422);
         }
     }
 

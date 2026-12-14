@@ -9,8 +9,8 @@ use App\Contracts\Repositories\DeliveryZipCodeRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
-use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\LedgerActor;
+use App\Enums\PagedList;
 use App\Enums\SessionKey;
 use App\Http\Controllers\BaseController;
 use App\Services\CartService;
@@ -21,7 +21,6 @@ use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
 use App\Traits\CustomerTrait;
 use App\Utils\ProductManager;
-use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -36,7 +35,6 @@ class POSController extends BaseController
     use CalculatorTrait, CommonTrait, CustomerTrait;
 
     public function __construct(
-        private readonly VendorRepositoryInterface          $vendorRepo,
         private readonly BrandRepositoryInterface           $brandRepo,
         private readonly CategoryRepositoryInterface        $categoryRepo,
         private readonly ProductRepositoryInterface         $productRepo,
@@ -53,6 +51,10 @@ class POSController extends BaseController
     }
 
     /**
+     * The two switches that decide whether this seller has a till at all -- the platform's `seller_pos` and the seller's own
+     * `pos_status` -- are read by `vendor.till` on the route group, not here. This method used to read them, warn
+     * `access_denied!!` and then return the view anyway, while the other seventeen routes of the group read neither.
+     *
      * @param Request|null $request
      * @param string|null $type
      * @return View|Collection|LengthAwarePaginator|callable|RedirectResponse|null
@@ -62,11 +64,6 @@ class POSController extends BaseController
     {
         $filterWhereIn = ProductManager::getSortFilterWhereInArrays(request: $request);
         $vendorId = auth('seller')->id();
-        $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $vendorId]);
-        $getPOSStatus = getWebConfig('seller_pos');
-        if ($vendor['pos_status'] == 0 || $getPOSStatus == 0) {
-            ToastMagic::warning(translate('access_denied!!'));
-        }
         $productType = $request->input('product_type', 'physical');
         $shop = $this->shopRepo->getFirstWhere(params: ['seller_id' => $vendorId]);
         $filter = ProductManager::getPosSearchFilterArray(request: $request);
@@ -74,7 +71,7 @@ class POSController extends BaseController
         $filter['seller_id'] = $vendorId;
         $searchValue = $request['searchValue'] ?? null;
         if (!empty($searchValue)) {
-            $allSearchResults = $this->productRepo->getWebListWithScope(searchValue: $searchValue, scope: 'active', filters: $filter, whereIn: $filterWhereIn, dataLimit: getWebConfig('pagination_limit'));
+            $allSearchResults = $this->productRepo->getWebListWithScope(searchValue: $searchValue, scope: 'active', filters: $filter, whereIn: $filterWhereIn, dataLimit: PagedList::sizeOrTheShopsDefault());
             if ($allSearchResults->count() > 0) {
                 $firstProductType = $allSearchResults->first()?->product_type;
                 if (!$request->has('product_type')) {
@@ -98,7 +95,7 @@ class POSController extends BaseController
                 'clearanceSale' => function ($query) {
                     return $query->active();
                 }
-            ], dataLimit: getWebConfig('pagination_limit')
+            ], dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $cartId = $this->cartService->aWalkInCounterNameNoHeldCounterHolds();
         $this->cartService->getNewCartSession(cartId: $cartId);

@@ -8,10 +8,15 @@ use Brian2694\Toastr\Facades\Toastr;
 use Tests\Feature\Address\StorefrontTestCase;
 
 /**
- * The admin and vendor coupon form refuses a fixed discount above the minimum purchase (app/Services/CouponService.php:120-130).
+ * The vendor coupon form refuses a fixed discount above the minimum purchase, in the words the translation files define.
  *
  * The rule and its wording stay as they are. What is tested is the message key: it must be the key the translation files define,
  * so that the message resolves from the file in the shopper's language and translate() writes nothing into resources/lang.
+ *
+ * `CouponService::checkConditions` is the VENDOR panel's writer and no other surface's -- this docblock said "the admin and vendor
+ * coupon form" and the admin's form kept its own copy of this rule, which is the gap {@see \Tests\Feature\Coupon\CouponFiguresAreJudgedByEveryWriterTest}
+ * closed. The rule itself now lives in {@see \App\Services\Coupon\CouponFigures} and this class still drives it through the service, so
+ * what the vendor's screen says is pinned where that screen says it.
  */
 class AdminCouponMinimumMessageTest extends StorefrontTestCase
 {
@@ -66,12 +71,19 @@ class AdminCouponMinimumMessageTest extends StorefrontTestCase
         ])));
     }
 
-    public function test_the_admin_coupon_controller_asks_for_the_key_the_translation_files_define(): void
+    public function test_the_key_the_screens_ask_for_is_the_key_the_translation_files_define(): void
     {
+        $judge = file_get_contents(app_path('Services/Coupon/CouponFigures.php'));
+
+        $this->assertStringNotContainsString('the_minimum_purchase_amount_must_be_greater_than_discount_amount', $judge);
+        $this->assertStringContainsString("'" . self::MESSAGE_KEY . "'", $judge);
+
+        // The admin screen asked for this key by writing it out; it now asks the judge for it, so the literal is in one place and the
+        // lower-cased spelling -- which no language file defines and translate() would have written -- is in none.
         $controller = file_get_contents(app_path('Http/Controllers/Admin/Promotion/CouponController.php'));
 
-        $this->assertStringNotContainsString("translate('the_minimum_purchase_amount_must_be_greater_than_discount_amount')", $controller);
-        $this->assertStringContainsString("translate('" . self::MESSAGE_KEY . "')", $controller);
+        $this->assertStringNotContainsString('the_minimum_purchase_amount_must_be_greater_than_discount_amount', $controller);
+        $this->assertStringContainsString('CouponFigures::refusalFor(', $controller);
     }
 
     private function fixedDiscountAboveTheMinimum(): ArrayObject

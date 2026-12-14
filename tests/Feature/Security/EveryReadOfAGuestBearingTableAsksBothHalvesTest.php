@@ -38,8 +38,14 @@ class EveryReadOfAGuestBearingTableAsksBothHalvesTest extends TestCase
     /** The directories whose source is read. */
     private const THE_SOURCE = ['app', 'Modules'];
 
-    /** The four tables whose `customer_id` means nothing without `is_guest`, by model name and by table name. */
-    private const ROOTED_AT_A_GUEST_BEARING_TABLE = '/(?:\b(?:Cart|Order|ShippingAddress|AbandonedCartReminder)::|DB::table\(\s*[\'"](?:carts|orders|shipping_addresses|abandoned_cart_reminders)[\'"])/';
+    /**
+     * The four tables whose `customer_id` means nothing without `is_guest`, by model name and by table name.
+     *
+     * `Model::` has to be followed by a lower-case letter, because what roots a statement here is a QUERY, and a query begins with a
+     * method: in Eloquent and in this codebase a method is camelCase and starts lower-case, where a constant is upper-case. Reading
+     * `Order::PAYMENT_STATUSES` starts no query at all. What that cost is in `test_a_constant_of_those_models_is_not_a_query_root()`.
+     */
+    private const ROOTED_AT_A_GUEST_BEARING_TABLE = '/(?:\b(?:Cart|Order|ShippingAddress|AbandonedCartReminder)::[a-z]|DB::table\(\s*[\'"](?:carts|orders|shipping_addresses|abandoned_cart_reminders)[\'"])/';
 
     /** The ways a statement asks the other half: the column itself, or a scope whose body asks it. */
     private const ASKS_BOTH_HALVES = ['is_guest', 'ownedByCustomer', 'ownedBy(', 'ownedBy:'];
@@ -99,6 +105,50 @@ class EveryReadOfAGuestBearingTableAsksBothHalvesTest extends TestCase
             array_values(array_diff(array_keys(self::WITHOUT_THE_FLAG_ON_PURPOSE), $found)),
             'these exemptions name no read the census finds -- delete them, or correct the line they were written for',
         );
+    }
+
+    /**
+     * A constant of those four models is not a query, so it roots no statement -- and this is what it cost before the reading said so.
+     *
+     * `Order::PAYMENT_STATUSES` matched the old root. The reading then collected the lines after it looking for the end of a statement,
+     * and what it collected was the audit context of {@see \App\Services\Fulfillment\OrderPaymentStatusByHand}, whose
+     * `'customer_id' => ...` is an ARRAY KEY in a `record()` call and not a filter on anything. The census reported it as a read that
+     * asks half the question, and the local net went red on it.
+     *
+     * Fifteen other constant reads were already in the source -- `Order::ORDER_STATUSES` and `Order::DELIVERY_CHARGE_RULES` in both order
+     * panels and in all three seller APIs -- and were silent only because no `customer_id` happened to sit within the 25 lines after any
+     * of them. Rooting on a method call takes all sixteen out and leaves every real root: 515 lines matched before, 499 after, and every
+     * one of the sixteen it stops counting is a constant.
+     */
+    public function test_a_constant_of_those_models_is_not_a_query_root(): void
+    {
+        foreach ([
+            '$to === Order::PAYMENT_STATUSES[0] ? self::RECORDED : self::UNRECORDED,',
+            'if (!in_array($request[\'payment_status\'], Order::PAYMENT_STATUSES, true)) {',
+            '\'order_status\' => [\'required\', Rule::in(Order::ORDER_STATUSES)],',
+            '\'deliveryman_charge\' => Order::DELIVERY_CHARGE_RULES,',
+        ] as $notAQuery) {
+            $this->assertSame(
+                0,
+                preg_match(self::ROOTED_AT_A_GUEST_BEARING_TABLE, $notAQuery),
+                'a constant read roots a statement, so whatever follows it is collected as though it were that statement: ' . $notAQuery,
+            );
+        }
+
+        foreach ([
+            'Order::where(\'customer_id\', $id)->get();',
+            '$cart = Cart::query()->where($conditions)->first();',
+            'ShippingAddress::find($id);',
+            'DB::table(\'orders\')->where(\'customer_id\', $id)->first();',
+            'Order::ownedByCustomer($customer)->latest()->get();',
+            'AbandonedCartReminder::whereIn($ids)->get();',
+        ] as $isAQuery) {
+            $this->assertSame(
+                1,
+                preg_match(self::ROOTED_AT_A_GUEST_BEARING_TABLE, $isAQuery),
+                'the census no longer roots a real query of one of the four tables: ' . $isAQuery,
+            );
+        }
     }
 
     /** A reading that matched nothing would pass whatever the source said, and these four tables are queried all over the application. */
