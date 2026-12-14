@@ -147,6 +147,10 @@ class StaffProductRouteInventoryTest extends TestCase
      */
     private const SCOPED_BUT_IN_NEITHER_SURVEY = [
         'App\Http\Controllers\Admin\Marketplace\PayoutController',
+        // The gateway routing rules came into slice 5 in round 20 (D2-06), and a routing rule names neither a product nor an order either:
+        // it carries the MARKET it governs in a column of its own, which is why neither scan could have found this screen and why the gap
+        // was invisible to both. Named here for the same reason the payouts are, rather than written into a survey of product routes.
+        'App\Http\Controllers\Admin\Marketplace\PaymentRoutingController',
     ];
 
     public function test_the_controllers_listed_as_scoped_are_exactly_the_ones_that_have_rules_in_the_registry_of_their_slice(): void
@@ -217,8 +221,8 @@ class StaffProductRouteInventoryTest extends TestCase
                 foreach ($rule as $part) {
                     $this->assertMatchesRegularExpression(
                         '/^(none|unavailable|list(:(returns|fulfillments|payouts))?'
-                        . '|(product|batch|purchase_order|order|review|return|fulfillment|commission_rule|seller_payout)\.(route|input|items):[A-Za-z_]+\??'
-                        . '|(return|commission_rule)\.posted)$/',
+                        . '|(product|batch|purchase_order|order|review|return|fulfillment|commission_rule|seller_payout|payment_routing)\.(route|input|items):[A-Za-z_]+\??'
+                        . '|(return|commission_rule|payment_routing)\.posted)$/',
                         $part,
                         $controller . '@' . $action,
                     );

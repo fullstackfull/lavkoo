@@ -725,10 +725,11 @@ remaining screens add eleven more):
 
 The warehouses, the inventory adjustments, the batches and the purchase orders -- the four screens that MOVE stock or buy it -- and then the
 rest of the slice, which is made of ORDERS rather than of products: the reviews, the returns, the fulfilments, the seller scorecard, the
-settlements, the brand registry and the commission rules -- and the ledger PAYOUTS, which came inside the regime with the money switch of
-G-14's second criterion. `ScopeMarketplaceToStaffCountries` is registered by their constructors, after the sign-in check and the module
-permission, and `App\Services\Staff\StaffMarketplaceRoutes` holds the rule of each of their 60 actions; a route of one of them without a rule
-is REFUSED to a restricted employee.
+settlements, the brand registry and the commission rules -- the ledger PAYOUTS, which came inside the regime with the money switch of
+G-14's second criterion, and the gateway ROUTING RULES, the first screen of the slice judged by a market the row carries itself
+(`payment_routing_rules.storefront`, D2-06) rather than through a product. `ScopeMarketplaceToStaffCountries` is registered by their
+constructors, after the sign-in check and the module permission, and `App\Services\Staff\StaffMarketplaceRoutes` holds
+the rule of each of their 64 actions; a route of one of them without a rule is REFUSED to a restricted employee.
 
 **These are writes, which is why they come before the rest of slice 5.** A restricted employee could place another market's product on a
 shelf, adjust its balance, write off its batch and receive a purchase order of it -- and every one of those changes a figure the other market
@@ -829,6 +830,10 @@ inventory lane. Nor does it reach the vendor panel, the seller API staff or a le
 | `POST admin/marketplace/commission-rules/{id}/toggle` | `CommissionRuleController::toggle` | `commission_rule.route:id` | module:marketplace |
 | `PUT admin/marketplace/commission-rules/{id}` | `CommissionRuleController::update` | `commission_rule.route:id` + `commission_rule.posted` | module:marketplace |
 | `DELETE admin/marketplace/commission-rules/{id}` | `CommissionRuleController::destroy` | `commission_rule.route:id` | module:marketplace |
+| `GET admin/marketplace/payment-routing` | `PaymentRoutingController::index` | `list` | module:marketplace |
+| `POST admin/marketplace/payment-routing` | `PaymentRoutingController::store` | `payment_routing.posted` | module:marketplace |
+| `PUT admin/marketplace/payment-routing/{id}` | `PaymentRoutingController::update` | `payment_routing.route:id` + `payment_routing.posted` | module:marketplace |
+| `DELETE admin/marketplace/payment-routing/{id}` | `PaymentRoutingController::destroy` | `payment_routing.route:id` | module:marketplace |
 | `GET admin/reviews/list` | `ReviewController::index` | `product.input:product_id?` + `list` | module:people |
 | `POST admin/reviews/status` | `ReviewController::updateStatus` | `review.input:id` | module:people |
 | `GET admin/reviews/export` | `ReviewController::exportList` | `product.input:product_id?` + `list` | module:people |
@@ -837,6 +842,34 @@ inventory lane. Nor does it reach the vendor panel, the seller API staff or a le
 | `POST admin/reviews/add-review-reply` | `ReviewController::addReviewReply` | `review.input:review_id` | module:people |
 | `GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS admin/reviews/search-vendor` | `ReviewController::searchVendor` | `list` | module:people |
 <!-- slice-5-rules-end -->
+
+**The gateway routing rules (D2-06), the first screen of this slice judged by a market of the row's own.** A rule here HIDES a payment
+gateway, or floats one to the front, in the shop it names (`payment_routing_rules.storefront`), so there is no product to reach it through
+-- which is why neither the product survey nor the order survey above ever named it, and why it was the one screen of the slice
+`ScopeMarketplaceToStaffCountries` was not registered on: a restricted employee holding `module:marketplace` could read every market's
+rules and `PUT` or `DELETE` any of them BY ID, stopping another market taking money through a gateway, or deleting the rule that stops a
+gateway nobody there may use. The rules in the table judge `store` and `update` by the market the FORM posts, and `update` and `destroy` by
+the market of the rule the path names, read from the table rather than taken from the request -- so an employee of one market can neither
+touch another market's rule nor move their own rule into another market. A rule that names NO market governs all six
+(`PaymentRoutingRule::storefrontMatches()`), so every write of it is refused for the reason a global commission rule's is. The form offers
+only the markets the employee works with, because an option whose rule the guard would then refuse teaches the operator nothing about why.
+
+**Its LIST is narrowed, where the channel routing rules' list of slice 6 is not**, by `StaffCountryPaymentRoutingScope` on the model: a
+restricted employee reads their own markets' rules and the rules that govern every market. That is this slice's own shape rather than slice
+6's -- a commission rule of another market's product is already hidden from the list it sits on -- and the difference is deliberate: a page
+printing another market's gateway rules beside buttons that refuse to touch them is a half-closed gate that reads as closed. An unmarked
+rule is SHOWN rather than hidden because it governs the employee's own shop as well, and hiding it would leave them reading a gateway list
+they cannot explain; shown is not writable. Outside the panel nothing binds a country, so the resolver that decides which gateways a shopper
+is offered reads every rule exactly as before -- the scope asks the REQUEST, not the table.
+
+**What stays OUT beside it, which is a decision and not an omission: the exchange rates.** `ExchangeRateController`
+(`admin/marketplace/exchange-rates`) reads and writes `currencies`, one global table for the installation with no market column, and a rate
+is what every market's prices convert THROUGH -- so there is no row there that belongs to one market and nothing a country scope could
+narrow. Its bulk write is already recorded as one of the three `not yet scoped` routes of `Tests\Support\StaffJobInventory`
+(`POST admin/marketplace/exchange-rates/bulk-update`, G-11's open half), and the answer it waits on is the owner's rather than this slice's:
+it is the question the gateway settings screen waits on too -- whether money set up once for the whole installation may be changed by an
+employee who works with one market (G1-13). Narrowing it would mean deciding that a currency belongs to a market, which no table says and no
+criterion asks for.
 
 ## What slice 6 enforces (the integrations and the operational costs)
 
@@ -1492,6 +1525,16 @@ own, so `GCC_STAFF_COUNTRY_SCOPES` decides for both.
     permission of a customer screen still sees every country's there.
 16. **The ratings of a delivery man** are unavailable to a restricted employee until slice 5 (a review names its order, which may be another country's).
 17. **The recent searches** of the header keep the hits an employee found before they were restricted. They are not filtered.
+18. **The exchange rates** (`admin/marketplace/exchange-rates`) are out of the marketplace regime, by the decision recorded in the slice 5
+    section above: `currencies` is one table for the installation and a rate converts every market's prices, so there is nothing a country
+    scope could narrow until the owner says whether money set up once for the whole installation may be changed by an employee who works
+    with one market -- the gateway settings question (G1-13).
+19. **The address catalogue** (`admin/address-system`: the regions, the cities, the review of the old free-text cities and the import) is
+    NOT narrowed by the reader's markets, and that is a decision rather than an omission: `address_regions.country_code` is a DESTINATION,
+    not a market, and a shop delivers to destinations outside its own market -- the cross-border pairs screen of slice 1 exists for exactly
+    that -- so narrowing the catalogue by the employee's markets would hide the places their own shop ships to. What is the OWNER'S is
+    whether a restricted employee may EDIT the shared catalogue at all: renaming a region, or switching one off, changes a list every market
+    reads and no country can tell apart, so the answer is a permission (it is behind `module:business_settings` today) and not a country.
 
 ## Before the switch is turned on
 

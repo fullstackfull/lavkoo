@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\StaffCountryPaymentRoutingScope;
 use App\Services\Address\AddressCountry;
 use Illuminate\Database\Eloquent\Model;
 
@@ -102,6 +103,20 @@ class PaymentRoutingRule extends Model
         }
 
         return mb_strtolower(trim($this->country)) === mb_strtolower(trim((string) $country));
+    }
+
+    /**
+     * A restricted employee reads the rules of their own markets and the ones that govern every market (GCC-14c; D2-06).
+     *
+     * The guard refuses them the WRITES on another market's rule and on a rule that governs all six; this is the listing beside those
+     * buttons, which a screen has to narrow as well -- a page that prints a Kuwaiti rule's gateway, band and priority while its buttons
+     * refuse to touch it is a half-closed gate that reads as closed.
+     */
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::addGlobalScope(new StaffCountryPaymentRoutingScope());
     }
 
     /** A rule that names no amount band, no country and no storefront, so it applies wherever it is read. */

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Marketplace\BrandRegistryController;
 use App\Http\Controllers\Admin\Marketplace\CommissionRuleController;
 use App\Http\Controllers\Admin\Marketplace\FulfillmentController;
 use App\Http\Controllers\Admin\Marketplace\InventoryAdjustmentController;
+use App\Http\Controllers\Admin\Marketplace\PaymentRoutingController;
 use App\Http\Controllers\Admin\Marketplace\PayoutController;
 use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
 use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
@@ -35,7 +36,8 @@ use Illuminate\Support\Facades\Schema;
  *   none                     the action names no product and lists none (a warehouse's own name and address, the supplier picker)
  *   list                     it returns products, or rows that belong to a product -- a stock movement, a batch, a shelf balance, a
  *                            purchase-order line, a review, a commission rule: the product scope and `StaffCountryProductRowScope` narrow
- *                            them as soon as the request is bound
+ *                            them as soon as the request is bound. It also covers a row that carries a MARKET of its own rather than a
+ *                            product, which its own global scope narrows the same way (`StaffCountryPaymentRoutingScope`)
  *   list:{subject}           it returns rows that belong to an ORDER (`returns`, `fulfillments`): those are narrowed only where a screen
  *                            asked for it, so that an action which CHANGES one still runs on the real data -- opening a second fulfilment
  *                            of an order must see the first one whatever market it is in
@@ -58,6 +60,10 @@ use Illuminate\Support\Facades\Schema;
  *   commission_rule.route:{n} a commission rule id in the path, and `commission_rule.posted` the rule a form asks for: only a rule that
  *                            names a PRODUCT can belong to a market, so a global, category or vendor rule -- which changes what every
  *                            market's sellers are charged -- is refused to a restricted employee rather than guessed at
+ *   payment_routing.route:{n} a payment routing rule id in the path, and `payment_routing.posted` the rule a form asks for: a routing rule
+ *                            carries the MARKET it governs in a column of its own, so it is judged by that market and not through any
+ *                            product -- and a rule naming NO market hides or prefers a gateway in all six, so it is refused for the same
+ *                            reason the global commission rule is
  *
  * Why three screens of this slice are `unavailable` rather than narrowed, which is a decision and not an omission:
  *
@@ -186,6 +192,16 @@ final class StaffMarketplaceRoutes
             'toggle' => ['commission_rule.route:id'],
             'destroy' => ['commission_rule.route:id'],
         ],
+        // The gateway routing rules (D2-06). A rule carries the market it governs in `storefront`, so it is the first screen of this slice
+        // judged by a market of the row's own rather than through a product. `update` is judged twice -- by the rule's market AND by the
+        // market the form posts -- so that an employee of one market cannot move a rule into another, which is the commission rules' shape
+        // one column along.
+        PaymentRoutingController::class => [
+            'index' => ['list'],
+            'store' => ['payment_routing.posted'],
+            'update' => ['payment_routing.route:id', 'payment_routing.posted'],
+            'destroy' => ['payment_routing.route:id'],
+        ],
         // The three screens of the slice that cannot be told apart by country: see the note at the head of this file. Each action is named
         // rather than the controller, so that an action added to one of them has no rule and is refused until somebody decides what it is.
         SellerScorecardController::class => [
@@ -268,6 +284,12 @@ final class StaffMarketplaceRoutes
             return $sellerIds !== null && $scope->coversEverySeller(sellerIds: $sellerIds);
         }
 
+        if (str_starts_with($part, 'payment_routing.')) {
+            $market = self::marketOfARoutingRule(request: $request, part: $part);
+
+            return $market !== null && $scope->allows(country: $market);
+        }
+
         $productIds = self::productIdsOf(request: $request, part: $part);
 
         return $productIds !== null && $scope->coversEveryProduct(productIds: $productIds);
@@ -298,6 +320,57 @@ final class StaffMarketplaceRoutes
         $sellerId = DB::table('vendor_payout_requests')->where('id', $payout[0])->value('seller_id');
 
         return $sellerId === null || (int) $sellerId <= 0 ? null : [(int) $sellerId];
+    }
+
+    /**
+     * The market a payment routing rule governs: the one it names, or null when it names none and so governs every market.
+     *
+     * A rule that governs all six hides or prefers a gateway in markets the employee does not work with, which is the commission rules'
+     * rule one column along, so it is refused rather than guessed at. The same answer is given for a rule that is not there, for a path
+     * value that is not an id, and for a market outside the platform's own list -- a rule naming a market nobody configured belongs to no
+     * employee.
+     *
+     * Before `payment_routing_rules.storefront` has been migrated, NO rule can name a market and every rule governs all six, so a
+     * restricted employee may change none of them. That is the honest reading of the table as it then is, not a special case: the form
+     * hides the field for the same reason.
+     *
+     * The value is compared as a key and not as text. `country` beside it is a destination an address book wrote and is resolved to ISO
+     * before anything is decided; `storefront` is chosen from `StorefrontResolver::configuredCountries()`, which is the same vocabulary the
+     * employee's own list is written in, so there is nothing to resolve and upper case is the whole normalisation.
+     */
+    public static function marketOfARoutingRule(Request $request, string $part): ?string
+    {
+        [, $where] = array_pad(explode('.', $part, 2), 2, '');
+
+        if ($where === 'posted') {
+            return self::theMarketNamed(value: $request->input('storefront'));
+        }
+
+        [$kind, $name] = array_pad(explode(':', $where, 2), 2, '');
+
+        if ($name === '' || $kind !== 'route' || !Schema::hasTable('payment_routing_rules') || !Schema::hasColumn('payment_routing_rules', 'storefront')) {
+            return null;
+        }
+
+        $rule = StaffRouteIds::one(value: $request->route($name));
+
+        if ($rule === null) {
+            return null;
+        }
+
+        return self::theMarketNamed(value: DB::table('payment_routing_rules')->where('id', $rule[0])->value('storefront'));
+    }
+
+    /** One market as the employee's own list spells it, or null for a value that names no market at all. */
+    private static function theMarketNamed(mixed $value): ?string
+    {
+        if (!is_string($value) && !is_int($value)) {
+            return null;
+        }
+
+        $named = strtoupper(trim((string) $value));
+
+        return $named === '' ? null : $named;
     }
 
     /**

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\PaymentRoutingRule;
 use App\Services\Marketplace\PaymentRoutingService;
+use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\AuditLogger;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -25,7 +27,12 @@ class PaymentRoutingController extends BaseController
     public function __construct(
         private readonly PaymentRoutingService $routing,
         private readonly AuditLogger $audit,
+        private readonly StaffCountryScope $scope,
     ) {
+        // Which SHOP a routing rule governs is a column of the rule's own, so a restricted employee is judged by that market and not
+        // through any product (GCC-14c; D2-06). Registered here rather than on the route group, as the other eleven screens of this slice
+        // register it, so it runs after the sign-in check and the module permission.
+        $this->middleware(ScopeMarketplaceToStaffCountries::class);
     }
 
     public function index(Request|null $request, ?string $type = null): View
@@ -49,7 +56,10 @@ class PaymentRoutingController extends BaseController
             // The markets a rule may be bound to, from the platform's own list rather than typed: the
             // destination is free text because it comes from an address book, the storefront is not.
             // Empty while the storefront column has not been added, which hides the field entirely.
-            'storefronts' => $this->storefrontIsRecorded() ? StorefrontResolver::fromConfig()->configuredCountries() : [],
+            //
+            // Narrowed to the employee's own markets, so the form never offers one whose rule the guard
+            // would then refuse: an option that answers 404 teaches the operator nothing about why.
+            'storefronts' => $this->storefrontIsRecorded() ? $this->scope->narrow(StorefrontResolver::fromConfig()->configuredCountries()) : [],
         ]);
     }
 

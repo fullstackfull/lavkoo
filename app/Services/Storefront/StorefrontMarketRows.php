@@ -249,10 +249,24 @@ final class StorefrontMarketRows
         return $this->tableCarriesAMarket($table);
     }
 
+    /**
+     * Whether the table is there and carries a market column of ANOTHER name, cached for the request exactly as the one above is.
+     *
+     * Public for the one table whose market column is not `storefront_country`: `payment_routing_rules.storefront`, whose rule is not this
+     * class's either -- an unmarked routing rule governs EVERY market rather than the default one, which is why
+     * {@see \App\Models\Scopes\StaffCountryPaymentRoutingScope} narrows it itself. What it does NOT have to write itself is the question
+     * of whether the column has been migrated yet, which is the same fact about the database whatever the column is called, and asking it
+     * per query rather than once per request is what this cache exists to avoid.
+     */
+    public function tableHasAMarketColumnNamed(string $table, string $column): bool
+    {
+        return $this->columnReady[$table . '.' . $column] ??= Schema::hasTable($table) && Schema::hasColumn($table, $column);
+    }
+
     /** Whether the table is there and carries the market column. Asked without the switch, because who may CHANGE a row is not a question about which shop is open. */
     private function tableCarriesAMarket(string $table): bool
     {
-        return $this->columnReady[$table] ??= Schema::hasTable($table) && Schema::hasColumn($table, self::COLUMN);
+        return $this->tableHasAMarketColumnNamed(table: $table, column: self::COLUMN);
     }
 
     /** The storefront whose rows are the ones that name no market. */
