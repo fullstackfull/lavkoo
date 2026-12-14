@@ -657,8 +657,10 @@ three merges back; what it reported for pull request 220 included 28 lines that 
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `Ready_product_upload_is_required!` | مطلوب رفع المنتج الجاهز! |
 | `resources/lang/ae/new-messages.php` | `The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes` | يجب أن تكون اللغات التي يُنشر بها المنتج قائمة من رموز اللغات |
 | `resources/lang/ae/new-messages.php` | `verification_is_not_available_on_this_installation` | التحقق من المستندات غير متاح على هذا التثبيت |
+| `resources/lang/sa/new-messages.php` | `Ready_product_upload_is_required!` | مطلوب رفع المنتج الجاهز! |
 | `resources/lang/sa/new-messages.php` | `The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes` | يجب أن تكون اللغات التي يُنشر بها المنتج قائمة من رموز اللغات |
 | `resources/lang/sa/new-messages.php` | `verification_is_not_available_on_this_installation` | التحقق من المستندات غير متاح على هذا التثبيت |
 

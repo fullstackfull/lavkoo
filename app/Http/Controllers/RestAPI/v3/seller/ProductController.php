@@ -607,11 +607,24 @@ class ProductController extends Controller
             'name' => 'required',
             'category_id' => 'required',
             'product_type' => 'required',
+            // Which kind of digital product this is, and -- for a ready one -- the file itself. The panel's two forms
+            // (ProductAddRequest:55, ProductUpdateRequest:64) and both v2 halves (:161, :403) have always asked the first, and
+            // v2's add asks the second as well (:162). This half asked NEITHER, so a post of `product_type=digital` carrying no
+            // `digital_product_type` wrote null into the column (:696), and a `ready_product` with no file left the column null
+            // because the upload below is guarded by `&& $request['digital_file_ready']`.
+            //
+            // A null type is not a value any reader of the column knows. The branches that decide what a digital line delivers
+            // -- OrderManager:2922 (the re-order), OrderManager:1452 (the committed sale), TillSaleWriter:254 -- each key on
+            // `ready_product` or `ready_after_sell`, so a null matched none of them: the line stayed valid and was priced at
+            // unit_price with nothing to deliver. The branch written to refuse exactly a fileless ready product
+            // ('This digital ready product is missing its associated file') also asks for `ready_product`, so a null type never
+            // reached it either.
+            'digital_product_type' => 'required_if:product_type,==,digital',
             'unit' => 'required_if:product_type,==,physical',
             'images' => ['required', new StoredFileNames()],
             'thumbnail' => ['required', new StoredFileNames()],
             'color_image' => [new StoredFileNames()],
-            'digital_file_ready' => [new StoredFileNames()],
+            'digital_file_ready' => ['required_if:digital_product_type,==,ready_product', new StoredFileNames()],
             'meta_image' => [new StoredFileNames()],
             'discount_type' => 'required|in:percent,flat',
             'lang' => 'required',
@@ -627,6 +640,8 @@ class ProductController extends Controller
             'name.required' => translate('Product name is required!'),
             'unit.required_if' => translate('Unit is required!'),
             'category_id.required' => translate('category is required!'),
+            'digital_product_type.required_if' => translate('digital_product_type_is_required!'),
+            'digital_file_ready.required_if' => translate('Ready_product_upload_is_required!'),
             'shipping_cost.required_if' => translate('Shipping Cost is required!'),
             'images.required' => translate('Product images is required!'),
             // `thumbnail` is this validator's field; `image` is the panel add form's, whose message array both seller API versions
@@ -959,6 +974,15 @@ class ProductController extends Controller
             'name' => 'required',
             'category_id' => 'required',
             'product_type' => 'required',
+            // The same question the add half now asks, and the one all four of this resource's twins have always asked -- see
+            // that half for what a null `digital_product_type` costs the line it is sold on.
+            //
+            // The ready FILE is deliberately not asked for here, where the add asks for it: an edit of a ready product that
+            // already has its file posts no file, and the write below keeps the stored one (there is no branch that nulls
+            // `digital_file_ready` for a `ready_product` with nothing posted). v2's update asks only this rule too; the panel's
+            // update asks the file question by hand against the stored row (ProductUpdateRequest:271), which is a different
+            // shape from a validator rule and is not what this change is for.
+            'digital_product_type' => 'required_if:product_type,==,digital',
             'unit' => 'required_if:product_type,==,physical',
             'discount_type' => 'required|in:percent,flat',
             'lang' => 'required',
@@ -978,6 +1002,7 @@ class ProductController extends Controller
         ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
             'name.required' => translate('Product name is required!'),
             'category_id.required' => translate('category is required!'),
+            'digital_product_type.required_if' => translate('digital_product_type_is_required!'),
             'unit.required_if' => translate('Unit is required!'),
             // The add half's sentence: `Product code sku is required!` is in no language file in any locale, so it was manufactured
             // from its key and filed into `new-messages.php` on the first refusal.
