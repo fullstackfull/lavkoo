@@ -35,10 +35,13 @@ trait RunsBulkImport
         // defaults false. The row is written out rather than inherited from a default no reader of this file can see.
         SystemTaxSetupsTable::createOnceAndWiden();
         SystemTaxSetupsTable::seedTheDefaultSetup();
-        Schema::create('taxes', function (Blueprint $table) {
-            $table->id();
-        });
-        DB::table('taxes')->insert([['id' => 1], ['id' => 2], ['id' => 9]]);
+        TaxesTable::createOnceAndWiden();
+        // Named, because production's `name` is NOT NULL: a tax with no name is a row the application cannot write.
+        DB::table('taxes')->insert([
+            ['id' => 1, 'name' => 'VAT'],
+            ['id' => 2, 'name' => 'Municipality fee'],
+            ['id' => 9, 'name' => 'Import duty'],
+        ]);
         Schema::create('taxables', function (Blueprint $table) {
             $table->id();
             $table->string('taxable_type');

@@ -28,6 +28,7 @@ use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\SystemTaxSetupsTable;
 use Tests\TestCase;
+use Tests\Support\TaxesTable;
 
 /**
  * A bulk import can be told which country to import into, and an employee who works with several may import (B-08).
@@ -282,10 +283,7 @@ class BulkImportTargetsAChosenCountryTest extends TestCase
         }
         // Through the one owner: this declared three of the table's eight columns.
         SystemTaxSetupsTable::createOnceAndWiden();
-        Schema::create('taxes', function (Blueprint $table): void {
-            $table->id();
-            $table->boolean('is_active')->default(true);
-        });
+        TaxesTable::createOnceAndWiden();
         Schema::create('taxables', function (Blueprint $table): void {
             $table->id();
             $table->string('taxable_type');

@@ -22,6 +22,7 @@ use Tests\Support\BuildsCodeScopeCatalog;
 use Tests\Support\BuildsProductCatalog;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
+use Tests\Support\TaxesTable;
 
 /**
  * C3: the admin product export lists the products of every country, so while the switch is on it ends with a country column (after the last column
@@ -74,10 +75,7 @@ class ProductExportCountryTest extends TestCase
                 $table->string('tax_for')->nullable();
                 $table->timestamps();
             });
-            Schema::create('taxes', function ($table) {
-                $table->id();
-                $table->boolean('is_active')->default(true);
-            });
+            TaxesTable::createOnceAndWiden();
         }
         Cache::put('tax_system_type_vendor_with_vat', [
             'SystemTaxVat' => ['tax_ids' => [], 'additionalData' => [], 'tax_type' => 'order_wise'],

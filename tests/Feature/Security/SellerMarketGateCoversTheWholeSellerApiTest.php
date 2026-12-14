@@ -14,6 +14,7 @@ use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\Support\GrantsSellerMarkets;
 use Tests\TestCase;
+use Tests\Support\TaxesTable;
 
 /**
  * K-09.2, the half a matrix of surfaces cannot give: NO AUTHENTICATED SELLER ROUTE ESCAPES THE MARKET GATE.
@@ -519,14 +520,7 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
         });
 
         Schema::dropIfExists('taxes');
-        Schema::create('taxes', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->decimal('tax_rate', 8, 2)->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_default')->default(false);
-            $table->timestamps();
-        });
+        TaxesTable::createOnceAndWiden();
         DB::table('taxes')->insert(['id' => 1, 'name' => 'VAT', 'tax_rate' => 15, 'is_active' => 1, 'is_default' => 1]);
     }
 }
