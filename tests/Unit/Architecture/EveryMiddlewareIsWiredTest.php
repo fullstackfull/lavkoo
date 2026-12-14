@@ -59,6 +59,41 @@ class EveryMiddlewareIsWiredTest extends TestCase
     }
 
     /**
+     * An alias declared twice is a silent overwrite: PHP keeps the last entry of a literal array and raises nothing, so the
+     * first one -- and the comment above it saying what it is for -- is dead text the next reader will trust.
+     *
+     * `storefront.wallet` was declared twice, four lines apart, with `storefront.method` between them. Both named
+     * `EnsureWalletIsOpenInStorefront`, so nothing behaved differently: the booted router's alias map was dumped with the
+     * duplicate and without it, and the two were identical, 49 aliases either way. The next one need not be so lucky,
+     * because whichever entry is written LAST wins whatever the one above it says. The cost is the same either way: a route
+     * group reading the file cannot tell which line governs it.
+     */
+    public function test_no_middleware_alias_is_declared_twice(): void
+    {
+        $aliases = $this->aliasesDeclaredIn(dirname(__DIR__, 3) . '/bootstrap/app.php');
+
+        $this->assertNotEmpty($aliases, 'the scan read no aliases at all, so it is measuring nothing');
+
+        $declaredTwice = array_keys(array_filter(array_count_values($aliases), static fn (int $times): bool => $times > 1));
+
+        $this->assertSame([], $declaredTwice,
+            "these middleware aliases are declared more than once in bootstrap/app.php. PHP keeps the LAST one silently, so "
+            . "delete the entry that is not wanted rather than leaving both:\n  - " . implode("\n  - ", $declaredTwice));
+    }
+
+    /** @return list<string> every alias key `bootstrap/app.php` declares, in the order it declares them, duplicates kept */
+    private function aliasesDeclaredIn(string $file): array
+    {
+        preg_match_all(
+            "/^\\s*'([A-Za-z][A-Za-z0-9_.]*)'\\s*=>\\s*\\\\?[A-Za-z][A-Za-z0-9_\\\\]*::class\\s*,/m",
+            (string) file_get_contents($file),
+            $matches,
+        );
+
+        return $matches[1];
+    }
+
+    /**
      * Everything outside the middleware directories that could name a middleware: the one wiring file, the route tables, and
      * the rest of the application -- a controller's constructor, a service provider, a module's own route provider.
      */
