@@ -14193,3 +14193,26 @@ argument: 1. Replacing `performMoneyAction()` with a bare call, so the fail-clos
 **What this pass does NOT claim.** It does not change who may write the column, does not record the shop's three surfaces (they can only
 move it one way, and that is a different card if it is ever wanted), and raises no tracker criterion: G-14's audit-trail criterion is
 already MET with its own citations, and this is one more recorded action on a branch, not a claim about `main`.
+
+**The net caught one red, and it was the census, not the recorder.** The wide local run over `tests/Feature/Security`,
+`tests/Feature/Refund` and `tests/Feature/Fulfillment` -- 6,890 tests, 28,602 assertions, 69 skipped, 20m29s -- came back with exactly
+one failure, from `EveryReadOfAGuestBearingTableAsksBothHalvesTest`, naming `OrderPaymentStatusByHand.php:95`. The A2-10 census rooted
+statements on `Model::`, which matches a class-constant read as readily as a query; on a constant there is no statement to collect, so
+the reading ran on for up to 25 lines and judged what it found. Line 95 reads `Order::PAYMENT_STATUSES[0]` to pick between the two action
+names, and the audit context fourteen lines below carries `'customer_id' => ...` -- an array KEY in a `record()` call, not a filter.
+**Fifteen more constant reads were already in the source** before this branch (`Order::ORDER_STATUSES`, `Order::DELIVERY_CHARGE_RULES`,
+in both order panels and all three seller APIs) and were silent only because no `customer_id` happened to sit within the 25 lines after
+any of them: the shape was latent, and the collision was a matter of time. A query begins with a METHOD, which is camelCase here and in
+Eloquent, where a constant is upper-case -- so the root now requires a lower-case letter after `::`. Measured: **515 roots before, 499
+after, and every one of the 16 it stops counting is a constant read.** `Order::class` matches exactly as before, and 499 still clears the
+census's own `> 200` floor. Two rejected fixes, for the record: writing `'paid'` as a literal would put back the second copy of the status
+list that card #158 consolidated onto the model, and an entry in `WITHOUT_THE_FLAG_ON_PURPOSE` would keep a false reason alive, because
+that map is for real reads which need no flag. `test_a_constant_of_those_models_is_not_a_query_root()` pins both halves, and restoring the
+old root fails it AND brings the original red back.
+
+**The run table, with the tree quiet.** The nine files the wide net's three directories do not cover -- the Paymera callback, two Security
+market-bound files, all four `StaffScope` files (the directory whose omission made `273672fb` red) and both Storefront continuity files --
+394 tests, 18,631 assertions, 0 failures. `tests/Unit/Ci`: 423 tests, 77,227 assertions, 0 failures. The migration register did not move,
+because the census file already mentioned every column word the register counts. And `scripts/ci/language-files-unchanged.php`, which
+reads the WORKING TREE and so could not be believed while a phpunit process was live, ran on a quiet tree for the first time this round:
+*the run left resources/lang exactly as it was.*
