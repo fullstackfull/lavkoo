@@ -9,12 +9,18 @@
 newest round in [EXECUTION_STATE.md](./EXECUTION_STATE.md). A section called "what is true today" is the one place in this programme where
 going quietly stale is indistinguishable from lying, so it is checked rather than remembered.*
 
-- **Five rounds are merged into `main`, and `main` is `93551da3`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
+- **Six rounds are merged into `main`, and `main` is `47b612a9`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
   2026-12-06), round 15 ([221](https://github.com/fullstackfull/lavkoo/pull/221)), round 16
-  ([225](https://github.com/fullstackfull/lavkoo/pull/225)), round 17 ([226](https://github.com/fullstackfull/lavkoo/pull/226)) and round 18
-  ([227](https://github.com/fullstackfull/lavkoo/pull/227), merged as a true merge commit whose tree is byte for byte the branch's). Round
-  19 is open as a draft on `gcc/r19-finish-the-remaining-code`. Each merge followed a CI run read job by job on the head that was merged,
-  never on an older one.
+  ([225](https://github.com/fullstackfull/lavkoo/pull/225)), round 17 ([226](https://github.com/fullstackfull/lavkoo/pull/226), round 18
+  ([227](https://github.com/fullstackfull/lavkoo/pull/227), merged as a true merge commit whose tree is byte for byte the branch's) and round 19
+  ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13). Round 20 is open as a draft
+  ([229](https://github.com/fullstackfull/lavkoo/pull/229)) on `claude/r20-the-stock-census-main-went-red-on-179717513021789`.
+  Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` itself
+  took on `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) is red**, on seven
+  required jobs and in every one of them the same single assertion,
+  `NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`. The hundred and forty-fourth
+  pass of [EXECUTION_STATE.md](./EXECUTION_STATE.md) fixed it on the open branch, and it stays red on `main` until that
+  branch merges.
 - **Nothing is deployed, and the gap is a backlog rather than a defect.** The pilot server runs `698aa1e` (2026-11-06), so the
   `Deployment overlay (artifact, deploys nothing)` job reports the whole accumulated backlog — about 37 items — on every pull request
   alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a

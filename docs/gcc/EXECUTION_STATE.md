@@ -12362,7 +12362,7 @@ line is on the reader's list with no native reading claimed.
 
 ## Round 19, hundred and forty-fourth pass -- `main` went red on a census, and the net that should have said so
 
-Pull request 228 merged at 09:31:55Z and `main` moved to `47b612a9`. The run on the merged head, 49072485470, failed
+Pull request 228 merged at 09:31:55Z and `main` moved to `47b612a9`. The run read here, 49072485470, failed
 nine jobs: the two deployment jobs that are red by design, and **seven required test jobs**. Every one of the seven
 reports `Failures: 1` and the same single assertion --
 `Tests\Unit\Storefront\NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`:
@@ -12373,6 +12373,12 @@ reports `Failures: 1` and the same single assertion --
 | strict-mode MariaDB | 6,479 | 101,140 | 1 |
 | Marketplace + ledger, both engines | 6,969 | 37,520 | 1 |
 | Storefront, both engines | 7,886 | 67,515 | 1 |
+
+(CORRECTED 2026-12-14, round 20: this paragraph called 49072485470 "the run on the merged head", and it is not -- it is the
+PULL REQUEST's own run, on `75cf9f0d`, the branch head that was merged. The run on the merged head is
+[49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088), which failed the same seven required jobs on the
+same single assertion, so every figure in the table stands. Read either and the conclusion is the same; cite the second one for
+what `main` itself is doing.)
 
 Reproduced locally, identically. The cause is the hundred and forty-third pass's own new file. That census scans
 `app/Services/Storefront` and `app/Services/Catalog` for the text `current_stock` and holds a named reason for every
@@ -13968,3 +13974,84 @@ This is the run the last handoff's §4 said was missing in so many words -- "no 
 branch yet, so the ~105 MET rows and the ALTER walk of `5eb513c3` still wait on one". What it does NOT yet do is prove
 any particular row: a row is flipped by naming the JOB that ran its test, not the run that contained it, and
 `docs/gcc/cited-ci-ids.json` has not been re-collected against it. That is the next pass, not this one.
+
+## Round 20, first pass -- the run that proved rows, and the two documents that had not noticed a merge
+
+**The numbering, first, because it changes here.** The hundred and forty-fourth pass and everything after it was written on
+`claude/r20-the-stock-census-main-went-red-on-179717513021789`, which is round 20's branch: pull request 228 merged at 09:31:55Z on
+2026-12-13 and this branch was cut after it. Those passes are still headed "Round 19" and are left exactly as they are -- renumbering
+them would make every citation of a pass number wrong -- but the tracker has been dating its notes `ROUND 20, 2026-12-14` since the
+start of the day, so from here the record agrees with the tracker. This is round 20's first pass.
+
+**What the run proves, and what a run cannot prove.** Run [49193607120](https://github.com/fullstackfull/lavkoo/actions/runs/49193607120)
+is recorded in the section above: `workflow_dispatch`, head `41692031`, 60 jobs succeeded, 5 skipped, 0 failed of 65. A run is not
+evidence for a row; a JOB that executed the row's test is. So `docs/gcc/tests-to-ci-jobs.json` was built from it by
+`php docs/gcc/tools/map_tests_to_ci_jobs.php --run=49193607120` -- 1,079 classes, each mapped to the job of that run which ran it and
+the engine it ran on, with three groups whose coverage is conditional, two names an acceptance criterion cites that are in no file at
+all, and 77 names that only a card's prose proposes. Eight job logs were then read rather than their conclusions: the two concurrency
+jobs report `Tests: 1062, Assertions: 5265, Skipped: 1` on MySQL 8 and `5267` on MariaDB 11.4.2; fulfillment and security `7993 /
+77977 / 12` and `7993 / 77980 / 11`; checkout, payment and permissions `3200 / 13119 / 155` on both; storefront `7886 / 67516 / 18` on
+both. **No class any flipped row cites is in any job's skip list** -- the skips are `NothingReadsTheSharingKeyTest`, three PlatformAdmin
+classes and the rest, named in full in the tracker paragraphs that cite them -- and each class was proved present at the run's head with
+`git cat-file -e 41692031:<path>` and an md5 against the working copy.
+
+**One row flipped, and three left standing.** `axis-i`:208 was CODED on one thing only, that no CI job had read this head, and two jobs
+now have: it is **MET**. `axis-k`:204 said "and CI has not run this head" four times; all four now say the run has, and the row stays
+CODED, because what it waits on is four ratchets that are open, not a run. `axis-m`:1293 gained the second instrument described below.
+The counts moved 1,582 MET / 115 CODED to **1,583 / 114**, I-axis 159/25 to 160/24 and 85% to 86% proven, by
+`php docs/gcc/tools/refresh_executive_assessment.php`.
+
+**A claim that a run has not read something rots the moment one does.** That is the opposite fault to the one
+`EveryCiIdTheTrackerCitesIsRealAndGreenTest` watches: that guard refuses a citation to a run that does not exist or is not green, and
+nothing watched a row that goes on saying no run has read it after one has. A regex census over the four phrasings flagged 40 lines.
+Reading all 40 is what made the pass honest: **14 answer their own claim later on the same line** (`axis-a`:778, `axis-e`:26, 46 and
+113, `axis-g`:297 four times, `axis-i`:280 and 793, `axis-l`:324, `axis-m`:24, 287 and 309), and firing on those would have deleted the
+record of when the clause was open -- the crying-wolf fault this repository has already paid for twice. So the rule is narrowed to "the
+text AFTER the claim carries a CI id, or says in words that a run has since read it", which moves `axis-l`:324 out of the stale set and
+leaves **26**. Those 26 were rewritten in place into their past tense with a uniform citation sentence; nothing was deleted.
+`tests/Unit/Ci/NoCriterionLeavesAStaleNoRunClaimStandingTest.php` now holds the rule -- 6 tests / 16 assertions, reading the record and
+the tracker and calling out to nothing -- with one claim registered as unanswerable by this repository's CI at all
+(`axis-j-flutter-customer-app.md`:194, which waits on the customer app's own run) and the claim count pinned at 15 so a new one is
+noticed. Three teeth, each applied alone and each file restored byte-identical afterwards: one corrected claim put back into the
+present tense goes red naming `axis-l`:178; the record's `run_conclusion` set to `failure` goes red; the register emptied goes red
+naming the one claim it excuses.
+
+**The contradiction guard was right and the card was wrong.** Flipping `axis-i`:208 made
+`ACardNeverSaysItHasNoTestWhileItsCriteriaCiteOneTest` red on I1-09, whose `none` row said "No test of a failed FCM or SMS send, of a
+duplicate SMS or WhatsApp event, or of any delivery log" while its own criteria cite the tests for two of those three. Two clauses were
+genuinely stale -- `NotificationAttemptsAreStoredAndRetriedTest` drives a refused push as a final failure with the provider's own
+answer, and the attempts table IS the delivery log -- so the row now reads "No test of a failed SMS or WhatsApp send, or of a duplicate
+SMS or WhatsApp event", which is true and is what section (5) of the card has always said remains. The card is registered in the guard
+by CARD and not by line, with a rot check that fails if the registered card is one the scan would no longer report anyway.
+
+**The two documents a session opens first had not noticed a merge.** `docs/gcc/README.md` and the "What is true today" section of
+`docs/gcc/STATUS.md` both said five rounds are merged and `main` is `93551da3`. `main` is **`47b612a9`**: pull request 228 took round 19
+into it on 2026-12-13, which this record's own hundred and forty-fourth pass states. The guard added in round 19 for exactly this
+staleness (`TheHubAndStatusDescribeTodayTest`) checks the figures, the newest ROUND the record carries, and two refusals -- and a merge
+moves none of the three, so it saw nothing. Both documents now say six rounds, name `47b612a9`, and say the thing a reader most needs:
+**`main`'s own run on that head, [49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088), is red on seven
+required jobs**, every one of them the single assertion
+`NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`, which this branch fixed in its hundred and
+forty-fourth pass and which is still red on `main` until this branch merges. The record's own sentence naming run `49072485470` as "the
+run on the merged head" is corrected in place: that run is the pull request's, on `75cf9f0d`; the run on the merged head is
+`49093163088`. Both failed, with the same seven jobs and the same one assertion, so nothing the pass concluded changes.
+
+**What is NOT fixed here.** That the guard cannot see a merge is a gap in the guard, not in the documents, and it is carded rather than
+patched in this pass: a check that the head the two documents name is the newest `main` head the record itself records, which is
+network-free and has the same shape as the round check. Until it exists, the two documents can go stale again the next time a pull
+request merges, and only a reader will notice.
+
+**Checks.** `tests/Unit/Ci` is **420 tests / 77,204 assertions / 0 failures** (one PHPUnit deprecation, pre-existing). The migration
+register was rebuilt and moved by one row -- 13 test files to 14 for the coupon cap migration -- because the register's matcher counts a
+name as a whole identifier anywhere in a test file's code, the prose word "budget" in this pass's own register entry included. The
+honest figure is 13, so the word was changed rather than the count recorded, and the register is byte-identical to its committed copy
+again. `docs/gcc/cited-ci-ids.json` was re-collected with `--since`: **328 ids to 335**, eight asked of GitHub, none not found, seven
+added (the six jobs above and the run), none removed, and `IDS_COLLECTED` in the guard raised to match.
+
+The local net names 37 files and ten directories for this change, and every one of the 37 is inside those ten, so the
+directories are the whole net: `tests/Feature/Cart`, `Concurrency`, `Currency`, `Loyalty`, `Reports`, `SalesChannels`,
+`Security`, `Wallet`, `tests/Unit/Architecture` and `tests/Unit/Ci` together are **9,329 tests / 128,505 assertions / 348
+skipped / 1 PHPUnit deprecation / 0 failures** in 37m 04s, exit 0 with a `Tests:` line printed, which is the only way to know
+a phpunit run executed anything. All four gates: `leak-guard` EXIT 0, `arabic-review-guard` EXIT 0,
+`documentation-only-change` prints `false`, and `language-files-unchanged` -- run with the tree free of a live phpunit, which
+is the only time it can be believed -- answers "the run left resources/lang exactly as it was".
