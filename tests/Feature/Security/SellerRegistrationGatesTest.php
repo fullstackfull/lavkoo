@@ -15,6 +15,7 @@ use App\Http\Middleware\RecordHttpTelemetry;
 use App\Http\Controllers\Admin\Vendor\VendorController;
 use App\Http\Requests\Admin\VendorAddRequest;
 use App\Models\Admin;
+use App\Services\Platform\Policy;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -194,5 +195,71 @@ class SellerRegistrationGatesTest extends TestCase
         $this->register($door, $headers, ['email' => 'second@example.test', 'phone' => '0500000002']);
 
         $this->assertSame(2, $this->sellerCount());
+    }
+
+    // ---- the rate limit on the door ---------------------------------------------------------------------------------------------
+
+    /**
+     * **THE BOUND, and the asymmetry it closes.** Creating accounts in bulk is as much an attack on a registration door as guessing one
+     * password is on a login door. The WEBSITE's door was already inside `throttle:auth` -- its registration group is nested in the
+     * `vendor/auth` group, whose own comment calls itself the brute-force barrier -- and so is the customer's on api/v1, whose comment
+     * calls the API group's `throttle:3000,1` ceiling "effectively none". The two seller API doors were the ones that sat outside it,
+     * each in a registration group that declared no middleware at all, one line below the throttled group
+     * in its own file. Now all three answer the attempt past the admin's figure with 429.
+     *
+     * `setUp` stands `ThrottleRequests` down for every other case in this file, because none of them is about it. These two put it back,
+     * and the `Cache::flush()` there means each starts with an empty bucket.
+     */
+    #[DataProvider('publicDoors')]
+    public function test_a_public_door_refuses_more_registrations_from_one_address_than_the_admin_allows(string $door, array $headers): void
+    {
+        $this->withMiddleware(ThrottleRequests::class);
+        $allowed = app(Policy::class)->int('auth_attempts_per_minute');
+
+        for ($attempt = 1; $attempt <= $allowed; $attempt++) {
+            $this->assertNotSame(
+                429,
+                $this->registrationNumber($attempt, $door, $headers)->status(),
+                "attempt {$attempt} of {$allowed} is inside the admin's figure and must be answered by the door itself",
+            );
+        }
+
+        $this->assertSame(
+            429,
+            $this->registrationNumber($allowed + 1, $door, $headers)->status(),
+            'the attempt past the admin\'s figure is refused by the limiter, on every public door',
+        );
+    }
+
+    /**
+     * Keyed by source address and by nothing the caller chooses, which is what makes it a limit: one address spending the whole figure
+     * must not stop a different seller registering in the same minute.
+     */
+    public function test_the_registration_limit_is_per_address_and_not_a_bucket_for_everyone(): void
+    {
+        $this->withMiddleware(ThrottleRequests::class);
+        [$door, $headers] = self::publicDoors()['api v3'];
+        $allowed = app(Policy::class)->int('auth_attempts_per_minute');
+
+        for ($attempt = 1; $attempt <= $allowed + 1; $attempt++) {
+            $this->registrationNumber($attempt, $door, $headers);
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+
+        $this->assertNotSame(
+            429,
+            $this->registrationNumber(99, $door, $headers)->status(),
+            'a second address in the same minute meets its own empty bucket',
+        );
+    }
+
+    /** One registration with an e-mail and telephone number of its own, so that an attempt inside the figure is refused by nothing else. */
+    private function registrationNumber(int $attempt, string $door, array $headers): TestResponse
+    {
+        return $this->register($door, $headers, [
+            'email' => "seller{$attempt}@example.test",
+            'phone' => '05000' . str_pad((string) $attempt, 5, '0', STR_PAD_LEFT),
+        ]);
     }
 }

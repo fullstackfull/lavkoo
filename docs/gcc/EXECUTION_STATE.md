@@ -13464,6 +13464,62 @@ both change what a request is answered:
 00:01.227. The net names `tests/Unit/Ci` for a change to a test file; with the census class and the nullability register
 it reads: **430 tests / 76,810 assertions / 0 failures / 3 skipped / 00:51.077**.
 
+## Round 19, hundred and sixty-third pass -- the door that creates a shop had no barrier, on both API versions
+
+The census of the pass before this named nine routes that reach the seller API with no credential. Writing down what
+authorises each one is how this was found: eight of the nine have a throttle or a signature, and the ninth had neither.
+
+**`POST api/v3/seller/registration` and `POST api/v2/seller/registration` each sat in a registration group that declared
+no middleware at all**, one line below the group whose own comment in the same file calls itself a brute-force target.
+So creating seller accounts was paced only by the `api` group's `throttle:3000,1`, a flood ceiling.
+
+**Every other account-creation door on this platform is throttled, and two of them say why in a comment.** The WEBSITE's
+seller registration is nested inside the `vendor/auth` group that carries `throttle:auth` ("captcha removed by product
+decision -- this is now the brute-force barrier"). The customer's `register`, `registration-with-otp` and
+`registration-with-social-media` are inside `throttle:auth` on api/v1, under a comment that calls the API ceiling
+"throttle:3000,1 -- effectively none". The delivery man's door is inside it too. The two seller API doors were the
+exception, and nothing recorded that they were.
+
+**Both now carry `throttle:auth`**, which is `Limit::perMinute(app(Policy::class)->int('auth_attempts_per_minute'))
+->by($request->ip())` -- the operator's own figure, three a minute by default, between 1 and 600. Nothing else was
+touched: the handlers, the validators and the gates are as they were, and a seller registering once sees no difference.
+
+**Driven** in `Tests\Feature\Security\SellerRegistrationGatesTest`, over the same three-door data provider the rest of
+that file uses, so the website is a CONTROL and not a fourth assertion:
+
+- `test_a_public_door_refuses_more_registrations_from_one_address_than_the_admin_allows` sends exactly the policy's
+  number of registrations from one address, asserts none of them was refused by the limiter -- a barrier tighter than
+  the operator's figure is a defect in the other direction -- and asserts the next one is 429. The figure is read from
+  the policy, never written as a literal, because a literal pins the default instead of the rule.
+- `test_the_registration_limit_is_per_address_and_not_a_bucket_for_everyone` spends one address's whole figure and then
+  registers from another, because a limiter keyed by nothing would pass the first case and shut the door for everybody.
+
+That file's `setUp` stands `ThrottleRequests` down for every other case, because none of them is about it; these two put
+it back with `withMiddleware()`, and its `Cache::flush()` means each starts on an empty bucket.
+
+**Two mutations, each applied alone and the route file restored byte-identical after:** the throttle taken off the v3
+group failed the `api v3` case alone (`Failed asserting that 200 is identical to 429`), and off the v2 group failed the
+`api v2` case alone. The website's case passed in both, which is the control doing its job.
+
+**Nothing else in the suite is paced differently**, measured rather than assumed: the limiter's store is `array` in
+`phpunit.xml` for every run, CI included, so each test begins with an empty bucket and the only tests that could notice
+are the ones that register more than the figure within ONE case. `SellerSelfApprovalTest` posts six times across six
+cases and is green unchanged; `EverySellerApiRouteAsksWhoTheSellerIsTest` reads the table rather than driving it.
+
+**And a measurement tool was found to be counting the wrong thing, recorded as a card rather than fixed here.** The first
+draft of the new docblock contained the words `['prefix' => 'registration']`, and that alone moved
+`docs/gcc/MIGRATION_REGISTER.md`: `verifiedBy()` in the register's generator decides which tests verify a migration with
+`str_contains($source, $columnName)`, so `prefix` -- one of six columns of a `provider_cities` migration -- counted the
+new docblock as verification and the row went from 131 test files to 132. The same rule has one migration claiming
+**727 of the 1,885 test files** in the tree (`add_storefront_to_payment_routing_rules`, one column called `storefront`)
+and another 735. The docblock was reworded, so the register in the tree is unchanged and the number was not banked;
+the tool's own defect is written up with its figures and left for its own card.
+
+**Checks.** `SellerRegistrationGatesTest` 20 tests / 43 assertions / 0 failures / 4 skipped (the master-admin e-mail
+cases, which need a case-insensitive engine) / 00:05.197. `SellerSelfApprovalTest` 14 / 26 / 0.
+`MigrationRegisterIsCompleteTest` with the reworded docblock: green. The net's named files for the three changed paths:
+**207 tests / 4,718 assertions / 0 failures / 4 skipped**.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

@@ -127,7 +127,9 @@ Route::group(['namespace' => 'RestAPI\v2', 'prefix' => 'v2', 'middleware' => ['a
             });
         });
 
-        Route::group(['prefix' => 'registration', 'namespace' => 'auth'], function () {
+        // Rate limited like its v3 twin and like the website's own registration door: the group above calls itself a
+        // brute-force target, and creating accounts in bulk is the same kind of attack on the same door.
+        Route::group(['prefix' => 'registration', 'namespace' => 'auth', 'middleware' => ['throttle:auth']], function () {
             Route::post('/', [RegisterController::class, 'store']);
         });
     });
