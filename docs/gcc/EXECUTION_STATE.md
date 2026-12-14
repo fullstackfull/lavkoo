@@ -8,7 +8,7 @@ repository, without asking for approval per feature or per technical decision. F
 production deploy, production data, real balance migration, activating a country before G0 closes, weakening a security
 or financial control. A pending owner decision stops its own task, never the project.
 
-**`main` of record: `47b612a9`** — round 19, pull request [228](https://github.com/fullstackfull/lavkoo/pull/228), merged
+**`main` of record: `1a47e320`** — round 20, pull request [229](https://github.com/fullstackfull/lavkoo/pull/229), merged
 2026-12-13. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
 `tests/Unit/Ci/TheHubAndStatusDescribeTodayTest` reads it and goes red unless `docs/gcc/README.md`'s opening and the "What is true
 today" section of `docs/gcc/STATUS.md` name the same head: the commit that records a merge is therefore the commit that updates all
@@ -15365,3 +15365,45 @@ have now read `cancelled`, each superseded by the next push.
 Stating it so it cannot go stale again: **the run to read is whichever one is on the branch's current head**, and no claim
 that a particular commit is the final one survives the next push. The round merges on the evidence of a run that completes,
 and the tree it measures must be the one that merges.
+
+## Round 21, first pass — the record names the head it merged (round 20's merge, pull request 229)
+
+**Round 20 is on `main`.** Merge commit **`1a47e320f9839301e60bc81da25cc876f43f98b2`**, parents `47b612a9` (the previous `main`) and
+`9600aaf1` (the branch), pushed and the ref read back from GitHub as equal to local. GitHub records pull request
+[229](https://github.com/fullstackfull/lavkoo/pull/229) as merged at 2026-12-14T22:25:38Z with that commit. 104 commits, 320 files,
++56,749/-1,109, twenty-four passes.
+
+**The check that makes it a true merge rather than a hopeful one:** `git diff --stat <branch> HEAD` after the merge was **empty**. The
+tree `main` received is byte for byte the tree CI measured, so the run below is evidence about `main` and not only about a branch that
+once resembled it.
+
+**What it was merged on.** Run [49385520486](https://github.com/fullstackfull/lavkoo/actions/runs/49385520486) on `9600aaf1` --
+**62 jobs green**, two deliberate skips (the release-package rehearsal and the storefront-flag measurement), and one failure,
+`Deployment overlay (artifact, deploys nothing)`, which is OWNER_DECISION_REGISTER section 0 row 12 and cannot go green on any pull
+request until a pilot deployment moves `PILOT_BASELINE`. It already carried its one comment on the pull request and was not
+re-reported. The two jobs that were the only instrument able to see card #309's key-order red were both green on the fix:
+`Fulfillment + security tests, MySQL 8` (job 151995787368) at **8,128 tests / 78,409 assertions / 0 failures / 12 skipped**, and
+`Fulfillment, security and customer tests, MySQL 8` (job 151995787550) at **7,378 tests / 30,007 assertions / 0 failures / 12 skipped**.
+The same two jobs on `8d053cc5` had exactly one failure each, that test.
+
+**It was the round's FIRST completed run.** The fourteen before it each read `cancelled`, every one superseded by the next push --
+`e0a481ca`, `7d63da80`, `643ff5e3`, `d44532df`, `ce58a497`, `1d1bd43b`, `29ce1b86`, `a5b103c9`, `1165604d`, `f2137be9`, `6bcec74f`,
+`8d053cc5`, `a681f666`, `73e09964`. A job can still fail before its run is cancelled, which is the only reason `a5b103c9`'s two MySQL 8
+failures were ever reported, and so the only reason card #309 was found at all. **The lesson this round paid for twice: a round's
+closing work -- the handoff, this record and any last fix -- belongs in ONE push, and after it nothing is pushed until the run
+reports.** Stating it about the branch's head rather than about a SHA, because `a681f666` called itself the round's last commit and my
+own next two pushes falsified it.
+
+**`main`'s own red, and where it is measured.** The run `main` took on `47b612a9`
+([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red on seven required jobs, every one of them on
+the same single assertion, `NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`, fixed in the
+hundred and forty-fourth pass. Round 20 carries that fix, so `main`'s run on `1a47e320`
+([49408436527](https://github.com/fullstackfull/lavkoo/actions/runs/49408436527)) is where it clears or does not. It had not reported
+when this was written.
+
+**Why this pass exists at all.** `TheHubAndStatusDescribeTodayTest` reads the record, not git: a merge moves no figure, no round and no
+refusal, so every other check in this programme stays green while the two documents a session opens first describe the head before the
+merge. That is the failure the owner has named as unacceptable -- a reader who believes a stale head re-lands work already on `main` --
+and it is why the guard requires the declared head to appear in the pass that records its merge, never on its own. The figures were
+re-read rather than copied: `count.php` still prints **359 requirements, 1,775 criteria, 1,583 MET, 114 CODED, 78 MISSING**, in code
+1,697 of 1,775 (96%), proven 1,583 of 1,775 (89%) -- a merge moves none of them, which is the point.
