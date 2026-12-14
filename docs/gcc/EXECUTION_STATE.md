@@ -14320,14 +14320,23 @@ primary source before acting on it: PR 229 reports `head: b18e7f46`, `merge_comm
 **this branch's own commit of 04:51**, `A handoff for this stretch: the run that proved rows, and the merge nobody noticed`
 — nineteen commits behind the current head. A matrix queued hours ago had simply finished draining.
 
-**It is the first near-complete matrix of the round, and it has no failures at all.** 130 runs recorded, 100 concluded:
+**It is the first near-complete matrix of the round, and the run that produced it has no failures at all.** The figures
+first recorded here — 68 success, 27 cancelled, 5 skipped, 0 failure — came from `/commits/{sha}/check-runs`, which answers
+`filter=latest`: one check run per **name**, chosen by recency across **both** of this commit's check suites. That blend
+belongs to no single run, and it is why a failure that exists on this sha does not appear in it. Corrected below, per run,
+from `/actions/runs/{id}/jobs`.
+
+**`workflow_dispatch` run 49215386150 — the green matrix:**
 
 | conclusion | count | what they are |
 | --- | --- | --- |
-| success | 68 | **33 MariaDB 11.4.2 shards, 26 MySQL 8 shards**, 4 SQLite chunks (PHP 8.2 and 8.3 × two chunks), and 5 meta-guards: PHP syntax 8.2 and 8.3, `No secret or personal data added`, `Every Arabic line added is on the reader's list`, `What this change can affect` |
-| cancelled | 27 | engine shards superseded on the same sha |
-| skipped | 5 | the deployment and measurement jobs |
+| success | 60 | **28 MariaDB 11.4.2 shards, 23 MySQL 8 shards**, 4 SQLite chunks (PHP 8.2 and 8.3 × two chunks), and 5 meta-guards: PHP syntax 8.2 and 8.3, `No secret or personal data added`, `Every Arabic line added is on the reader's list`, `What this change can affect` |
+| skipped | 5 | the three `pull_request`-only jobs, and the two this dispatch did not ask for |
 | failure | **0** | — |
+
+**`pull_request` run 49215351895 — the same sha, the same tree:** 23 success, 39 cancelled, 2 skipped, and **1 failure,
+`Deployment overlay (artifact, deploys nothing)`**. The engine shards it had running were cancelled by the next push; the
+dispatch run above is the one that was left alone to finish.
 
 So both real engines ran on this branch's code and passed. Earlier passes of this round recorded that no complete matrix had
 been read; what had actually been read was a series of heads whose matrices were cancelled by the next push before the engine
@@ -14338,9 +14347,25 @@ the whole tree at that point, which is the branch through `fc72e991` — every c
 of cards #284, #285 or #286, all of which landed after it. Those have the local runs recorded above and a matrix still
 building on `b18e7f46`.
 
-**Why the overlay check skipped here and fails everywhere else, which settles an open question.** `Deployment overlay
-(artifact, deploys nothing)` is `skipped` on this head and `failure` on every code head of the round. The reason is
-`.github/workflows/ci.yml:195` — `if: needs.decide.outputs.documentation_only != 'true'`. A documentation-only head skips the
-five deployment jobs; a head with code runs them, and the overlay job then meets the baseline backlog PR 229's comment
-**7676025028** describes. That is a mechanical confirmation, not an inference: the check fails exactly when it runs, and runs
-exactly when there is code to overlay, so nothing in this branch's own code decides it.
+**Why the overlay check skipped here — and the correction of what this section first said.** This section first recorded
+that the skip came from `.github/workflows/ci.yml:195`, `if: needs.decide.outputs.documentation_only != 'true'`, gating "the
+five deployment jobs", and called it a mechanical confirmation. **Both halves of that are wrong**, and the evidence that
+breaks them sits on this very commit. The next wake supplied it: the overlay reported `failure` on `a4938e99`, which is
+itself documentation-only against its parent — impossible under the explanation recorded here.
+
+- **Line 195 gates the test matrix, not the deployment jobs.** `documentation_only` is the condition on `${{ matrix.group }},
+  ${{ matrix.engine }}` (195) and on six further test jobs (636, 795, 930, 999, 1084, 1160). No deployment job reads it.
+- **The overlay's only condition is the event.** `ci.yml:574` — `if: github.event_name == 'pull_request'`. The same holds for
+  `Saudi baseline expectations unchanged` (435) and `What this change asks of a deployment` (615). The other two of the
+  supposed five are gated on dispatch inputs: `inputs.rehearse_release_stages` (493), `inputs.measure_alter_time` (525).
+- **`eec99f39` both skipped it and failed it, on one tree.** The dispatch run skipped the overlay because a dispatch is not a
+  pull request. The pull-request run on the same sha **ran it, and it failed**. One commit cannot be documentation-only in
+  one run and code-bearing in the other, so documentation-only never decided this.
+- **And it could not have.** The `decide` job (40–71) sets `BASE: github.event.pull_request.base.sha` — **main**, not the
+  commit's parent — then diffs `"$BASE...HEAD"`. Every head of this branch carries code against main, so `documentation_only`
+  is `false` on all of them; on a non-pull-request event `BASE` is empty and the job prints `documentation_only=false`
+  outright. There is no head of this branch on which that output is `true`.
+
+What survives is the conclusion, now resting on the right mechanism: the overlay runs on every pull-request head of this
+round and fails there on the baseline backlog PR 229's comment **7676025028** describes; it is absent from dispatch runs
+because it is a pull-request-only job. Nothing in this branch's own code decides it either way.
