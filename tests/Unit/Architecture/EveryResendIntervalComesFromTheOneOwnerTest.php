@@ -22,6 +22,12 @@ use PHPUnit\Framework\TestCase;
  * the answer and `WHAT_THE_APPS_ARE_TOLD` is the sixty the configuration endpoint already published, so advertised and enforced are
  * the same number. {@see \Tests\Feature\Security\OneTimeCodeResendIntervalTest} drives what it answers.
  *
+ * Card #289 added the second half: the ARITHMETIC. Fourteen sites each wrote `$elapsed < $interval` and
+ * `$interval - $elapsed` by hand against a variable assigned from `seconds()`, and they now ask `tooSoonAfter()` and
+ * `remainingSecondsAfter()`. {@see self::test_no_resend_gate_works_the_elapsed_time_out_for_itself()} keeps it that way, with
+ * the five files that may still do it named and the reason given: they ask whether `maximum_otp_hit` attempts all landed
+ * inside this window, which arms a temporary block and is not a resend question.
+ *
  * The reader here walks PHP TOKENS, so the setting's name inside a comment, a docblock or a variable name is not a read -- this
  * file's own prose names it repeatedly, the owner's docblock names it, and eight controllers hold a `$otp_resend_time` variable
  * that this census must not count. It reads its own eyes first
@@ -199,6 +205,97 @@ class EveryResendIntervalComesFromTheOneOwnerTest extends TestCase
             count($asking),
             'the twelve files that used to read the setting no longer ask the owner, so the routing has been undone',
         );
+    }
+
+    /**
+     * The files that may still compare an elapsed count against a variable holding the interval, and why.
+     *
+     * Each holds the block-arming branch `$verificationData['otp_hit_count'] >= $maxOTPHit &&
+     * Carbon::parse($verificationData['updated_at'])->DiffInSeconds() < $maxOTPHitTime && $verificationData['is_temp_blocked'] == 0`,
+     * which asks whether the attempts all landed inside the window -- a different question from "may the next code be asked
+     * for", and one `OneTimeCodeAttemptLimitTest::test_current_behaviour_attempts_spread_wider_than_the_resend_window_never_reach_the_block`
+     * characterises as it stands. Renaming it into `tooSoonAfter()` would make two questions read as one.
+     */
+    private const THE_FILES_THAT_MAY_STILL_MEASURE_THE_WINDOW = [
+        'app/Http/Controllers/Customer/Auth/CustomerAuthController.php',
+        'app/Http/Controllers/Customer/Auth/ForgotPasswordController.php',
+        'app/Http/Controllers/Customer/Auth/RegisterController.php',
+        'app/Http/Controllers/Customer/Auth/SocialAuthController.php',
+        'app/Traits/CustomerTrait.php',
+    ];
+
+    /**
+     * No resend gate works the elapsed time out for itself again.
+     *
+     * A file is reported when it assigns a variable from `seconds()` and then measures an elapsed count against that variable
+     * — either `->diffInSeconds() < $it` or `$it - Carbon::parse(...)`. The five block-arming files are allowed and listed.
+     */
+    public function test_no_resend_gate_works_the_elapsed_time_out_for_itself(): void
+    {
+        $offenders = [];
+
+        foreach ($this->everyPhpFile() as $file) {
+            if ($file === self::THE_OWNER) {
+                continue;
+            }
+
+            $source = (string) file_get_contents($this->repositoryRoot() . '/' . $file);
+            preg_match_all(
+                '/\$(\w+) = app\(OneTimeCodeResendInterval::class\)->seconds\(\)/',
+                $source,
+                $assigned,
+            );
+
+            foreach (array_unique($assigned[1]) as $variable) {
+                $measures = preg_match('/[Dd]iffInSeconds\(\) < \$' . $variable . '\b/', $source) === 1
+                    || preg_match('/\$' . $variable . ' - Carbon::parse/', $source) === 1;
+
+                if ($measures) {
+                    $offenders[$file][] = '$' . $variable;
+                }
+            }
+        }
+
+        $strangers = array_diff_key($offenders, array_flip(self::THE_FILES_THAT_MAY_STILL_MEASURE_THE_WINDOW));
+
+        $this->assertSame(
+            [],
+            $strangers,
+            "these files measure the interval themselves instead of asking tooSoonAfter() or remainingSecondsAfter():
+" .
+            implode("
+", array_map(
+                static fn (string $file, array $variables): string => "  {$file}: " . implode(', ', $variables),
+                array_keys($strangers),
+                $strangers,
+            )),
+        );
+
+        $this->assertSame(
+            self::THE_FILES_THAT_MAY_STILL_MEASURE_THE_WINDOW,
+            array_keys($offenders),
+            'a file on the block-arming list has stopped measuring the window, so this census now proves less than it says',
+        );
+    }
+
+    /** The fourteen sites that used to subtract by hand ask the owner, each of them, for both halves of the question. */
+    public function test_the_fourteen_resend_gates_ask_the_owner_for_both_halves(): void
+    {
+        $tooSoon = 0;
+        $remaining = 0;
+
+        foreach ($this->everyPhpFile() as $file) {
+            if ($file === self::THE_OWNER) {
+                continue;
+            }
+
+            $source = (string) file_get_contents($this->repositoryRoot() . '/' . $file);
+            $tooSoon += substr_count($source, '->tooSoonAfter(');
+            $remaining += substr_count($source, '->remainingSecondsAfter(');
+        }
+
+        $this->assertSame(14, $tooSoon, 'the fourteen resend gates no longer all ask whether it is too soon');
+        $this->assertSame(14, $remaining, 'the fourteen resend gates no longer all ask the owner how long is left');
     }
 
     /** The reader's own check: it sees the name where it is a string and nowhere else. */

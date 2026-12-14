@@ -2,6 +2,7 @@
 
 namespace App\Services\Identity;
 
+use Carbon\Carbon;
 use Illuminate\Container\Attributes\Singleton;
 
 /**
@@ -34,13 +35,17 @@ use Illuminate\Container\Attributes\Singleton;
  * `Carbon::parse(...)->diffInSeconds()` and rendered it with `CarbonInterval::seconds(...)`; the comment was wrong and the
  * arithmetic was right, and there is now one place for a reader to learn which.
  *
- * What this class deliberately does **not** own yet is the arithmetic the figure is put to. Fourteen call sites still write
+ * The arithmetic the figure is put to is owned here too, as of card #289. Fourteen call sites each wrote
  * `Carbon::parse($row->created_at)->diffInSeconds() < $interval` and `$interval - Carbon::parse($row->created_at)->diffInSeconds()`
- * by hand, and seven more reuse the same figure for a different question -- the window in which `maximum_otp_hit` attempts must
- * land for a temporary block to be armed. Collapsing the first fourteen is not a rename: Carbon 3 signs and *floats* that
- * difference, so the subtraction yields a float, and the three sites that concatenate it tell a customer to "please try again
- * after 29.998738 seconds" (measured, 2026-12-14). Rounding that is a change to what a customer reads and wants a test that
- * names it, so it is a card of its own and not a quiet side-effect of giving the setting a reader.
+ * by hand, and Carbon 3.12.3 signs and **floats** that difference (measured: `30.001262` for a row thirty seconds old), so the
+ * remainder was `29.998738`. Five of the fourteen concatenated it straight into a sentence -- "please try again after 29.998738
+ * seconds" -- and the other nine handed it to `CarbonInterval::seconds(...)->cascade()->forHumans()`, which truncates and said
+ * "29 seconds" where the wait is a hair under thirty. {@see self::remainingSecondsAfter()} rounds UP for the reason given there.
+ *
+ * SEVEN further reads of the same setting are deliberately left where they are: they ask whether `maximum_otp_hit` attempts all
+ * landed inside this window, which is a block-arming question and not a resend question, and
+ * `OneTimeCodeAttemptLimitTest::test_current_behaviour_attempts_spread_wider_than_the_resend_window_never_reach_the_block` is an
+ * explicit characterisation of them. Naming that window "too soon to resend" would be a rename of something else.
  */
 #[Singleton]
 final class OneTimeCodeResendInterval
@@ -64,5 +69,39 @@ final class OneTimeCodeResendInterval
         $configured = getWebConfig(name: 'otp_resend_time');
 
         return max(0, (int) ($configured === null || $configured === '' ? self::WHAT_THE_APPS_ARE_TOLD : $configured));
+    }
+
+    /**
+     * Whole seconds a customer must still wait after a code issued at $issuedAt, and 0 once the next one may be asked for.
+     *
+     * Rounded UP, which is the only rounding that cannot lie. The gate opens when the elapsed count reaches the interval, so a
+     * remainder of 29.998738 is a wait of thirty whole seconds: truncating it to 29, as `CarbonInterval::cascade()->forHumans()`
+     * did at nine sites, tells a customer to come back while the gate is still shut.
+     *
+     * A row with NO issue time answers nought rather than the full interval. `Carbon::parse(null)` and `Carbon::parse('')` both
+     * return the present moment (measured), so the fourteen sites this replaces read such a row as "issued just now" on EVERY
+     * call and never let the code be asked for again -- a lock-out with no way out, since only a resend would write the missing
+     * timestamp. Nought is the looser answer and it is the deliberate one: a row with no timestamp is no evidence of a recent
+     * send, the attempt counter (`maximum_otp_hit`) is a separate gate, and the resend itself repairs the row.
+     */
+    public function remainingSecondsAfter(mixed $issuedAt): int
+    {
+        if ($issuedAt === null || $issuedAt === '') {
+            return 0;
+        }
+
+        $remaining = $this->seconds() - Carbon::parse($issuedAt)->diffInSeconds();
+
+        return $remaining > 0 ? (int) ceil($remaining) : 0;
+    }
+
+    /**
+     * Whether a code issued at $issuedAt is still inside the interval, so the next may not be asked for yet.
+     *
+     * The same test the fourteen sites made with `$elapsed < $interval`: a code issued exactly the interval ago may be replaced.
+     */
+    public function tooSoonAfter(mixed $issuedAt): bool
+    {
+        return $this->remainingSecondsAfter($issuedAt) > 0;
     }
 }

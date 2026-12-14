@@ -26,6 +26,11 @@ use Tests\TestCase;
  * Three of these cases are CHARACTERISATIONS and are named so: a stored zero, a stored word and a stored fraction. They record what
  * the application does with a row it should never have been given, not what it ought to do. The zero is the one
  * `TheOtpThrottleFiguresAreCheckedTest` already pinned and handed to the owner as a decision; this file does not take it either.
+ *
+ * The second half of this file covers the arithmetic, added by card #289. Fourteen sites used to work the remainder out by hand,
+ * and Carbon 3.12.3 signs and FLOATS `diffInSeconds()` -- measured `30.001262` for a row thirty seconds old -- so `60 - $elapsed`
+ * was `29.998738`. Five sites concatenated that into a sentence ("please try again after 29.998738 seconds") and nine handed it
+ * to `CarbonInterval::seconds(...)->cascade()->forHumans()`, which truncates and said "29 seconds" for a wait of nearly thirty.
  */
 class OneTimeCodeResendIntervalTest extends TestCase
 {
@@ -179,6 +184,105 @@ class OneTimeCodeResendIntervalTest extends TestCase
         $this->stored('90.5');
 
         $this->assertSame(90, $this->interval()->seconds());
+    }
+
+    /**
+     * The remainder is whole seconds, so no customer is ever shown a decimal point.
+     *
+     * This is the defect card #289 was opened for: the figure went straight into
+     * `translate('please_try_again_after_') . $time . ' ' . translate('seconds')` at five sites.
+     */
+    public function test_the_remaining_time_a_customer_is_told_carries_no_fraction(): void
+    {
+        $this->stored('60');
+
+        $remaining = $this->interval()->remainingSecondsAfter(now()->subSeconds(30));
+
+        $this->assertIsInt($remaining);
+        $this->assertStringNotContainsString(
+            '.',
+            (string) $remaining,
+            'the remainder is a float again, so a customer reads "please try again after 29.998738 seconds"',
+        );
+    }
+
+    /**
+     * The remainder is rounded UP, because the gate opens when the elapsed count REACHES the interval.
+     *
+     * A row thirty seconds old leaves a wait of 29.998738 seconds. Told "29", a customer comes back while the gate is still
+     * shut; told "30", they come back once it is open. Truncation is what `cascade()->forHumans()` did at nine of the sites.
+     */
+    public function test_the_remaining_time_is_rounded_up_so_it_never_sends_a_customer_back_too_early(): void
+    {
+        $this->stored('60');
+
+        $this->assertSame(30, $this->interval()->remainingSecondsAfter(now()->subSeconds(30)));
+        $this->assertSame(59, $this->interval()->remainingSecondsAfter(now()->subSecond()));
+        $this->assertSame(60, $this->interval()->remainingSecondsAfter(now()));
+    }
+
+    public function test_a_code_issued_inside_the_interval_is_too_soon_to_replace(): void
+    {
+        $this->stored('60');
+
+        $this->assertTrue($this->interval()->tooSoonAfter(now()->subSeconds(30)));
+        $this->assertTrue($this->interval()->tooSoonAfter(now()->subSeconds(59)));
+    }
+
+    /** `<` and not `<=`: a code issued exactly the interval ago may be replaced, which is what all fourteen sites compared. */
+    public function test_a_code_issued_the_whole_interval_ago_may_be_replaced(): void
+    {
+        $this->stored('60');
+
+        $this->assertSame(0, $this->interval()->remainingSecondsAfter(now()->subSeconds(60)));
+        $this->assertFalse($this->interval()->tooSoonAfter(now()->subSeconds(60)));
+        $this->assertSame(0, $this->interval()->remainingSecondsAfter(now()->subSeconds(600)));
+        $this->assertFalse($this->interval()->tooSoonAfter(now()->subSeconds(600)));
+    }
+
+    /**
+     * A row with NO issue time is not a lock-out.
+     *
+     * `Carbon::parse(null)` and `Carbon::parse('')` both answer the present moment (measured), so the fourteen sites this
+     * replaces read such a row as "issued just now" on every call and the code could never be asked for again -- and only a
+     * resend would write the missing timestamp. This is the one deliberate loosening of the gate in card #289.
+     */
+    #[DataProvider('theRowsWithNoIssueTime')]
+    public function test_a_row_with_no_issue_time_does_not_lock_the_customer_out(mixed $issuedAt): void
+    {
+        $this->stored('60');
+
+        $this->assertSame(0, $this->interval()->remainingSecondsAfter($issuedAt));
+        $this->assertFalse($this->interval()->tooSoonAfter($issuedAt));
+    }
+
+    /** @return array<string, array{0: mixed}> */
+    public static function theRowsWithNoIssueTime(): array
+    {
+        return ['a null timestamp' => [null], 'an empty timestamp' => ['']];
+    }
+
+    /**
+     * A timestamp in the future reads as more than the interval, exactly as the arithmetic it replaces did.
+     *
+     * Carbon 3 signs the difference, so `60 - (-30)` was ninety, and this reader keeps that rather than taking `abs()`: a clock
+     * that has stepped back is not a case card #289 was asked to decide.
+     */
+    public function test_current_behaviour_a_timestamp_in_the_future_reads_as_more_than_the_interval(): void
+    {
+        $this->stored('60');
+
+        $this->assertSame(90, $this->interval()->remainingSecondsAfter(now()->addSeconds(30)));
+        $this->assertTrue($this->interval()->tooSoonAfter(now()->addSeconds(30)));
+    }
+
+    /** With a stored zero there is no wait at all, which is the same answer `seconds()` gives and the owner's open decision. */
+    public function test_current_behaviour_a_stored_zero_leaves_no_wait_to_report(): void
+    {
+        $this->stored('0');
+
+        $this->assertSame(0, $this->interval()->remainingSecondsAfter(now()));
+        $this->assertFalse($this->interval()->tooSoonAfter(now()));
     }
 
     /** The reader is resolved once per request, so a page that asks a dozen times pays for one read of the settings table. */

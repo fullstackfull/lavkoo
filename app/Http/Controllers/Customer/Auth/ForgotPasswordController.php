@@ -83,13 +83,12 @@ class ForgotPasswordController extends Controller
 
         session()->put('forgot_password_identity', $request['identity']);
         $verificationBy = 'phone';
-        $otpIntervalTime = app(OneTimeCodeResendInterval::class)->seconds();
         $smsErrorMsg = translate('something_went_wrong.') . ' ' . translate('please_try_again_after_sometime');
 
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['identity']]);
 
-        if (isset($OTPVerificationData) && Carbon::parse($OTPVerificationData->created_at)->diffInSeconds() < $otpIntervalTime) {
-            $time = $otpIntervalTime - Carbon::parse($OTPVerificationData->created_at)->diffInSeconds();
+        if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData->created_at)) {
+            $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($OTPVerificationData->created_at);
             Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
             return back();
         } else {
@@ -192,10 +191,9 @@ class ForgotPasswordController extends Controller
         $customer = $this->customerPasswordResetService->findCustomer(identity: base64_decode(RequestText::of($request['identity'])));
         if ($customer) {
             $tokenInfo = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $customer['phone']]);
-            $otpIntervalTime = app(OneTimeCodeResendInterval::class)->seconds();
 
-            if (isset($tokenInfo) && Carbon::parse($tokenInfo->updated_at)->diffInSeconds() < $otpIntervalTime) {
-                $time = $otpIntervalTime - Carbon::parse($tokenInfo->updated_at)->diffInSeconds();
+            if (isset($tokenInfo) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($tokenInfo->updated_at)) {
+                $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($tokenInfo->updated_at);
                 Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
                 return redirect()->back();
             } else {

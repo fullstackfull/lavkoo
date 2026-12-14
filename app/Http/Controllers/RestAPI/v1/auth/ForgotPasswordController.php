@@ -14,7 +14,6 @@ use App\Traits\CustomerTrait;
 use App\Utils\Helpers;
 use App\Utils\RequestText;
 use App\Utils\SMSModule;
-use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,15 +44,14 @@ class ForgotPasswordController extends Controller
         }
 
         $verification_by = 'phone';
-        $otp_interval_time = app(OneTimeCodeResendInterval::class)->seconds(); //second
 
         $identity = RequestText::of($request['identity']);
         $password_verification_data = PasswordReset::where(['user_type' => 'customer', 'identity' => $identity])->latest()->first();
         if ($verification_by == 'email') {
             $customer = $this->customerPasswordResetService->findCustomer(identity: $identity, kind: CustomerPasswordResetService::EMAIL);
             if (isset($customer)) {
-                if(isset($password_verification_data) &&  Carbon::parse($password_verification_data->created_at)->diffInSeconds() < $otp_interval_time){
-                    $time= $otp_interval_time - Carbon::parse($password_verification_data->created_at)->diffInSeconds();
+                if (isset($password_verification_data) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($password_verification_data->created_at)) {
+                    $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($password_verification_data->created_at);
 
                     return response()->json(['message' => translate('please_try_again_after').' '.CarbonInterval::seconds($time)->cascade()->forHumans()], 200);
                 }else {
@@ -93,8 +91,8 @@ class ForgotPasswordController extends Controller
             $customer = $this->customerPasswordResetService->findCustomer(identity: $identity, kind: CustomerPasswordResetService::PHONE);
             $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
             if (isset($customer)) {
-                if(isset($password_verification_data) &&  Carbon::parse($password_verification_data->created_at)->diffInSeconds() < $otp_interval_time){
-                    $time= $otp_interval_time - Carbon::parse($password_verification_data->created_at)->diffInSeconds();
+                if (isset($password_verification_data) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($password_verification_data->created_at)) {
+                    $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($password_verification_data->created_at);
 
                     return response()->json(['message' => translate('please_try_again_after').' '.CarbonInterval::seconds($time)->cascade()->forHumans()], 200);
                 }else {

@@ -104,11 +104,10 @@ class CustomerAuthController extends Controller
 
 
         $phoneNumber = $request['phone'];
-        $OTPIntervalTime = app(OneTimeCodeResendInterval::class)->seconds();
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $phoneNumber]);
 
-        if (isset($OTPVerificationData) && Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds() < $OTPIntervalTime) {
-            $time = $OTPIntervalTime - Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds();
+        if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData['created_at'])) {
+            $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($OTPVerificationData['created_at']);
             if (request()->ajax()) {
                 return response()->json([
                     'status' => 0,

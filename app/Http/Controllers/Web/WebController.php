@@ -1603,9 +1603,9 @@ class WebController extends Controller
     public function getDigitalProductDownloadOtpReset(Request $request): JsonResponse
     {
         $tokenInfo = DigitalProductOtpVerification::where(['order_details_id' => $request->order_details_id])->first();
-        $otpIntervalTime = app(OneTimeCodeResendInterval::class)->seconds(); //minute
-        if (isset($tokenInfo) && Carbon::parse($tokenInfo->created_at)->diffInSeconds() < $otpIntervalTime) {
-            $timeCount = $otpIntervalTime - Carbon::parse($tokenInfo->created_at)->diffInSeconds();
+        $otpIntervalTime = app(OneTimeCodeResendInterval::class)->seconds();
+        if (isset($tokenInfo) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($tokenInfo->created_at)) {
+            $timeCount = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($tokenInfo->created_at);
 
             return response()->json([
                 'status' => 0,
@@ -1714,10 +1714,9 @@ class WebController extends Controller
             }
 
             $verificationData = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $orderDetailsData->id)->latest()->first();
-            $otpIntervalTime = app(OneTimeCodeResendInterval::class)->seconds(); //second
 
-            if (isset($verificationData) && Carbon::parse($verificationData->created_at)->diffInSeconds() < $otpIntervalTime) {
-                $timeCount = $otpIntervalTime - Carbon::parse($verificationData->created_at)->diffInSeconds();
+            if (isset($verificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($verificationData->created_at)) {
+                $timeCount = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($verificationData->created_at);
                 return response()->json([
                     'status' => $status,
                     'file_path' => '',

@@ -882,10 +882,9 @@ class OrderController extends Controller
             }
 
             $verification_data = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $order_details_data->id)->latest()->first();
-            $otp_interval_time = app(OneTimeCodeResendInterval::class)->seconds(); //second
 
-            if (isset($verification_data) && Carbon::parse($verification_data->created_at)->diffInSeconds() < $otp_interval_time) {
-                $time_count_in_second = $otp_interval_time - Carbon::parse($verification_data->created_at)->diffInSeconds();
+            if (isset($verification_data) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($verification_data->created_at)) {
+                $time_count_in_second = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($verification_data->created_at);
                 return response()->json([
                     'status' => 0,
                     'email_config_status' => $emailServices_smtp['status'],
@@ -1020,9 +1019,9 @@ class OrderController extends Controller
     public function digital_product_download_otp_resend(Request $request)
     {
         $token_info = DigitalProductOtpVerification::where(['order_details_id' => $request->order_details_id])->first();
-        $otp_interval_time = app(OneTimeCodeResendInterval::class)->seconds(); //minute
-        if (isset($token_info) && Carbon::parse($token_info->created_at)->diffInSeconds() < $otp_interval_time) {
-            $time_count_in_second = $otp_interval_time - Carbon::parse($token_info->created_at)->diffInSeconds();
+        $otp_interval_time = app(OneTimeCodeResendInterval::class)->seconds();
+        if (isset($token_info) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($token_info->created_at)) {
+            $time_count_in_second = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($token_info->created_at);
 
             return response()->json([
                 'status' => 0,

@@ -179,11 +179,10 @@ class SocialAuthController extends Controller
         $token = $this->customerAuthService->getCustomerVerificationToken();
         $firebaseOTPVerification = getWebConfig(name: 'firebase_otp_verification') ?? [];
 
-        $OTPIntervalTime = app(OneTimeCodeResendInterval::class)->seconds();
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $user['phone']]);
 
-        if (isset($OTPVerificationData) && Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds() < $OTPIntervalTime) {
-            $time = $OTPIntervalTime - Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds();
+        if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData['created_at'])) {
+            $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($OTPVerificationData['created_at']);
             if (request()->ajax()) {
                 return response()->json([
                     'status' => 0,
@@ -325,11 +324,10 @@ class SocialAuthController extends Controller
             'phone' => 'required|min:6|max:20'
         ]);
 
-        $OTPIntervalTime = app(OneTimeCodeResendInterval::class)->seconds();// seconds
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $request['phone']]);
 
-        if (isset($OTPVerificationData) && Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds() < $OTPIntervalTime) {
-            $time = $OTPIntervalTime - Carbon::parse($OTPVerificationData['created_at'])->DiffInSeconds();
+        if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData['created_at'])) {
+            $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($OTPVerificationData['created_at']);
 
             $errors = [];
             $errors[] = [
