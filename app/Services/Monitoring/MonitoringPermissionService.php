@@ -43,6 +43,22 @@ class MonitoringPermissionService
     /** Change thresholds, retention, alert rules and privacy settings. */
     public const SETTINGS = 'monitoring_settings';
 
+    /**
+     * The answer for a tab nobody has classified, and the reason the map has no silent default.
+     *
+     * It is NOT in `all()`, so no role can be granted it and no operator can hold it: a section added
+     * to `MonitoringNavigation` without a line in `capabilityForTab()` is refused to every employee
+     * and left out of their navigation, rather than shown to anyone holding `monitoring_view` -- which
+     * `IMPLIED_BY_MODULE` hands to every role that can open the area at all. Role 1 still sees it,
+     * consistently with the rest of the panel, so the gap is visible to the person who can close it.
+     *
+     * This is the shape the area arrived at after the same escape twice: 'webserver', then 'apis' and
+     * 'live'. `PanelRegistry`'s own docblock says a new section is "a panel class and an entry in
+     * MonitoringNavigation, with nothing to add in the router or the controller" -- so the default was
+     * the one place where forgetting cost a reader data instead of an error.
+     */
+    public const UNCLASSIFIED = 'monitoring_unclassified';
+
     /** The coarse module that already gates the monitoring routes. */
     private const MODULE = 'system_settings';
 
@@ -137,14 +153,27 @@ class MonitoringPermissionService
             // percentiles, so leaving either on the default made monitoring_errors optional for
             // the table it exists to gate. 'live' costs a view-only operator the traffic page,
             // which is the cheaper loss: the alternative was handing them the failing endpoints.
-            'errors', 'traces', 'requests', 'apis', 'live' => self::ERRORS,
+            //
+            // 'integrations' is the OUTBOUND twin of 'apis': it publishes calls, failures, timeouts,
+            // client_errors, server_errors, rate_limited and the latency histogram per service and
+            // operation, and names each dependency's client and recorder. The same reasoning
+            // therefore reaches the same answer.
+            'errors', 'traces', 'requests', 'apis', 'live', 'integrations' => self::ERRORS,
             'security' => self::SECURITY,
             // 'webserver' was the one member of this group that was missing, so it fell through to
             // the default and was readable by anyone holding monitoring_view — a page naming the
             // nginx and PHP-FPM pools, their worker counts and their configuration.
-            'server', 'network', 'storage', 'energy', 'webserver', 'deployments', 'backups', 'redis', 'database', 'queues', 'scheduler' => self::INFRASTRUCTURE,
+            // 'application' states the PHP build, the SAPI, the accelerator, the memory and upload
+            // limits and the pool that serves the shop -- the same class of fact as 'webserver', one
+            // page over. 'timeline' lays monitoring_deployments beside the event axis, and
+            // "deployments" is this capability's own word for what it gates.
+            'server', 'network', 'storage', 'energy', 'webserver', 'deployments', 'backups', 'redis', 'database', 'queues', 'scheduler', 'application', 'timeline' => self::INFRASTRUCTURE,
             'settings', 'alerts' => self::SETTINGS,
-            default => self::VIEW,
+            // Deliberately the working set: a business or client dashboard that reports what
+            // happened to the SHOP. Written out rather than left to a default, so that adding a tab
+            // is a decision about who may read it -- see UNCLASSIFIED.
+            'overview', 'incidents', 'web-vitals', 'android', 'ios', 'payments', 'orders', 'inventory', 'search', 'synthetics', 'sla' => self::VIEW,
+            default => self::UNCLASSIFIED,
         };
     }
 

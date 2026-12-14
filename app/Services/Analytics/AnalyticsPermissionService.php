@@ -38,6 +38,20 @@ class AnalyticsPermissionService
     public const SETTINGS = 'analytics_settings';
 
     /** The coarse module key an existing role may already hold. */
+    /**
+     * The answer for a section nobody has classified, and the reason this map has no silent default.
+     *
+     * It is NOT in `all()`, so no role can be granted it: a section added to `AnalyticsNavigation`
+     * without a line in `capabilityForSection()` is refused to every employee and left out of their
+     * navigation, rather than shown to anyone holding `analytics_view`, which `IMPLIED_BY_MODULE`
+     * hands to every role holding the coarse `reports` module. Role 1 still sees it.
+     *
+     * The sibling of `MonitoringPermissionService::UNCLASSIFIED`, and adopted here at the same time
+     * because this map has the same shape and the same way of going wrong -- not because a section of
+     * this area was found misclassified. None was.
+     */
+    public const UNCLASSIFIED = 'analytics_unclassified';
+
     private const MODULE = 'reports';
 
     /**
@@ -115,7 +129,13 @@ class AnalyticsPermissionService
             'journeys' => self::JOURNEYS,
             'campaigns' => self::CAMPAIGNS,
             'settings' => self::SETTINGS,
-            default => self::VIEW,
+            // Written out rather than left to a default. Every one of these reports what happened to
+            // the SHOP and `analytics_view` is this area's stated working set, so the classification
+            // is unchanged -- what changes is that it is now a decision on the record. A section added
+            // to `AnalyticsNavigation` without a line here is refused, not shown; see UNCLASSIFIED.
+            'overview', 'live', 'acquisition', 'audience', 'retention', 'behaviour', 'catalogue',
+            'search', 'vendors', 'funnel', 'revenue', 'timing', 'events', 'quality' => self::VIEW,
+            default => self::UNCLASSIFIED,
         };
     }
 

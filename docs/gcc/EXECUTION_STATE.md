@@ -13764,6 +13764,88 @@ measured distinction between a finished run and a killed one.
 **And the whole suite is CI's answer, not a local one**, on four SQLite shards and both real engines, which is what the
 push that carries a change to `OrderManager` asks for.
 
+## Round 19, hundred and sixty-seventh pass -- the operations centre's default was "show them"
+
+`MonitoringPermissionService::capabilityForTab()` is the ONE gate on the operations centre. The routes carry
+`module:system_settings` and nothing finer, by design: `MonitoringController::index` asks the map before it builds a
+panel, and `MonitoringNavigation::visibleGroups` asks it again before it advertises a tab, so the controller's check is
+"the second lock rather than the only one" in the navigation's own words. **And the map ended in
+`default => self::VIEW`, with `monitoring_view` listed in `IMPLIED_BY_MODULE`.** So a tab nobody had classified was
+readable by every role that could open the area at all.
+
+**MEASURED: 34 tabs, 14 of them on that default.** And this is not a hypothetical: the comments inside the map record
+the same escape **twice**, each caught by eye, one tab at a time --
+
+> 'webserver' was the one member of this group that was missing, so it fell through to the default and was readable by
+> anyone holding monitoring_view -- a page naming the nginx and PHP-FPM pools, their worker counts and their
+> configuration.
+
+-- and `PanelRegistry` states the hazard plainly: a new section is "a panel class and an entry in MonitoringNavigation,
+with nothing to add in the router or the controller". Nothing in that sentence is a decision about who may read it.
+
+**Three of the fourteen were misclassified by the map's own rules**, and each moves to the capability a precedent
+already written in the file points at:
+
+| tab | now asks for | the precedent |
+| --- | --- | --- |
+| `application` | `monitoring_infrastructure` | ApplicationPanel states the PHP build, the SAPI, the accelerator, the memory and upload limits and "the pool that serves it" -- the class of fact `webserver` was moved for |
+| `timeline` | `monitoring_infrastructure` | TimelinePanel lays `monitoring_deployments` beside the event axis, and "deployments" is that capability's own word for what it gates |
+| `integrations` | `monitoring_errors` | IntegrationsPanel publishes calls, failures, timeouts, client_errors, server_errors, rate_limited and the latency histogram per service and operation -- the OUTBOUND twin of `apis`, which moved for exactly that |
+
+**Said exactly, because the three are not equal: only the first two change who reads what.** `monitoring_errors` is in
+`IMPLIED_BY_MODULE` beside `monitoring_view`, so moving `integrations` there corrects a classification rather than
+shutting a door -- which was equally true of `apis` on the day it moved. `monitoring_infrastructure` is NOT implied, so
+`application` and `timeline` really do leave the working set: **a role holding the coarse module alone, which is what
+every role predating these capabilities holds, is refused both from today.**
+
+**And the structural half, which is the point of the pass.** The silent default is gone, from this map and from
+`AnalyticsPermissionService::capabilityForSection()` (17 sections, 14 on its own default, **none of them
+misclassified** -- `analytics_view` is that area's stated working set and no section was moved). Every tab and section
+is now named, the view-only ones included, so classifying one is a line somebody writes rather than a line nobody
+writes. An unnamed one answers a sentinel -- `monitoring_unclassified`, `analytics_unclassified` -- which is **not in
+`all()`**, so no role can be granted it and no operator can hold it. A tab added without a decision therefore **fails
+closed**: invisible to every employee, visible to the master admin, who is the person who can classify it.
+
+**Driven** in `tests/Feature/Security/TheOperationsCentreClassifiesEveryTabItOffersTest`, 12 cases: the census over
+every tab the navigation offers and every analytics section (which is what fails for the NEXT unclassified tab, rather
+than waiting for a reader); the sentinel in both directions, including that an employee holding every capability the
+role screen offers still cannot read an unclassified tab while role 1 can; the three moves, by data provider; that the
+outbound page asks what its inbound twin asks; the refusal driven end to end over HTTP for the two that really moved;
+that the same role still opens the working set and is still refused the six it never held; that the infrastructure
+grant opens them; and that the rail leaves out what the employee may not open.
+
+The allowed side is asserted on the service rather than over HTTP, and the reason is in the class docblock: a tab an
+employee MAY open builds its panel, and the panels read monitoring tables this test does not create. The refusals ARE
+driven end to end, because a refused request is answered before any panel runs.
+
+**Five mutations, each applied alone, both files restored byte-identical after each** (`diff -q`):
+
+| mutation | what went red |
+| --- | --- |
+| `default => self::VIEW` back, the explicit view arm removed | the sentinel case -- an unclassified tab reads as the working set again |
+| `application` and `timeline` back in the view arm | 5: both data-provider cases, the HTTP refusal, the infrastructure grant, and the rail |
+| `integrations` back in the view arm | its data-provider case and the inbound-twin case |
+| the sentinel added to `all()` | the sentinel case, at the assertion that it cannot be granted |
+| the analytics default back | the analytics sentinel case |
+
+**Where this sits in the tracker, and the correction it carries.** No criterion of any axis asks about the finer
+capabilities at all -- the rows of G-01 are about the coarse `module:` gate, and that gate is sound. G-01's own
+**(10) Next coding task** asked for "tests for the four finer capability services (Theme, Monitoring, Analytics,
+DeveloperPortal PermissionService)", and ROUND 19 marked that SUPERSEDED on the grounds that every criterion of the
+card was already MET. Both statements were true and the conclusion was too confident: the criteria were met and the
+finer services still held this. The note goes on that line, where a reader choosing the next task will meet it.
+
+**Checks.** The new class **12 tests / 37 assertions / 0 failures**. The local net answers five directories for a
+change to these two services -- `tests/Feature/Currency`, `tests/Feature/Security`, `tests/Feature/Wallet`,
+`tests/Unit/Ci`, `tests/Unit/Localization` -- and all five together are **6,147 tests / 99,661 assertions / 18
+skipped**, with **one failure, which was this change's own paperwork**: `MigrationRegisterIsCompleteTest` reported
+the register had drifted from its generator. It had, by one number. `widen_orders_transaction_ref` counts the files that
+name `orders` as a whole identifier, and `MonitoringNavigation` has a tab called `orders`, so the new test file
+joins that count: **527 -> 528**. The register is generated, not authored, so the fix is `php
+docs/gcc/tools/build_migration_register.php`, and that one line is the whole diff. The count is a reachability figure
+and the register says so itself, so 528 is the honest number rather than a claim that the new file verifies anything
+about `orders.transaction_ref`.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
