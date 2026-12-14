@@ -17,7 +17,8 @@ use Illuminate\Container\Attributes\Singleton;
  * The arithmetic here is EXACTLY the arithmetic the verify paths already do, on purpose, so the two cannot disagree about whether a block
  * is still live -- including the part that is wrong. `temporary_block_time` is labelled minutes in the admin settings and is compared
  * against a count of SECONDS, so a block the operator set to five minutes lasts five seconds. That is pinned as it stands in
- * OneTimeCodeBlockTest (`test_current_behaviour_...`) rather than quietly changed here: making every block sixty times longer is a decision
+ * OneTimeCodeResendBlockTest (`test_current_behaviour_a_block_lasts_as_many_seconds_as_the_setting_names_minutes`) rather than
+ * quietly changed here: making every block sixty times longer is a decision
  * about the live Saudi login, not a detail of this fix, and it belongs in a change of its own where it can be seen.
  */
 #[Singleton]
