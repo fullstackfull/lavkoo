@@ -1529,12 +1529,13 @@ own, so `GCC_STAFF_COUNTRY_SCOPES` decides for both.
     section above: `currencies` is one table for the installation and a rate converts every market's prices, so there is nothing a country
     scope could narrow until the owner says whether money set up once for the whole installation may be changed by an employee who works
     with one market -- the gateway settings question (G1-13).
-19. **The address catalogue** (`admin/address-system`: the regions, the cities, the review of the old free-text cities and the import) is
-    NOT narrowed by the reader's markets, and that is a decision rather than an omission: `address_regions.country_code` is a DESTINATION,
-    not a market, and a shop delivers to destinations outside its own market -- the cross-border pairs screen of slice 1 exists for exactly
-    that -- so narrowing the catalogue by the employee's markets would hide the places their own shop ships to. What is the OWNER'S is
-    whether a restricted employee may EDIT the shared catalogue at all: renaming a region, or switching one off, changes a list every market
-    reads and no country can tell apart, so the answer is a permission (it is behind `module:business_settings` today) and not a country.
+19. **The address catalogue** (`admin/address-system`: the regions, the cities, the review of the old free-text cities and the import)
+    is NOT narrowed by the reader's markets, and that is a decision rather than an omission: `address_regions.country_code`
+    is a DESTINATION, not a market, and a shop delivers to destinations outside its own market -- the cross-border pairs screen of
+    slice 1 exists for exactly that -- so narrowing the catalogue by the employee's markets would hide the places their own shop ships
+    to. What is the OWNER'S is whether a restricted employee may EDIT the shared catalogue at all: renaming a region, or switching one
+    off, changes a list every market reads and no country can tell apart, so the answer is a permission (it is behind
+    `module:business_settings` today) and not a country.
 
 ## Before the switch is turned on
 

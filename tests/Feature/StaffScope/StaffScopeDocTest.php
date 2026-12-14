@@ -298,7 +298,13 @@ class StaffScopeDocTest extends TestCase
             'PaymentRoutingRule::storefrontMatches()', 'the exchange rates', '`ExchangeRateController`', 'The address catalogue',
             'is a DESTINATION, not a market', 'POST admin/marketplace/exchange-rates/bulk-update',
         ] as $text) {
-            $this->assertStringContainsString($text, $this->doc, $text);
+            $this->assertStringContainsString(
+                $text,
+                $this->doc,
+                "the document does not carry \"{$text}\". If those words ARE in the document but a line wrap falls inside them, rewrap "
+                . 'the paragraph: a needle has to sit on one line, because the reader who checks a decision finds it with `grep` and not '
+                . 'with a parser. That is what went wrong here twice in round 20.',
+            );
         }
     }
 
