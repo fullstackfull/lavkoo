@@ -13947,3 +13947,24 @@ wrong twice before it was right: `get_class_methods()` returns Laravel's inherit
 so the sweep now filters on the declaring class; and `StaffCountryScope::boundCountries()` reads the CONTAINER's
 request, not whatever request `bind()` was handed, so a scope bound to a request built in the test was not restricted
 at all and the refusal read as covered.
+
+**Checks, all four gates and both nets.** The new six and the file they live in: **23 tests / 76 assertions**. The two
+registry censuses and the doc guard: **33 / 1,150**. The local net names 55 files and 15 directories for this change;
+the file list is **904 tests / 10,704 assertions / 0 failures** and the 15 directories together are **17,616 tests /
+199,385 assertions / 250 skipped / 8 PHPUnit deprecations / 0 failures** in 1h 04m, exit 0 with a `Tests:` line
+printed, which is the only way to know a phpunit run executed anything. Against the commit: `leak-guard` EXIT 0,
+`arabic-review-guard` EXIT 0, `documentation-only-change` prints `false`, and `language-files-unchanged` -- which has
+to wait for the tree to be free of a live run -- answers "the run left resources/lang exactly as it was".
+
+## Round 19, the first completed green run of this branch
+
+Run [49193607120](https://github.com/fullstackfull/lavkoo/actions/runs/49193607120), `workflow_dispatch`, head
+`416920313bb2d4a47bd564c9c52cd50ae2cd4d0f`, **conclusion `success`: 60 jobs succeeded, 5 skipped, 0 failed of 65**,
+01:43:43 to 03:33:24 UTC. It survived three pushes, which is what dispatching on the branch rather than on the pull
+request is for: `.github/workflows/ci.yml:23-27` sets `cancel-in-progress` only for `pull_request`, so a dispatched run
+sits in group `ci-refs/heads/<branch>` and the next push does not touch it.
+
+This is the run the last handoff's §4 said was missing in so many words -- "no completed green run is cited for this
+branch yet, so the ~105 MET rows and the ALTER walk of `5eb513c3` still wait on one". What it does NOT yet do is prove
+any particular row: a row is flipped by naming the JOB that ran its test, not the run that contained it, and
+`docs/gcc/cited-ci-ids.json` has not been re-collected against it. That is the next pass, not this one.
