@@ -14369,3 +14369,64 @@ itself documentation-only against its parent — impossible under the explanatio
 What survives is the conclusion, now resting on the right mechanism: the overlay runs on every pull-request head of this
 round and fails there on the baseline backlog PR 229's comment **7676025028** describes; it is absent from dispatch runs
 because it is a pull-request-only job. Nothing in this branch's own code decides it either way.
+
+### Round 20, sixth pass — the five throttle figures, checked as the screen already says they are (card #287)
+
+`SystemLoginSetupController::updateOtpSetup` took a plain `Request` and wrote five security settings straight out of it:
+`maximum_otp_hit`, `otp_resend_time`, `temporary_block_time`, `maximum_login_hit`, `temporary_login_block_time`. No FormRequest,
+no inline check. Its own form declares `required` and `min="0"` on every one of them and carries a `data-required-msg` key for
+each, so the screen named four refusals and applied none — the shape of #175 (the login-URL screen), #199 and #207 (the two
+product forms), and the figure family of #163, #166 and #173.
+
+**What the gap let through, measured rather than reasoned about.**
+
+| posted | stored | what the gate then does |
+| --- | --- | --- |
+| `abc` | `abc` | `getWebConfig(name: 'maximum_otp_hit') ?? 5` answers `'abc'`, and the verify path's `$verificationData['otp_hit_count'] >= $maxOTPHit` is an integer against a non-numeric string, which PHP 8 settles as a string comparison: `'1' >= 'abc'` is false. The attempt block stops being reached. |
+| `-5` | `-5` | a block length that had already run out when it was written |
+| (absent) | NULL | the one case that was already safe: every read falls back to its own documented default on NULL |
+
+**The fix is the form's own bounds, not new ones.** `app/Http/Requests/Admin/OtpSetupRequest.php` asks
+`required|integer|min:0` of the two counts and `required|numeric|min:0` of the three times the form offers at `step="0.01"`,
+and gives `required` the five keys the form itself renders. `integer` and `numeric` carry more weight here than they look:
+without them Laravel's `min` measures a STRING, so `-5` has length 2 and passes — which is #208's family, a figure bounded by
+its character count, and tooth 2 below shows it.
+
+`messages()` gives wording to `required` alone. `integer`, `numeric` and `min` are left to the framework's own `validation`
+lines rather than five more keys to translate. Only `resources/lang/en/validation.php` exists, so those sentences reach a
+reader in another locale in English — which is where every other request class in this application already stands, and not
+something this change introduces.
+
+**Zero is still storable, deliberately, and that is the pass's other finding.** `UpdateClass.php:191-195` seeds all five at
+`0` for version 14.0, and `getOtpSetupView`'s `?? 0` posts `0` back when an operator opens the screen and presses Save
+without changing anything. On `0` the gates go quiet: `OneTimeCodeBlock::blockLength()` falls back to its default of 5 on
+NULL and on the empty string but not on `0`, and the verify path's `Carbon::parse($row['updated_at'])->diffInSeconds() <
+$maxOTPHitTime` is `positive < 0`, which Carbon 3.12.3 never satisfies. So the resend gate reads every row as unblocked and
+the attempt block is never reached.
+
+That is **pinned as characterisation and reported, not changed**, for the reason an earlier pass gave for the adjacent gap in
+`OneTimeCodeAttemptLimitTest::test_current_behaviour_attempts_spread_wider_than_the_resend_window_never_reach_the_block`:
+making `0` mean "use the default" changes which requests are refused on a live installation. Whether `0` ought to mean "off"
+— nothing in the code implements an "off", and `maximum_otp_hit = 0` reads as "every attempt is already too many" while
+`otp_resend_time = 0` reads as "never block", so the two cancel by arithmetic rather than by design — is the owner's
+decision and is named as this card's next task.
+
+**Driven.** `tests/Feature/Security/TheOtpThrottleFiguresAreCheckedTest.php`, 25 tests / 35 assertions. Five teeth, each
+measured by breaking the fix and restoring it (md5 verified both files back):
+
+| tooth | failures |
+| --- | --- |
+| the screen takes a plain `Request` again | 1 — the signature case alone |
+| the counts stop asking for a number | 11 — 5 word, 5 negative (because `min` then measures the string), 1 fraction |
+| the floor of zero goes | 5 — the negative cases |
+| `required` becomes `nullable` | 5 — the required cases |
+| one refusal says another field's sentence | 1 — the message case alone |
+
+Also corrected: `OneTimeCodeBlock`'s docblock cited `OneTimeCodeBlockTest`, which is in no test file. The pin it names is
+`tests/Feature/Security/OneTimeCodeResendBlockTest::test_current_behaviour_a_block_lasts_as_many_seconds_as_the_setting_names_minutes`.
+#115's family, one line.
+
+**Next task for #287:** decide whether `0` in these five figures should mean "the throttle is off" — which needs an explicit
+switch and a branch that reads it, not a figure that disables the gate by accident — or be refused outright with `min:1` and
+the form's `min` raised to match. Either way it changes which requests a live installation refuses, so it is the owner's
+call, not a session's.
