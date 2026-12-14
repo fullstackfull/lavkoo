@@ -13387,6 +13387,15 @@ removed and `narrowQueryToTheShopGrant(` added to its list of narrowings: 32 / 1
 `tests/Unit/Architecture`, `tests/Feature/Marketplace` and `tests/Feature/SellerV3`: **929 / 3,650 / 0 failures / 150
 skipped / 01:24.826**.
 
+**And the wide read, which the commit promised and this paragraph is where it lands.** `tests/Feature/Security`,
+`tests/Feature/Catalog`, `tests/Feature/StaffScope` and `tests/Unit/Ci`: **7,157 tests / 120,503 assertions / 0 failures /
+31 skipped / 22:47.289**, one PHPUnit deprecation, which is the suite's own and not this change's. The net
+(`docs/gcc/tools/which_tests_name.php`) answers 1,511 files for a change that touches `SellerMarketScope.php` -- that is
+effectively the whole suite, because the service is read everywhere -- and these four directories are the part of it a
+session can run inside one round while CI runs the rest. `language-files-unchanged` was deliberately deferred while that
+run was live, because it scans the WORKING TREE and a live run writes through it; run afterwards it reports
+`resources/lang` exactly as it was, exit 0.
+
 **One correction to a message I did not write.** The ratchet's failure text still said "the unbound reads of the seller
 API are exactly the nine this test records" after card 271 cut the list from nine to five. It now counts the list itself,
 so it cannot say a number the list does not hold.
