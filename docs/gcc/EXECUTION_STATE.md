@@ -14312,3 +14312,35 @@ byte-identical: the seller's product page reading the setting raw again gave the
 `ReviewRepository::getListWhere(): Argument #5 ($dataLimit) must be of type string|int, null given ... ProductController.php on line
 540` -- plus 2 failures; the helper querying the table again, 2 failures; one module site left raw, 1; a file calling the owner without
 importing it, 1 on the import guard. `php -l` clean on all 44 files touched.
+
+### Round 20 — the matrix that finally landed, on a head nineteen commits back (card #283)
+
+A `check_suite.completed` event arrived for `eec99f39`, which is **not** the pull request's head. Checked against the
+primary source before acting on it: PR 229 reports `head: b18e7f46`, `merge_commit_sha: abcae006`, so it is neither. It is
+**this branch's own commit of 04:51**, `A handoff for this stretch: the run that proved rows, and the merge nobody noticed`
+— nineteen commits behind the current head. A matrix queued hours ago had simply finished draining.
+
+**It is the first near-complete matrix of the round, and it has no failures at all.** 130 runs recorded, 100 concluded:
+
+| conclusion | count | what they are |
+| --- | --- | --- |
+| success | 68 | **33 MariaDB 11.4.2 shards, 26 MySQL 8 shards**, 4 SQLite chunks (PHP 8.2 and 8.3 × two chunks), and 5 meta-guards: PHP syntax 8.2 and 8.3, `No secret or personal data added`, `Every Arabic line added is on the reader's list`, `What this change can affect` |
+| cancelled | 27 | engine shards superseded on the same sha |
+| skipped | 5 | the deployment and measurement jobs |
+| failure | **0** | — |
+
+So both real engines ran on this branch's code and passed. Earlier passes of this round recorded that no complete matrix had
+been read; what had actually been read was a series of heads whose matrices were cancelled by the next push before the engine
+shards finished. The engine coverage was there to be had, on the one head that was left alone long enough.
+
+**What this head's tree does and does not cover.** The commit is documentation-only against its parent, but the suite runs
+the whole tree at that point, which is the branch through `fc72e991` — every card up to #282. It does **not** cover the code
+of cards #284, #285 or #286, all of which landed after it. Those have the local runs recorded above and a matrix still
+building on `b18e7f46`.
+
+**Why the overlay check skipped here and fails everywhere else, which settles an open question.** `Deployment overlay
+(artifact, deploys nothing)` is `skipped` on this head and `failure` on every code head of the round. The reason is
+`.github/workflows/ci.yml:195` — `if: needs.decide.outputs.documentation_only != 'true'`. A documentation-only head skips the
+five deployment jobs; a head with code runs them, and the overlay job then meets the baseline backlog PR 229's comment
+**7676025028** describes. That is a mechanical confirmation, not an inference: the check fails exactly when it runs, and runs
+exactly when there is code to overlay, so nothing in this branch's own code decides it.

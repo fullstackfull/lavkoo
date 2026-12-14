@@ -129,3 +129,29 @@ cd /home/user/lavkoo && gh api "repos/fullstackfull/lavkoo/commits/71f6922b58ba9
 ```
 
 If that is still mostly pending, do not wait on it: pick the next card and keep the pushes coming, as this pass did.
+
+---
+
+## Addendum, 08:17 — the matrix landed, on a head nineteen commits back
+
+A `check_suite.completed` event named `eec99f39`, which is not PR 229's head (`b18e7f46`) nor its merge commit
+(`abcae006`). It is **this branch's own commit of 04:51**, nineteen behind HEAD; a matrix queued hours ago had drained.
+
+**It is the round's first near-complete matrix and it has zero failures.** 130 runs recorded, 100 concluded: **68 success —
+33 MariaDB 11.4.2 shards, 26 MySQL 8 shards, 4 SQLite chunks and 5 meta-guards — 27 cancelled, 5 skipped, 0 failure.**
+
+This **corrects** what the passes above recorded. The round had been saying no complete matrix had been read; what had been
+read was a run of heads whose matrices were cancelled by the next push before the engine shards finished. Both real engines
+do pass on this branch's code.
+
+**Scope of that evidence.** The commit is documentation-only against its parent, but the suite runs the whole tree, which is
+the branch through `fc72e991` — every card to #282. It does **not** cover cards #284, #285 or #286, which landed after it.
+
+**The overlay question is settled.** `Deployment overlay (artifact, deploys nothing)` is `skipped` on this head and
+`failure` on every code head, because `.github/workflows/ci.yml:195` gates the five deployment jobs on
+`needs.decide.outputs.documentation_only != 'true'`. It fails exactly when it runs and runs exactly when there is code to
+overlay, so nothing in this branch's code decides it — a mechanical confirmation of PR 229's comment 7676025028, not an
+inference. Still no second comment posted.
+
+**What card #283 still wants:** the same read on a head carrying #284–#286's code. `b18e7f46` has a matrix building now; to
+let it finish, do not push over it.
