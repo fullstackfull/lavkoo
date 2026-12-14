@@ -15356,6 +15356,12 @@ what the tests actually write before its declaration changes.
 `which_tests_name.php` named it -- **13,980 tests, 141,230 assertions, 0 failures, 174 skipped**, 1 PHPUnit deprecation, 55:57.
 `language-files-unchanged.php` was run on the working tree afterwards: the run left `resources/lang` exactly as it was.
 
-**This commit is deliberately the last of round 20.** The handoff, these four sections and the fix travel in it together, so
-the run it starts is not cancelled by a second push. The twelve most recent runs on this branch all read `cancelled`, each
-superseded by the next push; this one is to be left alone until it reports, and the round merges on its evidence.
+**Round 20's application and test work ends at `a681f666`.** The handoff, these four sections and the fix travelled in it
+together so that the run it started would not be cancelled by a second push -- and then two DOCUMENTATION commits followed
+it, each cancelling that run in turn: `73e09964`, correcting my own first reading of card #310, and the one this paragraph is
+in, correcting the sentence that called `a681f666` the last commit of the round. Thirteen consecutive runs on this branch
+have now read `cancelled`, each superseded by the next push.
+
+Stating it so it cannot go stale again: **the run to read is whichever one is on the branch's current head**, and no claim
+that a particular commit is the final one survives the next push. The round merges on the evidence of a run that completes,
+and the tree it measures must be the one that merges.

@@ -104,10 +104,12 @@ rebuilt after #308: no drift.
 
 ## Missing, and what is next
 
-1. **No CI run on this branch has completed since the round began**, because every push cancels the previous run. The commit
-   this handoff travels in is deliberately the **last** of the round: the handoff, the execution state and the CI fix go in
-   one push so that the run it starts is not cancelled by a second. **Nothing further is to be pushed to this branch until
-   that run reports.**
+1. **No CI run on this branch has completed since the round began**, because every push cancels the previous run --
+   thirteen consecutively. Round 20's application and test work ends at `a681f666`, which this handoff travelled in; two
+   documentation commits followed it (`73e09964`, correcting my first reading of card #310, and the one correcting this very
+   item, which had called `a681f666` the round's last commit). **The run to read is whichever one is on the branch's current
+   head** -- no claim that a given commit is the final one survives the next push, so the rule is stated about the head
+   rather than about a SHA. The tree a completing run measures must be the tree that merges.
 2. Round 20 then merges to main as PR 229, on that run's evidence, and not before it.
 3. **Card #310, opened by this pass and not started**, with a correction of my own first reading of it. I first wrote that
    nothing reads the tables a single test file builds inline. **That was wrong.**
