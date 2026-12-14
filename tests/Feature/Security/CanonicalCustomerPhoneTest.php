@@ -88,7 +88,7 @@ class CanonicalCustomerPhoneTest extends TestCase
         $this->rememberLanguageFiles();
         $this->buildRestCustomerAuthSchema();
         Schema::table('users', function (Blueprint $table) {
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
         });
     }
 

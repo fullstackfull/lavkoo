@@ -190,8 +190,8 @@ class StorefrontCacheFillTest extends TestCase
         });
         Schema::create('digital_product_publishing_houses', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('publishing_house_id')->nullable();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('publishing_house_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->timestamps();
         });
         Schema::table('categories', fn (Blueprint $table) => $table->integer('priority')->default(0));
@@ -247,16 +247,16 @@ class StorefrontCacheFillTest extends TestCase
             $table->string('offer_active_time')->nullable();
             $table->time('offer_active_range_start')->nullable();
             $table->time('offer_active_range_end')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
         Schema::create('stock_clearance_products', function (Blueprint $table) {
             $table->id();
             $table->string('added_by')->nullable();
             $table->boolean('is_active')->default(false);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
         Schema::create('social_medias', function (Blueprint $table) {

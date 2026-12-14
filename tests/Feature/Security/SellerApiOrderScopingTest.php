@@ -453,7 +453,7 @@ class SellerApiOrderScopingTest extends TestCase
 
         Schema::create('offline_payments', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('order_id');
+            $table->integer('order_id');
             $table->json('payment_info')->nullable();
             $table->timestamps();
         });

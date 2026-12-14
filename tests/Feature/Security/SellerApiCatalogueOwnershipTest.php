@@ -233,17 +233,17 @@ class SellerApiCatalogueOwnershipTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('restock_products', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('restock_product_customers', function (Blueprint $table) {
-            $table->unsignedBigInteger('restock_product_id');
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id');
+            $table->integer('customer_id')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('digital_product_variations', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant_key');
             $table->string('sku')->nullable();
             $table->decimal('price', 10, 2)->default(0);

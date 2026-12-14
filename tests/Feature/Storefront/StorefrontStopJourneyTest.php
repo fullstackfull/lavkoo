@@ -44,7 +44,7 @@ class StorefrontStopJourneyTest extends ApiAddressTestCase
 
         // What the customer's order list reads besides the order (the same additions as CustomerAcrossStorefrontsTest).
         if (!Schema::hasColumn('users', 'referred_by')) {
-            Schema::table('users', fn (Blueprint $table) => $table->unsignedBigInteger('referred_by')->nullable());
+            Schema::table('users', fn (Blueprint $table) => $table->integer('referred_by')->nullable());
         }
         if (!Schema::hasColumn('reviews', 'order_id')) {
             Schema::table('reviews', fn (Blueprint $table) => $table->unsignedBigInteger('order_id')->nullable());

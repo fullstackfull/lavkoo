@@ -86,7 +86,7 @@ class StorefrontByIdReadsTest extends TestCase
         });
         Schema::create('review_replies', function ($table) {
             $table->id();
-            $table->unsignedBigInteger('review_id');
+            $table->integer('review_id');
             $table->text('reply_text')->nullable();
         });
         Schema::create('order_details', function ($table) {
@@ -111,8 +111,8 @@ class StorefrontByIdReadsTest extends TestCase
         });
         Schema::create('stock_clearance_products', function ($table) {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('setup_id')->nullable();
+            $table->integer('product_id');
+            $table->integer('setup_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('added_by')->nullable();
         });

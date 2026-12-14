@@ -442,9 +442,9 @@ class SellerProductOwnershipTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('review_replies', function (Blueprint $table) {
-            $table->unsignedBigInteger('review_id');
+            $table->integer('review_id');
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('added_by_id')->nullable();
+            $table->integer('added_by_id')->nullable();
             $table->text('reply_text')->nullable();
             $table->timestamps();
         });
@@ -495,7 +495,7 @@ class SellerProductOwnershipTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('digital_product_variations', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant_key')->nullable();
             $table->string('sku')->nullable();
             $table->decimal('price', 16, 2)->default(0);
@@ -503,7 +503,7 @@ class SellerProductOwnershipTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('product_seos', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('title')->nullable();
             $table->string('description')->nullable();
             $table->string('index')->nullable();
@@ -521,19 +521,19 @@ class SellerProductOwnershipTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('digital_product_authors', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('author_id')->nullable();
+            $table->integer('product_id');
+            $table->integer('author_id')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('digital_product_publishing_houses', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('publishing_house_id')->nullable();
+            $table->integer('product_id');
+            $table->integer('publishing_house_id')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('stock_clearance_setups', function (Blueprint $table) {
             $table->string('setup_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->integer('is_active')->default(1);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 10, 2)->default(0);
@@ -546,24 +546,24 @@ class SellerProductOwnershipTest extends TestCase
         });
         $this->createSellerApiTable('stock_clearance_products', function (Blueprint $table) {
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('user_id')->nullable();
             $table->integer('is_active')->default(1);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 10, 2)->default(0);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('restock_products', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant')->nullable();
             $table->integer('restock_request_count')->default(1);
             $table->timestamps();
         });
         $this->createSellerApiTable('restock_product_customers', function (Blueprint $table) {
-            $table->unsignedBigInteger('restock_product_id');
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id');
+            $table->integer('customer_id')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('taxables', function (Blueprint $table) {

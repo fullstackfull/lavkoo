@@ -64,8 +64,8 @@ class StorefrontCartGuardTest extends TestCase
         DigitalProductVariationsTable::createOnceAndWiden();
         Schema::create('stock_clearance_products', function ($table) {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('setup_id')->nullable();
+            $table->integer('product_id');
+            $table->integer('setup_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('added_by')->nullable();
         });

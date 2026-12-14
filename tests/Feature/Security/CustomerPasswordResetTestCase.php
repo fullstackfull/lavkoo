@@ -110,7 +110,7 @@ abstract class CustomerPasswordResetTestCase extends TestCase
             $table->string('social_id')->nullable();
             $table->string('temporary_token')->nullable();
             $table->string('referral_code')->nullable();
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
             $table->string('app_language')->nullable();
             $table->string('cm_firebase_token')->nullable();
             $table->string('cm_firebase_token_web')->nullable();

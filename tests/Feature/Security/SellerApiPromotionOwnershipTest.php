@@ -315,8 +315,8 @@ class SellerApiPromotionOwnershipTest extends TestCase
         });
         $this->createSellerApiTable('stock_clearance_setups', function (Blueprint $table) {
             $table->string('setup_by');
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->integer('is_active')->default(1);
             $table->string('discount_type')->default('product_wise');
             $table->decimal('discount_amount', 10, 2)->default(0);
@@ -329,13 +329,13 @@ class SellerApiPromotionOwnershipTest extends TestCase
         });
         $this->createSellerApiTable('stock_clearance_products', function (Blueprint $table) {
             $table->string('added_by');
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('user_id')->nullable();
             $table->integer('is_active')->default(1);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 10, 2)->default(0);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
     }

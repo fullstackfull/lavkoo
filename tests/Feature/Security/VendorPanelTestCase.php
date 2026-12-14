@@ -156,7 +156,7 @@ abstract class VendorPanelTestCase extends TestCase
 
         Schema::create('product_seos', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('title')->nullable();
             $table->timestamps();
         });

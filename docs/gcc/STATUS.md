@@ -22,8 +22,9 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   in every one of them the same single assertion,
   `NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`. The hundred and forty-fourth pass of
   [EXECUTION_STATE.md](./EXECUTION_STATE.md) fixed it, and round 20 carries that fix, so `main`'s own run on `1a47e320`
-  ([49408436527](https://github.com/fullstackfull/lavkoo/actions/runs/49408436527)) is where it is measured. **That run had not
-  reported when this line was written**; round 20's own run on the head that merged
+  ([49408436527](https://github.com/fullstackfull/lavkoo/actions/runs/49408436527)) is where it is measured. **It cleared: that run
+  completed green on 2026-12-14, 60 jobs successful, 5 skipped, zero failures**, so the stock-engine assertion that was red on
+  `47b612a9` passes on `main` itself. Round 20's own run on the head that merged
   ([49385520486](https://github.com/fullstackfull/lavkoo/actions/runs/49385520486)) was green on 62 jobs, with the two deliberate
   skips and the standing `Deployment overlay` failure, and the tree it measured is the tree `main` received.
 - **Nothing is deployed, and the gap is a backlog rather than a defect.** The pilot server runs `698aa1e` (2026-11-06), so the

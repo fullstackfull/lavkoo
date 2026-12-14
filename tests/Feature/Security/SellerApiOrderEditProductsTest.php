@@ -946,7 +946,7 @@ class SellerApiOrderEditProductsTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('order_taxes', function (Blueprint $table) {
-            $table->unsignedBigInteger('order_id')->nullable();
+            $table->integer('order_id')->nullable();
             $table->string('tax_for')->nullable();
             $table->timestamps();
         });

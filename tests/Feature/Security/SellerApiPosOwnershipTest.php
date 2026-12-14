@@ -405,17 +405,17 @@ class SellerApiPosOwnershipTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('digital_product_variations', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant_key')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('stock_clearance_products', function (Blueprint $table) {
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('user_id')->nullable();
             $table->integer('is_active')->default(1);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('stock_clearance_setups', function (Blueprint $table) {

@@ -980,14 +980,14 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
         }
         Schema::create('digital_product_authors', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('author_id');
+            $table->integer('product_id');
+            $table->integer('author_id');
             $table->timestamps();
         });
         Schema::create('digital_product_publishing_houses', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('publishing_house_id');
+            $table->integer('product_id');
+            $table->integer('publishing_house_id');
             $table->timestamps();
         });
     }

@@ -211,7 +211,7 @@ class SellerApiOrderOwnershipTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('offline_payments', function (Blueprint $table) {
-            $table->unsignedBigInteger('order_id');
+            $table->integer('order_id');
             $table->timestamps();
         });
         $this->createSellerApiTable('order_delivery_verifications', function (Blueprint $table) {

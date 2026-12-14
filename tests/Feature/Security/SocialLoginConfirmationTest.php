@@ -165,8 +165,8 @@ class SocialLoginConfirmationTest extends TestCase
         });
         Schema::create('restock_product_customers', function ($table) {
             $table->id();
-            $table->unsignedBigInteger('restock_product_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id')->nullable();
+            $table->integer('customer_id')->nullable();
         });
         Schema::create('storages', function ($table) {
             $table->id();

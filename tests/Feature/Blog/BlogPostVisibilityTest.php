@@ -103,7 +103,7 @@ class BlogPostVisibilityTest extends TestCase
         });
         Schema::create('blog_seos', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('blog_id');
+            $table->integer('blog_id');
             $table->timestamps();
         });
     }

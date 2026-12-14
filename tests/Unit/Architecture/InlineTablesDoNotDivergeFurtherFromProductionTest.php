@@ -26,9 +26,31 @@ use Tests\TestCase;
  *
  * The four sorts that could change what a test proves, rather than only how much room it has:
  *
- *  - **93 `unsignedBigInteger` where production declares a four-byte `integer`.** The fixture stores 2,147,483,648
- *    where production refuses it, so a test written to prove a large id survives proves it of a column that is not
- *    there. This is the same group that was 65 declarations in the shared fixtures and was closed there.
+ *  - **93 `unsignedBigInteger` where production declares a four-byte `integer`. CLOSED on 2026-12-14.** The fixture
+ *    stores 2,147,483,648 where production refuses it, so a test written to prove a large id survives proves it of a
+ *    column that is not there. This is the same group that was 65 declarations in the shared fixtures and was closed
+ *    there, one of them carrying the note `// 2023_06_05_115153: an integer, not an unsignedBigInteger`. By 2026-12-14
+ *    other passes had taken it to 88, over 28 files and 23 columns -- every one of them a foreign key or a reference
+ *    (`stock_clearance_products.product_id` and `.setup_id` 8 each, `users.referred_by` 8,
+ *    `digital_product_publishing_houses` 12 across its two columns) -- and all 88 now say `integer`. Thirteen of those
+ *    files diverged in nothing else and left the census; fifteen rows came down.
+ *
+ *    Narrowing a fixture to match production cuts BOTH ways, and the direction matters. Both edges were put to a
+ *    MariaDB 10.11 server by hand under `STRICT_ALL_TABLES`, not assumed: an `int(11)` takes 2,147,483,647 and refuses
+ *    2,147,483,648 with `ERROR 1264 (22003) Out of range value for column 'product_id' at row 1`, while a
+ *    `bigint(20) unsigned` takes that same value and refuses -7 with the identical error. So after the change the
+ *    fixture refuses the id production refuses, and ACCEPTS the negative id production accepts, because production's
+ *    `integer` is signed and the fixture's `unsignedBigInteger` was not. Measured before the change rather than hoped:
+ *    no test in the 28 files inserts an id of ten digits or more, and none writes a negative one, so nothing in the
+ *    tree depended on either edge. The 53 test files that build or inherit these tables were then run on that server
+ *    with `DB_STRICT_TESTS=1`: **1,376 tests, 7,971 assertions, 0 failures, 9 skipped.**
+ *
+ *    **What this does not do is fix production.** These 23 columns are four-byte signed references to parents whose own
+ *    `id()` is an eight-byte unsigned `bigIncrements`, so a parent id above 2,147,483,647 cannot be stored in the child
+ *    at all, and a real foreign-key constraint between the two could not be declared on MySQL. That is a shape the
+ *    platform has carried since each table was created; no row is near the ceiling and nothing is broken today, so it
+ *    is recorded here as measured and left to the owner, not altered -- changing those columns is a production
+ *    migration, which this programme does not take on its own.
  *  - **34 `decimal` where production declares a `string`, 23 `unsignedBigInteger` where it declares a `string`, 7
  *    `integer` and 3 `double` likewise.** A strict server refuses the non-numeric value the varchar takes (1366) and a
  *    lenient one stores 0; the platform has both behaviours live, which is owner item 13's `carts.customer_id`.
@@ -60,21 +82,26 @@ use Tests\TestCase;
  * where it has a `text`, 5 `text` where it has a `string`, and six singletons. A fixture NARROWER than production
  * understates the platform -- a truncation then reads as a defect -- and a WIDER one accepts what production refuses.
  *
- * ## What the 284 are today, by shape (measured 2026-12-14, after the `json` group closed)
+ * ## What the 196 are today, by shape (measured 2026-12-14, after the `json` and `unsignedBigInteger` groups closed)
  *
  * Read from the scanner, not from the bullets above, which are the 2026-12-05 measurement and stay as history:
  *
- *      unsignedBigInteger <- integer   88 (28 files)   string <- text                22 (19 files)
  *      text <- longText                37 (20 files)   longText <- text              16 (13 files)
  *      decimal <- string               34 (28 files)   integer <- tinyInteger        11 ( 5 files)
  *      integer <- boolean              27 (20 files)   integer <- string              7 ( 2 files)
  *      unsignedBigInteger <- string    23 (19 files)   text <- string                 5 ( 5 files)
+ *      string <- text                  22 (19 files)   double <- string               3 ( 3 files)
  *
- * and eleven shapes of three or fewer: `double <- string` (3), `string <- unsignedBigInteger`,
- * `unsignedBigInteger <- unsignedInteger` and `tinyInteger <- integer` (2 each), then `boolean <- integer`,
- * `unsignedInteger <- tinyInteger`, `boolean <- string`, `integer <- decimal` and `integer <- bigInteger` (1 each).
- * `unsignedBigInteger <- integer` is the largest and the one that changes what a test can prove, so it is the group to
- * take next; it is also the one the shared fixtures closed first, which is a worked example to follow.
+ * and eight shapes of two or fewer: `string <- unsignedBigInteger`, `unsignedBigInteger <- unsignedInteger` and
+ * `tinyInteger <- integer` (2 each), then `boolean <- integer`, `unsignedInteger <- tinyInteger`, `boolean <- string`,
+ * `integer <- decimal` and `integer <- bigInteger` (1 each).
+ *
+ * Two groups to take next, and they are not the same kind of work. `text <- longText` (37) is the largest and the
+ * cheapest: the fixture is NARROWER, so a long value is truncated or refused where production stores it, which reads as
+ * a defect that is not there. `decimal <- string` (34, 28 files) is the one with a live defect behind it -- a strict
+ * server refuses the non-numeric value a varchar takes (1366) while a lenient one stores 0, and the platform has both
+ * behaviours live; it is owner item 13's `carts.customer_id`, so closing it needs that decision read first, not a
+ * type edit.
  *
  * ## What it deliberately does not do
  *
@@ -90,10 +117,14 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
 
     /** Floors, so a scan that has stopped reading fails rather than reporting a clean tree. */
     private const INLINE_DECLARATIONS_AT_LEAST = 6000;   // 6,226 today
-    private const FILES_WITH_A_DIVERGENCE_AT_LEAST = 100;
+    // 95 files diverge today. This floor was 100 until the `unsignedBigInteger` group closed on 2026-12-14 and took
+    // thirteen files out of the census entirely; it is lowered to the measured count in the same pass that closes a
+    // group, with the files named beside the rows, and never otherwise. It exists so rows that VANISH -- a scan that
+    // stopped reading, a file renamed -- fail here instead of reporting a clean tree.
+    private const FILES_WITH_A_DIVERGENCE_AT_LEAST = 95;
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 284;   // 316 before the `json` group closed on 2026-12-14
+    private const DIVERGENCES_TODAY = 196;   // 284 before the `unsignedBigInteger` group closed, 316 before `json`
 
     /**
      * What each file that builds a table inline diverges from production by, measured 2026-12-05, largest first.
@@ -104,39 +135,38 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
      * @var array<string, int>
      */
     private const CENSUS = [
-        'tests/Feature/Security/SellerProductOwnershipTest.php'                            => 39,
-        'tests/Feature/Security/SellerApiPosOwnershipTest.php'                             => 11,
-        'tests/Feature/Security/SellerApiPromotionOwnershipTest.php'                       => 10,
+        'tests/Feature/Security/SellerProductOwnershipTest.php'                            => 22,
+        'tests/Feature/Security/SellerApiPosOwnershipTest.php'                             => 7,
+        'tests/Feature/Security/SellerApiPromotionOwnershipTest.php'                       => 4,
         'tests/Feature/Storefront/OrderNotificationTestCase.php'                           => 6,
         'tests/Feature/Permissions/NonApprovedSellerCannotDecideRefundsThroughApiV2Test.php' => 8,
-        'tests/Feature/Security/SellerApiOrderScopingTest.php'                             => 7,
-        'tests/Feature/Security/StorefrontCacheFillTest.php'                               => 7,
-        'tests/Feature/Storefront/StorefrontStopBrowsingTest.php'                          => 7,
+        'tests/Feature/Security/SellerApiOrderScopingTest.php'                             => 6,
+        'tests/Feature/Security/StorefrontCacheFillTest.php'                               => 1,
         'tests/Feature/Storefront/StorefrontStopNotificationsTest.php'                     => 7,
         'tests/Feature/Permissions/OrderActionPermissionCharacterizationTest.php'          => 6,
-        'tests/Feature/Referral/ReferralRewardCharacterizationTest.php'                    => 6,
-        'tests/Feature/Security/ReviewVisibilityTest.php'                                  => 6,
-        'tests/Feature/Security/SellerApiCatalogueOwnershipTest.php'                       => 6,
-        'tests/Feature/Storefront/StorefrontByIdReadsTest.php'                             => 5,
+        'tests/Feature/Referral/ReferralRewardCharacterizationTest.php'                    => 5,
+        'tests/Feature/Security/SellerApiCatalogueOwnershipTest.php'                       => 2,
+        'tests/Feature/Storefront/StorefrontByIdReadsTest.php'                             => 2,
         'tests/Feature/Storefront/StorefrontStopContinuityTest.php'                        => 3,
         'tests/Feature/Wallet/WithdrawBoundaryCharacterizationTest.php'                    => 5,
-        'tests/Feature/Security/VendorOrderEditProductsTest.php'                           => 4,
-        'tests/Feature/Security/DigitalFilesAnswersTest.php'                               => 4,
         'tests/Feature/Security/OneTimeCodesByAppModeTest.php'                             => 4,
-        'tests/Feature/Security/SellerApiOrderEditProductsTest.php'                        => 4,
-        'tests/Feature/Security/SocialLoginConfirmationTest.php'                           => 4,
-        'tests/Feature/Security/VendorPanelTestCase.php'                                   => 1,
-        'tests/Feature/Security/VendorPosOwnershipTest.php'                                => 4,
+        'tests/Feature/Security/SellerApiOrderEditProductsTest.php'                        => 3,
+        'tests/Feature/Security/SocialLoginConfirmationTest.php'                           => 2,
         'tests/Feature/Wallet/VendorWithdrawClosePostTest.php'                             => 3,
+        // Thirteen more rows left this census on 2026-12-14, with the `unsignedBigInteger` group: StorefrontStopBrowsingTest
+        // (7), ReviewVisibilityTest (6), VendorOrderEditProductsTest (4), DigitalFilesAnswersTest (4), VendorPosOwnershipTest
+        // (4), AdminRealTimeActivitiesTest (3), AnswerShapesTest (2), VendorPanelTestCase (1),
+        // TheCustomerApiCarriesTheMarketingChoiceTest (1), CanonicalCustomerEmailTest (1), CanonicalCustomerPhoneTest (1),
+        // CustomerAcrossStorefrontsTest (1) and StorefrontStopJourneyTest (1). Each diverged in nothing but a foreign key
+        // production declares a plain signed `integer`, so each now agrees with production in every type the scanner reads.
         // Eight rows left this census on 2026-12-14, with the `json` group (below): ProductCopyToCountryTest (3),
         // CustomerOrderEditPayDueAmountTest (2), VendorShopOwnershipTest (2), ApiDuePaymentOwnershipTest (1),
         // ProviderAndAccountCountryTest (1), MarketMessagingAccountTest (1), SellerApiDeliveryManOwnershipTest (1) and
         // VendorCouponChatAndPosShopOwnershipTest (1). Each diverged from production in nothing but a column production
         // declares `json`, so each now agrees with it in every type the scanner reads.
         'tests/Feature/Checkout/LegacySellerKeysKeepTheirMeaningTest.php'                  => 3,
-        'tests/Feature/Notifications/BroadcastMarketTest.php'                              => 3,
-        'tests/Feature/Security/AdminRealTimeActivitiesTest.php'                           => 3,
-        'tests/Feature/Security/SellerApiOrderOwnershipTest.php'                           => 3,
+        'tests/Feature/Notifications/BroadcastMarketTest.php'                              => 1,
+        'tests/Feature/Security/SellerApiOrderOwnershipTest.php'                           => 2,
         'tests/Feature/Security/SellerApiPayoutOwnershipTest.php'                          => 1,
         'tests/Feature/Security/SellerApiV2ProductListTest.php'                            => 3,
         'tests/Feature/Storefront/AdminGalleryCopyFiguresTest.php'                         => 3,
@@ -149,17 +179,16 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         // file builds no table of its own.
         // 4 -> 3 on 2026-12-13: the two-column `digital_product_variations` this file declared -- `id` and `product_id`, and
         // nothing a digital variation is made of -- is now the owner's seven.
-        'tests/Feature/Storefront/StorefrontCartGuardTest.php'                             => 3,
-        'tests/Feature/Blog/BlogPostVisibilityTest.php'                                    => 2,
+        'tests/Feature/Storefront/StorefrontCartGuardTest.php'                             => 1,
+        'tests/Feature/Blog/BlogPostVisibilityTest.php'                                    => 1,
         'tests/Feature/Checkout/OrderIdPickerTest.php'                                     => 2,
         'tests/Feature/Concurrency/RestockBudgetConcurrencyTest.php'                       => 2,
-        'tests/Feature/CustomerApi/AnswerShapesTest.php'                                   => 2,
         'tests/Feature/Fulfillment/PilotServerCompatibilityTest.php'                       => 2,
         'tests/Feature/Notifications/PushBodyLanguageTest.php'                             => 2,
         'tests/Feature/Notifications/PushMarketTest.php'                                   => 2,
         'tests/Feature/Notifications/ThePushPayloadIsPinnedPerKeyAndUserTypeTest.php'      => 2,
         'tests/Feature/Security/ApiCustomerOrderOwnershipTest.php'                         => 2,
-        'tests/Feature/Security/CustomerPasswordResetTestCase.php'                         => 2,
+        'tests/Feature/Security/CustomerPasswordResetTestCase.php'                         => 1,
         'tests/Feature/Security/VendorWithdrawOwnershipTest.php'                           => 1,
         'tests/Feature/Security/WebCustomerOrderOwnershipTest.php'                         => 2,
         'tests/Feature/Storefront/AdminProductCountryViewTest.php'                         => 2,
@@ -182,13 +211,10 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         'tests/Feature/Marketing/CampaignMarketTest.php'                                   => 1,
         'tests/Feature/Marketing/CartMarketingMarketTest.php'                              => 1,
         'tests/Feature/Marketing/NewsletterMarketTest.php'                                 => 1,
-        'tests/Feature/Marketing/TheCustomerApiCarriesTheMarketingChoiceTest.php'          => 1,
         'tests/Feature/MyFatoorah/CompanyAccountsOnTheAdminScreenTest.php'                 => 1,
         'tests/Feature/PlatformAdmin/PlatformSignInIsolationTest.php'                      => 1,
         'tests/Feature/Queue/TheSearchIndexRebuildReachesEveryMarketTest.php'              => 1,
         'tests/Feature/Queue/TheTwoListenersThatDeclareNoMarketAreAskedToProveItTest.php'  => 1,
-        'tests/Feature/Security/CanonicalCustomerEmailTest.php'                            => 1,
-        'tests/Feature/Security/CanonicalCustomerPhoneTest.php'                            => 1,
         'tests/Feature/Security/EmbeddedCustomerBalancesTest.php'                          => 1,
         'tests/Feature/Security/SellerApiSearchScopeTest.php'                              => 1,
         'tests/Feature/Security/SellerPasswordResetTest.php'                               => 1,
@@ -205,7 +231,6 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         'tests/Feature/Storefront/CommissionKeepsItsCurrencysDecimalsTest.php'             => 1,
         'tests/Feature/Storefront/CouponOwnershipTest.php'                                 => 1,
         'tests/Feature/Storefront/CrossBorderOwnershipTest.php'                            => 1,
-        'tests/Feature/Storefront/CustomerAcrossStorefrontsTest.php'                       => 1,
         'tests/Feature/Storefront/CustomerBalanceAnswersTest.php'                          => 1,
         'tests/Feature/Storefront/CustomerTablesAreNotRewrittenTest.php'                   => 1,
         'tests/Feature/Storefront/GatewayCurrencyPolicyTest.php'                           => 1,
@@ -217,7 +242,6 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         'tests/Feature/Storefront/RefundPayoutTest.php'                                    => 1,
         'tests/Feature/Storefront/StorefrontCurrencyTest.php'                              => 1,
         'tests/Feature/Storefront/StorefrontStockIsolationTest.php'                        => 1,
-        'tests/Feature/Storefront/StorefrontStopJourneyTest.php'                           => 1,
         'tests/Feature/Storefront/ThemeBannerWritesStayInsideTheMarketTest.php'            => 1,
         'tests/Feature/Storefront/ThemeBuilderWritesOnlyToADraftTest.php'                  => 1,
         'tests/Feature/Wallet/MarketAnswersFromItsAccountTest.php'                         => 1,

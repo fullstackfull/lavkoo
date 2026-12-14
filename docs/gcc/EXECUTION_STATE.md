@@ -15398,8 +15398,11 @@ own next two pushes falsified it.
 ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red on seven required jobs, every one of them on
 the same single assertion, `NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`, fixed in the
 hundred and forty-fourth pass. Round 20 carries that fix, so `main`'s run on `1a47e320`
-([49408436527](https://github.com/fullstackfull/lavkoo/actions/runs/49408436527)) is where it clears or does not. It had not reported
-when this was written.
+([49408436527](https://github.com/fullstackfull/lavkoo/actions/runs/49408436527)) is where it clears or does not. **It cleared.** That
+run completed on 2026-12-14 with 60 jobs successful, 5 skipped and no failure of any kind -- the storefront, marketplace and
+fulfillment jobs on both engines among them, which are the seven that were red -- so the assertion passes on `main` and not only on
+the branch that fixed it. A head read from GitHub and a run read job by job, in that order: the figures above are the job counts the
+API returned, not a colour read off a badge.
 
 **Why this pass exists at all.** `TheHubAndStatusDescribeTodayTest` reads the record, not git: a merge moves no figure, no round and no
 refusal, so every other check in this programme stays green while the two documents a session opens first describe the head before the
@@ -15489,3 +15492,53 @@ green at **12 tests, 218 assertions, 0 failures**.
 What it does and does not ask: that the opening NAMES the newest round, by the same mechanism as the section, which is the smallest
 check that would have caught this. It does not read the rest of the sentence -- "Rounds 14 to 20" is prose a reader must still write
 truthfully -- because a guard that tried to parse a range would be a second counter, and this programme has one.
+
+## Round 21, fourth pass — the census's largest group closes, and the production shape it leaves behind (card #312)
+
+**What was measured.** The inline census's largest group, read from the scanner and not from the 2026-12-05 bullets: **88
+declarations over 28 files and 23 columns** where a test's own `Schema::create` says `unsignedBigInteger` and production says a
+plain four-byte `integer`. Every one of the 23 is a foreign key or a reference -- `stock_clearance_products.product_id` and
+`.setup_id` 8 sites each, `users.referred_by` 8, `digital_product_publishing_houses` 12 across its two columns,
+`restock_product_customers` 10 across its two. The 2026-12-05 measurement said 93; four earlier passes had already taken five of
+them, which is why the figure quoted in the docblock's history and the figure closed here are not the same number.
+
+**Why this group and not another.** The shared half of the same question closed it first, and one of those fixtures still carries
+the note it was closed with -- `tests/Support/BuildsSellerMarketWorld.php:232`, `$table->integer('referred_by')->nullable(); //
+2023_06_05_115153: an integer, not an unsignedBigInteger`. So the right answer was already written down in the tree; the inline half
+simply had not been brought to it.
+
+**What the engine actually does, proved by hand before the edit was trusted.** On a MariaDB 10.11 server under
+`STRICT_ALL_TABLES`, an `int(11)` takes `2147483647` and refuses `2147483648` with `ERROR 1264 (22003) Out of range value for column
+'product_id' at row 1`; a `bigint(20) unsigned` takes that same value and refuses `-7` with the identical error. That is the whole
+cost of the group in two lines: the old fixture accepted an id production would have refused, and refused a negative id production
+accepts. Both edges were then checked against the tree rather than hoped for -- **no test in the 28 files inserts an id of ten digits
+or more, and none writes a negative one** -- so nothing depended on either.
+
+**What was changed.** All 88 declarations now read `integer`, each at its own file and line, `->nullable()` and everything else on
+the line untouched. The census went **284 -> 196**: fifteen rows came down (`SellerProductOwnershipTest` 39 -> 22,
+`SellerApiPromotionOwnershipTest` 10 -> 4, `StorefrontCacheFillTest` 7 -> 1 the largest) and **thirteen rows left entirely**, named
+in a comment beside the rows they used to sit in. `FILES_WITH_A_DIVERGENCE_AT_LEAST` came down with them, 100 -> 95, which is the
+first time this pass has had to lower a floor: it is written beside the constant why that is allowed here and nowhere else -- the
+floor exists so rows that VANISH fail the guard, so it is lowered only in the same pass that closes a group and names the files.
+
+**The checks.** The 53 test files that build or inherit these tables ran on that MariaDB server with `DB_STRICT_TESTS=1`: **1,376
+tests, 7,971 assertions, 0 failures, 9 skipped, 04:24.** The census guard is green at 3 tests, 7 assertions. Tooth: put
+`unsignedBigInteger('product_id')` back at `tests/Feature/Security/VendorPosOwnershipTest.php:275` and
+`test_no_file_diverges_from_production_more_than_its_census_row_allows` fails with
+`tests/Feature/Security/VendorPosOwnershipTest.php: 1 now, 0 allowed`; restore it and the guard is green again. **The group cannot
+reopen quietly, and that is the same tooth the `json` group closed on.**
+
+**What this pass does NOT do, and why it is written here rather than acted on.** Those 23 production columns are four-byte signed
+references to parents whose own `id()` is an eight-byte unsigned `bigIncrements`. A parent id above 2,147,483,647 cannot be stored
+in the child at all, and a real foreign-key constraint between a signed `int` and an `unsigned bigint` cannot be declared on MySQL.
+That has been the shape since each table was created, no table on this platform is near the ceiling, and nothing is broken today --
+so it is recorded, measured, and left to the owner. Changing those columns is a production migration, which this programme does not
+take on its own authority. The fixtures now tell the truth about the columns as they are, which is the only thing a test can
+honestly prove.
+
+**Where the backlog stands and what is next.** 196 divergences over 95 files, in 18 shapes. `text <- longText` (37 over 20 files) is
+now the largest and the cheapest: the fixture is NARROWER than production there, so a long value truncates or is refused where
+production stores it, and a defect reads into the test that is not in the platform. `decimal <- string` (34 over 28 files) is the one
+with a live defect behind it -- a strict server refuses the non-numeric value a varchar takes (1366) while a lenient one stores 0,
+and the platform has both behaviours live -- so it is owner item 13's `carts.customer_id` and needs that decision read first, not a
+type edit.
