@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 /**
  * Resolves a seller's KYC standing and payout eligibility (Phase 3, Stage A).
@@ -64,6 +65,29 @@ class SellerVerificationService
         }
 
         return array_values(array_filter(array_map('trim', $list)));
+    }
+
+    /**
+     * The rule for a posted `document_type`, so that what a seller may file is what the gate can read.
+     *
+     * `overallStatus()` groups a seller's documents by `document_type` and looks for exactly the strings
+     * {@see self::requiredDocumentTypes()} returns. Both submit paths used to accept `string|max:60`, so a seller who typed
+     * `Identity` or `id card` was told their document was submitted for review, the row was stored, an admin could approve it --
+     * and the seller stayed `unverified`, because `$byType->get('identity')` found nothing. With `require_kyc_for_payout` on,
+     * their payout stayed blocked and nothing said why. The vendor's own form already showed the right answer and could not
+     * enforce it: a `<datalist>` suggests, the browser still submits what was typed.
+     *
+     * Where the required set is EMPTY the bound is the column's width alone. An empty `kyc_required_documents` means "require
+     * nothing", `overallStatus()` answers `not_required`, and this class's own contract is that the screens stay usable; a
+     * `Rule::in([])` there would refuse every submission instead.
+     */
+    public function documentTypeRule(): array
+    {
+        $required = $this->requiredDocumentTypes();
+
+        return $required === []
+            ? ['required', 'string', 'max:60']
+            : ['required', 'string', 'max:60', Rule::in($required)];
     }
 
     /** Every document a seller has submitted, newest first. */

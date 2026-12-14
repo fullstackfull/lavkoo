@@ -42,14 +42,14 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
             'channel' => 'a reconciliation FILTER over postings already written; narrowing it to the channels currently connectable would '
                 . 'hide rows posted under a channel since removed, which is the opposite of what a reconciliation is for',
         ],
-        'app/Http/Controllers/Vendor/Marketplace/SellerVerificationController.php' => [
-            'document_type' => 'deliberately open: the form is <input list="required-doc-list" maxlength="60">, a datalist of suggestions '
-                . 'and not a select, because the documents a market requires differ per market. The bounded twin, BrandClaimDocument::TYPES, '
-                . 'is a different and closed vocabulary',
-        ],
-        'app/Http/Controllers/RestAPI/v3/seller/SellerVerificationController.php' => [
-            'document_type' => 'the seller app\'s half of the same screen, open for the same reason: the market names the document',
-        ],
+        // The two seller KYC `document_type` entries were here, excused because the required documents differ per market. That
+        // reading was wrong, and this register is where it was wrong: a market naming its own documents is an argument for taking
+        // the vocabulary FROM that market's own list, not for taking any word at all. `overallStatus()` groups the seller's
+        // documents by this exact string, so one filed as `Identity` was stored, shown, approvable -- and invisible to the gate,
+        // leaving the seller unverified with every document approved. Closed: both submit paths now ask
+        // SellerVerificationService::documentTypeRule(), which is Rule::in over `kyc_required_documents` (the column's width
+        // alone where the operator requires nothing), and the vendor form offers that list instead of suggesting it. Driven by
+        // Tests\Feature\Security\AKycDocumentIsFiledUnderATypeTheGateCanReadTest.
         'app/Http/Controllers/Admin/ThirdParty/DeliverySyriaController.php' => [
             'platform' => 'the courier\'s own platform identifier, sent to the courier beside hub_id, delivery_type_id and packaging_id, all '
                 . 'nullable|string|max:100. The bounded twin, MetaAppIntegrationController\'s android,ios, is an app store',

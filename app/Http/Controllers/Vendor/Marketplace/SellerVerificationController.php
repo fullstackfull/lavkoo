@@ -52,7 +52,7 @@ class SellerVerificationController extends BaseController
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'document_type' => 'required|string|max:60',
+            'document_type' => $this->verification->documentTypeRule(),
             'document_number' => 'nullable|string|max:120',
             'expires_at' => 'nullable|date',
             'document_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',

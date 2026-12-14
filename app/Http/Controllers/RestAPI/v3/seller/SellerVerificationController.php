@@ -60,7 +60,7 @@ class SellerVerificationController extends Controller
     public function submit(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'document_type' => 'required|string|max:60',
+            'document_type' => $this->verification->documentTypeRule(),
             'document_number' => 'nullable|string|max:120',
             'expires_at' => 'nullable|date',
             'document_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
