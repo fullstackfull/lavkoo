@@ -17,6 +17,11 @@ require_once dirname(__DIR__, 3) . '/scripts/ci/arabic-review-guard.php';
  * adds, so the day work merges its lines leave the list: the gate was emptying itself, exactly as it did once before for the
  * thirteen. A list that cannot be kept complete by hand is kept complete by this.
  *
+ * Since 2026-12-14 the script asks a SECOND question, and these cases cover it too: every Arabic line the BASE already holds is filed in
+ * the list as text that has landed, above the open-pull-requests heading. The first question is satisfied by a line appearing anywhere in
+ * the file, so merged text passed it while sitting under a heading calling the work unmerged -- all 38 lines round 19's merge put on
+ * `main` were filed under "This branch's unpushed work, read from the working tree", which the next regeneration deletes.
+ *
  * Every case drives the real script through real git in a throwaway repository, because what it has to get right is the diff.
  */
 class EveryArabicLineAddedIsOnTheReadersListTest extends TestCase
@@ -56,9 +61,11 @@ class EveryArabicLineAddedIsOnTheReadersListTest extends TestCase
         }
         $this->commit([
             'README.md' => "# Project\n",
-            'docs/list.md' => "# the reader's list\n\n| File | Key | Text |\n|---|---|---|\n| `resources/lang/sa/x.php` | `greeting` | " . self::REVIEWED . " |\n",
+            'docs/list.md' => "# the reader's list\n",
             'resources/lang/sa/new-messages.php' => "<?php\nreturn [\n    'kept' => 'Kept',\n];\n",
         ], 'base');
+        // The list states the range its merged part covers, as the real one does, and the range has to name a commit THIS repository has.
+        $this->commit(['docs/list.md' => $this->listSaying($this->revision(), $this->rowTheReaderHas())], 'the list states the range it covers');
         $this->base = $this->revision();
     }
 
@@ -127,6 +134,9 @@ class EveryArabicLineAddedIsOnTheReadersListTest extends TestCase
     public function test_a_line_taken_away_is_not_a_line_added(): void
     {
         $this->commit(['resources/lang/sa/new-messages.php' => "<?php\nreturn [\n    'kept' => 'Kept',\n    'gone' => '" . self::UNREVIEWED . "',\n];\n"], 'add it');
+        // The merged part's range starts where the word already is, so the second question has nothing to say about it and what this
+        // case measures is the first question alone: a `-` line carrying Arabic is a line taken away and not a line added.
+        $this->commit(['docs/list.md' => $this->listSaying($this->revision(), $this->rowTheReaderHas())], 'the list covers the word already');
         $this->base = $this->revision();
         $this->commit(['resources/lang/sa/new-messages.php' => "<?php\nreturn [\n    'kept' => 'Kept',\n];\n"], 'take it away again');
 
@@ -148,7 +158,7 @@ class EveryArabicLineAddedIsOnTheReadersListTest extends TestCase
     {
         $withPipe = self::REVIEWED . ' | ' . self::REVIEWED;
         $this->commit([
-            'docs/list.md' => "| File | Key | Text |\n|---|---|---|\n| `x` | `piped` | " . str_replace('|', '\\|', $withPipe) . " |\n",
+            'docs/list.md' => $this->listSaying($this->base, "| `x` | `piped` | " . str_replace('|', '\\|', $withPipe) . " |\n"),
         ], 'the list escapes the pipe');
         $this->base = $this->revision();
         $this->commit(['resources/lang/sa/new-messages.php' => "<?php\nreturn [\n    'piped' => '" . $withPipe . "',\n];\n"], 'the source file does not');
@@ -204,6 +214,77 @@ class EveryArabicLineAddedIsOnTheReadersListTest extends TestCase
 
         $this->assertSame([41, 902], array_column($findings, 'line'));
         $this->assertSame(['one', 'three'], array_column($findings, 'key'));
+    }
+
+    public function test_a_line_the_base_already_holds_is_refused_while_the_list_files_it_as_work_that_has_not_landed(): void
+    {
+        // The whole of the second question. Nothing is added by this change at all: the word is already in the base, which is what
+        // "live text" means, and the list carries it only below the open-pull-requests heading -- so the first question passes it,
+        // because that question asks whether the text appears anywhere, and the next regeneration of the list deletes the row.
+        $this->commit(['resources/lang/sa/new-messages.php' => "<?php\nreturn [\n    'kept' => 'Kept',\n    'landed' => '" . self::UNREVIEWED . "',\n];\n"], 'the word merges');
+        $this->commit([
+            'docs/list.md' => $this->listSaying($this->base, $this->rowTheReaderHas(), "| `resources/lang/sa/new-messages.php` | `landed` | " . self::UNREVIEWED . " |\n"),
+        ], 'and is filed as an open pull request');
+        $this->base = $this->revision();
+
+        $run = $this->runGuard();
+
+        $this->assertSame(1, $run->getExitCode(), $run->getOutput() . $run->getErrorOutput());
+        $this->assertStringContainsString('filed in the', $run->getOutput());
+        $this->assertStringContainsString('has not landed', $run->getOutput());
+        $this->assertStringContainsString('landed', $run->getOutput());
+        $this->assertStringContainsString(self::UNREVIEWED, $run->getOutput());
+        // And it says what to run, with the range the list itself states, because a reader told only that it is wrong cannot fix it.
+        $this->assertStringContainsString('--merged', $run->getOutput());
+    }
+
+    public function test_the_same_line_passes_once_the_merged_part_holds_it(): void
+    {
+        $this->commit(['resources/lang/sa/new-messages.php' => "<?php\nreturn [\n    'kept' => 'Kept',\n    'landed' => '" . self::UNREVIEWED . "',\n];\n"], 'the word merges');
+        $this->commit([
+            'docs/list.md' => $this->listSaying(
+                $this->base,
+                $this->rowTheReaderHas() . "| `resources/lang/sa/new-messages.php` | `landed` | " . self::UNREVIEWED . " |\n",
+            ),
+        ], 'and the merged part is regenerated to hold it');
+        $this->base = $this->revision();
+
+        $run = $this->runGuard();
+
+        $this->assertSame(0, $run->getExitCode(), $run->getOutput() . $run->getErrorOutput());
+    }
+
+    public function test_a_list_that_states_no_range_or_no_open_section_stops_the_check(): void
+    {
+        // Same stance as a missing list: a check that cannot read where a line is filed would pass every change, which is worse than none.
+        $this->commit(['resources/lang/sa/new-messages.php' => "<?php\nreturn ['kept' => 'Kept'];\n"], 'nothing in Arabic');
+
+        file_put_contents($this->repo . '/docs/no-range.md', "# a list\n\n## Open pull requests\n\n| `x` | `k` | " . self::REVIEWED . " |\n");
+        $noRange = $this->runGuard(['--list=' . $this->repo . '/docs/no-range.md']);
+        $this->assertSame(2, $noRange->getExitCode(), $noRange->getOutput());
+        $this->assertStringContainsString('where a line is filed cannot be read', $noRange->getErrorOutput());
+
+        file_put_contents($this->repo . '/docs/no-open.md', "# a list\n\nGenerated by `x --merged " . $this->base . "..HEAD <checkout>`.\n\n| `x` | `k` | " . self::REVIEWED . " |\n");
+        $noOpen = $this->runGuard(['--list=' . $this->repo . '/docs/no-open.md']);
+        $this->assertSame(2, $noOpen->getExitCode(), $noOpen->getOutput());
+    }
+
+    /** The row the fixture list holds above the open-pull-requests heading: text that has landed, where landed text belongs. */
+    private function rowTheReaderHas(): string
+    {
+        return '| `resources/lang/sa/x.php` | `greeting` | ' . self::REVIEWED . " |\n";
+    }
+
+    /**
+     * The fixture list in the shape the guard reads: a merged part that states the range it was generated from, then the heading of
+     * the open-pull-requests part. What is above that heading has landed; what is below it is work that has not.
+     */
+    private function listSaying(string $mergedFrom, string $landed, string $open = ''): string
+    {
+        return "# the reader's list\n\n## Merged since that freeze, and regenerated from the range\n\n"
+            . "Generated by `docs/gcc/tools/list_arabic_strings.py --merged {$mergedFrom}..HEAD <checkout>`.\n\n"
+            . "| File | Key | Text |\n|---|---|---|\n" . $landed
+            . "\n## Open pull requests\n\n| File | Key | Text |\n|---|---|---|\n" . $open;
     }
 
     /** @param list<string> $arguments */
