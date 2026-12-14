@@ -380,18 +380,103 @@ class MigrationRegisterIsCompleteTest extends TestCase
         $this->assertGreaterThan(50, count($tables), 'the scan found ' . count($tables) . ' new tables, which is too few to be the real set');
 
         foreach ($tables as $table => $file) {
-            $named = false;
+            $this->assertGreaterThan(
+                0,
+                $this->filesThatName(names: [$table], migration: $file, tests: $tests),
+                "no file under tests/ names `{$table}` in its code, and none runs {$file} either. A table nothing names is a table nothing"
+                . ' verifies -- and a docblock that mentions it is not a test of it',
+            );
+        }
+    }
 
-            foreach ($tests as $source) {
-                if (str_contains($source, $table)) {
-                    $named = true;
+    /**
+     * The figure in the verification column is files whose CODE names the thing, re-derived here rather than taken from the tool.
+     *
+     * The column counted `str_contains($source, $name)` until ROUND 20, and a substring is neither a word nor code: 727 of 1,885 files
+     * were credited with verifying the `storefront` column of `payment_routing_rules`, 658 with `widen_orders_transaction_ref` because
+     * `orders` is inside `order_details` and `reorder`, and one route census was counted for `prefix` because its docblock quoted
+     * `['prefix' => 'registration']` while explaining a route group -- that file creates no table and runs no migration. 77 of the 128
+     * rows carried a figure nobody could reproduce.
+     *
+     * This case re-derives the figure for every row that CREATES a table, by the rule the tool declares in `NAMES_IT` and by reading the
+     * same files, and requires the register to agree. The duplication is the point: the rule is checked here, not shared from there, so
+     * a change to the tool's counting shows up as a row the register and this case disagree about.
+     */
+    public function test_the_verification_column_counts_what_a_reader_can_recount(): void
+    {
+        $tests = $this->testSources();
+        $register = $this->register();
+        $rows = 0;
+
+        foreach ($this->migrations() as $file => $source) {
+            $tables = $this->tablesCreatedIn($source);
+
+            if ($tables === []) {
+                continue;
+            }
+
+            $rows++;
+            $row = $this->rowOf(file: $file, register: $register);
+
+            $this->assertSame(
+                1,
+                preg_match('/\| (\d+) test files?, e\.g\. `([^`]+)` \|/', $row, $printed),
+                $file . ' has no verification cell in its register row at all: ' . $row,
+            );
+
+            $this->assertSame(
+                $this->filesThatName(names: $tables, migration: $file, tests: $tests),
+                (int) $printed[1],
+                $file . ' says ' . $printed[1] . " test files name what it makes, and recounting by the rule the tool declares gives another\n"
+                . "number. Either the rule moved or the register is stale. Regenerate:\n  php " . self::TOOL,
+            );
+
+            $this->assertFileExists(
+                $this->repositoryRoot() . '/' . $printed[2],
+                $file . ' names ' . $printed[2] . ' as the file to open first, and there is no such file. Regenerate: php ' . self::TOOL,
+            );
+        }
+
+        $this->assertGreaterThan(50, $rows, 'only ' . $rows . ' rows create a table, which is too few to be the real set');
+    }
+
+    /** How many test files name any of these things in their code, or run the migration that made them -- the register's own rule. */
+    private function filesThatName(array $names, string $migration, array $tests): int
+    {
+        $rule = $this->ruleTheToolDeclares();
+        $found = 0;
+
+        foreach ($tests as $source) {
+            if (str_contains($source, $migration)) {
+                $found++;
+
+                continue;
+            }
+
+            foreach ($names as $name) {
+                if (preg_match(sprintf($rule, preg_quote($name, '/')), $source) === 1) {
+                    $found++;
 
                     break;
                 }
             }
-
-            $this->assertTrue($named, "no file under tests/ names `{$table}`, which {$file} creates. A table nothing names is a table nothing verifies");
         }
+
+        return $found;
+    }
+
+    /** The matching rule, read out of the tool so that there is one declaration of it and not two. */
+    private function ruleTheToolDeclares(): string
+    {
+        $tool = (string) file_get_contents($this->repositoryRoot() . '/' . self::TOOL);
+
+        $this->assertSame(
+            1,
+            preg_match("/const NAMES_IT = '([^']+)';/", $tool, $declared),
+            self::TOOL . ' no longer declares NAMES_IT, so this case cannot count by the rule the register counts by',
+        );
+
+        return $declared[1];
     }
 
     public function test_the_register_is_reached_by_following_links_from_the_hub(): void
@@ -507,7 +592,13 @@ class MigrationRegisterIsCompleteTest extends TestCase
         return array_values(array_unique($tables));
     }
 
-    /** @return list<string> the source of every test file, read once */
+    /**
+     * Every test file keyed by path, with its COMMENTS REMOVED, which is what the verification column is counted over.
+     *
+     * Stripping is half the rule: a column name inside a docblock says what a file is ABOUT, and only its code says what it touches.
+     *
+     * @return array<string, string>
+     */
     private function testSources(): array
     {
         $sources = [];
@@ -516,10 +607,28 @@ class MigrationRegisterIsCompleteTest extends TestCase
 
         foreach ($directory as $file) {
             if ($file->isFile() && str_ends_with((string) $file->getFilename(), '.php')) {
-                $sources[] = (string) file_get_contents((string) $file->getPathname());
+                $sources[(string) $file->getPathname()] = $this->withoutComments((string) file_get_contents((string) $file->getPathname()));
             }
         }
 
         return $sources;
+    }
+
+    /** One PHP source with every comment and docblock replaced by a newline, so that prose cannot name a column. */
+    private function withoutComments(string $source): string
+    {
+        $code = '';
+
+        foreach (token_get_all($source) as $token) {
+            if (!is_array($token)) {
+                $code .= $token;
+
+                continue;
+            }
+
+            $code .= $token[0] === T_COMMENT || $token[0] === T_DOC_COMMENT ? "\n" : $token[1];
+        }
+
+        return $code;
     }
 }

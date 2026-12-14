@@ -13520,6 +13520,70 @@ cases, which need a case-insensitive engine) / 00:05.197. `SellerSelfApprovalTes
 `MigrationRegisterIsCompleteTest` with the reworded docblock: green. The net's named files for the three changed paths:
 **207 tests / 4,718 assertions / 0 failures / 4 skipped**.
 
+**And the whole directory the throttle lives in, which the pass above deferred because it is a long run**:
+`tests/Feature/Security` -- **4,899 tests / 19,507 assertions / 0 failures / 17 skipped / 12:41.474**, one PHPUnit
+deprecation, which is the suite's own. Nothing in those 4,899 noticed a door that now refuses the fourth registration a
+minute, which is the measurement that paragraph promised rather than assumed.
+
+## Round 19, hundred and sixty-fourth pass -- the register's verification column counted words in sentences
+
+The pass before this found the defect by tripping over it and wrote it up as a card rather than taking it. This takes it.
+
+**`docs/gcc/MIGRATION_REGISTER.md` ends every row with "N test files, e.g. `path`", and N was
+`str_contains($source, $name)` over the whole of every file under `tests/`.** A substring is neither a word nor code,
+and the column was wrong in BOTH directions at once:
+
+- **too generous.** `orders` is inside `order_details`, `reorder` and `OrdersTest`; `country` is inside `countryCode`
+  and `storefront_country`; and a docblock explaining a route group counts as verification of a column it quotes while
+  explaining something else. One migration claimed **727 of the 1,885 test files** in the tree.
+- **blind.** Nine of the tables this programme adds are reached only through their own model or service --
+  `seller_market_scopes` through `SellerMarketScope`, `amazon_feed_submissions` through `AmazonFeedSubmission` -- so the
+  four files that RUN `database_path('migrations/..._create_seller_market_scopes_table.php')` were credited only by
+  accident, for the prose around the call.
+
+**The rule is now: a test file names a thing when its CODE names it as a whole identifier, or when it runs the migration
+that made it.** Comments and docblocks are stripped with `token_get_all()` before anything is matched, because a column
+name in a docblock says what a file is ABOUT and only its code says what it touches. The identifier rule is declared
+once, as `NAMES_IT` in the tool, and `MigrationRegisterIsCompleteTest` reads it out of the tool's source the way that
+file already reads `COLUMN_TYPES`, so there is one declaration of the rule and not two.
+
+**What it moved, read from the register and not from a scratch measurement: 77 of the 128 rows.** The four largest, and
+the one that went UP:
+
+| migration | was | is |
+| --- | ---: | ---: |
+| `add_storefront_to_payment_routing_rules` (one column, `storefront`) | 727 | 303 |
+| `add_country_to_provider_credentials_and_cities` | 735 | 555 |
+| `widen_orders_transaction_ref` | 658 | 527 |
+| `add_directory_columns_to_provider_cities_table` (the six columns of pass 163's accident) | 131 | 87 |
+| `add_payment_account_to_refund_tables` | 3 | **6** |
+
+That last row is the second clause earning its place: three more files run that migration without spelling either of its
+columns in code.
+
+**The register's own summary sentence survives, and now a reader can reproduce it.** "86 tables are new, and every one
+of them is named by at least one file under `tests/`" is unchanged in the diff -- but it was measured first: under the
+identifier rule ALONE, nine of the 86 fall to zero, and the sentence would have become false. The migration clause is
+what keeps it true, and it keeps it true by naming the files that actually run the thing.
+
+**Three mutations, each applied alone and both files restored byte-identical after:**
+
+- the tool's matcher put back to `str_contains` while `NAMES_IT` stayed declared, and the register regenerated: the new
+  case failed on the first row (`Failed asserting that 32 is identical to 31`), which is the drift it exists to catch;
+- the comment-stripping taken out of the tool's `testSources()`, register regenerated: the same failure, from the other
+  half of the rule;
+- the migration clause taken out of the TEST: `test_every_table_this_programme_adds_is_named_by_at_least_one_test_file`
+  failed naming `amazon_feed_submissions` -- the nine tables, from the inside.
+
+**The counting guard is new and recounts rather than reads.** `test_the_verification_column_counts_what_a_reader_can_recount`
+re-derives the figure for all 86 rows that create a table, by the declared rule, over the same files, and requires the
+register to agree. The duplication is deliberate: the rule is CHECKED here, not shared from there.
+
+**Checks.** `MigrationRegisterIsCompleteTest` **12 tests / 1,199 assertions / 0 failures / 00:03.798**. The whole
+directory the net named, `tests/Unit/Ci`: **414 tests / 77,159 assertions / 0 failures / 00:48.015**. Nothing outside
+`docs/gcc/` and that one test file changed; no migration, no model and no route was touched, and the register's rows,
+classes, justifications and rollback statements are all as they were -- only the last cell of 77 of them moved.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
