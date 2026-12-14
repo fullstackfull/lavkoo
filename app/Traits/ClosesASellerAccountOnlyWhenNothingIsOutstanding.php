@@ -7,7 +7,6 @@ use App\Models\DeliveryMan;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Seller;
-use App\Models\SellerWallet;
 use App\Utils\ImageManager;
 
 /**
@@ -59,20 +58,34 @@ trait ClosesASellerAccountOnlyWhenNothingIsOutstanding
     }
 
     /**
-     * Commission owed against commission given -- and the question is answered 0 on the right-hand side whatever the books say.
+     * Commission the platform and this seller have never cleared between them: a delivered order whose settlement never moved.
      *
-     * `seller_wallets` has no `admin_commission` column: the figures it carries are `commission_given`, `collected_cash` and the rest,
-     * and no migration has ever added this one. Eloquent answers an undeclared attribute with null, the `?? 0` makes it zero, and a sum
-     * of a non-negative column is never below zero -- so this question has refused nothing on either surface since it was written.
-     * Which figure it should read, and in which direction, is a money question card #308 owns; it is kept exactly as v3 asked it so that
-     * giving v2 the same three questions changes no answer anywhere.
+     * This asked `sum(order_transactions.admin_commission) >= seller_wallets.admin_commission` -- a column that table has never had.
+     * Eloquent answered the undeclared attribute with null, `?? 0` made it zero, and a sum of a non-negative column is never below
+     * zero, so the question refused nothing on either surface from the day it was written. Card #308 settled what belongs here.
+     *
+     * `commission_given` is the only commission figure `seller_wallets` carries, and comparing the two aggregates is NOT the fix.
+     * {@see \App\Services\Settlement\DeliverySettlement} writes an order's single transaction row and adds the same commission to
+     * `commission_given` in the same breath: `bookTheMoneyAlreadyTaken()` flips the prepaid row, written at order time on `hold`, to
+     * `disburse`, and `bookTheMoneyCollectedOnDelivery()` writes the cash row already on `disburse`. The two aggregates therefore
+     * differ by exactly the rows still on hold -- but nothing clears a hold row when an order is cancelled or returned, so a seller
+     * with one cancelled prepaid order would never be able to close their account again. The rows are the honest question, and only
+     * for an order that reached the customer.
+     *
+     * That is the predicate the platform's own monitoring already asks, as F7: delivered, and the settlement is still on hold
+     * ({@see \App\Services\Monitoring\Panels\PaymentsPanel::codNotDisbursed()}). `PaymentsPanel::SETTLEMENT_STATUSES` records that
+     * the column only ever holds `hold` or `disburse`; this asks `!= 'disburse'`, so a third value would refuse rather than clear.
+     *
+     * The reach is the reach the ongoing-order question above already has: both `Order` and `OrderTransaction` carry
+     * `StaffCountryOrderScope`, and `Order` carries `SellerMarketOrderScope` as well, so a scope that narrows one narrows both.
      */
     private function adminCommissionIsCleared(int $sellerId): bool
     {
-        $adminCommission = OrderTransaction::where(['seller_is' => 'seller', 'seller_id' => $sellerId])->sum('admin_commission') ?? 0;
-        $sellerGivenToAdmin = SellerWallet::where('seller_id', $sellerId)->first()->admin_commission ?? 0;
-
-        return $adminCommission >= $sellerGivenToAdmin;
+        return OrderTransaction::query()
+            ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
+            ->where('status', '!=', 'disburse')
+            ->whereHas('order', static fn ($query) => $query->where('order_status', 'delivered'))
+            ->doesntExist();
     }
 
     /** A courier of this seller's who is still holding cash and carrying a balance. */

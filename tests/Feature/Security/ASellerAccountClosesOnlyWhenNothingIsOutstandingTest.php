@@ -31,9 +31,11 @@ use Tests\TestCase;
  * Found by `docs/gcc/tools/which_refusals_one_side_makes_alone.php` on the v2/v3 pair: three lines of `SellerController::account_delete`,
  * each a sentence only v3 said, read in `Tests\Unit\Ci\EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest`.
  *
- * One of the three questions refuses nothing on either surface, and this pins that rather than hiding it: commission owed is compared
- * against `seller_wallets.admin_commission`, a column that table has never had, so the right-hand side is 0 and a sum is never below it.
- * Card #308 owns which figure it should read and in which direction.
+ * One of the three refused nothing on either surface until card #308: commission owed was compared against
+ * `seller_wallets.admin_commission`, a column that table has never had, so the right-hand side was 0 and a sum of a non-negative column
+ * is never below it. The figure it reads now is not an aggregate of the wallet at all but the settlement rows themselves, and only
+ * those of an order that reached the customer -- nothing clears a settlement row when an order is cancelled or returned, so reading
+ * those would leave such a seller unable ever to close their account. Both halves are driven below.
  */
 class ASellerAccountClosesOnlyWhenNothingIsOutstandingTest extends TestCase
 {
@@ -138,6 +140,7 @@ class ASellerAccountClosesOnlyWhenNothingIsOutstandingTest extends TestCase
         $sellerId = $this->seller();
         $otherSellerId = $this->seller(['auth_token' => self::OTHER_TOKEN]);
         $this->orderOf($otherSellerId, 'pending');
+        $this->settlementOf($otherSellerId, orderStatus: 'delivered', settlement: 'hold', commission: 300);
         $this->courierOf($otherSellerId, balance: 90, cashInHand: 90);
 
         $this->closeTheAccount($method, $uri)->assertOk();
@@ -161,21 +164,68 @@ class ASellerAccountClosesOnlyWhenNothingIsOutstandingTest extends TestCase
     }
 
     /**
-     * MEASURED, not taken: the commission question cannot refuse, because the figure it compares against does not exist.
+     * Commission the platform and this seller have not cleared: a delivered order whose settlement row never moved to `disburse`.
      *
-     * `seller_wallets` has no `admin_commission` column -- every migration that names one touches `order_transactions` or `orders` --
-     * so `->first()->admin_commission ?? 0` is 0 and `sum(admin_commission) >= 0` is true however much is owed. When card #308 settles
-     * which figure belongs on the right-hand side, this test goes red and is flipped to the refusal it should then make.
+     * This test asserted the opposite until card #308 -- that such a seller closed their account anyway -- because the question
+     * compared `sum(order_transactions.admin_commission)` against `seller_wallets.admin_commission`, a column that table has never
+     * had. The figure settled on is the settlement rows themselves, which is what the platform's own monitoring reads for the same
+     * condition ({@see \App\Services\Monitoring\Panels\PaymentsPanel::codNotDisbursed()}).
      */
     #[DataProvider('bothCallsThatCloseAnAccount')]
-    public function test_a_seller_with_unsettled_admin_commission_still_closes_their_account(string $method, string $uri): void
+    public function test_an_account_whose_delivered_order_was_never_settled_is_not_closed(string $method, string $uri): void
     {
         $sellerId = $this->seller();
-        $this->commissionOf($sellerId, 500);
+        $couponId = $this->couponOf($sellerId);
+        $this->settlementOf($sellerId, orderStatus: 'delivered', settlement: 'hold', commission: 500);
+
+        $response = $this->closeTheAccount($method, $uri)->assertForbidden();
+
+        $this->assertSame('admin_commission_not_paid', $response->json('key'), 'both calls answer the commission question alike');
+        $this->assertNull($this->deletedAt($sellerId), 'the account must still be open');
+        $this->assertTrue($this->couponExists($couponId), 'a refused closing takes nothing with it');
+    }
+
+    #[DataProvider('bothCallsThatCloseAnAccount')]
+    public function test_a_delivered_order_that_was_settled_does_not_hold_the_account_open(string $method, string $uri): void
+    {
+        $sellerId = $this->seller();
+        $this->settlementOf($sellerId, orderStatus: 'delivered', settlement: 'disburse', commission: 500);
 
         $this->closeTheAccount($method, $uri)->assertOk();
 
-        $this->assertNotNull($this->deletedAt($sellerId), 'card #308: the question reads a column seller_wallets has not got');
+        $this->assertNotNull($this->deletedAt($sellerId), 'a settled order is cleared business');
+    }
+
+    /**
+     * MEASURED: a cancelled or returned order keeps its settlement row on `hold` for good, so the question may not read those.
+     *
+     * A prepaid order's row is written on `hold` at order time by `OrderManager::getAddOrderTransactionsOnGenerateOrder()`, and
+     * `App\Services\Settlement\DeliverySettlement` is the only thing that ever moves it -- on the delivery path. Nothing deletes or
+     * flips it when the order is cancelled or returned. A question that counted those rows would leave a seller with one cancelled
+     * prepaid order unable ever to close their account, which is a worse defect than the one that refused nothing.
+     */
+    #[DataProvider('bothCallsThatCloseAnAccount')]
+    public function test_a_settlement_left_on_hold_by_a_cancelled_order_does_not_hold_the_account_open(string $method, string $uri): void
+    {
+        $sellerId = $this->seller();
+        $this->settlementOf($sellerId, orderStatus: 'canceled', settlement: 'hold', commission: 500);
+        $this->settlementOf($sellerId, orderStatus: 'returned', settlement: 'hold', commission: 120);
+
+        $this->closeTheAccount($method, $uri)->assertOk();
+
+        $this->assertNotNull($this->deletedAt($sellerId), 'the hold row of an order that never arrived is not outstanding commission');
+    }
+
+    #[DataProvider('bothCallsThatCloseAnAccount')]
+    public function test_the_commission_question_is_asked_before_the_courier_one(string $method, string $uri): void
+    {
+        $sellerId = $this->seller();
+        $this->settlementOf($sellerId, orderStatus: 'delivered', settlement: 'hold', commission: 500);
+        $this->courierOf($sellerId, balance: 60, cashInHand: 60);
+
+        $response = $this->closeTheAccount($method, $uri)->assertForbidden();
+
+        $this->assertSame('admin_commission_not_paid', $response->json('key'), 'both calls answer the three in the same order');
     }
 
     #[DataProvider('bothCallsThatCloseAnAccount')]
@@ -229,7 +279,7 @@ class ASellerAccountClosesOnlyWhenNothingIsOutstandingTest extends TestCase
         ]);
     }
 
-    private function orderOf(int $sellerId, string $status): void
+    private function orderOf(int $sellerId, string $status): int
     {
         $this->rowCount++;
 
@@ -242,6 +292,8 @@ class ASellerAccountClosesOnlyWhenNothingIsOutstandingTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        return $this->rowCount;
     }
 
     private function courierOf(int $sellerId, float $balance, float $cashInHand): void
@@ -263,14 +315,15 @@ class ASellerAccountClosesOnlyWhenNothingIsOutstandingTest extends TestCase
         ]);
     }
 
-    private function commissionOf(int $sellerId, float $commission): void
+    /** An order of this seller's in a given state, and the settlement row the delivery path writes against it. */
+    private function settlementOf(int $sellerId, string $orderStatus, string $settlement, float $commission): void
     {
         DB::table('order_transactions')->insert([
             'seller_id' => $sellerId,
             'seller_is' => 'seller',
-            'order_id' => ++$this->rowCount,
+            'order_id' => $this->orderOf($sellerId, $orderStatus),
             'admin_commission' => $commission,
-            'status' => 'disburse',
+            'status' => $settlement,
             'created_at' => now(),
             'updated_at' => now(),
         ]);

@@ -91,16 +91,20 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
                 . 'three sentences it says -- the trait blind spot this register\'s own scope paragraph names. Driven for both calls in '
                 . '`Tests\\Feature\\Security\\ASellerAccountClosesOnlyWhenNothingIsOutstandingTest`.',
         ],
-        'the commission question of the same trait, which refuses nothing on either side' => [
+        'the commission question of the same trait' => [
             'pair' => 'v2/v3',
             'side' => 'right',
             'text' => 'please_clear_all_the_transaction_with_admin',
             'claim' => 'both versions close an account through ClosesASellerAccountOnlyWhenNothingIsOutstanding',
-            'reason' => 'The second of the three, in the same trait method and therefore in neither method body. It is also the one that cannot '
-                . 'refuse: it compares `sum(order_transactions.admin_commission)` against `seller_wallets.admin_commission`, a column that table has '
-                . 'never had, so the right-hand side is 0 and a sum of a non-negative column is never below it. Card #308 owns which figure belongs '
-                . 'there; the measured truth is pinned, for both calls, by '
-                . '`ASellerAccountClosesOnlyWhenNothingIsOutstandingTest::test_a_seller_with_unsettled_admin_commission_still_closes_their_account`.',
+            'reason' => 'The second of the three, in the same trait method and therefore in neither method body. It was also the one that could '
+                . 'not refuse -- it compared `sum(order_transactions.admin_commission)` against `seller_wallets.admin_commission`, a column that '
+                . 'table has never had, so the right-hand side was 0 and a sum of a non-negative column is never below it. Card #308 settled the '
+                . 'figure: `App\\Traits\\ClosesASellerAccountOnlyWhenNothingIsOutstanding::adminCommissionIsCleared()` now reads the settlement rows '
+                . 'themselves -- a delivered order of this seller whose `order_transactions.status` never moved to `disburse`, the predicate '
+                . '`App\\Services\\Monitoring\\Panels\\PaymentsPanel::codNotDisbursed()` already monitors. It may not read a cancelled or returned '
+                . "order's row: `App\\Services\\Settlement\\DeliverySettlement` only moves a row on the delivery path, so that one stays on hold for "
+                . 'good. Driven for both calls, both halves, in '
+                . '`Tests\\Feature\\Security\\ASellerAccountClosesOnlyWhenNothingIsOutstandingTest`.',
         ],
         'the courier question of the same trait' => [
             'pair' => 'v2/v3',
