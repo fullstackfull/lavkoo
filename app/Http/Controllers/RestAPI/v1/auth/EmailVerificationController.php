@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
 use App\Services\Identity\OneTimeCodeBlock;
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
@@ -60,7 +61,7 @@ class EmailVerificationController extends Controller
 
                 event(new EmailVerificationEvent(email: $user['email'],data: $data));
                 $response = translate('check_your_email');
-                $otp_resend_time = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+                $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
             } catch (\Exception $exception) {
                 return response()->json([
                     'message' => translate('email_is_not_configured'). translate('contact_with_the_administrator')
@@ -87,7 +88,7 @@ class EmailVerificationController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
-        $otp_resend_time = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+        $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
         $user = User::where(['temporary_token' => $request->temporary_token])->first();
         $token = PhoneOrEmailVerification::where('phone_or_email',$request['email'])->latest()->first();
 
@@ -146,7 +147,7 @@ class EmailVerificationController extends Controller
 
                     event(new EmailVerificationEvent(email: $user['email'],data: $data));
                     $response = translate('check_your_email');
-                    $otp_resend_time = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+                    $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
                 } catch (\Exception $exception) {
                     return response()->json([
                         'message' => translate('email_is_not_configured'). translate('contact_with_the_administrator')

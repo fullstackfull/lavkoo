@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Payments\CheckoutCurrency;
 use App\Enums\Address\AddressChannel;
 use App\Events\DigitalProductOtpVerificationEvent;
@@ -881,7 +882,7 @@ class OrderController extends Controller
             }
 
             $verification_data = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $order_details_data->id)->latest()->first();
-            $otp_interval_time = getWebConfig(name: 'otp_resend_time') ?? 1; //second
+            $otp_interval_time = app(OneTimeCodeResendInterval::class)->seconds(); //second
 
             if (isset($verification_data) && Carbon::parse($verification_data->created_at)->diffInSeconds() < $otp_interval_time) {
                 $time_count_in_second = $otp_interval_time - Carbon::parse($verification_data->created_at)->diffInSeconds();
@@ -903,7 +904,7 @@ class OrderController extends Controller
                 DigitalProductOtpVerification::updateOrInsert(['identity' => $customer['phone'], 'order_details_id' => $order_details_data->id], $verify_data);
 
                 $reset_data = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $order_details_data->id)->latest()->first();
-                $otp_resend_time = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+                $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
                 $token_time = Carbon::parse($reset_data->created_at);
                 $convert_time = $token_time->addSeconds((int)$otp_resend_time);
                 $time_count_in_second = $convert_time > Carbon::now() ? Carbon::now()->diffInSeconds($convert_time) : 0;
@@ -1019,7 +1020,7 @@ class OrderController extends Controller
     public function digital_product_download_otp_resend(Request $request)
     {
         $token_info = DigitalProductOtpVerification::where(['order_details_id' => $request->order_details_id])->first();
-        $otp_interval_time = getWebConfig(name: 'otp_resend_time') ?? 1; //minute
+        $otp_interval_time = app(OneTimeCodeResendInterval::class)->seconds(); //minute
         if (isset($token_info) && Carbon::parse($token_info->created_at)->diffInSeconds() < $otp_interval_time) {
             $time_count_in_second = $otp_interval_time - Carbon::parse($token_info->created_at)->diffInSeconds();
 

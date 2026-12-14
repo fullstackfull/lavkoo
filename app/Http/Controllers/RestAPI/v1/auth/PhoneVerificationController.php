@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
 use App\Services\Identity\OneTimeCodeBlock;
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
 use App\Utils\SMSModule;
 use Carbon\Carbon;
@@ -45,7 +46,7 @@ class PhoneVerificationController extends Controller
         ]);
 
         $response = SMSModule::sendCentralizedSMS($request['phone'], $token);
-        $otp_resend_time = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+        $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
         return response()->json([
             'message' => $response,
             'token' => 'active',
@@ -64,7 +65,7 @@ class PhoneVerificationController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
-        $otp_resend_time = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+        $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
         $user = User::where(['temporary_token' => $request->temporary_token])->first();
         $token = PhoneOrEmailVerification::where('phone_or_email', $request['phone'])->first();
         $temp_block_time = getWebConfig(name: 'temporary_block_time') ?? 5; //minute

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Enums\PagedList;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
@@ -1602,7 +1603,7 @@ class WebController extends Controller
     public function getDigitalProductDownloadOtpReset(Request $request): JsonResponse
     {
         $tokenInfo = DigitalProductOtpVerification::where(['order_details_id' => $request->order_details_id])->first();
-        $otpIntervalTime = getWebConfig(name: 'otp_resend_time') ?? 1; //minute
+        $otpIntervalTime = app(OneTimeCodeResendInterval::class)->seconds(); //minute
         if (isset($tokenInfo) && Carbon::parse($tokenInfo->created_at)->diffInSeconds() < $otpIntervalTime) {
             $timeCount = $otpIntervalTime - Carbon::parse($tokenInfo->created_at)->diffInSeconds();
 
@@ -1713,7 +1714,7 @@ class WebController extends Controller
             }
 
             $verificationData = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $orderDetailsData->id)->latest()->first();
-            $otpIntervalTime = getWebConfig(name: 'otp_resend_time') ?? 1; //second
+            $otpIntervalTime = app(OneTimeCodeResendInterval::class)->seconds(); //second
 
             if (isset($verificationData) && Carbon::parse($verificationData->created_at)->diffInSeconds() < $otpIntervalTime) {
                 $timeCount = $otpIntervalTime - Carbon::parse($verificationData->created_at)->diffInSeconds();
@@ -1734,7 +1735,7 @@ class WebController extends Controller
                 DigitalProductOtpVerification::updateOrInsert(['identity' => $customer['phone'], 'order_details_id' => $orderDetailsData->id], $verifyData);
 
                 $resetData = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $orderDetailsData->id)->latest()->first();
-                $otpResendTime = getWebConfig(name: 'otp_resend_time') > 0 ? getWebConfig(name: 'otp_resend_time') : 0;
+                $otpResendTime = app(OneTimeCodeResendInterval::class)->seconds();
                 $tokenTime = Carbon::parse($resetData->created_at);
                 $convertTime = $tokenTime->addSeconds((int)$otpResendTime);
                 $timeCount = $convertTime > Carbon::now() ? Carbon::now()->diffInSeconds($convertTime) : 0;

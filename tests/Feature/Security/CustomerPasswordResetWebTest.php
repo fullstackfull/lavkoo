@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Security;
 
+use App\Services\Identity\OneTimeCodeResendInterval;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -266,13 +267,18 @@ class CustomerPasswordResetWebTest extends CustomerPasswordResetTestCase
         $this->assertPasswordWasNotChanged($this->submitNewPassword(self::OWNER_PHONE, $code));
     }
 
+    /**
+     * The travel is past the resend interval the server enforces, which is `OneTimeCodeResendInterval::WHAT_THE_APPS_ARE_TOLD`
+     * on an installation with no figure of its own. It used to be two seconds, which cleared the `?? 1` this path read before
+     * card #288 gave the setting one reader; the interval is sixty now, which is the figure the apps were already being told.
+     */
     public function test_the_code_sent_again_by_the_website_resets_the_password(): void
     {
         $this->textMessagesThroughZender();
         $owner = $this->customer(self::OWNER_PHONE, self::OWNER_EMAIL);
 
         $this->requestCode(self::OWNER_PHONE);
-        $this->travel(2)->seconds();
+        $this->travel(OneTimeCodeResendInterval::WHAT_THE_APPS_ARE_TOLD + 1)->seconds();
         $this->resendCode(self::OWNER_PHONE);
         $messages = Http::recorded(fn ($request): bool => $request['phone'] === self::OWNER_PHONE);
         $this->assertCount(2, $messages);
@@ -282,6 +288,38 @@ class CustomerPasswordResetWebTest extends CustomerPasswordResetTestCase
         $this->assertPasswordWasChanged($this->submitNewPassword(base64_decode($query['identity']), $query['token']));
 
         $this->assertTookPassword($owner);
+    }
+
+    /**
+     * A resend asked for INSIDE the interval sends nothing, which is what the figure published to the apps now buys.
+     *
+     * Before card #288 this path read `getWebConfig(name: 'otp_resend_time') ?? 1`, so on an installation with no row a customer
+     * could ask for a fresh code every second while their app showed them a sixty-second countdown. The pair of travels is the
+     * point: two seconds is refused, and the interval itself is allowed.
+     */
+    public function test_a_resend_inside_the_interval_sends_no_second_code(): void
+    {
+        $this->textMessagesThroughZender();
+        $this->customer(self::OWNER_PHONE, self::OWNER_EMAIL);
+
+        $this->requestCode(self::OWNER_PHONE);
+        $this->travel(2)->seconds();
+        $this->resendCode(self::OWNER_PHONE)->assertRedirect();
+
+        $this->assertCount(
+            1,
+            Http::recorded(fn ($request): bool => $request['phone'] === self::OWNER_PHONE),
+            'a second code was texted two seconds after the first, so the interval the apps count down is not enforced',
+        );
+
+        $this->travel(OneTimeCodeResendInterval::WHAT_THE_APPS_ARE_TOLD)->seconds();
+        $this->resendCode(self::OWNER_PHONE);
+
+        $this->assertCount(
+            2,
+            Http::recorded(fn ($request): bool => $request['phone'] === self::OWNER_PHONE),
+            'the interval has passed and the resend is still refused, so it can never be asked for again',
+        );
     }
 
     public function test_the_link_the_app_mailed_opens_the_reset_page_of_the_website(): void

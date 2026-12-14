@@ -8,6 +8,7 @@ use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Storefront\LedgerOrigin;
 use App\Models\WalletTransaction;
 use App\Services\Customer\WalletPosting;
@@ -64,7 +65,7 @@ trait CustomerTrait
     public function checkCustomerOTPBlockTimeOrInvalid(object|array|null $verificationData, string|null $identity): array
     {
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $maxOTPHitTime = getWebConfig(name: 'otp_resend_time') ?? 60; // seconds
+        $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
         $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
 
         $status = 0;
@@ -118,7 +119,7 @@ trait CustomerTrait
     public function checkPasswordResetOTPBlockTimeOrInvalid(object|array|null $verificationData, string|null $identity): array
     {
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
-        $maxOTPHitTime = getWebConfig(name: 'otp_resend_time') ?? 60; // seconds
+        $maxOTPHitTime = app(OneTimeCodeResendInterval::class)->seconds(); // seconds
         $tempBlockTime = getWebConfig(name: 'temporary_block_time') ?? 600; // seconds
 
         $status = 0;

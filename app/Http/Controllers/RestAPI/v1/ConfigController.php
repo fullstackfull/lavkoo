@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Marketplace\PaymentRoutingService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Request;
@@ -259,7 +260,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             'maintenance_mode' => $maintenanceMode,
             'customer_login' => $customerLogin,
             'customer_verification' => $customerVerification,
-            'otp_resend_time' => getWebConfig(name: 'otp_resend_time') ?? 60,
+            'otp_resend_time' => app(OneTimeCodeResendInterval::class)->seconds(),
             'vendor_forgot_password_method' => getWebConfig(name: 'vendor_forgot_password_method') ?? 'phone',
             'vendor_forgot_password_sms_method' => $firebaseOTPVerification['status'] == 1 ? 'firebase' : 'sms',
             'deliveryman_forgot_password_method' => getWebConfig(name: 'deliveryman_forgot_password_method') ?? 'phone',
