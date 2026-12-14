@@ -617,8 +617,14 @@ class OrderManager
      *
      * ON, the figure of per cent is not compared with money at all. What is compared is the discount the coupon would actually give
      * ({@see CouponDiscount::of}), so a percentage is judged as a share of the eligible value, and a coupon whose share is larger than the
-     * lines it applies to -- which needs a figure above 100, something the admin form refuses and only a direct edit of the table can
-     * produce -- is told the true sentence. A money coupon is judged by the same number under both readings and so does not move.
+     * lines it applies to -- which needs a figure of 100 or more -- is told the true sentence. A money coupon is judged by the same number
+     * under both readings and so does not move.
+     *
+     * Where such a figure comes from, corrected: this said it was "something the admin form refuses and only a direct edit of the table can
+     * produce", and that was false of four of the six screens that write the column. Only the vendor panel's two asked the rule, through
+     * `CouponService::checkConditions`; the admin panel kept its own copy of the AMOUNT rule and no ceiling at all, and the seller API's two
+     * writers asked neither. All six now ask {@see \App\Services\Coupon\CouponFigures}, so a stored figure of 100 or more is a direct edit
+     * of the table, or a coupon written before that change.
      *
      * A cart with nothing eligible at all (`<= 0`) keeps the minimum sentence under both readings. Its honest sentence is a third one
      * again, and a message nobody asked for is a message nobody has read in Arabic.

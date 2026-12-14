@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Coupon\CouponFigures;
 use App\Services\Storefront\CouponCountry;
 use Brian2694\Toastr\Facades\Toastr;
 
@@ -118,15 +119,25 @@ class CouponService
         return $data;
     }
 
+    /**
+     * Whether the vendor panel may write these figures, saying so in the shape that panel reads: a toast and a redirect back.
+     *
+     * The two rules themselves are {@see CouponFigures}, asked by all six writers of these columns. Four of them -- both admin panel
+     * actions and both seller API actions -- never asked the percentage one, and the API never asked either.
+     */
     public function checkConditions(object $request): bool
     {
-        if ($request['coupon_type'] == 'discount_on_purchase' && $request['discount_type'] == 'amount' && $request['discount'] > $request['min_purchase']) {
-            Toastr::error(translate('The_minimum_purchase_amount_must_be_greater_than_discount_amount'));
-            return false;
-        } elseif ($request['discount_type'] == 'percentage' && $request['discount'] >= 100) {
-            Toastr::error(translate('when_discount_type_percentage,discount_amount_will_be_less_than_100'));
+        $refusal = CouponFigures::refusalFor(
+            discountType: $request['discount_type'],
+            discount: $request['discount'],
+            minimumPurchase: $request['min_purchase'],
+        );
+
+        if ($refusal !== null) {
+            Toastr::error(translate($refusal));
             return false;
         }
+
         return true;
     }
 

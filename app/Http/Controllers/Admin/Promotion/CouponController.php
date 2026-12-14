@@ -12,6 +12,7 @@ use App\Http\Middleware\ScopeCouponsToStaffCountries;
 use App\Http\Requests\Admin\CouponAddRequest;
 use App\Http\Requests\Admin\CouponUpdateRequest;
 use App\Services\Coupon\CouponAllowance;
+use App\Services\Coupon\CouponFigures;
 use App\Services\CouponService;
 use App\Services\Storefront\CouponCountry;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -67,10 +68,18 @@ class CouponController extends BaseController
     public function add(CouponAddRequest $request, CouponService $couponService): JsonResponse
     {
         try {
-            if ($request['discount_type'] == 'amount' && $request['discount'] > $request['min_purchase']) {
+            // Both questions a coupon's figures answer, where this screen asked only the first and the vendor panel's twin asked both:
+            // a percentage of a hundred or more was written here and nowhere else refused ({@see CouponFigures}).
+            $refusal = CouponFigures::refusalFor(
+                discountType: $request['discount_type'],
+                discount: $request['discount'],
+                minimumPurchase: $request['min_purchase'],
+            );
+
+            if ($refusal !== null) {
                 return response()->json([
                     'status' => 0,
-                    'message' =>translate('The_minimum_purchase_amount_must_be_greater_than_discount_amount')
+                    'message' => translate($refusal)
                 ]);
             }
             $data = $couponService->getAddData(request: $request);
@@ -111,10 +120,17 @@ class CouponController extends BaseController
     public function update(CouponUpdateRequest $request, string|int $id, CouponService $couponService): JsonResponse
     {
        try{
-           if ($request['discount_type'] == 'amount' && $request['discount'] > $request['min_purchase']) {
+           // The same two questions as the add screen above, and the same one was missing here.
+           $refusal = CouponFigures::refusalFor(
+               discountType: $request['discount_type'],
+               discount: $request['discount'],
+               minimumPurchase: $request['min_purchase'],
+           );
+
+           if ($refusal !== null) {
                return response()->json([
                    'status' => 0,
-                   'message' =>translate('The_minimum_purchase_amount_must_be_greater_than_discount_amount')
+                   'message' => translate($refusal)
                ]);
            }
            if (!CouponCountry::isInItsOwnMoney(couponId: $id)) {

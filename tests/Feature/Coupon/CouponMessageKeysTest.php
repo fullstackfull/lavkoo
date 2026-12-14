@@ -14,9 +14,9 @@ use Tests\Feature\Address\StorefrontTestCase;
 
 /**
  * Two messages that coupon refusals ask for were not defined in any language file, so each refusal wrote the key into a tracked
- * file at runtime: the customer's empty cart (app/Utils/OrderManager.php:551) and the admin's percentage refusal
- * (app/Services/CouponService.php:126). Both are now defined in every locale with the text the app already displays, which is the text
- * translate() derives from the key. No wording changes and no new translations are introduced.
+ * file at runtime: the customer's empty cart (app/Utils/OrderManager.php:551) and the percentage refusal of the coupon form
+ * ({@see \App\Services\Coupon\CouponFigures::PERCENTAGE_NOT_UNDER_A_HUNDRED}). Both are now defined in every locale with the text the app
+ * already displays, which is the text translate() derives from the key. No wording changes and no new translations are introduced.
  *
  * The digest guard in tearDown() runs before the base class removes its placeholder keys, so a write cannot be hidden by that cleanup.
  */
@@ -109,7 +109,7 @@ class CouponMessageKeysTest extends StorefrontTestCase
         $this->assertSame(self::EMPTY_CART_TEXT, $result['messages']);
     }
 
-    public function test_an_admin_percentage_refusal_shows_its_message_and_writes_no_language_file(): void
+    public function test_the_vendor_panels_percentage_refusal_shows_its_message_and_writes_no_language_file(): void
     {
         Toastr::shouldReceive('error')->once()->with(self::PERCENTAGE_TEXT);
 
