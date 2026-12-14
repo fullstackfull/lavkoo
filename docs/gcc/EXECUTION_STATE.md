@@ -14061,3 +14061,93 @@ skipped / 1 PHPUnit deprecation / 0 failures** in 37m 04s, exit 0 with a `Tests:
 a phpunit run executed anything. All four gates: `leak-guard` EXIT 0, `arabic-review-guard` EXIT 0,
 `documentation-only-change` prints `false`, and `language-files-unchanged` -- run with the tree free of a live phpunit, which
 is the only time it can be believed -- answers "the run left resources/lang exactly as it was".
+
+## Round 20, second pass -- a gateway rule stays in the market it governs, and the guard that could not see a merge
+
+**Branch** `claude/r20-the-stock-census-main-went-red-on-179717513021789`, draft PR
+[229](https://github.com/fullstackfull/lavkoo/pull/229). Two commits: `b87077d0` (the gateway rule, 12 files, +608 -20) and
+`273672fb` (this stretch's handoff).
+
+**A screen that writes which payment gateways a shopper is offered carried no staff-country scope.**
+`admin/marketplace/payment-routing` writes `payment_routing_rules`, whose `storefront` column names the market a rule governs, and
+an employee restricted to Kuwait could read, rewrite and delete Saudi Arabia's rules. The screen was in no registry and in neither
+route survey, so nothing measured its absence either -- which is how it survived twelve siblings being brought inside the regime.
+It is the THIRTEENTH screen of slice 5, and the first judged by a market carried on the ROW rather than on the product or the
+seller: `StaffMarketplaceRoutes::partIsCovered()` answers a `payment_routing.*` part by reading `storefront` off the rule itself, or
+off the posted `storefront` for a new one, and refuses when that market is not the employee's. `update` is judged by BOTH parts, so
+a rule cannot be moved from one market into another, nor out of one by naming none. A rule whose market cannot be read refuses, and
+an unknown id is answered exactly as another market's rule, so the screen is not an id oracle.
+
+**The new scope is deliberately not `StaffCountryMarketRowScope`, and the difference is the whole point.** In that scope an
+unmarked row belongs to the DEFAULT storefront and is hidden from everyone else. Here an unmarked rule governs EVERY market, so it
+must be SHOWN to every employee and still not be writable by one: `StaffCountryPaymentRoutingScope` shows the unmarked rule and the
+employee's own, and the registry rules above refuse the write. The gate is half-closed on purpose. It is an Eloquent global scope
+rather than a `where` in the controller so that Laravel's parenthesising cannot let another market's rule through an `or`.
+`StorefrontMarketRows` gained `tableHasAMarketColumnNamed(table:, column:)` -- the generalisation of its own private
+`tableCarriesAMarket()`, which now delegates to it -- so the scope stays dormant until the column exists.
+
+**Two screens were weighed and left OUT, which is a decision and not an omission**, both now recorded in
+`docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md` as open owner decisions 18 and 19 with a test method that checks the record. The
+exchange rates (`ExchangeRateController`, `POST admin/marketplace/exchange-rates/bulk-update`) are one number per currency for the
+whole platform; narrowing them per country would mean one employee's rate differing from another's for the same currency, which is
+a pricing-authority question and belongs to a permission. The address catalogue is the other: `address_regions.country_code` is a
+DESTINATION, not a market -- it says where a parcel may go, not which shop front sells it -- so editing the shared catalogue is the
+owner's.
+
+**Checks.** The new test is **10 tests / 71 assertions** on SQLite and the same on MariaDB 10.11.14
+(`-c phpunit.mysql.xml`, `DB_STRICT_TESTS=1`, database `pharmacy_testing_pr`). `tests/Feature/StaffScope` with
+`tests/Unit/Marketplace` is **873 tests / 21,541 assertions / 12 skipped / 0 failures** in 4m 02s. `tests/Feature/Payments` with
+`tests/Unit/Payments` and `tests/Unit/Architecture` is **1,140 tests / 6,034 assertions / 150 skipped / 0 failures** in 1m 58s,
+which is what proves the new global scope leaves the checkout and storefront paths alone. `tests/Unit/Ci` is **420 tests /
+77,206 assertions / 0 failures** after the migration register was regenerated (four honest count moves; the address count did NOT
+move once a doc-test needle was reworded off the whole identifier `address_regions`, which the register would have counted as a
+test file naming the table). Five teeth, each measured red and each file then restored byte-identical: the middleware unregistered
+(7 failures), `update` judged by the route part alone (2), the model's `addGlobalScope` removed (1), the form offering every
+configured market (1), and the covered-market condition flipped to `$market === null || ...` (3).
+
+**A first draft of the resolver assertion was wrong, and the correction is worth keeping.** A routing rule's `storefront` is the
+SHOP it governs; its `country` is the parcel's DESTINATION. A rule naming a shop matches no shop-less caller
+(`PaymentRoutingRule::storefrontMatches()`), so the checkout resolver, called with no storefront being served, is narrowed by none
+of this: `assertSame(['tap', 'paytabs'], ...->resolve(['paytabs', 'tap'], 0.0, 'KW'))` plus the three rule ids is what proves the
+table was not narrowed under it. Confusing the two columns would have pinned the wrong behaviour as correct.
+
+**CI found a red this pass did not, and the cause was impatience rather than code.** `b87077d0` and the handoff `273672fb` were
+pushed before the local net finished, and three jobs on `273672fb` came back with exactly ONE failure each, the same one: `Staff
+scope tests, MySQL 8` ([151418618603](https://github.com/fullstackfull/lavkoo/actions/runs/49219743561/job/151418618603), 866 tests
+/ 21,585 assertions), `Strict-mode staff scope and platform tests, MariaDB 11.4.2`
+([151418618017](https://github.com/fullstackfull/lavkoo/actions/runs/49219743561/job/151418618017), 2,121 / 51,022) and `Tests,
+SQLite (PHP 8.3, the-rest)` ([151418521865](https://github.com/fullstackfull/lavkoo/actions/runs/49219743561/job/151418521865),
+15,108 / 970,316 / 447 skipped). The needle `is a DESTINATION, not a market` fell across a line wrap in item 19 of the slice
+document, so the words were in the document and the string was not. The needle had been reworded off the whole identifier
+`address_regions` -- which the migration register counts as a test file naming the table, so the needle itself had inflated a count
+-- and `tests/Feature/StaffScope` was not run again afterwards. `5145023e` rewraps item 19, changes nothing it says, and makes the
+assertion's own message name a line wrap as the likely cause, because this is the SECOND needle of round 20 to wrap this way (`the
+rule of each of their 64 actions` was the first).
+
+**The local net was stopped rather than waited out, and the reason is worth recording.** The two SQLite shards are complementary by
+construction -- one `--filter` of `SHARD_PATTERN` and one `--exclude-filter` of the same -- and
+`storefront-security-channels` was green on both PHP versions, so CI had already run the WHOLE SQLite suite on `273672fb` from a
+tree that cannot move: a strict superset of the 22 directories the net covers, on the same head. The net was stopped with
+`TaskStop`, every `phpunit` process confirmed gone, and the tree checked: `git status --porcelain` answered 0 lines, so the killed
+run left `resources/lang` alone and there was nothing to restore. `language-files-unchanged` was then run on the quiet tree -- "the
+run left resources/lang exactly as it was", EXIT 0 -- which is the fourth gate the first pass of this stretch still owed.
+
+**Card #282: the hub guard can see a merge now.** The guard added in round 19 for exactly this staleness checks the counter's
+figures, the newest ROUND the record carries and two refusals, and a merge moves none of the three, which is why both first-read
+documents could name `93551da3` for a day while `main` was `47b612a9`. This record now carries one declared line, "**`main` of
+record: `<head>`**", under the standing-authority block, and `TheHubAndStatusDescribeTodayTest` reads it: the record declares
+exactly one head and names it elsewhere in its own prose as well; `docs/gcc/README.md`'s opening and the "What is true today"
+section of `docs/gcc/STATUS.md` both name it; and none of those two plus `COLLABORATION.md` and `DECISIONS.md` carries a
+PRESENT-TENSE claim that `main` is a different commit. A dated past-tense reading is a record and is left alone, which is how
+STATUS.md's history section goes on saying `main` is `c5c04b7b`. No network and no `git`: `tests-sqlite` checks out at depth 1, so
+a `git cat-file` reality check would read as green for the wrong reason, and the three documents agreeing is the whole check. Four
+teeth, each applied alone and each file restored byte-identical (`md5sum -c` all OK): the declared line moved back to `93551da3`
+(2 failures), the hub's opening left naming the head before it (1), the declared line deleted (3), and `COLLABORATION.md` given a
+sentence naming another commit as `main` (1). `tests/Unit/Ci` is **423 tests / 77,225 assertions / 0 failures**, and the guard
+itself 11 tests / 213 assertions, up from 8.
+
+**What this pass does NOT claim.** Nothing network-free can check that the declared head is the true head of `main` on GitHub; what
+is checked is that the documents a session reads cannot disagree about it. And CI has not yet judged `6908f1c5`: the two
+staff-scope jobs and the SQLite shard that were red are expected to turn, on the strength of 2,033 tests / 50,587 assertions /
+26 skipped / 0 failures locally over `tests/Feature/StaffScope` with `tests/Feature/PlatformAdmin`, which is the pair the red job
+runs, but expected is not measured.
