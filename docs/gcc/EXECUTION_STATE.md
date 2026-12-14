@@ -8,6 +8,12 @@ repository, without asking for approval per feature or per technical decision. F
 production deploy, production data, real balance migration, activating a country before G0 closes, weakening a security
 or financial control. A pending owner decision stops its own task, never the project.
 
+**`main` of record: `47b612a9`** — round 19, pull request [228](https://github.com/fullstackfull/lavkoo/pull/228), merged
+2026-12-13. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
+`tests/Unit/Ci/TheHubAndStatusDescribeTodayTest` reads it and goes red unless `docs/gcc/README.md`'s opening and the "What is true
+today" section of `docs/gcc/STATUS.md` name the same head: the commit that records a merge is therefore the commit that updates all
+three. A head that WAS `main` belongs in the round section that was true when it was written, never here.
+
 ---
 
 ## Round 13 (2026-12-03) — the two CI 717 failures fixed at the root, and the two rows whose only hold was a CI read

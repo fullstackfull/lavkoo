@@ -28,9 +28,18 @@ use Tests\Support\WalksTheDocsHub;
  *     this document went stale by 133;
  *   - the history is still there. Bringing the section up to date must not delete what it replaced: the 2026-11-18 reading (`c5c04b7b`
  *     and all) and the 2026-11-12 planning text both have to remain, marked superseded.
+ *   - and the head those two documents name is the head the record DECLARES `main` to be. This is the property the five above could not
+ *     see: a merge moves no figure, no round and no refusal, so on 2026-12-14 both documents still named `93551da3` while `main` had
+ *     been `47b612a9` since the day before, and every check here was green. `EXECUTION_STATE.md` now carries one declared line, "`main`
+ *     of record: `<head>`", which the record's own round prose must also name, so a head cannot be declared that nothing describes.
+ *     The two first-read documents are read against it, and `COLLABORATION.md` and `DECISIONS.md` are read for a present-tense claim
+ *     that disagrees with it. No network and no `git`: three documents agreeing is the whole check, with the record as the one that
+ *     speaks. A shallow CI checkout therefore reads it exactly as a session does.
  *
  * Teeth, each confirmed red before this was committed: one figure changed by one; "Round 19" struck from the hub's opening; "nothing is
  * merged" put back into the status line; the retitled history section deleted; a count of draft pull requests written into the section.
+ * For the head, four more: the declared line moved back to `93551da3`; the hub's opening left naming the head before it; the declared
+ * line deleted; and `COLLABORATION.md` given a sentence saying `main` is some other commit.
  *
  * What this does NOT check: whether a sentence of the section is true. It checks that the figures come from the counter, that the round
  * is the current one, and that the two refusals are still written. A document cannot be made honest by a test; it can be stopped from
@@ -49,6 +58,15 @@ class TheHubAndStatusDescribeTodayTest extends TestCase
 
     /** The measurement a count of pull requests belongs in, rather than in either document's prose. */
     private const LANDSCAPE = 'audits/2026-12-04-pull-request-landscape/README.md';
+
+    /** The one line of the record that says which commit `main` IS. Everything else in this programme reads `main`'s head from here. */
+    private const DECLARED_HEAD = '/^\*\*`main` of record: `([0-9a-f]{7,40})`\*\*/m';
+
+    /** A claim, in the present tense, about which commit `main` is. A dated past-tense reading is a record and is left alone. */
+    private const A_CLAIM_ABOUT_MAIN = '/`main`\s*(?:is now|is|moved to|stands at|@)\s*\**`([0-9a-f]{7,40})`/i';
+
+    /** The other canonical documents a session is told to read, which may not contradict the declared head either. */
+    private const ALSO_CANONICAL = ['COLLABORATION.md', 'DECISIONS.md'];
 
     use WalksTheDocsHub;
 
@@ -191,6 +209,67 @@ class TheHubAndStatusDescribeTodayTest extends TestCase
         $this->assertArrayNotHasKey('NO_DOCUMENT_LINKS_THIS.md', $reached, 'the walk reaches names that are in no link at all');
     }
 
+    public function test_the_record_declares_exactly_one_current_main_head(): void
+    {
+        $record = $this->contentsOf(document: self::RECORD);
+
+        $this->assertSame(
+            1,
+            preg_match_all(self::DECLARED_HEAD, $record, $matches),
+            self::RECORD . ' must declare exactly one "`main` of record: `<head>`" line. It is the single place this programme says '
+            . 'which commit `main` IS, and two of them is a reader choosing which one to believe.',
+        );
+
+        $head = $matches[1][0];
+
+        $this->assertGreaterThanOrEqual(
+            2,
+            substr_count($record, $head),
+            "the declared head `{$head}` appears nowhere else in " . self::RECORD . ', so no pass of this record describes the merge '
+            . 'that put it on `main`. Declare a head in the same pass that records its merge, never on its own.',
+        );
+    }
+
+    public function test_both_documents_name_the_main_head_the_record_declares(): void
+    {
+        $head = $this->declaredMainHead();
+
+        foreach ([self::STATUS => $this->todaySection(), self::HUB => $this->hubOpening()] as $document => $text) {
+            $this->assertStringContainsString(
+                $head,
+                $text,
+                "{$document} does not name `{$head}`, the head " . self::RECORD . ' declares `main` to be. THIS IS THE GUARD DOING ITS '
+                . 'JOB: a pull request merged, `main` moved, and the two documents a session opens first still describe the head before '
+                . 'it. A merge moves no figure, no round and no refusal, which is why nothing else here can see one.',
+            );
+        }
+    }
+
+    public function test_no_canonical_document_names_a_different_main_head(): void
+    {
+        $head = $this->declaredMainHead();
+        $documents = [self::STATUS => $this->todaySection(), self::HUB => $this->hubOpening()];
+
+        foreach (self::ALSO_CANONICAL as $document) {
+            $documents[$document] = $this->contentsOf(document: $document);
+        }
+
+        foreach ($documents as $document => $text) {
+            preg_match_all(self::A_CLAIM_ABOUT_MAIN, $text, $claims);
+
+            foreach ($claims[1] as $claim) {
+                $claimed = strtolower($claim);
+
+                $this->assertTrue(
+                    str_starts_with($claimed, $head) || str_starts_with($head, $claimed),
+                    "{$document} says `main` is `{$claimed}` while " . self::RECORD . " declares `{$head}`. One of the two is stale, and "
+                    . 'a reader who believes the wrong one re-lands work that is already on `main`. A commit that WAS `main` on a date '
+                    . 'belongs in a section that says so, not in a sentence written in the present tense.',
+                );
+            }
+        }
+    }
+
     /** What `count.php` prints for the whole tracker now. */
     private function counted(): array
     {
@@ -218,6 +297,19 @@ class TheHubAndStatusDescribeTodayTest extends TestCase
         }
 
         $this->fail("count.php no longer prints a total row:\n" . implode("\n", $output));
+    }
+
+    /** The commit `EXECUTION_STATE.md` declares `main` to be. */
+    private function declaredMainHead(): string
+    {
+        $this->assertSame(
+            1,
+            preg_match(self::DECLARED_HEAD, $this->contentsOf(document: self::RECORD), $match),
+            self::RECORD . ' carries no "`main` of record" line, so no document can be checked against it. Write one: it is how a merge '
+            . 'reaches the two documents a session opens first.',
+        );
+
+        return $match[1];
     }
 
     /** The highest round number `EXECUTION_STATE.md` has a section for. */
