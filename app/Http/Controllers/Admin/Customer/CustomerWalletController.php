@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Customer;
 
+use App\Enums\PagedList;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Contracts\Repositories\AddFundBonusCategoriesRepositoryInterface;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
@@ -33,7 +34,6 @@ use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Customer\CustomerWalletWriter;
-use App\Enums\PagedList;
 
 class CustomerWalletController extends BaseController
 {

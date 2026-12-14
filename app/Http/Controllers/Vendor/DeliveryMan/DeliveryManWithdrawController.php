@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\DeliveryMan;
 
 use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\ViewPaths\Vendor\Dashboard;
 use App\Enums\ViewPaths\Vendor\DeliveryManWithdraw;
 use App\Events\WithdrawStatusUpdateEvent;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Exports\DeliveryManWithdrawRequestExport;
 use Throwable;
-use App\Enums\PagedList;
 
 class DeliveryManWithdrawController extends BaseController
 {

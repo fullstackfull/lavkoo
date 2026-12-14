@@ -22,6 +22,7 @@ use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\WebConfigKey;
 use App\Exports\ProductListExport;
 use App\Exports\RestockProductListExport;
@@ -53,7 +54,6 @@ use Maatwebsite\Excel\Facades\Excel;
 use Modules\AI\app\Services\AIUsageManagerService;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use App\Enums\PagedList;
 
 class ProductController extends BaseController
 {

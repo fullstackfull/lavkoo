@@ -11,6 +11,7 @@ use App\Contracts\Repositories\VendorWithdrawMethodInfoRepositoryInterface;
 use App\Contracts\Repositories\WithdrawalMethodRepositoryInterface;
 use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\WithdrawRequest;
 use App\Repositories\BrandRepository;
@@ -31,7 +32,6 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Modules\Auction\app\Services\AuctionVendorWalletStatsService;
-use App\Enums\PagedList;
 
 class DashboardController extends BaseController
 {

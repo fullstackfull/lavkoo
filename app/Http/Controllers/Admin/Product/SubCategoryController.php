@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Product;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\SeoMetaInfoRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
+use App\Enums\PagedList;
 use App\Exports\CategoryListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\SubCategoryUpdateRequest;
@@ -19,7 +20,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use App\Enums\PagedList;
 
 class SubCategoryController extends BaseController
 {

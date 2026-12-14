@@ -8,6 +8,7 @@ use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\CategoryShippingCostRepositoryInterface;
 use App\Contracts\Repositories\ShippingMethodRepositoryInterface;
 use App\Contracts\Repositories\ShippingTypeRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeShippingToStaffCountries;
 use App\Http\Requests\Admin\ShippingMethodRequest;
@@ -22,7 +23,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Enums\PagedList;
 
 class ShippingMethodController extends BaseController
 {

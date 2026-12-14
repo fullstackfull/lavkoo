@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Customer;
 
+use App\Enums\PagedList;
 use App\Http\Requests\Admin\CustomerProfileUpdateRequest;
 use App\Enums\Address\AddressChannel;
 use App\Models\ShippingAddress;
@@ -50,7 +51,6 @@ use Modules\Auction\app\Enums\AuctionStatus;
 use Modules\Auction\app\Enums\WithdrawStatus;
 use Modules\Auction\app\Models\AuctionProduct;
 use Modules\Auction\app\Models\AuctionWithdraw;
-use App\Enums\PagedList;
 
 class CustomerController extends BaseController
 {

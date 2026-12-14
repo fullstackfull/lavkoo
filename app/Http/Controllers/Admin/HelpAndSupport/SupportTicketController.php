@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\HelpAndSupport;
 
 use App\Contracts\Repositories\SupportTicketConvRepositoryInterface;
 use App\Contracts\Repositories\SupportTicketRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\SupportTicketRequest;
 use App\Repositories\SupportTicketRepository;
@@ -13,7 +14,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
-use App\Enums\PagedList;
 
 class SupportTicketController extends BaseController
 {

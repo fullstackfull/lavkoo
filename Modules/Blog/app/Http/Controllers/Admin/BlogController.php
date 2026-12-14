@@ -3,6 +3,7 @@
 namespace Modules\Blog\app\Http\Controllers\Admin;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Traits\FileManagerTrait;
 use App\Traits\SettingsTrait;
@@ -22,7 +23,6 @@ use Modules\Blog\app\Models\BlogCategory;
 use Modules\Blog\app\Models\Blog;
 use Illuminate\Support\Str;
 use App\Models\Storage as StorageModel;
-use App\Enums\PagedList;
 
 class BlogController extends Controller
 {

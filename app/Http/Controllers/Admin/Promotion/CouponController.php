@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Promotion;
 use App\Contracts\Repositories\CouponRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
+use App\Enums\PagedList;
 use App\Exports\CouponListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeCouponsToStaffCountries;
@@ -23,7 +24,6 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use App\Enums\PagedList;
 
 class CouponController extends BaseController
 {

@@ -8,6 +8,7 @@ use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\ViewPaths\Admin\Review;
 use App\Exports\CustomerReviewListExport;
 use App\Http\Controllers\BaseController;
@@ -25,7 +26,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use App\Enums\PagedList;
 
 class ReviewController extends BaseController
 {

@@ -24,6 +24,7 @@ use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\WebConfigKey;
 use App\Events\ProductRequestStatusUpdateEvent;
 use App\Exports\ProductListExport;
@@ -66,7 +67,6 @@ use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Modules\TaxModule\app\Models\Taxable;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use App\Enums\PagedList;
 
 class ProductController extends BaseController
 {

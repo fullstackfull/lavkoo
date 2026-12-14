@@ -7,6 +7,7 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Contracts\Repositories\WithdrawalMethodRepositoryInterface;
 use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
+use App\Enums\PagedList;
 use App\Exports\VendorWithdrawRequest;
 use App\Http\Controllers\BaseController;
 use App\Services\VendorWalletService;
@@ -22,7 +23,6 @@ use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
-use App\Enums\PagedList;
 
 class WithdrawController extends BaseController
 {
