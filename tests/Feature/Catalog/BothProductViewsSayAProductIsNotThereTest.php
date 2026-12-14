@@ -62,11 +62,11 @@ class BothProductViewsSayAProductIsNotThereTest extends TestCase
         // exists for, and the reason it is named here rather than designed away.
         $this->createTaxModuleTables();
         $this->seedCatalog();
-        // Not decoration: the reviews list at the foot of this page is asked for `getWebConfig(name: 'pagination_limit')`, and
-        // `ReviewRepository::getListWhere()` declares `string|int $dataLimit`, so an installation where that setting is absent answers
-        // this page with a TypeError -- card #245's family, at a line it did not reach. That is a defect of its own and carded as one; it
-        // is set here so that the two tests below measure what they are for.
-        $this->setBusinessSetting('pagination_limit', '25');
+        // No page size is set here on purpose. The reviews list at the foot of this page used to be handed
+        // `getWebConfig(name: 'pagination_limit')` raw against a `string|int $dataLimit`, so an installation with no such row answered
+        // this page with a TypeError and a size had to be stored before these cases could measure anything. Card #286 gave that setting
+        // one owner, which answers `PagedList::DEFAULT_DATA_LIMIT` where the row is absent, so the page now serves without it -- and
+        // these cases run on the installation that used to break, which is the harder one. Measured 2026-12-14: green without the row.
         $this->insertProduct(id: self::THEIR_INACTIVE_PRODUCT, name: 'Their own, off sale', status: 0, userId: self::THE_SELLER, addedBy: 'seller');
         $this->insertProduct(id: self::ANOTHER_SELLERS_PRODUCT, name: 'Somebody else\'s lamp', userId: 31, addedBy: 'seller');
         DB::table('sellers')->insert(['id' => 31, 'status' => 'approved']);
