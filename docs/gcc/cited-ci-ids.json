@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-13 23:48 UTC",
-    "asked_of_github": 2,
-    "ids_cited": 328,
+    "measured": "2026-12-14 04:04 UTC",
+    "asked_of_github": 8,
+    "ids_cited": 335,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -3928,11 +3928,28 @@
             "kind": "run",
             "repository": "fullstackfull/lavkoo",
             "name": "CI",
-            "status": "in_progress",
-            "conclusion": "",
+            "status": "completed",
+            "conclusion": "success",
             "head_sha": "59381c2b",
             "cited_in": [
                 "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "49193607120": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "41692031",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-e-wallets-loyalty-and-financial-records.md",
+                "axis-g-admin-panel-and-staff-permissions.md",
+                "axis-i-marketing-policies-and-operations.md",
+                "axis-j-flutter-customer-app.md",
+                "axis-k-flutter-seller-app.md",
+                "axis-l-gcc-20-super-admin.md"
             ]
         },
         "131221083251": {
@@ -6058,6 +6075,72 @@
             "run": "49173047884",
             "cited_in": [
                 "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151334395546": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MySQL 8.0 (concurrency)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "151334395760": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MariaDB 11.4.2 (concurrency)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "151334396059": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-k-flutter-seller-app.md"
+            ]
+        },
+        "151334396110": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-k-flutter-seller-app.md"
+            ]
+        },
+        "151334396118": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-k-flutter-seller-app.md"
+            ]
+        },
+        "151334396221": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-k-flutter-seller-app.md"
             ]
         }
     }
