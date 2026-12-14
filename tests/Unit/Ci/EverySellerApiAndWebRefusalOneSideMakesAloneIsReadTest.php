@@ -84,6 +84,19 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const ROLES = [
+        "v2/v3\tauth/LoginController.php::login\tright only: your_account_is_in_review_process" =>
+            'Two models of one state, not a missing check -- since card #307 put a credential check in front of the branch that says it. '
+            . '`RestAPI/v3/seller/auth/LoginController::login:113` now reads '
+            . '`elseif (isset($seller) && $seller[\'status\'] == \'pending\' && auth(\'seller\')->validate($data))`, so the sentence reaches only a '
+            . 'caller who has proved who they are; before that the branch stood in front of `attempt()` and answered whatever password was sent, which '
+            . 'told an unauthenticated caller that an address belongs to a seller awaiting approval. v2 has no such branch because its app has no '
+            . 'waiting screen to route to: it folds the state into the one sentence above. The vendor panel draws the same line, refusing the state '
+            . 'only after `Hash::check` has passed, which the admin/vendor register records as the line between an account-state message and a '
+            . 'credential oracle. `Tests\\Feature\\Security\\SellerStatusAccessTest` drives both answers.',
+        "v2/v3\tauth/LoginController.php::login\tright only: please-wait_for_admin_approval" =>
+            'The second half of the same sentence, built by the same branch at `RestAPI/v3/seller/auth/LoginController::login:115` and answered with '
+            . '`loginStatus: pending`, which is the part the seller app reads. `validate()` rather than `attempt()` there, so a seller who is not '
+            . 'approved is never signed in on the guard by being told to wait.',
         "v2/v3\tSellerController.php::withdraw_request\tleft only: Update your bank info first" =>
             'Two models of the same thing, not a missing check. `RestAPI/v2/seller/SellerController::withdraw_request:204` refuses a seller whose '
             . '`account_no` or `bank_name` column is null, because v2 keeps payout details on the seller row. `RestAPI/v3/seller/SellerController::withdraw_request:439` '
@@ -100,12 +113,12 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
     private const WORDINGS = [
         "v2/v3\tauth/LoginController.php::login\tleft only: Invalid credential or account no verified yet" =>
             'One sentence where v3 says three. `RestAPI/v2/seller/auth/LoginController::login:53` answers a single `auth-001` message for a missing '
-            . 'account, a wrong password and an unapproved one alike, so it is no enumeration oracle of any kind. v3\'s generic half is the next line; '
-            . 'v3\'s other two are filed under OPEN, because the branch that says them is reached before any password check.',
+            . 'account, a wrong password and an unapproved one alike, so it is no enumeration oracle of any kind. v3\'s generic half is the next line, '
+            . 'and its review sentence is filed under ROLES, behind the credential check card #307 put in front of it.',
         "v2/v3\tauth/LoginController.php::login\tright only: invalid_credential" =>
-            'v3\'s generic half, and the correct one: `RestAPI/v3/seller/auth/LoginController::login:126` answers `invalid_credential` for a missing '
-            . 'account, a wrong password, and a seller whose status is anything but approved or pending. The same posture as v2\'s single sentence, '
-            . 'spelled as a key.',
+            'v3\'s generic half, and the correct one: `RestAPI/v3/seller/auth/LoginController::login:122` answers `invalid_credential` for a missing '
+            . 'account, a wrong password -- a pending seller\'s included, since card #307 -- and a seller whose status is anything but approved or '
+            . 'pending. The same posture as v2\'s single sentence, spelled as a key.',
         "v2/v3\tauth/RegisterController.php::store\tleft only: Shop apply fail!" =>
             'v2\'s catch-all. `RestAPI/v2/seller/auth/RegisterController::store:80-82` wraps the whole registration in a try/catch, rolls the '
             . 'transaction back and answers this sentence on any exception. `RestAPI/v3/seller/auth/RegisterController::store` has no try/catch, so the '
@@ -200,16 +213,6 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const OPEN = [
-        "v2/v3\tauth/LoginController.php::login\tright only: your_account_is_in_review_process" =>
-            '`RestAPI/v3/seller/auth/LoginController::login:117` reads `elseif (isset($seller) && $seller[\'status\'] == \'pending\')`, and '
-            . '`auth(\'seller\')->attempt($data)` is inside the FIRST branch only -- so this sentence is answered whatever password was sent, and an '
-            . 'unauthenticated caller learns that an address belongs to a seller awaiting approval. The vendor panel refuses the same state only after '
-            . '`Hash::check` has passed, which the admin/vendor register records as the line between an account-state message and a credential oracle. '
-            . 'Card #307.',
-        "v2/v3\tauth/LoginController.php::login\tright only: please-wait_for_admin_approval" =>
-            'The second half of the same sentence, built by the same pre-password branch at '
-            . '`RestAPI/v3/seller/auth/LoginController::login:119` and answered with `loginStatus: pending`, which is the part the seller app reads. '
-            . 'Card #307.',
         "v2/v3\tSellerController.php::account_delete\tright only: please_make_sure_you_don`t_have_any_ongoing_order" =>
             '`RestAPI/v3/seller/SellerController::account_delete:686` refuses to close an account with an order of theirs in pending, confirmed, '
             . 'processing or out_for_delivery. `RestAPI/v2/seller/SellerController::account_delete:387-407` asks nothing at all: it resolves the token '

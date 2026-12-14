@@ -32,6 +32,12 @@ use Tests\TestCase;
  * access (balance-withdraw included) until someone happened to press suspend, the one transition that used to rotate the token. The web
  * sign-in gate looked up (email OR phone) but authenticated by email, so another seller's phone that spelled a pending seller's e-mail
  * address made the gate read the wrong row.
+ *
+ * The app's own sign-in named the state before it asked for the password: the `pending` branch of RestAPI/v3/seller/auth/LoginController
+ * stood in front of `attempt()`, so the review sentence and `loginStatus: pending` came back for any password, and the setup guide was
+ * written for any address that matched a seller row. The two sibling logins were read and make no such answer: the delivery man's
+ * (RestAPI/v2/delivery_man/auth/LoginController::login) folds "not active" and "wrong password" into one sentence, and the customer's
+ * (RestAPI/v1/auth/PassportAuthController::login) checks the credential first and names nothing but the throttle before it.
  */
 class SellerStatusAccessTest extends TestCase
 {
@@ -118,6 +124,27 @@ class SellerStatusAccessTest extends TestCase
     private function signInOnTheWeb(string $email, string $password = self::PASSWORD): TestResponse
     {
         return $this->post('/vendor/auth/login', ['email' => $email, 'password' => $password]);
+    }
+
+    private function signInOnTheApp(string $email = self::EMAIL, string $password = self::PASSWORD): TestResponse
+    {
+        return $this->postJson('/api/v3/seller/auth/login', ['email' => $email, 'password' => $password]);
+    }
+
+    private function shopFor(int $sellerId): void
+    {
+        DB::table('shops')->insert([
+            'seller_id' => $sellerId,
+            'author_type' => 'seller',
+            'name' => 'Shop ' . $sellerId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function setupGuideOf(int $sellerId): mixed
+    {
+        return DB::table('shops')->where('seller_id', $sellerId)->value('setup_guide_app');
     }
 
     private function assertToastedError(TestResponse $response, string $translationKey): void
@@ -317,5 +344,82 @@ class SellerStatusAccessTest extends TestCase
 
         $this->assertTrue($signedIn);
         $this->assertAuthenticatedAs(Seller::query()->findOrFail($sellerId), 'seller');
+    }
+
+    public function test_a_pending_seller_is_not_named_to_a_caller_who_does_not_know_the_password(): void
+    {
+        $this->seller(['status' => 'pending', 'email' => self::EMAIL]);
+
+        $response = $this->signInOnTheApp(password: 'Wrong1!password')->assertUnauthorized();
+
+        $this->assertSame('unauthorized', $response->json('loginStatus'));
+        $this->assertSame(translate('invalid_credential'), $response->json('errors.0.message'));
+    }
+
+    public function test_a_pending_address_and_an_address_nobody_holds_answer_the_same_without_the_password(): void
+    {
+        $this->seller(['status' => 'pending', 'email' => self::EMAIL]);
+
+        $pending = $this->signInOnTheApp(password: 'Wrong1!password');
+        $nobody = $this->signInOnTheApp(email: 'nobody@example.test', password: 'Wrong1!password');
+
+        $this->assertSame(401, $pending->getStatusCode());
+        $this->assertSame($nobody->getStatusCode(), $pending->getStatusCode());
+        $this->assertSame($nobody->json(), $pending->json(), 'the answer must not say which addresses belong to a seller');
+    }
+
+    public function test_a_pending_seller_who_proves_who_they_are_still_gets_the_review_sentence(): void
+    {
+        $this->seller(['status' => 'pending', 'email' => self::EMAIL]);
+
+        $response = $this->signInOnTheApp()->assertUnauthorized();
+
+        $this->assertSame('pending', $response->json('loginStatus'), 'the app reads this to route to its waiting screen');
+        $this->assertStringContainsString(translate('your_account_is_in_review_process'), (string) $response->json('errors.0.message'));
+        $this->assertGuest('seller');
+    }
+
+    #[DataProvider('statusesThatAreNotApproved')]
+    public function test_no_status_but_approved_is_handed_a_token_on_the_app(string $status): void
+    {
+        $this->seller(['status' => $status, 'email' => self::EMAIL]);
+
+        $response = $this->signInOnTheApp()->assertUnauthorized();
+
+        $this->assertNull($response->json('token'));
+        $this->assertGuest('seller');
+    }
+
+    public function test_an_approved_seller_signing_in_on_the_app_is_given_the_setup_guide(): void
+    {
+        $sellerId = $this->seller(['email' => self::EMAIL]);
+        $this->shopFor($sellerId);
+
+        $this->signInOnTheApp()->assertOk()->assertJsonStructure(['token']);
+
+        $this->assertSame(
+            ['shop_setup' => 0, 'add_new_product' => 0, 'order_setup' => 0, 'withdraw_setup' => 0, 'payment_information' => 0],
+            json_decode((string) $this->setupGuideOf($sellerId), true),
+        );
+    }
+
+    public function test_a_sign_in_that_fails_writes_no_setup_guide(): void
+    {
+        $sellerId = $this->seller(['status' => 'pending', 'email' => self::EMAIL]);
+        $this->shopFor($sellerId);
+
+        $this->signInOnTheApp(password: 'Wrong1!password')->assertUnauthorized();
+
+        $this->assertNull($this->setupGuideOf($sellerId), 'a caller who has proved nothing writes nothing');
+    }
+
+    public function test_a_seller_who_is_still_in_review_is_given_no_setup_guide(): void
+    {
+        $sellerId = $this->seller(['status' => 'pending', 'email' => self::EMAIL]);
+        $this->shopFor($sellerId);
+
+        $this->signInOnTheApp()->assertUnauthorized();
+
+        $this->assertNull($this->setupGuideOf($sellerId), 'the guide belongs to the sign-in that hands out a token');
     }
 }
