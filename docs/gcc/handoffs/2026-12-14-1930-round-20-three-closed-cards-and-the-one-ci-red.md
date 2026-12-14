@@ -109,12 +109,19 @@ rebuilt after #308: no drift.
    one push so that the run it starts is not cancelled by a second. **Nothing further is to be pushed to this branch until
    that run reports.**
 2. Round 20 then merges to main as PR 229, on that run's evidence, and not before it.
-3. **Card #310, opened by this pass and not started:** `HarnessColumnTypesMatchProductionTest` reads the shared fixtures in
-   `tests/Support` and **none of the 840 `Schema::create` calls across 336 test files** that build a table inline. Two of
-   them, `VendorPanelTestCase:123-124` and `VendorShopOwnershipTest:116-117`, build `setup_guide` and `setup_guide_app` as
-   `->text()` where production declares `->json()` -- a divergence of the exact shape the guard's own rule 2 names. The cost
-   is no longer hypothetical: a `text` column does not renormalise keys, so an inline fixture of the wrong kind **hides** the
-   failure this pass just fixed, and the test that found it only found it because its own fixture was faithful.
+3. **Card #310, opened by this pass and not started**, with a correction of my own first reading of it. I first wrote that
+   nothing reads the tables a single test file builds inline. **That was wrong.**
+   `InlineTablesDoNotDivergeFurtherFromProductionTest` reads exactly those, as a census of **316 divergences over 119 files**
+   whose per-file counts may fall and never rise, and both files below are in it. Nothing was unseen.
+   What this pass adds is a **second cost** for one of that census's four named groups. Its own reason for caring about
+   *"31 `text` and 1 `longText` where production declares `json`"* is that MySQL validates a `json` column and refuses what
+   does not parse. This red is the other direction: a `text` column does not **normalise** an object's keys and a `json`
+   column does, so a fixture of the wrong kind **hides** an order-sensitive assertion MySQL would fail. Measured with the
+   census's own scanner: **32 declarations across 23 files and 19 distinct columns** -- widest
+   `withdraw_requests.withdrawal_method_fields` (5 files), `chattings.attachment` (3), `reviews.attachment` (3), and
+   `shops.setup_guide`/`setup_guide_app` (2 each, in `VendorPanelTestCase:123-124` and `VendorShopOwnershipTest:116-117`).
+   The caution the card carries: the conversion is not purely mechanical, because a real `json` column makes MySQL and
+   MariaDB validate every write, so each column must be read against what the tests write before its declaration changes.
 4. The 358-key spelling backlog (#298's family) is still open.
 
 ## First executable next step

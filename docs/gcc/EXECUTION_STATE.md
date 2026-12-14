@@ -15330,13 +15330,27 @@ read from a file or from rendered HTML rather than through a column (`OverlayDep
 `TheRecordedShapesAreCurrentTest`, `AdvancedSearchResultPartialTest`). No census was built, because a census of one row is a
 sentence.
 
-**The gap this leaves is card #310, opened and not started.** `HarnessColumnTypesMatchProductionTest` says of itself that it
-reads the shared fixtures in `tests/Support` and not the tables a single test file builds inline. Measured this pass:
-**840 `Schema::create` calls across 336 test files**. Two of them -- `VendorPanelTestCase:123-124` and
-`VendorShopOwnershipTest:116-117` -- build `setup_guide` and `setup_guide_app` as `->text()` where production declares
-`->json()`, which is rule 2 of that guard's own statement ("a text where production has a `json`"). The cost is now measured
-rather than argued: **a `text` column does not renormalise keys**, so an inline fixture of the wrong kind HIDES this failure,
-and this test found it only because its own fixture (`BuildsSellerMarketWorld:489-490`) is faithful.
+**Card #310, opened by this pass and not started -- and a correction of my own first reading of it.** I first wrote that
+nothing reads the tables a single test file builds inline, on the strength of
+`HarnessColumnTypesMatchProductionTest`'s own sentence saying it reads only `tests/Support`. **That was wrong**, and the
+shared scanner says so in its first paragraph: `InlineTablesDoNotDivergeFurtherFromProductionTest` asks the same question of
+the inline tables. It is a CENSUS rather than an inventory -- **316 divergences over 119 files**, each file's count a ceiling
+that may fall and never rise -- and `VendorPanelTestCase` (4) and `VendorShopOwnershipTest` (2) are both in it. The two
+`setup_guide` pairs are counted. Nothing was unseen.
+
+What this pass adds is a **second cost for one of its four named groups**. The census's paragraph on
+*"31 `text` and 1 `longText` where production declares `json`"* gives one reason to care: MySQL validates a `json` column and
+refuses what does not parse, so a `text` fixture takes a row production would reject. This red is the other direction --
+**a `text` column does not NORMALISE an object's keys, and a `json` column does** -- so an inline fixture of the wrong kind
+does not merely accept too much, it **hides** an order-sensitive assertion that MySQL would fail. This test caught it only
+because its own fixture (`BuildsSellerMarketWorld:489-490`) is faithful.
+
+The group was measured exactly, with the census's own scanner: **32 declarations across 23 files and 19 distinct columns**,
+31 `text` and 1 `longText`. The widest are `withdraw_requests.withdrawal_method_fields` (5 files),
+`chattings.attachment` (3) and `reviews.attachment` (3). It is the obvious next closure increment and now has a measured
+reason to be one -- with one caution written into the card: the conversion is not purely mechanical, because turning a
+fixture column into a real `json` makes MySQL and MariaDB validate every write to it, so each column must be read against
+what the tests actually write before its declaration changes.
 
 **Net:** `tests/Feature/Catalog Security Storefront Wallet tests/Unit/Architecture Ci Localization`, as
 `which_tests_name.php` named it -- **13,980 tests, 141,230 assertions, 0 failures, 174 skipped**, 1 PHPUnit deprecation, 55:57.
