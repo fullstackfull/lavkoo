@@ -14502,3 +14502,60 @@ the interval the second code is. That is the HTTP-level driver for the whole car
 configuration-endpoint and digital-files net. 0 failures anywhere. Four gates green on `dc14aeaa`.
 
 **Next task for #288:** nothing. The card is closed. Its successor is **#289**, the float in the remaining-time message.
+
+---
+
+## Round 20, eighth pass — whole seconds, not 29.998738 of them (card #289)
+
+**Head at the end of this pass: `563f43cbeb1bd56fe5133fbd371c4b38749c2eb9`**, read back from GitHub and EQUAL to local.
+71 commits ahead of `origin/main` (`47b612a9`). Working tree clean.
+
+**The measurement.** Carbon 3.12.3 signs and FLOATS `Carbon::parse($row->created_at)->diffInSeconds()`. Measured with
+`php -r` on a row written thirty seconds earlier: `float(30.001262)`. So the fourteen hand-written remainders
+`$interval - $elapsed` were `29.998738`, and:
+
+| what the site did with it | sites | what a customer got |
+| --- | --- | --- |
+| concatenated it into a sentence | 5 | "please try again after **29.998738** seconds" |
+| `CarbonInterval::seconds(...)->cascade()->forHumans()` | 9 | "**29** seconds", for a wait of nearly thirty — obey it and the gate is still shut |
+
+The five: `RestAPI/v1/auth/CustomerAPIAuthController` (three), `Customer/Auth/CustomerAuthController`,
+`Customer/Auth/SocialAuthController` (two).
+
+**Built.** `OneTimeCodeResendInterval::remainingSecondsAfter(mixed $issuedAt): int` and `tooSoonAfter(mixed $issuedAt): bool`.
+`remainingSecondsAfter` rounds **up** — the gate opens when the elapsed count REACHES the interval, so 29.998738 is a wait of
+thirty whole seconds and truncating it to 29 is the one answer that lies. `tooSoonAfter` keeps the `<` all fourteen sites
+compared with, so **which requests are refused does not move**: at an elapsed count of exactly the interval the measurement
+is a hair negative (`-1.9999999999243E-5`) and the gate opens, as before. Carbon's sign is kept rather than taken as an
+absolute: a future-dated row still reads as more than the interval, exactly as the replaced arithmetic did.
+
+**One deliberate loosening**, driven and recorded in the method's own docblock: a row with NO issue time answers nought
+instead of the full interval. `Carbon::parse(null)` and `Carbon::parse('')` both return the present moment (measured), so
+the replaced arithmetic read such a row as "issued just now" on every call and the code could never be asked for again —
+and only a resend would write the missing timestamp. The attempt counter is a separate gate and is untouched.
+
+**Left alone, now named.** Seven reads of the same setting ask whether `maximum_otp_hit` attempts all landed inside this
+window, which arms a temporary block. `THE_FILES_THAT_MAY_STILL_MEASURE_THE_WINDOW` in the census lists their five files
+with the reason, and the census FAILS if one of them stops doing it — so the exemption cannot quietly become stale.
+
+**Tidied with it:** two interval assignments that nothing read any more (`OrderController:885`, `WebController:1717`), the
+two stale `//minute` and `//second` comments on the live assignments, and one `use Carbon\Carbon;` left unused in
+`RestAPI/v1/auth/ForgotPasswordController`.
+
+**Driven.** `OneTimeCodeResendIntervalTest` 21 tests / 34 assertions (8 new);
+`EveryResendIntervalComesFromTheOneOwnerTest` 7 / 26 (2 new). Five teeth, each restored from a byte snapshot with
+`md5sum -c` OK afterwards:
+
+| tooth | failures |
+| --- | --- |
+| the remainder is truncated again instead of rounded up | 3 |
+| the row with no issue time loses its guard | 2 |
+| the gate closes on a code issued exactly the interval ago | 6 |
+| the remainder is handed back as a float | 7 |
+| one gate works the arithmetic out by hand again | 1 — the census |
+
+**Nets.** 616 tests / 2,876 assertions / 9 skipped on the one-time-code, customer-auth, registration, marketing and
+storefront-sign-in net plus `tests/Unit/Security`; 567 / 2,372 / 150 skipped on `tests/Unit/Architecture`; 53 / 227 on the
+configuration-endpoint net. 0 failures. Four gates green on `563f43cb`.
+
+**Next task for #289:** nothing. The card is closed.
