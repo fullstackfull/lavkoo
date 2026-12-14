@@ -22,7 +22,10 @@ use Tests\TestCase;
  * `RestAPI\v3\seller\OrderController` with `$order['payment_status'] == 'paid' && $request['payment_status'] != 'paid'`. The third,
  * `RestAPI\v2\seller\OrderController::update_payment_status`, validated the word, scoped the lookup to the seller, and then wrote
  * whichever of the two was posted. The admin's own right to do it is a deliberate role difference, asserted below so this change cannot be
- * read as having tightened every surface.
+ * read as having tightened every surface. What the admin's half OWES, because it is the only surface that can take a recorded payment
+ * back out of the record, is a line saying who did it: that is
+ * {@see \Tests\Feature\Security\AnOrderUnPaidByHandRecordsItselfTest}, and the reason the power stays is in
+ * {@see \App\Services\Fulfillment\OrderPaymentStatusByHand}.
  *
  * **What an un-paid order costs, in the two places that read the column and act on it.**
  *

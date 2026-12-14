@@ -27,6 +27,7 @@ use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Fulfillment\OrderPaymentStatusByHand;
 use App\Services\OrderAddressUpdateService;
 use App\Services\OrderEditReturnAmountService;
 use App\Services\OrderEditService;
@@ -1120,7 +1121,16 @@ class OrderController extends BaseController
                 'message' => translate('Please confirm the offline payment information before editing this order.'),
             ]);
         }
-        $this->orderRepo->update(id: $request['id'], data: ['payment_status' => $request['payment_status']]);
+        // G-14: the change records itself. This panel is the ONLY surface that can put a paid order back to unpaid -- the shop's three
+        // surfaces each refuse it -- and the trail said nothing about it, because `Order` is in no subject map an observer watches. Who
+        // may do this and why the power stays is in `OrderPaymentStatusByHand`; whether a line that cannot be written may STOP the
+        // correction is the operator's, and it ships as it is today.
+        app(OrderPaymentStatusByHand::class)->change(
+            order: $order,
+            to: $request['payment_status'],
+            write: fn (): mixed => $this->orderRepo->update(id: $request['id'], data: ['payment_status' => $request['payment_status']]),
+        );
+
         return response()->json([
             'status' => 1,
             'message' => translate('status_change_successfully')
