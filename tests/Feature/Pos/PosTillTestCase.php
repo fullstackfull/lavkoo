@@ -72,7 +72,9 @@ abstract class PosTillTestCase extends TestCase
         ]);
 
         $this->createPosStoreTables();
-        DB::table('sellers')->insert(['id' => self::SELLER_ID, 'f_name' => 'Vendor', 'status' => 'approved']);
+        // `pos_status` is the seller's half of what `vendor.till` asks of every `vendor/pos/*` route; it defaults to 0, as
+        // production's column does, so a till world states that the till is open to this seller.
+        DB::table('sellers')->insert(['id' => self::SELLER_ID, 'f_name' => 'Vendor', 'status' => 'approved', 'pos_status' => 1]);
         DB::table('shops')->insert(['id' => 2, 'seller_id' => self::SELLER_ID, 'author_type' => 'vendor', 'name' => 'Vendor shop']);
 
         app()->setLocale('en');

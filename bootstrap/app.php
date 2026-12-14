@@ -183,6 +183,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'money.market' => \App\Http\Middleware\ScopeMoneyToMarket::class,
             // Asks an employee to type their own password again before an action that changes who may do what (G-14). Off by default.
             'admin_step_up' => \App\Http\Middleware\EnsureAdminStepUp::class,
+            // The vendor panel's till, which two switches open: the platform's `seller_pos` and the seller's own `pos_status`.
+            // Adopted by the whole `pos` route group, because the controller that read them only warned and served the till anyway.
+            'vendor.till' => \App\Http\Middleware\EnsureTheTillIsOpenToThisSeller::class,
         ]);
     })
     // The schedule itself lives in App\Console\ScheduleDefinition, so the monitoring page can

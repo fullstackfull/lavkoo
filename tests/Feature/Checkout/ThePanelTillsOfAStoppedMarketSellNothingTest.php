@@ -58,7 +58,7 @@ class ThePanelTillsOfAStoppedMarketSellNothingTest extends TestCase
         $this->createPosStoreTables();
         $this->addTheMarketColumn();
 
-        DB::table('sellers')->insert(['id' => self::VENDOR, 'f_name' => 'Vendor', 'status' => 'approved']);
+        DB::table('sellers')->insert(['id' => self::VENDOR, 'f_name' => 'Vendor', 'status' => 'approved', 'pos_status' => 1]);
         DB::table('shops')->insert(['id' => 2, 'seller_id' => self::VENDOR, 'author_type' => 'vendor', 'name' => 'Vendor shop']);
         Cache::flush();
     }

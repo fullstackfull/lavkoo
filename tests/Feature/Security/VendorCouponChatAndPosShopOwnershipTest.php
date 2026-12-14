@@ -181,7 +181,6 @@ class VendorCouponChatAndPosShopOwnershipTest extends VendorPanelTestCase
         Schema::table('sellers', static function (Blueprint $table): void {
             $table->string('country_code')->nullable();
         });
-        DB::table('business_settings')->insert(['type' => 'seller_pos', 'value' => '1']);
         Schema::create('colors', static function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable();

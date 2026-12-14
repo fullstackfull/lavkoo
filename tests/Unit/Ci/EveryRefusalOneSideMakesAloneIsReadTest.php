@@ -135,8 +135,6 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const OPEN = [
-        "POS/POSController.php::index\tright only: access_denied!!" =>
-            'The side that has the words does not enforce them. `Vendor/POS/POSController::index` shows `ToastMagic::warning(translate(\'access_denied!!\'))` when `$vendor[\'pos_status\'] == 0 || getWebConfig(\'seller_pos\') == 0` and then returns the till view anyway; the route group carries only `[\'seller\',\'seller_staff_access\',\'seller_panel_market\']`, and `pos_status` DEFAULTS to 0 for every seller (`2022_02_01_214654_add_pos_status_to_sellers_table`). The admin has no such switch, correctly: the platform\'s own till is not gated per seller. Card: the vendor till switch that warns and then grants access.',
         "Order/OrderController.php::updatePaymentStatus\tright only: when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid" =>
             '`Admin/Order/OrderController::updatePaymentStatus` is the only surface that can put a paid order back to unpaid, and whether it should be able to is an owner\'s question, not a session\'s -- `Vendor/Order/OrderController::updatePaymentStatus` refuses it, and so do the seller app and both API versions. Card #283, and OPEN-FINANCIAL-DECISIONS.md.',
     ];

@@ -18,7 +18,6 @@ use App\Exceptions\OrderMixesSellingCompaniesException;
 use App\Exceptions\PosSaleReplayedException;
 use App\Exceptions\WalletDebitRefusedException;
 use App\Http\Controllers\Controller;
-use App\Models\BusinessSetting;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -710,8 +709,9 @@ class POSController extends Controller
     public function get_invoice(Request $request):JsonResponse
     {
         $seller = $request->seller;
-        $seller_pos = BusinessSetting::where('type', 'seller_pos')->first()->value;
-        if ($seller->pos_status == 0 || $seller_pos == 0) {
+        // `BusinessSetting::where(...)->first()->value` was a 500 wherever the row is not installed, which is #245's family:
+        // `getWebConfig` answers null for a missing row, and null == 0 holds, so the till is refused rather than crashed.
+        if ($seller->pos_status == 0 || getWebConfig(name: 'seller_pos') == 0) {
             return response()->json(['message' => translate('access_Denied')], 403);
         }
 

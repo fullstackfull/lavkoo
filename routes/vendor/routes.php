@@ -115,7 +115,9 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::get('real-time-activities', 'getRealTimeActivities')->name('real-time-activities');
                 });
             });
-            Route::group(['prefix' => 'pos', 'as' => 'pos.'], function () {
+            // Two switches open this group and nothing inside it asks again: the platform's `seller_pos` and the
+            // seller's own `pos_status`. `pos_status` defaults to 0, so a newly approved seller has no till.
+            Route::group(['prefix' => 'pos', 'as' => 'pos.', 'middleware' => ['vendor.till']], function () {
                 Route::controller(POSController::class)->group(function () {
                     Route::get(POS::INDEX[URI], 'index')->name('index');
                     Route::any(POS::CHANGE_CUSTOMER[URI], 'changeCustomer')->name('change-customer');

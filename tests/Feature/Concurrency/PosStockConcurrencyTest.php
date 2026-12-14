@@ -38,7 +38,7 @@ class PosStockConcurrencyTest extends TestCase
         $this->rememberLanguageFiles();
         Http::preventStrayRequests();
         $this->createPosStoreTables();
-        DB::table('sellers')->insert(['id' => 7, 'f_name' => 'Vendor', 'status' => 'approved']);
+        DB::table('sellers')->insert(['id' => 7, 'f_name' => 'Vendor', 'status' => 'approved', 'pos_status' => 1]);
         DB::table('shops')->insert(['id' => 2, 'seller_id' => 7, 'author_type' => 'vendor', 'name' => 'Vendor shop']);
     }
 

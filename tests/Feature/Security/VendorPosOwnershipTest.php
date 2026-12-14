@@ -209,7 +209,6 @@ class VendorPosOwnershipTest extends VendorPanelTestCase
     #[DataProvider('ordersOfAnyShop')]
     public function test_the_point_of_sale_has_no_order_details_route_that_reads_an_order_by_its_id(int $orderId): void
     {
-        DB::table('business_settings')->insert(['type' => 'seller_pos', 'value' => '1']);
         Cache::flush();
         DB::table('orders')->insert([
             ['id' => 100001, 'seller_is' => 'seller', 'seller_id' => self::SELLER, 'created_at' => now(), 'updated_at' => now()],
