@@ -13400,6 +13400,70 @@ run was live, because it scans the WORKING TREE and a live run writes through it
 API are exactly the nine this test records" after card 271 cut the list from nine to five. It now counts the list itself,
 so it cannot say a number the list does not hold.
 
+## Round 19, hundred and sixty-second pass -- the route no census asked about, because it had no credential to ask for
+
+The pass before this one bound the signed barcode sheet. This one answers the question that pass raised and did not settle:
+how a product read of the seller API went through the entire market-bound programme without any census naming it.
+
+**Because a route with no credential is skipped by every case that counts.** `SellerMarketGateCoversTheWholeSellerApiTest`
+reads the routing table and asks, of each route, whether it carries the market gate; but it asks that only of routes that
+carry the TOKEN gate, because the market gate reads the principal the token gate puts on the request, and a gate with no
+principal to read is no gate. Both census cases open with the same `continue`, and so did the count. A route with neither
+gate therefore fell through all three, and the sheet is exactly that route: `signed:relative` and nothing else.
+
+**Measured, by running the case with an empty list and reading the failure.** Nine routes reach `api/v3/seller` with no
+seller credential at all:
+
+    POST     api/v3/seller/auth/login                      the door: it is how a credential is got
+    POST     api/v3/seller/auth/forgot-password            |
+    POST     api/v3/seller/auth/verify-otp                 |  each inside `throttle:auth`, three attempts a minute
+    PUT      api/v3/seller/auth/reset-password             |  per source address by default
+    POST     api/v3/seller/auth/firebase-auth-token-store  |
+    POST     api/v3/seller/auth/firebase-auth-verify       |
+    POST     api/v3/seller/auth/check-vendor-exist-info    |
+    POST     api/v3/seller/registration                    the door that CREATES a shop -- and carries no throttle of its own
+    GET|HEAD api/v3/seller/products/barcode/sheet          the signed link, bound to the shop's grant by the pass before this
+
+It had to be measured by running a case rather than by reading the file, because `php artisan route:list` cannot run in
+this container at all: `AppServiceProvider` reads settings from the database at boot, so outside the test harness the
+route table is unreadable (`SQLSTATE[HY000] [2002] Connection refused`, and with the testing env `no such table:
+business_settings`). A hand-rolled parser of the route file was tried first and gave a WRONG answer -- it never popped
+`Route::group` from its stack, so the one route that sits outside every group, the sheet at line 92, was not reported.
+The harness is the only thing in this repository that can read its own routing table, so the harness measures it.
+
+**The partition, which is the actual guard.** `test_every_route_of_this_api_is_counted_by_one_of_the_three_lists` asserts
+that the size of the table IS the routes inside the gate plus the two recorded lists:
+
+    265 routes  =  236 inside the market gate  +  20 named exceptions  +  9 with no credential
+
+so a route added anywhere now fails a case by name, whichever bucket its author forgot. (The `235 gated` recorded earlier
+in the K-09.2 row was true when it was measured: the VAT report route gained the gate afterwards, which is the one that
+moved.)
+
+**Two mutations, each applied alone, the route file restored byte-identical after each and the class re-run green:**
+
+- an ungated route added to the file -- the new case failed naming `GET|HEAD api/v3/seller/products/barcode/mutation-probe`,
+  and the partition failed 265 against 266;
+- `seller_api_auth` added to the sheet's own route -- the two lists failed in OPPOSITE directions, the sheet arriving in
+  the authenticated-exception list and leaving the credential-less one, which is the measurement that the two lists are
+  complementary and not merely both present.
+
+**Two findings measured off the same route table, recorded as cards and NOT taken here**, because neither is this card and
+both change what a request is answered:
+
+- the operator-facing policy `api_requests_per_minute` (default 3,000) is read only by the `global` rate limiter, and
+  `throttle:global` is declared by no route in the repository -- the single hit is a comment. The `api` middleware group
+  carries the literal `throttle:3000,1` instead, so the operator's number moves nothing. Its limiter also has no `->by()`,
+  which would make it one bucket for the whole platform while its own label says `per_client`.
+- seller account creation carries no throttle on EITHER API version: both `POST api/v3/seller/registration` and
+  `POST api/v2/seller/registration` sit in a group that declares no middleware, one line below the `auth` group whose own
+  comment calls itself a brute-force target. All three customer and delivery-man account doors sit inside `throttle:auth`,
+  and the customer file's comment calls the API ceiling "effectively none".
+
+**Checks.** The class: 11 tests / 11 assertions / 0 failures / 3 skipped (the VAT cases, which need a real engine) /
+00:01.227. The net names `tests/Unit/Ci` for a change to a test file; with the census class and the nullability register
+it reads: **430 tests / 76,810 assertions / 0 failures / 3 skipped / 00:51.077**.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
