@@ -281,7 +281,7 @@
                             {{ translate('meta_Description') }}
                             <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
                                   data-bs-placement="top"
-                                  title="{{ translate('write_a_short_description_of_the_category.').' '.translate('this_description_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_category_link_on_social_platforms') .' [ '. translate('character_Limit') }} : 160 ]">
+                                  title="{{ translate('write_a_short_description_of_the_category').' '.translate('this_description_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_category_link_on_social_platforms') .' [ '. translate('character_Limit') }} : 160 ]">
                             <i class="fi fi-sr-info d-flex"></i>
                         </span>
                         </label>

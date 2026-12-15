@@ -677,7 +677,7 @@ class SellerController extends Controller
             'cm_firebase_token' => $request['cm_firebase_token'],
         ]);
 
-        return response()->json(['message' => translate('successfully updated!')], 200);
+        return response()->json(['message' => translate('successfully_updated')], 200);
     }
 
     public function account_delete(Request $request): JsonResponse

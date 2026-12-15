@@ -167,7 +167,7 @@
                                         {{ translate('please_specify_the_vat_rate_while_creating_a_category_from') }}
                                         <a href="{{ route('admin.category.view') }}" target="_blank"
                                            class="text-decoration-underline fw-semibold">
-                                            {{ translate('category_list.') }}
+                                            {{ translate('Category_List') }}
                                         </a>
                                         {{ translate('if_you_already_created_category_without_vat_then_go_to_category_edit_&_update_vat.') }}
                                     </span>

@@ -113,7 +113,7 @@ class RecaptchaService
         } else if (strtolower(session($session)) != strtolower($request['default_captcha_value'])) {
             return [
                 'status' => false,
-                'message' => translate('ReCAPTCHA_failed.'),
+                'message' => translate('ReCAPTCHA_Failed'),
             ];
         }
 

@@ -72,7 +72,7 @@ class ShopViewController extends Controller
         }
 
         if (getWebConfig(name: 'business_mode') == 'single' && $shop['author_type'] != 'admin') {
-            Toastr::error(translate('access_denied!!'));
+            Toastr::error(translate('access_Denied'));
             return redirect()->route('home');
         }
 
@@ -135,7 +135,7 @@ class ShopViewController extends Controller
         }
 
         if ($shop['author_type'] != 'admin' && $businessMode == 'single') {
-            Toastr::error(translate('access_denied!!'));
+            Toastr::error(translate('access_Denied'));
             return back();
         }
 

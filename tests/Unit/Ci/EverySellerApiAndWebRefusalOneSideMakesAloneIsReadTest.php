@@ -223,13 +223,6 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
             . '`$this->recordNotFound(code: \'order-details\', message: \'not_found\')` -- the key is the helper\'s argument, which the census cannot '
             . 'read. `RestAPI/v3/seller/RefundController:113-117` builds the same `order-details`/`not_found` 404 inline, and additionally narrows by '
             . 'the markets the token was granted (card #263).',
-        "v2/v3\tSellerController.php::shop_info_update\tleft only: Shop info updated successfully!" =>
-            'One success sentence, two spellings. `RestAPI/v2/seller/SellerController::shop_info_update:149` answers '
-            . '`translate(\'Shop info updated successfully!\')`, with spaces and a bang in the key itself; v3 answers the underscored key. #298\'s '
-            . 'spelling family, and a report rather than a refusal either way.',
-        "v2/v3\tSellerController.php::shop_info_update\tright only: Shop_info_updated_successfully" =>
-            'The other spelling of the same sentence: `RestAPI/v3/seller/SellerController::shop_info_update:337`, which its '
-            . '`shop_info_update_second_step` twin at :361 answers too.',
         "v2/v3\tSellerController.php::withdraw_request\tleft only: invalid_withdraw_request" =>
             'The lowercase spelling of one key. `RestAPI/v2/seller/SellerController::withdraw_request` refuses a withdrawal method the platform does '
             . 'not offer vendors with `invalid_withdraw_request`; v3 refuses the same thing with the capitalised spelling in the next line. One key, '

@@ -188,8 +188,8 @@ class ProductController extends Controller
             'category_id.required'              => translate('category is required!'),
             'digital_file_ready.required_if'    => translate('Ready_product_upload_is_required!'),
             'digital_product_type.required_if'  => translate('digital_product_type_is_required!'),
-            'shipping_cost.required_if'         => translate('Shipping Cost is required!'),
-            'images.required'                   => translate('Product images is required!'),
+            'shipping_cost.required_if'         => translate('shipping_cost_is_required'),
+            'images.required'                   => translate('product_images_is_required'),
             // The field is `thumbnail` here and `image` in the panel's own add form, whose message array this one was copied
             // from ({@see \App\Http\Requests\ProductAddRequest}). Under the panel's name the key matched no rule, so the one
             // sentence written for this refusal was never shown: a seller who posted no thumbnail got Laravel's own English.

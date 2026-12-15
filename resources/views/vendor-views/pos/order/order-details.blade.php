@@ -609,7 +609,7 @@
         </div>
     </div>
 
-    <span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status.') }}"
+    <span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') }}"
           data-message="{{ translate('you_want_to_change_this_payment_status').'?' }}"></span>
     <span id="payment-status-alert-message" data-message="{{ translate('you_can_not_change_the_payment_status_after_paid') }}"></span>
     <span id="message-status-title-text" data-text="{{ translate("are_you_sure_change_this") }}"></span>

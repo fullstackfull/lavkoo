@@ -25,7 +25,7 @@
             <div class="collapse mt-3 show" id="collapseInhouseSetup_01">
                 <div class="card card-body">
                     <p class="fs-12">
-                        {{ translate('this_store_availability_option_allows_you_to_show_or_hide_your_store_and_its_products_from_customers.') }}
+                        {{ translate('this_store_availability_option_allows_you_to_show_or_hide_your_store_and_its_products_from_customers') }}
                         {{ translate('if_you_turn_the_status_off,_customers_will_no_longer_see_your_store_and_products_in_the_available_listings.') }}
                     </p>
                 </div>

@@ -106,7 +106,7 @@
                             {{ translate('Vacation_Note') }}
                             <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top"
                                 aria-label="{{ translate('Vacation_Note') }}"
-                                data-bs-title="{{ translate('Add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode.') }}">
+                                data-bs-title="{{ translate('add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode') }}">
                                 <i class="fi fi-sr-info"></i>
                             </span>
                         </label>

@@ -100,8 +100,10 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'The success sentence, spelled generically by `Admin/Shipping/ShippingMethodController::add`. Its own refusal is `translate($refusal)` -- a key built at runtime, which the census cannot read, so this row understates what that method says.',
         "Shipping/ShippingMethodController.php::add\tright only: Order_wise_shipping_method_added_successfully" =>
             'The same sentence spelled specifically by `Vendor/Shipping/ShippingMethodController::add`, which has no ownership question to ask: it writes a row of the seller\'s own.',
-        "Shipping/ShippingMethodController.php::updateStatus\tleft only: Status_updated_successfully!" =>
-            'The success sentence of `Admin/Shipping/ShippingMethodController::updateStatus`, generic where the vendor\'s names the method.',
+        "Shipping/ShippingMethodController.php::updateStatus\tleft only: Status_updated_successfully" =>
+            'The success sentence of `Admin/Shipping/ShippingMethodController::updateStatus`, generic where the vendor\'s names the method. The key '
+            . 'lost its bang in the 4/7 spelling pass: `ae` holds `Status_updated_successfully!` in English and `Status_updated_successfully` in '
+            . 'Arabic, so that reader gains their own language. The asymmetry is unchanged -- only this side\'s spelling of it moved.',
         "Shipping/ShippingMethodController.php::updateStatus\tright only: Shipping_method_status_updated_successfully" =>
             'The vendor\'s spelling of the same sentence in `Vendor/Shipping/ShippingMethodController::updateStatus`, after the ownership question filed under ROLES.',
         "Shipping/ShippingMethodController.php::update\tleft only: successfully_updated" =>

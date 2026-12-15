@@ -3,7 +3,7 @@
         <div class="mb-20">
            <h2 class="mb-1">{{ translate('Product_Preview_File') }}</h2>
            <p class="fs-12 mb-0">
-               {{ translate('Upload_a_short_preview.') }}
+               {{ translate('Upload_a_short_preview') }}
                <span class="text-info">{{ translate('Pdf,_Mp4,_Mp3,_size_:_Max_10_MB') }}</span>
            </p>
         </div>

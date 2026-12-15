@@ -642,8 +642,8 @@ class ProductController extends Controller
             'category_id.required' => translate('category is required!'),
             'digital_product_type.required_if' => translate('digital_product_type_is_required!'),
             'digital_file_ready.required_if' => translate('Ready_product_upload_is_required!'),
-            'shipping_cost.required_if' => translate('Shipping Cost is required!'),
-            'images.required' => translate('Product images is required!'),
+            'shipping_cost.required_if' => translate('shipping_cost_is_required'),
+            'images.required' => translate('product_images_is_required'),
             // `thumbnail` is this validator's field; `image` is the panel add form's, whose message array both seller API versions
             // copied. Under that name the key matched no rule and the sentence was never shown.
             'thumbnail.required' => translate('Product thumbnail is required!'),

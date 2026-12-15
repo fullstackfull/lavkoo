@@ -36,14 +36,14 @@
                         </div>
                         <div class="col-sm-6 col-md-3" id="from_div">
                             <div>
-                                <label class="mb-2">{{ translate('start Date') }}</label>
+                                <label class="mb-2">{{ translate('Start_Date') }}</label>
                                 <input type="date" name="from" value="{{ $from}}" id="from_date"
                                        class="form-control __form-control">
                             </div>
                         </div>
                         <div class="col-sm-6 col-md-3" id="to_div">
                             <div>
-                                <label class="mb-2">{{ translate('end Date') }}</label>
+                                <label class="mb-2">{{ translate('End_Date') }}</label>
                                 <input type="date" value="{{ $to}}" name="to" id="to_date"
                                        class="form-control __form-control">
                             </div>

@@ -64,7 +64,7 @@
                                 <span class="short_text" data-maxlength="298"
                                       data-see-more-text="{{ translate('See_More') }}"
                                       data-see-less-text="{{ translate('See_Less') }}">
-                                    {{ $review->comment ?? translate('No comment found') }}
+                                    {{ $review->comment ?? translate('no_comment_found') }}
                                 </span>
                             @if (Str::length($review?->comment ?? '') > 200)
                                 <a href="javascript:"

@@ -48,7 +48,7 @@
                                                     {{ translate('inhouse_shipping') }}
                                                 </label>
                                                 <p class="fs-12 mb-3">
-                                                    {{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method.') }}
+                                                    {{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method') }}
                                                 </p>
                                             </div>
                                         </div>
@@ -73,7 +73,7 @@
                                                     {{ translate('vendor_wise_shipping') }}
                                                 </label>
                                                 <p class="fs-12 mb-3">
-                                                    {{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method.') }}
+                                                    {{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method') }}
                                                 </p>
                                             </div>
                                         </div>
@@ -99,7 +99,7 @@
                 <div class="mb-4">
                     <h3 class="text-capitalize">{{ translate('Shipping_Methods') }}</h3>
                     <p class="mb-0 fs-12">
-                        {{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method.') }}
+                        {{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method') }}
                     </p>
                 </div>
                 <div class="p-12 p-sm-20 bg-section rounded">

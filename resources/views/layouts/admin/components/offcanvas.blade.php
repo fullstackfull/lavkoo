@@ -50,7 +50,7 @@
                                                 <input class="form-check-input radio--input" type="radio" name="inlineRadioOptions"
                                                     id="inlineRadio3" value="option1">
                                                 <label class="form-check-label fs-12"
-                                                    for="inlineRadio3">{{ translate('Last modify') }}</label>
+                                                    for="inlineRadio3">{{ translate('Last_Modify') }}</label>
                                             </div>
 
                                         </div>
@@ -251,7 +251,7 @@
                             <input class="form-check-input radio--input" type="radio" name="inlineRadioOptions"
                                 id="inlineRadio3" value="option1">
                             <label class="form-check-label fs-12"
-                                for="inlineRadio3">{{ translate('Last modify') }}</label>
+                                for="inlineRadio3">{{ translate('Last_Modify') }}</label>
                         </div>
 
                     </div>

@@ -530,7 +530,7 @@ class CartManager
         $guestId = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
 
         if (($product['product_type'] == 'physical') && ($product['current_stock'] < $request['quantity'])) {
-            return ['status' => 0, 'message' => translate('out_of_stock!')];
+            return ['status' => 0, 'message' => translate('Out_Of_Stock')];
         }
 
         if ($product['minimum_order_qty'] > $request['quantity']) {
@@ -584,7 +584,7 @@ class CartManager
             foreach (json_decode($product->variation) ?? [] as $productVariation) {
                 if ($productVariation->type == $string) {
                     if ($productVariation->qty < $request['quantity']) {
-                        return ['status' => 0, 'message' => translate('out_of_stock!')];
+                        return ['status' => 0, 'message' => translate('Out_Of_Stock')];
                     }
                     $price = $productVariation->price;
                     break;
@@ -1058,7 +1058,7 @@ class CartManager
         return [
             'status' => $status,
             'qty' => $qty,
-            'message' => $status == 1 ? translate('successfully_updated!') : translate('sorry_stock_is_limited')
+            'message' => $status == 1 ? translate('successfully_updated') : translate('sorry_stock_is_limited')
         ];
     }
 

@@ -10,7 +10,7 @@
                     {{ translate('VAT_Details') }} - {{ $shop['name'] }}
                 </h2>
                 <p class="mb-0">
-                    {{ translate('Date:') }} {{ $startDate?->format('d M, Y') }} - {{ $endDate?->format('d M, Y') }}
+                    {{ translate('Date') }} {{ $startDate?->format('d M, Y') }} - {{ $endDate?->format('d M, Y') }}
                 </p>
             </div>
             <a class="btn btn-primary min-w-120" href="{{ route('admin.report.vendor-wise-taxes') }}">

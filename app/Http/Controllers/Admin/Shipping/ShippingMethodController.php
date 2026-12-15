@@ -125,7 +125,7 @@ class ShippingMethodController extends BaseController
     {
         $this->shippingMethodRepo->update(id: $request['id'], data: ['status' => $request['status']]);
         updateSetupGuideCacheKey(key: 'shipping_method', panel: 'admin');
-        return response()->json(['success' => 1, 'message' => translate('Status_updated_successfully!')], status: 200);
+        return response()->json(['success' => 1, 'message' => translate('Status_updated_successfully')], status: 200);
     }
 
     /**

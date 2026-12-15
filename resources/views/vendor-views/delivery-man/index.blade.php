@@ -48,7 +48,7 @@
                                     <select name="identity_type" class="form-control">
                                         <option value="passport">{{ translate('passport') }}</option>
                                         <option value="driving_license">{{ translate('driving_License') }}</option>
-                                        <option value="nid">{{ translate('nid') }}</option>
+                                        <option value="nid">{{ translate('NID') }}</option>
                                         <option value="company_id">{{ translate('company_ID') }}</option>
                                     </select>
                                 </div>

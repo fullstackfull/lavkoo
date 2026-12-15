@@ -353,7 +353,7 @@ class CartController extends Controller
 
         return response()->json([
             'status' => $response['status'],
-            'message' => translate('successfully_updated!'),
+            'message' => translate('successfully_updated'),
             'qty' => $response['status'] == 0 ? $response['qty'] : $request->quantity,
             'total_price' => $total_price,
             'discount_price' => $discount_price,

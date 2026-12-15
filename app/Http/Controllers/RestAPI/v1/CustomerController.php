@@ -722,7 +722,7 @@ class CustomerController extends Controller
         // gate or the forms switch is off, which is every installation today.
         app(MarketingConsentChoice::class)->recordOnTheAccountPage(customerId: (int) $request->user()->id, input: $request->all());
 
-        return response()->json(['message' => translate('successfully updated!')], 200);
+        return response()->json(['message' => translate('successfully_updated')], 200);
     }
 
     public function update_cm_firebase_token(Request $request):JsonResponse
@@ -747,7 +747,7 @@ class CustomerController extends Controller
             ]);
         }
 
-        return response()->json(['message' => translate('successfully updated!')], 200);
+        return response()->json(['message' => translate('successfully_updated')], 200);
     }
 
     public function get_restricted_country_list(Request $request)

@@ -46,20 +46,21 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * The backlog of the third clause, measured on this tree with the spellings below already corrected.
      *
      * A CEILING, never a target: lower it when a family of calls is corrected, and never raise it. The figure is keys, not call sites --
-     * 408 sites in 267 files sit behind it. It stood at 358 and fell twice in one increment. 112 of those rows left because the census
-     * stopped proposing a sibling that costs the English reader a space or a capital (`readsTheSameToAnEnglishReader` below), which is a
-     * stricter rule and not work done. The other 46 are the family at own 0/7 pinned below, corrected over 73 call sites in 49 files.
+     * 276 sites in 184 files sit behind it. It stood at 358, then 200, and it has fallen for the same two reasons both times: the sibling
+     * rule got stricter, and a family was corrected. Of the 70 rows this increment took off, 20 left because the sibling's English is not
+     * today's text (`readsTheSameToAnEnglishReader` below), which is a stricter rule and not work done, and the other 50 are the family at
+     * own 4/7 pinned below, corrected over 102 call sites in 66 files.
      */
-    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 200;
+    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 130;
 
     /**
      * The floor under the same census, so a scan that has stopped reading the tree fails instead of passing the ceiling.
      *
-     * A collapsed scan answers 0, not a figure near the backlog, so this sits below the measured 200 with room for one partial pass. It is
+     * A collapsed scan answers 0, not a figure near the backlog, so this sits below the measured 130 with room for one partial pass. It is
      * lowered deliberately, in the increment that lowers the ceiling and for the same written reason: it was 300 while the backlog was
-     * 358, and tightening the sibling rule and correcting the 0/7 family took the census under it twice over.
+     * 358, then 150 at 200, and tightening the sibling rule twice over has taken the census under each figure in turn.
      */
-    private const SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 150;
+    private const SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 100;
 
     /**
      * Corrected in the increment that wrote the third clause, widest reach first, and pinned so a revert fails by name.
@@ -89,6 +90,14 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * 33 more keys sat at own 0/7 and are NOT here: their sibling's English drops a space the sentence is built on, or begins lowercase
      * where the label begins with a capital, so `readsTheSameToAnEnglishReader` no longer reports them. They are a wording question for
      * whoever owns the English, not a spelling this branch may move.
+     *
+     * FOUR of the rows below would not be proposed today, measured after the rule learned to read the inside of a text: `minute_s` to
+     * `minutes` ('Minute s' to 'Minutes'), `no_delivery_man_found` to `No_Deliveryman_Found`, `Deliveryman_Settings` to
+     * `delivery_Man_Settings`, and `maintenance-mode` to `Maintenance_Mode`. The middle two are the proof the stricter rule was needed:
+     * the census proposed 'Delivery Man' to 'Deliveryman' AND 'Deliveryman' to 'Delivery Man', in the same increment, because its loose
+     * comparison cannot tell a separator from no separator. They stay corrected: each gives `sa`, `ae`, `bd`, `in` and `ks` their own
+     * language where they had none, and reverting would take five languages back to restore an English wording that is broken ('Minute s')
+     * or merely different ('Maintenance-mode'). They are recorded here, not endorsed by the rule.
      *
      * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
      */
@@ -139,6 +148,76 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'total_Customer' => 'Total_Customer',
         'total_Delivery_Man' => 'Total_Delivery_Man',
         'unauthorized' => 'Unauthorized',
+    ];
+
+    /**
+     * The family corrected in the increment that closed it: the keys the census found at own 4/7, pinned so a revert fails by name.
+     *
+     * The asked spelling is one of the five non-Latin locales' own language in four of them, and the sibling translators wrote is in all
+     * five, so exactly ONE reader of `sa`, `ae`, `bd`, `in` or `ks` is shown the humanised English key at each of these call sites while
+     * the other four read their language. 50 keys over 102 `translate()` call sites in 66 files. Widest reach first.
+     *
+     * 12 more keys sat at own 4/7 and are NOT here, every one of them refused by the rule below for a separator inside the text:
+     * 'In-house Shop' to 'Inhouse Shop', 'In-Stock' to 'In Stock', 'Sub-title' to 'Sub Title', 'Vendor-Info' to 'Vendor Info',
+     * 'delivery-Man' to 'delivery Man', 'in-House' to 'in House', 'Total In-House Products' to 'Total In House Products', 'Update
+     * Product-wise shipping cost' to 'Update Product Wise Shipping Cost', 'Log in.' to 'Login', 'Yes, Delete' to 'Yes Delete', 'Ex :' to
+     * 'Ex', and one sentence whose own English carries a doubled space where a comma was lost. `Yes,Delete` IS below and `Yes,_Delete` is
+     * not, two adjacent views apart: the first already reads 'Yes Delete' in English, so it costs that reader nothing, and the second
+     * reads 'Yes, Delete', so it would.
+     *
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
+     */
+    private const SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED = [
+        'Product_Type' => 'product_Type',
+        'Upload_a_short_preview.' => 'Upload_a_short_preview',
+        'No comment found' => 'no_comment_found',
+        'The first name field is required.' => 'The_first_name_field_is_required',
+        'The last name field is required.' => 'The_last_name_field_is_required',
+        'nid' => 'NID',
+        'successfully updated!' => 'successfully_updated',
+        'vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method.' => 'vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method',
+        'Shipping Cost is required!' => 'shipping_cost_is_required',
+        'admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method.' => 'admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method',
+        'great!' => 'great',
+        'Date:' => 'Date',
+        'Last modify' => 'Last_Modify',
+        'Product images is required!' => 'product_images_is_required',
+        'Saved Address' => 'saved_address',
+        'Status_updated_successfully!' => 'Status_updated_successfully',
+        'access_denied!!' => 'access_Denied',
+        'add_the_Android_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app.' => 'add_the_Android_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app',
+        'add_the_iOS_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app.' => 'add_the_iOS_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app',
+        'confirm_payments_before_change_the_status.' => 'confirm_payments_before_change_the_status',
+        'define_the_minimum_Android_app_version_for_best_user_experience.' => 'define_the_minimum_Android_app_version_for_best_user_experience',
+        'define_the_minimum_iOS_app_version_for_best_user_experience.' => 'define_the_minimum_iOS_app_version_for_best_user_experience',
+        'end Date' => 'End_Date',
+        'minimum_order_quantity_is_required!' => 'minimum_order_quantity_is_required',
+        'out_of_stock!' => 'Out_Of_Stock',
+        'start Date' => 'Start_Date',
+        'successfully_updated!' => 'successfully_updated',
+        'write_a_short_description_of_the_category.' => 'write_a_short_description_of_the_category',
+        'Add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode.' => 'add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode',
+        'Category_updated_successfully.' => 'category_updated_successfully',
+        'If_enabled_customers_can_see_brands_and_they_can_browse_and_search_for_products_from_each_brand_inside_any_shop.' => 'if_enabled_customers_can_see_brands_and_they_can_browse_and_search_for_products_from_each_brand_inside_any_shop',
+        'Please_write_the_approve_reason..' => 'please_write_the_approve_reason',
+        'ReCAPTCHA_failed.' => 'ReCAPTCHA_Failed',
+        'Save_button.' => 'Save_Button',
+        'Search_language...' => 'Search_Language',
+        'Shop info updated successfully!' => 'Shop_info_updated_successfully',
+        'Social Media Chat' => 'social_media_chat',
+        'Status_updated_successfully.' => 'Status_updated_successfully',
+        'Yes,Delete' => 'Yes_Delete',
+        'category_list.' => 'Category_List',
+        'coupon_bearer_is_required!' => 'coupon_bearer_is_required',
+        'discount_amount_is_required!' => 'discount_amount_is_required',
+        'discount_type_is_required!' => 'discount_type_is_required',
+        'here_you_setup_your_all_business_information.' => 'here_you_setup_your_all_business_information',
+        'limit_for_same_user_is_required!' => 'limit_for_same_user_is_required',
+        'minimum_purchase_is_required!' => 'minimum_purchase_is_required',
+        'optional_please_provide_embed_link_not_direct_link.' => 'optional_please_provide_embed_link_not_direct_link',
+        'select_customer_is_required!' => 'select_customer_is_required',
+        'select_vendor_is_required!' => 'select_vendor_is_required',
+        'this_store_availability_option_allows_you_to_show_or_hide_your_store_and_its_products_from_customers.' => 'this_store_availability_option_allows_you_to_show_or_hide_your_store_and_its_products_from_customers',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
@@ -196,7 +275,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             textsByLocale: $this->textsEveryLocaleHolds(),
         );
 
-        $corrected = array_merge(self::SPELLINGS_THIS_BRANCH_CORRECTED, self::SPELLINGS_THE_ZERO_FAMILY_CORRECTED);
+        $corrected = array_merge(self::SPELLINGS_THIS_BRANCH_CORRECTED, self::SPELLINGS_THE_ZERO_FAMILY_CORRECTED,
+            self::SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED);
 
         foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
@@ -276,6 +356,42 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $this->assertSame([], $costly, 'the census reported a sibling whose English drops a space the sentence is built on, or begins'
             . ' lowercase where the label begins with a capital -- both are read by somebody');
+    }
+
+    public function test_a_sibling_that_changes_a_separator_inside_the_text_is_left_alone(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['a_planted-key' => ['a/planted/file.php']],
+            textsByLocale: [
+                // The `In-house Shop` shape: the loose comparison strips the hyphen, so it calls two spellings of a compound one spelling.
+                'en' => ['a_planted-key' => 'A planted-key', 'A_Planted_Key' => 'A planted key'],
+                'sa' => ['a_planted-key' => 'مفتاح مزروع', 'A_Planted_Key' => 'مفتاح مزروع'],
+                'bd' => ['A_Planted_Key' => 'রোপিত কী'],
+                'in' => ['A_Planted_Key' => 'रोपित कुंजी'],
+            ],
+        );
+
+        $this->assertSame([], $costly, 'the census reported a sibling that moves a separator inside the text, which is a different'
+            . ' spelling of the words and not a different spelling of the key');
+    }
+
+    public function test_a_sibling_whose_english_is_not_english_is_left_alone(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['%' => ['a/planted/file.php'], 'a_planted_sign' => ['a/planted/file.php']],
+            textsByLocale: [
+                // Measured, not imagined: `translate('%')` sits beside a wallet bonus figure in two admin views, and the census proposed
+                // `تسجيل_الدخول` for it -- a key written in Arabic, whose English text is Arabic too. Strip every character that is not a
+                // letter or a digit and BOTH loosely become the empty string, so every such text is a sibling of every other.
+                'en' => ['%' => '%', 'علامة' => 'علامة مزروعة', 'A_Planted_Sign' => 'علامة مزروعة'],
+                'sa' => ['علامة' => 'علامة مزروعة', 'A_Planted_Sign' => 'علامة مزروعة'],
+                'bd' => ['علامة' => 'রোপিত চিহ্ন', 'A_Planted_Sign' => 'রোপিত চিহ্ন'],
+                'in' => ['علامة' => 'रोपित चिह्न', 'A_Planted_Sign' => 'रोपित चिह्न'],
+            ],
+        );
+
+        $this->assertSame([], $costly, 'the census reported a sibling whose English text is another language; the key it is asked for'
+            . ' today may be a bare sign, but showing an English reader Arabic costs them more than the humanised key does');
     }
 
     public function test_the_census_reads_every_locale_this_platform_ships(): void
@@ -483,26 +599,43 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     /**
      * Whether moving a call to the sibling's text costs the English reader nothing, which is the condition the clause is written under.
      *
-     * The loose comparison above strips every character that is not a letter or a digit, and that lets two visible changes through. The
-     * first is a space at an edge, load-bearing wherever the text is concatenated into a sentence: `_website` is ' website' where `Website`
-     * is 'Website', so `translate('meanwhile_click_here_to_visit_') . $companyName . translate('Website')` reads "visit AcmeWebsite." where
-     * it read "visit Acme website.", and `Max_` is 'Max ' in front of a figure. The second is the first letter's case: 'Add Fund' and
-     * 'add Fund' are the same words and only one of them is a label.
+     * The loose comparison above strips every character that is not a letter or a digit, so it calls two texts one spelling when they are
+     * different words. Four shapes get through it, and each one is read by somebody.
      *
-     * Internal case and a trailing `!` or `.` stay allowed. `access_denied!` to `access_Denied` is the precedent this clause was written
-     * with, and a difference of exactly that kind is what a sibling spelling IS.
+     * A space at an EDGE is load-bearing wherever the text is concatenated into a sentence: `_website` is ' website' where `Website` is
+     * 'Website', so `translate('meanwhile_click_here_to_visit_') . $companyName . translate('Website')` reads "visit AcmeWebsite." where it
+     * read "visit Acme website.", and `Max_` is 'Max ' in front of a figure. The FIRST LETTER's case is the second: 'Add Fund' and 'add
+     * Fund' are the same words and only one of them is a label. The third is a separator INSIDE the text: 'In-house Shop' and 'Inhouse
+     * Shop' are not one spelling, nor are 'Log in.' and 'Login', 'User Name' and 'Username', 'Yes, Delete' and 'Yes Delete', or 'Update
+     * Product-wise shipping cost' and 'Update Product Wise Shipping Cost'. The fourth is the worst: a text with no letter or digit in it
+     * loosely becomes the EMPTY STRING and so matches every other such text, which is how the census came to propose replacing the key `%`
+     * ('%') with 'تسجيل الدخول' and `Per` ('Per') with 'Perú'.
      *
-     * A key with no English text is shown the humanised key, so that reader has nothing to lose and every sibling is a gain.
+     * So the sibling's English must be today's text character for character, apart from the case of its letters and punctuation at the very
+     * end. Internal case and a trailing `!`, `.`, `:` or `...` stay allowed: `access_denied!` to `access_Denied` is the precedent this
+     * clause was written with, and a difference of exactly that kind is what a sibling spelling IS.
+     *
+     * A key with no English text is shown the humanised key, so that reader has nothing to lose -- but a sibling with no English letter in
+     * it is not English either, and showing them that is the one way to cost them more than the humanised key does. No key in the tree
+     * needs that clause today; the `%` pair above is why it is written down.
      */
     private function readsTheSameToAnEnglishReader(?string $shownToday, string $sibling): bool
     {
-        if ($shownToday === null || $shownToday === $sibling) {
+        if ($shownToday === null) {
+            return preg_match('/[A-Za-z]/', $sibling) === 1;
+        }
+        if ($shownToday === $sibling) {
             return true;
         }
 
+        // A byte-wise rtrim would eat the second byte of an Arabic letter that happens to be 0xA6, so the strip is a pattern, not a list.
+        $apartFromItsCaseAndItsFullStop = static fn (string $text): string
+            => mb_strtolower(preg_replace('/[.!?:;,\x{2026}]+$/u', '', $text) ?? $text);
+
         return trim($shownToday) === $shownToday
             && trim($sibling) === $sibling
-            && ctype_upper(substr($shownToday, 0, 1)) === ctype_upper(substr($sibling, 0, 1));
+            && ctype_upper(substr($shownToday, 0, 1)) === ctype_upper(substr($sibling, 0, 1))
+            && $apartFromItsCaseAndItsFullStop($shownToday) === $apartFromItsCaseAndItsFullStop($sibling);
     }
 
     /** @return array<string, array<string, string>> locale => key => text, empty texts left out because `translate()` returns them */

@@ -109,7 +109,7 @@
                     <table class="fs-12">
                         <tbody>
                         <tr>
-                            <td class="py-1 text-nowrap min-w-120">{{ translate('Product_Type') }}</td>
+                            <td class="py-1 text-nowrap min-w-120">{{ translate('product_Type') }}</td>
                             <td class="py-1 px-2">:</td>
                             <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
                                 {{ translate($product->product_type) }}

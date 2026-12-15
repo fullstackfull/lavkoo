@@ -10,7 +10,7 @@
                     {{ translate('Tax_Report') }} - {{ ucwords(translate($taxSource)) }}
                 </h2>
                 <p class="mb-0">
-                    {{ translate('Date:') }} {{ $startDate?->format('d M, Y') }} - {{ $endDate?->format('d M, Y') }}
+                    {{ translate('Date') }} {{ $startDate?->format('d M, Y') }} - {{ $endDate?->format('d M, Y') }}
                 </p>
             </div>
         </div>
