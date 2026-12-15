@@ -146,6 +146,8 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   conditional of literals, and 1,561 are built at runtime. Reading the 73 added 52 keys to the census and produced six findings:
   one free, corrected in the pass, and **five that change the English, which are section 2c of the decision register** -- the
   third time this wording question has been put, and the first with two rows whose gain is written down as nil.
+  The eleven directories the net tool named for that pass ran green on the pushed head: **15,335 tests, 145,026
+  assertions, 0 failures, 0 errors**, with the four gates at exit 0.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head

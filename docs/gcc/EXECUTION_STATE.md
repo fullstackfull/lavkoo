@@ -16848,3 +16848,28 @@ inventing a key.
 destination in section 2c's table failed the new cross-check in the direction that catches a table drifting from the code.
 
 **The guard is 35 tests, 656 assertions, 0 failures.** `resources/lang` is untouched -- 0 dirty files, checked after every run.
+
+## Round 22, the eighth pass's net -- 15,335 tests green on the pushed head (card #328)
+
+Run on `644cd11cdf5b1f38898cdd5c202829cf8e0b3284`, verbatim:
+
+```
+./vendor/bin/phpunit tests/Feature/Catalog tests/Feature/Coupon tests/Feature/Localization \
+  tests/Feature/Pos tests/Feature/Security tests/Feature/Storefront tests/Feature/Wallet \
+  tests/Unit/Architecture tests/Unit/Ci tests/Unit/Localization tests/Unit/Storefront
+```
+
+```
+Time: 01:05:18.283, Memory: 4.76 GB
+
+OK, but there were issues!
+Tests: 15335, Assertions: 145026, PHPUnit Deprecations: 1, Skipped: 174.
+```
+
+`OK, but there were issues!` is PHPUnit's wording for a run that saw deprecations or skips and **no failures**. The log holds no
+`FAILURES`, no `ERRORS`, no numbered failure block and no `Failed asserting` line -- checked by grep, count 0. The single
+deprecation is the repository-wide XML-schema notice (`Your XML configuration validates against a deprecated schema`) that every
+run of this checkout reports; it is the same one the guard's own run reports alone.
+
+The eleven directories are the ones the net tool named for this pass's five changed files. The whole-suite figure for this round
+is the seventh pass's 19,493-test net, recorded above.
