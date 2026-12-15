@@ -3,8 +3,8 @@
     use App\Services\Address\AddressSnapshotLines;
     use Illuminate\Support\Facades\Session;
     $currencyCode = getCurrencyCode(type: 'web');
-    $direction = Session::get('direction');
     $lang = getDefaultLanguage();
+    $direction = Session::get('direction') ?? 'ltr';
 @endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{$direction}}"
       style="text-align: {{$direction === "rtl" ? 'right' : 'left'}};"

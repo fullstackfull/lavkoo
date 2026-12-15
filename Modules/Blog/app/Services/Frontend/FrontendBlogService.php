@@ -18,9 +18,11 @@ class FrontendBlogService
                 if ($request['locale'] == getLanguageCode($language['code'])) {
                     session()->put('local', $language['code']);
                     App::setLocale(getLanguageCode(country_code: $language['code']));
-                    if (array_key_exists('direction', $language)) {
-                        session()->put('direction', $language['direction']);
-                    }
+                    // The direction goes with the language, not only where the entry names one: `getDefaultLanguage()` fills both
+                    // ONLY on the branch where the session holds no language, so once this has set `local` it never looks at the
+                    // direction again. Left behind, the previous language's direction stays for the rest of the visit, and a fresh
+                    // session keeps none at all. `?? 'ltr'` is the fallback POST /change-language has always applied.
+                    session()->put('direction', $language['direction'] ?? 'ltr');
                 }
             }
         }
