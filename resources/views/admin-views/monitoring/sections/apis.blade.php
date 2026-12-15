@@ -656,7 +656,7 @@
                             @if ($row['auth_required'] === null)
                                 <span class="mon-metric__state">{{ translate('no_data') }}</span>
                             @else
-                                {{ $row['auth_required'] ? translate('required') : translate('public') }}
+                                {{ $row['auth_required'] ? translate('required') : translate('Public') }}
                             @endif
                         </td>
                         <td class="k-table__num k-num">

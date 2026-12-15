@@ -23,7 +23,7 @@
     <select name="auth" class="dev-filters__select" onchange="this.form.submit()">
         <option value="">{{ translate('any_authentication') }}</option>
         <option value="required" @selected(($data['filters']['auth'] ?? null) === 'required')>{{ translate('authenticated') }}</option>
-        <option value="public" @selected(($data['filters']['auth'] ?? null) === 'public')>{{ translate('public') }}</option>
+        <option value="public" @selected(($data['filters']['auth'] ?? null) === 'public')>{{ translate('Public') }}</option>
     </select>
 
     <button type="submit" class="k-btn k-btn--sm">{{ translate('filter') }}</button>

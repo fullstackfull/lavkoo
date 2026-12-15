@@ -22,7 +22,7 @@
     @if (($data['usage']['public'] ?? 0) > 0)
         <div class="dev-scheme">
             <div class="dev-scheme__head">
-                <strong>{{ translate('public') }}</strong>
+                <strong>{{ translate('Public') }}</strong>
                 <x-k.badge tone="neutral">{{ $data['usage']['public'] }} {{ translate('endpoints') }}</x-k.badge>
             </div>
             <p>{{ translate('no_credentials_required_some_of_these_still_behave_differently_when_a_customer_token_is_sent_and_say_so_on_their_own_page') }}</p>

@@ -47,22 +47,24 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * A CEILING, never a target: lower it when a family of calls is corrected, and never raise it. The figure is keys, not call sites --
      * 109 sites in 83 files sit behind it. It stood at 358, then 200, then 130, then 74, and it has fallen for the same two reasons every
-     * time: the sibling rule got stricter, and a family was corrected. All 20 rows this increment takes off are work done -- the family at
-     * own 2/7 pinned below, corrected over 40 call sites in 30 files -- and the rule did not move. One row of that family is left where it
-     * was and still counted here: `LIVE`, for the reason written beside
-     * `SPELLINGS_A_PROJECT_RULE_NAMES_BY_THEIR_OWN_SPELLING`.
+     * time: the sibling rule got stricter, and a family was corrected. The 5 rows this increment takes off are work done -- the five keys
+     * of the own 0/7 family whose sibling leaves the English reader's text byte-identical, pinned below and corrected over 10 call sites
+     * in 7 files -- and the rule did not move. Eleven rows are left where they are and still counted here: `LIVE`, beside
+     * `SPELLINGS_A_PROJECT_RULE_NAMES_BY_THEIR_OWN_SPELLING`, and the ten beside
+     * `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES`.
      */
-    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 54;
+    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 49;
 
     /**
      * The floor under the same census, so a scan that has stopped reading the tree fails instead of passing the ceiling.
      *
-     * A collapsed scan answers 0, not a figure near the backlog, so this sits below the measured 54 with room for one partial pass. It is
+     * A collapsed scan answers 0, not a figure near the backlog, so this sits below the measured 49 with room for one partial pass. It is
      * lowered deliberately, in the increment that lowers the ceiling and for the same written reason: it was 300 while the backlog was
-     * 358, then 150 at 200, then 100 at 130, then 50 at 74, and tightening the sibling rule three times over, plus four corrected
-     * families, has taken the census under each figure in turn.
+     * 358, then 150 at 200, then 100 at 130, then 50 at 74, then 35 at 54, and tightening the sibling rule three times over, plus five
+     * corrected families, has taken the census under each figure in turn. Eleven of the 49 it still finds are rows this programme has
+     * decided NOT to move, so the gap between this floor and the ceiling is no longer all backlog.
      */
-    private const SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 35;
+    private const SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 30;
 
     /**
      * Corrected in the increment that wrote the third clause, widest reach first, and pinned so a revert fails by name.
@@ -331,6 +333,30 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     ];
 
     /**
+     * Corrected in the increment that took the own 0/7 family, pinned so a revert fails by name.
+     *
+     * Five of that family's fifteen keys, and the only five whose sibling leaves the English reader's text BYTE-IDENTICAL. Each is asked
+     * for in a spelling no locale translated, so every reader of `sa` plus three of `ae`, `bd`, `in` and `ks` was shown the humanised
+     * English key, while the sibling translators wrote is their own language in four of the seven. 10 call sites in 7 files, and not one
+     * `__()` or `trans()` site. Widest reach first.
+     *
+     * `public` is five sites across the telemetry and monitoring screens; `reCAPTCHA` is two in one offcanvas partial; the three
+     * `Currency_*_is_required` rows are the refusal messages of `CurrencyAddRequest`, whose own test asserts `->errors()->keys()`, the
+     * field names, so the message key may move without touching it.
+     *
+     * The other ten rows of this family are NOT here and were NOT moved: see `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES`.
+     *
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
+     */
+    private const SPELLINGS_THE_ZERO_TO_FOUR_SEVENTH_FAMILY_CORRECTED = [
+        'public' => 'Public',
+        'reCAPTCHA' => 'ReCAPTCHA',
+        'Currency_code_is_required' => 'currency_code_is_required',
+        'Currency_name_is_required' => 'currency_name_is_required',
+        'Currency_symbol_is_required' => 'currency_symbol_is_required',
+    ];
+
+    /**
      * The one row of that family left where it was, because a project rule names the word by its own spelling.
      *
      * `translate('LIVE')` is the text of a `<span class="badge bg-warning">` at all three of its sites, and `.claude/rules/status.md` --
@@ -351,6 +377,51 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      */
     private const SPELLINGS_A_PROJECT_RULE_NAMES_BY_THEIR_OWN_SPELLING = [
         'LIVE' => 'live',
+    ];
+
+    /**
+     * The ten rows of the own 0/7 family left where they are, because moving them would change the English a reader is shown.
+     *
+     * `readsTheSameToAnEnglishReader` tolerates two differences ON PURPOSE: a trailing `.!?:;,` or ellipsis, and letter case anywhere but
+     * the first letter. That tolerance is why these ten are reported at all, and it is not a gap to go hunting -- the clause strips
+     * exactly those before comparing, and refuses a sibling that loses a space or lowercases the FIRST letter. So the census is doing what
+     * it was told; the question it raises here is a wording question, not a spelling one.
+     *
+     * Each of the ten would give three or four more readers their own language, at the price of a visible change to the English:
+     *
+     *     Error_Logs                        'Error Logs' -> 'Error logs'                        a capital off a screen's own title
+     *     Social_Media_Links                'Social Media Links' -> 'Social media links'        two capitals off a screen's own title
+     *     identify_Number                   'Identify Number' -> 'Identify number'              a capital off a field label
+     *     go_to_Apple_configuration         'Go to Apple configuration' -> '... Configuration'  a capital ONTO a sentence
+     *     write_something                   'Write something' -> 'Write Something...'           a capital and an ellipsis
+     *     discount_can_not_be_...the_price  '...equal to the price' -> '...the price!'          an exclamation mark onto a refusal
+     *     if_the_app_is_not_installed_...   loses its full stop                                 one of four sentences on one help page
+     *     on_this_page_you_can_configure... loses its full stop                                 the same page
+     *     please_provide_correct_app_...    loses its full stop                                 the same page
+     *     this_setup_ensures_smooth_app_... loses its full stop                                 the same page
+     *
+     * The guard's own rule for the 33 keys the first 0/7 pass left applies here one step further in: they "are a wording question for
+     * whoever owns the English, not a spelling this branch may move." A lost space or a lowercased first letter was already refused by the
+     * clause; a lost full stop, a gained exclamation mark and a lost internal capital are not, so they are refused HERE, by name, with the
+     * measurement beside them. The other remedy -- giving each asked spelling its own text in the locales that hold the sibling -- is
+     * wording too, and this round has left `resources/lang` untouched on every commit.
+     *
+     * They stay in the census and are counted in the ceiling. If a later increment moves one, the test below fails, which is the moment to
+     * put the wording to whoever owns the English -- not a moment to delete the row.
+     *
+     * @var array<string, string> the spelling that is still asked for => the spelling translators wrote for more readers
+     */
+    private const SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES = [
+        'Error_Logs' => 'error_logs',
+        'Social_Media_Links' => 'Social_media_links',
+        'discount_can_not_be_more_or_equal_to_the_price' => 'Discount_can_not_be_more_or_equal_to_the_price!',
+        'go_to_Apple_configuration' => 'Go_to_Apple_Configuration',
+        'identify_Number' => 'identify_number',
+        'if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store.' => 'if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store',
+        'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios.' => 'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios',
+        'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection.' => 'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection',
+        'this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms.' => 'this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms',
+        'write_something' => 'Write_Something...',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
@@ -396,12 +467,17 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * This clause carries a CEILING and not an empty list, in the shape `FixturesKeepProductionsNullabilityTest` uses for the same reason:
      * the backlog was 200 keys over 408 call sites in 267 files when it was written, and correcting them is many increments of work, while
-     * an inventory naming each would be 200 lines nobody reads. The number may only fall; it is 54 keys over 109 call sites in 83 files
-     * now. Five families have been corrected and every one of them is pinned by name below, so a revert fails loudly rather than being
+     * an inventory naming each would be 200 lines nobody reads. The number may only fall; it is 49 keys over 99 call sites in 76 files
+     * now. Six families have been corrected and every one of them is pinned by name below, so a revert fails loudly rather than being
      * absorbed by the ceiling: `not_configured`, `access_denied` and `access_denied!` in the increment that wrote the clause (89 call sites
      * in 51 files); 46 of the family at own 0/7 (73 sites in 49 files); the family at own 4/7 (45 sites in 36 files); the family at own 3/7
-     * (125 sites in 97 files); and the family at own 2/7 (40 sites in 30 files). What is left is 54 keys in nine families, the widest of
-     * them 15 keys at own 0/7 -> 4/7.
+     * (125 sites in 97 files); the family at own 2/7 (40 sites in 30 files); and five of the family at own 0/7 -> 4/7 (10 sites in 7
+     * files).
+     *
+     * ELEVEN of the 49 this still reports are rows this programme has decided NOT to move, each pinned with its reason and each checked by
+     * a test that asserts it is STILL reported: `LIVE`, which a project rule names by its own spelling, and the ten whose sibling would
+     * change the English a reader sees. So the actionable backlog is 38 keys in nine families, the widest of them 10 keys at own 0/7 ->
+     * 3/7 (20 sites in 16 files). Read the two held lists before taking the ceiling at face value.
      */
     public function test_no_reader_is_shown_english_where_a_sibling_spelling_would_give_them_their_own_language(): void
     {
@@ -412,7 +488,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $corrected = array_merge(self::SPELLINGS_THIS_BRANCH_CORRECTED, self::SPELLINGS_THE_ZERO_FAMILY_CORRECTED,
             self::SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_THREE_SEVENTH_FAMILY_CORRECTED,
-            self::SPELLINGS_THE_TWO_SEVENTH_FAMILY_CORRECTED);
+            self::SPELLINGS_THE_TWO_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_ZERO_TO_FOUR_SEVENTH_FAMILY_CORRECTED);
 
         foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
@@ -443,6 +519,29 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             $this->assertArrayHasKey($key, $costly, "'{$key}' is no longer asked for, so the three readers it cost have been given their"
                 . " own language under '{$sibling}'; .claude/rules/status.md names this badge by the spelling '{$key}', so say in the"
                 . ' commit why the rule no longer applies and take the row out of this list');
+        }
+    }
+
+    /**
+     * The ten rows left in the census because moving them would change the English, checked so the decision cannot be quietly reversed.
+     *
+     * Each is still asked for in a spelling no locale translated, and each sibling would reach three or four more readers. None was moved,
+     * because the sibling's English loses a full stop, gains an exclamation mark, or changes a capital inside a label -- wording that
+     * belongs to whoever owns the English. If one of them stops being reported this test fails, which is the moment to check that the
+     * wording was actually decided and not just overwritten by the next spelling pass.
+     */
+    public function test_the_ten_spellings_whose_sibling_would_change_the_english_are_still_asked_for_as_they_are(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: $this->keysTheSourceAsksFor(),
+            textsByLocale: $this->textsEveryLocaleHolds(),
+        );
+
+        foreach (self::SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES as $key => $sibling) {
+            $this->assertArrayHasKey($key, $costly, "'{$key}' is no longer asked for, so its call sites now ask for '{$sibling}', whose"
+                . " English is not the English '{$key}' shows: this family was held back on purpose because the sibling loses a full stop,"
+                . ' gains an exclamation mark or changes a capital inside a label. Say in the commit who decided the wording, and take the'
+                . ' row out of this list.');
         }
     }
 

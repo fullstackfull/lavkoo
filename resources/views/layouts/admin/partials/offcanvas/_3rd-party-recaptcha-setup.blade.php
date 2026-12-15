@@ -4,7 +4,7 @@
      data-status="{{ request('offcanvasShow') && request('offcanvasShow') == 'offcanvasSetupGuide' ? 'show' : '' }}">
 
     <div class="offcanvas-header bg-body">
-        <h3 class="mb-0">{{ translate('reCAPTCHA') }}</h3>
+        <h3 class="mb-0">{{ translate('ReCAPTCHA') }}</h3>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
 
@@ -17,7 +17,7 @@
                     <div class="btn-collapse-icon border bg-light icon-btn rounded-circle text-dark collapsed">
                         <i class="fi fi-sr-angle-right"></i>
                     </div>
-                    <span class="fw-bold text-start">{{ translate('reCAPTCHA') }}</span>
+                    <span class="fw-bold text-start">{{ translate('ReCAPTCHA') }}</span>
                 </button>
 
             </div>
