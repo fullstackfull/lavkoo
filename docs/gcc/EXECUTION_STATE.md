@@ -16741,3 +16741,15 @@ family of its own and not this pass's.
 
 **The migration register did not move.** `php docs/gcc/tools/build_migration_register.php` was re-run after the guard's prose
 changed again and rewrote nothing: the `storefront` word count that moved in the sixth pass stayed at 308.
+
+**Head this pass leaves, read back from GitHub.** `git push -u origin claude/r22-seven-keys-the-widest-family-left` moved the
+branch `b369de0f7cf0ed8223eb984488aaef5e18886111..b7e6cbefe31c4ed53982441895bfbc237c9f32c8`, and
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/claude/r22-seven-keys-the-widest-family-left --jq '.object.sha'` reads
+**`b7e6cbefe31c4ed53982441895bfbc237c9f32c8`** — equal to the local head. GitHub reports the commit as **44 files,
++396/-275**, of which 40 are neither documents nor tests, at +83/-80: one line for each of the 75 call sites, plus the three
+corrected by hand. `main` was re-read in the same breath and is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`: **round 22 is
+pushed, not merged, and has no merge approval.** The four gates on that head, each run after the commit because three of them
+are revision-based: leak-guard exit 0 (*"nothing that looks like a secret or personal data was added"*), arabic-review-guard
+exit 0 (*"every Arabic line this change adds is on the reader's list"*), language-files-unchanged exit 0 (*"the run left
+resources/lang exactly as it was"*), documentation-only `false`. This handoff is the follow-up commit on top of it. **The net was still running when that commit was written**, and its
+result is recorded in the pass after this sentence, not claimed here.
