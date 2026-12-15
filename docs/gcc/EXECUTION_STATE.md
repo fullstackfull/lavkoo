@@ -16521,3 +16521,12 @@ because `resources/lang` is untouched by every commit of this round. Row 13 of t
 
 **Test counts.** The guard goes **24 tests / 261 assertions -> 22 tests / 341 assertions**: three tests retired, two written,
 and the source-level pin carries 66 assertions of its own.
+
+**Head this pass leaves, read back from GitHub.** `git push -u origin claude/r22-seven-keys-the-widest-family-left` moved the
+branch `62b1b1c41b0c6e8e6cb269d790b57c76470bae82..78422104073a392dd0cbea3e1d92cc944cfa6605`, and
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/claude/r22-seven-keys-the-widest-family-left --jq '.object.sha'` reads
+**`78422104073a392dd0cbea3e1d92cc944cfa6605`** — equal to the local head. GitHub reports the commit as **55 files, +476/-297**.
+`main` was re-read in the same breath and is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`: **round 22 is pushed, not merged,
+and has no merge approval.** The four revision-based gates were run twice, once on the first commit and again on the amended
+head, and answered the same both times: leak-guard exit 0, arabic-review-guard exit 0, language-files-unchanged exit 0,
+documentation-only `false`.
