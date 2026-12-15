@@ -162,14 +162,23 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   backlog item. Two of the five were put to the owner with their gain written down as nil and the recommendation that they were
   the least worth moving of the five; the owner moved them with the other three. The sixteen directories the net tool named ran
   green on the pushed head: **16,436 tests, 167,676 assertions, 0 failures, 0 errors**, with the four gates at exit 0.
+  **An eleventh pass drove the four coupon routes `axis-i:259` lists as driven by nothing** -- the seller app's
+  `store` and `check-coupon`, the vendor panel's `add` and its `export` -- as six cases appended to the two ownership
+  classes the row already names, so no new test file and no CI declaration moved. A fifth claim of the same sentence
+  was STRUCK rather than closed: the app's `customers` route has had a test since round 18's customers-served-only
+  work. **No application file changed**, because every bound was already in the code; what was missing was a case that
+  fails when one is taken out, and six mutations were measured, each killing its own case by name and each reversed to
+  a byte-identical file. The row stays CODED: its hold is the owner's ruling on what *"views only their own"* means,
+  which no test can supply. The thirteen directories the net tool named ran green on the pushed head: **16,680 tests,
+  168,510 assertions, 0 failures, 354 skips**, with the four gates at exit 0.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round. Asked at the end of the tenth pass whether round
   22 should be held on the branch or have a pull request prepared when it was ready, the owner answered **"Prepare PR when
   ready"** (register section 0b). That authorizes opening ONE DRAFT pull request and nothing else: **round 22 still has no
   merge approval of any kind.** That one pull request is open --
-  [231](https://github.com/fullstackfull/lavkoo/pull/231), draft, base `d6ab662b8f709c93a2834729b406fd2e09ba1914`, head
-  `66bdb77c9842c0b85888160bdcfd90e25070aa5d`, 17 commits, 163 files, +4,167 / -473, auto-merge off -- and with it section
-  0b's authorization is spent. Marking it ready for review, enabling auto-merge and merging it are three separate
+  [231](https://github.com/fullstackfull/lavkoo/pull/231), draft, base `main` at
+  `d6ab662b8f709c93a2834729b406fd2e09ba1914`, auto-merge off, its head following the branch as later passes push -- and with
+  it section 0b's authorization is spent. Marking it ready for review, enabling auto-merge and merging it are three separate
   decisions and none of them has been made.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and

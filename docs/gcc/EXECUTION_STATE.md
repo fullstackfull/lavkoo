@@ -17001,3 +17001,93 @@ is CI not having finished rather than a conflict. The session subscribed to the 
 first paragraph states that it is a draft, that round 22 has no merge approval, and that marking it ready for review,
 enabling auto-merge and merging are three further decisions, none of them made. Nothing else about round 22 was
 authorized by the answer, and the authorization does not extend to a second pull request for the same round.
+
+## Round 22, eleventh pass -- the four coupon routes axis-i:259 calls undriven, and the fifth claim that was stale (card #332)
+
+**What the row asked for.** `axis-i:259` ("A seller or vendor edits, switches and views only their own coupons; a platform
+coupon is not theirs") has been CODED since round 13, and round 13 settled that **every CI clause it ever carried is
+closed**: what still holds it is the owner's ruling on what *"views only their own"* MEANS, because both lists and the
+panel quick view also show the admin's coupons addressed to every vendor. No test can supply a ruling; a test can only
+pin whichever answer is given. That hold has not moved and does not move here. What the row ALSO carries is a list of
+the limits of its evidence, and one sentence of that list names five routes: *"creating a coupon (panel add, app store),
+the panel export and the app's check-coupon and customers routes have no test"*. This pass read that sentence route by
+route.
+
+**One of the five claims was stale.** `customers` HAS a test, and has had one since the customers-served-only work of
+round 18: `tests/Feature/Security/SellerCustomerLookupsStayWithTheShopTest` drives `GET api/v3/seller/coupon/customers`
+with `gcc.seller.customers_served_only` off (every customer, which is today's answer), with it on (only the customers
+this shop has served), and from another shop's token. The clause is **struck** rather than closed -- the work was done
+elsewhere and the row was never told.
+
+**The other four are closed, as six cases appended to the two classes the row already names.** Appending rather than
+adding a file is deliberate: a new test file must be declared in `CiEveryTestDirectoryRunsOnARealEngineTest`,
+`TheChunkedGateCoversEveryTestDirectoryTest`, `CiTheSqliteSuiteSplitRunsEveryTestTest` and
+`CiSalesChannelSplitCoversEveryTestTest` or it runs in no CI job, and both of these classes are declared already --
+`tests/Feature/Security` rides `Fulfillment + security tests` on both engines, and these two files ride
+`Strict-mode staff scope and platform tests, MariaDB 11.4.2` BY NAME.
+
+| The route | The case | What it pins |
+|---|---|---|
+| `POST api/v3/seller/coupon/store` | `SellerAppCouponOwnershipTest::test_the_coupon_a_vendor_creates_is_its_own_whatever_the_request_claims` | A body claiming the OTHER vendor's `seller_id`, `added_by: admin` and `coupon_bearer: inhouse` stores as vendor 5, `'seller'`, `'seller'`: `store` takes the shop from `$request->seller`, which the bearer token resolved, and writes both other fields as literals |
+| the same, read back through the list | `::test_the_coupon_a_vendor_creates_is_listed_to_it_and_to_no_other_vendor` | The new code is in this vendor's list and in no other vendor's -- the store joined to the list, which no case held before |
+| `POST api/v3/seller/coupon/check-coupon` | `::test_check_coupon_answers_only_for_the_codes_this_vendor_may_offer` | All nine kinds of the shared world and a code nobody wrote: 200 for MINE, ALLVENDORS, ADMINFORME and REPOINTED, 202 for THEIRS, PLATFORM, ALLHOUSE, ORPHANED, OWNHOUSE and NOSUCHCODE. Another shop's code is refused WORD FOR WORD as a code that does not exist, so the route tells a vendor nothing about what exists elsewhere on the platform |
+| `POST vendor/coupon/add` | `VendorPanelCouponOwnershipTest::test_the_coupon_a_vendor_adds_is_its_own_whatever_the_form_posts` | The same claim of the panel, whose `CouponService::getCouponData(addedBy: 'seller')` takes the id from `auth('seller')->id()` and writes `'seller'` as both author and bearer |
+| `GET vendor/coupon/export` | `::test_the_export_sheet_is_handed_exactly_what_the_list_shows` | The rows are read off `CouponListExport`'s own view -- `$export->view()->getData()['data']['coupon']`, the idiom the admin side of this already uses -- and are exactly the six codes the list page shows |
+
+**Two readings of the code worth keeping.** check-coupon's lookup asks for `coupon_bearer = 'seller'` and nothing else
+about ownership; the ownership question is asked AFTERWARDS, of the row that came back
+(`$coupon->seller_id == '0' || $coupon->seller_id == $seller->id`). So the nine kinds divide three ways rather than two:
+a coupon the platform BEARS (`PLATFORM`, `ALLHOUSE`, `OWNHOUSE`) is not found at all, and another vendor's, the admin's
+for the platform and the one the admin took from a vendor are found and then refused. And `ORPHANED` carries NULL in
+`seller_id`: PHP 8 does not read `null` as equal to the string `'0'`, so it falls THROUGH the first half of that line
+rather than passing it. Both are now pinned by a case rather than by a comment.
+
+**No application file changed, and the teeth say why that is the right answer.** Every bound this pass drives was
+already in the code; what was missing was a case that fails when one is taken out. Six mutations were measured, each
+reversed to a byte-identical file (`md5sum -c` on all three application files after every one):
+
+| The mutation | Cases it kills |
+|---|---|
+| `store` takes the posted `seller_id` (`$request->seller_id ?? $seller->id`) | 1 |
+| `store` writes `seller_id = 0`, addressing the new coupon to every vendor | 2 |
+| `store` takes the posted `coupon_bearer` | 1 |
+| check-coupon drops the ownership half of its own line | 1 |
+| `getCouponData` takes the posted `seller_id` | 1 |
+| `exportList` drops its `vendorId` filter | 1 |
+
+Both classes green together before the teeth and after them: `Tests: 93, Assertions: 401, PHPUnit Deprecations: 1.` --
+no failures. (The two classes hold 36 test METHODS; the data providers expand them to 93 cases.)
+
+**An observation recorded and not widened into.** `CouponService::getCouponData` never calls
+`CouponCountry::attributesOfNewCoupon`, while the admin's `getAddData` does, so a vendor-added coupon gets no
+`storefront_country`; and the panel's `getCouponData` writes no `status` where v3's `store` writes `1`. The `coupons`
+table is created by no migration in this repository -- `installation/backup/database.sql` is not in the tree -- so what
+the column defaults to **cannot be verified from here**. It is stated as unverifiable rather than guessed, and it wants
+a card of its own.
+
+**What the row still says.** It stays CODED. The hold is the owner's ruling, unchanged, carried in
+`OWNER_DECISION_REGISTER.md` section 2 with REPOINTED beside it because one answer settles both. What is left of the
+evidence's limits is two things rather than five: only the shop owner's token is built -- neither a seller staff token
+nor an API key -- and the shared world's tables are inferred from the models and migrations rather than taken from the
+installation dump.
+
+**The commit, the gates and the push.** `c65ff809b7e87aa430d3845358a60cc900d396f8`, 3 files, +134 / -1. The four
+revision-based gates ran AFTER the commit, on that head, and all four are at exit 0: leak-guard ("nothing that looks
+like a secret or personal data was added"), arabic-review-guard ("every Arabic line this change adds is on the reader's
+list"), language-files-unchanged ("the run left `resources/lang` exactly as it was") and documentation-only-change
+(exit 0, printing `false`). Pushed `18d32026..c65ff809`; the branch ref read back from GitHub equals the local head, and
+`main` is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`.
+
+**The net, on the pushed head.** `php docs/gcc/tools/which_tests_name.php`, handed the two test files and the tracker
+row, named thirteen directories -- `tests/Feature/Cart`, `Catalog`, `Concurrency`, `Currency`, `Loyalty`, `Reports`,
+`SalesChannels`, `Security`, `Storefront`, `Wallet`, `tests/Unit/Architecture`, `Ci` and `Localization` -- and all
+thirteen ran together on `c65ff809`:
+
+```
+Tests: 16680, Assertions: 168510, PHPUnit Deprecations: 1, Skipped: 354.
+```
+
+**0 failures and 0 errors**, in 1 h 20 min 16 s over 16,680 tests. `OK, but there were issues!` is PHPUnit's wording for
+a run with skips and no failures, and the one deprecation is the repository-wide "Your XML configuration validates
+against a deprecated schema" notice every run in this repository reports. The 354 skips are the suite's standing figure
+for tests that declare an engine or a switch this SQLite run did not have.
