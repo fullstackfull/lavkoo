@@ -15542,3 +15542,48 @@ production stores it, and a defect reads into the test that is not in the platfo
 with a live defect behind it -- a strict server refuses the non-numeric value a varchar takes (1366) while a lenient one stores 0,
 and the platform has both behaviours live -- so it is owner item 13's `carts.customer_id` and needs that decision read first, not a
 type edit.
+
+## Round 21, fifth pass — the four width groups close, and what is left is two families (card #313)
+
+**What was measured.** The four groups where a fixture and production disagree about WIDTH, read from the scanner:
+`text <- longText` 37 over 20 files, `string <- text` 22 over 19, `longText <- text` 16 over 13, `text <- string` 5 over 5
+-- **80 declarations over 49 files and 23 columns.** The widest single columns are `sellers.auth_token` (12 sites, a
+production `text` declared `string` in the fixtures), `translations.value` (10) and `carts.variations` (4). One column,
+`withdraw_requests.transaction_note`, appears in two groups at once: one fixture calls it `string` and another `longText`
+while production says `text`, which is the clearest statement of why a census is kept per file rather than per column.
+
+**The worked example was in the tree again.** `tests/Feature/Storefront/StorefrontStopNotificationsTest.php:316` already
+declared `deliveryman_notifications.description` exactly as production does, `$table->string('description')`, while four
+sibling fixtures said `text`. As with the `unsignedBigInteger` group the answer had been written down once and not carried
+across; the pass is carrying it, not inventing it.
+
+**What each width refuses, proved by hand first.** On MariaDB 10.11 under `STRICT_ALL_TABLES`: a `varchar(255)` takes 255
+characters and refuses 256 with `ERROR 1406 (22001) Data too long for column 'v' at row 1`; a `text` takes 256 and refuses
+65,536 bytes with the same error; a `longtext` takes 65,536. So a fixture NARROWER than production refuses a value the
+platform stores -- and the test that wrote it reads as a defect in the platform when the defect is in the fixture -- while a
+WIDER one accepts what production refuses.
+
+**The risk in this group was the two narrowing directions**, 21 of the 80: a fixture that comes down to production's width
+can refuse a value a test already writes. That was not argued, it was run. The 73 test files that build or inherit these
+tables ran on that MariaDB server with `DB_STRICT_TESTS=1`: **1,394 tests, 12,604 assertions, 0 failures, 18 skipped,
+07:27.** Nothing in the tree writes a value too long for the column production gives it.
+
+**What was changed.** 37 `text` -> `longText`, 22 `string` -> `text`, 16 `longText` -> `text`, 5 `text` -> `string`, each at
+its own file and line with every other modifier on the line untouched. The census went **196 -> 116**: twenty-five rows came
+down and **twenty-four left entirely**, named in the comment beside the rows. `FILES_WITH_A_DIVERGENCE_AT_LEAST` came down
+with them, 95 -> 71, and the comment beside it now says what else catches a scanner that has stopped reading, so the floor is
+not the only thing standing between this census and a quiet clean tree. Tooth: put `string('transaction_note')` back at
+`tests/Feature/Wallet/VendorWithdrawClosePostTest.php:322` and the census fails with
+`tests/Feature/Wallet/VendorWithdrawClosePostTest.php: 2 now, 1 allowed`; restore it and the guard is green.
+
+**What is left, and why only half of it is a session's to close.** 116 divergences over 71 files, in 14 shapes, and they fall
+into two families. **68 of the 116 are a fixture that declares a NUMBER where production declares a `string`** -- 34
+`decimal`, 23 `unsignedBigInteger`, 7 `integer`, 3 `double`, 1 `boolean`. A strict server refuses the non-numeric value a
+varchar takes (1366) while a lenient one stores 0, the platform has both behaviours live, and this is owner item 13's
+`carts.customer_id`: a pass that "closed" it by editing types would be deciding that item, so it stays until the decision is
+read. **The other 42 are the boolean family** -- 27 `integer <- boolean`, 11 `integer <- tinyInteger`, 4 the other way.
+Nothing truncates there, because a MySQL `boolean` IS a `TINYINT(1)` and holds 2, but signedness differs, so a refusal
+proved against one is not proved against the other. That family is the next group to take, and it is a session's own work.
+
+Three groups closed in one round takes this census from **316 on 2026-12-05 to 116**, with every closure measured on a real
+engine rather than argued from the type names.

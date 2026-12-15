@@ -147,7 +147,7 @@ abstract class OrderNotificationTestCase extends ApiAddressTestCase
             $table->id();
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
-            $table->text('description')->nullable();
+            $table->string('description')->nullable();
             $table->timestamps();
         });
         Schema::create('notification_messages', static function (Blueprint $table): void {

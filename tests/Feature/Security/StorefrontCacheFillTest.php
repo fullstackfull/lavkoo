@@ -236,7 +236,7 @@ class StorefrontCacheFillTest extends TestCase
         Schema::create('login_setups', function (Blueprint $table) {
             $table->id();
             $table->string('key')->nullable();
-            $table->longText('value')->nullable();
+            $table->text('value')->nullable();
             $table->timestamps();
         });
         Schema::create('stock_clearance_setups', function (Blueprint $table) {

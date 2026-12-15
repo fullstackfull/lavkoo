@@ -45,7 +45,7 @@ class TheSearchIndexRebuildReachesEveryMarketTest extends TestCase
 
         // `details` is what the rebuild selects alongside the name, and the shared builder does not carry it. The index table comes from
         // the installation dump rather than a migration, so it is built with the columns the model names, as StorefrontSearchIndexTest does.
-        Schema::table('products', fn ($table) => $table->text('details')->nullable());
+        Schema::table('products', fn ($table) => $table->longText('details')->nullable());
         Schema::dropIfExists('product_search_index');
         Schema::create('product_search_index', function ($table): void {
             $table->id();

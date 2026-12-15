@@ -96,7 +96,7 @@ class BlogPostVisibilityTest extends TestCase
             $table->string('translation_type');
             $table->unsignedBigInteger('translation_id');
             $table->string('key');
-            $table->longText('value')->nullable();
+            $table->text('value')->nullable();
             $table->string('locale', 10)->nullable();
             $table->tinyInteger('is_draft')->default(0);
             $table->timestamps();

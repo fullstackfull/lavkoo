@@ -60,7 +60,7 @@ class StorefrontBannerTest extends TestCase
             $table->string('category_ids')->nullable();
             $table->text('choice_options')->nullable();
             $table->text('variation')->nullable();
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->text('color_image')->nullable();
             $table->string('thumbnail')->nullable();
             $table->timestamps();

@@ -255,7 +255,7 @@ class NonApprovedSellerCannotDecideRefundsThroughApiV2Test extends TestCase
             $table->string('email')->nullable();
             $table->string('password')->nullable();
             $table->string('status')->default('pending');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -303,11 +303,11 @@ class NonApprovedSellerCannotDecideRefundsThroughApiV2Test extends TestCase
             $table->unsignedBigInteger('product_id')->nullable();
             $table->string('status');
             $table->decimal('amount', 24, 3)->default(0);
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->text('images')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
-            $table->text('payment_info')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
             $table->string('change_by')->nullable();
             $table->timestamps();
         });
@@ -317,7 +317,7 @@ class NonApprovedSellerCannotDecideRefundsThroughApiV2Test extends TestCase
             $table->string('change_by')->nullable();
             $table->string('change_by_id')->nullable();
             $table->string('status');
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->timestamps();
         });
     }

@@ -207,7 +207,7 @@ class TheTwoListenersThatDeclareNoMarketAreAskedToProveItTest extends ApiAddress
                 $table->unsignedBigInteger('translationable_id');
                 $table->string('locale');
                 $table->string('key');
-                $table->text('value')->nullable();
+                $table->longText('value')->nullable();
             });
         }
 

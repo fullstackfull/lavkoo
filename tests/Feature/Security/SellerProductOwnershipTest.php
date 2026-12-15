@@ -392,7 +392,7 @@ class SellerProductOwnershipTest extends TestCase
             $table->string('digital_product_type')->nullable();
             $table->string('digital_file_ready')->nullable();
             $table->string('digital_file_ready_storage_type')->nullable();
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->text('color_image')->nullable();
             $table->string('thumbnail')->nullable();
             $table->string('thumbnail_storage_type')->nullable();
@@ -413,13 +413,13 @@ class SellerProductOwnershipTest extends TestCase
             $table->string('discount_type')->nullable();
             $table->integer('current_stock')->default(0);
             $table->integer('minimum_order_qty')->default(1);
-            $table->text('details')->nullable();
+            $table->longText('details')->nullable();
             $table->text('colors')->nullable();
             $table->text('attributes')->nullable();
             $table->text('choice_options')->nullable();
             $table->text('variation')->nullable();
-            $table->text('digital_product_file_types')->nullable();
-            $table->text('digital_product_extensions')->nullable();
+            $table->longText('digital_product_file_types')->nullable();
+            $table->longText('digital_product_extensions')->nullable();
             $table->string('video_provider')->nullable();
             $table->string('video_url')->nullable();
             $table->decimal('shipping_cost', 16, 2)->default(0);
@@ -453,7 +453,7 @@ class SellerProductOwnershipTest extends TestCase
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         $this->createSellerApiTable('storages', function (Blueprint $table) {
             $table->string('data_type');

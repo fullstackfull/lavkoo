@@ -63,7 +63,7 @@ class OrderIdPickerTest extends TestCase
             $table->unsignedBigInteger('data_id')->nullable();
             $table->string('data_type')->nullable();
             $table->string('key')->nullable();
-            $table->text('value')->nullable();
+            $table->string('value')->nullable();
             $table->timestamps();
         });
     }

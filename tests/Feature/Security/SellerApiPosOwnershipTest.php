@@ -349,7 +349,7 @@ class SellerApiPosOwnershipTest extends TestCase
             $table->boolean('request_status')->default(true);
             $table->string('product_type')->default('physical');
             $table->string('digital_product_type')->nullable();
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->string('thumbnail')->nullable();
             $table->decimal('unit_price', 16, 2)->default(0);
             $table->decimal('purchase_price', 16, 2)->default(0);
@@ -388,7 +388,7 @@ class SellerApiPosOwnershipTest extends TestCase
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         $this->createSellerApiTable('storages', function (Blueprint $table) {
             $table->string('data_type');

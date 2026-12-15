@@ -155,7 +155,7 @@ class SellerProductFileNamesTest extends TestCase
     {
         Schema::create('sellers', function ($table) {
             $table->id();
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->string('status')->nullable();
             $table->softDeletes();
         });

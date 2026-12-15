@@ -136,8 +136,8 @@ class WebCustomerOrderOwnershipTest extends StorefrontTestCase
             $table->unsignedBigInteger('product_id')->nullable();
             $table->string('status')->nullable();
             $table->decimal('amount', 16, 2)->default(0);
-            $table->text('refund_reason')->nullable();
-            $table->longText('images')->nullable();
+            $table->longText('refund_reason')->nullable();
+            $table->text('images')->nullable();
             $table->timestamps();
         });
 

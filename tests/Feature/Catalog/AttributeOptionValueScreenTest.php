@@ -54,7 +54,7 @@ class AttributeOptionValueScreenTest extends TestCase
                 $table->unsignedBigInteger('translationable_id')->nullable();
                 $table->string('locale')->nullable();
                 $table->string('key')->nullable();
-                $table->text('value')->nullable();
+                $table->longText('value')->nullable();
                 $table->timestamps();
             });
         }

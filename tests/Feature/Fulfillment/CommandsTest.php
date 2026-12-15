@@ -133,7 +133,7 @@ class CommandsTest extends M5aznTestCase
             $table->id();
             $table->string('uuid')->nullable();
             $table->text('connection');
-            $table->string('queue');
+            $table->text('queue');
             $table->longText('payload');
             $table->longText('exception');
             $table->timestamp('failed_at');

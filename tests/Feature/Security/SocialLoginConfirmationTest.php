@@ -126,7 +126,7 @@ class SocialLoginConfirmationTest extends TestCase
         Schema::create('phone_or_email_verifications', function ($table) {
             $table->id();
             $table->string('phone_or_email')->nullable();
-            $table->string('token')->nullable();
+            $table->text('token')->nullable();
             $table->unsignedTinyInteger('otp_hit_count')->default(0);
             $table->boolean('is_temp_blocked')->default(false);
             $table->timestamp('temp_block_time')->nullable();

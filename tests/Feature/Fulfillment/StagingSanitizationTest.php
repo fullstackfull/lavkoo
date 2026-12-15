@@ -577,7 +577,7 @@ class StagingSanitizationTest extends FulfillmentTestCase
             $table->string('city')->nullable();
             $table->string('zip')->nullable();
         });
-        Schema::table('orders', static fn (Blueprint $table) => $table->longText('billing_address_data')->nullable());
+        Schema::table('orders', static fn (Blueprint $table) => $table->text('billing_address_data')->nullable());
     }
 
     private function createTable(string $name, \Closure $definition): void

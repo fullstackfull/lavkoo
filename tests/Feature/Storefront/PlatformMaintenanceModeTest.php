@@ -161,7 +161,7 @@ class PlatformMaintenanceModeTest extends TestCase
         Schema::create('ai_settings', function (Blueprint $table) {
             $table->id();
             $table->boolean('status')->default(false);
-            $table->string('api_key')->nullable();
+            $table->text('api_key')->nullable();
         });
 
         foreach (['login_options' => ['manual_login' => 1, 'otp_login' => 0, 'social_login' => 0], 'social_media_for_login' => ['google' => 0, 'facebook' => 0, 'apple' => 0], 'email_verification' => 0, 'phone_verification' => 0] as $key => $value) {

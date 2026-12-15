@@ -52,7 +52,7 @@ class AProviderLineIsFrozenWhenTheOrderIsPlacedTest extends ApiAddressTestCase
             (require database_path('migrations/' . $migration))->up();
         }
         if (!Schema::hasColumn('carts', 'variations')) {
-            Schema::table('carts', static fn (Blueprint $table) => $table->longText('variations')->nullable());
+            Schema::table('carts', static fn (Blueprint $table) => $table->text('variations')->nullable());
         }
 
         config(['fulfillment.enabled' => true, 'fulfillment.currency' => 'SAR']);

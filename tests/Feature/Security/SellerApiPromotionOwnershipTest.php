@@ -283,7 +283,7 @@ class SellerApiPromotionOwnershipTest extends TestCase
             $table->boolean('status')->default(true);
             $table->boolean('request_status')->default(true);
             $table->string('product_type')->default('physical');
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->string('thumbnail')->nullable();
             $table->decimal('unit_price', 16, 2)->default(0);
             $table->integer('current_stock')->default(0);
@@ -299,7 +299,7 @@ class SellerApiPromotionOwnershipTest extends TestCase
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         $this->createSellerApiTable('reviews', function (Blueprint $table) {
             $table->unsignedBigInteger('product_id')->nullable();

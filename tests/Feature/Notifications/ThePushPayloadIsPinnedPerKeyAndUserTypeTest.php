@@ -125,7 +125,7 @@ class ThePushPayloadIsPinnedPerKeyAndUserTypeTest extends ApiAddressTestCase
             $table->id();
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
-            $table->text('description')->nullable();
+            $table->string('description')->nullable();
             $table->timestamps();
         });
         Schema::table('referral_customers', static function (Blueprint $table): void {
