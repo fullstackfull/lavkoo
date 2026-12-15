@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Security;
 
+use App\Exports\CouponListExport;
 use App\Http\Middleware\MaintenanceModeMiddleware;
 use App\Models\Seller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
+use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsCouponOwnershipWorld;
 use Tests\Support\BuildsFulfillmentSchema;
@@ -237,5 +239,52 @@ class VendorPanelCouponOwnershipTest extends TestCase
 
         $this->get(route('vendor.coupon.update-status', ['id' => $couponId, 'status' => 0]))->assertOk()->assertJsonPath('status', 1);
         $this->assertSame(expected: 0, actual: (int) DB::table('coupons')->where('code', 'MINE')->value('status'));
+    }
+
+    // ---- the two panel routes axis-i:259 names as driven by nothing: the coupon a vendor adds, and the sheet it exports -----------
+
+    /**
+     * The coupon a vendor adds in the panel is the vendor's own, and the form cannot say otherwise.
+     *
+     * `CouponService::getCouponData(addedBy: 'seller')` takes `seller_id` from `auth('seller')->id()` and writes 'seller' as both the
+     * author and the bearer whatever the body carries, so a posted `seller_id` reaches nothing. This drives it with the other vendor's
+     * id, the admin as the author and the platform as the bearer in the body, which is the same claim the seller app's own case makes
+     * of `store` (SellerAppCouponOwnershipTest): the two surfaces create alike, as they now edit and switch alike.
+     */
+    public function test_the_coupon_a_vendor_adds_is_its_own_whatever_the_form_posts(): void
+    {
+        $this->from(route('vendor.coupon.index'))->post(route('vendor.coupon.add'), $this->editOf('BRANDNEW') + [
+            'seller_id' => self::OTHER_VENDOR, 'added_by' => 'admin', 'coupon_bearer' => 'inhouse',
+        ])->assertRedirect(route('vendor.coupon.index'));
+
+        $this->assertSame(expected: ['success'], actual: $this->toastTypes());
+
+        $stored = DB::table('coupons')->where('code', 'BRANDNEW')->first();
+        $this->assertNotNull($stored, 'the coupon was not added at all, so this case would prove nothing about whose it is');
+        $this->assertSame(expected: [self::VENDOR, 'seller', 'seller'],
+            actual: [(int) $stored->seller_id, $stored->added_by, $stored->coupon_bearer]);
+        $this->assertContains(needle: 'BRANDNEW', haystack: $this->listedCodes());
+    }
+
+    /**
+     * The export sheet is handed exactly the rows the list page shows, and no other vendor's.
+     *
+     * `exportList` repeats the list's own filter -- `added_by` 'seller' with this vendor's id -- with `dataLimit: 'all'`, so the sheet
+     * and the screen agree by construction and nothing ever drove it. The rows are read off the export object's own view, which is how
+     * the admin side of this reads them (ACouponListAndANewCouponStayInTheEmployeesMarketsTest): what is pinned is the query the
+     * controller ran, not the spreadsheet writer.
+     */
+    public function test_the_export_sheet_is_handed_exactly_what_the_list_shows(): void
+    {
+        Excel::fake();
+
+        $this->get(route('vendor.coupon.export'))->assertOk();
+
+        Excel::assertDownloaded('Coupon-list.xlsx', function (CouponListExport $export): bool {
+            $this->assertSame(expected: self::LISTED_TO_THE_VENDOR,
+                actual: $this->codesOf($export->view()->getData()['data']['coupon']));
+
+            return true;
+        });
     }
 }

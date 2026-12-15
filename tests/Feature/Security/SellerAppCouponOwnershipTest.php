@@ -327,4 +327,88 @@ class SellerAppCouponOwnershipTest extends TestCase
         $this->anOrderCarrying(code: 'MINE', customerId: 1, group: 'another-checkout');
         $this->assertCouponInvalid($this->checkCoupon(code: 'MINE', customerId: 1));
     }
+
+    // ---- the two routes axis-i:259 names as driven by nothing: the coupon a vendor creates, and the code it checks ----------------
+    //
+    // The row lists them among the limits of its evidence rather than the clauses of its criterion: "creating a coupon (panel add, app
+    // store), the panel export and the app's check-coupon and customers routes have no test". The usage count behind check-coupon was
+    // driven in round 15 -- the two cases above -- but no case ever held the OWNERSHIP bound of either route, which is what this
+    // criterion is about. Both bounds are in the code already; what was missing was a case that fails if one is taken out.
+
+    /**
+     * @param array<string, mixed> $ownership
+     * @return array<string, mixed> a complete, valid new coupon, with the owner fields a caller might try to set for itself
+     */
+    private function aNewCouponClaiming(array $ownership): array
+    {
+        return $this->editOf('BRANDNEW') + $ownership;
+    }
+
+    /**
+     * The coupon a vendor creates is the vendor's own, and the request cannot say otherwise.
+     *
+     * `store` builds the row field by field and takes `seller_id` from `$request->seller`, the shop the bearer token resolved, so a
+     * posted `seller_id` reaches nothing at all. This drives that: the body claims the OTHER vendor's id, the admin as the author and
+     * the platform as the bearer, and the stored row carries this vendor, 'seller' and 'seller'.
+     */
+    public function test_the_coupon_a_vendor_creates_is_its_own_whatever_the_request_claims(): void
+    {
+        $response = $this->asVendor()->postJson('/api/v3/seller/coupon/store', $this->aNewCouponClaiming([
+            'seller_id' => self::OTHER_VENDOR, 'added_by' => 'admin', 'coupon_bearer' => 'inhouse',
+        ]));
+
+        $response->assertOk()->assertExactJson(['message' => translate('coupon_added_successfully')]);
+
+        $stored = DB::table('coupons')->where('code', 'BRANDNEW')->first();
+        $this->assertNotNull($stored, 'the coupon was not stored at all, so this case would prove nothing about whose it is');
+        $this->assertSame(expected: [self::VENDOR, 'seller', 'seller'],
+            actual: [(int) $stored->seller_id, $stored->added_by, $stored->coupon_bearer]);
+    }
+
+    /** And the new coupon is in this vendor's own list and in no other vendor's, which is the same bound read back through the list. */
+    public function test_the_coupon_a_vendor_creates_is_listed_to_it_and_to_no_other_vendor(): void
+    {
+        $this->asVendor()->postJson('/api/v3/seller/coupon/store', $this->aNewCouponClaiming([]))->assertOk();
+
+        $this->assertSame(expected: ['ADMINFORME', 'ALLHOUSE', 'ALLVENDORS', 'BRANDNEW', 'MINE', 'OWNHOUSE', 'REPOINTED'],
+            actual: $this->codesOf($this->listCoupons()->assertOk()->json('coupons')));
+
+        $otherVendorsCodes = $this->codesOf($this->asVendor(self::OTHER_VENDOR_TOKEN)
+            ->getJson('/api/v3/seller/coupon/list?' . http_build_query(data: ['limit' => 50, 'offset' => 1]))
+            ->assertOk()->json('coupons'));
+        $this->assertNotContains(needle: 'BRANDNEW', haystack: $otherVendorsCodes);
+    }
+
+    /**
+     * check-coupon answers for a code this vendor may offer and refuses every other, with the body a code that does not exist gets.
+     *
+     * The lookup is by code alone -- bearer 'seller' and the dates, with no shop clause -- and the ownership question is asked
+     * afterwards, of the row that came back: `seller_id == '0' || seller_id == $seller->id`. So the nine kinds of the shared world
+     * divide three ways, and one table holds all of them: this vendor's own and the two addressed to every vendor answer; a coupon the
+     * platform bears is not found at all, because the lookup asks for bearer 'seller'; and another vendor's, the platform's and the one
+     * the admin took from a vendor are found and then refused. The platform's carries NULL in `seller_id`, and PHP 8 does not read
+     * `null` as equal to the string '0', so it falls through the first half of that line rather than passing it.
+     */
+    public function test_check_coupon_answers_only_for_the_codes_this_vendor_may_offer(): void
+    {
+        $answers = [];
+
+        foreach ([...self::DECIDED_ALIKE_BY_BOTH_SURFACES, 'OWNHOUSE', 'NOSUCHCODE'] as $code) {
+            $answers[$code] = $this->checkCoupon(code: $code, customerId: 0)->status();
+        }
+
+        $this->assertSame(expected: [
+            'MINE' => 200, 'THEIRS' => 202, 'PLATFORM' => 202, 'ALLVENDORS' => 200, 'ALLHOUSE' => 202,
+            'ADMINFORME' => 200, 'REPOINTED' => 200, 'ORPHANED' => 202, 'OWNHOUSE' => 202, 'NOSUCHCODE' => 202,
+        ], actual: $answers);
+
+        // The refusal of another shop's code is word for word the refusal of a code nobody wrote, so the route tells a vendor nothing
+        // about whether a code exists somewhere else on the platform.
+        $this->assertCouponInvalid($this->checkCoupon(code: 'THEIRS', customerId: 0));
+        $this->assertCouponInvalid($this->checkCoupon(code: 'PLATFORM', customerId: 0));
+        $this->assertCouponInvalid($this->checkCoupon(code: 'NOSUCHCODE', customerId: 0));
+
+        // And the discount a code it may offer answers with is the coupon's own figure, so the 200s above are real answers.
+        $this->checkCoupon(code: 'MINE', customerId: 0)->assertOk()->assertExactJson(['coupon_discount_amount' => 10]);
+    }
 }
