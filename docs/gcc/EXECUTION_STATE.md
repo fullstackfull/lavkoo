@@ -15874,4 +15874,8 @@ docblock. **Nothing under `resources/lang` was touched**, by the change or by an
 
 **Figures.** `tests/Unit/Localization`: **38 tests, 231 assertions, 0 failures** (15 in the guard itself, up from 13).
 The two refusal registers: **83 tests, 175 assertions** — two fewer than before, because the closed asymmetry's two rows
-were data sets.
+were data sets. The four surfaces the rewrite can reach (`tests/Unit`, `tests/Feature/Security`,
+`tests/Feature/Localization`, `tests/Fixtures/LanguageFileGuard`): **8,703 tests, 854,054 assertions, 0 failures, 168
+skipped** in 18 m 34 s on SQLite, with `resources/lang` unchanged before and after. The four gates on both commits:
+leak-guard, arabic-review-guard, `language-files-unchanged` and the documentation-only check all green, the last
+answering `false`. `check_citations.php`: **0 unresolved of 9,263 followed**.
