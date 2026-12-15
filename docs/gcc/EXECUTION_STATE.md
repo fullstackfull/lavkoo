@@ -16873,3 +16873,50 @@ run of this checkout reports; it is the same one the guard's own run reports alo
 
 The eleven directories are the ones the net tool named for this pass's five changed files. The whole-suite figure for this round
 is the seventh pass's 19,493-test net, recorded above.
+
+## Round 22, ninth pass -- the blog page took a language and left its direction behind (card #325, axis-i:384)
+
+Card #325 asks for the tests the 10 CODED axis-i rows say nobody wrote. All ten were read in full first, and they are not ten
+pieces of one job: **330** and **855** are not test gaps and say so themselves (330's two halves are both driven and it is CODED
+because owner question Q-04 is unmade; 855 is documents on a branch, and no test living in a repository can assert which branch a
+file is on), **634** waits on an owner rule to follow, and **657** and **658** are the customer app's. **384** was taken because
+its tail named a reachable state nothing drove: *"an audit probe on that head (Arabic the default, a session holding no
+direction) rendered it as `dir=""` ... a case no test exercises"*.
+
+Driving it found the writer behind it. `getDefaultLanguage()` fills `local` and `direction` together only on the branch where the
+session holds NO language -- once `local` is set it returns early and never looks at the direction again -- so whoever sets the
+language has to set the direction with it. A census over `app/` and `Modules/` finds six files that write `session('local')`:
+five must write the direction, one is exempt with its reason (`MessageLanguage::write` binds one message's language and puts the
+visitor's back; a message has no page to lay out). Four of the five did. `FrontendBlogService::getCheckLocale`, which `GET /blog`
+and `GET /blog/{slug}` call for their `?locale=` parameter, wrote the direction only inside
+`if (array_key_exists('direction', $language))`, where `POST /change-language` has always written
+`$selectedLanguage['direction'] ?? 'ltr'`. So **a visitor reading Arabic who opens `/blog?locale=bn` keeps `rtl` in the session
+while the language becomes Bengali**, and a fresh session doing the same gets no direction at all.
+
+The page is then left to its template, and **two of the five templates of the website that open a page had nothing to fall back
+on**: `maintenance-mode.blade.php` wrote `dir="{{ session('direction') }}"` where the shop, auction and blog layouts write
+`?? 'ltr'`, and `invoice.blade.php` read `Session::get('direction')` on the line BEFORE the `getDefaultLanguage()` call that
+fills it.
+
+All three fixed. Six new tests in `WebsiteDirectionTest` and the existing scan tightened, so `session('direction')` with nothing
+after it is no longer an accepted `dir` expression. No new test file, so none of the four CI split guards needed a declaration.
+
+Three teeth, each reversed by reversing the edit. The first taught something: **with the templates fixed, reverting the blog
+service alone turns only ONE test red**, because the end-to-end page test stays green on the template fallback. That is why the
+fallback got a test of its own, driving a session that holds a language and no direction through `withSession`.
+
+**The 11-directory net on `0fc34fca47cefe8612380361aa005798183100c0`:**
+
+```
+Time: 01:11:21.426, Memory: 5.26 GB
+
+OK, but there were issues!
+Tests: 16626, Assertions: 152609, PHPUnit Deprecations: 1, Skipped: 175.
+```
+
+No `FAILURES`, no `ERRORS`, no numbered failure block, no `Failed asserting` -- grep count 0. The one deprecation is the
+repository-wide XML-schema notice. Four gates exit 0; `resources/lang` dirty count 0 throughout.
+
+**Recorded and not widened into:** `getCheckLocale` runs `foreach (getWebConfig('language') as ...)` with no `is_iterable`
+guard, which is the fatal `getDefaultLanguage()` carries a guard against, reachable on a fresh or partly configured install
+through any `?locale=`. It wants its own card, a reproducer first.
