@@ -16530,3 +16530,66 @@ branch `62b1b1c41b0c6e8e6cb269d790b57c76470bae82..78422104073a392dd0cbea3e1d92cc
 and has no merge approval.** The four revision-based gates were run twice, once on the first commit and again on the amended
 head, and answered the same both times: leak-guard exit 0, arabic-review-guard exit 0, language-files-unchanged exit 0,
 documentation-only `false`.
+
+## Round 22, fifth pass — two of the census's three clauses never looked a key up the way `translate()` does (card #327)
+
+Card #327 asked for one thing first: add `resources/themes` to `NoWordIsAskedForInASpellingNoTranslatorWroteTest::DIRECTORIES_THAT_ASK_FOR_WORDS`
+and **read what each of the three clauses reports**, not only the sibling clause the card had measured. Reading all three is what
+this pass is, and the answer stopped the directory being added at all.
+
+**What the three clauses report when `resources/themes` is merged in.** Measured by running the guard's own private methods over that
+directory through a reflection harness, with the four scanned directories' result merged:
+
+| Clause | As the clause was written | Judging the key `translate()` looks up |
+|---|---:|---:|
+| one — a case no file holds while another case is held | 9 | **6** |
+| two — punctuation or spacing nobody wrote, same words | 405 | **10** |
+| three — a sibling gives more locales their own language | 89 | 89 (unchanged: it always used the lookup) |
+
+**395 of clause two's 405 were phantoms, and the reason is a line of code.** `getOrPutTranslateMessageValueByKey()` turns every space
+into an underscore *before* its two `array_key_exists` calls, so `translate('Won Auction')` resolves the held key `Won_Auction`
+perfectly. `theKeyTranslateLooksUp()` exists in this very file for exactly that reason, and its docblock records the mistake being
+made once already — a measurement of 473 keys whose three widest rows were resolved all along. **That fix landed in clause three and in
+neither of the other two.** Both compared the LITERAL the call passes against the language files. On the four directories the census
+reads it cost nothing, because their PHP asks in `snake_case` and a key with no space is its own lookup; `resources/themes` asks in
+English phrases — `'Shipping Fee'`, `'Yes, Remove'`, `'Product Type'` — and there the blindness is the whole measurement.
+
+**The lookup also finds a row the literal HIDES, and there was one in the four directories already read.**
+`app/Http/Requests/ProductUpdateRequest.php:103` asked `translate('category  is required!')` — a **doubled space**, so the lookup is
+`category__is_required!`, which **no language file holds**. Its twin `app/Http/Requests/ProductAddRequest.php:111` asks
+`translate('category_is_required!')`, which all seven locales hold and which `bd`, `in`, `ks` and `sa` hold in their own language. So a
+seller ADDING a product was refused in their own language and the same seller EDITING one was shown the manufactured English
+'Category  is required!', doubled space and all, for the same rule. `resources/lang/en/messages.php:6682` even holds
+`"category  is required!" => "Category is required!"`, which reads like a translation of the spaced literal and has never once been
+looked up, because the lookup has underscores.
+
+Comparing the literal hid it twice over: it found `Category__is_required!` as a sibling (held by four locales, every one of them in
+ENGLISH, so the move would have gained nothing) and judged the English of a string the application never resolves.
+
+**What changed.**
+
+| Change | Where |
+|---|---|
+| Both clauses now judge `theKeyTranslateLooksUp($key)` and report the literal | `keysWhoseSpellingNobodyWrote()` |
+| The edit form asks for the spelling translators wrote | `ProductUpdateRequest.php:103` |
+| A key written with spaces that the files hold underscored is proved NOT reported | `test_a_key_written_with_spaces_is_judged_by_the_underscored_key_translate_resolves` |
+| A doubled space whose lookup no file holds is proved reported | `test_the_census_reports_a_key_whose_doubled_space_makes_a_lookup_no_file_holds` |
+| Both forms' one spelling of the category refusal is pinned in the source | `test_the_two_product_forms_ask_for_one_spelling_of_the_category_refusal` |
+
+The guard goes **22 tests / 341 assertions -> 25 tests / 352 assertions**, 0 failures, and `resources/lang` is untouched by the run.
+
+**The tooth, proved by reversing the edit.** Putting `translate('category  is required!')` back failed **three tests by name** — both
+clauses and the source pin:
+
+    1 key(s) are asked for in a case no language file holds, while the same key in another case is translated
+    1 key(s) differ from a translated key only by punctuation or spacing, and that key's English says the same words
+    app/Http/Requests/ProductUpdateRequest.php no longer asks for the category refusal by the spelling all seven locales hold
+
+The edit was then reversed and the file is byte-identical to the one the pass started from.
+
+**`resources/themes` is still NOT in the constant.** Fixing the instrument was the precondition, not the family: the directory now
+reports 6 + 10 + 89 real rows instead of 9 + 405 + 89, and each of the three needs a deliberate ceiling with its figures written beside
+it. That is the next pass, and card #327 stays open for it. The two dead `resources/lang` entries under the spaced literal were left
+where they are: this round does not write to `resources/lang`, and a key nothing looks up harms no reader.
+
+**The net.** `tests/Unit/Localization tests/Feature/Localization tests/Fixtures/LanguageFileGuard tests/Unit/Ci tests/Unit/Architecture tests/Feature/Catalog` -- the two touched files' own directories plus every directory whose tests name `ProductUpdateRequest`: **2,200 tests, 83,421 assertions, 0 failures, 152 skipped, exit 0**, in 6m 22s, with `resources/lang` clean afterwards. The only notice is the repository-wide `phpunit.xml` schema deprecation. A four-part scan over the change found nothing else to move: no test anywhere asserts the rendered category sentence, the key appears as a quoted literal only in the two forms and this guard, and the manufactured English with its doubled space appears only in `resources/lang` rows nothing looks up.

@@ -228,7 +228,9 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * changes' to 'Save Changes', 'Order Id' to 'Order ID', 'Method Name' to 'Method name'. None of the 54 changes punctuation, and none
      * changes the case of its FIRST letter, which the rule below refuses. Two keys the census proposed are not here for exactly that
      * reason, and they are the measurement this increment is built on: `place_order`, whose sibling `place_Order` is held as 'place Order'
-     * where the reader is shown 'Place order' today, and `category  is required!`, whose doubled space the sibling does not carry.
+     * where the reader is shown 'Place order' today, and `category  is required!`, whose doubled space the sibling does not carry. The
+     * second was corrected in the end, by the two clauses above rather than by this one: its doubled space makes the lookup
+     * `category__is_required!`, which no file holds at all, so it was never a question of which of two held spellings reads better.
      *
      * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
      */
@@ -505,6 +507,32 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $this->assertSame([], $mismatched, $this->report($mismatched, 'differ from a translated key only by punctuation or spacing, and'
             . ' that key\'s English says the same words'));
+    }
+
+    /**
+     * The one row the two clauses were hiding while they compared the literal, pinned in the source so it cannot come back.
+     *
+     * The two product forms declare `category_id => 'required'` and a message for it, and they spelled that one message differently:
+     * the add form `translate('category_is_required!')`, which all seven locales hold and `bd`, `in`, `ks` and `sa` hold in their own
+     * language, and the edit form `translate('category  is required!')`, whose doubled space makes the lookup `category__is_required!`
+     * -- held by nobody, so every seller editing a product was shown the invented English 'Category  is required!', doubled space and
+     * all, where the same seller adding one was shown their own language. `resources/lang/en/messages.php` holds a text under the
+     * spaced literal as well, which reads like a translation of it and has never once been looked up.
+     *
+     * This is pinned here rather than in `Tests\Unit\Architecture\TheTwoProductFormsRefusalsHaveOneOwnerTest` because that guard's
+     * subject is the refusals the shared concern OWNS -- the ones with a check behind them. This is a plain `rules()` entry both forms
+     * declare for themselves, and the thing that went wrong with it was the spelling, which is this census's subject.
+     */
+    public function test_the_two_product_forms_ask_for_one_spelling_of_the_category_refusal(): void
+    {
+        foreach (['app/Http/Requests/ProductAddRequest.php', 'app/Http/Requests/ProductUpdateRequest.php'] as $form) {
+            $source = (string) file_get_contents(base_path($form));
+
+            $this->assertStringContainsString("translate('category_is_required!')", $source,
+                $form . ' no longer asks for the category refusal by the spelling all seven locales hold');
+            $this->assertStringNotContainsString("translate('category  is required!')", $source,
+                $form . " asks for 'category  is required!' again, whose lookup category__is_required! no language file holds");
+        }
     }
 
     /**
@@ -941,6 +969,61 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         $this->assertSame([], $this->keysWhoseSpellingNobodyWrote(asked: $asked, held: $held, byCaseAlone: false));
     }
 
+    /**
+     * A key written with SPACES where the files hold it underscored is resolved, and neither clause may report it.
+     *
+     * This is the phantom of `theKeyTranslateLooksUp()`'s docblock, and it was live in both clauses until 2026-12-15: they compared the
+     * literal with the language files, so `translate('Won Auction')` read as a key nobody wrote while the application resolved
+     * `Won_Auction` every time. It cost nothing while the census read four `snake_case` directories and would have reported 405 keys of
+     * `resources/themes` the day that directory was added. The held key is taken from the files rather than named, so the test cannot
+     * rot as a spelling moves.
+     */
+    public function test_a_key_written_with_spaces_is_judged_by_the_underscored_key_translate_resolves(): void
+    {
+        $held = $this->keysTheLanguageFilesHold();
+        $underscored = null;
+        foreach (array_keys($held) as $key) {
+            if (str_contains($key, '_') && !str_contains($key, ' ')) {
+                $underscored = $key;
+                break;
+            }
+        }
+
+        $this->assertNotNull($underscored, 'no language file holds an underscored key, so this test cannot measure anything');
+        $spaced = str_replace('_', ' ', $underscored);
+        $this->assertArrayNotHasKey($spaced, $held, "the files hold '{$spaced}' as well, so it proves nothing about the lookup");
+
+        $asked = [$spaced => ['a/planted/file.php']];
+        $this->assertSame([], $this->keysWhoseSpellingNobodyWrote(asked: $asked, held: $held, byCaseAlone: true),
+            "'{$spaced}' resolves to '{$underscored}', which the files hold, so the case clause reported a phantom");
+        $this->assertSame([], $this->keysWhoseSpellingNobodyWrote(asked: $asked, held: $held, byCaseAlone: false),
+            "'{$spaced}' resolves to '{$underscored}', which the files hold, so the punctuation clause reported a phantom");
+    }
+
+    /**
+     * And the row the literal HIDES: a key whose lookup is in no file, reported under the literal a reader has to search for.
+     *
+     * `translate('color images  is required')` looks up `color_images__is_required` -- the doubled space becomes two underscores -- which
+     * nothing holds, so every reader is shown the invented 'Color images  is required'. Comparing the literal finds a sibling for the
+     * literal and judges the English of the literal, and both answers are about a string the application never looks up. The planted key
+     * below is the shape `ProductUpdateRequest` really carried: `translate('category  is required!')` beside its twin's
+     * `translate('category_is_required!')`.
+     */
+    public function test_the_census_reports_a_key_whose_doubled_space_makes_a_lookup_no_file_holds(): void
+    {
+        $held = $this->keysTheLanguageFilesHold();
+        $planted = 'Color images  is required';
+
+        $this->assertArrayHasKey('Color_images_is_required', $held);
+        $this->assertArrayNotHasKey('Color_images__is_required', $held, 'the files now hold the doubled spelling, so nothing is hidden');
+
+        $this->assertSame(
+            [$planted => 'Color_images_is_required'],
+            $this->keysWhoseSpellingNobodyWrote(asked: [$planted => ['a/planted/file.php']], held: $held, byCaseAlone: false),
+            'the census did not report a key whose lookup no file holds, so the lookup is not being used',
+        );
+    }
+
     /** @param array<string, string> $mismatched */
     private function report(array $mismatched, string $what): string
     {
@@ -951,6 +1034,23 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     }
 
     /**
+     * Both clauses judge the key `translate()` LOOKS UP, and report the literal the call passes, which are not the same string.
+     *
+     * The literal is what a reader has to search for to find the call; the lookup is what decides whether the application resolves it.
+     * `getOrPutTranslateMessageValueByKey()` turns every space into an underscore before its two `array_key_exists` calls, so
+     * `translate('Won Auction')` resolves `Won_Auction` perfectly and a clause that compares the LITERAL calls it a key nobody wrote.
+     * `theKeyTranslateLooksUp()` was written for exactly that mistake and clause three has always used it; these two never did, and on
+     * the four directories this census reads that was invisible, because their PHP asks in `snake_case` and a key with no space is its
+     * own lookup. It stops being invisible the moment a directory whose keys are English phrases is read: measured on 2026-12-15,
+     * adding `resources/themes` made these two clauses report 9 and 405 keys, of which 6 and 10 survive the lookup. The other 395 were
+     * `translate('Yes, Remove')` against the held `Yes,_Remove` -- the same phantom the docblock of `theKeyTranslateLooksUp()` records
+     * as already having been made once, and fixed in one clause out of three.
+     *
+     * Comparing the lookup also finds a row the literal hides, and there is one on the four directories read today:
+     * `ProductUpdateRequest` asked `translate('category  is required!')`, whose doubled space makes the lookup `category__is_required!`
+     * -- in no language file -- while `ProductAddRequest` asks `translate('category_is_required!')`, which all seven hold and four hold
+     * in their own language. The `en` file holds a text under the spaced literal too, and it was never once read.
+     *
      * @param array<string, list<string>> $asked key => the files that ask for it
      * @param array<string, list<string>> $held key => the language files that hold it
      * @return array<string, string> key asked for => the translated spelling it should be asked for by
@@ -967,10 +1067,11 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $mismatched = [];
         foreach (array_keys($asked) as $key) {
-            if (isset($held[$key])) {
+            $lookup = $this->theKeyTranslateLooksUp($key);
+            if (isset($held[$lookup])) {
                 continue;
             }
-            $siblings = array_values(array_diff($index[$same($key)] ?? [], [$key]));
+            $siblings = array_values(array_diff($index[$same($lookup)] ?? [], [$lookup]));
             if (!$siblings) {
                 continue;
             }
@@ -978,7 +1079,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
             if (!$byCaseAlone) {
                 $english = $this->englishOf($siblings[0]);
-                if ($english === null || $loosely($english) !== $loosely($key)) {
+                if ($english === null || $loosely($english) !== $loosely($lookup)) {
                     continue;
                 }
             }

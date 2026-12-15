@@ -103,6 +103,17 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   the record of the answer, and `.claude/rules/status.md`'s `bg-warning` badge now reads `Live` where the rule names the
   shouted word -- the one row where a rule in the repository reads differently afterwards, and the one the owner was shown
   as a group of its own. No locale's own text moved: `resources/lang` is untouched by every commit of this round.
+  **A fifth pass then read all three clauses against a fifth directory, and found two of them blind.** Card #327 measured that
+  `resources/themes` asks for 1,617 keys the census has never read; merging it in reported 9 and 405 rows from the case and
+  punctuation clauses, and only 6 and 10 of those are real. `translate()` turns every space in a key into an underscore before it
+  looks the key up, so `translate('Won Auction')` resolves the held `Won_Auction` perfectly -- and those two clauses compared the
+  literal, never the lookup. The guard has a method for exactly that, written after the same mistake cost a 473-key measurement
+  once before, and it had been wired into one clause out of three. Invisible on four `snake_case` directories; the whole
+  measurement on a directory whose keys are English phrases. Using the lookup also found a row the literal HID in the four
+  directories already read: `ProductUpdateRequest` asked `translate('category  is required!')`, whose doubled space makes the
+  lookup `category__is_required!` -- held by nobody -- while its twin `ProductAddRequest` asks `translate('category_is_required!')`,
+  which all seven locales hold and four hold in their own language. So a seller adding a product was refused in Arabic and the same
+  seller editing one was shown the manufactured 'Category  is required!'. Both are fixed and pinned.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
