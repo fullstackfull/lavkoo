@@ -114,7 +114,7 @@
                                                 class="text-dark fw-semibold">{{ webCurrencyConverter(amount: $orderDetails['init_order_amount']) }}</span>
                                         </div>
                                         <div class="fs-12 d-flex gap-2">
-                                            <span class="text-muted">{{ translate('Payment_method') }} :</span>
+                                            <span class="text-muted">{{ translate('Payment_Method') }} :</span>
                                             <span
                                                 class="text-dark fw-semibold">{{ translate($orderDetails['payment_method']) }}</span>
                                         </div>
@@ -139,7 +139,7 @@
                                                 <span class="text-dark fw-semibold"> {{ webCurrencyConverter($orderDetails?->latestEditHistory?->order_due_amount) }}</span>
                                             </div>
                                             <div class="d-flex gap-2">
-                                                <span class="text-muted">{{ translate('Payment method') }} :</span>
+                                                <span class="text-muted">{{ translate('Payment_Method') }} :</span>
                                                 <span class="text-dark fw-semibold">{{translate( $orderDetails?->latestEditHistory?->order_due_payment_method) }} ({{ webCurrencyConverter($orderDetails?->latestEditHistory?->order_due_amount) }})</span>
                                             </div>
                                         </div>

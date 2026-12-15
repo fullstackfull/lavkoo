@@ -27,7 +27,7 @@
             @if(getWebConfig(name: 'loyalty_point_status') == 1)
             <a href="{{ route('loyalty') }}" class="aside-items-profile {{ Request::is('loyalty') ? 'active' : '' }} rounded-1 py-2 px-2 d-flex align-items-center gap-10px text-light-gray fs-14 fw-normal">
                 <img width="20" height="20" src="{{ dynamicAsset(path: 'public/assets/front-end/auction/images/icons/loylty-point.svg') }}" alt="" class="w-20px h-20px object-contain svg">
-                {{ translate('Loyalty Point') }}
+                {{ translate('Loyalty_point') }}
             </a>
             @endif
             @php($business_mode = getWebConfig(name: 'business_mode'))

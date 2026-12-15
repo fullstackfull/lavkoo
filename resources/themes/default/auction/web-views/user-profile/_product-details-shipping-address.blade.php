@@ -25,11 +25,11 @@
 @if($auctionProduct->billing_same_as_shipping || !empty($auctionProduct->billing_address_info))
 <div class="p-15px card border-0 shadow-sm rounded">
     <div class="fs-14 fw-semibold title-clr mb-3">
-        {{ translate('Billing Address') }}
+        {{ translate('Billing_address') }}
     </div>
     @if($auctionProduct->billing_same_as_shipping)
         <div class="bg-light rounded text-center fs-14 title-semidark p-12px">
-            {{ translate('Same As Shipping Address') }}
+            {{ translate('same_as_shipping_address') }}
         </div>
     @else
         <div class="d-flex flex-column gap-15px">

@@ -22,7 +22,7 @@
                                 @if(isset($isNewCustomerInSession) && $isNewCustomerInSession)
                                     <h6 class="mb-3 fs-18 fw-semibold">{{translate('Order_placed_&_Account_Created_Successfully')}}!</h6>
                                 @else
-                                    <h6 class="mb-3 fs-18 fw-semibold">{{translate('Thank You for Your Purchase!')}}</h6>
+                                    <h6 class="mb-3 fs-18 fw-semibold">{{translate('Thank_you_for_your_purchase!')}}</h6>
                                 @endif
 
                                 @if(isset($isNewCustomerInSession) && $isNewCustomerInSession)
@@ -91,7 +91,7 @@
                                 @if(isset($isNewCustomerInSession) && $isNewCustomerInSession)
                                     <h6 class="mb-3 fs-18 fw-semibold">{{translate('Order_placed_&_Account_Created_Successfully')}}!</h6>
                                 @else
-                                    <h6 class="mb-3 fs-18 fw-semibold">{{translate('Thank You for Your Purchase!')}}</h6>
+                                    <h6 class="mb-3 fs-18 fw-semibold">{{translate('Thank_you_for_your_purchase!')}}</h6>
                                 @endif
 
                                 @if(isset($isNewCustomerInSession) && $isNewCustomerInSession)

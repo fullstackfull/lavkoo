@@ -8,7 +8,7 @@
             <div class="d-flex align-items-center gap-sm-1 gap-3">
                 <div
                     class="min-w-sm-170px fs-16 lh-sm title-semidark d-flex align-items-center gap-6px info-option">
-                    {{ translate('Item condition') }}
+                    {{ translate('Item_Condition') }}
                     <span data-bs-toggle="tooltip" data-bs-title="{{ translate('Indicates_the_physical_condition_of_this_item,_e.g._new,_used,_or_refurbished.') }}">
                         <img alt="icon" class="svg"
                              src="{{ dynamicAsset(path: 'public/assets/front-end/auction/images/icons/info.svg') }}">

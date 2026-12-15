@@ -152,100 +152,44 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     ];
 
     /**
-     * What the case clause still reports from `resources/themes`, named row by row, because none of the four is free.
+     * What the case clause reports from `resources/themes`: nothing, since the owner answered on 2026-12-15.
      *
-     * The lookup of every one of these is in NO language file in any locale, so the reader of each of the seven is shown
-     * the English `translate()` manufactures from the key. The sibling gives one to five locales their own language and
-     * changes the English a reader sees -- `'Frequently Asked Questions'` to 'Frequently asked questions', `'Returned by'`
-     * to 'Returned By' -- which is the owner's decision and not a session's. All four are tabulated in section 2b of
-     * `docs/gcc/OWNER_DECISION_REGISTER.md` and the clause asserts this exact list, not a count: a count can be met by a
-     * different row, and a named list cannot. Add a row here only after it is in that table; remove one only when the call
-     * has moved.
+     * It held four rows for one day. The lookup of each was in NO language file in any locale, so every reader of all seven
+     * was shown the English `translate()` manufactures from the key, and each sibling changed that English as well as reaching
+     * more locales -- which is wording, and wording is the owner's. All four moved with the other 43 and are recorded by name
+     * in `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
+     *
+     * The list stays here, empty, because a named list is what the next family gets written into: a count says how much is
+     * left and not what, and this round spent nine first measurements working out which rows a number stood for.
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
     private const SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER = [
-        'Auction Product Update' => 'Auction_Product_update',
-        'Frequently Asked Questions' => 'frequently_asked_questions',
-        'Returned by' => 'Returned_By',
-        'invite_Your_Friends_&_Businesses' => 'invite_your_friends_&_businesses',
     ];
 
     /**
-     * What the punctuation clause still reports from `resources/themes`, the same four plus four the case clause cannot see.
+     * What the punctuation clause reports from `resources/themes`: nothing, since the owner answered on 2026-12-15.
      *
-     * `'Paid by Wallet '` and `'Sub total '` carry a TRAILING SPACE, which `translate()` turns into a trailing underscore
-     * and nothing holds; `'Variant :'` and `'Please_verify_through_the_user_app.'` differ from a held key by punctuation
-     * the sibling drops. All eight change the English and all eight are in section 2b.
+     * It held eight rows -- the case clause's four, plus `'Paid by Wallet '` and `'Sub total '`, whose TRAILING SPACE
+     * `translate()` turns into a trailing underscore nothing holds, and `'Variant :'` and
+     * `'Please_verify_through_the_user_app.'`, which differ from a held key by punctuation the sibling drops. All eight moved;
+     * see `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
     private const SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER = [
-        'Auction Product Update' => 'Auction_Product_update',
-        'Frequently Asked Questions' => 'frequently_asked_questions',
-        'Paid by Wallet ' => 'Paid_By_Wallet',
-        'Please_verify_through_the_user_app.' => 'Please_verify_through_the_user_app',
-        'Returned by' => 'Returned_By',
-        'Sub total ' => 'sub_total',
-        'Variant :' => 'variant',
-        'invite_Your_Friends_&_Businesses' => 'invite_your_friends_&_businesses',
     ];
 
     /**
-     * What the sibling clause still reports from `resources/themes`: 47 rows over 76 call sites in 37 files, every one wording.
+     * What the sibling clause reports from `resources/themes`: nothing, since the owner answered on 2026-12-15.
      *
-     * The clause asserted an empty list from the moment the owner's 33 closed it, and this is the first family since. It is
-     * written as a list and not as a ceiling for the reason the ceiling was retired: a number says how much is left and not
-     * what, and nine passes of this round spent their first measurement working out which rows a number stood for. The
-     * assertion compares key AND proposed sibling, so a row whose best sibling changes fails as loudly as a row added.
+     * It held 44 rows, reaching 73 of the family's 75 call sites. The clause had asserted an empty list from the moment the
+     * owner's first 33 closed it; the storefront was the first family since, and it is closed the same way -- by the owner
+     * answering, not by a session deciding. See `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
     private const SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER = [
-        'APPLY' => 'Apply',
-        'All Brands' => 'all_brands',
-        'Amount Pay By Admin' => 'Amount_pay_by_Admin',
-        'Auction Product Update' => 'Auction_Product_update',
-        'Billing Address' => 'Billing_address',
-        'Custom Date' => 'Custom_date',
-        'Custom_Date' => 'Custom_date',
-        'Edit Details' => 'edit_details',
-        'Frequently Asked Questions' => 'frequently_asked_questions',
-        'Item condition' => 'Item_Condition',
-        'JPG, JPEG, PNG Image size : Max 2 MB' => 'JPG,_JPEG,_PNG_image_size_:_max_2_MB',
-        'Log In' => 'Log_in.',
-        'Loyalty Point' => 'Loyalty_point',
-        'Paid by Wallet' => 'Paid_By_Wallet',
-        'Pay Offline' => 'Pay_offline',
-        'Pay Via Online' => 'Pay_via_online',
-        'Pay_Offline' => 'Pay_offline',
-        'Pay_Via_Online' => 'Pay_via_online',
-        'Payment method' => 'Payment_Method',
-        'Payment_method' => 'Payment_Method',
-        'Phone number' => 'phone_Number',
-        'Please select a payment method.' => 'please_select_a_payment_method',
-        'Please_verify_through_the_user_app.' => 'Please_verify_through_the_user_app',
-        'Product video' => 'Product_Video',
-        'Returned by' => 'Returned_By',
-        'Sales Trend' => 'sales_trend',
-        'Same As Shipping Address' => 'same_as_shipping_address',
-        'Same as Shipping Address' => 'same_as_shipping_address',
-        'Select category' => 'Select_Category',
-        'Shopping cart' => 'Shopping_Cart',
-        'Sign Up' => 'Sign_up',
-        'Starts At' => 'starts_at',
-        'Tax Rate' => 'tax_rate',
-        'Thank You For Your Purchase!' => 'Thank_you_for_your_purchase!',
-        'Thank You for Your Purchase!' => 'Thank_you_for_your_purchase!',
-        'Transaction_Type' => 'transaction_type',
-        'Zip Code' => 'ZIP_Code',
-        'confirm_Password.' => 'confirm_Password',
-        'delivery_man_review' => 'delivery_man_Review',
-        'invite_Your_Friends_&_Businesses' => 'invite_your_friends_&_businesses',
-        'new_Password.' => 'new_Password',
-        'tracking_ID' => 'tracking_id',
-        'very_good' => 'very_Good',
-        'why_sell_with_Us' => 'Why_Sell_With_Us',
     ];
 
 
@@ -676,6 +620,86 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'LIVE' => 'live',
     ];
 
+    /**
+     * The owner's second answer of 2026-12-15, in their own word: "Move them all" again, this time about the shop front.
+     *
+     * Register row 14 and section 2b of `docs/gcc/OWNER_DECISION_REGISTER.md` put 47 keys to the owner -- 4 from the case clause,
+     * 8 from the punctuation clause, 44 from the sibling clause, 56 rows naming 47 distinct keys because five keys are reported by
+     * more than one clause and four of those five by all three. Every one of the 47 changes the English a reader sees, which is why
+     * no pass moved one: the fifth and sixth passes of this round corrected 45 rows whose English was byte-identical and left these.
+     * The answer moves all 47, over **75 call sites in 37 files, every one under `resources/themes`**.
+     *
+     * MEASURED BEFORE THE MOVE, not after. No key proposed two destinations: the five cross-clause keys agree on one sibling each.
+     * No reader loses their own language. The only row whose locale count falls is `'Starts At'` -> `'starts_at'`, 5/7 held to 4/7,
+     * and reading the files says why: `bd` holds that key with the ENGLISH string 'Starts At', so its reader goes from 'Starts At'
+     * to 'Starts at' -- one capital, not their language -- while `sa` and `ae` go from that same English to actual Arabic, taking
+     * own-language from 1/7 to 3/7.
+     *
+     * THREE do not merely move a capital. `'Sub total '` and `'Variant :'` are asked for in a spelling NO locale holds, so every
+     * reader of all seven is shown manufactured English today; both destinations are held by all seven, five in their own language.
+     * `'Paid by Wallet '` is the same shape at 4/7. These are the rows where the wording cost is plainest -- 'Sub total ' to
+     * 'sub total', 'Variant :' to 'variant' -- and the owner was shown each with its English before and after.
+     *
+     * One of the 47 lands with a full stop it did not have: `'Log In'` -> `'Log_in.'`, rendering 'Log in.' on a button. It is the
+     * spelling translators wrote for six locales against three, and it was tabulated with that English in front of the owner.
+     *
+     * `'Billing Address'` has a call no census can read: `resources/views/admin-views/customer/customer-view.blade.php:387` hands
+     * `translate()` a ternary whose arms are both literals. Its billing arm moved to `'Billing_address'` by hand in the same commit,
+     * as its shipping arm moved by hand in the pass before. That one call is NOT pinned below and cannot be until the collectors read
+     * a conditional, which is card #328.
+     *
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote, whose English the owner approved
+     */
+    private const SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO = [
+        'APPLY' => 'Apply',
+        'All Brands' => 'all_brands',
+        'Amount Pay By Admin' => 'Amount_pay_by_Admin',
+        'Auction Product Update' => 'Auction_Product_update',
+        'Billing Address' => 'Billing_address',
+        'Custom Date' => 'Custom_date',
+        'Custom_Date' => 'Custom_date',
+        'Edit Details' => 'edit_details',
+        'Frequently Asked Questions' => 'frequently_asked_questions',
+        'Item condition' => 'Item_Condition',
+        'JPG, JPEG, PNG Image size : Max 2 MB' => 'JPG,_JPEG,_PNG_image_size_:_max_2_MB',
+        'Log In' => 'Log_in.',
+        'Loyalty Point' => 'Loyalty_point',
+        'Paid by Wallet' => 'Paid_By_Wallet',
+        'Paid by Wallet ' => 'Paid_By_Wallet',
+        'Pay Offline' => 'Pay_offline',
+        'Pay Via Online' => 'Pay_via_online',
+        'Pay_Offline' => 'Pay_offline',
+        'Pay_Via_Online' => 'Pay_via_online',
+        'Payment method' => 'Payment_Method',
+        'Payment_method' => 'Payment_Method',
+        'Phone number' => 'phone_Number',
+        'Please select a payment method.' => 'please_select_a_payment_method',
+        'Please_verify_through_the_user_app.' => 'Please_verify_through_the_user_app',
+        'Product video' => 'Product_Video',
+        'Returned by' => 'Returned_By',
+        'Sales Trend' => 'sales_trend',
+        'Same As Shipping Address' => 'same_as_shipping_address',
+        'Same as Shipping Address' => 'same_as_shipping_address',
+        'Select category' => 'Select_Category',
+        'Shopping cart' => 'Shopping_Cart',
+        'Sign Up' => 'Sign_up',
+        'Starts At' => 'starts_at',
+        'Sub total ' => 'sub_total',
+        'Tax Rate' => 'tax_rate',
+        'Thank You For Your Purchase!' => 'Thank_you_for_your_purchase!',
+        'Thank You for Your Purchase!' => 'Thank_you_for_your_purchase!',
+        'Transaction_Type' => 'transaction_type',
+        'Variant :' => 'variant',
+        'Zip Code' => 'ZIP_Code',
+        'confirm_Password.' => 'confirm_Password',
+        'delivery_man_review' => 'delivery_man_Review',
+        'invite_Your_Friends_&_Businesses' => 'invite_your_friends_&_businesses',
+        'new_Password.' => 'new_Password',
+        'tracking_ID' => 'tracking_id',
+        'very_good' => 'very_Good',
+        'why_sell_with_Us' => 'Why_Sell_With_Us',
+    ];
+
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
     {
         $mismatched = $this->keysWhoseSpellingNobodyWrote(
@@ -778,7 +802,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             self::SPELLINGS_THE_TWO_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_ZERO_TO_FOUR_SEVENTH_FAMILY_CORRECTED,
             self::SPELLINGS_THE_ZERO_TO_THREE_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER,
             self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL, self::SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED,
-            self::SPELLINGS_THE_THEMES_DIRECTORY_FREED);
+            self::SPELLINGS_THE_THEMES_DIRECTORY_FREED, self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO);
 
         foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
@@ -837,6 +861,32 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
                 . " 2026-12-15 and this call belongs at '{$destination}', which is the spelling translators wrote");
             $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call that was moved off"
                 . " '{$key}' has been deleted or moved on again rather than corrected");
+        }
+    }
+
+    /**
+     * The owner's storefront answer carried out in the source, row by row, so no later pass can put one of the 47 back unnoticed.
+     *
+     * Asked of the tree and not of the census, for the reason section 2a's pin gives: a clause only sees a row while it still COSTS a
+     * reader their own language, and a call put back after a translator adds the missing spelling would cost nobody anything and be
+     * reported by nothing. Both directions again -- none of the 47 old spellings is asked for anywhere, and every destination is, which
+     * catches the call being deleted or moved on again rather than reverted.
+     *
+     * `'Billing Address'` is the one row with a call this cannot reach: the ternary at
+     * `resources/views/admin-views/customer/customer-view.blade.php:387`, whose arms are literals the collectors do not read. Its billing
+     * arm moved in the same commit, and card #328 is what would let this test see it.
+     */
+    public function test_no_call_asks_again_for_a_spelling_the_owner_answered_for_the_storefront(): void
+    {
+        $asked = $this->keysTheSourceAsksFor();
+
+        foreach (self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO as $key => $destination) {
+            $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. The owner answered on 2026-12-15 that all 47 of the"
+                . " storefront's wording rows move to the spelling translators wrote, and this one belongs at '{$destination}'; if the"
+                . ' wording is being changed back, say in the commit who decided it and take the row out of this list.');
+            $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call moved off '{$key}'"
+                . ' has been moved again or deleted; say in the commit what replaced it, because this row is the record of a decision the'
+                . ' owner made about the English a reader sees.');
         }
     }
 
@@ -901,43 +951,60 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     }
 
     /**
-     * The three themes lists are checked against section 2b of the register in both directions, as section 2a's 33 are.
+     * Section 2b's 47 rows are checked against the list of what moved, in both directions, as section 2a's 33 are.
      *
-     * A list in a test and a table in a document drift the moment one of them is edited alone, and this programme has had that
-     * happen: section 2a's predecessor went stale behind a pass and the owner read a question that had already moved. So each
-     * table is parsed out of the register by its own heading and compared with the constant the clause asserts, both ways round.
+     * A list in a test and a table in a document drift the moment one of them is edited alone, and this programme has had that happen:
+     * section 2a's predecessor went stale behind a pass and the owner read a question that had already moved. Section 2b was written as
+     * three tables of a question and is kept as one table of the answer, so the risk has turned around the way 2a's did -- no longer that
+     * the table falls behind a correction, but that a pass changes one of these calls and leaves the owner's record describing a spelling
+     * the tree no longer uses.
      */
-    public function test_the_storefronts_wording_question_is_tabulated_row_for_row_where_the_owner_reads_it(): void
+    public function test_the_storefronts_answer_is_recorded_row_for_row_where_the_owner_reads_it(): void
     {
-        $tabulated = [
-            'the case clause' => [self::SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER, 'The case clause'],
-            'the punctuation clause' => [self::SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER, 'The punctuation clause'],
-            'the sibling clause' => [self::SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER, 'The sibling clause'],
-        ];
+        $recorded = $this->spellingsTheStorefrontAnswerRecords();
 
-        foreach ($tabulated as $clause => [$constant, $heading]) {
-            $rows = $this->storefrontsWordingQuestionTabulates($heading);
+        $unrecorded = array_diff_assoc(self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO, $recorded);
+        $this->assertSame([], $unrecorded, 'section 2b of docs/gcc/OWNER_DECISION_REGISTER.md does not record these rows of the answer the'
+            . " owner gave on 2026-12-15 about the storefront, or records a different spelling for them:\n  "
+            . implode("\n  ", array_map(static fn (string $key, string $sibling): string => "'{$key}' -> '{$sibling}'",
+                array_keys($unrecorded), $unrecorded)));
 
-            $this->assertSame([], array_diff_assoc($constant, $rows), "section 2b of docs/gcc/OWNER_DECISION_REGISTER.md does not"
-                . " tabulate every row {$clause} reports under \"{$heading}\"; the owner cannot answer a row that is not in front of"
-                . ' them, so add it to the table rather than removing it from the list');
-            $this->assertSame([], array_diff_assoc($rows, $constant), "section 2b of docs/gcc/OWNER_DECISION_REGISTER.md tabulates a"
-                . " row under \"{$heading}\" that {$clause} no longer reports; if the call has moved, record the answer the way"
-                . ' section 2a records one rather than deleting the row');
-        }
+        $unanswered = array_diff_assoc($recorded, self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO);
+        $this->assertSame([], $unanswered, 'section 2b of docs/gcc/OWNER_DECISION_REGISTER.md records these rows as part of the storefront'
+            . " answer, and the list of what was moved does not hold them:\n  "
+            . implode("\n  ", array_map(static fn (string $key, string $sibling): string => "'{$key}' -> '{$sibling}'",
+                array_keys($unanswered), $unanswered)));
     }
 
     /**
-     * @return array<string, string> the asked spelling => the sibling, read out of one table of section 2b
+     * The size section 2b states in its own prose is the size of the table under it, so the sentence cannot drift from the rows.
+     *
+     * The same check section 2a gets: keys against the list of what moved, call sites against the table's own per-row column. The file
+     * count is the figure nothing here can re-derive -- the 47 spellings are gone from the tree -- and it stands on the commit.
      */
-    private function storefrontsWordingQuestionTabulates(string $heading): array
+    public function test_the_storefronts_answer_states_the_size_it_moved(): void
     {
-        $matched = preg_match('/\n#### ' . preg_quote($heading, '/') . ':.*?(?=\n#### |\n## |\n---)/s',
-            $this->storefrontsWordingQuestion(), $table);
+        $section = $this->storefrontsWordingQuestion();
 
-        $this->assertSame(1, $matched, "section 2b of docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a table headed \"{$heading}\"");
+        $matched = preg_match('/\*\*(\d+) keys, (\d+) call sites, (\d+) files\.\*\*/', $section, $figures);
+        $this->assertSame(1, $matched, 'section 2b of docs/gcc/OWNER_DECISION_REGISTER.md no longer states its size in the shape'
+            . ' "**N keys, N call sites, N files.**", so nothing can check that the sentence agrees with the table under it');
 
-        preg_match_all('/^\| `([^`]+)` \| `([^`]+)` \|/m', $table[0], $rows);
+        preg_match_all('/^\| `[^`]+` \| `[^`]+` \| [^|]* \| [^|]* \| (\d+) \|/m', $section, $perRow);
+
+        $this->assertSame(
+            [count(self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO), array_sum(array_map(intval(...), $perRow[1]))],
+            [(int) $figures[1], (int) $figures[2]],
+            'the size section 2b states is not the size of the answer it records, in the order keys, call sites',
+        );
+    }
+
+    /**
+     * @return array<string, string> the rows section 2b records, asked spelling => the spelling translators wrote
+     */
+    private function spellingsTheStorefrontAnswerRecords(): array
+    {
+        preg_match_all('/^\| `([^`]+)` \| `([^`]+)` \|/m', $this->storefrontsWordingQuestion(), $rows);
 
         return array_combine($rows[1], $rows[2]);
     }
@@ -950,9 +1017,9 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $matched = preg_match('/\n## 2b\. .*?(?=\n## )/s', $register, $section);
 
-        $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2b, which is where the owner is'
-            . ' asked about the 50 storefront spellings whose English would move; it is an open question about this application\'s'
-            . ' English, so do not delete it to tidy the file');
+        $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2b, which is where the owner was'
+            . ' asked about the 47 storefront spellings whose English moved, and where the answer of 2026-12-15 is recorded row by row;'
+            . ' it is the record of a decision about this application\'s English, so do not delete it to tidy the file');
 
         return $section[0];
     }
@@ -1552,8 +1619,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         $worst = array_slice($costly, 0, 12, preserve_keys: true);
 
         return count($costly) . ' key(s) are asked for in a spelling that gives fewer readers their own language than a sibling spelling'
-            . ' translators wrote. The 47 of SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER are expected here and are waiting on an answer'
-            . ' to section 2b of docs/gcc/OWNER_DECISION_REGISTER.md; anything else is a new question. The last column says which kind:'
+            . ' translators wrote. SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER is empty: the owner answered the storefront\'s 47 on'
+            . ' 2026-12-15 and the 33 before them, so EVERY key reported here is a new question. The last column says which kind:'
             . ' "free" means the sibling renders the same English and the call should be corrected in the pass that found it, and'
             . ' "wording" means it does not, which belongs to whoever owns the English and goes to them as a table of before and after,'
             . ' the way sections 2a and 2b tabulate one. Never add the asked spelling to resources/lang to make it resolve.'

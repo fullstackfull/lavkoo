@@ -1,6 +1,6 @@
 @extends("auction.web-views.user-profile._profile-master")
 
-@section('title', translate('Auction Product Update'))
+@section('title', translate('Auction_Product_update'))
 
 <?php
 $videoType = old('video_provider', $product->custom_video_url ? 'custom_video' : 'youtube_link');
@@ -33,7 +33,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                 <div class="col-lg-9">
                     <div class="d-flex flex-wrap gap-3 align-items-center mb-20 justify-content-between">
                         <h3 class="fs-18 title-clr mb-0 fw-semibold flex-grow-1">
-                            {{ translate('Auction Product Update') }}
+                            {{ translate('Auction_Product_update') }}
                         </h3>
                         @if(getActiveAIProviderConfigCache())
                             <div class="bg-white shadow-sm rounded-pill d-inline-flex align-items-center gap-2 px-3 py-2 text-nowrap" id="ai-remaining-count">
@@ -190,7 +190,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                 </div>
                                             </div>
                                             <p class="fs-10 mb-0 title-semidark text-center mt-20">
-                                               {{ translate('JPG, JPEG, PNG Image size : Max 2 MB') }}
+                                               {{ translate('JPG,_JPEG,_PNG_image_size_:_max_2_MB') }}
                                                 <span class="title-clr fw-medium">
                                                     (1:1)
                                                 </span>
@@ -232,7 +232,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                         <label class="form-label">{{ translate('Category') }} <span class="text-danger">*</span></label>
                                                         <div class="select-wrapper">
                                                             <select class="form-select min-h-40 fs-14" name="category_id" id="category_id" required>
-                                                                <option value="" disabled>{{ translate('Select category') }}</option>
+                                                                <option value="" disabled>{{ translate('Select_Category') }}</option>
                                                                 @foreach($categories as $category)
                                                                     <option value="{{ $category['id'] }}" {{ (string) old('category_id', $product['category_id']) === (string) $category['id'] ? 'selected' : '' }}>{{ $category['name'] }}</option>
                                                                 @endforeach
@@ -405,7 +405,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
 
                         <div class="card bs-border shadow-sm card-body mt-3">
                              <div class="mb-4">
-                                <h3 class="mb-1 fs-18 fw-semibold">{{ translate('Product video') }}</h3>
+                                <h3 class="mb-1 fs-18 fw-semibold">{{ translate('Product_Video') }}</h3>
                                 <p class="fs-12 title-semidark mb-0">
                                     {{ translate('Add the Auction video File or link here.') }}
                                 </p>
@@ -757,7 +757,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                             </div>
                                                         </div>
                                                         <p class="fs-10 mb-0 title-semidark text-center mt-20">
-                                                        {{ translate('JPG, JPEG, PNG Image size : Max 2 MB') }}
+                                                        {{ translate('JPG,_JPEG,_PNG_image_size_:_max_2_MB') }}
                                                             <span class="title-clr fw-medium">
                                                                 (1:1)
                                                             </span>

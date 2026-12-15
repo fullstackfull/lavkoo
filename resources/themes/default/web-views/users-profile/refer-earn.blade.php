@@ -30,7 +30,7 @@
                             </div>
 
                             <div class="mb-4">
-                                <h5 class="primary-heading mb-2">{{ translate('invite_Your_Friends_&_Businesses') }}</h5>
+                                <h5 class="primary-heading mb-2">{{ translate('invite_your_friends_&_businesses') }}</h5>
                                 <p class="secondary-heading">{{ translate('copy_your_code_and_share_your_friends') }}</p>
                             </div>
 

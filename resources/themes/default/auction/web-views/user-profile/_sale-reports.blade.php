@@ -177,7 +177,7 @@
                 </div>
                 <form action="{{ route('auction.sales-report') }}" method="GET" id="sales-report-filter" class="mt-4">
                     <div class="d-flex gap-3 align-items-center justify-content-between flex-wrap">
-                        <h5 class="mb-0">{{ translate('Sales Trend') }}</h5>
+                        <h5 class="mb-0">{{ translate('sales_trend') }}</h5>
                         <div class="d-flex gap-2 align-items-center flex-wrap">
                             <select class="form-select min-h-45 form-select-sm" name="date_type" id="date_type" style="width:auto">
                                 <option value="" {{ !$date_type ? 'selected' : '' }}>{{ translate('All Time') }}</option>
@@ -185,7 +185,7 @@
                                 <option value="this_month" {{ $date_type === 'this_month' ? 'selected' : '' }}>{{ translate('This Month') }}</option>
                                 <option value="this_week" {{ $date_type === 'this_week' ? 'selected' : '' }}>{{ translate('This Week') }}</option>
                                 <option value="today" {{ $date_type === 'today' ? 'selected' : '' }}>{{ translate('Today') }}</option>
-                                <option value="custom_date" {{ $date_type === 'custom_date' ? 'selected' : '' }}>{{ translate('Custom Date') }}</option>
+                                <option value="custom_date" {{ $date_type === 'custom_date' ? 'selected' : '' }}>{{ translate('Custom_date') }}</option>
                             </select>
                             <div class="custom-date-field gap-2 align-items-center {{ $date_type !== 'custom_date' ? 'd-none' : 'd-flex' }}">
                                 <input type="date" name="from" id="from_date" class="form-control form-control-s " value="{{ $from }}">

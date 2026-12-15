@@ -95,7 +95,7 @@
                                                                 </div>
                                                                 <button type="button"  data-toggle="modal"
                                                                 data-target="#wallet_submit_button" class="btn btn-outline-primary">
-                                                                    {{ translate('APPLY') }}
+                                                                    {{ translate('Apply') }}
                                                                 </button>
                                                             </div>
                                                         </div>

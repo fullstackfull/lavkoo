@@ -55,7 +55,7 @@
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                         <span
-                                            class="m-0 fs-12 title-semidark lh-1">{{ translate('Payment method') }} :</span>
+                                            class="m-0 fs-12 title-semidark lh-1">{{ translate('Payment_Method') }} :</span>
                                         <h6 class="m-0 fs-12 text-dark fw-semibold lh-1">{{ translate(str_replace('_',' ',$order['payment_method'])) }}</h6>
                                     </div>
                                 </div>
@@ -879,7 +879,7 @@
                                                                 <div class="text-start d-flex flex-column">
                                                                     <span class="font-weight-bold">
                                                                         <strong class="fs-16">
-                                                                            {{ translate('Returned by') }}
+                                                                            {{ translate('Returned_By') }}
                                                                         </strong>
                                                                     </span>
                                                                     <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method)) }})</span>

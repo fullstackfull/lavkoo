@@ -20,7 +20,7 @@
                 <div class="d-flex bg-light py-1 px-2 justify-content-between w-100 align-items-center">
                     <span class="fs-12 text-black status-text"
                           data-timeend-text="{{ translate('Closed') }}">
-                        {{ $auctionProduct['auction_current_status'] == 'upcoming' ? translate('Starts At') : translate('Closes In') }}
+                        {{ $auctionProduct['auction_current_status'] == 'upcoming' ? translate('starts_at') : translate('Closes In') }}
                     </span>
 
                     <div class="d-flex align-items-center gap-1">

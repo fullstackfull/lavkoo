@@ -97,7 +97,7 @@
                                            value="offline_payment">
                                     <label for="cod-commission-pay-offline"
                                            class="fw-bold fs-14 title-clr mb-0 cursor-pointer">
-                                        {{ translate('Pay_Offline') }}
+                                        {{ translate('Pay_offline') }}
                                     </label>
                                 </span>
                                 <div data-toggle="tooltip"
@@ -123,7 +123,7 @@
                     @if(isset($digital_payment) && $digital_payment['status'] == 1 && count($payment_gateways_list) > 0)
                         <div class="border rounded p-3">
                             <div class="d-flex flex-column gap-xxl-4 gap-3">
-                                <h6 class="fw-bold fs-14 title-clr mb-0">{{ translate('Pay_Via_Online') }}</h6>
+                                <h6 class="fw-bold fs-14 title-clr mb-0">{{ translate('Pay_via_online') }}</h6>
                                 @foreach($payment_gateways_list as $gateway)
                                     @php
                                         $gwExtra    = $gateway['additional_data'] ? json_decode($gateway['additional_data']) : null;

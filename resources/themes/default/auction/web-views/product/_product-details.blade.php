@@ -298,7 +298,7 @@
                                     </div>
                                     <div class="d-flex align-items-center gap-2 justify-content-between w-100">
                                         <div class="d-flex align-items-center justify-content-between">
-                                            <div class="minmax-sm-120px fs-14 title-semidark">{{ translate('Tax Rate') }}</div>
+                                            <div class="minmax-sm-120px fs-14 title-semidark">{{ translate('tax_rate') }}</div>
                                             <span class="title-semidark">:</span>
                                         </div>
                                         <h4 class="fs-14 m-0 title-clr fw-semibold">

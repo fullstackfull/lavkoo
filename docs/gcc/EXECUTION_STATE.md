@@ -16674,3 +16674,70 @@ register counts test files that mention a column name as a word and the guard fi
 section-2b prose. The same family as cards #95 and #276, and the reason a commit that adds a test file regenerates the
 register in the same breath. The regenerated register, the handoff and register row 14 are the follow-up commit on top of
 `76f0d337`.
+
+## Round 22, seventh pass — the owner answered "Move them all" a second time, and the storefront's census reads zero (card #329)
+
+**The owner's word.** Asked which way section 2b's 47 storefront spellings should go, the owner answered **"Move them all"** on
+2026-12-15 — the same answer, in the same words, as section 2a's 33. The answer is recorded as section 2b of
+`docs/gcc/OWNER_DECISION_REGISTER.md`, rewritten from the question into the answer with all 47 data rows kept, and register row 14
+is marked `ANSWERED 2026-12-15 — "Move them all", a second time.` **The authorization covers these 47 keys and nothing else:**
+round 22 still has no merge approval, and G0 stays open.
+
+**Measured before anything was touched.** `measure47.php` read all 47 against the live language files: 47 distinct keys, **no key
+proposes two destinations**, and **all 47 change the English** — none is a free correction. Three read the same to an English
+reader by `readsTheSameToAnEnglishReader` as well (`Paid by Wallet `, `Sub total `, `Variant :`, each losing a trailing space or a
+spaced colon). One row's held-locale count **falls**: `Starts At` -> `starts_at`, 5/7 -> 4/7. `startsat.php` read the actual texts
+to see who that costs, and the answer is nobody: `bd` holds `Starts_At` with the **English string** `'Starts At'`, so its reader
+goes 'Starts At' -> 'Starts at' — a capital, not their language — while `sa` and `ae` go English -> Arabic. `Sub_total` and
+`Variant_:` are held by **no** locale today and by all seven after, five of them in their own language. `Log_In` -> `Log_in.` gives
+`sa`, `bd` and `in` their own language, leaves `ae` English -> English, and gives `ks` the same Arabic with a full stop.
+**No reader loses their own language on any of the 47.**
+
+**What moved.** `sites47.php` censused the call sites first and `repoint47.py` then matched every key's count exactly:
+**47 keys, 75 call sites, 37 files, every one under `resources/themes`** — `git diff --stat` reads `37 files changed, 75
+insertions(+), 75 deletions(-)`, one line per site. Three more were corrected by hand, each for a reason the mechanical pass
+cannot see:
+
+| file | what it was | why by hand |
+|---|---|---|
+| `resources/views/admin-views/customer/customer-view.blade.php:387` | `translate($address['is_billing'] == 0 ? 'shipping_Address' : 'Billing Address')` | the ternary arm `keysPhpAsksFor` cannot read (card #328); the billing arm now asks for `Billing_address` |
+| `resources/assets/front-end/auction/js/auction-common.js:424` | `|| 'Please select a payment method.';` | a hardcoded JS fallback for the same sentence; left alone it would have shown the full stop the key no longer carries |
+| `_commission-withdraw-panel.understanding.md` | three mentions of `Amount Pay By Admin` | a theme document describing the header's English; it now records that the spelling was one of the 47 the owner moved |
+
+**The guard.** The three clause lists — `SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER` (4 rows),
+`SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER` (8) and `SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER` (44) — are all
+**emptied**, and each docblock now records that the owner answered and points at the new constant, keeping the note that an empty
+list is where the next family gets written "because a count says how much is left and not what".
+`SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO` holds the 47 as a pin, `$corrected` in clause three merges **12**
+constants, and two new tests were added: `test_no_call_asks_again_for_a_spelling_the_owner_answered_for_the_storefront` (94
+assertions, both directions per key) and `test_the_storefronts_answer_states_the_size_it_moved`, which reads the size sentence and
+every row's site count out of the register. The 2b cross-check was converted from the question's shape to the answer's.
+**29 tests, 623 assertions, 0 failures.** All three census clauses now report **zero**: the tree asks for 14,090 distinct keys,
+down from 14,131, and not one of them is in a spelling no translator wrote. `resources/lang` is untouched — 0 dirty files.
+
+**The tooth, proved by reversing the edit and never by `git checkout`.** Planting `translate('Variant :')` back at
+`web-views/users-profile/account-restock-requests.blade.php:89` failed exactly two tests by name — the punctuation clause and the
+new pin test, whose message read *"'Variant :' is asked for again. The owner answered on 2026-12-15 that all 47 of the storefront's
+wording rows move to the spelling translators wrote, and this one belongs at 'variant'"*. Reversing the edit put the file back
+byte-identical (`md5sum -c` OK) and the guard back to 29/623.
+
+**The four-part scan, and the four hardcoded strings it found that are not findings.** Parts 2, 3 and 4 turned up two real
+findings, both fixed above, and every other hit fell in an expected class: `resources/lang/**` (the language files still hold the
+old key's own translation, untouched by design), gitignored `storage/framework/views/*.php`, the guard's own pin constant,
+`tests/Fixtures/SaudiGolden/order_list.json`'s `"delivery_man_review": null` (an API column name), `public/json/admin/lang/*.json`
+(the admin-JS translation system, separate and out of scope) and `app/Traits/UpdateClass.php:1499` (`"Sign Up"` quoted inside an
+English FAQ sentence). Part 3 named eight test files that mention a touched file; all eight are unaffected, and the one that
+matters is `StorefrontMoneyAndSeoTest`, which lists `resources/themes/default/auction/layouts/partials/_header.blade.php` — a file
+this pass did change — but renders **only lines 10-27 of it**, the `@php($currency_model` to `@endif` region, while this pass's
+edits are at 208, 333, 336 and 377. Part 1 read the old English as a substring: 86 hits, **0 findings** — 23 PHP constants
+(`self::APPLY`, `APPLY_ROUTE`), 14 vendored `intl-tel-input` bundles, 6 docblocks, 4 longer keys matched by their prefix
+(`Total Loyalty Point`, `JPG, JPEG, PNG Image size : Max 2 MB (1:1)`), and **4 hardcoded theme strings**, recorded here and not
+fixed: `_acution-checkout.blade.php` is included by nothing at all (the live copy is `_claim-checkout.blade.php`, registered in
+`resources/themes/default/file_names.php` as `frontend_auction_claim_checkout`), `_script-assets.blade.php:474` is a demo
+ApexCharts title over placeholder dates `1/11/2000`, and `_auction-pending-product.blade.php:65` is a live but inert `href="#"`
+dropdown holding 32 untranslated strings. All four are hardcoded English that no reader ever saw translated, so they are a
+`.claude/rules/translate.md` gap and not a census key; wrapping them would mint new keys with no text in seven locales, which is a
+family of its own and not this pass's.
+
+**The migration register did not move.** `php docs/gcc/tools/build_migration_register.php` was re-run after the guard's prose
+changed again and rewrote nothing: the `storefront` word count that moved in the sixth pass stayed at 308.

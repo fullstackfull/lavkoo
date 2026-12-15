@@ -86,7 +86,7 @@
                                                 </div>
                                                 <br>
                                                 @if($restockProduct['variant'])
-                                                    <span class="sellerName fs-12"> {{ translate('Variant :') }}
+                                                    <span class="sellerName fs-12"> {{ translate('variant') }}
                                                         <span class="text-dark">
                                                             {{$restockProduct['variant']  }}
                                                         </span>

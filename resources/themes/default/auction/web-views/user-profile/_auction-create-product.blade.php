@@ -181,7 +181,7 @@
                                                 </div>
                                             </div>
                                             <p class="fs-10 mb-0 title-semidark text-center mt-20">
-                                               {{ translate('JPG, JPEG, PNG Image size : Max 2 MB') }}
+                                               {{ translate('JPG,_JPEG,_PNG_image_size_:_max_2_MB') }}
                                                 <span class="title-clr fw-medium">
                                                     (1:1)
                                                 </span>
@@ -226,7 +226,7 @@
                                                         <div class="select-wrapper">
                                                             <select class="form-select min-h-40 fs-14" name="category_id" id="category_id" required>
                                                                 <option value="" disabled selected>
-                                                                    {{ translate('Select category') }}
+                                                                    {{ translate('Select_Category') }}
                                                                 </option>
                                                                 @foreach($categories as $category)
                                                                     <option value="{{ $category['id'] }}">{{ $category['name'] }}</option>
@@ -374,7 +374,7 @@
 
                         <div class="card bs-border shadow-sm card-body mt-3">
                              <div class="mb-4">
-                                <h3 class="mb-1 fs-18 fw-semibold">{{ translate('Product video') }}</h3>
+                                <h3 class="mb-1 fs-18 fw-semibold">{{ translate('Product_Video') }}</h3>
                                 <p class="fs-12 title-semidark mb-0">
                                     {{ translate('Add the Auction video File or link here.') }}
                                 </p>
@@ -724,7 +724,7 @@
                                                             </div>
                                                         </div>
                                                         <p class="fs-10 mb-0 title-semidark text-center mt-20">
-                                                        {{ translate('JPG, JPEG, PNG Image size : Max 2 MB') }}
+                                                        {{ translate('JPG,_JPEG,_PNG_image_size_:_max_2_MB') }}
                                                             <span class="title-clr fw-medium">
                                                                 (1:1)
                                                             </span>

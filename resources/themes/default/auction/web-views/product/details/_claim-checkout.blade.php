@@ -8,7 +8,7 @@
 <div class="container py-4">
 
     <div class="mb-3">
-        <h3 class="fs-18 fw-semibold title-clr">{{ translate('Shopping cart') }}</h3>
+        <h3 class="fs-18 fw-semibold title-clr">{{ translate('Shopping_Cart') }}</h3>
     </div>
 
     <form action="{{ route('auction.claim.process') }}" method="POST" id="auction-claim-form">
@@ -165,7 +165,7 @@
                                 <input type="tel" class="form-control min-h-40 fs-13"
                                        name="shipping_address_info[phone]"
                                        value="{{ $customer->phone }}"
-                                       placeholder="{{ translate('Phone number') }}">
+                                       placeholder="{{ translate('phone_Number') }}">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label mb-1 fs-13">{{ translate('Country') }}</label>
@@ -180,7 +180,7 @@
                                        placeholder="{{ translate('City') }}">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label mb-1 fs-13">{{ translate('Zip Code') }}</label>
+                                <label class="form-label mb-1 fs-13">{{ translate('ZIP_Code') }}</label>
                                 <input type="text" class="form-control min-h-40 fs-13"
                                        name="shipping_address_info[zip]"
                                        placeholder="{{ translate('Zip / Postal code') }}">
@@ -212,10 +212,10 @@
 
                 <div class="bs-border shadow-sm box-light p-xxl-20px p-3 mb-3 rounded" id="billing-address-section">
                     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                        <h5 class="mb-0 fs-16 fw-semibold">{{ translate('Billing Address') }}</h5>
+                        <h5 class="mb-0 fs-16 fw-semibold">{{ translate('Billing_address') }}</h5>
                         <div class="form-check d-flex align-items-center bg-white py-2 px-10 rounded border gap-2">
                             <label class="form-check-label fs-13 mb-0" for="sameAsBilling">
-                                {{ translate('Same as Shipping Address') }}
+                                {{ translate('same_as_shipping_address') }}
                             </label>
                             <input class="form-check-input m-0 form-check-input_theme" type="checkbox"
                                    id="sameAsBilling" checked>
@@ -246,7 +246,7 @@
                                 <label class="form-label mb-1 fs-13">{{ translate('Phone') }}</label>
                                 <input type="tel" class="form-control min-h-40 fs-13"
                                        name="billing_address_info[phone]"
-                                       placeholder="{{ translate('Phone number') }}">
+                                       placeholder="{{ translate('phone_Number') }}">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label mb-1 fs-13">{{ translate('Country') }}</label>
@@ -261,7 +261,7 @@
                                        placeholder="{{ translate('City') }}">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label mb-1 fs-13">{{ translate('Zip Code') }}</label>
+                                <label class="form-label mb-1 fs-13">{{ translate('ZIP_Code') }}</label>
                                 <input type="text" class="form-control min-h-40 fs-13"
                                        name="billing_address_info[zip]"
                                        placeholder="{{ translate('Zip / Postal code') }}">
@@ -348,7 +348,7 @@
                         <div id="claim-payment-display" class="d-flex flex-column gap-15px d-none mb-3">
                             <div id="claim-display-wallet-row" class="d-flex align-items-center gap-2 justify-content-between w-100 d-none">
                                 <div class="d-flex align-items-center justify-content-between">
-                                    <div class="fs-14 title-semidark">{{ translate('Paid by Wallet') }}</div>
+                                    <div class="fs-14 title-semidark">{{ translate('Paid_By_Wallet') }}</div>
                                     <span class="title-semidark">:</span>
                                 </div>
                                 <div class="info-option2">
@@ -499,7 +499,7 @@
                             <input type="radio" id="claim-pay-offline-radio" name="claim_payment_choice"
                                    class="form-check-input form-check-input_theme" value="offline_payment">
                             <label for="claim-pay-offline-radio" class="fw-bold fs-14 title-clr mb-0 cursor-pointer">
-                                {{ translate('Pay Offline') }}
+                                {{ translate('Pay_offline') }}
                             </label>
                         </span>
                         <div data-toggle="tooltip" title="{{ translate('for_offline_payment_options,_please_follow_the_steps_below') }}">
@@ -541,7 +541,7 @@
             @if(isset($digital_payment) && $digital_payment['status'] == 1 && count($payment_gateways_list) > 0)
                 <div class="border rounded p-3">
                     <div class="d-flex flex-column gap-xxl-4 gap-3">
-                        <h6 class="fw-bold fs-14 title-clr mb-0">{{ translate('Pay Via Online') }}</h6>
+                        <h6 class="fw-bold fs-14 title-clr mb-0">{{ translate('Pay_via_online') }}</h6>
                         @foreach($payment_gateways_list as $payment_gateway)
                             <?php
                                 $additionalData  = $payment_gateway['additional_data'] != null ? json_decode($payment_gateway['additional_data']) : null;

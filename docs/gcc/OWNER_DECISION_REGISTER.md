@@ -40,7 +40,7 @@ Ranked by what each unblocks, with the recommendation first.
 | 11 | **`fullstackfull/lavkoo`'s CI queue is heavily oversubscribed and drains very slowly.** Measured 2026-12-05T03:05Z: 21 runs sit in `queued`, the oldest created 2026-12-04T15:36Z. **CORRECTED the same hour: an earlier version of this row said '0 in progress' and implied nothing was executing. That was a run-level artifact** -- GitHub keeps a run's status at `queued` until every one of its jobs has started, so the run-level filter counts a part-finished run as queued. At job level work IS happening, just slowly: the oldest run has **10 of its 58 jobs completed and 48 still queued after eleven hours**, and a newer run shows 2 completed, 1 running, 5 queued. CI is not dead; it is oversubscribed. Separately and still unexplained: **9 queued runs were cancelled together at 2026-12-04T18:26Z**, within 9 seconds of each other, at ages from 15 minutes to 3 hours, none superseded by a later push to its own branch -- the workflow's `concurrency` is keyed on `ci-${github.ref}`, so that is not the cause | Not an engineering answer: runner concurrency, Actions billing, or self-hosted runners. Nothing in the code fixes it, and nothing here will retry into a full queue because a re-run only lengthens it | **Every criterion flip that waits on green CI**, `b:73` (task #105) first. Five PRs (195, 199, 200, 201, 202) sit on cancelled runs with no green evidence, which under this programme's own rule is not 'waiting on review'. A criterion is not raised on a slow queue, only on a read result |
 | 12 | **The `Deployment overlay` check cannot go green on ANY pull request, and this is not a CI defect.** Measured 2026-12-05: the job runs `build-overlay.php --base="$BASELINE"` where `BASELINE` is `vars.PILOT_BASELINE || '698aa1e'`, i.e. the commit the PILOT SERVER's code corresponds to -- not the pull request's base. So it is a RELEASE PACKAGE built against the deployed server, working exactly as designed and as its own comment says. `698aa1e` is dated **2026-11-06** and `gcc/r13-integration` is **1,161 commits** past it, so the package reports the whole accumulated set an overlay cannot deliver: ~37-41 items on every PR (22 under `Modules/**`, 8 under `public/**`, two deleted payment files, `composer.json`/`composer.lock`, `.htaccess`, `robots.txt`, `firebase-messaging-sw.js`). Verified on five PRs (183, 196, 204, 205, 206) that the intersection with each PR's own changed files is EMPTY -- including a docs-and-tests-only PR. **I could not read whether `PILOT_BASELINE` is set: `gh api .../actions/variables` is 403 through this session's proxy.** Correcting my own earlier framing, published in a comment on #196: I called this a check to repair. It is not. The check is right; the baseline is old because nothing has been deployed | **Not an engineering answer.** It clears only when a pilot deployment happens and `PILOT_BASELINE` is advanced to that package's recorded `head` -- and production deploy is on the forbidden list without your approval. Advancing the variable WITHOUT a real deployment would make the check lie about what the server runs, so it must not be done as a CI fix | Every PR shows a red `Deployment overlay`, so a reviewer cannot see a REAL finding in it. Demonstrated: a stray `files.txt` of mine sat in that list on **ten branches** and read as one more baseline item until I diffed the list against each branch's own changes. **Separately buildable WITHOUT touching this check or the baseline (task #116, draft PR only):** add a per-PR check that fails only on paths the PR ITSELF puts outside the overlay's reach. That is an ADDITION for signal -- the baseline report stays exactly as it is, nothing is suppressed or allow-listed |
 | 13 | **ANSWERED 2026-12-15 — "Move them all".** It was: **one wording answer closes 33 translation keys** -- each is asked for in a spelling some locales never translated, and each has a sibling more translators wrote whose English differs by a full stop or a capital. Section 2a tabulates all 33 with the English before and after | Answered in full: all 33 moved. **Measured, not guessed:** the family opened at 311 keys over 109 call sites, 278 were closed by passes that changed no English, and these 33 over 55 call sites were the whole remainder. Three of them turned out to change no English either, once the concatenation beside the call was read | **Done.** 55 call sites in 47 files repointed, and a census this programme ran for fifteen passes now measures zero. All 33 rows are pinned by name against a revert |
-| 14 | **OPEN — the same wording question as row 13, asked about the storefront**: `resources/themes`, the whole customer-facing shop front, was in no census until 2026-12-15 and asks for 1,617 keys of its own. 45 rows were corrected without asking; **47 keys change the English a reader sees and are yours**. Section 2b tabulates every one with the English before and after | Answer it the way you answered row 13 if you want one label per sentence: *"Move them all"*. The narrower answer is *"move only the ten the code resolves to nothing"*, where today every reader of every locale is shown manufactured English, so no reader can be worse off | 47 keys over **75 call sites in 37 files**, all in the storefront. Until it is answered the three census clauses assert these exact lists, so the family cannot be closed and no later pass may move a row by its own judgement |
+| 14 | **ANSWERED 2026-12-15 — "Move them all", a second time.** It was: the same wording question as row 13, asked about the storefront. `resources/themes`, the whole customer-facing shop front, was in no census until 2026-12-15 and asks for 1,617 keys of its own. 45 rows were corrected without asking; **47 changed the English a reader sees and were yours**. Section 2b tabulates all 47 with the English before and after | Answered in full: all 47 moved. **Measured, not guessed:** no key proposed two destinations, and no reader loses their own language — the one row whose locale count falls, `Starts At`, falls because the locale in question held the ENGLISH string under that key | **Done.** 75 call sites in 37 files repointed, every one under `resources/themes`, plus one ternary arm outside it that no census can read. All three census clauses assert an empty list again, and all 47 rows are pinned by name against a revert |
 
 ---
 
@@ -320,137 +320,111 @@ production data or a release.
 
 ---
 
-## 2b. OPEN — the storefront's own wording: 47 translation keys the census had never read (2026-12-15)
+## 2b. ANSWERED — "Move them all" again: the storefront's 47 translation keys (2026-12-15)
 
-**This is the same question section 2a answered, asked again about a directory no census had ever read.** `resources/themes`
-is the whole customer-facing storefront, and it asks for **1,617 translation keys of its own**. The spelling census read four
-directories -- `app`, `resources/views`, `Modules`, `tests` -- and never that one, so none of its calls was ever measured.
-Adding it on 2026-12-15 made the census's three clauses report **103 rows, naming 92 distinct keys**. **Forty-five of those
-keys were corrected in the same pass** and need nothing from you. **The 47 below change the English a reader sees, so they
-are yours.**
+**The owner answered, in this session, on 2026-12-15: "Move them all."** The same answer they gave section 2a, now about the
+shop front. All 47 calls below were repointed to the spelling translators wrote, the English changed exactly as the table
+says, and one to four locales a row are now shown their own language where they were shown manufactured English.
 
-**What was closed without asking, and why that was not your decision:**
+**How the question arose.** `resources/themes` is the whole customer-facing storefront, and it asks for **1,617 translation
+keys of its own**. The spelling census read four directories — `app`, `resources/views`, `Modules`, `tests` — and never that
+one, so none of its calls had ever been measured. Adding it on 2026-12-15 opened 92 keys. **Forty-five were corrected in the
+same pass** because their English was byte-identical; **the 47 here changed the English a reader sees, so they were yours.**
+
+**What the answer changed, and nothing wider:**
 
 | | |
 |---|---|
-| Sixteen rows | Corrections this branch had **already made and already recorded** in `resources/views`, whose copy in `resources/themes` was never carried across, because no census read it. The storefront invoice read `Order Id`, `Shipping fee` and `Due amount` where the admin and vendor invoices beside it read `Order ID`, `Shipping Fee` and `Due Amount`, for the same order. The decision was taken in earlier passes of this round; this finished carrying it out. Three of the sixteen were found only when this section was being written: the list of rows already decided was matched against the key as the source SPELLS it, not against the key `translate()` LOOKS UP, and `Due amount` and `Due_amount` are the same lookup. Left as a question, `web-views/order/tracking.blade.php` would have read 'Due Amount' over 'Order status' on one page |
-| Twenty-nine rows | The sibling spelling renders **byte-identical English**, so only the key moved. `'Shipping Fee'` at twelve call sites went from one locale reading its own language to five, with the label unchanged |
-| Not changed | No locale's own text. `resources/lang` is untouched by every commit of this round |
-| Pinned | All 45 by name, in `SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED` and `SPELLINGS_THE_THEMES_DIRECTORY_FREED`. A test puts each old spelling back and watches the guard refuse it |
+| Changed | The 47 `translate()` calls below, at **75 call sites in 37 files, every one under `resources/themes`** — so the storefront moved and the admin panel, the vendor panel and the apps did not |
+| Also changed | One call outside that directory, by hand: `resources/views/admin-views/customer/customer-view.blade.php:387` hands `translate()` a ternary whose arms are both literals, and no census can read it. Its billing arm moved to `Billing_address` with the rest; its shipping arm moved by hand in the pass before |
+| Not changed | No locale's own text. `resources/lang` is untouched by every commit of this round, so no Arabic, Bengali, Hindi or Kurdish wording moved — only which spelling the code asks for |
+| Pinned | All 47 rows by name, in `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO` in `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`. One test fails by name if a later pass puts one back, and two more check this table against that list in both directions and its stated size against its own rows, so the record below cannot drift from the code |
 
 ---
 
-**What is being asked.** Forty-seven places in the storefront ask for a sentence by a spelling that is translated into fewer
-locales -- often none -- than a sibling spelling translators wrote. Every reader whose locale lacks the asked spelling is
-shown the English `translate()` manufactures from the key itself. **For ten of the 47 that is every reader of every
-locale**: the key resolves to nothing at all, anywhere. Moving each call to the sibling would give one to five locales their
-own language, **and would change the English on the screen** -- a capital, a full stop, a trailing space.
+**What was asked.** Forty-seven places in the storefront asked for a sentence by a spelling translated into fewer locales —
+often none — than a sibling spelling translators wrote. Every reader whose locale lacked the asked spelling was shown the
+English `translate()` manufactures from the key itself. **For ten of the 47 that was every reader of every locale**: the key
+resolved to nothing at all, anywhere.
 
-**Why this is your decision and not a session's.** Exactly as in 2a: the English a reader sees is wording, and wording
-belongs to whoever owns it. None of these is a bug. Each is a working English label. A session moving one on its own
-judgement would be editing your copy, so none did.
+**Why it was your decision and not a session's.** Exactly as in 2a: the English a reader sees is wording, and wording belongs
+to whoever owns it. None of these was a bug. Each was a working English label. A session moving one on its own judgement
+would have been editing your copy, so none did.
 
-**The size.** **47 keys over 75 call sites in 37 files**, all of them under `resources/themes`. None is asked for anywhere
-else in the tree, so answering changes the storefront and nothing in the admin panel, the vendor panel or the apps.
+**What was measured before the move, not after.** No key proposed two destinations — five of the 47 were reported by more
+than one census clause, four of them by all three, and every clause named the same sibling. **No reader loses their own
+language.** The only row whose locale count falls is `Starts At` → `starts_at`, 5/7 held to 4/7, and reading the files says
+why: `bd` holds that key with the **English** string 'Starts At', so its reader goes from 'Starts At' to 'Starts at' — one
+capital, not their language — while `sa` and `ae` go from that same English to actual Arabic.
 
-**The three ways to answer.** (1) *"Move them all"*, as you answered 2a -- the 47 calls are repointed, one to five locales a
-row gain their own language, and the English changes exactly as the tables say. (2) *"Move only the ten the code resolves to
-nothing"* -- the rows marked **0/7** below, where today every reader of every locale is shown manufactured English, so there
-is no reader the move can cost anything. (3) *"Leave them"* -- the tables stay as the record of why, and the three clauses
-keep asserting these exact lists.
+**The size.** **47 keys, 75 call sites, 37 files.** With the answer carried out the storefront has no open row in this
+family, and all three census clauses assert an empty list again.
 
-**Reading the columns.** *reads its own language, now -> then* counts how many of the seven locales (`en`, `es`, `ae`, `bd`,
-`in`, `ks`, `sa`) hold a real translation rather than English text; a locale counts when its text carries a character outside
-ASCII. `en` and `es` never count, because every `es` text this tree ships is English. *English today* is what the reader of
-a locale without the asked spelling is shown -- `translate()` builds it from the key.
+**The three ways it could have been answered, and the one taken.** (1) *"Move them all"* — taken. (2) *"Move only the ten the
+code resolves to nothing"*, the rows reading **0/7** below, where no reader could be worse off. (3) *"Leave them"*.
 
-**Why three tables.** The census asks three questions and these rows answer different ones. Five keys appear in more than one table
-because more than one clause sees them -- four of the five in all three -- so the tables hold 4 + 8 + 44 rows and name
-**47 distinct keys**. Each table is the exact list
-one clause asserts, checked against this document in both directions by
-`tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest`.
+**Reading the columns.** *English today* is what a reader of a locale without the asked spelling was shown; *English after*
+is what they are shown now. *own language, now → then* counts how many of the seven locales (`en`, `es`, `ae`, `bd`, `in`,
+`ks`, `sa`) hold a real translation rather than English text, before and after; a locale counts when its text carries a
+character outside ASCII, so `en` and `es` never count.
 
-#### The case clause: a case no language file holds, while another case is translated -- 4 rows
-
-The lookup of all four is in **no language file in any locale**, so every reader sees manufactured English.
-
-| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then |
+| Asked for as | Moved to | English today | English after | Sites | own language, now -> then |
 |---|---|---|---|---|---|
-| `Auction Product Update` | `Auction_Product_update` | Auction Product Update | Auction Product update | 2 | 0/7 -> 1/7 |
-| `Frequently Asked Questions` | `frequently_asked_questions` | Frequently Asked Questions | Frequently asked questions | 1 | 0/7 -> 5/7 |
-| `Returned by` | `Returned_By` | Returned by | Returned By | 1 | 0/7 -> 2/7 |
-| `invite_Your_Friends_&_Businesses` | `invite_your_friends_&_businesses` | Invite Your Friends & Businesses | Invite your friends & businesses | 1 | 0/7 -> 4/7 |
-
-#### The punctuation clause: punctuation or spacing nobody wrote -- 8 rows
-
-The same four, plus four the case clause cannot see. `'Paid by Wallet '` and `'Sub total '` carry a **trailing space**, which
-`translate()` turns into a trailing underscore that nothing holds. `'Variant :'` and
-`'Please_verify_through_the_user_app.'` differ from a held key by punctuation the sibling drops.
-
-| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then |
-|---|---|---|---|---|---|
-| `Auction Product Update` | `Auction_Product_update` | Auction Product Update | Auction Product update | 2 | 0/7 -> 1/7 |
-| `Frequently Asked Questions` | `frequently_asked_questions` | Frequently Asked Questions | Frequently asked questions | 1 | 0/7 -> 5/7 |
-| `Paid by Wallet ` | `Paid_By_Wallet` | Paid by Wallet  | Paid By Wallet | 1 | 0/7 -> 3/7 |
-| `Please_verify_through_the_user_app.` | `Please_verify_through_the_user_app` | Please verify through the user app. | Please verify through the user app | 1 | 0/7 -> 2/7 |
-| `Returned by` | `Returned_By` | Returned by | Returned By | 1 | 0/7 -> 2/7 |
-| `Sub total ` | `sub_total` | Sub total  | sub total | 1 | 0/7 -> 5/7 |
-| `Variant :` | `variant` | Variant : | variant | 1 | 0/7 -> 5/7 |
-| `invite_Your_Friends_&_Businesses` | `invite_your_friends_&_businesses` | Invite Your Friends & Businesses | Invite your friends & businesses | 1 | 0/7 -> 4/7 |
-
-#### The sibling clause: a sibling spelling translators wrote for more readers -- 44 rows
-
-This is the clause section 2a closed. These 47 are the first family reported since, and every one of them is wording: a
-sibling whose English differs. Widest reach first.
-
-| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then |
-|---|---|---|---|---|---|
-| `Item condition` | `Item_Condition` | Item condition | Item Condition | 7 | 1/7 -> 3/7 |
-| `JPG, JPEG, PNG Image size : Max 2 MB` | `JPG,_JPEG,_PNG_image_size_:_max_2_MB` | JPG, JPEG, PNG Image size : Max 2 MB | JPG, JPEG, PNG image size : max 2 MB | 6 | 1/7 -> 4/7 |
-| `Product video` | `Product_Video` | Product video | Product Video | 3 | 1/7 -> 5/7 |
-| `Select category` | `Select_Category` | Select category | Select Category | 3 | 1/7 -> 5/7 |
-| `Auction Product Update` | `Auction_Product_update` | Auction Product Update | Auction Product update | 2 | 0/7 -> 1/7 |
-| `Billing Address` | `Billing_address` | Billing Address | Billing address | 2 | 4/7 -> 5/7 |
-| `Edit Details` | `edit_details` | Edit Details | Edit details | 2 | 1/7 -> 5/7 |
-| `Paid by Wallet` | `Paid_By_Wallet` | Paid by Wallet | Paid By Wallet | 2 | 1/7 -> 3/7 |
-| `Pay Offline` | `Pay_offline` | Pay Offline | Pay offline | 2 | 3/7 -> 5/7 |
-| `Pay Via Online` | `Pay_via_online` | Pay Via Online | Pay via online | 2 | 3/7 -> 5/7 |
-| `Payment method` | `Payment_Method` | Payment method | Payment Method | 2 | 3/7 -> 5/7 |
-| `Phone number` | `phone_Number` | Phone number | Phone Number | 2 | 1/7 -> 5/7 |
-| `Sign Up` | `Sign_up` | Sign Up | Sign up | 2 | 1/7 -> 4/7 |
-| `Starts At` | `starts_at` | Starts At | Starts at | 2 | 1/7 -> 3/7 |
-| `Thank You for Your Purchase!` | `Thank_you_for_your_purchase!` | Thank You for Your Purchase! | Thank you for your purchase! | 2 | 3/7 -> 4/7 |
-| `Zip Code` | `ZIP_Code` | Zip Code | ZIP Code | 2 | 4/7 -> 5/7 |
-| `very_good` | `very_Good` | Very good | Very Good | 2 | 2/7 -> 5/7 |
 | `APPLY` | `Apply` | APPLY | Apply | 1 | 2/7 -> 5/7 |
 | `All Brands` | `all_brands` | All Brands | All brands | 1 | 1/7 -> 3/7 |
 | `Amount Pay By Admin` | `Amount_pay_by_Admin` | Amount Pay By Admin | Amount pay by Admin | 1 | 1/7 -> 3/7 |
+| `Auction Product Update` | `Auction_Product_update` | Auction Product Update | Auction Product update | 2 | 0/7 -> 1/7 |
+| `Billing Address` | `Billing_address` | Billing Address | Billing address | 2 | 4/7 -> 5/7 |
 | `Custom Date` | `Custom_date` | Custom Date | Custom date | 1 | 3/7 -> 5/7 |
 | `Custom_Date` | `Custom_date` | Custom Date | Custom date | 1 | 3/7 -> 5/7 |
+| `Edit Details` | `edit_details` | Edit Details | Edit details | 2 | 1/7 -> 5/7 |
 | `Frequently Asked Questions` | `frequently_asked_questions` | Frequently Asked Questions | Frequently asked questions | 1 | 0/7 -> 5/7 |
+| `Item condition` | `Item_Condition` | Item condition | Item Condition | 7 | 1/7 -> 3/7 |
+| `JPG, JPEG, PNG Image size : Max 2 MB` | `JPG,_JPEG,_PNG_image_size_:_max_2_MB` | JPG, JPEG, PNG Image size : Max 2 MB | JPG, JPEG, PNG image size : max 2 MB | 6 | 1/7 -> 4/7 |
 | `Log In` | `Log_in.` | Log In | Log in. | 1 | 1/7 -> 4/7 |
 | `Loyalty Point` | `Loyalty_point` | Loyalty Point | Loyalty point | 1 | 1/7 -> 4/7 |
+| `Paid by Wallet` | `Paid_By_Wallet` | Paid by Wallet | Paid By Wallet | 2 | 1/7 -> 3/7 |
+| `Paid by Wallet ` | `Paid_By_Wallet` | Paid by Wallet  | Paid By Wallet | 1 | 0/7 -> 3/7 |
+| `Pay Offline` | `Pay_offline` | Pay Offline | Pay offline | 2 | 3/7 -> 5/7 |
+| `Pay Via Online` | `Pay_via_online` | Pay Via Online | Pay via online | 2 | 3/7 -> 5/7 |
 | `Pay_Offline` | `Pay_offline` | Pay Offline | Pay offline | 1 | 3/7 -> 5/7 |
 | `Pay_Via_Online` | `Pay_via_online` | Pay Via Online | Pay via online | 1 | 3/7 -> 5/7 |
+| `Payment method` | `Payment_Method` | Payment method | Payment Method | 2 | 3/7 -> 5/7 |
 | `Payment_method` | `Payment_Method` | Payment method | Payment Method | 1 | 3/7 -> 5/7 |
+| `Phone number` | `phone_Number` | Phone number | Phone Number | 2 | 1/7 -> 5/7 |
 | `Please select a payment method.` | `please_select_a_payment_method` | Please select a payment method. | Please select a payment method | 1 | 1/7 -> 3/7 |
 | `Please_verify_through_the_user_app.` | `Please_verify_through_the_user_app` | Please verify through the user app. | Please verify through the user app | 1 | 0/7 -> 2/7 |
+| `Product video` | `Product_Video` | Product video | Product Video | 3 | 1/7 -> 5/7 |
 | `Returned by` | `Returned_By` | Returned by | Returned By | 1 | 0/7 -> 2/7 |
 | `Sales Trend` | `sales_trend` | Sales Trend | Sales trend | 1 | 1/7 -> 3/7 |
 | `Same As Shipping Address` | `same_as_shipping_address` | Same As Shipping Address | Same as shipping address | 1 | 1/7 -> 5/7 |
 | `Same as Shipping Address` | `same_as_shipping_address` | Same as Shipping Address | Same as shipping address | 1 | 1/7 -> 5/7 |
+| `Select category` | `Select_Category` | Select category | Select Category | 3 | 1/7 -> 5/7 |
 | `Shopping cart` | `Shopping_Cart` | Shopping cart | Shopping Cart | 1 | 1/7 -> 4/7 |
+| `Sign Up` | `Sign_up` | Sign Up | Sign up | 2 | 1/7 -> 4/7 |
+| `Starts At` | `starts_at` | Starts At | Starts at | 2 | 1/7 -> 3/7 |
+| `Sub total ` | `sub_total` | Sub total  | sub total | 1 | 0/7 -> 5/7 |
 | `Tax Rate` | `tax_rate` | Tax Rate | Tax rate | 1 | 1/7 -> 5/7 |
 | `Thank You For Your Purchase!` | `Thank_you_for_your_purchase!` | Thank You For Your Purchase! | Thank you for your purchase! | 1 | 1/7 -> 4/7 |
+| `Thank You for Your Purchase!` | `Thank_you_for_your_purchase!` | Thank You for Your Purchase! | Thank you for your purchase! | 2 | 3/7 -> 4/7 |
 | `Transaction_Type` | `transaction_type` | Transaction Type | Transaction type | 1 | 2/7 -> 5/7 |
+| `Variant :` | `variant` | Variant : | variant | 1 | 0/7 -> 5/7 |
+| `Zip Code` | `ZIP_Code` | Zip Code | ZIP Code | 2 | 4/7 -> 5/7 |
 | `confirm_Password.` | `confirm_Password` | Confirm Password. | Confirm Password | 1 | 0/7 -> 5/7 |
 | `delivery_man_review` | `delivery_man_Review` | Delivery man review | Delivery man Review | 1 | 2/7 -> 3/7 |
 | `invite_Your_Friends_&_Businesses` | `invite_your_friends_&_businesses` | Invite Your Friends & Businesses | Invite your friends & businesses | 1 | 0/7 -> 4/7 |
 | `new_Password.` | `new_Password` | New Password. | New Password | 1 | 0/7 -> 5/7 |
 | `tracking_ID` | `tracking_id` | Tracking ID | Tracking id | 1 | 2/7 -> 5/7 |
+| `very_good` | `very_Good` | Very good | Very Good | 2 | 2/7 -> 5/7 |
 | `why_sell_with_Us` | `Why_Sell_With_Us` | Why sell with Us | Why Sell With Us | 1 | 2/7 -> 5/7 |
 
----
+**Three of the 47 move more than a capital.** `Sub total ` and `Variant :` were asked for in a spelling **no locale holds**,
+so every reader of all seven was shown manufactured English; both destinations are held by all seven, five in their own
+language. `Paid by Wallet ` is the same shape at 4/7. Those three are where the wording cost is plainest — 'Sub total ' to
+'sub total', 'Variant :' to 'variant' — and each was tabulated with its English before and after before being answered.
+
+**One lands with a full stop it did not have**: `Log In` → `Log_in.`, rendering 'Log in.' on a button. It is the spelling
+translators wrote for six locales against three, and it was put to the owner with that English shown.
 
 ## 3. Security gates, and what may not be opened without you
 

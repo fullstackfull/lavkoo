@@ -77,7 +77,7 @@
                                 <div class="shadow-sm bg-white rounded p-3 mt-3">
                                     <div class="d-flex align-items-center flex-wrap justify-content-between gap-2 mb-3">
                                         <h6 class="d-flex gap-2 mb-0 review-item-title"><span>{{number_format($order->deliveryManReview?->rating ,1)}}<i
-                                                    class="tio-star-half text-warning text-capitalize"></i></span> {{translate('delivery_man_review')}}
+                                                    class="tio-star-half text-warning text-capitalize"></i></span> {{translate('delivery_man_Review')}}
                                         </h6>
                                         <div
                                             class="fs-12 text-muted">{{date('M d , Y h:i A', strtotime($order->deliveryManReview->updated_at))}}</div>
@@ -126,7 +126,7 @@
                                             <img alt="{{ translate('deliveryman') }}" width="20"
                                                  src="{{ theme_asset(path:'public/assets/front-end/img/icons/track_order.png') }}">
                                             <div class="media-body">
-                                                <div class="text-muted">{{translate('tracking_ID')}} </div>
+                                                <div class="text-muted">{{translate('tracking_id')}} </div>
                                                 <div class="font-weight-bold">
                                                     {{$order->third_party_delivery_tracking_id ?? ''}}
                                                 </div>
@@ -225,7 +225,7 @@
                                             $rating_status = match ($rating) {
                                                 2 => translate('average'),
                                                 3 => translate('good'),
-                                                4 => translate('very_good'),
+                                                4 => translate('very_Good'),
                                                 5 => translate('excellent'),
                                                 default => translate('poor'),
                                             };

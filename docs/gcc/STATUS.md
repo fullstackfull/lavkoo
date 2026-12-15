@@ -126,6 +126,16 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   fourth scan also measured a blind spot the census has always had: **1,677 calls hand `translate()` a key that is not a plain quoted
   literal**, about 75 of them handing over known literals inside a ternary, and one of those was still asking for a spelling this pass had
   moved everywhere else. That one call was corrected; the family is card #328.
+  **A seventh pass carried out the owner's answer.** Asked which way section 2b's 47 should go, the owner answered **"Move them all"**
+  a second time, on 2026-12-15. All 47 were repointed -- **75 call sites in 37 files, every one under `resources/themes`** -- plus three
+  by hand: the ternary arm at `customer-view.blade.php:387` that no collector can read, a hardcoded JS fallback in
+  `auction-common.js` that would otherwise have shown a full stop the key no longer carries, and a theme document describing the old
+  header English. Measured before the move: no key proposes two destinations, all 47 change the English, and **no reader loses their own
+  language** -- the one row whose locale count falls, `Starts At` -> `starts_at`, falls because `bd` holds that key with the English
+  string in it. **The spelling census now reports zero on all three clauses**, over all five directories including the whole
+  customer-facing storefront: the tree asks for 14,090 distinct keys and not one is in a spelling no translator wrote. Section 2b is
+  rewritten from the question into the answer, with its 47 rows kept and register row 14 marked answered, and the 47 are pinned by name
+  so a revert fails by name. `resources/lang` is untouched.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
