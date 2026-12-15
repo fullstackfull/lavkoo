@@ -203,7 +203,7 @@ class StorefrontThemeAppCompatibilityTest extends TestCase
         sort($listed);
         sort($expected);
         $this->assertSame($expected, $listed, 'every type the app cannot draw, with how many there are of it');
-        $this->assertSame(translate('app') . ' 2/5', $this->textOf(node: $badge));
+        $this->assertSame(translate('App') . ' 2/5', $this->textOf(node: $badge));
 
         $publish = $xpath->query('//form[contains(@action, "version/publish")]')->item(0);
         $this->assertSame("return confirm('" . translate('publish_this_draft') . '? 2 ' . translate('section_types_will_not_appear_in_the_mobile_app') . "')", $publish->getAttribute('onsubmit'));
@@ -226,7 +226,7 @@ class StorefrontThemeAppCompatibilityTest extends TestCase
             static fn (DOMElement $span): bool => $span->getAttribute('title') === translate('every_section_of_this_draft_renders_in_the_mobile_app'),
         );
         $this->assertCount(1, $badges);
-        $this->assertSame(translate('app') . ' 3/3', $this->textOf(node: reset($badges)));
+        $this->assertSame(translate('App') . ' 3/3', $this->textOf(node: reset($badges)));
         $publish = $xpath->query('//form[contains(@action, "version/publish")]')->item(0);
         $this->assertSame("return confirm('" . translate('publish_this_draft') . "?')", $publish->getAttribute('onsubmit'));
         $this->assertStringNotContainsString(translate('sections_the_app_cannot_show'), $list->getContent());

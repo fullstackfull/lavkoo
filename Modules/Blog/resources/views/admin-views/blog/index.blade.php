@@ -100,7 +100,7 @@
                             </div>
                             @if(!request()->has('searchValue'))
                                 <a href="{{ route('admin.blog.add') }}" class="text-primary text-underline">
-                                    + {{ translate('create_blog') }}
+                                    + {{ translate('Create_Blog') }}
                                 </a>
                             @endif
                         </div>

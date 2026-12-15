@@ -648,7 +648,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="px-2 pt-1 pb-1">{{ translate('Due_amount') }}</td>
+                                        <td class="px-2 pt-1 pb-1">{{ translate('Due_Amount') }}</td>
                                         <td class="pt-1 pb-1">:</td>
                                         <td class="px-2 pt-1 pb-1"><span
                                                 class="text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_due_amount), currencyCode: getCurrencyCode()) }}</span>

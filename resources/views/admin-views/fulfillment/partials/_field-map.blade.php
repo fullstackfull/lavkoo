@@ -26,7 +26,7 @@
         <div class="d-flex flex-wrap gap-2 mt-3">
             <button class="btn btn-outline-secondary btn-sm" type="button" data-field-map-sample
                     data-url="{{ route('admin.fulfillment-providers.field-map.sample', [$card['slug'], $capability]) }}"
-                    data-token="{{ csrf_token() }}" data-target="sample-{{ $capability }}" data-loading="{{ translate('loading') }}…">{{ translate('fetch_real_sample') }}</button>
+                    data-token="{{ csrf_token() }}" data-target="sample-{{ $capability }}" data-loading="{{ translate('Loading') }}…">{{ translate('fetch_real_sample') }}</button>
             <button class="btn btn-outline-secondary btn-sm" type="button" data-apply-proposal>{{ translate('use_proposed_paths') }}</button>
             <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('save_map') }}</button>
             <button class="btn btn-primary btn-sm" type="submit" name="verify" value="1">{{ translate('save_and_verify') }}</button>

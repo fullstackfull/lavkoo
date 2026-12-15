@@ -11,7 +11,7 @@
                 </th>
             </tr>
             <tr>
-                <th>{{ translate('Filter_Criteria').' '.'-' }}</th>
+                <th>{{ translate('filter_Criteria').' '.'-' }}</th>
                 <th>
                     {{ translate('sort_by') . ' - ' . (!empty($data['sortBy']) ?  ($data['sortBy']  === 'asc' ? translate('Sort_By_Oldest') : translate('Sort_By_Newest')) : 'N/A') }}
                     <br>

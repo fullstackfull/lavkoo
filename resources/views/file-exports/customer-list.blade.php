@@ -12,7 +12,7 @@
         </th>
     </tr>
     <tr>
-        <th>{{translate('Filter_Criteria')}}-</th>
+        <th>{{translate('filter_Criteria')}}-</th>
         <th></th>
         <th>
             {{ translate('status') . ' - ' . ($data['status'] === '1' ? 'Active' : ($data['status'] === '0' ? 'Inactive' : 'All')) }}

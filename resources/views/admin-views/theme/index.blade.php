@@ -228,7 +228,7 @@
                                                           title="{{ empty($report['withheld'])
                                                               ? translate('every_section_of_this_draft_renders_in_the_mobile_app')
                                                               : translate('sections_the_app_cannot_show') . ': ' . collect($report['withheld'])->map(fn ($gap) => translate($gap['label']) . ($gap['count'] > 1 ? ' ×' . $gap['count'] : ''))->implode(', ') }}">
-                                                        {{ translate('app') }} {{ $report['app_supported'] }}/{{ $report['sections'] }}
+                                                        {{ translate('App') }} {{ $report['app_supported'] }}/{{ $report['sections'] }}
                                                     </span>
                                                 @endif
                                             @endif

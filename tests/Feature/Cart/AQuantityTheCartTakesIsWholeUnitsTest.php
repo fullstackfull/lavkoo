@@ -85,7 +85,7 @@ final class AQuantityTheCartTakesIsWholeUnitsTest extends ApiAddressTestCase
         $response = $this->postJson('/api/v1/cart/add', ['id' => self::PHYSICAL, 'quantity' => $quantity, 'guest_id' => self::GUEST]);
 
         $response->assertOk()->assertJsonPath('status', 0);
-        $this->assertStringContainsString('Minimum order quantity', (string) $response->json('message'));
+        $this->assertStringContainsString('Minimum Order Quantity', (string) $response->json('message'));
         $this->assertSame(0, DB::table('carts')->count(), 'nothing was written');
     }
 
@@ -106,7 +106,7 @@ final class AQuantityTheCartTakesIsWholeUnitsTest extends ApiAddressTestCase
 
         $response->assertRedirect();
         $this->assertSame(0, DB::table('carts')->count(), 'nothing was written');
-        $this->assertStringContainsString('Minimum order quantity', $this->theSentenceTheShopperWasShown());
+        $this->assertStringContainsString('Minimum Order Quantity', $this->theSentenceTheShopperWasShown());
     }
 
     /**
@@ -129,7 +129,7 @@ final class AQuantityTheCartTakesIsWholeUnitsTest extends ApiAddressTestCase
         ]);
 
         $response->assertOk()->assertJsonPath('status', 0);
-        $this->assertStringContainsString('Minimum order quantity', (string) $response->json('message'));
+        $this->assertStringContainsString('Minimum Order Quantity', (string) $response->json('message'));
         $this->assertSame(3, (int) DB::table('carts')->where('id', $row)->value('quantity'), 'the line the customer already had is untouched');
     }
 
@@ -145,7 +145,7 @@ final class AQuantityTheCartTakesIsWholeUnitsTest extends ApiAddressTestCase
         $response = $this->postJson('/api/v1/cart/add', ['id' => self::PHYSICAL, 'quantity' => $word, 'guest_id' => self::GUEST]);
 
         $response->assertOk()->assertJsonPath('status', 0);
-        $this->assertStringContainsString('Minimum order quantity', (string) $response->json('message'));
+        $this->assertStringContainsString('Minimum Order Quantity', (string) $response->json('message'));
         $this->assertSame(0, DB::table('carts')->count(), "a shelf of {$shelf} took {$word}");
     }
 

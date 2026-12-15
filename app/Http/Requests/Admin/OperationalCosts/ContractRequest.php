@@ -51,7 +51,7 @@ class ContractRequest extends FormRequest
         return [
             'party_type' => translate('kind_of_company'),
             'provider_code' => translate('company_code'),
-            'party_name' => translate('company_name'),
+            'party_name' => translate('Company_Name'),
             'reference' => translate('contract_reference'),
             'currency' => translate('Currency'),
             'effective_from' => translate('valid_from'),

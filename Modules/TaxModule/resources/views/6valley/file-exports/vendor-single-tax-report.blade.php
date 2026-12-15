@@ -36,7 +36,7 @@
                             - {{ $data['endDate']->format('m/d/Y') }}
                         @endif
                         <br>
-                        {{ translate('Search_Bar_Content') }}- {{ $data['search'] ?? translate('N/A') }}
+                        {{ translate('search_Bar_Content') }}- {{ $data['search'] ?? translate('N/A') }}
                         <br>
                     </th>
                     <th></th>

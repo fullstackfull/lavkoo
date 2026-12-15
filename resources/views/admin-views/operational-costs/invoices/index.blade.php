@@ -83,7 +83,7 @@
             <div class="k-table-wrap table-responsive">
                 <table class="k-table">
                     <thead><tr>
-                        <th>{{ translate('invoice_number') }}</th><th>{{ translate('company_name') }}</th><th>{{ translate('invoice_kind') }}</th><th>{{ translate('invoice_date') }}</th>
+                        <th>{{ translate('invoice_number') }}</th><th>{{ translate('Company_Name') }}</th><th>{{ translate('invoice_kind') }}</th><th>{{ translate('invoice_date') }}</th>
                         <th>{{ translate('period') }}</th><th class="k-table__num">{{ translate('total') }}</th><th>{{ translate('status') }}</th>
                         <th class="k-table__num">{{ translate('lines') }}</th><th>{{ translate('books_of') }}</th><th></th>
                     </tr></thead>

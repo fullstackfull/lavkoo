@@ -115,7 +115,7 @@ class AttributeOptionValueController extends Controller
             ->delete();
 
         app(AttributeOptionValues::class)->forget();
-        ToastMagic::success(translate('removed_successfully'));
+        ToastMagic::success(translate('Removed_Successfully'));
 
         return back();
     }

@@ -418,7 +418,7 @@
                         {{-- Links rather than buttons: the channel decides which pages exist and
                              what each one may contain, and those are the server's answers. --}}
                         <a class="{{ $channel === 'customer_app' ? '' : 'is-active' }}" data-channel="web"
-                           title="{{ translate('website') }}"
+                           title="{{ translate('Website') }}"
                            href="{{ route('admin.theme.builder.index', ['page' => $page, 'version' => $version->id, 'channel' => 'web']) }}"><i class="fi fi-rr-globe"></i></a>
                         <a class="{{ $channel === 'customer_app' ? 'is-active' : '' }}" data-channel="customer_app"
                            title="{{ translate('customer_app') }}"
@@ -827,8 +827,8 @@
                 channelWeb: @json(translate('web_storefront')),
                 channelCustomerApp: @json(translate('customer_app')),
                 channelVendorApp: @json(translate('vendor_app')),
-                platformWeb: @json(translate('website')),
-                platformApp: @json(translate('mobile_app')),
+                platformWeb: @json(translate('Website')),
+                platformApp: @json(translate('Mobile_App')),
                 platformDesktop: @json(translate('desktop')),
                 platformTablet: @json(translate('tablet')),
                 platformMobile: @json(translate('mobile')),

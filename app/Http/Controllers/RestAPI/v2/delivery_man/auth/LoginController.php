@@ -99,7 +99,7 @@ class LoginController extends Controller
                             'templateName' => 'reset-password-verification',
                             'deliveryManName' => $deliveryMan['f_name'],
                             'subject' => translate('OTP_Verification_for_password_reset'),
-                            'title' => translate('OTP_Verification'),
+                            'title' => translate('OTP_verification'),
                             'verificationCode' => $otp,
                         ];
                         event(new DeliverymanPasswordResetEvent(email: $deliveryMan['email'], data: $data));

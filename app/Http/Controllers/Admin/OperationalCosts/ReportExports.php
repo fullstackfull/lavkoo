@@ -53,7 +53,7 @@ class ReportExports
         return $this->download->stream(
             $this->filename('invoices', $filters->from, $filters->to),
             [
-                translate('id'), translate('invoice_number'), translate('company_code'), translate('company_name'), translate('invoice_kind'), translate('status'),
+                translate('id'), translate('invoice_number'), translate('company_code'), translate('Company_Name'), translate('invoice_kind'), translate('status'),
                 translate('invoice_date'), translate('period_start'), translate('period_end'), translate('Currency'), translate('subtotal'), translate('tax_total'),
                 translate('total'), translate('possible_duplicate_of'), translate('approved_at'), translate('seller'),
             ],

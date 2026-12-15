@@ -279,7 +279,7 @@ if ($order->is_guest) {
         <tr>
             <th class="text-start">
                 <div> {{ translate('phone') }} : {{ $companyPhone }}</div>
-                <div> {{ translate('website') }} : {{ url('/') }}</div>
+                <div> {{ translate('Website') }} : {{ url('/') }}</div>
                 <div> {{ translate('email') }} : {{ $companyEmail }}</div>
             </th>
         </tr>

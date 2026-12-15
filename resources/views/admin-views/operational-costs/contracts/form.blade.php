@@ -44,7 +44,7 @@
                         <div class="fs-12 text-muted">{{ translate('company_code_help') }}</div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="party_name">{{ translate('company_name') }}</label>
+                        <label class="form-label" for="party_name">{{ translate('Company_Name') }}</label>
                         <input class="form-control" id="party_name" name="party_name" value="{{ old('party_name', $contract?->party_name) }}" maxlength="160" required>
                     </div>
                     <div class="col-md-4">

@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('edit_Blog'))
+@section('title', translate('edit_blog'))
 
 @push('css_or_js')
     <link href="{{ dynamicAsset(path: 'public/assets/back-end/libs/quill-editor/quill-editor.css') }}" rel="stylesheet">
@@ -249,7 +249,7 @@
                                     <div id="description-{{ getLanguageCode($lang)}}-editor" class="quill-editor">{!! $defaultLanguage == $lang ?
                                         $blog->description : $translate[$lang]['description'] ?? '' !!}</div>
                                     <textarea name="description[{{$lang}}]" id="description-{{ getLanguageCode($lang)}}" style="display:none;"
-                                        data-required-msg="{{ translate('description_field_is_required') }}"
+                                        data-required-msg="{{ translate('Description_field_is_required') }}"
                                         {{ $lang == $defaultLanguage ? 'required' : '' }}>{!! $defaultLanguage == $lang ? $blog->description :  $translate[$lang]['description'] ?? '' !!}</textarea>
                                 </div>
                             </div>
