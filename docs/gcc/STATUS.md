@@ -16,7 +16,7 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
   commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
-  nineteen commits over ten passes: the record of round 20's merge, the reader's list after it, and four passes that
+  twenty commits over ten passes: the record of round 20's merge, the reader's list after it, and four passes that
   took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
   and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
   pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
