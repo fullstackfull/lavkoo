@@ -42,6 +42,39 @@ Ranked by what each unblocks, with the recommendation first.
 
 ---
 
+## 0a. ANSWERED — round 21 may be merged into `main` when CI is green (2026-12-15), and WAS, as `d6ab662b`
+
+**The owner answered, in this session, on 2026-12-15: "Merge when green."** The question put to them, asked from the
+eighth pass onward and recorded in every handoff of round 21, was: *"Do you want round 21 merged into `main` once CI is
+green, or kept as a draft?"*
+
+This is the approval `AUTONOMOUS_DEVELOPMENT_CHARTER.md` line 45 requires, which forbids a session merging into `main`
+without it. Before this entry the register held no pre-approval of any kind — grepped case-insensitively for
+`pre-approv|preapprov|standing approval`, 0 hits — which is why thirteen passes of round 21 sat in draft PR 230.
+
+**What it authorizes, and nothing wider:**
+
+| | |
+|---|---|
+| Authorized | Merging PR [230](https://github.com/fullstackfull/lavkoo/pull/230) — round 21, 26 commits, head `c101383f` — into `main` as a true merge commit, once its CI run is green. **Done 2026-12-15T08:08:24Z**: `main` is `d6ab662b`, a merge commit with two parents (`1a47e320`, `c101383f`) whose tree is `b5e4ca15`, byte for byte `c101383f`'s |
+| "Green" means | Every job `success` or a deliberate `skipped`, EXCEPT `Deployment overlay (artifact, deploys nothing)`, which section 0 row 12 of this register records as unable to go green on ANY pull request and not a CI defect. No other red is tolerated |
+| NOT authorized | Any production deploy or release; advancing `PILOT_BASELINE`; any production DB access, migration, export or backup; real payments or shipping; credentials rotation; force-push or history rewrite; a seller app version change; opening G0 |
+| NOT authorized | Merging any LATER round. This answer names round 21. A future round asks again |
+
+The general rule below — that an answer in this register answers its own question only and is never an approval to
+merge — stands for every other entry. **This entry is the exception, because the question it answers WAS the merge
+question**, and it is written here rather than inferred from any other row.
+
+**The run the merge rested on.** [49479538077](https://github.com/fullstackfull/lavkoo/actions/runs/49479538077)
+on `c101383f`, read at completion 2026-12-15T08:07:16Z: **62 jobs `success`, 2 `skipped`, 1 `failure`**. The one
+failure is `Deployment overlay (artifact, deploys nothing)`, row 12 above. The two skips are deliberate conditionals,
+not silent passes: `The six release stage packages build, apply and roll back on a copy of the baseline`, and `The
+storefront-flag ALTER on ${{ matrix.engine }}` — whose unresolved matrix expression in its own name is the sign its
+matrix was empty. The last job to finish, `Fulfillment + security tests, MySQL 8`, ran 06:54:47Z to 08:07:00Z and
+passed. Branch protection on `main` could not be read to confirm what it requires: `gh api
+repos/fullstackfull/lavkoo/branches/main/protection` is `403 Resource not accessible by integration` through this
+session's proxy, the same limitation row 12 records for `actions/variables`.
+
 ## 1. Money and finance
 
 ### The eight numbered financial decisions

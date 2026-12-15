@@ -8,8 +8,8 @@ repository, without asking for approval per feature or per technical decision. F
 production deploy, production data, real balance migration, activating a country before G0 closes, weakening a security
 or financial control. A pending owner decision stops its own task, never the project.
 
-**`main` of record: `1a47e320`** — round 20, pull request [229](https://github.com/fullstackfull/lavkoo/pull/229), merged
-2026-12-13. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
+**`main` of record: `d6ab662b`** — round 21, pull request [230](https://github.com/fullstackfull/lavkoo/pull/230), merged
+2026-12-15. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
 `tests/Unit/Ci/TheHubAndStatusDescribeTodayTest` reads it and goes red unless `docs/gcc/README.md`'s opening and the "What is true
 today" section of `docs/gcc/STATUS.md` name the same head: the commit that records a merge is therefore the commit that updates all
 three. A head that WAS `main` belongs in the round section that was true when it was written, never here.
@@ -16279,3 +16279,48 @@ the old English text as a substring, the keys as quoted literals, AND the touche
 - The rewriter reported `files changed: 9`, `sites rewritten: 13`, `keys placed: 5 of 5`, both refusal lists empty.
 
 **Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
+
+## Round 22, first pass — the record names the head it merged (round 21's merge, pull request 230)
+
+**Round 21 is on `main`.** Merge commit **`d6ab662b8f709c93a2834729b406fd2e09ba1914`**, parents `1a47e320` (the previous `main`)
+and `c101383f` (the branch), read back from GitHub rather than taken from the merge call's own reply. GitHub records pull request
+[230](https://github.com/fullstackfull/lavkoo/pull/230) as merged at 2026-12-15T08:08:24Z with that commit. Twenty-six commits over
+thirteen passes.
+
+**The check that makes it a true merge rather than a hopeful one:** `git diff --stat c101383f origin/main` after the merge was
+**empty**, and both trees read `b5e4ca157ae23ac8ea03a82ab4725df16b1e40e2`. The tree `main` received is byte for byte the tree CI
+measured, so the run below is evidence about `main` and not only about a branch that once resembled it.
+
+**This is the first merge of this programme that rested on an answer and not on an inference.** `AUTONOMOUS_DEVELOPMENT_CHARTER.md`
+line 45 forbids a session merging into `main` without the owner's approval, and the question -- *"Do you want round 21 merged into
+`main` once CI is green, or kept as a draft?"* -- was put from the eighth pass onward and carried in every handoff of the round. The
+owner answered on 2026-12-15, in their own words: **"Merge when green."** It is written into
+[OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md) as section 0a, with what it authorizes and, at the same length, what it
+does not: no production deploy or release, no advancing of `PILOT_BASELINE`, no production database access, no real payments, no
+credentials rotation, no force-push, no seller app version change, G0 still open, and **no later round** -- that answer names round 21
+and a future round asks again. The register's own standing rule, that an answer there answers its own question and is never an
+approval to merge, is left intact for every other entry; section 0a says in its own text that it is the one exception, because the
+question it answers WAS the merge question.
+
+**What it was merged on.** Run [49479538077](https://github.com/fullstackfull/lavkoo/actions/runs/49479538077) on `c101383f`, read at
+completion 2026-12-15T08:07:16Z: **62 jobs `success`, 2 deliberate skips, 1 failure**. The failure is `Deployment overlay (artifact,
+deploys nothing)`, OWNER_DECISION_REGISTER section 0 row 12, which cannot go green on any pull request until a pilot deployment moves
+`PILOT_BASELINE`; it already carried its one explanatory comment on the pull request, posted 2026-12-15T01:58:54Z, and was not
+re-reported. The two skips are conditionals that did not fire, not silent passes: `The six release stage packages build, apply and
+roll back on a copy of the baseline`, and `The storefront-flag ALTER on ${{ matrix.engine }}`, whose unresolved matrix expression in
+its own name is the sign its matrix was empty. The last job to finish was `Fulfillment + security tests, MySQL 8`, 06:54:47Z to
+08:07:00Z, green.
+
+**What could not be read, and is written down rather than assumed.** Branch protection on `main` --
+`gh api repos/fullstackfull/lavkoo/branches/main/protection` -- is `403 Resource not accessible by integration` through this session's
+proxy, the same limitation row 12 of the register records for `actions/variables`. So what `main` requires of a merge is not knowable
+from here; what IS knowable is that the merge was accepted, that it has two parents, and that its tree is the branch's. Rounds 17 and
+20 merged the same way under the same unreadable protection.
+
+**The round in one line.** The census of keys translated in some locales and asked for in a spelling only some hold went **311 -> 44
+keys, 109 -> 86 call sites, 83 -> 68 files** over thirteen passes, each pass measured before and after and each rewrite proved by a
+tooth test that puts the old spelling back and watches the guard refuse it. **Sixteen of the 44 that remain are held on purpose and
+are not work:** fifteen whose sibling spelling would change the English a reader sees, and `LIVE`, which a project rule names by its
+own spelling. The fifteen are the round's own open question, tabulated in
+`tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php` with each one's English before and after, and **"Merge
+when green" did not answer them**: one decision by whoever owns the wording clears all fifteen at once.
