@@ -14,7 +14,7 @@
                     <br>
                     {{translate('store')}} - {{ucwords($data['seller'] != 'all' && $data['seller'] !='inhouse' ? $data['seller']?->shop->name : translate($data['seller'] ?? 'all' ))}}
                     <br>
-                    {{translate('wishlist_Sort_By').' '.'-'.' '.translate($data['sort'] == 'ASC' ? 'low_to_high' : 'high_to_low')}}
+                    {{translate('wishlist_Sort_By').' '.'-'.' '.translate($data['sort'] == 'ASC' ? 'Low_to_High' : 'High_to_Low')}}
                     <br>
                 </th>
             </tr>

@@ -118,7 +118,7 @@ class DeliverymanWithdrawController extends Controller
         }
 
         return response()->json(['message' => translate($request['approved'] == 1
-            ? 'Delivery_man_payment_has_been_approved_successfully!'
-            : 'Delivery_man_payment_request_has_been_Denied_successfully!')], 200);
+            ? 'Delivery_man_payment_has_been_approved_successfully'
+            : 'Delivery_man_payment_request_has_been_Denied_successfully')], 200);
     }
 }

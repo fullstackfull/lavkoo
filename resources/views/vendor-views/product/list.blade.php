@@ -8,7 +8,7 @@
         <div class="mb-3">
             <h2 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
                 <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse-product-list.png') }}" alt="">
-                {{ translate($type=='new-request'?'pending_for_approval_products':($type=='approved'?'approved_products':'product_list')) }}
+                {{ translate($type=='new-request'?'pending_for_approval_products':($type=='approved'?'approved_Products':'product_list')) }}
                 <span class="badge badge-soft-dark radius-50 fz-14 ms-1">
                     {{ $products->total() }}
                 </span>
@@ -17,7 +17,7 @@
 
         <div class="row mt-20">
             <div class="col-md-12">
-                <x-k.data-view :title="translate($type=='new-request'?'pending_for_approval_products':($type=='approved'?'approved_products':'product_list'))"
+                <x-k.data-view :title="translate($type=='new-request'?'pending_for_approval_products':($type=='approved'?'approved_Products':'product_list'))"
                                :count="$products->total()"
                                searchName="searchValue" :searchValue="requestString('searchValue')"
                                :searchPlaceholder="translate('search_by_Product_Name')">

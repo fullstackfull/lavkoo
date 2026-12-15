@@ -183,63 +183,77 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     ];
 
     /**
-     * What the case clause reports now that the census reads a conditional's arms: one row, and it is the owner's.
+     * What the case clause reports: nothing. Empty for the third time, and for the third time because the owner answered.
      *
-     * It held four rows from `resources/themes` for one day, and the owner answered all four on 2026-12-15 by moving them;
-     * they are recorded by name in `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`. The row below replaced them
-     * the moment the collectors learnt to read a key out of a conditional.
+     * It held four rows from `resources/themes` for one day, answered on 2026-12-15 and recorded in
+     * `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`; `high_to_low` replaced them the moment the collectors learnt
+     * to read a key out of a conditional, and the owner answered that too, on the same day. It is recorded in
+     * `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO`.
      *
-     * `high_to_low` is in no language file in any locale, so every reader of all seven is shown the English `translate()`
-     * manufactures from the key, `High to low`, while `High_to_Low` is held by all seven and read in their own language by
-     * `sa`, `ae`, `bd`, `in` and `ks`. The sibling reads `High to Low`, which is not what the English says today, and
-     * changing the English is wording. Both of its call sites are the sort order printed in a report heading, beside
-     * `low_to_high`, which the sibling clause reports for the same reason: the two are one question and section 2c of
-     * `docs/gcc/OWNER_DECISION_REGISTER.md` tabulates them together.
+     * A row appearing here again is a NEW question for whoever owns the English, and belongs in a new section of
+     * `docs/gcc/OWNER_DECISION_REGISTER.md` with its before and after, not in a pass's own judgement.
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
-    private const SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER = [
-        'high_to_low' => 'High_to_Low',
-    ];
+    private const SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER = [];
 
     /**
-     * What the punctuation clause reports now that the census reads a conditional's arms: three rows, all the owner's.
+     * What the punctuation clause reports: nothing. Empty again, and again because the owner answered.
      *
-     * It held eight rows from `resources/themes`, all of which the owner moved on 2026-12-15; see
-     * `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
+     * It held eight rows from `resources/themes`, answered on 2026-12-15
+     * (`SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`), and then three the conditional reader found: the two
+     * `Delivery_man_payment_...!` spellings of one ternary in
+     * `app/Http/Controllers/RestAPI/v3/seller/DeliverymanWithdrawController.php`, and the case clause's `high_to_low`, which
+     * this clause reported too. The owner moved all three on the same day; see
+     * `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO`.
      *
-     * The two `Delivery_man_payment_...!` spellings are one ternary in
-     * `app/Http/Controllers/RestAPI/v3/seller/DeliverymanWithdrawController.php`, the sentence the seller app is answered with
-     * when a courier's payment is approved or denied. Neither spelling is in any language file, so every reader is shown the
-     * humanised key; the sibling without the exclamation mark is held by `en` alone, in English, and by no locale in its own
-     * language. So moving gains nobody their own language and only drops the exclamation mark -- which is why these are
-     * wording and not free, and why section 2c records their gain as nil rather than pretending to a benefit. `high_to_low`
-     * is the case clause's row, which this clause reports too.
+     * Section 2c put the two courier sentences with their gain written down as nil -- neither spelling was in any language
+     * file, so moving them gained nobody their own language and only dropped an exclamation mark -- and the owner moved them
+     * with the three that did gain.
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
-    private const SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER = [
-        'Delivery_man_payment_has_been_approved_successfully!' => 'Delivery_man_payment_has_been_approved_successfully',
-        'Delivery_man_payment_request_has_been_Denied_successfully!' => 'Delivery_man_payment_request_has_been_Denied_successfully',
-        'high_to_low' => 'High_to_Low',
-    ];
+    private const SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER = [];
 
     /**
-     * What the sibling clause reports now that the census reads a conditional's arms: three rows, all the owner's.
+     * What the sibling clause reports: nothing. The backlog this clause has been working through since round 21 is empty.
      *
-     * It held 44 rows from `resources/themes`, reaching 73 of that family's 75 call sites, and the owner answered every one of
-     * them on 2026-12-15; see `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
-     *
-     * `approved_products` reads `approved products` today and its sibling reads `approved Products`, a capital the English
-     * does not have. `high_to_low` and `low_to_high` are a pair -- one report heading prints whichever the sort order is --
-     * and both siblings capitalise the last word. All three gain `ae` its own language on top of the locales the asked
-     * spelling already reaches, and all three change the English, so all three are the owner's. The free row this clause
-     * reported in the same pass, `Pending_Products`, was corrected where it was found and is pinned in
+     * It held 44 rows from `resources/themes`, reaching 73 of that family's 75 call sites, answered on 2026-12-15
+     * (`SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`), and then three the conditional reader found:
+     * `approved_products`, `high_to_low` and `low_to_high`, each a capital letter on the last word, each gaining `ae` its own
+     * language. The owner moved all three; see `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO`. The free row
+     * this clause reported in the same pass, `Pending_Products`, was corrected where it was found and is pinned in
      * `SPELLINGS_THE_CONDITIONAL_ARMS_FREED`.
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
-    private const SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER = [
+    private const SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER = [];
+
+    /**
+     * The five rows of section 2c, which the owner answered on 2026-12-15 with "Move them all" -- the third time that answer
+     * has been given, after 2a's 33 rows and 2b's 47.
+     *
+     * These five were invisible to the census while 2a and 2b were answered: a key written inside a conditional was in a
+     * position neither collector read, so `translate($sort == 'ASC' ? 'low_to_high' : 'high_to_low')` was read as nothing at
+     * all. Card #328 taught both collectors to read a conditional whose arms are all literals, which added 73 call sites and
+     * 52 keys to the census and produced these five findings plus one free row.
+     *
+     * Three gained a reader their own language. `high_to_low` was in no language file in any locale, so every reader of all
+     * seven was shown 'High to low' manufactured from the key; `low_to_high` was held by `en`, `ae` and `es`, all three in
+     * English; `approved_products` reached four locales and its destination adds `ae`. Two gained nothing and were put to the
+     * owner saying so: the `Delivery_man_payment_...!` pair is one ternary answering the seller app a courier's payment
+     * decision, neither spelling is in any language file, and the destination is held by `en` alone in English. The only thing
+     * that changed for those two is the exclamation mark, which is why they were the owner's and not a pass's.
+     *
+     * The `high_to_low` and `low_to_high` at `resources/themes/default/auction/web-views/partials/_product-list-header.blade.php`
+     * lines 88 and 89 are an `<option value>` and a `request('sort_by')` comparison, not translation keys, and were left alone:
+     * moving them would break the auction list's sort parameter.
+     *
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote, whose English the owner approved
+     */
+    private const SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO = [
+        'Delivery_man_payment_has_been_approved_successfully!' => 'Delivery_man_payment_has_been_approved_successfully',
+        'Delivery_man_payment_request_has_been_Denied_successfully!' => 'Delivery_man_payment_request_has_been_Denied_successfully',
         'approved_products' => 'approved_Products',
         'high_to_low' => 'High_to_Low',
         'low_to_high' => 'Low_to_High',
@@ -856,7 +870,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             self::SPELLINGS_THE_ZERO_TO_THREE_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER,
             self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL, self::SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED,
             self::SPELLINGS_THE_THEMES_DIRECTORY_FREED, self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO,
-            self::SPELLINGS_THE_CONDITIONAL_ARMS_FREED);
+            self::SPELLINGS_THE_CONDITIONAL_ARMS_FREED,
+            self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO);
 
         foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
@@ -1079,55 +1094,76 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     }
 
     /**
-     * The question still open is tabulated where the owner reads it, row for row, in both directions.
+     * The answer is recorded where the owner reads it, row for row, in both directions.
      *
-     * The three clause lists above are what the census reports and section 2c is what the owner is asked. While a question is
-     * open those two drift the moment a clause finds one more row, and a row the owner never saw is a row nobody can answer,
-     * so each is checked against the other rather than left to agree by habit.
+     * While the question was open this checked the three clause lists against section 2c, because a row the owner never saw is
+     * a row nobody can answer. The three lists are empty now, so the pairing moved to the list of what was moved: the risk has
+     * turned around the way 2a's and 2b's did -- no longer that the table falls behind a clause finding one more row, but that
+     * a later pass changes one of these calls and leaves the owner's record describing a spelling the tree no longer uses.
      */
-    public function test_the_conditionals_wording_question_is_tabulated_row_for_row_where_the_owner_reads_it(): void
+    public function test_the_conditionals_answer_is_recorded_row_for_row_where_the_owner_reads_it(): void
     {
-        $asked = array_merge(self::SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER, self::SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER,
-            self::SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER);
-        $tabulated = $this->spellingsTheConditionalQuestionTabulates();
+        $recorded = $this->spellingsTheConditionalsAnswerRecords();
 
-        $untabulated = array_diff_assoc($asked, $tabulated);
-        $this->assertSame([], $untabulated, 'section 2c of docs/gcc/OWNER_DECISION_REGISTER.md does not tabulate these rows that the three'
-            . " clauses above put to the owner, or tabulates a different spelling for them:\n  "
+        $unrecorded = array_diff_assoc(self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO, $recorded);
+        $this->assertSame([], $unrecorded, 'section 2c of docs/gcc/OWNER_DECISION_REGISTER.md does not record these rows of the answer the'
+            . " owner gave on 2026-12-15 about the conditionals, or records a different spelling for them:\n  "
             . implode("\n  ", array_map(static fn (string $key, string $sibling): string => "'{$key}' -> '{$sibling}'",
-                array_keys($untabulated), $untabulated)));
+                array_keys($unrecorded), $unrecorded)));
 
-        $unasked = array_diff_assoc($tabulated, $asked);
-        $this->assertSame([], $unasked, 'section 2c of docs/gcc/OWNER_DECISION_REGISTER.md asks the owner about these rows, and no clause'
-            . " above reports them any more, so either they were answered and the section was not updated, or they were never asked:\n  "
+        $unanswered = array_diff_assoc($recorded, self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO);
+        $this->assertSame([], $unanswered, 'section 2c of docs/gcc/OWNER_DECISION_REGISTER.md records these rows as part of the'
+            . " conditionals answer, and the list of what was moved does not hold them:\n  "
             . implode("\n  ", array_map(static fn (string $key, string $sibling): string => "'{$key}' -> '{$sibling}'",
-                array_keys($unasked), $unasked)));
+                array_keys($unanswered), $unanswered)));
     }
 
-    public function test_the_conditionals_wording_question_states_the_size_it_would_move(): void
+    public function test_the_conditionals_answer_states_the_size_it_moved(): void
     {
-        $section = $this->conditionalsWordingQuestion();
+        $section = $this->conditionalsAnswer();
 
         $this->assertSame(1, preg_match('/\*\*(\d+) keys, (\d+) call sites, (\d+) files\.\*\*/', $section, $size),
-            'section 2c of docs/gcc/OWNER_DECISION_REGISTER.md no longer states how much it would move, which is the first thing an owner'
-            . ' reading a wording question needs');
+            'section 2c of docs/gcc/OWNER_DECISION_REGISTER.md no longer states how much it moved, which is the first thing a reader of a'
+            . ' wording decision needs');
 
         preg_match_all('/^\| `[^`]+` \| `[^`]+` \| [^|]* \| [^|]* \| (\d+) \|/m', $section, $rows);
-        $this->assertSame((int) $size[1], count($rows[1]), "section 2c says it would move {$size[1]} keys and tabulates "
+        $this->assertSame((int) $size[1], count($rows[1]), "section 2c says it moved {$size[1]} keys and tabulates "
             . count($rows[1]) . ' rows');
         $this->assertSame((int) $size[2], array_sum(array_map(intval(...), $rows[1])), "section 2c says {$size[2]} call sites and its own"
             . ' rows add up to ' . array_sum(array_map(intval(...), $rows[1])));
     }
 
-    /** @return array<string, string> the spelling asked for => the spelling section 2c would move it to */
-    private function spellingsTheConditionalQuestionTabulates(): array
+    /**
+     * No call asks again for one of the five spellings the owner answered for the conditionals, and every destination is still asked for.
+     *
+     * Both directions, as for 2a and 2b: a revert puts an old spelling back and fails the first assertion, and deleting or moving one of
+     * the five calls on again stops its destination being asked for and fails the second. Unlike the storefront's 47, all five of these
+     * calls sit inside a conditional -- which is the position no census could read until card #328 -- so this test exists only because
+     * the collectors learnt to read a conditional's arms, and it is the first pin of this family that can see its own rows.
+     */
+    public function test_no_call_asks_again_for_a_spelling_the_owner_answered_for_the_conditionals(): void
     {
-        preg_match_all('/^\| `([^`]+)` \| `([^`]+)` \|/m', $this->conditionalsWordingQuestion(), $rows);
+        $asked = $this->keysTheSourceAsksFor();
+
+        foreach (self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO as $key => $destination) {
+            $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. The owner answered on 2026-12-15 that all five of the"
+                . " conditionals' wording rows move to the spelling translators wrote, and this one belongs at '{$destination}'; if the"
+                . ' wording is being changed back, say in the commit who decided it and take the row out of this list.');
+            $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call moved off '{$key}'"
+                . ' has been moved again or deleted; say in the commit what replaced it, because this row is the record of a decision the'
+                . ' owner made about the English a reader sees.');
+        }
+    }
+
+    /** @return array<string, string> the spelling that was asked for => the spelling section 2c records it as having moved to */
+    private function spellingsTheConditionalsAnswerRecords(): array
+    {
+        preg_match_all('/^\| `([^`]+)` \| `([^`]+)` \|/m', $this->conditionalsAnswer(), $rows);
 
         return array_combine($rows[1], $rows[2]);
     }
 
-    private function conditionalsWordingQuestion(): string
+    private function conditionalsAnswer(): string
     {
         $register = (string) file_get_contents(base_path('docs/gcc/OWNER_DECISION_REGISTER.md'));
 
@@ -1135,9 +1171,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $matched = preg_match('/\n## 2c\. .*?(?=\n## )/s', $register, $section);
 
-        $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2c, which is where the owner is asked'
-            . ' about the five spellings the census could not see until it learnt to read a conditional; it is an OPEN question about this'
-            . ' application\'s English, so do not delete it to tidy the file');
+        $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2c, which is where the owner was'
+            . ' asked about the five spellings the census could not see until it learnt to read a conditional, and where the answer of'
+            . ' 2026-12-15 is recorded row by row; it is the record of a decision about this application\'s English, so do not delete it'
+            . ' to tidy the file');
 
         return $section[0];
     }
@@ -1820,8 +1857,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         $worst = array_slice($costly, 0, 12, preserve_keys: true);
 
         return count($costly) . ' key(s) are asked for in a spelling that gives fewer readers their own language than a sibling spelling'
-            . ' translators wrote. SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER holds the three rows that are already with the'
-            . ' owner, so any key reported here that is not one of those three is a NEW question. The last column says which kind:'
+            . ' translators wrote. The three clause lists are empty -- every row they have reported has been answered -- so any key'
+            . ' reported here at all is a NEW question. The last column says which kind:'
             . ' "free" means the sibling renders the same English and the call should be corrected in the pass that found it, and'
             . ' "wording" means it does not, which belongs to whoever owns the English and goes to them as a table of before and after,'
             . ' the way sections 2a and 2b tabulate one. Never add the asked spelling to resources/lang to make it resolve.'
