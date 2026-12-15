@@ -136,6 +136,8 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   customer-facing storefront: the tree asks for 14,090 distinct keys and not one is in a spelling no translator wrote. Section 2b is
   rewritten from the question into the answer, with its 47 rows kept and register row 14 marked answered, and the 47 are pinned by name
   so a revert fails by name. `resources/lang` is untouched.
+  The 15-directory net the change's own files name ran green on the pushed head: **19,493 tests, 164,406 assertions,
+  0 failures, 0 errors**, with the four gates at exit 0 before it.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head

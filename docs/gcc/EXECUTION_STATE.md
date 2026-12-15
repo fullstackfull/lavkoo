@@ -16753,3 +16753,38 @@ are revision-based: leak-guard exit 0 (*"nothing that looks like a secret or per
 exit 0 (*"every Arabic line this change adds is on the reader's list"*), language-files-unchanged exit 0 (*"the run left
 resources/lang exactly as it was"*), documentation-only `false`. This handoff is the follow-up commit on top of it. **The net was still running when that commit was written**, and its
 result is recorded in the pass after this sentence, not claimed here.
+
+## Round 22, the net's result — 19,493 tests green on the pushed head (card #329)
+
+The 15-directory net named by `php docs/gcc/tools/which_tests_name.php` on this pass's 44 changed files finished after
+**01:21:27** against `b7e6cbefe31c4ed53982441895bfbc237c9f32c8` with the working tree clean:
+
+```
+Tests: 19493, Assertions: 164406, PHPUnit Deprecations: 8, Skipped: 227.
+```
+
+PHPUnit's own one-line verdict above it reads `OK, but there were issues!` — its wording when a run has deprecations or skips
+and **no failures and no errors**. The log holds no `FAILURES`, no `ERRORS`, no numbered failure block and no
+`Failed asserting` line; it prints a `Tests:` line, so it ran the suite rather than exiting green on nothing. The command was,
+verbatim:
+
+```
+./vendor/bin/phpunit tests/Feature/Address tests/Feature/Catalog tests/Feature/Coupon tests/Feature/Fulfillment \
+  tests/Feature/Localization tests/Feature/Payments tests/Feature/Pos tests/Feature/Security tests/Feature/Storefront \
+  tests/Feature/Wallet tests/Unit/Architecture tests/Unit/Ci tests/Unit/Fulfillment tests/Unit/Localization \
+  tests/Unit/Storefront
+```
+
+**What the 8 deprecations and 227 skips are, and what is not claimed about them.** The run did not pass
+`--display-deprecations`, so the eight are counted and not enumerated here; that is the honest limit of this record. What can
+be said is that the full repository suite was recorded at `PHPUnit Deprecations: 9` in `MERGE-TO-MAIN-GATE.md` and at `9`
+again in the round-13 handoff, both long before this round, so the eight in a fifteen-directory subset sit inside a count that
+predates the pass; and that this pass adds no PHP a deprecation could come from — 75 blade string literals, one ternary arm,
+one JavaScript string, six markdown lines, and one test file that is green on its own at 29 tests and 623 assertions. Anyone
+wanting the eight by name should re-run the command above with `--display-deprecations`; it costs eighty-one minutes.
+
+**So the seventh pass is verified, and still not merged.** Four gates exit 0 on the pushed head, the guard is green on its own,
+the net is green across 19,493 tests and 164,406 assertions, and `main` remains
+`d6ab662b8f709c93a2834729b406fd2e09ba1914`. **Round 22 has no merge approval** — the owner's "Merge when green" of 2026-12-15
+was given for round 21 (PR 230) and is recorded as section 0a of the decision register for that round alone. Nothing here asks
+for the round to be merged; it records that the branch is ready to be asked about.

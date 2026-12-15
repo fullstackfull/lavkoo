@@ -105,3 +105,22 @@ cd /home/user/lavkoo && git log --oneline -3 && \
 
 Then card **#328**: teach `keysPhpAsksFor` and `keysABladeTemplateAsksFor` to read a key out of a conditional whose arms are all
 plain literals, measured against the 1,677 non-literal call sites, and pin `customer-view.blade.php:387` once they can see it.
+
+## Postscript, written after the net finished — it is green
+
+The body above was written while the net ran and deliberately claimed nothing about it. It has since finished, after
+**01:21:27** against `b7e6cbefe31c4ed53982441895bfbc237c9f32c8` with the working tree clean:
+
+```
+OK, but there were issues!
+Tests: 19493, Assertions: 164406, PHPUnit Deprecations: 8, Skipped: 227.
+```
+
+`OK, but there were issues!` is PHPUnit's wording for a run with deprecations or skips and **no failures and no errors**: the
+log holds no `FAILURES`, no `ERRORS`, no numbered failure block and no `Failed asserting` line, and it prints a `Tests:` line,
+so it ran the suite. The eight deprecations are counted and not enumerated — the run did not pass `--display-deprecations` —
+and the full repository suite was recorded at nine long before this round. The fuller record, including what is and is not
+claimed about those eight, is the section *"Round 22, the net's result"* in `EXECUTION_STATE.md`.
+
+**So this pass is verified: four gates exit 0, the guard green at 29/623, the net green at 19,493 tests. Still not merged, and
+still without merge approval.**
