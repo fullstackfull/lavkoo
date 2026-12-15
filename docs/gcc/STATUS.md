@@ -1,6 +1,6 @@
 # Lavkoo GCC — Current Project Status & Handoff Index
 
-**Last update:** 2026-12-14. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 20 are merged into `main`** and round 21 is open. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
+**Last update:** 2026-12-15. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 20 are merged into `main`** and round 21 is open. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
 
 ## What is true today
 
@@ -15,8 +15,13 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   ([227](https://github.com/fullstackfull/lavkoo/pull/227), merged as a true merge commit whose tree is byte for byte the branch's) and round 19
   ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
-  commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged`, and this
-  entry is its first pass.
+  commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
+  `76c471a6`, seven commits and six passes: the record of round 20's merge, the reader's list after it, and four passes that
+  took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
+  and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
+  pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
+  driver with a `<server>` entry, which wins over the environment); CI never had that bug, and the 137 files were re-run on
+  the engine at 3,212 tests, 24,684 assertions, 0 failures.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,
