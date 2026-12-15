@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Campaigns'))
+@section('title', translate('campaigns'))
 
 @section('content')
     <div class="content container-fluid">

@@ -113,7 +113,7 @@
 
                 <x-sc.card :title="translate('fulfilment_and_shipping')">
                     <div class="sc-info-grid">
-                        <x-sc.info :label="translate('model')" :value="$order->order_type === 'POS' ? translate('pos') : translate('seller_fulfilled')" />
+                        <x-sc.info :label="translate('model')" :value="$order->order_type === 'POS' ? translate('POS') : translate('seller_fulfilled')" />
                         <x-sc.info :label="translate('carrier')" :value="$order->deliveryMan ? trim($order->deliveryMan->f_name . ' ' . $order->deliveryMan->l_name) : ($order->shipping_type ? translate($order->shipping_type) : '—')" />
                         <x-sc.info :label="translate('payment_status')" :value="translate($order->payment_status ?? 'unpaid')" />
                         <x-sc.info :label="translate('ship_by')"

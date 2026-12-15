@@ -63,7 +63,7 @@
                                         <div class="d-flex align-items-center gap-2 mb-2">
                                             <label class="form-label mb-0 text-capitalize"
                                                    for="">{{ translate('android_package_name_for') }}
-                                                ({{ translate('android') }})
+                                                ({{ translate('Android') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
                                                       aria-label="{{ translate('enter_your_android_app_package_name_to_identify_and_open_the_correct_app_via_deep_links') }}"

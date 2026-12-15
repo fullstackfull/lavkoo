@@ -16324,3 +16324,78 @@ are not work:** fifteen whose sibling spelling would change the English a reader
 own spelling. The fifteen are the round's own open question, tabulated in
 `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php` with each one's English before and after, and **"Merge
 when green" did not answer them**: one decision by whoever owns the wording clears all fifteen at once.
+
+---
+
+## Round 22, second pass — the census was asking the wrong question twice, and fifteen free corrections were hiding behind it
+
+**The card asked for seven keys and the measurement found two defects in the instrument.** Card #323 was written off the previous
+pass's own report: *"the widest family left is 7 keys at own 1/7 -> 5/7, 17 sites in 12 files"*. Measuring those seven first, before
+touching anything, is the habit this programme keeps; this time the measurement did not agree with the report, and following the
+disagreement was the pass.
+
+**Defect one: a sibling no English file holds was skipped, though the key asked for was not.** The tenth pass taught
+`spellingsThatCostAReaderTheirOwnLanguage()` that a key `en` has no row for is shown `ucfirst()` of the key itself, because that is
+what `translate()` manufactures — and it applied that lesson on one side only. The asked spelling got
+`theTextTranslateInventsFor()`; the sibling kept `?? null` and `continue`. So whenever `en` happened to hold a row for the spelling
+the code asks for and none for the better one, the better one was invisible, however many translators had written it. **Three real
+keys sat in that blind spot**, each of them a key no locale reads in its own language today and four locales read under the sibling:
+`Digital_Product_variations_are_required`, `Minimum_Order_Amount`, `to_save_the_changes`. All three turn out to be wording rows, so
+the fix moved no work — but it was reporting 44 where the truth was 47, and a census that undercounts is the one failure mode a
+ceiling cannot catch.
+
+**Defect two: the best sibling was chosen by locale count and nothing else.** Where a key had several translated siblings, the one
+reaching the most locales won, even when it cost the English reader a capital and a rival reaching fewer cost nothing at all.
+`identify_Number` is the measured case and it is exact: `identify_number` reaches `sa`, `bd`, `in`, `ks` and reads *"Identify
+number"*; `Identify_Number` reaches `sa`, `ae`, `ks` and reads *"Identify Number"* — which is the label's own text, byte for byte.
+The twelfth pass read the four-locale proposal, saw the English change, and held the row back as the owner's wording question. It was
+right to hold what it was shown. It was shown the wrong sibling, and the row then sat in that question for two passes with a free
+correction beside it.
+
+**Both fixes land as one new fact the census now states about every row: `leaves_the_english_alone`.** Every pass from the eighth
+onward has split the census by hand into *"this one costs an English reader nothing"* and *"this one is wording"*, re-deriving the
+split each time from `resources/lang/en/*.php`. The census now carries the answer in the row. That is the finding of this pass, more
+than the keys: the hand-split was the slow step and the place a mistake could not be seen.
+
+**Fifteen keys, 36 call sites, 29 files, every one of them byte-identical English.** Three from the 1/7 -> 5/7 family the card named
+(`android`, `Category_name\t`, `identify_Number` — the last two reachable only because of the two fixes), and twelve the new flag
+reported as free the moment the census could see them: `Campaigns`, `Items_total`, `Platform`, `Reset_your_password`, `closed`,
+`icon_field_is_required`, `just_now`, `pos`, `product_Image`, `search_Criteria`, `url`, and the robots.txt sentence. Each pair was
+checked against `resources/lang/en/*.php` directly, not taken from the census: `pos` -> `POS` is 'POS' both ways, `url` -> `URL` is
+'URL' both ways, `search_Criteria` -> `Search_Criteria` is 'Search Criteria' both ways, and so on for all fifteen. **The only
+reader-visible change in the whole rewrite** is that `ks`, for the key carrying a stray tab, moves from `'اسم القسم'` to the
+`'اسم الفئة'` its four sibling spellings already use — a locale's own file disagreeing with itself, settled toward its own majority.
+
+**The three-part scan came back clean, as it must before a rewrite is allowed to stand.** The old English text as a substring across
+every corrected pair at once: no other caller depends on it. The keys as quoted literals under `tests/` and `Modules/*/tests`: 168
+hits, read one by one, **every one a database column, order type, permission name, theme name, HTTP response field or status value,
+and not one a translation key** — zero `translate()` calls in tests naming any of the fifteen. The touched files by path and by
+basename: route paths and route names only, no fixture naming a view.
+
+**The census, measured before and after every step:** 44 keys / 86 sites / 68 files as the previous pass left it; **47 keys / 90 sites**
+once the two defects were fixed and it could see what it had been skipping; **33 keys / 55 sites / 47 files** after the fifteen
+rewrites. (The middle figure's file count is left out because it was never measured: the three keys the fix uncovered were read from
+the comparison itself, and reconstructing the tree they were counted in would mean reverting fifteen rewrites to count files nobody
+needs.) The ceiling `SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE` falls **44 -> 33**; the floor
+`SPELLINGS_THE_CENSUS_MUST_STILL_FIND` stays at **25**, untouched, because a floor that moves with the ceiling proves nothing. The
+held list drops from fifteen rows to **fourteen** — `identify_Number` leaves it, as a row that was never a wording question — and its
+test is renamed to the number it checks.
+
+**What is left is one decision, not a backlog.** All 33 remaining rows now answer `leaves_the_english_alone` **false**. Fifteen of
+them are pinned by name with their reason (`LIVE`, which `.claude/rules/status.md` names by its own spelling, and the fourteen whose
+sibling changes the English); the other 18 are the same kind of row and are unpinned only because no pass has put them to the owner
+yet. **There is nothing a session may correct on its own judgement left in this census.** The next card is to tabulate all 33 for the
+owner in one table — now a mechanical job, because the flag says which kind each row is — so that one answer about wording closes the
+family that opened at 311 keys.
+
+**The guard's own teeth.** `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php` goes from 19 tests / 231
+assertions to **21 tests / 251 assertions**: one synthetic test proving a sibling no English file holds is judged by the text
+`translate()` invents for it and therefore IS reported, one proving a byte-identical sibling beats one reaching more locales, and
+fifteen new rows in `SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER` which the ceiling test asserts are never asked for again. That last part
+was proved by reverting one call site — `Identify_Number` back to `identify_Number` in
+`resources/views/admin-views/employee/add-new.blade.php` — and watching the guard refuse it by name: *"'identify_Number' is being
+asked for again where 'Identify_Number' is the spelling translators wrote for more readers; this call was corrected once already"*.
+The call site was then restored and all 29 touched files checked byte-identical against a checksum taken before the revert.
+
+**Round 22 has no merge approval.** The owner's *"Merge when green"* of 2026-12-15 names round 21, and
+[OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md) section 0a says so in its own text. This round asks again when it is ready.

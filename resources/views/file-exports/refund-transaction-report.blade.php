@@ -15,7 +15,7 @@
     </tr>
     <tr>
         <td> {{translate('SL')}}</td>
-        <th>{{translate('product_Image')}}</th>
+        <th>{{translate('Product_Image')}}</th>
         <th>{{translate('product_Name')}}</th>
         <th>{{translate('refund_ID')}}</th>
         <th>{{translate('order_ID')}}</th>

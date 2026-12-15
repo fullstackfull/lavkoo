@@ -76,14 +76,21 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   commit, which is what that register's own failure message asks for. The scan that found it was over the touched FILES by
   name: the key sits inside a longer census key, so scanning for it as a quoted literal missed it, and a rewrite's scan now
   has three parts, not two.
-  The backlog stands at 44 keys over 86 call sites in 68 files, of which SIXTEEN -- fifteen whose sibling would change the
-  English a reader sees, plus `LIVE` -- are rows this programme has decided not to move. **Owner question, now covering
-  fifteen rows: who decides this wording?** The actionable remainder is 28 keys in seven families, the widest of them 7 keys
-  at own 1/7 -> 5/7 over 17 call sites in 12 files.
-  Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`, and its first pass is this one: the record of round 21's
-  merge. **"Merge when green" answered the merge question and not the wording one** -- the fifteen held rows are still asked
-  for as they are, each tabulated with its English before and after, and one decision by whoever owns the wording clears all
-  fifteen at once.
+  **The backlog now stands at 33 keys over 55 call sites in 47 files, and not one of them is work a session may take.**
+  Round 22's second pass went looking for the seven keys the previous pass named as the widest family left and found two
+  defects in the census itself instead: a sibling spelling that `resources/lang/en` holds no row for was skipped entirely,
+  though the key asked for was already judged by the text `translate()` invents for it, which hid three keys; and the best
+  sibling was picked by how many locales translate it and nothing else, so a sibling costing an English reader a capital could
+  beat one costing nothing, which is why `identify_Number` sat in the wording question for two passes with a free correction
+  beside it. Both are fixed, and the census now states `leaves_the_english_alone` for every row -- the split that every pass
+  from the eighth onward had re-derived by hand from the English files. Fifteen keys over 36 call sites in 29 files were
+  corrected on the strength of it, each pair checked against `resources/lang/en/*.php` directly.
+  **Every one of the 33 rows that remain answers that flag false**, so what is left is one wording decision and not a backlog:
+  fifteen pinned by name with their reason (the fourteen whose sibling changes the English, plus `LIVE`, which a project rule
+  names by its own spelling) and 18 unpinned only because no pass has put them to the owner yet. **Owner question, now
+  covering all 33 rows: who decides this wording?** The next card tabulates them.
+  Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
+  round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,

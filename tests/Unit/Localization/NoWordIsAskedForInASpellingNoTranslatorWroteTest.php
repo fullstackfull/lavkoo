@@ -53,7 +53,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * `SPELLINGS_A_PROJECT_RULE_NAMES_BY_THEIR_OWN_SPELLING`, and the fifteen beside
      * `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES`.
      */
-    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 44;
+    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 33;
 
     /**
      * The floor under the same census, so a scan that has stopped reading the tree fails instead of passing the ceiling.
@@ -406,19 +406,66 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     ];
 
     /**
-     * The ten rows of the own 0/7 family left where they are, because moving them would change the English a reader is shown.
+     * The fifteen spellings corrected by the pass that taught the census which sibling to prefer, every one of them free to the English.
+     *
+     * The census had two defects, and each hid work of a different kind.
+     *
+     * FIRST, a sibling `en` holds no text for was SKIPPED, while the key asked for was already judged by the text `translate()` invents
+     * for it. The tenth pass fixed that asymmetry on one side only: it made `$shownToday` fall back to the invented text and left
+     * `$english` returning null and `continue`. So a sibling translators HAD written for four locales was invisible whenever `en` had no
+     * row of its own for it. Three keys were hidden that way, each at own 0/7 and each gaining four readers:
+     * `Digital_Product_variations_are_required`, `Minimum_Order_Amount` and `to_save_the_changes`. All three change the English, so they
+     * are now visible and held, not moved -- but invisible was the wrong state for them to be in.
+     *
+     * SECOND, the best sibling was chosen by HOW MANY LOCALES READ IT and nothing else, so a sibling that costs the English reader a
+     * capital could beat one that costs them nothing. `identify_Number` is the case that shows it: `identify_number` reaches four locales
+     * and reads 'Identify number'; `Identify_Number` reaches three and reads 'Identify Number', which is exactly what the label says
+     * today. The census proposed the four, the twelfth pass correctly refused it as wording, and the row sat in the owner's question for
+     * two passes while a free correction was available. A sibling that leaves the English BYTE-IDENTICAL now wins before locale count is
+     * compared, which is the rule this programme had already settled on everywhere except in the ranking itself.
+     *
+     * The ranking now also reports WHICH kind each row is, as `leaves_the_english_alone`, so the split that every pass from the eighth
+     * onward made BY HAND -- family by family, reading each row's English before and after -- is read off the census instead. On the pass
+     * that added it the census reported 45 keys: twelve free to the English and thirty-three wording. The twelve are these, less the three
+     * found before the flag existed, and after them NOTHING the census reports is free: every remaining row is the owner's question.
+     *
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
+     */
+    private const SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER = [
+        'android' => 'Android',
+        "Category_name\t" => 'Category_name',
+        'identify_Number' => 'Identify_Number',
+        'Campaigns' => 'campaigns',
+        'Items_total' => 'items_total',
+        'Platform' => 'platform',
+        'Reset_your_password' => 'reset_your_password',
+        'The_robots.txt_editor_lets_you_tell_search_engines_which_parts_of_your_website_they_should_or_should_not_crawl.'
+            => 'the_robots.txt_editor_lets_you_tell_search_engines_which_parts_of_your_website_they_should_or_should_not_crawl.',
+        'closed' => 'Closed',
+        'icon_field_is_required' => 'Icon_field_is_required',
+        'just_now' => 'Just_now',
+        'pos' => 'POS',
+        'product_Image' => 'Product_Image',
+        'search_Criteria' => 'Search_Criteria',
+        'url' => 'URL',
+    ];
+
+    /**
+     * The fourteen rows left where they are, because moving them would change the English a reader is shown.
      *
      * `readsTheSameToAnEnglishReader` tolerates two differences ON PURPOSE: a trailing `.!?:;,` or ellipsis, and letter case anywhere but
-     * the first letter. That tolerance is why these fifteen are reported at all, and it is not a gap to go hunting -- the clause strips
+     * the first letter. That tolerance is why these fourteen are reported at all, and it is not a gap to go hunting -- the clause strips
      * exactly those before comparing, and refuses a sibling that loses a space or lowercases the FIRST letter. So the census is doing what
      * it was told; the question it raises here is a wording question, not a spelling one.
      *
-     * Each of the fifteen would give three or four more readers their own language, at the price of a visible change to the English. Ten
-     * come from the own 0/7 -> 4/7 family and five from own 0/7 -> 3/7, and they are held together because the reason is one reason:
+     * Each of the fourteen would give three or four more readers their own language, at the price of a visible change to the English. Ten
+     * come from the own 0/7 -> 4/7 family and four from own 0/7 -> 3/7, and they are held together because the reason is one reason.
+     * `identify_Number` was the fifteenth until the pass that taught the census to prefer a sibling whose English is BYTE-IDENTICAL: the
+     * sibling it had picked, `identify_number`, took a capital off the label, while `Identify_Number` reads 'Identify Number' exactly as
+     * today and still gives sa, ae and ks their own language. It is corrected, not decided, and is no longer a wording question:
      *
      *     Error_Logs                        'Error Logs' -> 'Error logs'                        a capital off a screen's own title
      *     Social_Media_Links                'Social Media Links' -> 'Social media links'        two capitals off a screen's own title
-     *     identify_Number                   'Identify Number' -> 'Identify number'              a capital off a field label
      *     go_to_Apple_configuration         'Go to Apple configuration' -> '... Configuration'  a capital ONTO a sentence
      *     write_something                   'Write something' -> 'Write Something...'           a capital and an ellipsis
      *     discount_can_not_be_...the_price  '...equal to the price' -> '...the price!'          an exclamation mark onto a refusal
@@ -448,7 +495,6 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'Social_Media_Links' => 'Social_media_links',
         'discount_can_not_be_more_or_equal_to_the_price' => 'Discount_can_not_be_more_or_equal_to_the_price!',
         'go_to_Apple_configuration' => 'Go_to_Apple_Configuration',
-        'identify_Number' => 'identify_number',
         'if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store.' => 'if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store',
         'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios.' => 'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios',
         'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection.' => 'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection',
@@ -504,17 +550,20 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * This clause carries a CEILING and not an empty list, in the shape `FixturesKeepProductionsNullabilityTest` uses for the same reason:
      * the backlog was 200 keys over 408 call sites in 267 files when it was written, and correcting them is many increments of work, while
-     * an inventory naming each would be 200 lines nobody reads. The number may only fall; it is 44 keys over 86 call sites in 68 files
-     * now. Seven families have been corrected and every one of them is pinned by name below, so a revert fails loudly rather than being
+     * an inventory naming each would be 200 lines nobody reads. The number may only fall; it is 33 keys over 55 call sites in 47 files
+     * now. Eight families have been corrected and every one of them is pinned by name below, so a revert fails loudly rather than being
      * absorbed by the ceiling: `not_configured`, `access_denied` and `access_denied!` in the increment that wrote the clause (89 call sites
      * in 51 files); 46 of the family at own 0/7 (73 sites in 49 files); the family at own 4/7 (45 sites in 36 files); the family at own 3/7
      * (125 sites in 97 files); the family at own 2/7 (40 sites in 30 files); five of the family at own 0/7 -> 4/7 (10 sites in 7 files);
-     * and five of the family at own 0/7 -> 3/7 (13 sites in 9 files).
+     * five of the family at own 0/7 -> 3/7 (13 sites in 9 files); and the fifteen the census learnt to prefer once it stopped skipping a
+     * sibling `en` holds no text for and stopped ranking siblings by locale count alone (36 sites in 29 files).
      *
-     * SIXTEEN of the 44 this still reports are rows this programme has decided NOT to move, each pinned with its reason and each checked by
-     * a test that asserts it is STILL reported: `LIVE`, which a project rule names by its own spelling, and the fifteen whose sibling would
-     * change the English a reader sees. So the actionable backlog is 28 keys in SEVEN families, the widest of them 7 keys at own 1/7 ->
-     * 5/7 (17 sites in 12 files). Read the two held lists before taking the ceiling at face value.
+     * FIFTEEN of the 33 this still reports are rows this programme has decided NOT to move, each pinned with its reason and each checked by
+     * a test that asserts it is STILL reported: `LIVE`, which a project rule names by its own spelling, and the fourteen whose sibling
+     * would change the English a reader sees. The other 18 are the same kind of row, unpinned only because no increment has put them to the
+     * owner yet: EVERY ONE of the 33 now answers `leaves_the_english_alone` false, so there is nothing a session may correct on its own
+     * judgement left in this census. What remains is one wording decision over 33 rows, and the flag is what says so -- read it, and the
+     * two held lists, before taking the ceiling at face value.
      */
     public function test_no_reader_is_shown_english_where_a_sibling_spelling_would_give_them_their_own_language(): void
     {
@@ -526,7 +575,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         $corrected = array_merge(self::SPELLINGS_THIS_BRANCH_CORRECTED, self::SPELLINGS_THE_ZERO_FAMILY_CORRECTED,
             self::SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_THREE_SEVENTH_FAMILY_CORRECTED,
             self::SPELLINGS_THE_TWO_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_ZERO_TO_FOUR_SEVENTH_FAMILY_CORRECTED,
-            self::SPELLINGS_THE_ZERO_TO_THREE_SEVENTH_FAMILY_CORRECTED);
+            self::SPELLINGS_THE_ZERO_TO_THREE_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER);
 
         foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
@@ -561,14 +610,14 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     }
 
     /**
-     * The ten rows left in the census because moving them would change the English, checked so the decision cannot be quietly reversed.
+     * The fourteen rows left in the census because moving them would change the English, checked so the decision cannot be reversed.
      *
      * Each is still asked for in a spelling no locale translated, and each sibling would reach three or four more readers. None was moved,
      * because the sibling's English loses or gains a full stop or an exclamation mark, or changes a capital inside a label -- wording that
      * belongs to whoever owns the English. If one of them stops being reported this test fails, which is the moment to check that the
      * wording was actually decided and not just overwritten by the next spelling pass.
      */
-    public function test_the_fifteen_spellings_whose_sibling_would_change_the_english_are_still_asked_for_as_they_are(): void
+    public function test_the_fourteen_spellings_whose_sibling_would_change_the_english_are_still_asked_for_as_they_are(): void
     {
         $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
             asked: $this->keysTheSourceAsksFor(),
@@ -614,6 +663,64 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         );
 
         $this->assertSame([], $costly, 'the census reported a sibling that would take Arabic away from the one locale that reads it');
+    }
+
+    /**
+     * A sibling `en` holds no text for is judged by the text `translate()` INVENTS for it, not skipped.
+     *
+     * The tenth pass taught the comparison that a key `en` holds nothing for is shown `ucfirst()` of the key rather than the key, and it
+     * applied that to the key asked for. The sibling kept returning null and `continue`, so a spelling translators HAD written for four
+     * locales was invisible whenever `en` had no row of its own for it. Three real keys sat in that blind spot.
+     */
+    public function test_a_sibling_no_english_file_holds_is_judged_by_the_text_translate_invents_for_it(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['a_planted_key' => ['a/planted/file.php']],
+            textsByLocale: [
+                // `en` holds the asked spelling and NOT the sibling, so the sibling's English is the invented 'A planted key'.
+                'en' => ['a_planted_key' => 'A planted key'],
+                'sa' => ['A_planted_key' => 'مفتاح مزروع'],
+                'bd' => ['A_planted_key' => 'রোপিত কী'],
+            ],
+        );
+
+        $this->assertArrayHasKey('a_planted_key', $costly, 'a sibling two locales translated was skipped because `en` holds no row for'
+            . ' it, though `translate()` would show an English reader the same text either way');
+        $this->assertSame('A_planted_key', $costly['a_planted_key']['sibling']);
+        $this->assertTrue($costly['a_planted_key']['leaves_the_english_alone'], 'the invented English is the asked spelling\'s own text,'
+            . ' so this row costs the English reader nothing and must be reported as free');
+    }
+
+    /**
+     * A sibling that leaves the English BYTE-IDENTICAL beats one that reaches more locales but changes it.
+     *
+     * The ranking compared locale counts and nothing else, so the census could propose the sibling that costs a reader a capital while a
+     * free one sat beside it. `identify_Number` is the measured case: `identify_number` reaches four locales and reads 'Identify number',
+     * `Identify_Number` reaches three and reads 'Identify Number' -- the label's own text. The twelfth pass refused the four as wording
+     * and was right to; the row then sat in the owner's question for two passes with a free correction available.
+     */
+    public function test_a_sibling_that_leaves_the_english_alone_beats_one_that_reaches_more_locales(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['a_planted_Key' => ['a/planted/file.php']],
+            textsByLocale: [
+                'en' => [
+                    'a_planted_Key' => 'A planted Key',
+                    'a_planted_key' => 'A planted key',   // reaches more locales, and takes a capital off the label
+                    'A_planted_Key' => 'A planted Key',   // reaches fewer, and reads exactly as today
+                ],
+                'sa' => ['a_planted_key' => 'مفتاح مزروع', 'A_planted_Key' => 'مفتاح مزروع'],
+                'ae' => ['a_planted_key' => 'مفتاح مزروع', 'A_planted_Key' => 'مفتاح مزروع'],
+                'bd' => ['a_planted_key' => 'রোপিত কী'],
+                'in' => ['a_planted_key' => 'रोपित कुंजी'],
+            ],
+        );
+
+        $this->assertSame('A_planted_Key', $costly['a_planted_Key']['sibling'] ?? null, 'the census chose the sibling that reaches two'
+            . ' more locales and takes a capital off the label, over the one that reaches two and reads exactly as the label does today');
+        $this->assertTrue($costly['a_planted_Key']['leaves_the_english_alone']);
+        $this->assertSame(['sa', 'ae'], $costly['a_planted_Key']['reads_own_then'], 'the chosen sibling must still be the one the'
+            . ' language files actually hold in their own language');
     }
 
     public function test_a_sibling_whose_english_says_something_else_is_left_alone(): void
@@ -917,8 +1024,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
                 if ($sibling === $lookup) {
                     continue;
                 }
-                $english = $textsByLocale['en'][$sibling] ?? null;
-                if ($english === null || $loosely($english) !== $loosely($lookup)) {
+                $english = $textsByLocale['en'][$sibling] ?? $this->theTextTranslateInventsFor($sibling);
+                if ($loosely($english) !== $loosely($lookup)) {
                     continue;
                 }
                 $shownToday = $textsByLocale['en'][$lookup] ?? $this->theTextTranslateInventsFor($lookup);
@@ -930,9 +1037,21 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
                 if (count($then) <= count($now) || array_diff($now, $then)) {
                     continue;
                 }
-                if ($best === null || count($then) > count($best['reads_own_then']) || (count($then) === count($best['reads_own_then'])
-                        && $sibling < $best['sibling'])) {
-                    $best = ['sibling' => $sibling, 'reads_own_now' => $now, 'reads_own_then' => $then, 'sites' => count($files)];
+                $leavesTheEnglishAlone = $english === $shownToday;
+                $better = $best === null
+                    || ($leavesTheEnglishAlone && !$best['leaves_the_english_alone'])
+                    || ($leavesTheEnglishAlone === $best['leaves_the_english_alone']
+                        && count($then) > count($best['reads_own_then']))
+                    || ($leavesTheEnglishAlone === $best['leaves_the_english_alone']
+                        && count($then) === count($best['reads_own_then']) && $sibling < $best['sibling']);
+                if ($better) {
+                    $best = [
+                        'sibling' => $sibling,
+                        'reads_own_now' => $now,
+                        'reads_own_then' => $then,
+                        'sites' => count($files),
+                        'leaves_the_english_alone' => $leavesTheEnglishAlone,
+                    ];
                 }
             }
 

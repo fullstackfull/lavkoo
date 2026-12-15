@@ -33,7 +33,7 @@
             </tr>
             <tr>
                 <td> {{translate('SL')}}</td>
-                <td> {{translate('product_Image')}}	</td>
+                <td> {{translate('Product_Image')}}	</td>
                 <td> {{translate('image_URL')}}	</td>
                 <td> {{translate('product_Name')}}	</td>
                 <td> {{translate('product_SKU')}}</td>

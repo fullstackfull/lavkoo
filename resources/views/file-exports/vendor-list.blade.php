@@ -17,7 +17,7 @@
                 </th>
             </tr>
             <tr>
-                <th>{{translate('search_Criteria')}}-</th>
+                <th>{{translate('Search_Criteria')}}-</th>
                 <th></th>
                 <th>  {{translate('search_Bar_Content')}} - {{!empty($data['search']) ? $data['search'] : 'N/A'}}</th>
             </tr>
