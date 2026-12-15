@@ -65,6 +65,30 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
         'KW' => ['product' => 3, 'code' => self::KUWAITI, 'discount' => self::KUWAITI_DISCOUNT, 'above' => '30.001', 'equal' => '30.000', 'below' => '29.999'],
     ];
 
+    /**
+     * A coupon of a TENTH of each cart, with a cap that bites and a cap just above the share (I1-12.2). The Kuwaiti cap is a dinar's
+     * three decimals, which is the point of the figure: 1.005 is neither 1.005 x 3.75 = 3.769 nor 1.005 / 3.75 = 0.268, and it is not the
+     * 3.000 the coupon would give uncapped either, so one number tells a conversion, a cap that did not bite and the answer apart.
+     */
+    private const PERCENTAGES = [
+        'SA' => ['share' => 10.0, 'capThatBites' => 5.0, 'capAboveTheShare' => 10.05],
+        'KW' => ['share' => 3.0, 'capThatBites' => 1.005, 'capAboveTheShare' => 3.005],
+    ];
+
+    /**
+     * What a parcel costs in each storefront, and WHICH TABLE prices it (H1-14).
+     *
+     * A market that trades in its own currency and owns no shipping methods of its own prices shipping from the PRODUCT and not from the
+     * platform's tables ({@see \App\Services\Storefront\StorefrontCurrency::shippingTypeInForce}), because the platform's shipping rows
+     * are typed in the platform's money and charging them in dinars is the mistake that override exists to prevent. So the Kuwaiti parcel
+     * is the 2.505 typed on the Kuwaiti product, and the Saudi parcel is the 25 the cart's own shipping method quotes -- in one case the
+     * cart-shipping row of 25 sits there unread, which is the platform-money figure a dinar cart must never be charged.
+     */
+    private const PARCELS = [
+        'SA' => ['onTheProduct' => 7.77, 'waived' => 25.0, 'pricedBy' => 'the shipping method quoted on the cart'],
+        'KW' => ['onTheProduct' => 2.505, 'waived' => 2.505, 'pricedBy' => 'the cost typed on the product'],
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -172,11 +196,11 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
         return $this->asCustomer($customer)->getJson(uri: self::COD . ($code === null ? '' : "?coupon_code={$code}"), headers: $this->storefrontHeader($storefront));
     }
 
-    private function assertApplied(float $discount, TestResponse $response, string $message = ''): void
+    private function assertApplied(float $discount, TestResponse $response, string $message = '', string $type = 'discount_on_purchase'): void
     {
         $response->assertOk();
         $this->assertEqualsWithDelta($discount, $response->json('coupon_discount'), 0.000001, $message);
-        $this->assertSame('discount_on_purchase', $response->json('coupon_type'));
+        $this->assertSame($type, $response->json('coupon_type'));
     }
 
     private function assertRefusedWith(string $message, TestResponse $response): void
@@ -481,5 +505,203 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
             message: translate('minimum_purchase_amount_not_reached_for_this_coupon.'),
             response: $this->applyFrom(storefront: 'KW', customer: $customer, code: self::KUWAITI),
         );
+    }
+
+    // ---- I1-12.2: the three kinds of coupon the amount coupon above does not reach -------------------------------------------------
+
+    /**
+     * Rewrites the coupon of ONE storefront and leaves the other's alone, which is what lets the two carry different figures in the same
+     * case. The cases above update every coupon at once because they give them all the same rule; a cap is a figure of money, so each
+     * storefront's has to be its own or the comparison measures nothing.
+     */
+    private function theCouponOf(string $storefront, array $attributes): void
+    {
+        $changed = DB::table('coupons')->where('code', self::CARTS[$storefront]['code'])->update($attributes);
+
+        $this->assertSame(1, $changed, "the coupon of {$storefront} was rewritten");
+    }
+
+    /**
+     * The shop ships its own orders with ONE cost per order, and each product carries a delivery cost of its own.
+     *
+     * Both halves are needed and they are needed for different reasons, each measured rather than read.
+     *
+     * The two rows are the ones `BuildsCouponCheckoutWorld::theShopShipsItsOwnOrders()` writes. Without them,
+     * `BuildsSixStorefrontCheckoutWorld` sets neither the `shipping_method` setting nor a `shipping_types` row, a missing setting falls
+     * through both branches of `CartManager::updateProductShippingCost()`, and a type that is not `order_wise` DELETES the group's
+     * cart-shipping row and charges each line `products.shipping_cost` instead -- 0 for every product of that world. So the world's own
+     * comment, "a shipping method of 25", does not describe the cart it leaves behind: the first version of the case below was refused
+     * `Not_applicable_for_current_shipping_cost` on BOTH storefronts with `cart_shippings` emptied, Saudi Arabia included, where
+     * `CouponBehaviourPinsTest` waives a parcel of 25 every day. They are set here rather than in the shared world because every other
+     * case of this class asserts an order total that a parcel would move.
+     *
+     * The product costs are what makes the two markets differ, and that difference is the point. With the rows above in place the stored
+     * type is `order_wise`, and `StorefrontCurrency::shippingTypeInForce()` leaves it standing for the default storefront while forcing
+     * `product_wise` for a market that trades in its own currency and owns no shipping methods. Measured, not assumed:
+     * `ShippingType::where('seller_id', 0)->first()->shipping_type` answers `order_wise` inside the Saudi storefront and `product_wise`
+     * inside the Kuwaiti one, off the one stored row.
+     */
+    private function theShopQuotesOneParcelPerOrder(): void
+    {
+        $this->setSetting(type: 'shipping_method', value: 'inhouse_shipping');
+        DB::table('shipping_types')->insert(['seller_id' => 0, 'shipping_type' => 'order_wise']);
+
+        foreach (self::PARCELS as $storefront => $parcel) {
+            DB::table('products')->where('id', self::CARTS[$storefront]['product'])->update(['shipping_cost' => $parcel['onTheProduct']]);
+        }
+    }
+
+    /**
+     * THE CAP OF A PERCENTAGE COUPON IS AN AMOUNT OF MONEY, and it is the money of the coupon's own storefront.
+     *
+     * `coupons.discount` holds a figure of per cent for such a coupon and `coupons.max_discount` holds an amount
+     * ({@see \App\Services\Coupon\CouponDiscount::of}), so the cap is the one figure of a percentage coupon that a currency can be wrong
+     * about. The case above it -- `test_the_discount_of_a_percentage_coupon_is_the_share_of_its_own_storefronts_rows` -- lifts the cap out
+     * of the way deliberately (1000) so that what it measures is the eligible total; nothing measured the cap, which is what `axis-i:283`
+     * records as uncovered.
+     *
+     * A tenth of the Kuwaiti cart is 3.000 and the cap is 1.005, so the answer is 1.005 on both currency models: not 3.000 (the share, had
+     * the cap not bitten), not 0.268 (1.005 divided by the riyal's rate) and not 3.769 (multiplied by it). The Saudi coupon in the same
+     * case is capped at 5.00 of a share of 10.00, which is the control that keeps the dinar figure from being read as a cap that fails to
+     * bite anywhere.
+     */
+    #[DataProvider('platforms')]
+    public function test_the_cap_of_a_percentage_coupon_is_the_money_of_its_own_storefront(string $model): void
+    {
+        $this->runThePlatformAs($model);
+        foreach (self::PERCENTAGES as $storefront => $percentage) {
+            $this->theCouponOf($storefront, ['discount' => 10, 'discount_type' => 'percentage', 'max_discount' => $percentage['capThatBites'], 'min_purchase' => 0]);
+        }
+
+        foreach (self::PERCENTAGES as $storefront => $percentage) {
+            $this->assertApplied(
+                discount: $percentage['capThatBites'],
+                response: $this->applyFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::CARTS[$storefront]['code']),
+                message: "{$storefront}: the cap as stored, where the share of {$percentage['share']} would be the answer without it",
+            );
+        }
+    }
+
+    /**
+     * The same cap one step the other way, which is what makes the case above a measurement of the cap rather than of some other refusal:
+     * a cap just ABOVE the share leaves the share alone, to the third decimal of a dinar.
+     */
+    #[DataProvider('platforms')]
+    public function test_a_cap_above_the_share_leaves_the_share_in_its_own_money(string $model): void
+    {
+        $this->runThePlatformAs($model);
+        foreach (self::PERCENTAGES as $storefront => $percentage) {
+            $this->theCouponOf($storefront, ['discount' => 10, 'discount_type' => 'percentage', 'max_discount' => $percentage['capAboveTheShare'], 'min_purchase' => 0]);
+        }
+
+        foreach (self::PERCENTAGES as $storefront => $percentage) {
+            $this->assertApplied(
+                discount: $percentage['share'],
+                response: $this->applyFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::CARTS[$storefront]['code']),
+                message: "{$storefront}: a tenth of its own cart, the cap of {$percentage['capAboveTheShare']} being above it",
+            );
+        }
+    }
+
+    /**
+     * And the ORDER carries the capped figure, which is a second reader rather than the same one again: the apply route answers from
+     * `OrderManager::getTotalCouponAmount()`, and what is written onto the order comes from `getGroupWiseCouponArray()`, which is handed
+     * the already-capped amount and shares it over the group (`$onlyProductTotalAmount * $discountAmount / $applicableAmount`). A cap that
+     * reached the customer and not the order would be a discount quoted and not given.
+     */
+    #[DataProvider('checkoutsOfEveryPlatform')]
+    public function test_a_checkout_writes_the_capped_discount_of_its_own_storefront_onto_the_order(string $model, string $storefront): void
+    {
+        $this->runThePlatformAs($model);
+        $cap = self::PERCENTAGES[$storefront]['capThatBites'];
+        $this->theCouponOf($storefront, ['discount' => 10, 'discount_type' => 'percentage', 'max_discount' => $cap, 'min_purchase' => 0]);
+
+        $this->placeFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::CARTS[$storefront]['code'])->assertOk();
+
+        $order = DB::table('orders')->first();
+        $this->assertSame(self::CARTS[$storefront]['code'], $order->coupon_code);
+        $this->assertEqualsWithDelta($cap, (float) $order->discount_amount, 0.000001, 'the cap of its own storefront, not a share of it and not a conversion of it');
+    }
+
+    /**
+     * A FREE-DELIVERY COUPON waives what the parcel costs IN THE MONEY OF ITS OWN STOREFRONT.
+     *
+     * The discount of such a coupon is not read from the coupon at all: `getTotalCouponAmount()` adds
+     * `CartManager::get_shipping_cost()` for each cart group the coupon covers, so the figure is the cart's and the currency question is
+     * about the cart rather than about `coupons.discount`. `CouponBehaviourPinsTest` pins the behaviour of the type -- it waives the
+     * shipping, it is refused when there is none to waive, it ignores its minimum purchase -- on the default storefront, where there is no
+     * second currency for it to be wrong about. This is the Kuwaiti half, which `axis-i:283` records as uncovered.
+     *
+     * The two markets price a parcel from DIFFERENT TABLES, by the design of H1-14, and that is what this measures. Saudi Arabia keeps the
+     * stored `order_wise` type and waives the 25 its cart's shipping method quotes; Kuwait is forced to `product_wise`, prices the parcel
+     * from the 2.505 typed on the Kuwaiti product, and waives that. The 25 of the platform's own cart-shipping row is sitting in the
+     * Kuwaiti cart unread the whole time, which is the figure a dinar cart must never be charged -- and neither 9.394 (2.505 at the
+     * riyal's rate) nor 0.668 (divided by it) nor the 7.77 typed on the Saudi product is the dinar answer either.
+     */
+    #[DataProvider('platforms')]
+    public function test_a_free_delivery_coupon_waives_the_parcel_in_the_money_of_its_own_storefront(string $model): void
+    {
+        $this->runThePlatformAs($model);
+        $this->theShopQuotesOneParcelPerOrder();
+
+        foreach (self::PARCELS as $storefront => $parcel) {
+            $this->theCouponOf($storefront, ['coupon_type' => 'free_delivery', 'discount' => 0, 'min_purchase' => 0]);
+
+            $this->assertApplied(
+                discount: $parcel['waived'],
+                response: $this->applyFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::CARTS[$storefront]['code']),
+                message: "{$storefront}: the parcel this storefront prices from {$parcel['pricedBy']}",
+                type: 'free_delivery',
+            );
+        }
+    }
+
+    /**
+     * The same waiver on the order, through the checkout's own reader. `getGroupWiseCouponArray()` asks
+     * `CartManager::get_shipping_cost()` a second time for the group, so a parcel of 2.505 is 2.505 again, and the order records what the
+     * shipping cost beside what the coupon took off it.
+     */
+    #[DataProvider('checkoutsOfEveryPlatform')]
+    public function test_a_checkout_writes_the_waived_parcel_of_its_own_storefront_onto_the_order(string $model, string $storefront): void
+    {
+        $this->runThePlatformAs($model);
+        $parcel = self::PARCELS[$storefront]['waived'];
+        $this->theShopQuotesOneParcelPerOrder();
+        $this->theCouponOf($storefront, ['coupon_type' => 'free_delivery', 'discount' => 0, 'min_purchase' => 0]);
+
+        $this->placeFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::CARTS[$storefront]['code'])->assertOk();
+
+        $order = DB::table('orders')->first();
+        $this->assertSame(self::CARTS[$storefront]['code'], $order->coupon_code);
+        $this->assertEqualsWithDelta($parcel, (float) $order->shipping_cost, 0.000001, 'the order still records what the parcel cost');
+        $this->assertEqualsWithDelta($parcel, (float) $order->discount_amount, 0.000001, 'and the coupon waived exactly that, in this storefront money');
+    }
+
+    /**
+     * A FIRST-ORDER COUPON is applied in the money of its own storefront.
+     *
+     * The type is the one of the three whose eligibility rule is about the customer rather than the cart -- it skips the per-customer
+     * limit and asks `customerHasOrderedBefore()` instead -- and it is also the one whose amount nothing here had measured. `CouponCapAndBudgetTest`
+     * applies a Kuwaiti first-order coupon, but to count a redemption per store: it sets no currency model, so the platform it runs on
+     * converts nothing and a conversion could not show there.
+     *
+     * A customer with no order at all is the condition, so each storefront's is a fresh customer, and the amount is the one stored for
+     * that market: 1.505 dinars and 10.00 riyals.
+     */
+    #[DataProvider('platforms')]
+    public function test_a_first_order_coupon_is_redeemed_in_the_money_of_its_own_storefront(string $model): void
+    {
+        $this->runThePlatformAs($model);
+
+        foreach (self::CARTS as $storefront => $cart) {
+            $this->theCouponOf($storefront, ['coupon_type' => 'first_order', 'limit' => 0, 'min_purchase' => 0]);
+
+            $this->assertApplied(
+                discount: $cart['discount'],
+                response: $this->applyFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: $cart['code']),
+                message: "{$storefront}: the amount stored for this market, to a customer who has never ordered",
+                type: 'first_order',
+            );
+        }
     }
 }
