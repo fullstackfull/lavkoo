@@ -476,7 +476,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * ELEVEN of the 49 this still reports are rows this programme has decided NOT to move, each pinned with its reason and each checked by
      * a test that asserts it is STILL reported: `LIVE`, which a project rule names by its own spelling, and the ten whose sibling would
-     * change the English a reader sees. So the actionable backlog is 38 keys in nine families, the widest of them 10 keys at own 0/7 ->
+     * change the English a reader sees. So the actionable backlog is 38 keys in eight families, the widest of them 10 keys at own 0/7 ->
      * 3/7 (20 sites in 16 files). Read the two held lists before taking the ceiling at face value.
      */
     public function test_no_reader_is_shown_english_where_a_sibling_spelling_would_give_them_their_own_language(): void

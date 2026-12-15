@@ -16097,7 +16097,7 @@ it is cheap because the set of changed texts is small and measured, not guessed.
 The clause's own docblock said "the backlog is 200 keys over 408 call sites in 267 files" — true when it was written,
 three passes stale. It now names the figure it stands at and all five corrected families with their sizes.
 
-What remains is **54 keys over 109 call sites in 83 files**, in nine families: 0/7→4/7 15 keys/20 sites; 0/7→3/7 10/20;
+What remains is **54 keys over 109 call sites in 83 files**, in ten families: 0/7→4/7 15 keys/20 sites; 0/7→3/7 10/20;
 1/7→5/7 7/17; 0/7→2/7 6/14; 2/7→3/7 6/11; 0/7→1/7 4/11; 3/7→4/7 3/10; 2/7→5/7 1/3 (`LIVE`); 2/7→4/7 1/1; 1/7→4/7 1/2.
 
 ### Checks
@@ -16119,5 +16119,88 @@ What remains is **54 keys over 109 call sites in 83 files**, in nine families: 0
   `translate('app')`, so the key had to follow the view's, or the comparison would break in every locale where the two
   spellings differ. `tests` is one of the four roots the census and the rewriter both read, which is why that followed
   automatically and the two above did not.
+
+**Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
+
+## Round 21, twelfth pass — the five rows of the 0/7 family the English can afford, and the ten it cannot (card #320)
+
+The family at own 0/7 → 4/7 was the second-largest of the 54 keys the census still reported: **15 keys / 20 sites / 13
+files**, measured with the same reflection harness as the four passes before it. The measurement was taken twice, a
+pass apart, and came back identical both times. The gains are not uniform across the family, unlike the pass before it:
+eleven rows reach `sa`, `bd`, `in` and `ks` under the sibling, three reach `sa`, `ae`, `bd` and `in`, and one reaches
+`sa`, `ae`, `in` and `ks`.
+
+**Five are corrected, over 10 call sites in 7 files.** They are the five whose sibling leaves the English reader's text
+byte-identical — not merely similar, identical:
+
+| asked | sibling | sites | readers gained | English before | English after |
+| --- | --- | --- | --- | --- | --- |
+| `public` | `Public` | 5 | sa, bd, in, ks | Public | Public |
+| `reCAPTCHA` | `ReCAPTCHA` | 2 | sa, ae, in, ks | ReCAPTCHA | ReCAPTCHA |
+| `Currency_code_is_required` | `currency_code_is_required` | 1 | sa, ae, bd, in | Currency code is required | Currency code is required |
+| `Currency_name_is_required` | `currency_name_is_required` | 1 | sa, ae, bd, in | Currency name is required | Currency name is required |
+| `Currency_symbol_is_required` | `currency_symbol_is_required` | 1 | sa, ae, bd, in | Currency symbol is required | Currency symbol is required |
+
+The seven files are the four telemetry developer views and the monitoring APIs section (the five `public` sites), the
+reCAPTCHA setup offcanvas (both `reCAPTCHA` sites), and `app/Http/Requests/Admin/CurrencyAddRequest.php`, where the
+three currency keys are the `required` messages of three rules.
+
+The census fell **54 → 49 keys, 109 → 99 call sites, 83 → 76 files**. The keys it no longer reports are exactly those
+five; `keys newly reported: []`. The ceiling `SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE` fell 54 → 49 and the floor
+`SPELLINGS_THE_CENSUS_MUST_STILL_FIND` 35 → 30.
+
+### The ten rows that are not moved, and why the clause is not at fault
+
+The first draft of this card said the other ten slipped through a gap in `readsTheSameToAnEnglishReader`, the clause
+that decides whether a sibling is safe for an English reader. **Reading the clause showed the opposite.** It strips a
+trailing `.!?:;,…` and lowercases before comparing, by design and with the design written in its own comment; what it
+refuses is surrounding whitespace and a changed FIRST letter. So it reports these ten on purpose. Do not go looking for
+a bug in it.
+
+What it tolerates is exactly what makes these ten a WORDING question rather than a mechanical one:
+
+| asked | sibling | what the English reader loses or gains |
+| --- | --- | --- |
+| `if_the_app_is_not_installed_…_app_store.` | same without the stop | a full stop off a help sentence |
+| `on_this_page_you_can_configure_…_and_ios.` | same without the stop | a full stop off a help sentence |
+| `please_provide_correct_app_identifiers_…_redirection.` | same without the stop | a full stop off a help sentence |
+| `this_setup_ensures_smooth_app_opening_…_platforms.` | same without the stop | a full stop off a help sentence |
+| `discount_can_not_be_more_or_equal_to_the_price` | `Discount_can_not_be_more_or_equal_to_the_price!` | an exclamation mark onto a product-form refusal |
+| `write_something` | `Write_Something...` | `Write something` becomes `Write Something...` |
+| `Error_Logs` | `error_logs` | `Error Logs` becomes `Error logs` |
+| `Social_Media_Links` | `Social_media_links` | `Social Media Links` becomes `Social media links` |
+| `go_to_Apple_configuration` | `Go_to_Apple_Configuration` | `Go to Apple configuration` becomes `Go to Apple Configuration` |
+| `identify_Number` | `identify_number` | `Identify Number` becomes `Identify number` |
+
+Four help sentences would lose their full stop, a refusal would gain an exclamation mark, a placeholder would gain two
+capitals and an ellipsis, and four labels would change a capital inside themselves. None of that is a translator's
+decision and none of it is a branch's: it is the owner's wording. So the ten stay in the census, counted in the
+ceiling, pinned in `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES` with each change tabulated beside it,
+and `test_the_ten_spellings_whose_sibling_would_change_the_english_are_still_asked_for_as_they_are` fails if a later
+increment moves one quietly. That is the same PRESENT-not-ABSENT shape as `LIVE` in the eleventh pass, and this round
+now has two of them.
+
+**Eleven of the 49 keys the census still reports are therefore rows this programme has decided NOT to move** — these
+ten and `LIVE`. The gap between the floor (30) and the ceiling (49) is no longer all backlog: the actionable remainder
+is **38 keys in eight families** -- the ten measured families less the two that are wholly held. Read the two held lists before taking the ceiling at face value.
+
+### The tooth
+
+Reverting `CurrencyAddRequest.php` to `translate('Currency_code_is_required')` made the guard fail with
+`'Currency_code_is_required' is being asked for again where 'currency_code_is_required' is the spelling translators
+wrote for more readers; this call was corrected once already`, at 19 tests / 216 assertions / 1 failure. Restored, the
+file hashed back to its committed md5 and the guard returned to 19 tests / 221 assertions / 0 failures.
+
+### What a rewrite of this family could have broken, and the scans that showed it had not
+
+The lesson of the eleventh pass — that a test can read a view as TEXT where the census reads it as PHP — was applied
+before this rewrite rather than after it. The five asked keys were scanned as quoted literals across `tests/` and
+`Modules/*/tests`: only `public` returned hits, all of them noise (disk names, PHP visibility, passport keys), and the
+other four returned none. No test file names `telemetry/developer`, `monitoring/sections/apis` or
+`3rd-party-recaptcha-setup`. No test asserts any of the three currency sentences; the one test that names
+`CurrencyAddRequest` — `tests/Feature/Currency/AnExchangeRateIsANumberAboveZeroTest.php:128` — asserts
+`->errors()->keys()`, the field names, not the message text. The rewrite then reported `files changed: 7`,
+`sites rewritten: 10`, `keys placed: 5 of 5`, with both of its own refusal lists empty, and `php -l` found 0 syntax
+failures.
 
 **Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.

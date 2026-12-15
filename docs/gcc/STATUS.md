@@ -16,7 +16,7 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
   commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
-  twenty-two commits over eleven passes: the record of round 20's merge, the reader's list after it, and four passes that
+  twenty-four commits over twelve passes: the record of round 20's merge, the reader's list after it, and four passes that
   took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
   and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
   pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
@@ -53,7 +53,18 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   asserts a FRAGMENT of a refusal sentence the 0/7 pass had changed two passes earlier, in a job that four pushes in a row
   had cancelled before it could run. The scan is now over the old English text as a SUBSTRING, across every corrected pair
   of all five families at once; 122 pairs change their English, 32 hits, two defects, the rest read and dismissed one by one.
-  The backlog stands at 54 keys over 109 call sites in 83 files.
+  A twelfth pass took the next family, 15 keys at own 0/7 -> 4/7, and moved only FIVE of them: `public`, `reCAPTCHA` and the
+  three `Currency_*_is_required` messages, 10 call sites in 7 files, every one of which leaves the English reader's text
+  byte-identical. The other ten are left where they are and put to the owner as a wording question, because moving them
+  takes a full stop off four help sentences, puts an exclamation mark on a product-form refusal, turns `Write something`
+  into `Write Something...`, and changes a capital inside `Error Logs`, `Social Media Links`, `Go to Apple configuration`
+  and `Identify Number`. The clause that reports them is not at fault -- it tolerates a trailing stop and internal case by
+  design -- so they are pinned in `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES` with each change tabulated,
+  under a test that fails if one moves quietly. **Owner question: who decides this wording?** Until it is answered these
+  ten stay asked for as they are.
+  The backlog stands at 49 keys over 99 call sites in 76 files, of which ELEVEN -- these ten and `LIVE` -- are rows this
+  programme has decided not to move. The actionable remainder is 38 keys in eight families, the widest of them 10 keys at
+  own 0/7 -> 3/7 over 20 call sites in 16 files.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,
