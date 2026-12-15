@@ -171,7 +171,7 @@
                                     <div
                                         class="d-flex gap-2 align-items-center text-success rounded-pill bg-success bg-opacity-10 px-2 py-1 stock-status-in-quick-view">
                                         <i class="fi fi-rr-check-circle"></i>
-                                        {{ $currentStock > 0 ? translate('In_Stock') : translate('out_of_stock.') }}
+                                        {{ $currentStock > 0 ? translate('In_Stock') : translate('Out_Of_Stock') }}
                                     </div>
                                 @endif
                                 @if ($product->discount > 0)

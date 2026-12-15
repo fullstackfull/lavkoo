@@ -8,7 +8,7 @@
 <div class="ml-sec-head ml-reveal">
     <div>
         @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
-        <h2>{{ $s['title'] ?: translate('recently_viewed') }}</h2>
+        <h2>{{ $s['title'] ?: translate('Recently_Viewed') }}</h2>
     </div>
 </div>
 <div class="{{ $seenRail ? 'ml-rail' : 'ml-grid' }} ml-reveal">

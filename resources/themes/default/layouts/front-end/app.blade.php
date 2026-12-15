@@ -240,7 +240,7 @@
       data-required="{{ translate('this_field_is_required') }}"
       data-file-size-larger="{{ translate('file_size_is_larger') }}"
       data-max-limit-crossed="{{ translate('max_limit_crossed') }}"
-      data-something-went-wrong="{{ translate('something_went_wrong!') }}"
+      data-something-went-wrong="{{ translate('something_went_wrong.') }}"
       data-passwords-do-not-match="{{ translate('passwords_do_not_match') }}"
       data-valid-email="{{ translate('please_enter_a_valid_email') }}"
       data-password-validation="{{ translate('password_must_be_8+_chars_with_upper,_lower,_number_&_symbol') }}"

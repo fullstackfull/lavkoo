@@ -162,7 +162,7 @@
                                     </div>
                                     <div class="d-flex gap-2 align-items-center text-success rounded-pill bg-success-light px-2 py-1 stock-status-in-quick-view">
                                         <i class="tio-checkmark-circle-outlined"></i>
-                                        {{ $currentStock > 0 ? translate('In_Stock') : translate('out_of_stock.') }}
+                                        {{ $currentStock > 0 ? translate('In_Stock') : translate('Out_Of_Stock') }}
                                     </div>
                                 @endif
                                 @if ($product->discount > 0)

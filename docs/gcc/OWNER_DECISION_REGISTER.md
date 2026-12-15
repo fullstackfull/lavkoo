@@ -39,7 +39,7 @@ Ranked by what each unblocks, with the recommendation first.
 | 10 | **G1-13: does a payment gateway or a payout destination belong to a market at all** | Not an engineering answer — a market column invented here would be a financial data model nobody chose | `g:340` `k:449` |
 | 11 | **`fullstackfull/lavkoo`'s CI queue is heavily oversubscribed and drains very slowly.** Measured 2026-12-05T03:05Z: 21 runs sit in `queued`, the oldest created 2026-12-04T15:36Z. **CORRECTED the same hour: an earlier version of this row said '0 in progress' and implied nothing was executing. That was a run-level artifact** -- GitHub keeps a run's status at `queued` until every one of its jobs has started, so the run-level filter counts a part-finished run as queued. At job level work IS happening, just slowly: the oldest run has **10 of its 58 jobs completed and 48 still queued after eleven hours**, and a newer run shows 2 completed, 1 running, 5 queued. CI is not dead; it is oversubscribed. Separately and still unexplained: **9 queued runs were cancelled together at 2026-12-04T18:26Z**, within 9 seconds of each other, at ages from 15 minutes to 3 hours, none superseded by a later push to its own branch -- the workflow's `concurrency` is keyed on `ci-${github.ref}`, so that is not the cause | Not an engineering answer: runner concurrency, Actions billing, or self-hosted runners. Nothing in the code fixes it, and nothing here will retry into a full queue because a re-run only lengthens it | **Every criterion flip that waits on green CI**, `b:73` (task #105) first. Five PRs (195, 199, 200, 201, 202) sit on cancelled runs with no green evidence, which under this programme's own rule is not 'waiting on review'. A criterion is not raised on a slow queue, only on a read result |
 | 12 | **The `Deployment overlay` check cannot go green on ANY pull request, and this is not a CI defect.** Measured 2026-12-05: the job runs `build-overlay.php --base="$BASELINE"` where `BASELINE` is `vars.PILOT_BASELINE || '698aa1e'`, i.e. the commit the PILOT SERVER's code corresponds to -- not the pull request's base. So it is a RELEASE PACKAGE built against the deployed server, working exactly as designed and as its own comment says. `698aa1e` is dated **2026-11-06** and `gcc/r13-integration` is **1,161 commits** past it, so the package reports the whole accumulated set an overlay cannot deliver: ~37-41 items on every PR (22 under `Modules/**`, 8 under `public/**`, two deleted payment files, `composer.json`/`composer.lock`, `.htaccess`, `robots.txt`, `firebase-messaging-sw.js`). Verified on five PRs (183, 196, 204, 205, 206) that the intersection with each PR's own changed files is EMPTY -- including a docs-and-tests-only PR. **I could not read whether `PILOT_BASELINE` is set: `gh api .../actions/variables` is 403 through this session's proxy.** Correcting my own earlier framing, published in a comment on #196: I called this a check to repair. It is not. The check is right; the baseline is old because nothing has been deployed | **Not an engineering answer.** It clears only when a pilot deployment happens and `PILOT_BASELINE` is advanced to that package's recorded `head` -- and production deploy is on the forbidden list without your approval. Advancing the variable WITHOUT a real deployment would make the check lie about what the server runs, so it must not be done as a CI fix | Every PR shows a red `Deployment overlay`, so a reviewer cannot see a REAL finding in it. Demonstrated: a stray `files.txt` of mine sat in that list on **ten branches** and read as one more baseline item until I diffed the list against each branch's own changes. **Separately buildable WITHOUT touching this check or the baseline (task #116, draft PR only):** add a per-PR check that fails only on paths the PR ITSELF puts outside the overlay's reach. That is an ADDITION for signal -- the baseline report stays exactly as it is, nothing is suppressed or allow-listed |
-| 13 | **One wording answer closes 33 translation keys** -- each is asked for in a spelling some locales never translated, and each has a sibling more translators wrote whose English differs by a full stop or a capital. Section 2a tabulates all 33 with the English before and after | Three ways to answer, any of them complete: move them all, move only the 12 where a full stop moves, or leave them and keep the record. **Measured, not guessed:** the family opened at 311 keys over 109 call sites and 278 are closed; these 33 over 55 call sites are the whole remainder, and every one of them changes English a reader sees | **55 call sites in 47 files**, and the end of a census this programme has run for fifteen passes. Nothing else in it is open |
+| 13 | **ANSWERED 2026-12-15 — "Move them all".** It was: **one wording answer closes 33 translation keys** -- each is asked for in a spelling some locales never translated, and each has a sibling more translators wrote whose English differs by a full stop or a capital. Section 2a tabulates all 33 with the English before and after | Answered in full: all 33 moved. **Measured, not guessed:** the family opened at 311 keys over 109 call sites, 278 were closed by passes that changed no English, and these 33 over 55 call sites were the whole remainder. Three of them turned out to change no English either, once the concatenation beside the call was read | **Done.** 55 call sites in 47 files repointed, and a census this programme ran for fifteen passes now measures zero. All 33 rows are pinned by name against a revert |
 
 ---
 
@@ -198,35 +198,59 @@ changed.
 
 ---
 
-## 2a. ONE ANSWER CLOSES 33 ROWS — the translation keys whose English moves if they are corrected
+## 2a. ANSWERED — "Move them all": the 33 translation keys whose English moved (2026-12-15)
 
-**What is being asked.** Thirty-three places in this application ask for a sentence by a spelling that some locales have
-translated and others have not, so every reader whose locale is missing that spelling is shown the humanised English key
-instead of their own language. For each one a **sibling spelling exists that more translators wrote** — moving the call there
-would give those readers their own language — **but the sibling's English is not byte for byte the English on the screen
-today.** A full stop appears or vanishes, or a capital changes inside a label.
+**The owner answered, in this session, on 2026-12-15: "Move them all."** All 33 calls below were repointed to the spelling
+translators wrote, the English changed exactly as the table says, and one to four locales a row are now shown their own
+language where they were shown the humanised English key. **The census this closes measures zero for the first time since it
+was written**: the family opened at 311 keys and nothing in it is open.
 
-**Why this is your decision and not a session's.** The English a reader sees is wording, and wording belongs to whoever owns
-it. Nothing below is a bug: each row is a working label that reads correctly in English today, and is shown as English to
-between three and seven of the seven locales. A session correcting one of them on its own judgement would be editing your
-copy. So it has not; every row below is left exactly as it is, and **fifteen of them are pinned by name in a test that fails
-if a later pass quietly moves one** (`tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`). The
-other 18 are the same kind of row, listed here for the first time.
+**What the answer changed, and nothing wider:**
 
-**How large the family was, and what is left.** The census opened at **311 keys over 109 call sites in 83 files**, measured
-2026-12-13. Thirteen passes of round 21 and two of round 22 corrected everything that cost an English reader nothing:
-**278 keys are closed, every one proved by a test that puts the old spelling back and watches the guard refuse it by name.**
-What is below is the whole remainder: **33 keys, 55 call sites, 47 files.** There is no other open work in this family.
+| | |
+|---|---|
+| Changed | The 33 `translate()` call families below, at **55 call sites in 47 files**. Each now asks for the sibling spelling, and the English a reader sees moves as the *English if moved* column says |
+| Also changed | `.claude/rules/status.md` names the `bg-warning` badge by the shouted word `LIVE`, and that badge now reads `Live` — the one row where a rule in the repository reads differently afterwards. It was put to you as a group of its own, with the rule quoted under it |
+| Not changed | No locale's own text. `resources/lang` is untouched by every commit of this round, so no Arabic, Bengali, Hindi or Kurdish wording moved — only which spelling the code asks for |
+| Pinned | All 33 rows by name, in `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL` in `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`. Two tests fail by name if a later pass puts one back, and two more check this table against that list in both directions, so the record below cannot drift from the code |
 
-**The three ways to answer.** (1) *"Move them all"* — the 33 calls are repointed, one to four locales per row gain their own
-language, and the English changes exactly as the table says. (2) *"Move the ones where only a full stop moves, keep the
-capitals"* — group A below, 12 rows. (3) *"Leave them"* — the table stays as the record of why, and the ceiling in the guard
-stops falling. **Any of the three is a complete answer**; the rows are independent, so a per-row answer is also fine.
+**Three of the 33 were never wording changes at all**, and only the pass that carried the answer out could see it: the census
+reads the key `translate()` is handed and is blind to what PHP concatenates onto the result.
+`Digital_Product_variations_are_required` and `discount_can_not_be_more_or_equal_to_the_price` were rendered as
+`translate($key) . '!'`, so the sibling ending in `!` renders the same sentence once that `. '!'` goes — and moving the key
+while leaving it would have rendered `the price!!`. `write_a_short_description_of_the_blog.` was rendered as
+`translate($key).' '`, so its full stop moved into the concatenation. Those three render byte-identical English and reach
+four more locales, so they were free corrections all along, held as wording for fifteen passes.
+
+---
+
+**What was asked.** Thirty-three places in this application asked for a sentence by a spelling that some locales had
+translated and others had not, so every reader whose locale was missing that spelling was shown the humanised English key
+instead of their own language. For each one a **sibling spelling existed that more translators wrote** — moving the call
+there would give those readers their own language — **but the sibling's English was not byte for byte the English on the
+screen.** A full stop appeared or vanished, or a capital changed inside a label.
+
+**Why it was your decision and not a session's.** The English a reader sees is wording, and wording belongs to whoever owns
+it. Nothing below was a bug: each row was a working label that read correctly in English, and was shown as English to
+between three and seven of the seven locales. A session correcting one of them on its own judgement would have been editing
+your copy. So none did, for fifteen passes.
+
+**How large the family was.** The census opened at **311 keys over 109 call sites in 83 files**, measured 2026-12-13.
+Thirteen passes of round 21 and two of round 22 corrected everything that cost an English reader nothing: **278 keys were
+closed, every one proved by a test that puts the old spelling back and watches the guard refuse it by name.** What is below
+was the whole remainder: **33 keys, 55 call sites, 47 files.** With the answer carried out there is no open work in this
+family, and the guard asserts an empty census rather than a ceiling.
+
+**The three ways to answer, and the one taken.** (1) *"Move them all"* — the 33 calls are repointed, one to four locales per
+row gain their own language, and the English changes exactly as the table says. (2) *"Move the ones where only a full stop
+moves, keep the capitals"* — group A below, 12 rows. (3) *"Leave them"* — the table stays as the record of why. **The answer
+was (1), for all 33.** The same test that proved each correction also proved it in reverse, one row at a time.
 
 **Reading the columns.** *reads its own language, now -> then* counts how many of the seven locales (`en`, `es`, `ae`, `bd`,
 `in`, `ks`, `sa`) hold a real translation rather than English text; a locale counts when its text for the key carries a
 character outside ASCII. `en` and `es` never count, because every `es` text this tree ships is English. *pinned by a test*
-means a test already asserts the row is still asked for as it is, so moving it needs a line in the commit saying who decided.
+records the state when the question was put — fifteen rows were then pinned by name — and is left as it was read. **All 33
+are pinned by name now**, which is what makes this table a record rather than a snapshot.
 
 #### A trailing full stop or exclamation mark is gained or lost -- 12 rows
 
@@ -289,8 +313,9 @@ The only row where the punctuation that moves is not a sentence-ending mark.
 |---|---|---|---|---|---|---|
 | `LIVE` | `live` | LIVE | Live | 3 | 2/7 -> 5/7 | **yes** |
 
-**Not part of this question:** the Arabic wording itself (every locale's own text is as its translators wrote it), the key
-names, and anything outside `translate()` call sites. Nothing below touches money, a gate, production data or a release.
+**Not part of this question, and not touched by the answer:** the Arabic wording itself (every locale's own text is as its
+translators wrote it), the key names, and anything outside `translate()` call sites. Nothing here touches money, a gate,
+production data or a release.
 
 ---
 

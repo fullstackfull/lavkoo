@@ -593,7 +593,7 @@ trait OrderEditManager
                 if (isset($data['order_request_from']) && $data['order_request_from'] == 'app') {
                     $message = translate('Please_complete_minimum_Order_Amount') . ' ' . translate('for') . ' ' . $shopIdentity;
                 } elseif (isset($data['order_request_from']) && $data['order_request_from'] == 'panel') {
-                    $message = translate('Minimum_Order_Amount') . ' ' . setCurrencySymbol(amount: usdToDefaultCurrency(amount: $minimumOrderAmount)) . ' ' . translate('for') . ' ' . $shopIdentity;
+                    $message = translate('Minimum_order_amount') . ' ' . setCurrencySymbol(amount: usdToDefaultCurrency(amount: $minimumOrderAmount)) . ' ' . translate('for') . ' ' . $shopIdentity;
                 } else {
                     $message = translate('Please_Complete_Minimum_Order_Amount_Requirement');
                 }

@@ -86,7 +86,7 @@ trait RefusesWhatBothProductFormsRefuse
     {
         if ($this['product_type'] == 'physical' && $this['unit_price'] <= $this->theDiscountOff(price: $this['unit_price'])) {
             $validator->errors()->add(
-                'unit_price', translate('discount_can_not_be_more_or_equal_to_the_price') . '!'
+                'unit_price', translate('Discount_can_not_be_more_or_equal_to_the_price!')
             );
         }
     }

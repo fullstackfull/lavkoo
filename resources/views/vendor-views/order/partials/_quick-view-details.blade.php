@@ -20,7 +20,7 @@
                         <div
                             class="d-flex gap-2 align-items-center rounded-pill px-2 py-1 bg-opacity-10 stock-status-in-quick-view {{ $currentVariation['current_stock'] > 0 ? 'bg-success text-success' : 'bg-danger text-danger' }}">
                             <i class="tio-checkmark-circle-outlined"></i>
-                            {{  $currentVariation['current_stock'] > 0 ? translate('In_Stock') : translate('out_of_stock.') }}
+                            {{  $currentVariation['current_stock'] > 0 ? translate('In_Stock') : translate('Out_Of_Stock') }}
                         </div>
                     @endif
                     @if (getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0)

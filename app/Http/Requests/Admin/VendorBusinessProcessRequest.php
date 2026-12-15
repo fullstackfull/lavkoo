@@ -34,7 +34,7 @@ class VendorBusinessProcessRequest extends FormRequest
             'title.string' => translate('title_must_be_string'),
             'title.max' => translate('title_must_not_exceed_51_characters'),
 
-            'sub_title.required' => translate('sub_title_is_required'),
+            'sub_title.required' => translate('Sub_Title_is_required'),
             'sub_title.string' => translate('sub_title_must_be_string'),
             'sub_title.max' => translate('sub_title_must_not_exceed_161_characters'),
         ];

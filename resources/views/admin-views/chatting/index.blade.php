@@ -251,7 +251,7 @@
                                             <textarea class="form-control resize-none pt-3 radius-left-button pl-105px border-0"
                                                       id="msgInputValue" name="message" type="text"
                                                       placeholder="{{translate('Write_Something...')}}"
-                                                      data-required-msg="{{ translate('write_something') }}"
+                                                      data-required-msg="{{ translate('Write_Something...') }}"
                                                       aria-label="Search" required></textarea>
                                             <div class="d-flex justify-content-between items-container">
                                                 <div class="overflow-x-auto pt-3 pb-2">

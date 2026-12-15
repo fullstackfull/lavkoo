@@ -42,7 +42,7 @@ final class TheTwoProductFormsRefusalsHaveOneOwnerTest extends TestCase
         'refuseADescriptionThatIsOnlyMarkup' => "translate('Product_description_is_required')",
         'refuseAThumbnailTheInstallationWillNotTake' => "translate('The_uploaded_image_file_type_is_not_supported')",
         'refuseAProductWithNoTaxWhereTheSystemTaxesPerProduct' => "translate('Please_add_your_product_tax')",
-        'refuseAPriceItsOwnDiscountWouldSwallow' => "translate('discount_can_not_be_more_or_equal_to_the_price')",
+        'refuseAPriceItsOwnDiscountWouldSwallow' => "translate('Discount_can_not_be_more_or_equal_to_the_price!')",
         'refuseAVariationThatIsNotFullyDescribed' => "translate('Variation_SKU_are_required')",
         'refuseADigitalFileTheInstallationWillNotTake' => '"digital_files.$index"',
         'refuseADigitalVariationWithNoSku' => "translate('Digital_SKU_are_required')",
@@ -64,7 +64,7 @@ final class TheTwoProductFormsRefusalsHaveOneOwnerTest extends TestCase
     private const EACH_FORMS_OWN = [
         "translate('product_images_is_required')",
         "translate('Color_images_is_required')",
-        "translate('Digital_Product_variations_are_required')",
+        "translate('Digital_Product_variations_are_required!')",
     ];
 
     private function source(string $path): string

@@ -16447,3 +16447,77 @@ lying about what is open.
 
 **Nothing was corrected in this pass, and that is the point.** All 33 rows are left exactly as they are. The ceiling stays at
 33 and the floor at 25. **Round 22 still has no merge approval:** *"Merge when green"* named round 21.
+
+## Round 22, fourth pass — the owner answered "Move them all", and a census this programme ran for fifteen passes reads zero
+
+**The answer.** Asked in section 2a of `docs/gcc/OWNER_DECISION_REGISTER.md` whether to move all 33 remaining spellings, only
+the twelve where a full stop moves, or none, the owner answered on 2026-12-15, in their own words: **"Move them all."**
+
+All 33 were moved. **47 files, 55 call sites**, every one repointed from the spelling some locales never translated to the
+sibling more translators wrote, and the English a reader sees changed exactly as that table's *English if moved* column says.
+One to four locales a row now read their own language where they read a humanised English key. The census that opened at
+**311 keys over 109 call sites in 83 files** on 2026-12-13 measures, after this pass, **keys 0, call sites 0, files 0**.
+
+**The pass's own finding: the census is blind to what PHP concatenates after the call.** It compares the English of the key
+`translate()` is handed, in isolation, so a sibling whose English carries punctuation the code already appends looks like a
+wording change when it is free. Three of the 33 were that:
+
+| row | rendered before | rendered after | what it really was |
+|---|---|---|---|
+| `Digital_Product_variations_are_required` | `translate($key) . '!'` | `translate('..._required!')` | byte-identical English, own 0/7 -> 4/7 |
+| `discount_can_not_be_more_or_equal_to_the_price` | `translate($key) . '!'` | `translate('Discount_..._price!')` | byte-identical English, own 0/7 -> 4/7 |
+| `write_a_short_description_of_the_blog.` | `translate($key).' '` | `translate('..._blog').'. '` | byte-identical English, own 1/7 -> 5/7 |
+
+A naive key swap would have rendered `the price!!` and turned **four assertions of
+`Tests\Feature\Catalog\BothV3ProductFormsRefuseTheSameTaxAndDiscountTest`** red, whose `DISCOUNT_REFUSAL` is the rendered
+sentence. The rewrite dropped the `. '!'` with the key, and moved the blog sentence's full stop into the concatenation. So
+three rows held as wording for fifteen passes were corrections that cost the English nothing the whole time — and the census
+could not have said so, because it never reads the expression around the call.
+
+**Two source literals moved with them.** `tests/Unit/Architecture/TheTwoProductFormsRefusalsHaveOneOwnerTest` pins the two
+product forms' shared refusals as the source text they are written in, so its `SHARED` and `EACH_FORMS_OWN` entries were
+updated to the new call. That test is the reason the concatenation was read at all: it is a pin on text, not on behaviour.
+
+**What the guard looks like at zero.** `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`:
+
+- the ceiling `SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE` is **retired**, and the clause now asserts `assertSame([], $costly)`.
+  A ceiling is a figure a pass may sit under, and nothing sits under zero.
+- the floor `SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 25` is **retired with it**, deliberately and with the reason written in
+  the clause's docblock: it existed because a scan that has stopped reading the tree also answers zero. That job is now held
+  where it cannot be mistaken for backlog — `test_the_census_reads_every_locale_this_platform_ships` fails if a locale comes
+  back with under a thousand words, and `test_the_census_reads_the_words_this_application_really_asks_for` fails if the tree
+  yields under ten thousand keys or stops asking for a named one. Both pre-date this pass and neither moved.
+- the two held lists and their two "is it STILL reported" tests are **retired into one record**,
+  `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL`, 33 rows, merged into the clause's by-name `assertArrayNotHasKey` loop.
+  The reason is recorded rather than deleted: those tests asserted a decision not to move, and the decision was made.
+- a new test asks the SOURCE, not the census: `test_no_call_asks_again_for_a_spelling_the_owner_answered` asserts that none
+  of the 33 is asked for anywhere in the tree and that every sibling is. The clause only sees a row while it still costs a
+  reader their own language, which depends on what the language files hold; this one fails whatever the language files say.
+- `test_the_owners_answer_is_recorded_row_for_row_where_the_owner_reads_it` compares section 2a's rows against that constant
+  **both ways and on both columns**, and `test_the_owners_answer_states_the_size_it_moved` parses **"33 keys, 55 call sites,
+  47 files."** out of the prose and checks the key count against the constant and the call-site count against the sum of the
+  table's own per-row column. The file count is the one figure nothing can re-derive — the 33 spellings are gone from the
+  tree — and it stands on this commit.
+- the census report now prints **`free` or `wording`** against each row, from the `leaves_the_english_alone` flag, so a
+  future reader of a reported row is told which kind of question it is instead of inferring it.
+
+**The tooth, proved by reversing the edit and not by `git checkout`.** `translate('Digital_Product_variations_are_required!')`
+at `app/Http/Requests/ProductAddRequest.php:191` was put back to `translate('Digital_Product_variations_are_required') . '!'`
+— the concatenation with it, so the rendered English was identical and only the key moved. **Two tests failed by name:**
+
+    'Digital_Product_variations_are_required' is being asked for again where 'Digital_Product_variations_are_required!' is
+    the spelling translators wrote for more readers; this call was corrected once already
+
+    'Digital_Product_variations_are_required' is asked for again. The owner answered on 2026-12-15 that all 33 of these
+    calls move to the spelling translators wrote, and this one belongs at 'Digital_Product_variations_are_required!'
+
+The edit was then reversed and `md5sum -c` confirmed the file **byte-identical**.
+
+**Section 2a is now the record of an answer, not a question.** Its heading says ANSWERED, the four tables are kept exactly as
+the owner read them, and a block at the top states what changed and what did not: the 33 call families, `.claude/rules/status.md`'s
+`bg-warning` badge now reading `Live` where the rule names the shouted word `LIVE` — the one row where a rule in the
+repository reads differently afterwards, and the one the owner was shown as a group of its own — and **no locale's own text**,
+because `resources/lang` is untouched by every commit of this round. Row 13 of the ranked table in section 0 reads ANSWERED.
+
+**Test counts.** The guard goes **24 tests / 261 assertions -> 22 tests / 341 assertions**: three tests retired, two written,
+and the source-level pin carries 66 assertions of its own.

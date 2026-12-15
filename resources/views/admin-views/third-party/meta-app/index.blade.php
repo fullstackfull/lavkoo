@@ -55,7 +55,7 @@
                                 value="customer"
                                 {{ $appType === 'customer' ? 'selected' : '' }}
                             >
-                                {{ translate('Customer_App') }}
+                                {{ translate('customer_app') }}
                             </option>
 
                           <!--   <option

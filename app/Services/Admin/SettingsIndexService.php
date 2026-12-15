@@ -39,7 +39,7 @@ class SettingsIndexService
                     ['admin.business-settings.website-setup', translate('Website_Setup'), translate('how_the_storefront_behaves_for_visitors'), 'website storefront setup'],
                     ['admin.business-settings.inhouse-shop', translate('Inhouse_Shop'), translate('your_own_shop_profile_shown_beside_vendor_shops'), 'inhouse shop own store'],
                     ['admin.business-settings.announcement', translate('Announcement'), translate('the_message_bar_shown_across_the_storefront'), 'announcement banner bar message'],
-                    ['admin.pages-and-media.social-media', translate('Social_Media_Links'), translate('the_profile_links_shown_in_the_footer'), 'social media facebook instagram links'],
+                    ['admin.pages-and-media.social-media', translate('Social_media_links'), translate('the_profile_links_shown_in_the_footer'), 'social media facebook instagram links'],
                 ],
             ],
             [
@@ -125,7 +125,7 @@ class SettingsIndexService
                     ['admin.system-setup.app-settings', translate('App_Settings'), translate('settings_for_the_mobile_apps'), 'app mobile android ios'],
                     ['admin.system-setup.software-update', translate('Software_Update'), translate('apply_a_new_version_of_the_software'), 'update version upgrade'],
                     ['admin.system-setup.db-index', translate('Database_Index'), translate('database_indexes_and_maintenance'), 'database index maintenance'],
-                    ['admin.seo-settings.error-logs.index', translate('Error_Logs'), translate('errors_the_system_has_recorded'), 'errors logs exceptions debug'],
+                    ['admin.seo-settings.error-logs.index', translate('error_logs'), translate('errors_the_system_has_recorded'), 'errors logs exceptions debug'],
                 ],
             ],
             [

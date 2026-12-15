@@ -404,7 +404,7 @@
                     <div class="card-body d-flex flex-column gap-4">
                         <h4 class="d-flex gap-2 fs-14 fw-bold mb-0">
                             <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/shop-information.png') }}" alt="">
-                            {{ translate('order_&_shipping_info') }}
+                            {{ translate('order_&_Shipping_Info') }}
                         </h4>
                         <div class="text-capitalize">
                             <label class="form-label fw-bold mb-2">{{translate('change_order_status')}}</label>

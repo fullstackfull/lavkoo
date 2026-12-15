@@ -1089,13 +1089,13 @@
                          inside the website's settings. --}}
                     @if (Route::has('admin.app-builder.index'))
                         <a class="v2-nav-item {{ Request::is('admin/app-builder*') ? 'v2-is-active' : '' }}" data-item="app-builder" href="{{ route('admin.app-builder.index') }}">
-                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('App_Builder') }}</span></span>
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('app_builder') }}</span></span>
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="app-builder" aria-label="Pin"></button></div>
                         </a>
                     @endif
                     @if (Route::has('admin.commerce.collections.index'))
                         <a class="v2-nav-item {{ Request::is('admin/commerce*') ? 'v2-is-active' : '' }}" data-item="commerce-experience" href="{{ route('admin.commerce.collections.index') }}">
-                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Commerce_Experience') }}</span></span>
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('commerce_experience') }}</span></span>
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="commerce-experience" aria-label="Pin"></button></div>
                         </a>
                     @endif

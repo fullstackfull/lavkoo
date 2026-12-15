@@ -97,7 +97,7 @@
                         <h6 class="small text-muted">{{ translate('running_experiments') }}</h6>
                         @forelse ($experiments as $experiment)
                             <div class="mb-1">
-                                <span class="badge bg-warning">{{ translate('LIVE') }}</span>
+                                <span class="badge bg-warning">{{ translate('live') }}</span>
                                 {{ $experiment->name }}
                                 <small class="text-muted" dir="ltr">
                                     @foreach ($experiment->variantRows() as $variant)

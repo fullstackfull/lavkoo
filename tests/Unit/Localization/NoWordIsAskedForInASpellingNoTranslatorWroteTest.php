@@ -39,33 +39,24 @@ use Tests\TestCase;
  */
 class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 {
-    /** @var list<string> every directory whose PHP asks for words */
+    /**
+     * The directories whose PHP asks for words -- and the four this census reads are NOT the whole tree.
+     *
+     * `resources/themes` is not among them, and it asks for **1,617 keys** of its own. Measured 2026-12-15 by running this
+     * census's own methods over that directory and merging the result: adding it would report **89 more keys over 165 call
+     * sites in 61 files**, 31 of them free to the English and 58 of them wording, and **every one of the 89 is asked for
+     * only there**, so none overlaps the 33 the owner answered. They are a different shape too -- `'Shipping Fee'`,
+     * `'Item condition'`, `'Product Type'`: keys written as English phrases with spaces in them, where the four directories
+     * below ask in `snake_case`.
+     *
+     * The clause below therefore reports zero against THESE FOUR directories, and that is what its empty list means. The
+     * themes family is not opened here because carrying out the owner's answer and opening a new 89-key family in one commit
+     * would hide each behind the other; it is written down so nobody reads "zero" as "the whole tree".
+     *
+     * @var list<string>
+     */
     private const DIRECTORIES_THAT_ASK_FOR_WORDS = ['app', 'resources/views', 'Modules', 'tests'];
 
-    /**
-     * The backlog of the third clause, measured on this tree with the spellings below already corrected.
-     *
-     * A CEILING, never a target: lower it when a family of calls is corrected, and never raise it. The figure is keys, not call sites --
-     * 86 sites in 68 files sit behind it. It stood at 358, then 200, then 130, then 74, and it has fallen for the same two reasons every
-     * time: the sibling rule got stricter, and a family was corrected. The 5 rows this increment takes off are work done -- the five keys
-     * of the own 0/7 -> 3/7 family whose sibling leaves the English reader's text byte-identical, pinned below and corrected over 13 call
-     * sites in 9 files -- and the rule did not move. SIXTEEN rows are left where they are and still counted here: `LIVE`, beside
-     * `SPELLINGS_A_PROJECT_RULE_NAMES_BY_THEIR_OWN_SPELLING`, and the fifteen beside
-     * `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES`.
-     */
-    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 33;
-
-    /**
-     * The floor under the same census, so a scan that has stopped reading the tree fails instead of passing the ceiling.
-     *
-     * A collapsed scan answers 0, not a figure near the backlog, so this sits below the measured 44 with room for one partial pass. It is
-     * lowered deliberately, in the increment that lowers the ceiling and for the same written reason: it was 300 while the backlog was
-     * 358, then 150 at 200, then 100 at 130, then 50 at 74, then 35 at 54, then 30 at 49, and tightening the sibling rule three times
-     * over, plus six corrected families, has taken the census under each figure in turn. SIXTEEN of the 44 it still finds are rows this
-     * programme has decided NOT to move, so the gap between this floor and the ceiling is mostly not backlog: the actionable remainder is
-     * 28 keys.
-     */
-    private const SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 25;
 
     /**
      * Corrected in the increment that wrote the third clause, widest reach first, and pinned so a revert fails by name.
@@ -345,7 +336,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * `Currency_*_is_required` rows are the refusal messages of `CurrencyAddRequest`, whose own test asserts `->errors()->keys()`, the
      * field names, so the message key may move without touching it.
      *
-     * The other ten rows of this family are NOT here and were NOT moved: see `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES`.
+     * The other ten rows of this family were NOT moved here, because moving them changes the English; they waited for the owner, who
+     * answered on 2026-12-15 -- see `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL`.
      *
      * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
      */
@@ -370,7 +362,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * for. `condition` is two sites in the monitoring alerts view, `Appearance` one in `SettingsIndexService`, and `subscription_Date` one
      * in the subscriber-list export.
      *
-     * The other five rows of this family are NOT here and were NOT moved: see `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES`.
+     * The other five rows of this family were NOT moved here, because moving them changes the English; they waited for the owner, who
+     * answered on 2026-12-15 -- see `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL`.
      *
      * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
      */
@@ -382,28 +375,6 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'subscription_Date' => 'Subscription_Date',
     ];
 
-    /**
-     * The one row of that family left where it was, because a project rule names the word by its own spelling.
-     *
-     * `translate('LIVE')` is the text of a `<span class="badge bg-warning">` at all three of its sites, and `.claude/rules/status.md` --
-     * a rule checked into this repository and read at the start of every session -- pins the badge by that exact word, shouted:
-     *
-     *     UPCOMING
-     *     bg-primary
-     *
-     *     LIVE
-     *     bg-warning
-     *
-     * The sibling five locales hold is `live`, whose English is 'Live', so moving the three call sites would change the very word the rule
-     * names. The other remedy -- giving `LIVE` its text in the five locales that hold `live` -- is wording, which belongs to the native
-     * reader and not to a branch, and this round has left `resources/lang` untouched on every commit. So the row stays in the census,
-     * counted in the ceiling, with the reason written here rather than silently dropped.
-     *
-     * @var array<string, string> the spelling that is still asked for => the spelling translators wrote for more readers
-     */
-    private const SPELLINGS_A_PROJECT_RULE_NAMES_BY_THEIR_OWN_SPELLING = [
-        'LIVE' => 'live',
-    ];
 
     /**
      * The fifteen spellings corrected by the pass that taught the census which sibling to prefer, every one of them free to the English.
@@ -451,60 +422,65 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     ];
 
     /**
-     * The fourteen rows left where they are, because moving them would change the English a reader is shown.
+     * The 33 rows the owner answered on 2026-12-15 with "Move them all", pinned here so putting one back fails by name.
      *
-     * `readsTheSameToAnEnglishReader` tolerates two differences ON PURPOSE: a trailing `.!?:;,` or ellipsis, and letter case anywhere but
-     * the first letter. That tolerance is why these fourteen are reported at all, and it is not a gap to go hunting -- the clause strips
-     * exactly those before comparing, and refuses a sibling that loses a space or lowercases the FIRST letter. So the census is doing what
-     * it was told; the question it raises here is a wording question, not a spelling one.
+     * These were the whole remainder of the family that opened at 311 keys. Each was asked for in a spelling some locales never
+     * translated, each had a sibling more translators wrote, and each sibling's English differed from the English on the screen: a
+     * trailing full stop or exclamation mark gained or lost, a capital moved inside a label, a colon dropped. That difference is wording,
+     * and wording belongs to whoever owns the copy, so fifteen passes left all 33 where they were and put them to the owner as one
+     * question -- section 2a of `docs/gcc/OWNER_DECISION_REGISTER.md`, every row with its English before and after. The answer was to move
+     * them all. The calls are repointed below, the English changes exactly as that table says, and one to four locales a row are shown
+     * their own language where they were shown the humanised English key.
      *
-     * Each of the fourteen would give three or four more readers their own language, at the price of a visible change to the English. Ten
-     * come from the own 0/7 -> 4/7 family and four from own 0/7 -> 3/7, and they are held together because the reason is one reason.
-     * `identify_Number` was the fifteenth until the pass that taught the census to prefer a sibling whose English is BYTE-IDENTICAL: the
-     * sibling it had picked, `identify_number`, took a capital off the label, while `Identify_Number` reads 'Identify Number' exactly as
-     * today and still gives sa, ae and ks their own language. It is corrected, not decided, and is no longer a wording question:
+     * `LIVE` is among them, and it is the one row where a rule checked into this repository reads differently afterwards:
+     * `.claude/rules/status.md` names the `bg-warning` badge by the shouted word, and the badge now reads `Live`. The owner was shown
+     * that row as a group of its own, with the rule quoted under it, before answering.
      *
-     *     Error_Logs                        'Error Logs' -> 'Error logs'                        a capital off a screen's own title
-     *     Social_Media_Links                'Social Media Links' -> 'Social media links'        two capitals off a screen's own title
-     *     go_to_Apple_configuration         'Go to Apple configuration' -> '... Configuration'  a capital ONTO a sentence
-     *     write_something                   'Write something' -> 'Write Something...'           a capital and an ellipsis
-     *     discount_can_not_be_...the_price  '...equal to the price' -> '...the price!'          an exclamation mark onto a refusal
-     *     if_the_app_is_not_installed_...   loses its full stop                                 one of four sentences on one help page
-     *     on_this_page_you_can_configure... loses its full stop                                 the same page
-     *     please_provide_correct_app_...    loses its full stop                                 the same page
-     *     this_setup_ensures_smooth_app_... loses its full stop                                 the same page
-     *     Method_For                        'Method For' -> 'Method for'                        a capital off a form label
-     *     Customer_App                      'Customer App' -> 'Customer app'                    a capital off a product name
-     *     product_Barcode                   'Product Barcode' -> 'Product barcode'              a capital off a screen's own title
-     *     open_theme_builder                'Open theme builder' -> 'Open Theme Builder'         two capitals ONTO a button
-     *     tax_rate_is_required!             'Tax rate is required!' -> '... required'           an exclamation mark OFF a refusal
+     * THREE were never wording changes at all, and only the pass that carried the answer out could see it: this census compares the
+     * English of the key `translate()` is handed and is blind to what PHP concatenates onto the result afterwards.
+     * `Digital_Product_variations_are_required` and `discount_can_not_be_more_or_equal_to_the_price` were both rendered as
+     * `translate($key) . '!'`, so the sibling ending in `!` renders the same sentence once that `. '!'` goes -- and moving the key while
+     * leaving it would have rendered `the price!!` and turned four assertions of
+     * `Tests\Feature\Catalog\BothV3ProductFormsRefuseTheSameTaxAndDiscountTest` red. `write_a_short_description_of_the_blog.` was
+     * rendered as `translate($key).' '`, so its full stop moved into the concatenation. All three render byte-identical English and reach
+     * four more locales, which makes them corrections that were free the whole time and were held for a year of passes as wording.
      *
-     * The guard's own rule for the 33 keys the first 0/7 pass left applies here one step further in: they "are a wording question for
-     * whoever owns the English, not a spelling this branch may move." A lost space or a lowercased first letter was already refused by the
-     * clause; a lost full stop, a gained exclamation mark and a lost internal capital are not, so they are refused HERE, by name, with the
-     * measurement beside them. The other remedy -- giving each asked spelling its own text in the locales that hold the sibling -- is
-     * wording too, and this round has left `resources/lang` untouched on every commit.
-     *
-     * They stay in the census and are counted in the ceiling. If a later increment moves one, the test below fails, which is the moment to
-     * put the wording to whoever owns the English -- not a moment to delete the row.
-     *
-     * @var array<string, string> the spelling that is still asked for => the spelling translators wrote for more readers
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
      */
-    private const SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES = [
-        'Error_Logs' => 'error_logs',
-        'Social_Media_Links' => 'Social_media_links',
+    private const SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL = [
+        'something_went_wrong!' => 'something_went_wrong.',
+        'Digital_Product_variations_are_required' => 'Digital_Product_variations_are_required!',
+        'tax_rate_is_required!' => 'tax_rate_is_required',
+        'write_a_short_description_of_the_blog.' => 'write_a_short_description_of_the_blog',
+        'This_action_will_permanently_remove_all_items_from_your_current_cart.' => 'This_action_will_permanently_remove_all_items_from_your_current_cart',
+        'configure_minimum_order_amount_free_delivery_threshold_and_product_reorder_level_to_optimize_order_flow_and_stock_management.' => 'configure_minimum_order_amount_free_delivery_threshold_and_product_reorder_level_to_optimize_order_flow_and_stock_management',
         'discount_can_not_be_more_or_equal_to_the_price' => 'Discount_can_not_be_more_or_equal_to_the_price!',
-        'go_to_Apple_configuration' => 'Go_to_Apple_Configuration',
         'if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store.' => 'if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store',
         'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios.' => 'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios',
         'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection.' => 'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection',
         'this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms.' => 'this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms',
-        'write_something' => 'Write_Something...',
+        'to_save_the_changes' => 'to_save_the_changes.',
+        'invoice_date' => 'Invoice_Date',
+        'out_of_stock.' => 'Out_Of_Stock',
+        'sub_title_is_required' => 'Sub_Title_is_required',
+        'recently_viewed' => 'Recently_Viewed',
         'Method_For' => 'method_for',
-        'tax_rate_is_required!' => 'tax_rate_is_required',
+        'UPCOMING' => 'Upcoming',
+        'order_&_shipping_info' => 'order_&_Shipping_Info',
+        'App_Builder' => 'app_builder',
+        'Category_name' => 'Category_Name',
+        'Commerce_Experience' => 'commerce_experience',
         'Customer_App' => 'customer_app',
+        'Error_Logs' => 'error_logs',
+        'Minimum_Order_Amount' => 'Minimum_order_amount',
+        'Social_Media_Links' => 'Social_media_links',
+        'go_to_Apple_configuration' => 'Go_to_Apple_Configuration',
         'open_theme_builder' => 'Open_Theme_Builder',
+        'platform_policies' => 'Platform_Policies',
         'product_Barcode' => 'product_barcode',
+        'write_something' => 'Write_Something...',
+        'Basic_Setup:' => 'Basic_Setup',
+        'LIVE' => 'live',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
@@ -548,24 +524,27 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * where `access_denied` is held by four, but `ae`'s text for it is the English `Access denied!!`, so pointing the call there would take
      * the Arabic away from an Arabic reader. `access_Denied`, also seven, is Arabic in `ae`, so that is the sibling reported.
      *
-     * This clause carries a CEILING and not an empty list, in the shape `FixturesKeepProductionsNullabilityTest` uses for the same reason:
-     * the backlog was 200 keys over 408 call sites in 267 files when it was written, and correcting them is many increments of work, while
-     * an inventory naming each would be 200 lines nobody reads. The number may only fall; it is 33 keys over 55 call sites in 47 files
-     * now. Eight families have been corrected and every one of them is pinned by name below, so a revert fails loudly rather than being
-     * absorbed by the ceiling: `not_configured`, `access_denied` and `access_denied!` in the increment that wrote the clause (89 call sites
-     * in 51 files); 46 of the family at own 0/7 (73 sites in 49 files); the family at own 4/7 (45 sites in 36 files); the family at own 3/7
-     * (125 sites in 97 files); the family at own 2/7 (40 sites in 30 files); five of the family at own 0/7 -> 4/7 (10 sites in 7 files);
-     * five of the family at own 0/7 -> 3/7 (13 sites in 9 files); and the fifteen the census learnt to prefer once it stopped skipping a
-     * sibling `en` holds no text for and stopped ranking siblings by locale count alone (36 sites in 29 files).
+     * This clause now asserts an EMPTY census, and the figures it replaces are the whole story. It carried a ceiling for ten passes,
+     * because the backlog was 200 keys over 408 call sites in 267 files when it was written and an inventory naming each would have been
+     * 200 lines nobody reads. The ceiling fell through 130, 74, 54, 49, 44 and 33 as nine families were corrected and the sibling rule was
+     * tightened four times over, and it reached zero on 2026-12-15. Every one of those falls is pinned by name below, so a revert fails
+     * loudly instead of being absorbed: `not_configured`, `access_denied` and `access_denied!` in the increment that wrote the clause (89
+     * call sites in 51 files); 46 of the family at own 0/7 (73 sites in 49 files); the family at own 4/7 (45 sites in 36 files); the family
+     * at own 3/7 (125 sites in 97 files); the family at own 2/7 (40 sites in 30 files); five of the family at own 0/7 -> 4/7 (10 sites in 7
+     * files); five of the family at own 0/7 -> 3/7 (13 sites in 9 files); the fifteen the census learnt to prefer once it stopped skipping
+     * a sibling `en` holds no text for and stopped ranking siblings by locale count alone (36 sites in 29 files); and the 33 the owner
+     * answered on 2026-12-15 (55 sites in 47 files), which were the only rows in the whole family that changed what an English reader
+     * reads.
      *
-     * FIFTEEN of the 33 this still reports are rows this programme has decided NOT to move, each pinned with its reason and each checked by
-     * a test that asserts it is STILL reported: `LIVE`, which a project rule names by its own spelling, and the fourteen whose sibling
-     * would change the English a reader sees. The other 18 are the same kind of row, unpinned only because no increment has put them to the
-     * owner yet: EVERY ONE of the 33 now answers `leaves_the_english_alone` false, so there is nothing a session may correct on its own
-     * judgement left in this census. What remains is one wording decision over 33 rows, and the flag is what says so -- read it, and the
-     * two held lists, before taking the ceiling at face value. All 33 are tabulated for the owner with each one's English before and
-     * after, as section 2a of `docs/gcc/OWNER_DECISION_REGISTER.md`, and three tests below check that table against this census in both
-     * directions, so it cannot go stale behind a pass that moves a row.
+     * There is no floor under it any more either. A floor was needed while the clause asserted a number, because a scan that has stopped
+     * reading the tree answers zero and would have passed any ceiling; that job now sits where it cannot be mistaken for backlog --
+     * `test_the_census_reads_every_locale_this_platform_ships` fails if a locale comes back with under a thousand words, and
+     * `test_the_census_reads_the_words_this_application_really_asks_for` fails if the tree yields under ten thousand keys or has stopped
+     * asking for a named one.
+     *
+     * A row reported here again is therefore not backlog but a new question, and the report below says which kind: a sibling that leaves
+     * the English alone is a correction to make in the pass that finds it, and one that moves the English is wording, which goes to
+     * whoever owns the copy the way these 33 did -- as a table with the English before and after, not as a judgement call inside a pass.
      */
     public function test_no_reader_is_shown_english_where_a_sibling_spelling_would_give_them_their_own_language(): void
     {
@@ -577,141 +556,102 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         $corrected = array_merge(self::SPELLINGS_THIS_BRANCH_CORRECTED, self::SPELLINGS_THE_ZERO_FAMILY_CORRECTED,
             self::SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_THREE_SEVENTH_FAMILY_CORRECTED,
             self::SPELLINGS_THE_TWO_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_ZERO_TO_FOUR_SEVENTH_FAMILY_CORRECTED,
-            self::SPELLINGS_THE_ZERO_TO_THREE_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER);
+            self::SPELLINGS_THE_ZERO_TO_THREE_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER,
+            self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL);
 
         foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
                 . ' wrote for more readers; this call was corrected once already');
         }
 
-        $this->assertLessThanOrEqual(self::SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE, count($costly), $this->reportOfCostlySpellings($costly));
-        $this->assertGreaterThan(self::SPELLINGS_THE_CENSUS_MUST_STILL_FIND, count($costly), 'the census found almost none of the keys it'
-            . ' found when it was written, so it has stopped reading the tree; lower the ceiling deliberately when the family is really'
-            . ' closed, and say what closed it');
+        $this->assertSame([], $costly, $this->reportOfCostlySpellings($costly));
     }
 
     /**
-     * The row this round leaves in the census on purpose, checked so the reason cannot be lost by someone correcting it.
+     * The owner's answer is carried out in the source, row by row, so no later pass can put one of the 33 back unnoticed.
      *
-     * Every other key of the 2/7 family was moved to the spelling five locales hold. `LIVE` was not: its three call sites are the text of
-     * a `bg-warning` badge, and `.claude/rules/status.md` pins that badge by the shouted word. If a later increment points those calls at
-     * `live` this test fails, which is the moment to read the rule and decide deliberately -- not a moment to delete the row.
-     */
-    public function test_the_badge_word_a_project_rule_names_is_still_asked_for_in_its_own_spelling(): void
-    {
-        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
-            asked: $this->keysTheSourceAsksFor(),
-            textsByLocale: $this->textsEveryLocaleHolds(),
-        );
-
-        foreach (self::SPELLINGS_A_PROJECT_RULE_NAMES_BY_THEIR_OWN_SPELLING as $key => $sibling) {
-            $this->assertArrayHasKey($key, $costly, "'{$key}' is no longer asked for, so the three readers it cost have been given their"
-                . " own language under '{$sibling}'; .claude/rules/status.md names this badge by the spelling '{$key}', so say in the"
-                . ' commit why the rule no longer applies and take the row out of this list');
-        }
-    }
-
-    /**
-     * The fourteen rows left in the census because moving them would change the English, checked so the decision cannot be reversed.
+     * The clause above only sees a row while it still COSTS a reader their own language, and that depends on what the language files hold
+     * today: a call put back after a translator adds the missing spelling would cost nobody anything, and the census would say nothing
+     * about it. So this asks the source directly. None of the 33 spellings is asked for anywhere in the tree, and every sibling is -- the
+     * second half catching the other way a row can be lost, which is the call being deleted or moved on again rather than reverted.
      *
-     * Each is still asked for in a spelling no locale translated, and each sibling would reach three or four more readers. None was moved,
-     * because the sibling's English loses or gains a full stop or an exclamation mark, or changes a capital inside a label -- wording that
-     * belongs to whoever owns the English. If one of them stops being reported this test fails, which is the moment to check that the
-     * wording was actually decided and not just overwritten by the next spelling pass.
+     * Three of the 33 are rewrites the census could not have proposed, because it reads the key `translate()` is handed and not what PHP
+     * concatenates onto the result: at those sites the `. '!'` or the `.' '` beside the call moved too, so the rendered English is
+     * byte-identical. `Tests\Unit\Architecture\TheTwoProductFormsRefusalsHaveOneOwnerTest` pins two of them as source text, and
+     * `Tests\Feature\Catalog\BothV3ProductFormsRefuseTheSameTaxAndDiscountTest` asserts the rendered sentence of one.
      */
-    public function test_the_fourteen_spellings_whose_sibling_would_change_the_english_are_still_asked_for_as_they_are(): void
-    {
-        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
-            asked: $this->keysTheSourceAsksFor(),
-            textsByLocale: $this->textsEveryLocaleHolds(),
-        );
-
-        foreach (self::SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES as $key => $sibling) {
-            $this->assertArrayHasKey($key, $costly, "'{$key}' is no longer asked for, so its call sites now ask for '{$sibling}', whose"
-                . " English is not the English '{$key}' shows: these rows were held back on purpose because the sibling loses or gains a"
-                . ' full stop or an exclamation mark, or changes a capital inside a label. Say in the commit who decided the wording, and'
-                . ' take the row out of this list.');
-        }
-    }
-
-    /**
-     * The 33 rows this census still reports are tabulated where the OWNER reads them, and the table is the census, not a snapshot of it.
-     *
-     * Every row left is a wording question: correcting it would change the English a reader sees, which belongs to whoever owns the copy.
-     * Fifteen of them were pinned by name in the two held lists above, and the other eighteen were in no document at all -- so a reader of
-     * `OWNER_DECISION_REGISTER.md` could not see the size of the decision they were being asked for. Section 2a of that file now carries
-     * all 33 with each one's English before and after.
-     *
-     * A table written once goes stale the first time a pass moves a row, and a stale table of a decision is worse than none: it invites an
-     * answer about rows that are already corrected. So the table is checked BOTH ways -- nothing the census reports may be missing from it,
-     * and nothing in it may have stopped being reported. A pass that corrects one of the 33 must take its row out, and a pass that widens
-     * the census must put its row in.
-     */
-    public function test_every_spelling_the_census_still_reports_is_tabulated_where_the_owner_reads_it(): void
-    {
-        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
-            asked: $this->keysTheSourceAsksFor(),
-            textsByLocale: $this->textsEveryLocaleHolds(),
-        );
-        $tabulated = $this->spellingsTheOwnersWordingQuestionTabulates();
-
-        $missing = array_diff(array_keys($costly), $tabulated);
-        sort($missing);
-
-        $this->assertSame([], $missing, 'the census reports ' . count($costly) . ' spellings and section 2a of'
-            . ' docs/gcc/OWNER_DECISION_REGISTER.md tabulates ' . count($tabulated) . '; these are asked for in a spelling some locales'
-            . " never translated and appear in no table the owner reads:\n  " . implode("\n  ", $missing));
-    }
-
-    public function test_the_owners_wording_table_names_no_spelling_the_census_has_stopped_reporting(): void
-    {
-        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
-            asked: $this->keysTheSourceAsksFor(),
-            textsByLocale: $this->textsEveryLocaleHolds(),
-        );
-
-        $corrected = array_diff($this->spellingsTheOwnersWordingQuestionTabulates(), array_keys($costly));
-        sort($corrected);
-
-        $this->assertSame([], $corrected, 'section 2a of docs/gcc/OWNER_DECISION_REGISTER.md still asks the owner to decide the wording of'
-            . " spellings this census no longer reports, so the table is describing work that is already done:\n  "
-            . implode("\n  ", $corrected));
-    }
-
-    /**
-     * The three figures section 2a states in its own prose are the three the census measures, so the sentence cannot drift from the table.
-     */
-    public function test_the_owners_wording_question_states_the_size_the_census_measures(): void
+    public function test_no_call_asks_again_for_a_spelling_the_owner_answered(): void
     {
         $asked = $this->keysTheSourceAsksFor();
-        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(asked: $asked, textsByLocale: $this->textsEveryLocaleHolds());
 
-        $files = [];
-        $sites = 0;
-        foreach (array_keys($costly) as $key) {
-            $files = array_merge($files, $asked[$key]);
-            $sites += $costly[$key]['sites'];
+        foreach (self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL as $key => $sibling) {
+            $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. The owner answered on 2026-12-15 that all 33 of these"
+                . " calls move to the spelling translators wrote, and this one belongs at '{$sibling}'; if the wording is being changed"
+                . ' back, say in the commit who decided it and take the row out of this list.');
+            $this->assertArrayHasKey($sibling, $asked, "nothing asks for '{$sibling}' any more, so the call moved off '{$key}' has been"
+                . ' moved again or deleted; say in the commit what replaced it, because this row is the record of a decision the owner'
+                . ' made about the English a reader sees.');
         }
+    }
 
-        $matched = preg_match('/\*\*(\d+) keys, (\d+) call sites, (\d+) files\.\*\*/', $this->ownersWordingQuestion(), $figures);
+    /**
+     * The answer is recorded where the owner reads it, row by row and both ways round, so the record cannot drift from what was done.
+     *
+     * Section 2a is the only place a reader who is not reading PHP can see which English moved and to what. It was written as a question
+     * and is kept as the answer, so the risk has turned around: it is no longer that the table goes stale behind a pass that corrects a
+     * row, but that a pass changes one of these calls and leaves the owner's record describing a spelling the tree no longer uses. Both
+     * directions are therefore checked against the list above -- every row recorded is a row that was answered, and every row answered is
+     * recorded, with the same sibling in the second column.
+     */
+    public function test_the_owners_answer_is_recorded_row_for_row_where_the_owner_reads_it(): void
+    {
+        $recorded = $this->spellingsTheOwnersAnswerRecords();
 
+        $unrecorded = array_diff_assoc(self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL, $recorded);
+        $this->assertSame([], $unrecorded, 'section 2a of docs/gcc/OWNER_DECISION_REGISTER.md does not record these rows of the answer the'
+            . " owner gave on 2026-12-15, or records a different spelling for them:\n  "
+            . implode("\n  ", array_map(static fn (string $key, string $sibling): string => "'{$key}' -> '{$sibling}'",
+                array_keys($unrecorded), $unrecorded)));
+
+        $unanswered = array_diff_assoc($recorded, self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL);
+        $this->assertSame([], $unanswered, 'section 2a of docs/gcc/OWNER_DECISION_REGISTER.md records these rows as part of the answer the'
+            . " owner gave, and the list of what was moved does not hold them:\n  "
+            . implode("\n  ", array_map(static fn (string $key, string $sibling): string => "'{$key}' -> '{$sibling}'",
+                array_keys($unanswered), $unanswered)));
+    }
+
+    /**
+     * The size section 2a states in its own prose is the size of the table under it, so the sentence cannot drift from the rows.
+     *
+     * The key count is checked against the list of what was moved, and the call-site count against the table's own per-row column. The
+     * file count is the one figure nothing here can re-derive -- the 33 spellings are gone from the tree, so there is nothing left to
+     * count -- and it stands on the commit that moved them.
+     */
+    public function test_the_owners_answer_states_the_size_it_moved(): void
+    {
+        $section = $this->ownersWordingQuestion();
+
+        $matched = preg_match('/\*\*(\d+) keys, (\d+) call sites, (\d+) files\.\*\*/', $section, $figures);
         $this->assertSame(1, $matched, 'section 2a of docs/gcc/OWNER_DECISION_REGISTER.md no longer states its size in the shape'
             . ' "**N keys, N call sites, N files.**", so nothing can check that the sentence agrees with the table under it');
+
+        preg_match_all('/^\| `[^`]+` \| `[^`]+` \| [^|]* \| [^|]* \| (\d+) \|/m', $section, $perRow);
+
         $this->assertSame(
-            [count($costly), $sites, count(array_unique($files))],
-            [(int) $figures[1], (int) $figures[2], (int) $figures[3]],
-            'the size section 2a states is not the size the census measures, in the order keys, call sites, files',
+            [count(self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL), array_sum(array_map(intval(...), $perRow[1]))],
+            [(int) $figures[1], (int) $figures[2]],
+            'the size section 2a states is not the size of the answer it records, in the order keys, call sites',
         );
     }
 
     /**
-     * @return list<string> the keys section 2a's tables ask the owner about, taken from the first cell of every row
+     * @return array<string, string> the rows section 2a records, asked spelling => the spelling translators wrote
      */
-    private function spellingsTheOwnersWordingQuestionTabulates(): array
+    private function spellingsTheOwnersAnswerRecords(): array
     {
-        preg_match_all('/^\| `([^`]+)` \| `[^`]+` \|/m', $this->ownersWordingQuestion(), $rows);
+        preg_match_all('/^\| `([^`]+)` \| `([^`]+)` \|/m', $this->ownersWordingQuestion(), $rows);
 
-        return array_map(static fn (string $key): string => str_replace('`+TAB', "\t", $key), $rows[1]);
+        return array_combine($rows[1], $rows[2]);
     }
 
     private function ownersWordingQuestion(): string
@@ -722,9 +662,9 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $matched = preg_match('/\n## 2a\. .*?(?=\n## )/s', $register, $section);
 
-        $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2a, which is where the 33 spellings'
-            . ' whose English moves if they are corrected are put to the owner; if the question was answered, say so in the section rather'
-            . ' than deleting it, and change these tests deliberately');
+        $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2a, which is where the owner was'
+            . ' asked about the 33 spellings whose English moved when they were corrected, and where the answer of 2026-12-15 is recorded'
+            . ' row by row; it is the record of a decision about this application\'s English, so do not delete it to tidy the file');
 
         return $section[0];
     }
@@ -1236,10 +1176,13 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         $worst = array_slice($costly, 0, 12, preserve_keys: true);
 
         return count($costly) . ' key(s) are asked for in a spelling that gives fewer readers their own language than a sibling spelling'
-            . ' translators wrote. The ceiling may only fall, so correct the calls -- never add the asked spelling to resources/lang to'
-            . ' make it resolve. Widest reach first:' . PHP_EOL . implode(PHP_EOL, array_map(
-                static fn (string $key, array $finding): string => sprintf("  %-46s own %d/7 -> %-46s own %d/7  (%d site(s))", "'{$key}'",
-                    count($finding['reads_own_now']), "'{$finding['sibling']}'", count($finding['reads_own_then']), $finding['sites']),
+            . ' translators wrote. This census closed on 2026-12-15, so each of these is a new question, and the last column says which'
+            . ' kind: "free" means the sibling renders the same English and the call should be corrected in the pass that found it, and'
+            . ' "wording" means it does not, which belongs to whoever owns the English and goes to them as a table of before and after.'
+            . ' Never add the asked spelling to resources/lang to make it resolve. Widest reach first:' . PHP_EOL . implode(PHP_EOL, array_map(
+                static fn (string $key, array $finding): string => sprintf("  %-46s own %d/7 -> %-46s own %d/7  (%d site(s))  %s",
+                    "'{$key}'", count($finding['reads_own_now']), "'{$finding['sibling']}'", count($finding['reads_own_then']),
+                    $finding['sites'], $finding['leaves_the_english_alone'] ? 'free' : 'wording'),
                 array_keys($worst),
                 $worst,
             ));

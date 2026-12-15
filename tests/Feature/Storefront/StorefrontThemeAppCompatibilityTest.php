@@ -140,7 +140,7 @@ class StorefrontThemeAppCompatibilityTest extends TestCase
         ksort($withheld);
         $this->assertSame([
             'newsletter' => ['type' => 'newsletter', 'label' => 'newsletter', 'count' => 1, 'reason' => self::WHY_NEWSLETTER],
-            'recently_viewed' => ['type' => 'recently_viewed', 'label' => 'recently_viewed', 'count' => 2, 'reason' => self::WHY_RECENTLY_VIEWED],
+            'recently_viewed' => ['type' => 'recently_viewed', 'label' => 'Recently_Viewed', 'count' => 2, 'reason' => self::WHY_RECENTLY_VIEWED],
         ], $withheld, 'the hidden blog section is not one the app is missing');
     }
 
@@ -199,7 +199,7 @@ class StorefrontThemeAppCompatibilityTest extends TestCase
         $title = $badge->getAttribute('title');
         $this->assertStringStartsWith(translate('sections_the_app_cannot_show') . ': ', $title);
         $listed = explode(', ', substr($title, strlen(translate('sections_the_app_cannot_show') . ': ')));
-        $expected = [translate('recently_viewed') . ' ×2', translate('newsletter')];
+        $expected = [translate('Recently_Viewed') . ' ×2', translate('newsletter')];
         sort($listed);
         sort($expected);
         $this->assertSame($expected, $listed, 'every type the app cannot draw, with how many there are of it');
@@ -210,7 +210,7 @@ class StorefrontThemeAppCompatibilityTest extends TestCase
 
         $lines = array_map(fn (DOMNode $item): string => $this->textOf(node: $item), iterator_to_array($xpath->query('//li')));
         $counted = array_count_values($lines);
-        $this->assertSame(2, $counted[translate('recently_viewed') . ' — ' . translate(self::WHY_RECENTLY_VIEWED) . '.'] ?? 0, 'one line for each of the two sections');
+        $this->assertSame(2, $counted[translate('Recently_Viewed') . ' — ' . translate(self::WHY_RECENTLY_VIEWED) . '.'] ?? 0, 'one line for each of the two sections');
         $this->assertSame(1, $counted[translate('newsletter') . ' — ' . translate(self::WHY_NEWSLETTER) . '.'] ?? 0);
     }
 

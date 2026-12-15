@@ -59,7 +59,7 @@
                         <input class="form-control" id="invoice_number" name="invoice_number" value="{{ old('invoice_number') }}" maxlength="120" required>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" for="invoice_date">{{ translate('invoice_date') }}</label>
+                        <label class="form-label" for="invoice_date">{{ translate('Invoice_Date') }}</label>
                         <input class="form-control" type="date" id="invoice_date" name="invoice_date" value="{{ old('invoice_date') }}" required>
                     </div>
                     <div class="col-md-3">

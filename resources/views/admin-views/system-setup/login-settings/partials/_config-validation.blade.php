@@ -51,7 +51,7 @@
             </a>
         @elseif($data['type'] == 'apple')
             <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">
-                {{ translate('go_to_Apple_configuration') }}
+                {{ translate('Go_to_Apple_Configuration') }}
             </a>
         @elseif($data['type'] == 'otp' || $data['type'] == 'otp-login')
             <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.sms-module') }}" target="_blank">

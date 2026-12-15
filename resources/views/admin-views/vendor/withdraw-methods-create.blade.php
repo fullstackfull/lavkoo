@@ -18,7 +18,7 @@
                                    placeholder="{{translate('Ex:_PayPal')}}" value=""  data-required-msg="{{translate('method_name_field_is_required')}}" required>
                         </div>
                         <div class="col-lg-6">
-                            <label for="method_for" class="form-label mb-2">{{ translate('Method_For') }}</label>
+                            <label for="method_for" class="form-label mb-2">{{ translate('method_for') }}</label>
                             <div class="min-h-40 d-flex align-items-sm-center flex-column flex-sm-row gap-sm-5 border rounded px-3 bg-white"
                                 id="free-delivery-responsibility" data-default="admin">
                                 <div class="form-check d-flex gap-2 my-2">

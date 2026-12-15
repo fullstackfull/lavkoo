@@ -65,9 +65,8 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   takes a full stop off four help sentences, puts an exclamation mark on a product-form refusal, turns `Write something`
   into `Write Something...`, and changes a capital inside `Error Logs`, `Social Media Links`, `Go to Apple configuration`
   and `Identify Number`. The clause that reports them is not at fault -- it tolerates a trailing stop and internal case by
-  design -- so they are pinned in `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES` with each change tabulated,
-  under a test that fails if one moves quietly. **Owner question: who decides this wording?** Until it is answered these
-  ten stay asked for as they are.
+  design -- so they were pinned by name with each change tabulated, under a test that failed if one moved quietly.
+  **Owner question: who decides this wording?** It was answered on 2026-12-15, and these ten moved with the rest.
   A thirteenth pass split the next family the same way: own 0/7 -> 3/7 was 10 keys, and FIVE moved -- `description_is_required`,
   `Invalid_withdraw_request`, `condition`, `Appearance` and `subscription_Date`, 13 call sites in 9 files -- while five are
   held as the same wording question, among them `tax_rate_is_required!`, which LOSES an exclamation mark where the twelfth
@@ -92,7 +91,18 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   moved, call sites, and locales gained -- in four groups by what moving each one costs: 12 where a full stop moves, 19
   where a capital changes, one colon, and `LIVE`. Three ways to answer are written out, any of them complete, and the table
   is checked against the live census in BOTH directions plus its own stated size, so it cannot go stale behind a later pass.
-  **Owner question, now covering all 33 rows: who decides this wording?**
+  **The owner answered on 2026-12-15: "Move them all."** All 33 were repointed in the fourth pass -- 47 files, 55 call sites
+  -- and the English a reader sees moved exactly as that table says, one to four locales a row gaining their own language.
+  **The census that opened at 311 keys over 109 call sites now measures zero**, and the guard asserts an empty list where it
+  carried a ceiling for ten passes; the ceiling and its floor are retired with the reason written beside them, and all 33
+  rows are pinned by name so a revert fails by name. Three of the 33 turned out to change no English at all: the census
+  compares the key handed to `translate()` and is blind to what PHP concatenates onto the result, so two refusals rendered
+  as `translate($key) . '!'` and one blog sentence rendered as `translate($key).' '` were wording changes only on paper --
+  moving the key and the concatenation together leaves the sentence byte-identical. A naive swap would have rendered
+  `the price!!` and turned four assertions of `BothV3ProductFormsRefuseTheSameTaxAndDiscountTest` red. Section 2a is kept as
+  the record of the answer, and `.claude/rules/status.md`'s `bg-warning` badge now reads `Live` where the rule names the
+  shouted word -- the one row where a rule in the repository reads differently afterwards, and the one the owner was shown
+  as a group of its own. No locale's own text moved: `resources/lang` is untouched by every commit of this round.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head

@@ -110,7 +110,7 @@
                     <p class="fs-12">- {{ translate('Product_Wise_VAT/Tax:_Different_VAT/TAX_rates_applied_individually_per_product.') }}</p>
                     <p class="fs-12">- {{ translate('Category_Wise_VAT/Tax:_Different_VAT/Tax_rates_apply_by_product_category.') }}</p>
 
-                    <p class="fw-bold">{{ translate('Basic_Setup:') }}</p>
+                    <p class="fw-bold">{{ translate('Basic_Setup') }}</p>
                     <p class="fs-12">{{ translate('In_the_basic_setup_you_can_select_VAT_type_(Order/Product/Category)') }}</p>
                     <p class="fs-12">{{ translate('You_can_also_select_one_or_multiple_VAT_rates_that_you_have_previously_created._The_selected_VAT/Tax_rates_will_be_automatically_applied_to_the_corresponding_order_product_or_category_during_calculation.') }}</p>
                 </div>
