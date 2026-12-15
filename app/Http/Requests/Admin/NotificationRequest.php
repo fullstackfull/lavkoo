@@ -47,7 +47,7 @@ class NotificationRequest extends FormRequest
     {
         return [
             'title.required' => translate('title_is_required'),
-            'description.required' => translate('description_is_required'),
+            'description.required' => translate('Description_is_required'),
             'image.mimes' => translate('only_allowed_').getFileUploadFormats(skip: '.svg,.gif', asMessage: true),
             'image.max' => translate('The_image_may_not_be_greater_than_'). getFileUploadMaxSize() . "MB",
         ];

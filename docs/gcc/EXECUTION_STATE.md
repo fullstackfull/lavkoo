@@ -16204,3 +16204,78 @@ other four returned none. No test file names `telemetry/developer`, `monitoring/
 failures.
 
 **Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
+
+## Round 21, thirteenth pass — the 0/7 → 3/7 family, and a register line that goes away when both sides say one thing (card #321)
+
+The family at own 0/7 → 3/7 was the widest actionable group the census still reported: **10 keys / 20 call sites / 16
+files**, measured with the same reflection harness and agreeing with the census exactly. Every one of the ten reaches
+`sa`, `ae` and `ks` under the sibling and none is read by any locale as asked — a uniform family, like the 2/7 one.
+
+**Five are corrected, over 13 call sites in 9 files** — the five whose sibling leaves the English reader's text
+byte-identical:
+
+| asked | sibling | sites | where |
+| --- | --- | --- | --- |
+| `description_is_required` | `Description_is_required` | 5 | `BusinessPageAddRequest`, `NotificationRequest`, and three `vendor-registration-setting` views |
+| `Invalid_withdraw_request` | `invalid_withdraw_request` | 4 | all four refusals of `RestAPI/v3/seller/SellerController` |
+| `condition` | `Condition` | 2 | `admin-views/monitoring/sections/alerts.blade.php` |
+| `Appearance` | `appearance` | 1 | `app/Services/Admin/SettingsIndexService.php` |
+| `subscription_Date` | `Subscription_Date` | 1 | `resources/views/file-exports/subscriber-list.blade.php` |
+
+The census fell **49 → 44 keys, 99 → 86 call sites, 76 → 68 files**, exactly those five gone and none newly reported.
+Ceiling 49 → 44; floor 30 → 25.
+
+### The five not moved, and the reason, which is the same reason as the pass before
+
+| asked | sibling | the English reader's change |
+| --- | --- | --- |
+| `Method_For` | `method_for` | `Method For` → `Method for` |
+| `tax_rate_is_required!` | `tax_rate_is_required` | `Tax rate is required!` → `Tax rate is required` |
+| `Customer_App` | `customer_app` | `Customer App` → `Customer app` |
+| `open_theme_builder` | `Open_Theme_Builder` | `Open theme builder` → `Open Theme Builder` |
+| `product_Barcode` | `product_barcode` | `Product Barcode` → `Product barcode` |
+
+`tax_rate_is_required!` LOSES an exclamation mark where the twelfth pass's
+`discount_can_not_be_more_or_equal_to_the_price` would have GAINED one — the same question in both directions. The
+other four change a capital inside a label. All five are now in
+`SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES`, which goes from ten rows to **fifteen**, under the test
+renamed `test_the_fifteen_spellings_whose_sibling_would_change_the_english_are_still_asked_for_as_they_are`. Its
+message now names both directions, because a held row can gain punctuation or lose it.
+
+**Sixteen of the 44 keys the census still reports are therefore held on purpose** — these fifteen and `LIVE`. The
+actionable remainder is **28 keys in seven families**, the widest now 7 keys at own 1/7 → 5/7 (17 sites in 12 files).
+
+### What the rewrite broke, and why that is the fix and not a regression
+
+Rewriting `Invalid_withdraw_request` **closed an asymmetry** between the two seller API versions, and
+`tests/Unit/Ci/EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest.php` held two hand-written lines explaining it:
+
+```
+"v2/v3\tSellerController.php::withdraw_request\tleft only: invalid_withdraw_request"  => 'The lowercase spelling of one key. …'
+"v2/v3\tSellerController.php::withdraw_request\tright only: Invalid_withdraw_request" => 'The capitalised spelling: …:442, and its twin at :499. …'
+```
+
+With both sides saying `invalid_withdraw_request`, the census prints neither difference, and that register's
+`test_no_line_of_this_register_describes_a_difference_the_census_no_longer_reports` went red naming both lines. **Its
+own failure message states the remedy**: "A line goes away when the two sides are made to say one thing, which is
+usually the fix: delete it in the same commit." Both lines were deleted in this commit; that register is green again at
+42 tests / 93 assertions, down from 44 / 97 — the two lines were two data sets.
+
+This is the shape the eleventh pass paid two CI reds to learn, and this time it was caught **before** the commit, not
+by a job. The quoted-literal scan over `tests/` did NOT find it: the key sits inside a longer double-quoted census
+key, so `"Invalid_withdraw_request"` as a literal never matched. What found it was scanning the tests for the nine
+**files** the rewrite touches, by path and by basename. That scan is now part of the method: a rewrite's scan is over
+the old English text as a substring, the keys as quoted literals, AND the touched files by name.
+
+### Checks
+
+- `php -l` clean on all 9 changed source files; `git status --short resources/lang` **0** before and after every run.
+- The guard: **19 tests / 231 assertions**, 0 failures (was 19 / 221 — five rows asserted absent and five asserted
+  present).
+- **Tooth proved.** Reverting `SettingsIndexService.php` to `translate('Appearance')` failed the guard with
+  `'Appearance' is being asked for again where 'appearance' is the spelling translators wrote for more readers; this
+  call was corrected once already` at 19 tests / 227 assertions / 1 failure. Restored, `md5sum -c` passed and the guard
+  returned to 231 assertions.
+- The rewriter reported `files changed: 9`, `sites rewritten: 13`, `keys placed: 5 of 5`, both refusal lists empty.
+
+**Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.

@@ -113,7 +113,7 @@
                     <th>{{ translate('rule') }}</th>
                     <th>{{ translate('state') }}</th>
                     <th class="k-table__num">{{ translate('last_value') }}</th>
-                    <th>{{ translate('condition') }}</th>
+                    <th>{{ translate('Condition') }}</th>
                     <th>{{ translate('breaching_since') }}</th>
                     <th>{{ translate('fired_at') }}</th>
                     <th class="k-table__num">{{ translate('times_fired') }}</th>
@@ -165,7 +165,7 @@
                 <tr>
                     <th>{{ translate('rule') }}</th>
                     <th class="k-table__num">{{ translate('last_value') }}</th>
-                    <th>{{ translate('condition') }}</th>
+                    <th>{{ translate('Condition') }}</th>
                     <th>{{ translate('breaching_since') }}</th>
                     <th>{{ translate('held_at_the_last_evaluation') }}</th>
                     <th>{{ translate('must_hold_for') }}</th>

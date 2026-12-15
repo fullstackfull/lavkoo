@@ -101,7 +101,7 @@ class SettingsIndexService
                 ],
             ],
             [
-                'title'  => translate('Appearance'),
+                'title'  => translate('appearance'),
                 'module' => 'themes_and_addons',
                 'icon'   => 'sparkles',
                 'items'  => [

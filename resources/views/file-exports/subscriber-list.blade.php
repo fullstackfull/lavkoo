@@ -27,7 +27,7 @@
             <tr>
                 <td> {{translate('SL')}}	</td>
                 <td> {{translate('email_ID')}}</td>
-                <td> {{translate('subscription_Date')}}</td>
+                <td> {{translate('Subscription_Date')}}</td>
             </tr>
             @foreach ($data['subscription'] as $key=>$item)
                 <tr>

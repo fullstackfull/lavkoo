@@ -16,7 +16,7 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
   commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
-  twenty-four commits over twelve passes: the record of round 20's merge, the reader's list after it, and four passes that
+  twenty-six commits over thirteen passes: the record of round 20's merge, the reader's list after it, and four passes that
   took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
   and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
   pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
@@ -62,9 +62,18 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   design -- so they are pinned in `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES` with each change tabulated,
   under a test that fails if one moves quietly. **Owner question: who decides this wording?** Until it is answered these
   ten stay asked for as they are.
-  The backlog stands at 49 keys over 99 call sites in 76 files, of which ELEVEN -- these ten and `LIVE` -- are rows this
-  programme has decided not to move. The actionable remainder is 38 keys in eight families, the widest of them 10 keys at
-  own 0/7 -> 3/7 over 20 call sites in 16 files.
+  A thirteenth pass split the next family the same way: own 0/7 -> 3/7 was 10 keys, and FIVE moved -- `description_is_required`,
+  `Invalid_withdraw_request`, `condition`, `Appearance` and `subscription_Date`, 13 call sites in 9 files -- while five are
+  held as the same wording question, among them `tax_rate_is_required!`, which LOSES an exclamation mark where the twelfth
+  pass's refusal would have gained one. Moving `Invalid_withdraw_request` closed an asymmetry between the two seller API
+  versions, so the seller-API refusal register's two hand-written lines for it went stale and were deleted in the same
+  commit, which is what that register's own failure message asks for. The scan that found it was over the touched FILES by
+  name: the key sits inside a longer census key, so scanning for it as a quoted literal missed it, and a rewrite's scan now
+  has three parts, not two.
+  The backlog stands at 44 keys over 86 call sites in 68 files, of which SIXTEEN -- fifteen whose sibling would change the
+  English a reader sees, plus `LIVE` -- are rows this programme has decided not to move. **Owner question, now covering
+  fifteen rows: who decides this wording?** The actionable remainder is 28 keys in seven families, the widest of them 7 keys
+  at own 1/7 -> 5/7 over 17 call sites in 12 files.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,

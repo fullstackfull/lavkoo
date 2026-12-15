@@ -223,13 +223,6 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
             . '`$this->recordNotFound(code: \'order-details\', message: \'not_found\')` -- the key is the helper\'s argument, which the census cannot '
             . 'read. `RestAPI/v3/seller/RefundController:113-117` builds the same `order-details`/`not_found` 404 inline, and additionally narrows by '
             . 'the markets the token was granted (card #263).',
-        "v2/v3\tSellerController.php::withdraw_request\tleft only: invalid_withdraw_request" =>
-            'The lowercase spelling of one key. `RestAPI/v2/seller/SellerController::withdraw_request` refuses a withdrawal method the platform does '
-            . 'not offer vendors with `invalid_withdraw_request`; v3 refuses the same thing with the capitalised spelling in the next line. One key, '
-            . 'two cases: #298\'s family.',
-        "v2/v3\tSellerController.php::withdraw_request\tright only: Invalid_withdraw_request" =>
-            'The capitalised spelling: `RestAPI/v3/seller/SellerController::withdraw_request:442`, and its `withdraw_request_update` twin at :499. '
-            . 'Both versions ask `VendorWithdrawalMethod::offeredToVendors()`, so the check is on both sides.',
         "v2/v3\tOrderController.php::details\tright only: order_not_found" =>
             'One side refuses and the other answers nothing, which the census cannot tell apart. '
             . '`RestAPI/v3/seller/OrderController::details:214-222` asks whether the order is theirs AND in a market the token was granted, and 404s if '
