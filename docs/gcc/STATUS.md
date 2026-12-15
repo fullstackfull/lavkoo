@@ -16,7 +16,7 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
   commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
-  twenty commits over ten passes: the record of round 20's merge, the reader's list after it, and four passes that
+  twenty-two commits over eleven passes: the record of round 20's merge, the reader's list after it, and four passes that
   took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
   and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
   pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
@@ -44,6 +44,16 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   The comparison now runs against the invented text as well as the held one, which took the backlog 130 -> 128 before a
   call moved and to 74 after. Three keys of that family sit on the same path and all three survive it on their merits,
   which is the measurement that makes it a rule and not a blanket.
+  An eleventh pass closed the next family -- 20 keys over 40 call sites, all 20 the same gain for the same three readers --
+  and left the twenty-first where it was: `LIVE` is the text of a `badge bg-warning` at all three of its sites and
+  `.claude/rules/status.md` pins that badge by the shouted word, so the row stays in the census with its reason pinned
+  beside it and a test that fails if someone moves it quietly. The pass also learnt what the scan after a rewrite has to
+  be. Two tests went red in CI and neither could have been found by the scans used before: one reads a Blade file as TEXT
+  and asserts the KEY `total_earning` with a regular expression, which no rewrite of call sites can reach, and the other
+  asserts a FRAGMENT of a refusal sentence the 0/7 pass had changed two passes earlier, in a job that four pushes in a row
+  had cancelled before it could run. The scan is now over the old English text as a SUBSTRING, across every corrected pair
+  of all five families at once; 122 pairs change their English, 32 hits, two defects, the rest read and dismissed one by one.
+  The backlog stands at 54 keys over 109 call sites in 83 files.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,

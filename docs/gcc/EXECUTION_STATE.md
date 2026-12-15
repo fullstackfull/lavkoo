@@ -15996,3 +15996,128 @@ The two sibling guards that also mention snake_case were checked and neither is 
 enum's own keys, and the BNPL one its refusal codes. Both green.
 
 **Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
+
+## Round 21, eleventh pass — the 2/7 spelling family, a badge a project rule names, and the test that reads a view as text (card #319)
+
+The family at own 2/7 → 5/7 was the largest of the 74 keys the census still reported: **21 keys / 43 sites / 33 files**,
+measured with the same reflection harness as the three passes before it and checked against the guard's own census,
+which agreed exactly. Every one of the 21 is already read by `sa` and `ae` and reaches `bd`, `in` and `ks` only under
+the sibling, so all 21 are the same gain for the same three readers — the first family of this round where the answer
+to "which readers gain" is uniform across every row.
+
+**Twenty are corrected, over 40 call sites in 30 files**; the figures are the census's own, checked key by key before
+committing. Nine change what an English reader sees, all nine by letter case inside the sentence and none by its first
+letter:
+
+| asked | sibling | sites | English before | English after |
+| --- | --- | --- | --- | --- |
+| `company_name` | `Company_Name` | 8 | Company name | Company Name |
+| `Due_amount` | `Due_Amount` | 2 | Due amount | Due Amount |
+| `total_tax_amount` | `Total_Tax_Amount` | 2 | Total tax amount | Total Tax Amount |
+| `OTP_Verification` | `OTP_verification` | 1 | OTP Verification | OTP verification |
+| `Reset_Password` | `reset_password` | 1 | Reset Password | Reset password |
+| `create_blog` | `Create_Blog` | 1 | Create blog | Create Blog |
+| `edit_Blog` | `edit_blog` | 1 | Edit Blog | Edit blog |
+| `mobile_app` | `Mobile_App` | 1 | Mobile app | Mobile App |
+| `removed_successfully` | `Removed_Successfully` | 1 | Removed successfully | Removed Successfully |
+
+The other eleven leave the English identical.
+
+### The twenty-first row stays where it is, because a project rule names the word
+
+`LIVE` is the only row of the family left uncorrected. All three of its sites are the text of a badge:
+
+```
+<span class="badge bg-warning">{{ translate('LIVE') }}</span>
+```
+
+in `admin-views/app-builder/health.blade.php:100`, `admin-views/commerce/experiments.blade.php:77` and
+`admin-views/commerce/campaigns.blade.php:71`. `.claude/rules/status.md` — a rule checked into this repository and read
+at the start of every session — pins that badge by the shouted word:
+
+```
+UPCOMING
+bg-primary
+
+LIVE
+bg-warning
+```
+
+The sibling five locales hold is `live`, whose English is `Live`, so pointing the three calls at it would change the
+very word the rule names. The other remedy, giving `LIVE` its own text in the five locales that hold `live`, is
+WORDING, which belongs to the native reader and not to a branch, and this round has left `resources/lang` untouched on
+every commit. So the row stays in the census, counted in the ceiling, pinned in
+`SPELLINGS_A_PROJECT_RULE_NAMES_BY_THEIR_OWN_SPELLING` with the reason beside it, and
+`test_the_badge_word_a_project_rule_names_is_still_asked_for_in_its_own_spelling` fails if a later increment moves it
+quietly. That is the opposite shape to the other pins: the corrected rows are asserted ABSENT from the census, this one
+asserted PRESENT.
+
+### The lesson: a test can read a view as TEXT, where the census reads it as PHP
+
+Two tests went red, and **both were found by a CI job, not by my own scan.** The scan of the tenth pass had been
+narrowed — after a key scan returned 8,325 useless hits — to the ENGLISH TEXTS a rewrite changes, asserted as whole
+strings. That narrowing is what let these through:
+
+1. **`Tests\Feature\StaffScope\StaffPeopleScreensTest`** reads `earning.blade.php` with `file_get_contents` and
+   asserts, with a regular expression over the Blade SOURCE, that the guarded card contains `total_earning`. The 3/7
+   pass renamed that call to `total_Earning`. The census reads source with the PHP tokeniser and sees a `translate()`
+   argument; this test reads the same file as a string and sees a KEY — which no rewrite of call sites can reach,
+   because it is not a call. Read from run 49452551607's `Strict-mode staff scope and platform tests, MariaDB 11.4.2`,
+   and from `Staff scope tests, MariaDB 11.4.2`, which is the same test in the other shard.
+2. **`Tests\Feature\Cart\AQuantityTheCartTakesIsWholeUnitsTest`** asserts the cart's refusal CONTAINS
+   `'Minimum order quantity'`. The **0/7 pass — two passes before this one** — moved that call to
+   `Minimum_Order_Quantity`, whose English is `Minimum Order Quantity`. Twenty-six data sets red, identically on MySQL 8
+   and MariaDB 11.4.2. It had never been seen because `Checkout, payment and permission tests` was among the jobs
+   cancelled by the next push on **all four** previous runs of this round (49442725532, 49446060400, 49448197301,
+   49451716017). A whole-string scan could not find it either: the test asserts a FRAGMENT of a longer sentence.
+
+So the scan is now a **substring** scan over the old English text, run across every corrected pair of all five families
+at once — 122 pairs whose English changes, of which those two were the only defects. Its 32 hits were each read: seven
+in `PanelOrderDisplayTest` and one in `PanelPosOrderDisplayTest` match `'Shipping address'` but those pages ask for a
+third spelling, `shipping_address`, which no pass has moved (both files green in the 11,415-test run); five in
+`StorefrontStopNotificationsTest` match `Order status` inside `'Order status updated successfully!'`, a different key
+that nothing moved; seven `INVOICE` hits are constants and prose about invoices, not assertions on a rendered heading;
+and three are this programme's own records of what was moved.
+
+**Both the key scan and the whole-text scan are now known to be insufficient**, for reasons that are opposite: the key
+scan drowns because keys are ordinary words and column names, the whole-text scan misses because a test may assert a
+fragment or may read the view as text. The substring scan over the measured old texts is the one that finds both, and
+it is cheap because the set of changed texts is small and measured, not guessed.
+
+### Figures
+
+| | before | after |
+| --- | --- | --- |
+| census keys | 74 | 54 |
+| census call sites | 149 | 109 |
+| census files | 106 | 83 |
+| ceiling `SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE` | 74 | 54 |
+| floor `SPELLINGS_THE_CENSUS_MUST_STILL_FIND` | 50 | 35 |
+
+The clause's own docblock said "the backlog is 200 keys over 408 call sites in 267 files" — true when it was written,
+three passes stale. It now names the figure it stands at and all five corrected families with their sizes.
+
+What remains is **54 keys over 109 call sites in 83 files**, in nine families: 0/7→4/7 15 keys/20 sites; 0/7→3/7 10/20;
+1/7→5/7 7/17; 0/7→2/7 6/14; 2/7→3/7 6/11; 0/7→1/7 4/11; 3/7→4/7 3/10; 2/7→5/7 1/3 (`LIVE`); 2/7→4/7 1/1; 1/7→4/7 1/2.
+
+### Checks
+
+- `php -l` clean on all 30 changed source files; `git status --short resources/lang` **0** before and after every run.
+- The guard: **18 tests / 206 assertions**, 0 failures, with the new `LIVE` test among them.
+- **The tooth**: `app/Http/Requests/Admin/OperationalCosts/InvoiceRequest.php` reverted to `translate('company_name')`
+  → `'company_name' is being asked for again where 'Company_Name' is the spelling translators wrote for more readers`
+  / `Failed asserting that an array does not have the key 'company_name'`. Restored, `md5sum -c` OK, guard green again.
+- **The cost-screen collision did NOT recur**: `tests/Unit/OperationalCosts` is **229 tests / 833 assertions** green,
+  because the tenth pass had already widened `AdminSourceHygieneTest`'s pattern to any letter case. Checked, not assumed.
+- `tests/Feature/Cart` **69/249**, `tests/Feature/Refund` **100/316**, `StaffPeopleScreensTest` **34/191**,
+  `StorefrontThemeAppCompatibilityTest` **8/35** — all green after the fixes.
+- Running the whole of `tests/Feature/StaffScope` in ONE process reports 16 risky-as-failure results in
+  `StaffSliceSixScreensTest` ("did not remove its own error handlers"). That file alone is **42/268 green**, and the CI
+  job that covers it reported only the one real failure, so it is an order-dependent artifact of a single-process run
+  over the whole directory and not this change: this pass touched neither that file nor anything it reads.
+- The rewrite rewrote one TEST file by design — `StorefrontThemeAppCompatibilityTest` computes its expectation with
+  `translate('app')`, so the key had to follow the view's, or the comparison would break in every locale where the two
+  spellings differ. `tests` is one of the four roots the census and the rewriter both read, which is why that followed
+  automatically and the two above did not.
+
+**Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
