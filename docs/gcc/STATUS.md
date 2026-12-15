@@ -16,7 +16,7 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
   commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
-  fourteen commits over nine passes: the record of round 20's merge, the reader's list after it, and four passes that
+  nineteen commits over ten passes: the record of round 20's merge, the reader's list after it, and four passes that
   took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
   and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
   pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
@@ -37,7 +37,13 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   backlog 200 -> 180 before a call moved and to 130 after. Four of the eighth pass's own corrections would not be
   proposed under it -- including `'Delivery Man'` -> `'Deliveryman'` AND `'Deliveryman'` -> `'Delivery Man'`, proposed in
   the same increment -- and they stay corrected, recorded and not endorsed, because reverting would take five languages
-  back.
+  back. A tenth pass took the largest family left -- 54 keys over 125 call sites where three of the five non-Latin locales
+  read their own language and two read the humanised English key -- and found the rule failing at the one place it had
+  stopped looking: it treated a key `en` holds no text for as a reader with nothing to lose, when `translate()` shows that
+  reader `ucfirst()` of the key, so `place_order` reads 'Place order' and the sibling the files hold reads 'place Order'.
+  The comparison now runs against the invented text as well as the held one, which took the backlog 130 -> 128 before a
+  call moved and to 74 after. Three keys of that family sit on the same path and all three survive it on their merits,
+  which is the measurement that makes it a rule and not a blanket.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,

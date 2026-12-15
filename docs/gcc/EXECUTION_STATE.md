@@ -15879,3 +15879,103 @@ were data sets. The four surfaces the rewrite can reach (`tests/Unit`, `tests/Fe
 skipped** in 18 m 34 s on SQLite, with `resources/lang` unchanged before and after. The four gates on both commits:
 leak-guard, arabic-review-guard, `language-files-unchanged` and the documentation-only check all green, the last
 answering `false`. `check_citations.php`: **0 unresolved of 9,263 followed**.
+
+## Round 21, tenth pass — the 3/7 spelling family, and a reader with no text of their own still has a capital (card #318)
+
+**The family.** After the ninth pass the census stood at **130 keys over 276 call sites in 184 files**, in eleven groups
+by how many of the five non-Latin locales read their own language before and after. The largest was **own 3/7 -> 5/7,
+55 keys**: the asked spelling is three locales' own language and the sibling translators wrote is all five, so TWO
+readers of `sa`, `ae`, `bd`, `in` or `ks` are shown the humanised English key at each call site while the other three
+read theirs. Measured row by row, the two are the same two every time: in all 54, `sa`, `ae` and `ks` already read their
+own language and **`bd` and `in` are the readers who gain it** -- Bengali and Hindi, at every one of the 125 sites. It was measured with the reflection harness the eighth pass built -- boot Laravel, `require_once` the
+guard, `newInstanceWithoutConstructor()`, `setAccessible(true)` on the private methods -- so the guard's own file was
+never edited to take a measurement, and the harness and the guard agreed exactly: 130 keys, 276 sites.
+
+**What the English-impact measurement found.** 23 of the 55 change nothing an English reader can see: the two spellings
+are held with the same text, so only the key moves. 31 change the case of a letter inside the sentence and nothing else
+-- 'Save changes' to 'Save Changes', 'Order Id' to 'Order ID', 'Method Name' to 'Method name'. **One did not belong**,
+and it is this pass's finding.
+
+**A key with no English text is not a reader with nothing to lose.** `readsTheSameToAnEnglishReader` opened with a
+branch for the case where `en` holds no text under the asked spelling:
+
+```php
+if ($shownToday === null) {
+    return preg_match('/[A-Za-z]/', $sibling) === 1;
+}
+```
+
+and its docblock said "A key with no English text is shown the humanised key, so that reader has nothing to lose". That
+is false. `translate()` does not show them the key. `getOrPutTranslateMessageValueByKey` builds
+`ucfirst(str_replace('_', ' ', removeSpecialCharacters($key)))` **before** it knows whether the key is known, and
+returns it from both branches that find it is not -- so the reader of a key no file holds is shown a sentence that
+always begins with a CAPITAL. `place_order` reads **'Place order'** today. Its sibling `place_Order` is held as **'place
+Order'**. That is the second of the four shapes the same docblock names as load-bearing -- 'Add Fund' and 'add Fund' are
+the same words and only one of them is a label -- and the branch waved it through on the grounds that a missing text
+cannot be worsened.
+
+So the branch is gone. A new private `theTextTranslateInventsFor()` mirrors `removeSpecialCharacters` and the `ucfirst`
+character for character, the caller passes what the reader is shown -- held or invented -- and the one comparison judges
+both:
+
+```php
+$shownToday = $textsByLocale['en'][$lookup] ?? $this->theTextTranslateInventsFor($lookup);
+if (!$this->readsTheSameToAnEnglishReader($shownToday, $english)) {
+```
+
+**What the tightening dropped, and what it kept.** Two rows, measured by re-implementing the clause twice and diffing --
+the reimplementation reproduced the guard exactly at 130/276 before it was trusted at 128/274:
+
+| asked | sibling | shown today | after | why it is refused |
+| --- | --- | --- | --- | --- |
+| `place_order` | `place_Order` | 'Place order' | 'place Order' | the first letter's case, in a label |
+| `category  is required!` | `Category_is_required!` | 'Category  is required!' | 'Category is required!' | a doubled space inside the text |
+
+Three keys of the family sit on the same path and **all three survive it on their merits**, which is the measurement
+that says the tightening is a rule and not a blanket: `Please_note` invents 'Please note' and `please_note` is held as
+'Please note'; `always` invents 'Always' and `Always` is held as 'Always'; `canonical_url` invents 'Canonical url' and
+`canonical_URL` is held as 'Canonical URL', which differs inside the text and not at its first letter. Two new tests
+plant both sides: `test_a_sibling_that_lowercases_the_first_letter_of_an_invented_english_text_is_left_alone` with the
+real `place_order` pair, and `test_a_key_with_no_english_text_is_reported_when_its_sibling_says_what_the_invented_text_says`
+with the real `always` pair, so the clause cannot be read as refusing every key `en` does not hold.
+
+**The rewrite.** **54 keys over 125 `translate()` call sites in 97 files**, by the same regex as the eighth and ninth
+passes -- `(translate\(\s*)` + the quoted key + `(\s*[),])`, both quote characters -- and **every key's rewritten count
+was checked against the census's count for it before anything was committed**. All 54 matched. That check exists
+because the ninth pass rewrote two docblocks that recorded history: the census reads ordinary PHP with the tokeniser and
+never sees a key quoted in a comment, while a regex does. This time the trap caught nothing, which is the point of
+keeping it.
+
+| | before | after |
+| --- | --- | --- |
+| census, keys | 130 | **74** |
+| census, call sites | 276 | **149** |
+| census, files | 184 | **106** |
+| ceiling | 130 | **74** |
+| floor | 100 | **50** |
+
+**Three tests had to follow the views, and two did not.** `PanelInvoiceTest` locates each address block of the printed
+invoice by its heading, and the two invoice templates were the only files in the tree asking for `Shipping_address`:
+its six `'Shipping address'` locators are now `'Shipping Address'`, and the eight failures that named them are green.
+`PanelOrderDisplayTest` was **not** touched and stays green, because the order-details pages ask for a THIRD spelling,
+`shipping_address`, which `en` holds as 'shipping address' and which no sibling of this family reaches.
+`TheTwoTillsSearchTheirOwnShelfAlikeTest` asserts 'No Product Found' and is green without a change, because the two
+search PARTIALS already asked for `No_Product_Found` and only the two till index pages were corrected. The other two
+test files the rewriter touched are its own call sites moving with the views they assert on:
+`AdminSalesChannelsHubTest` (`e(translate('Disabled'))`) and `StorefrontOrderPagesTest`
+(`translate('shipping_Address')`).
+
+**What the scan of `tests/` actually required.** A plain substring search over the 54 keys and the 31 changed texts
+returned **8,325 mentions in 1,104 files** and was useless: `currency`, `sku`, `disabled`, `icon`, `direction` and
+`total_earning` are column names and array keys everywhere in this suite. Narrowed to the needle as a whole quoted
+literal it was 1,242, and narrowed again to lines that assert rendered text or belong to a CI refusal register, **17**
+-- of which 13 were columns, payload keys or HTML attributes, 2 were the rewriter's own work, and 2 were the real ones
+above. The lesson for the next family: scan for the ENGLISH TEXTS THAT CHANGE, not for the keys. Only 31 of the 54
+changed one, and both true findings were in that set.
+
+**The tooth.** `resources/views/admin-views/operational-costs/contracts/index.blade.php` was reverted to
+`translate('currency')`; the guard failed with `'currency' is being asked for again where 'Currency' is the spelling
+translators wrote for more readers` / `Failed asserting that an array does not have the key 'currency'`. Restored, and
+`md5sum -c` answered OK.
+
+**Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
