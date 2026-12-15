@@ -8,7 +8,7 @@
 @endphp
 <x-k.card :title="$account->name" class="h-100">
     <x-slot:actions>
-        <x-k.badge :tone="$account->enabled ? 'success' : 'neutral'">{{ $account->enabled ? translate('enabled') : translate('disabled') }}</x-k.badge>
+        <x-k.badge :tone="$account->enabled ? 'success' : 'neutral'">{{ $account->enabled ? translate('enabled') : translate('Disabled') }}</x-k.badge>
         <x-k.badge :tone="$writeState->tone()">{{ translate($writeState->labelKey()) }}</x-k.badge>
     </x-slot:actions>
 

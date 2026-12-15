@@ -54,7 +54,7 @@ class ReportExports
             $this->filename('invoices', $filters->from, $filters->to),
             [
                 translate('id'), translate('invoice_number'), translate('company_code'), translate('company_name'), translate('invoice_kind'), translate('status'),
-                translate('invoice_date'), translate('period_start'), translate('period_end'), translate('currency'), translate('subtotal'), translate('tax_total'),
+                translate('invoice_date'), translate('period_start'), translate('period_end'), translate('Currency'), translate('subtotal'), translate('tax_total'),
                 translate('total'), translate('possible_duplicate_of'), translate('approved_at'), translate('seller'),
             ],
             $this->download->limited($this->invoiceRows($filters), translate('export_stops_here_more_rows_exist')),
@@ -72,7 +72,7 @@ class ReportExports
                 translate('key'), translate('name'), translate('date'), translate('sales_channel'), translate('provider'), translate('state'), translate('orders'), translate('units'),
                 translate('revenue'), translate('estimated_cost'), translate('actual_cost'), translate('disputed_cost'), translate('estimated_profit'), translate('estimated_margin'),
                 translate('actual_profit'), translate('actual_margin'), translate('missing_costs'), translate('pending_actual_costs'),
-                translate('sales_with_gaps_estimated'), translate('sales_with_gaps_actual'), translate('currency'),
+                translate('sales_with_gaps_estimated'), translate('sales_with_gaps_actual'), translate('Currency'),
                 translate('disputed_costs_count'), translate('incomplete_no_exchange_rate'), translate('unconverted_revenue_amounts'), translate('unconverted_cost_entries'),
                 translate('currencies_without_a_rate'),
             ],
@@ -89,7 +89,7 @@ class ReportExports
             [
                 translate('id'), translate('date'), translate('seller'), translate('subject_type'), translate('subject_id'), translate('order'), translate('channel_order'),
                 translate('sales_channel'), translate('account'), translate('provider'), translate('component'), translate('cost_class'), translate('state'), translate('effective'),
-                translate('amount'), translate('currency'), translate('base_amount'), translate('base_currency'), translate('missing_reason'), translate('source'),
+                translate('amount'), translate('Currency'), translate('base_amount'), translate('base_currency'), translate('missing_reason'), translate('source'),
                 translate('contract'), translate('contract_version'), translate('allocation'), translate('reference'), translate('approved_at'), translate('note'),
             ],
             $this->download->limited($this->entryRows($filters), translate('export_stops_here_more_rows_exist')),

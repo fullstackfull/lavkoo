@@ -71,7 +71,7 @@
                         <input class="form-control" type="date" id="period_end" name="period_end" value="{{ old('period_end') }}">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label" for="currency">{{ translate('currency') }}</label>
+                        <label class="form-label" for="currency">{{ translate('Currency') }}</label>
                         <input class="form-control" id="currency" name="currency" value="{{ old('currency') }}" maxlength="8" required dir="ltr">
                     </div>
                     <div class="col-md-3">

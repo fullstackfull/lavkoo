@@ -60,9 +60,9 @@ class PanelInvoiceTest extends PanelAddressTestCase
     {
         $html = $this->invoice($view, $this->orderWithCopies($this->legacySnapshot(), $this->legacySnapshot(['zip' => '', 'address' => 'Billing St 9'])));
 
-        $this->assertSame(['Name : Sara Alharbi', 'Phone : 0551234567', 'City / Zip : الرياض 12211', 'Address : King Fahd Rd 12'], $this->block($html, 'Shipping address'));
+        $this->assertSame(['Name : Sara Alharbi', 'Phone : 0551234567', 'City / Zip : الرياض 12211', 'Address : King Fahd Rd 12'], $this->block($html, 'Shipping Address'));
         $this->assertSame(['Name : Sara Alharbi', 'Phone : 0551234567', 'City / Zip : الرياض', 'Address : Billing St 9'], $this->block($html, 'Billing address'), 'a blank ZIP leaves nothing dangling');
-        $this->assertSame('(Home)', $this->heading($html, 'Shipping address'));
+        $this->assertSame('(Home)', $this->heading($html, 'Shipping Address'));
     }
 
     #[DataProvider('invoices')]
@@ -72,7 +72,7 @@ class PanelInvoiceTest extends PanelAddressTestCase
 
         $html = $this->invoice($view, $this->orderWithCopies($this->unifiedSnapshot($this->ids), $this->unifiedSnapshot($this->ids)));
 
-        foreach (['Shipping address', 'Billing address'] as $heading) {
+        foreach (['Shipping Address', 'Billing address'] as $heading) {
             $this->assertSame(
                 ['Name : Sara Alharbi', 'Phone : 0551234567', 'Region : Riyadh', 'City : Riyadh', 'District : Al Olaya', 'National Address : RAGI2929', 'Address : King Fahd Rd 12'],
                 $this->block($html, $heading),
@@ -87,7 +87,7 @@ class PanelInvoiceTest extends PanelAddressTestCase
 
         $html = $this->invoice($view, $this->orderWithCopies($this->unifiedSnapshot($this->ids, ['zip' => '12211'])));
 
-        $this->assertContains('Zip code : 12211', $this->block($html, 'Shipping address'));
+        $this->assertContains('Zip code : 12211', $this->block($html, 'Shipping Address'));
     }
 
     #[DataProvider('invoices')]
@@ -97,8 +97,8 @@ class PanelInvoiceTest extends PanelAddressTestCase
 
         $html = $this->invoice($view, $this->orderWithCopies($bare, $bare));
 
-        $this->assertSame(['Name : Sara Alharbi', 'Phone : 0551234567', 'City / Zip : الرياض', 'Address : King Fahd Rd 12'], $this->block($html, 'Shipping address'));
-        $this->assertSame('', $this->heading($html, 'Shipping address'), 'no empty brackets after the heading');
+        $this->assertSame(['Name : Sara Alharbi', 'Phone : 0551234567', 'City / Zip : الرياض', 'Address : King Fahd Rd 12'], $this->block($html, 'Shipping Address'));
+        $this->assertSame('', $this->heading($html, 'Shipping Address'), 'no empty brackets after the heading');
         $this->assertSame('', $this->heading($html, 'Billing address'));
     }
 

@@ -28,7 +28,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label class="mb-2">{{ translate('first_Name') }}<span class="text-danger">*</span> </label>
-                                        <input type="text" value="{{ $deliveryMan['f_name'] }}" name="f_name"  data-required-msg="{{translate('first_name_field_is_required')}}"
+                                        <input type="text" value="{{ $deliveryMan['f_name'] }}" name="f_name"  data-required-msg="{{translate('first_Name_field_is_required')}}"
                                                class="form-control" placeholder="{{ translate('new_delivery_man') }}" required data-maxlength="50">
                                         <div class="d-flex justify-content-end">
                                             <span class="text-body-light">0/50</span>

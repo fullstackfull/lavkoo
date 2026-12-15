@@ -105,7 +105,7 @@ class ProductListController extends Controller
         return self::getProductsListPage(
             request: $request,
             pageType: 'featured',
-            pageTitle: translate('Featured_Products'),
+            pageTitle: translate('featured_Products'),
             metaData: $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'featured-products'])
         );
     }
@@ -140,7 +140,7 @@ class ProductListController extends Controller
         return self::getProductsListPage(
             request: $request,
             pageType: 'best-selling',
-            pageTitle: translate('Best_Selling_Products'),
+            pageTitle: translate('best_Selling_Products'),
             metaData: $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'best-selling-products'])
         );
     }
@@ -151,7 +151,7 @@ class ProductListController extends Controller
         return self::getProductsListPage(
             request: $request,
             pageType: 'top-rated',
-            pageTitle: translate('Top_Rated_Products'),
+            pageTitle: translate('top_Rated_Products'),
             metaData: $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'top-rated-products'])
         );
     }

@@ -1,7 +1,7 @@
 @php
     $auctionWalletCards = [
         [
-            'label' => translate('Total_Earning'),
+            'label' => translate('total_Earning'),
             'amount' => $dashboardData['auction_total_earning'] ?? 0,
             'image' => 'public/assets/back-end/img/auction-total-earning.png',
         ],
@@ -16,7 +16,7 @@
             'image' => 'public/assets/back-end/img/shipping_method.png',
         ],
         [
-            'label' => translate('Withdrawable_Balance'),
+            'label' => translate('withdrawable_balance'),
             'amount' => $dashboardData['auction_withdrawable_balance'] ?? 0,
             'image' => 'public/assets/back-end/img/balance.png',
         ],
@@ -26,7 +26,7 @@
             'image' => 'public/assets/back-end/img/withdraw.png',
         ],
         [
-            'label' => translate('Commission_Given'),
+            'label' => translate('commission_Given'),
             'amount' => $dashboardData['auction_total_commission_given'] ?? 0,
             'image' => 'public/assets/back-end/img/tcg.png',
         ],

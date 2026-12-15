@@ -74,7 +74,7 @@ class InvoiceRequest extends FormRequest
             'invoice_date' => translate('invoice_date'),
             'period_start' => translate('period_start'),
             'period_end' => translate('period_end'),
-            'currency' => translate('currency'),
+            'currency' => translate('Currency'),
             'subtotal' => translate('subtotal'),
             'tax_total' => translate('tax_total'),
             'total' => translate('total'),

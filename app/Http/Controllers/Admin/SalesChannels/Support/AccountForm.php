@@ -276,7 +276,7 @@ final class AccountForm
         return [
             'name' => translate('account_name'),
             'external_account_id' => translate('seller_id_at_the_channel'),
-            'currency' => translate('currency'),
+            'currency' => translate('Currency'),
             'execution_policy' => translate('when_no_rule_matches'),
             'environment' => translate('environment'),
             'seller_id' => translate('seller_id_platform_is_zero'),

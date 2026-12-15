@@ -44,8 +44,8 @@ class BrandAddRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => translate('the_name_field_is_required'),
-            'name.0.required' => translate('the_name_field_is_required'),
+            'name.required' => translate('The_name_field_is_required'),
+            'name.0.required' => translate('The_name_field_is_required'),
             'name.0.unique' => translate('The_brand_has_already_been_taken'),
             'image.required' => translate('the_image_is_required'),
             'image.mimes' => translate('brand_image_must_be_jpg_jpeg_png_webp'),

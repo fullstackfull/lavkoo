@@ -40,7 +40,7 @@
                         </select>
                     </div>
                     <div class="col-sm-4">
-                        <label class="form-label fs-12" for="recaptcha-site-key">{{ translate('site_key') }}</label>
+                        <label class="form-label fs-12" for="recaptcha-site-key">{{ translate('site_Key') }}</label>
                         <input id="recaptcha-site-key" name="site_key" class="form-control" maxlength="191"
                                value="{{ old('site_key', $recaptcha['site_key'] ?? '') }}">
                     </div>

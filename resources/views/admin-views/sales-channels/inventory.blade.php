@@ -72,7 +72,7 @@
                 <form method="GET" action="{{ route('admin.sales-channels.inventory.index') }}" class="row g-2 align-items-end">
                     <input type="hidden" name="location" value="{{ $selected->id }}">
                     <div class="col-md-4">
-                        <label class="form-label fs-12" for="stock-sku">{{ translate('sku') }}</label>
+                        <label class="form-label fs-12" for="stock-sku">{{ translate('SKU') }}</label>
                         <input class="form-control form-control-sm" id="stock-sku" name="sku" value="{{ $sku }}">
                     </div>
                     <div class="col-md-3 d-flex gap-2">
@@ -86,7 +86,7 @@
                 <div class="k-table-wrap table-responsive">
                     <table class="k-table">
                         <thead><tr>
-                            <th>{{ translate('sku') }}</th><th>{{ translate('product') }}</th>
+                            <th>{{ translate('SKU') }}</th><th>{{ translate('product') }}</th>
                             <th class="k-table__num">{{ translate('available') }}</th><th class="k-table__num">{{ translate('held_by_open_orders') }}</th>
                             <th class="k-table__num">{{ translate('held_by_store_orders') }}</th><th class="k-table__num">{{ translate('net_to_offer') }}</th>
                             @if ($selected->provider === null)

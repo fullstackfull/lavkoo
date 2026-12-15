@@ -68,7 +68,7 @@
                 <table class="k-table">
                     <thead><tr>
                         <th>{{ translate('company_name') }}</th><th>{{ translate('kind_of_company') }}</th><th>{{ translate('version') }}</th><th>{{ translate('status') }}</th>
-                        <th>{{ translate('currency') }}</th><th>{{ translate('validity') }}</th><th class="k-table__num">{{ translate('price_rules') }}</th><th>{{ translate('books_of') }}</th><th></th>
+                        <th>{{ translate('Currency') }}</th><th>{{ translate('validity') }}</th><th class="k-table__num">{{ translate('price_rules') }}</th><th>{{ translate('books_of') }}</th><th></th>
                     </tr></thead>
                     <tbody>
                     @forelse ($contracts as $contract)

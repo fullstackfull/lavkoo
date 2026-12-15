@@ -10,7 +10,7 @@
 <div class="border rounded p-2 mb-2" data-return-line="{{ $line->id }}">
     <div class="fs-12 fw-semibold text-break">{{ $line->title ?: $line->external_line_id }}</div>
     <div class="fs-12 text-muted">
-        {{ translate('sku') }}: {{ $line->sku ?? '—' }} · {{ translate('returned') }}: {{ $line->quantity_returned }}
+        {{ translate('SKU') }}: {{ $line->sku ?? '—' }} · {{ translate('returned') }}: {{ $line->quantity_returned }}
         · {{ translate('restocked_units') }}: {{ $standing['decisions']->sum('units_restocked') }} · {{ translate('written_off_units') }}: {{ $standing['decisions']->sum('units_written_off') }}
         @if ($line->refunded_total !== null) · {{ translate('refunded') }}: <span class="k-num">{{ CostFormat::amount($line->refunded_total, $line->currency) }}</span>@endif
     </div>

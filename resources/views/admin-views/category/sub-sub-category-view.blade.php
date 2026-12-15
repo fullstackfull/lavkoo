@@ -51,7 +51,7 @@
                                 <thead>
                                 <tr>
                                     <th>{{ translate('SL') }}</th>
-                                    <th>{{ translate('icon') }}</th>
+                                    <th>{{ translate('Icon') }}</th>
                                     <th>{{ translate('sub_sub_category_name') }}</th>
                                     <th>{{ translate('sub_category_name') }}</th>
                                     <th>{{ translate('category_name') }}</th>

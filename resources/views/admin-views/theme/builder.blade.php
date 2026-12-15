@@ -837,7 +837,7 @@
                 upload: @json(translate('upload')),
                 library: @json(translate('library')),
                 clear: @json(translate('clear')),
-                uploading: @json(translate('uploading')),
+                uploading: @json(translate('Uploading')),
                 emptyLibrary: @json(translate('no_images_uploaded_yet')),
                 noLinkedBanner: @json(translate('no_linked_banner_use_the_image_below')),
                 manageBanners: @json(translate('manage_banners_in_banner_setup')),

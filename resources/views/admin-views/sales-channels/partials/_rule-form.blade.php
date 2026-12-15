@@ -67,7 +67,7 @@
                 @include('admin-views.sales-channels.partials._product-picker', ['id' => $prefix . 'product', 'name' => 'product_id', 'label' => translate('product_any_when_empty'), 'value' => $value('product_id'), 'error' => $error('product_id')])
             </div>
             <div class="col-md-2">
-                <label class="form-label fs-12" for="{{ $prefix }}sku">{{ translate('sku') }}</label>
+                <label class="form-label fs-12" for="{{ $prefix }}sku">{{ translate('SKU') }}</label>
                 <input class="form-control form-control-sm" id="{{ $prefix }}sku" name="sku" maxlength="191" value="{{ $value('sku') }}">
             </div>
             <div class="col-md-3">

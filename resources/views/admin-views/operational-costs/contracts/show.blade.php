@@ -42,7 +42,7 @@
                         <dd class="col-sm-8" dir="ltr">{{ $contract->provider_code }}</dd>
                         <dt class="col-sm-4">{{ translate('contract_reference') }}</dt>
                         <dd class="col-sm-8">{{ $contract->reference ?? '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('currency') }}</dt>
+                        <dt class="col-sm-4">{{ translate('Currency') }}</dt>
                         <dd class="col-sm-8">{{ $contract->currency }}</dd>
                         <dt class="col-sm-4">{{ translate('validity') }}</dt>
                         <dd class="col-sm-8 k-num">{{ $contract->effective_from->toDateString() }} → {{ $contract->effective_to?->toDateString() ?? translate('open_ended') }}</dd>

@@ -46,21 +46,22 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * The backlog of the third clause, measured on this tree with the spellings below already corrected.
      *
      * A CEILING, never a target: lower it when a family of calls is corrected, and never raise it. The figure is keys, not call sites --
-     * 276 sites in 184 files sit behind it. It stood at 358, then 200, and it has fallen for the same two reasons both times: the sibling
-     * rule got stricter, and a family was corrected. Of the 70 rows this increment took off, 20 left because the sibling's English is not
-     * today's text (`readsTheSameToAnEnglishReader` below), which is a stricter rule and not work done, and the other 50 are the family at
-     * own 4/7 pinned below, corrected over 102 call sites in 66 files.
+     * 149 sites in 106 files sit behind it. It stood at 358, then 200, then 130, and it has fallen for the same two reasons every time: the
+     * sibling rule got stricter, and a family was corrected. Of the 56 rows this increment took off, 2 left because the English reader of a
+     * key no file holds is shown an invented sentence and not nothing (`readsTheSameToAnEnglishReader` below), which is a stricter rule and
+     * not work done, and the other 54 are the family at own 3/7 pinned below, corrected over 125 call sites in 97 files.
      */
-    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 130;
+    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 74;
 
     /**
      * The floor under the same census, so a scan that has stopped reading the tree fails instead of passing the ceiling.
      *
-     * A collapsed scan answers 0, not a figure near the backlog, so this sits below the measured 130 with room for one partial pass. It is
+     * A collapsed scan answers 0, not a figure near the backlog, so this sits below the measured 74 with room for one partial pass. It is
      * lowered deliberately, in the increment that lowers the ceiling and for the same written reason: it was 300 while the backlog was
-     * 358, then 150 at 200, and tightening the sibling rule twice over has taken the census under each figure in turn.
+     * 358, then 150 at 200, then 100 at 130, and tightening the sibling rule three times over has taken the census under each figure in
+     * turn.
      */
-    private const SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 100;
+    private const SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 50;
 
     /**
      * Corrected in the increment that wrote the third clause, widest reach first, and pinned so a revert fails by name.
@@ -220,6 +221,79 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'this_store_availability_option_allows_you_to_show_or_hide_your_store_and_its_products_from_customers.' => 'this_store_availability_option_allows_you_to_show_or_hide_your_store_and_its_products_from_customers',
     ];
 
+    /**
+     * The family corrected in the increment that closed it: the keys the census found at own 3/7, pinned so a revert fails by name.
+     *
+     * The asked spelling is three of the five non-Latin locales' own language and the sibling translators wrote is all five, so TWO
+     * readers of `sa`, `ae`, `bd`, `in` or `ks` are shown the humanised English key at each of these call sites while the other three read
+     * their language. 54 keys over 125 `translate()` call sites in 97 files. Widest reach first.
+     *
+     * This is the quietest family of the three. 23 of the 54 change nothing an English reader can see -- the two spellings are held with
+     * the same text, so only the key moves -- and the other 31 change the case of a letter inside the sentence and nothing else: 'Save
+     * changes' to 'Save Changes', 'Order Id' to 'Order ID', 'Method Name' to 'Method name'. None of the 54 changes punctuation, and none
+     * changes the case of its FIRST letter, which the rule below refuses. Two keys the census proposed are not here for exactly that
+     * reason, and they are the measurement this increment is built on: `place_order`, whose sibling `place_Order` is held as 'place Order'
+     * where the reader is shown 'Place order' today, and `category  is required!`, whose doubled space the sibling does not carry.
+     *
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
+     */
+    private const SPELLINGS_THE_THREE_SEVENTH_FAMILY_CORRECTED = [
+        'currency' => 'Currency',
+        'sku' => 'SKU',
+        'disabled' => 'Disabled',
+        'the_name_field_is_required' => 'The_name_field_is_required',
+        'save_changes' => 'save_Changes',
+        'Shipping_address' => 'shipping_Address',
+        'End_date' => 'End_Date',
+        'INVOICE' => 'Invoice',
+        'Method_Name' => 'method_name',
+        'No_product_found' => 'No_Product_Found',
+        'Order_Id' => 'Order_ID',
+        'Payment_info' => 'Payment_Info',
+        'Seo_section' => 'seo_section',
+        'Shipping_fee' => 'shipping_Fee',
+        'Start_date' => 'Start_Date',
+        'add_new_vendor' => 'add_new_Vendor',
+        'amount_cannot_be_empty_or_zero' => 'Amount_cannot_be_empty_or_zero',
+        'change_Password' => 'change_password',
+        'current_balance' => 'Current_Balance',
+        'icon' => 'Icon',
+        'low_stock' => 'Low_Stock',
+        'total_earning' => 'total_Earning',
+        'Add_New_Customer' => 'Add_new_Customer',
+        'Add_New_Method' => 'add_New_Method',
+        'Best_Selling_Products' => 'best_Selling_Products',
+        'Commission_Given' => 'commission_Given',
+        'Dear' => 'dear',
+        'Digital_Payments' => 'digital_Payments',
+        'Featured_Products' => 'featured_Products',
+        'First_Name' => 'first_Name',
+        'Last_Name' => 'last_Name',
+        'Order_status' => 'Order_Status',
+        'Please_note' => 'please_note',
+        'Purchase_Code' => 'purchase_code',
+        'Restock_Product_List' => 'restock_product_List',
+        'Sort_by_newest' => 'Sort_By_Newest',
+        'Sort_by_oldest' => 'Sort_By_Oldest',
+        'Title_is_required' => 'title_is_required',
+        'Top_Rated_Products' => 'top_Rated_Products',
+        'Total_Earning' => 'total_Earning',
+        'Withdraw_Method_List' => 'withdraw_method_list',
+        'Withdrawable_Balance' => 'withdrawable_balance',
+        'all_orders' => 'all_Orders',
+        'always' => 'Always',
+        'canonical_url' => 'canonical_URL',
+        'direction' => 'Direction',
+        'first_name_field_is_required' => 'first_Name_field_is_required',
+        'most_favorite' => 'Most_Favorite',
+        'remove_image' => 'Remove_image',
+        'search_products' => 'Search_Products',
+        'shop_logo' => 'Shop_Logo',
+        'site_key' => 'site_Key',
+        'tax_number' => 'Tax_Number',
+        'uploading' => 'Uploading',
+    ];
+
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
     {
         $mismatched = $this->keysWhoseSpellingNobodyWrote(
@@ -276,7 +350,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         );
 
         $corrected = array_merge(self::SPELLINGS_THIS_BRANCH_CORRECTED, self::SPELLINGS_THE_ZERO_FAMILY_CORRECTED,
-            self::SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED);
+            self::SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_THREE_SEVENTH_FAMILY_CORRECTED);
 
         foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
@@ -392,6 +466,46 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $this->assertSame([], $costly, 'the census reported a sibling whose English text is another language; the key it is asked for'
             . ' today may be a bare sign, but showing an English reader Arabic costs them more than the humanised key does');
+    }
+
+    public function test_a_sibling_that_lowercases_the_first_letter_of_an_invented_english_text_is_left_alone(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['place_order' => ['a/planted/file.php']],
+            textsByLocale: [
+                // Measured, not imagined: `en` holds no `place_order`, so `translate()` invents 'Place order' and shows the English reader
+                // that. The sibling the files hold is 'place Order'. The two are the same words, so the loose comparison calls them one
+                // spelling, and the reader loses the capital a label begins with -- which is the same shape as 'Add Fund' and 'add Fund'.
+                'en' => ['place_Order' => 'place Order'],
+                'sa' => ['place_order' => 'تقديم الطلب', 'place_Order' => 'تقديم الطلب'],
+                'ae' => ['place_order' => 'تقديم الطلب', 'place_Order' => 'تقديم الطلب'],
+                'bd' => ['place_Order' => 'অর্ডার করুন'],
+                'in' => ['place_Order' => 'ऑर्डर करें'],
+            ],
+        );
+
+        $this->assertSame([], $costly, 'the census reported a sibling that lowercases the first letter of the text an English reader is'
+            . ' shown today; a key no file holds is not shown the key, it is shown ucfirst() of it, so that capital is theirs to lose');
+    }
+
+    public function test_a_key_with_no_english_text_is_reported_when_its_sibling_says_what_the_invented_text_says(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['always' => ['a/planted/file.php']],
+            textsByLocale: [
+                // The other side of the same measurement, so the clause above cannot be read as refusing every key with no English text:
+                // `always` invents 'Always', which is exactly what the files hold under `Always`, so that reader sees the same sentence
+                // either way while `bd` gains its own language. Three keys of the 3/7 family are on this path and all three are here.
+                'en' => ['Always' => 'Always'],
+                'sa' => ['always' => 'دائما', 'Always' => 'دائما'],
+                'ae' => ['always' => 'دائما', 'Always' => 'دائما'],
+                'bd' => ['Always' => 'সর্বদা'],
+            ],
+        );
+
+        $this->assertSame(['always'], array_keys($costly), 'a key with no English text whose sibling says what the invented text says'
+            . ' went unreported; nothing about it costs the English reader anything, and two more readers gain their own language');
+        $this->assertSame('Always', $costly['always']['sibling']);
     }
 
     public function test_the_census_reads_every_locale_this_platform_ships(): void
@@ -529,6 +643,21 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     }
 
     /**
+     * The text `translate()` invents for a key no language file holds, which is what the reader of that locale is shown.
+     *
+     * `getOrPutTranslateMessageValueByKey` builds it before it knows whether the key is known, and returns it from both branches that
+     * find it is not: `ucfirst(str_replace('_', ' ', removeSpecialCharacters($key)))`. So a key with no English text is never shown the
+     * key -- it is shown a sentence that always begins with a CAPITAL, and `place_order` reads 'Place order' today.
+     */
+    private function theTextTranslateInventsFor(string $key): string
+    {
+        $withoutSpecialCharacters = str_ireplace(['\'', '"', ';', '<', '>', '?', '“', '”'], ' ',
+            preg_replace('/\s\s+/', ' ', $key) ?? $key);
+
+        return ucfirst(str_replace('_', ' ', $withoutSpecialCharacters));
+    }
+
+    /**
      * Every key asked for whose sibling spelling gives MORE locales their own language, and costs none of them theirs.
      *
      * @param array<string, list<string>> $asked key => the files that ask for it
@@ -572,7 +701,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
                 if ($english === null || $loosely($english) !== $loosely($lookup)) {
                     continue;
                 }
-                if (!$this->readsTheSameToAnEnglishReader($textsByLocale['en'][$lookup] ?? null, $english)) {
+                $shownToday = $textsByLocale['en'][$lookup] ?? $this->theTextTranslateInventsFor($lookup);
+                if (!$this->readsTheSameToAnEnglishReader($shownToday, $english)) {
                     continue;
                 }
 
@@ -615,15 +745,17 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * end. Internal case and a trailing `!`, `.`, `:` or `...` stay allowed: `access_denied!` to `access_Denied` is the precedent this
      * clause was written with, and a difference of exactly that kind is what a sibling spelling IS.
      *
-     * A key with no English text is shown the humanised key, so that reader has nothing to lose -- but a sibling with no English letter in
-     * it is not English either, and showing them that is the one way to cost them more than the humanised key does. No key in the tree
-     * needs that clause today; the `%` pair above is why it is written down.
+     * A key with no English text was read here as a reader with nothing to lose, and that was wrong. `translate()` does not show them the
+     * key: it shows them `theTextTranslateInventsFor()`, which `ucfirst`s it, so the reader of a key no file holds is shown a sentence that
+     * begins with a CAPITAL. `place_order` reads 'Place order' today and its sibling `place_Order` is held as 'place Order', which is the
+     * second shape above -- the one difference between a label and not a label -- and the old branch let it through on the grounds that a
+     * missing text cannot be worsened. So there is no branch for it any more: the caller passes what the reader is shown, held or invented,
+     * and the one comparison judges both. Three keys of the 3/7 family sit on this path and all three survive it on their merits:
+     * `Please_note` ('Please note') and `always` ('Always') are what their siblings already say, and `canonical_url` moves 'Canonical url'
+     * to 'Canonical URL', which differs inside the text and not at its first letter.
      */
-    private function readsTheSameToAnEnglishReader(?string $shownToday, string $sibling): bool
+    private function readsTheSameToAnEnglishReader(string $shownToday, string $sibling): bool
     {
-        if ($shownToday === null) {
-            return preg_match('/[A-Za-z]/', $sibling) === 1;
-        }
         if ($shownToday === $sibling) {
             return true;
         }

@@ -29,7 +29,7 @@
                             </div>
                             <div class="row">
                                 <div class="col-6 mb-2">
-                                    <label class="form-label fs-12">{{ translate('direction') }}</label>
+                                    <label class="form-label fs-12">{{ translate('Direction') }}</label>
                                     <select name="direction" class="form-control">
                                         <option value="increase">＋ {{ translate('increase') }}</option>
                                         <option value="decrease">－ {{ translate('decrease') }}</option>

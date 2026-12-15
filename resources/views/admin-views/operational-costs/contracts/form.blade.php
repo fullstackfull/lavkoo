@@ -64,7 +64,7 @@
             <x-k.card :title="translate('currency_and_validity')" class="mb-3">
                 <div class="row g-3">
                     <div class="col-md-3">
-                        <label class="form-label" for="currency">{{ translate('currency') }}</label>
+                        <label class="form-label" for="currency">{{ translate('Currency') }}</label>
                         <input class="form-control" id="currency" name="currency" value="{{ old('currency', $contract?->currency) }}" maxlength="8" required list="currency-codes" dir="ltr">
                         <datalist id="currency-codes">
                             @foreach ($currencyCodes as $currencyCode)<option value="{{ $currencyCode }}"></option>@endforeach

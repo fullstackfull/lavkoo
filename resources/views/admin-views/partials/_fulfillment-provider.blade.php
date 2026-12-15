@@ -49,7 +49,7 @@
                         <tr>
                             <th>{{ translate('provider') }}</th>
                             <th>{{ translate('provider_product_id') }}</th>
-                            <th>{{ translate('sku') }}</th>
+                            <th>{{ translate('SKU') }}</th>
                             <th>{{ translate('status') }}</th>
                             <th>{{ translate('provider_stock') }}</th>
                         </tr>

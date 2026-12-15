@@ -22,7 +22,7 @@
                             <small class="text-danger">{{ translate('add_a_supplier_first') }} — <a href="{{ route('admin.marketplace.suppliers.index') }}">{{ translate('suppliers') }}</a></small>
                         @endif
                     </div>
-                    <div class="col-md-2"><label class="form-label fs-12">{{ translate('currency') }}</label>
+                    <div class="col-md-2"><label class="form-label fs-12">{{ translate('Currency') }}</label>
                         <input type="text" name="currency" class="form-control" maxlength="10" placeholder="USD"></div>
                     <div class="col-md-3"><label class="form-label fs-12">{{ translate('expected_date') }}</label>
                         <input type="date" name="expected_at" class="form-control"></div>
@@ -42,7 +42,7 @@
                             <thead><tr>
                                 <th style="width:130px">{{ translate('product_id') }}</th>
                                 <th>{{ translate('description') }}</th>
-                                <th style="width:120px">{{ translate('sku') }}</th>
+                                <th style="width:120px">{{ translate('SKU') }}</th>
                                 <th style="width:100px">{{ translate('qty') }} *</th>
                                 <th style="width:130px">{{ translate('unit_cost') }}</th>
                                 <th style="width:40px"></th>

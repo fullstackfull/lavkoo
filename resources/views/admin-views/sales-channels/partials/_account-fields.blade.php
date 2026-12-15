@@ -51,7 +51,7 @@
         @error('external_account_id')<div class="text-danger fs-12">{{ $message }}</div>@enderror
     </div>
     <div class="col-md-3">
-        <label class="form-label" for="account-currency">{{ translate('currency') }}</label>
+        <label class="form-label" for="account-currency">{{ translate('Currency') }}</label>
         <input class="form-control" id="account-currency" name="currency" maxlength="3" placeholder="SAR" value="{{ old('currency', $account?->currency) }}">
         @error('currency')<div class="text-danger fs-12">{{ $message }}</div>@enderror
     </div>

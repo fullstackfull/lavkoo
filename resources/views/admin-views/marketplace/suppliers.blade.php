@@ -30,7 +30,7 @@
                                 <div class="col-6 mb-2"><label class="form-label fs-12">{{ translate('phone') }}</label>
                                     <input type="text" name="phone" class="form-control" maxlength="40"></div>
                             </div>
-                            <div class="mb-2"><label class="form-label fs-12">{{ translate('tax_number') }}</label>
+                            <div class="mb-2"><label class="form-label fs-12">{{ translate('Tax_Number') }}</label>
                                 <input type="text" name="tax_number" class="form-control" maxlength="60"></div>
                             <div class="mb-2"><label class="form-label fs-12">{{ translate('address') }}</label>
                                 <input type="text" name="address" class="form-control" maxlength="512"></div>

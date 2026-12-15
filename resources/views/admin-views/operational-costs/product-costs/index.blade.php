@@ -71,7 +71,7 @@
                     <input class="form-control" type="number" min="0" step="any" id="landed_unit_cost" name="landed_unit_cost" value="{{ old('landed_unit_cost') }}">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label" for="currency">{{ translate('currency') }}</label>
+                    <label class="form-label" for="currency">{{ translate('Currency') }}</label>
                     <input class="form-control" id="currency" name="currency" maxlength="8" value="{{ old('currency') }}" required list="currency-codes" dir="ltr">
                     <datalist id="currency-codes">
                         @foreach ($currencyCodes as $currencyCode)<option value="{{ $currencyCode }}"></option>@endforeach

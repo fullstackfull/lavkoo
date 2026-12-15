@@ -58,7 +58,7 @@
             @if (! empty($inputs['lines']))
                 <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--compact">
-                        <thead><tr><th>{{ translate('line') }}</th><th>{{ translate('sku') }}</th><th>{{ translate('product_id') }}</th><th>{{ translate('quantity') }}</th><th>{{ translate('provider') }}</th><th>{{ translate('stock_confirmed') }}</th></tr></thead>
+                        <thead><tr><th>{{ translate('line') }}</th><th>{{ translate('SKU') }}</th><th>{{ translate('product_id') }}</th><th>{{ translate('quantity') }}</th><th>{{ translate('provider') }}</th><th>{{ translate('stock_confirmed') }}</th></tr></thead>
                         <tbody>
                         @foreach ($inputs['lines'] as $line)
                             <tr>

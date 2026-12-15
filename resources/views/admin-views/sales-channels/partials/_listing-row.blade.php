@@ -18,7 +18,7 @@
     <td>
         <div class="fw-semibold text-break">{{ $listing->external_title ?: $listing->listing_key }}</div>
         <div class="fs-12 text-muted text-break"><code>{{ $listing->listing_key }}</code></div>
-        <div class="fs-12 text-muted">{{ translate('sku') }}: {{ $listing->external_sku ?? '—' }} · {{ translate('barcode') }}: {{ $listing->external_barcode ?? '—' }} · {{ translate('channel_id') }}: {{ $listing->external_id ?? '—' }}</div>
+        <div class="fs-12 text-muted">{{ translate('SKU') }}: {{ $listing->external_sku ?? '—' }} · {{ translate('barcode') }}: {{ $listing->external_barcode ?? '—' }} · {{ translate('channel_id') }}: {{ $listing->external_id ?? '—' }}</div>
         <div class="fs-12">
             {{ $account?->name }} <span class="text-muted">· {{ translate('seller') }}: {{ ($account?->seller_id ?? 0) === 0 ? translate('platform') : '#' . $account->seller_id }}</span>
             <x-k.badge :tone="$statusTone">{{ $labels->listingStatus($listing->status) }}</x-k.badge>

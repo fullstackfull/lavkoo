@@ -249,7 +249,7 @@
                                 <div class="position-relative p-2 border-dashed-2">
                                     <div class="upload--icon-btns d-flex gap-2 position-absolute z-index-2 p-2" >
                                      <button class="btn btn-outline-danger btn-sm square-btn remove-color-image-for-product-gallery"
-        aria-label="{{ translate('remove_image') }}"
+        aria-label="{{ translate('Remove_image') }}"
         data-color="`+color_value['color']+`">
     <i class="tio-delete"></i>
 </button>

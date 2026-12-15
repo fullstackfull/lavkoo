@@ -37,7 +37,7 @@
                     <x-k.button variant="danger" icon="trash">{{ translate('delete') }}</x-k.button>
                     <x-k.button variant="secondary" size="sm" icon="edit">{{ translate('edit') }}</x-k.button>
                     <x-k.button variant="secondary" icon="chevron-end" />
-                    <x-k.button variant="primary" disabled>{{ translate('disabled') }}</x-k.button>
+                    <x-k.button variant="primary" disabled>{{ translate('Disabled') }}</x-k.button>
                 </div>
             </x-k.card>
 
@@ -77,7 +77,7 @@
                     <x-k.field :label="translate('search')" name="k-demo-search">
                         <div class="k-search">
                             <x-k.icon name="search" :size="15" />
-                            <input id="k-demo-search" class="k-input" type="search" placeholder="{{ translate('search_products') }}">
+                            <input id="k-demo-search" class="k-input" type="search" placeholder="{{ translate('Search_Products') }}">
                         </div>
                     </x-k.field>
 
@@ -207,7 +207,7 @@
                             {{ translate('success') }}
                         </x-k.button>
                         <x-k.button variant="secondary" size="sm"
-                                    onclick="Kohl.toast({title: @js(translate('low_stock')), text: @js(translate('one_product_is_below_its_threshold')), tone: 'warning'})">
+                                    onclick="Kohl.toast({title: @js(translate('Low_Stock')), text: @js(translate('one_product_is_below_its_threshold')), tone: 'warning'})">
                             {{ translate('warning') }}
                         </x-k.button>
                         <x-k.button variant="secondary" size="sm"

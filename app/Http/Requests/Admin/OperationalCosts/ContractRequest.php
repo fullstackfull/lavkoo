@@ -53,7 +53,7 @@ class ContractRequest extends FormRequest
             'provider_code' => translate('company_code'),
             'party_name' => translate('company_name'),
             'reference' => translate('contract_reference'),
-            'currency' => translate('currency'),
+            'currency' => translate('Currency'),
             'effective_from' => translate('valid_from'),
             'effective_to' => translate('valid_to'),
             'notes' => translate('notes'),

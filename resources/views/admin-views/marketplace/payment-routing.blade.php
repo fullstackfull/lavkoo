@@ -93,7 +93,7 @@
                                             @if($r->min_amount !== null || $r->max_amount !== null){{ translate('amount') }}: {{ $r->min_amount !== null ? number_format((float)$r->min_amount,0) : '0' }}–{{ $r->max_amount !== null ? number_format((float)$r->max_amount,0) : '∞' }}@endif
                                             @if($r->country) · {{ translate('to') }} {{ $r->country }}@endif
                                             @if($r->storefront) · {{ translate('in') }} {{ $r->storefront }}@endif
-                                            @if($r->min_amount === null && $r->max_amount === null && !$r->country && !$r->storefront)<span class="text-muted">{{ translate('always') }}</span>@endif
+                                            @if($r->min_amount === null && $r->max_amount === null && !$r->country && !$r->storefront)<span class="text-muted">{{ translate('Always') }}</span>@endif
                                         </td>
                                         <td><span class="k-badge k-badge--{{ $r->status === 'active' ? 'success' : 'secondary' }}">{{ translate($r->status) }}</span></td>
                                         <td class="text-end"><form action="{{ route('admin.marketplace.payment-routing.destroy', $r->id) }}" method="post" onsubmit="return confirm('{{ translate('are_you_sure') }}')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">{{ translate('delete') }}</button></form></td>

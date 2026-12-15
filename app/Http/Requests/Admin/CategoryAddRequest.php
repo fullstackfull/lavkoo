@@ -56,7 +56,7 @@ class CategoryAddRequest extends FormRequest
     {
         return [
             'name.required' => translate('category_name_is_required'),
-            'name.0.required' => translate('the_name_field_is_required'),
+            'name.0.required' => translate('The_name_field_is_required'),
             'image.required' => translate('category_image_is_required'),
             'image.mimes' => translate('category_image_must_be_'). getFileUploadFormats(skip: '.svg', asMessage: 'true'),
             'image.max' => translate('category_image_must_not_exceed_'). getFileUploadMaxSize(). "MB",

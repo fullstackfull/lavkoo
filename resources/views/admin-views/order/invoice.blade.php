@@ -487,7 +487,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
         <tbody>
         <tr>
             <td class="text-left p-2">
-                <h1 class="fs-20 mb-2">{{ translate('INVOICE') }}</h1>
+                <h1 class="fs-20 mb-2">{{ translate('Invoice') }}</h1>
             </td>
             <td class="text-right p-2">
                 @if(isset($invoiceSettings['invoice_logo_status']) && $invoiceSettings['invoice_logo_status'] == 1)
@@ -545,7 +545,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                 <table>
                     <tbody>
                     <tr>
-                        <td class="px-2 pt-1 pb-1">{{ translate('Order_Id') }}</td>
+                        <td class="px-2 pt-1 pb-1">{{ translate('Order_ID') }}</td>
                         <td class="px-2 pt-1 pb-1">: <span class="text-dark">#{{ $order->id }}</span></td>
                     </tr>
                     @include('partials.invoice._series-number')
@@ -597,7 +597,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                 <tbody>
                                 <tr>
                                     <td class="px-2" colspan="3">
-                                        <h5>{{ translate('Payment_info') }}</h5>
+                                        <h5>{{ translate('Payment_Info') }}</h5>
                                     </td>
                                 </tr>
                                 <tr>
@@ -690,7 +690,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                 @if(!empty((array) $shipping))
                                     <tr>
                                         <td class="px-2" colspan="3">
-                                            <h5>{{ translate('Shipping_address') }} @if($shipping->address_type ?? null)<span class="fw-normal">({{ translate($shipping->address_type) }})</span>@endif
+                                            <h5>{{ translate('shipping_Address') }} @if($shipping->address_type ?? null)<span class="fw-normal">({{ translate($shipping->address_type) }})</span>@endif
                                             </h5>
                                         </td>
                                     </tr>
@@ -883,7 +883,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                     @endif
                                     @if($order->order_type == 'default_type' && $order?->is_shipping_free != 1)
                                         <tr>
-                                            <td class="px-2 pt-1 pb-1 text-left">{{ translate('Shipping_fee') }}</td>
+                                            <td class="px-2 pt-1 pb-1 text-left">{{ translate('shipping_Fee') }}</td>
                                             <td class="px-2 pt-1 pb-1 text-right">
                                                 <span
                                                     class="text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['shippingTotal']), currencyCode: getCurrencyCode()) }}</span>

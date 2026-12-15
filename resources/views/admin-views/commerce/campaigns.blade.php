@@ -198,7 +198,7 @@
                                             data-store="{{ route('admin.commerce.campaigns.store') }}"
                                             data-update="{{ route('admin.commerce.campaigns.update') }}"
                                             data-create-label="{{ translate('create_campaign') }}"
-                                            data-update-label="{{ translate('save_changes') }}">{{ translate('create_campaign') }}</button>
+                                            data-update-label="{{ translate('save_Changes') }}">{{ translate('create_campaign') }}</button>
                                     <button type="button" class="btn btn-link w-100" id="cp-cancel-edit" hidden>
                                         {{ translate('stop_editing_and_make_a_new_one') }}
                                     </button>

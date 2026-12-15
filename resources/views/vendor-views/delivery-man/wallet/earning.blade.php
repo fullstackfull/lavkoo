@@ -29,7 +29,7 @@
                 <div class="row g-2">
                     <div class="col-sm-6 col-lg-4">
                         <div class="business-analytics">
-                            <h5 class="business-analytics__subtitle">{{ translate('total_earning') }}</h5>
+                            <h5 class="business-analytics__subtitle">{{ translate('total_Earning') }}</h5>
                             <h2 class="business-analytics__title">
                                 {{ $totalEarn ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalEarn), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) }}
                             </h2>

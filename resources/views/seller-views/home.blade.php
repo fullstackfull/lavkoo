@@ -163,7 +163,7 @@
                                 <thead>
                                     <tr>
                                         <th>{{ translate('product') }}</th>
-                                        <th style="width:130px">{{ translate('sku') }}</th>
+                                        <th style="width:130px">{{ translate('SKU') }}</th>
                                         <th class="sc-cell--num" style="width:70px">{{ translate('units') }}</th>
                                         <th class="sc-cell--num" style="width:120px">
                                             {{ translate('revenue') }}@if ($topProducts['currency_code'])

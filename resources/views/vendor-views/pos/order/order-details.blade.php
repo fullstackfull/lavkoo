@@ -627,7 +627,7 @@
     <span id="delivery-type" data-type="{{ $order->delivery_type }}"></span>
     <span id="add-delivery-man-url" data-url="{{url('/vendor/orders/add-delivery-man/'.$order['id'])}}/"></span>
     <span id="add-date-update-url" data-url="{{route('vendor.orders.amount-date-update')}}"></span>
-    <span id="amount-cannot-be-empty-message" data-message="{{ translate('amount_cannot_be_empty_or_zero') }}"></span>
+    <span id="amount-cannot-be-empty-message" data-message="{{ translate('Amount_cannot_be_empty_or_zero') }}"></span>
 @endsection
 
 @push('script')

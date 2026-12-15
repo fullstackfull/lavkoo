@@ -12,6 +12,6 @@
     <span class="k-savebar__text">{{ $label ?? translate('you_have_unsaved_changes') }}</span>
     <span class="k-savebar__actions">
         <x-k.button variant="ghost" size="sm" data-k-savebar-discard>{{ translate('discard') }}</x-k.button>
-        <x-k.button variant="primary" size="sm" data-k-savebar-save>{{ translate('save_changes') }}</x-k.button>
+        <x-k.button variant="primary" size="sm" data-k-savebar-save>{{ translate('save_Changes') }}</x-k.button>
     </span>
 </div>

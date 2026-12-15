@@ -124,7 +124,7 @@
                                 </td>
                                 <td>
                                     @if ($webhook->status === 'disabled')
-                                        <x-k.badge tone="danger">{{ translate('disabled') }}</x-k.badge>
+                                        <x-k.badge tone="danger">{{ translate('Disabled') }}</x-k.badge>
                                         <div class="k-text-subtle" style="font-size:var(--k-text-sm)">
                                             {{ translate($webhook->disabled_reason ?? 'webhook_disabled') }}
                                         </div>

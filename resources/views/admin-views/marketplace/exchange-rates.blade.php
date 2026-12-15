@@ -17,7 +17,7 @@
                         <form action="{{ route('admin.marketplace.exchange-rates.bulk-update') }}" method="post">
                             @csrf
                             <table class="k-table">
-                                <thead><tr><th>{{ translate('currency') }}</th><th style="width:160px">{{ translate('rate') }}</th></tr></thead>
+                                <thead><tr><th>{{ translate('Currency') }}</th><th style="width:160px">{{ translate('rate') }}</th></tr></thead>
                                 <tbody>
                                 @forelse ($currencies as $c)
                                     <tr>
@@ -45,7 +45,7 @@
                         <div class="k-table-wrap">
                             <table class="k-table">
                                 <thead><tr>
-                                    <th>{{ translate('date') }}</th><th>{{ translate('currency') }}</th>
+                                    <th>{{ translate('date') }}</th><th>{{ translate('Currency') }}</th>
                                     <th class="text-end">{{ translate('from') }}</th><th class="text-end">{{ translate('to') }}</th>
                                     <th>{{ translate('source') }}</th>
                                 </tr></thead>

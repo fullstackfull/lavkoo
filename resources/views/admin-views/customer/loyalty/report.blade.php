@@ -29,7 +29,7 @@
                                         class="js-daterangepicker form-control previous-date-true placeholder-mode-true"
                                         name="date"
                                         value="{{ $dateRange }}"
-                                        placeholder="{{ translate('Start_date') . ' - ' . translate('End_date') }}"
+                                        placeholder="{{ translate('Start_Date') . ' - ' . translate('End_Date') }}"
                                     >
                                 </div>
                             </div>

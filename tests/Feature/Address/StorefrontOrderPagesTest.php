@@ -177,7 +177,7 @@ class StorefrontOrderPagesTest extends StorefrontTestCase
         $invoice = $this->renderInvoice($order);
 
         $this->assertStringNotContainsString(translate('shipping_address') . ':', $details);
-        $this->assertStringNotContainsString(translate('Shipping_address'), $invoice);
+        $this->assertStringNotContainsString(translate('shipping_Address'), $invoice);
         $this->assertStringContainsString(translate('Customer_Info'), $invoice);
     }
 

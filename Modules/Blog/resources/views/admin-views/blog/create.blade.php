@@ -180,7 +180,7 @@
 
                                     <div class="outline-wrapper" id="title-container-{{ $lang }}">
                                         <input type="text" name="title[{{$lang}}]" class="form-control" id="{{ getLanguageCode($lang) }}_title" placeholder="{{ translate('ex').':'.translate('LUX')}}"
-                                               data-required-msg="{{ translate('Title_is_required') }}"
+                                               data-required-msg="{{ translate('title_is_required') }}"
                                             {{ $lang == $defaultLanguage ? 'required' : '' }}>
                                     </div>
 

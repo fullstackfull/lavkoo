@@ -331,7 +331,7 @@
                     <a class="v2-nav-child {{ Request::is('admin/auction/entry-fee-payments/digital*') ? 'v2-is-on' : '' }}"
                        href="{{ route('admin.auction.entry-fee-payments', ['method' => 'digital']) }}">
                         <span class="v2-nav-child-dot" data-tone="primary"></span>
-                        <span class="v2-nav-child-label">{{ translate('Digital_Payments') }}</span>
+                        <span class="v2-nav-child-label">{{ translate('digital_Payments') }}</span>
                     </a>
                     <a class="v2-nav-child {{ Request::is('admin/auction/entry-fee-payments/offline*') ? 'v2-is-on' : '' }}"
                        href="{{ route('admin.auction.entry-fee-payments', ['method' => 'offline']) }}">

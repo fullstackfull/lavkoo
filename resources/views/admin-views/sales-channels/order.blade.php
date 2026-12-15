@@ -68,7 +68,7 @@
                                 <tr>
                                     <td>
                                         <div class="text-break">{{ $line->title ?: $line->external_line_id }}</div>
-                                        <div class="fs-12 text-muted">{{ translate('sku') }}: {{ $line->sku ?? '—' }} · {{ translate('barcode') }}: {{ $line->barcode ?? '—' }} · {{ translate('line') }} {{ $line->external_line_id }}</div>
+                                        <div class="fs-12 text-muted">{{ translate('SKU') }}: {{ $line->sku ?? '—' }} · {{ translate('barcode') }}: {{ $line->barcode ?? '—' }} · {{ translate('line') }} {{ $line->external_line_id }}</div>
                                     </td>
                                     <td class="fs-12">
                                         @if ($product)
