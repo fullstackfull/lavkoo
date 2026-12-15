@@ -42,8 +42,9 @@ use Tests\TestCase;
  *    fixture refuses the id production refuses, and ACCEPTS the negative id production accepts, because production's
  *    `integer` is signed and the fixture's `unsignedBigInteger` was not. Measured before the change rather than hoped:
  *    no test in the 28 files inserts an id of ten digits or more, and none writes a negative one, so nothing in the
- *    tree depended on either edge. The 53 test files that build or inherit these tables were then run on that server
- *    with `DB_STRICT_TESTS=1`: **1,376 tests, 7,971 assertions, 0 failures, 9 skipped.**
+ *    tree depended on either edge. The 53 test files that build or inherit these tables were run with
+ *    `DB_STRICT_TESTS=1` -- 1,376 tests, 7,971 assertions, 0 failures, 9 skipped -- on SQLite, not on the server: see
+ *    the correction at the end of this docblock, and the real-engine figure there.
  *
  *    **What this does not do is fix production.** These 23 columns are four-byte signed references to parents whose own
  *    `id()` is an eight-byte unsigned `bigIncrements`, so a parent id above 2,147,483,647 cannot be stored in the child
@@ -60,11 +61,12 @@ use Tests\TestCase;
  *    `withdraw_requests.withdrawal_method_fields` (5 files), `chattings.attachment` and `reviews.attachment` (3 each).
  *    Eight of those files diverged in nothing else and left this census; twelve rows came down.
  *
- *    The 56 test files that build or inherit those tables were then run against a MariaDB 10.11 server with
- *    `DB_STRICT_TESTS=1`, the engine CI's strict-mode jobs use: **1,122 tests, 9,305 assertions, 0 failures**. That is
- *    what makes the change a measurement rather than a type edit -- MariaDB declares a `json` column as
- *    `longtext ... CHECK (json_valid(...))` and refuses a value that does not parse (`ERROR 4025`, checked by hand on
- *    that same server), so every write those tests make into these columns is now known to be JSON.
+ *    The 56 test files that build or inherit those tables were run with `DB_STRICT_TESTS=1` -- **1,122 tests, 9,305
+ *    assertions, 0 failures** -- and that run was recorded here as MariaDB and **was not**: see the correction at the
+ *    end of this docblock. MariaDB does declare a `json` column as `longtext ... CHECK (json_valid(...))` and does
+ *    refuse a value that does not parse (`ERROR 4025`), which was checked by hand on the server itself and still
+ *    stands; what did not stand was the suite run. All 137 files of the round's four groups were re-run on the real
+ *    engine afterwards, this file's columns among them.
  *
  *    **The group costs more than room, and this is the one bullet with a defect behind it.** A `json` column does not
  *    keep an object's keys in the order they were written: MySQL 8 sorts them by length and then by value, while
@@ -74,9 +76,32 @@ use Tests\TestCase;
  *    on `shops.setup_guide_app`, job 151756523708 of run 49318815231, where `'add_new_product' => 0` moved from second
  *    place to fourth. A test that reads one of these columns must sort the keys or name them one at a time; it may not
  *    assert a whole object in a written order.
- *  - **27 `integer` and 11 more where production declares `boolean` or `tinyInteger`, and 1 the other way.** Nothing
- *    truncates -- a MySQL `boolean` IS a `TINYINT(1)` and holds 2 -- but signedness differs, so a refusal proved
- *    against one is not proved against the other.
+ *  - **27 `integer` and 11 more where production declares `boolean` or `tinyInteger`, and 1 the other way. CLOSED on
+ *    2026-12-14**, 42 declarations over 25 files: 27 `integer` -> `boolean`, 11 `integer` -> `tinyInteger`, 2
+ *    `tinyInteger` -> `integer`, 1 `boolean` -> `integer`, 1 `unsignedInteger` -> `tinyInteger`. The widest columns
+ *    were `admins.status` (9 sites), `notification_messages.status` (4) and the two clearance `is_active` (3 each).
+ *    Nothing truncates -- a MySQL `boolean` IS a `TINYINT(1)` and holds 2, put to the server by hand: it takes 2 and
+ *    127, refuses 128 and -129 with `ERROR 1264 (22003) Out of range value`, and takes -128 -- but a signed `int(11)`
+ *    takes 128 where the production column will not, so a count proved against the old fixture was not proved against
+ *    production. The columns in this group that count rather than flag (`users.login_hit_count`,
+ *    `refund_requests.approved_count`, two `otp_hit_count`) are the ones that could have exceeded 127; the 54 files
+ *    that build or inherit these tables were run with `DB_STRICT_TESTS=1` to find out -- 1,263 tests, 12,928
+ *    assertions, 0 failures, 8 skipped -- on SQLite, not on the server (see the correction below); the real-engine run
+ *    that answers the question is there. None of them writes a figure above 127.
+ *  - **The five closeable stragglers, also closed on 2026-12-14**: `refund_statuses.change_by_id` (`string` ->
+ *    `unsignedBigInteger`), `category_shipping_costs.category_id` at two sites (`unsignedBigInteger` ->
+ *    `unsignedInteger`), `users.loyalty_point` (`integer` -> `decimal(40,20)`, the money migration's own precision) and
+ *    `tags.visit_count` (`integer` -> `bigInteger ... unsigned`). Each was given the form the shared fixtures already
+ *    use for the same column -- `BuildsStaffOrderWorld.php:46`, `BuildsApiConfigWorld.php:60`,
+ *    `BuildsProductCatalog.php:513` -- so the two halves of the harness now say the same thing about them.
+ *
+ *    **The sixth straggler stays, and it is not a gap.** `tests/Feature/Address/AddressDataLayerTest.php:57` declares
+ *    `shipping_addresses.city_id` as a `string` where production declares `unsignedBigInteger`, deliberately: that test
+ *    first asserts the column does NOT exist, then builds a table on which another system has already added a `city_id`
+ *    holding its own key (`['city' => 'Jeddah', 'city_id' => 'foreign-7']` in Arabic in the test), and proves the
+ *    unified-address migration neither drops it nor rewrites it -- "a column the table already had is not ours to
+ *    drop". Narrowing that fixture to production's type would delete the only test of that promise. A census row is a
+ *    ceiling, not a target, and this is the shape of row that is right to keep: the divergence is the test's subject.
  *
  * The rest are width: 37 `text` where production has a `longText`, 22 `string` where it has a `text`, 17 `longText`
  * where it has a `text`, 5 `text` where it has a `string`, and six singletons. A fixture NARROWER than production
@@ -95,31 +120,50 @@ use Tests\TestCase;
  * a `text` takes that and refuses 65,536 bytes with the same error; a `longtext` takes 65,536. So a fixture narrower
  * than production refuses a value the platform stores, and the test that wrote it reads as a defect in the platform
  * when it is a defect in the fixture. The two narrowing directions were the risk in this group -- narrowing a fixture
- * can refuse what a test already writes -- so the 73 files that build or inherit these tables were run on that server
- * with `DB_STRICT_TESTS=1`: **1,394 tests, 12,604 assertions, 0 failures, 18 skipped**, which is the measurement that
- * no test wrote a value too long for the column production gives it.
+ * can refuse what a test already writes -- so the 73 files that build or inherit these tables were run with
+ * `DB_STRICT_TESTS=1`: 1,394 tests, 12,604 assertions, 0 failures, 18 skipped, on SQLite rather than the server (the
+ * correction below), where a `text` column takes any length at all. The real-engine run below is what actually
+ * measures that no test writes a value too long for the column production gives it.
  *
- * ## What the 116 are today, by shape (measured 2026-12-14, after the `json`, `unsignedBigInteger` and width groups)
+ * ## What the 69 are today, by shape (measured 2026-12-14, after four groups closed in one round)
  *
  * Read from the scanner, not from the bullets above, which are the 2026-12-05 measurement and stay as history:
  *
  *      decimal <- string               34 (28 files)   double <- string               3 ( 3 files)
- *      integer <- boolean              27 (20 files)   string <- unsignedBigInteger   2 ( 2 files)
- *      unsignedBigInteger <- string    23 (19 files)   unsignedBigInteger <- unsignedInteger 2 (2 files)
- *      integer <- tinyInteger          11 ( 5 files)   tinyInteger <- integer         2 ( 2 files)
- *      integer <- string                7 ( 2 files)
+ *      unsignedBigInteger <- string    23 (19 files)   boolean <- string              1 ( 1 file )
+ *      integer <- string                7 ( 2 files)   string <- unsignedBigInteger   1 ( 1 file )
  *
- * and five singletons: `boolean <- integer`, `unsignedInteger <- tinyInteger`, `boolean <- string`,
- * `integer <- decimal`, `integer <- bigInteger`.
+ * **68 of the 69 are one thing: a fixture that declares a NUMBER where production declares a `string`**, and the 69th
+ * is the deliberate `city_id` row described above. That is as far as a session can take this census on its own. A
+ * strict server refuses the non-numeric value a varchar takes (1366) while a lenient one stores 0; the platform has
+ * both behaviours live and the question is owner item 13's `carts.customer_id`. Giving those 68 fixtures a numeric type
+ * would make every one of those tests prove a shape the owner has not chosen, and giving production a numeric type is a
+ * migration this programme does not take on its own -- so the row stays, the census stops here, and what is waiting is
+ * a decision rather than an increment. 316 on 2026-12-05, 69 today.
  *
- * What is left is two families, and only one of them is a session's to close. **68 of the 116 are a fixture that
- * declares a NUMBER where production declares a `string`** (34 `decimal`, 23 `unsignedBigInteger`, 7 `integer`, 3
- * `double`, 1 `boolean`): a strict server refuses the non-numeric value a varchar takes (1366) while a lenient one
- * stores 0, the platform has both behaviours live, and it is owner item 13's `carts.customer_id` -- so closing it needs
- * that decision read first, not a type edit, and a pass that "fixed" it would be deciding the item. **The other 42 are
- * the boolean family** (27 `integer <- boolean`, 11 `integer <- tinyInteger`, and 4 the other way): nothing truncates,
- * because a MySQL `boolean` IS a `TINYINT(1)` and holds 2, but signedness differs, so a refusal proved against one is
- * not proved against the other. That family is the group to take next.
+ * ## The correction: four runs of 2026-12-14 were recorded as MariaDB and ran on SQLite
+ *
+ * `phpunit.xml` pins the connection with `<server name="DB_CONNECTION" value="sqlite"/>`, and a `<server>` entry WINS
+ * over the environment -- so `DB_CONNECTION=mysql ... ./vendor/bin/phpunit` runs on SQLite in memory, silently, and
+ * says nothing about it. Four runs of this round's groups were made that way and written down as MariaDB. They were
+ * real runs of real tests, and every figure above is the figure that run printed; what they could not prove is
+ * anything about a TYPE, because SQLite has none to speak of -- a `json` is TEXT, an `int(11)` and a
+ * `bigint unsigned` are both INTEGER, and a `varchar(255)` holds a megabyte. Measured, not inferred: a probe test
+ * asking `DB::connection()->getDriverName()` answers `sqlite/:memory:` under that command and `mysql/pharmacy_testing`
+ * under `-c phpunit.mysql.xml`.
+ *
+ * CI never had this bug. Every job that sets `DB_CONNECTION: mysql` passes `-c phpunit.mysql.xml` (the workflow says
+ * why, in a comment beside the command), `EXPECT_DB_DRIVER=mysql` makes a job that fell back to SQLite fail instead of
+ * skipping, and `CiEveryTestDirectoryRunsOnARealEngineTest` counts a job as a real-engine job only if its command
+ * carries that flag. What was missing was anywhere a SESSION would read it, so `docs/gcc/tools/which_tests_name.php`
+ * -- the local net every pass runs -- now prints the engine command beside the plain one and says that the plain one
+ * is SQLite whatever `DB_CONNECTION` says.
+ *
+ * **The real-engine figure.** All 137 test files of this round's four groups, on MySQL under
+ * `DB_STRICT_TESTS=1 EXPECT_DB_DRIVER=mysql ... -c phpunit.mysql.xml`: **3,212 tests, 24,684 assertions, 0 failures,
+ * 11 skipped** (the 11 say so themselves: they build minimal tables that no real server keeps). That is the run that
+ * proves the four groups, and the four figures above are left in place, marked, because a record that quietly swaps a
+ * wrong number for a right one teaches the next session nothing.
  *
  * ## What it deliberately does not do
  *
@@ -135,16 +179,17 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
 
     /** Floors, so a scan that has stopped reading fails rather than reporting a clean tree. */
     private const INLINE_DECLARATIONS_AT_LEAST = 6000;   // 6,226 today
-    // 71 files diverge today. This floor was 100 until 2026-12-14, when the `unsignedBigInteger` group took thirteen
-    // files out of the census (-> 95) and the four width groups took twenty-four more (-> 71); it is lowered to the
-    // measured count in the same pass that closes a group, with the files named beside the rows, and never otherwise.
-    // It exists so rows that VANISH -- a scan that stopped reading, a file renamed -- fail here instead of reporting a
-    // clean tree; the declaration floor above and `test_the_census_names_no_file_that_agrees_with_production_now`
-    // catch the same thing from the other side, which is why lowering this one in step is safe.
-    private const FILES_WITH_A_DIVERGENCE_AT_LEAST = 71;
+    // 46 files diverge today. This floor was 100 until 2026-12-14, when four groups closed in one round: the `json`
+    // group, then `unsignedBigInteger` (-> 95), then the four width groups (-> 71), then the boolean family and the
+    // five closeable stragglers (-> 46). It is lowered to the measured count in the same pass that closes a group,
+    // with the files named beside the rows, and never otherwise. It exists so rows that VANISH -- a scan that stopped
+    // reading, a file renamed -- fail here instead of reporting a clean tree; the declaration floor above and
+    // `test_the_census_names_no_file_that_agrees_with_production_now` catch the same thing from the other side, which
+    // is why lowering this one in step is safe.
+    private const FILES_WITH_A_DIVERGENCE_AT_LEAST = 46;
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 116;   // 196 before the width groups closed, 284 before `unsignedBigInteger`, 316 before `json`
+    private const DIVERGENCES_TODAY = 69;   // 116 before the boolean family, 196 before the width groups, 284 before `unsignedBigInteger`, 316 before `json`
 
     /**
      * What each file that builds a table inline diverges from production by, measured 2026-12-05, largest first.
@@ -155,20 +200,15 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
      * @var array<string, int>
      */
     private const CENSUS = [
-        'tests/Feature/Security/SellerProductOwnershipTest.php'                            => 17,
-        'tests/Feature/Security/SellerApiPosOwnershipTest.php'                             => 5,
-        'tests/Feature/Security/SellerApiPromotionOwnershipTest.php'                       => 2,
-        'tests/Feature/Storefront/OrderNotificationTestCase.php'                           => 5,
-        'tests/Feature/Permissions/NonApprovedSellerCannotDecideRefundsThroughApiV2Test.php' => 2,
+        'tests/Feature/Security/SellerProductOwnershipTest.php'                            => 13,
+        'tests/Feature/Security/SellerApiPosOwnershipTest.php'                             => 3,
+        'tests/Feature/Permissions/NonApprovedSellerCannotDecideRefundsThroughApiV2Test.php' => 1,
         'tests/Feature/Security/SellerApiOrderScopingTest.php'                             => 1,
-        'tests/Feature/Storefront/StorefrontStopNotificationsTest.php'                     => 3,
-        'tests/Feature/Permissions/OrderActionPermissionCharacterizationTest.php'          => 2,
+        'tests/Feature/Permissions/OrderActionPermissionCharacterizationTest.php'          => 1,
         'tests/Feature/Referral/ReferralRewardCharacterizationTest.php'                    => 2,
-        'tests/Feature/Security/SellerApiCatalogueOwnershipTest.php'                       => 2,
+        'tests/Feature/Security/SellerApiCatalogueOwnershipTest.php'                       => 1,
         'tests/Feature/Storefront/StorefrontByIdReadsTest.php'                             => 1,
-        'tests/Feature/Storefront/StorefrontStopContinuityTest.php'                        => 3,
         'tests/Feature/Wallet/WithdrawBoundaryCharacterizationTest.php'                    => 2,
-        'tests/Feature/Security/OneTimeCodesByAppModeTest.php'                             => 4,
         'tests/Feature/Security/SellerApiOrderEditProductsTest.php'                        => 3,
         'tests/Feature/Security/SocialLoginConfirmationTest.php'                           => 1,
         'tests/Feature/Wallet/VendorWithdrawClosePostTest.php'                             => 1,
@@ -183,12 +223,10 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         // ProviderAndAccountCountryTest (1), MarketMessagingAccountTest (1), SellerApiDeliveryManOwnershipTest (1) and
         // VendorCouponChatAndPosShopOwnershipTest (1). Each diverged from production in nothing but a column production
         // declares `json`, so each now agrees with it in every type the scanner reads.
-        'tests/Feature/Notifications/BroadcastMarketTest.php'                              => 1,
         'tests/Feature/Security/SellerApiOrderOwnershipTest.php'                           => 1,
         'tests/Feature/Security/SellerApiPayoutOwnershipTest.php'                          => 1,
         'tests/Feature/Security/SellerApiV2ProductListTest.php'                            => 1,
         'tests/Feature/Storefront/AdminGalleryCopyFiguresTest.php'                         => 2,
-        'tests/Feature/Storefront/AdminStorefrontMenuTest.php'                             => 2,
         'tests/Feature/Storefront/SellerWorkContinuesWhileAMarketIsStoppedTest.php'        => 1,
         'tests/Feature/Storefront/StorefrontBannerTest.php'                                => 2,
         // StorefrontCartEdgesTest left this census on 2026-12-14: its three were the restock tables' two keys and
@@ -198,41 +236,25 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         // 4 -> 3 on 2026-12-13: the two-column `digital_product_variations` this file declared -- `id` and `product_id`, and
         // nothing a digital variation is made of -- is now the owner's seven.
         'tests/Feature/Checkout/OrderIdPickerTest.php'                                     => 1,
-        'tests/Feature/Concurrency/RestockBudgetConcurrencyTest.php'                       => 1,
         'tests/Feature/Fulfillment/PilotServerCompatibilityTest.php'                       => 2,
-        'tests/Feature/Notifications/PushBodyLanguageTest.php'                             => 1,
-        'tests/Feature/Notifications/PushMarketTest.php'                                   => 1,
-        'tests/Feature/Notifications/ThePushPayloadIsPinnedPerKeyAndUserTypeTest.php'      => 1,
-        'tests/Feature/Security/CustomerPasswordResetTestCase.php'                         => 1,
         'tests/Feature/Security/VendorWithdrawOwnershipTest.php'                           => 1,
         'tests/Feature/Storefront/AdminProductCountryViewTest.php'                         => 1,
         'tests/Feature/Storefront/AdminProductMoneyTest.php'                               => 2,
-        'tests/Feature/Storefront/PlatformMaintenanceModeTest.php'                         => 1,
         'tests/Feature/Storefront/ThemeCopyToMarketTest.php'                               => 2,
         'tests/Feature/Address/AddressDataLayerTest.php'                                   => 1,
         'tests/Feature/Catalogue/OnePriceWriteTouchesOneRowTest.php'                       => 1,
         'tests/Feature/Checkout/ExistingOrdersAreGivenTheirCurrencyTest.php'               => 1,
         'tests/Feature/Currency/TheDefaultCurrencyIsTheOperatorsTest.php'                  => 1,
         'tests/Feature/Loyalty/LoyaltyEarnedInTheOrdersMarketTest.php'                     => 1,
-        'tests/Feature/Marketing/CampaignMarketTest.php'                                   => 1,
-        'tests/Feature/Marketing/CartMarketingMarketTest.php'                              => 1,
-        'tests/Feature/Marketing/NewsletterMarketTest.php'                                 => 1,
-        'tests/Feature/MyFatoorah/CompanyAccountsOnTheAdminScreenTest.php'                 => 1,
-        'tests/Feature/PlatformAdmin/PlatformSignInIsolationTest.php'                      => 1,
         'tests/Feature/Security/EmbeddedCustomerBalancesTest.php'                          => 1,
         'tests/Feature/Security/SellerApiSearchScopeTest.php'                              => 1,
-        'tests/Feature/Security/SellerPublicSerializationTest.php'                         => 1,
         // The row this file had is gone on 2026-12-13: its three-column `digital_product_variations`, which declared no
         // timestamps at all, is now `DigitalProductVariationsTable::createOnceAndWiden()`, so the file declares the table
         // nowhere and diverges from production in nothing.
-        'tests/Feature/Security/VendorCategoryShippingCostOwnershipTest.php'               => 1,
         'tests/Feature/StaffScope/StaffMoneyActionsTest.php'                               => 1,
-        'tests/Feature/Storefront/AMarketIsNotReadyWithoutACatalogueOrAThemeTest.php'      => 1,
-        'tests/Feature/Storefront/AdminStorefrontScreenTestCase.php'                       => 1,
         'tests/Feature/Storefront/CartThreeDecimalPriceTest.php'                           => 1,
         'tests/Feature/Storefront/CommissionKeepsItsCurrencysDecimalsTest.php'             => 1,
         'tests/Feature/Storefront/CustomerBalanceAnswersTest.php'                          => 1,
-        'tests/Feature/Storefront/CustomerTablesAreNotRewrittenTest.php'                   => 1,
         'tests/Feature/Storefront/GatewayCurrencyPolicyTest.php'                           => 1,
         'tests/Feature/Storefront/OrderLegalEntitySnapshotTest.php'                        => 1,
         'tests/Feature/Storefront/OrderStorefrontSnapshotTest.php'                         => 1,
@@ -243,8 +265,6 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         'tests/Feature/Storefront/ThemeBannerWritesStayInsideTheMarketTest.php'            => 1,
         'tests/Feature/Storefront/ThemeBuilderWritesOnlyToADraftTest.php'                  => 1,
         'tests/Feature/Wallet/MarketAnswersFromItsAccountTest.php'                         => 1,
-        'tests/Feature/Wallet/WalletCurrencyConsistencyTest.php'                           => 1,
-        'tests/Feature/Wallet/WalletDebitBoundaryCharacterizationTest.php'                 => 1,
         'tests/Unit/Architecture/TheCountryMarkerChangesNoStockOrPriceTest.php'            => 1,
     ];
 

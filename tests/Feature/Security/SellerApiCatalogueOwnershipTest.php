@@ -259,7 +259,7 @@ class SellerApiCatalogueOwnershipTest extends TestCase
         });
         $this->createSellerApiTable('category_shipping_costs', function (Blueprint $table) {
             $table->unsignedBigInteger('seller_id');
-            $table->unsignedBigInteger('category_id');
+            $table->unsignedInteger('category_id');
             $table->decimal('cost', 10, 2)->default(0);
             $table->boolean('multiply_qty')->default(false);
             $table->timestamps();

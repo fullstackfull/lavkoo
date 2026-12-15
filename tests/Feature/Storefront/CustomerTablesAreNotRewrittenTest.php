@@ -943,7 +943,7 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->decimal('wallet_balance', 24, 2)->default(0);
-            $table->integer('loyalty_point')->default(0);
+            $table->decimal('loyalty_point', 40, 20)->default(0);
             $table->boolean('is_active')->default(true);
             $table->rememberToken();
             $table->timestamps();

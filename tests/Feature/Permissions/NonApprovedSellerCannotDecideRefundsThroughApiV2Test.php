@@ -315,7 +315,7 @@ class NonApprovedSellerCannotDecideRefundsThroughApiV2Test extends TestCase
             $table->id();
             $table->unsignedBigInteger('refund_request_id');
             $table->string('change_by')->nullable();
-            $table->string('change_by_id')->nullable();
+            $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status');
             $table->longText('message')->nullable();
             $table->timestamps();

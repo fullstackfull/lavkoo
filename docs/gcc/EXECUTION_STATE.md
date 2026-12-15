@@ -15436,8 +15436,10 @@ the bare word `'wallet'`; `offline_payments.payment_info` is the `json` one).
 that server: `INSERT ... VALUES ('{"a":1}')` is accepted and `INSERT ... VALUES ('wallet')` is refused with
 `ERROR 4025 (23000): CONSTRAINT 't.payload' failed`. So a run against it proves what the fixtures now accept. The **56 test files that
 build or inherit the 20** -- the 18 concrete files, plus every subclass of `VendorPanelTestCase` and `OrderNotificationTestCase`, whose
-declarations their children inherit -- were run with `DB_CONNECTION=mysql DB_STRICT_TESTS=1` against it: **1,122 tests, 9,305
-assertions, 0 failures**. Every write those tests make into the 32 columns parses as JSON.
+declarations their children inherit -- were run with `DB_CONNECTION=mysql DB_STRICT_TESTS=1`: 1,122 tests, 9,305
+assertions, 0 failures. **That run was SQLite, not the engine** -- `phpunit.xml` pins the driver and the pin wins over the
+environment; the sixth pass below says how that was found and gives the figure the engine printed. The hand-run `ERROR 4025`
+above is unaffected: it was typed into the `mysql` client, not into phpunit.
 
 **What moved in the census.** `DIVERGENCES_TODAY` 316 -> 284. Twelve rows came down (`SellerProductOwnershipTest` 40 -> 39,
 `OrderNotificationTestCase` 9 -> 6, `SellerApiOrderScopingTest` 8 -> 7, `StorefrontStopContinuityTest` 6 -> 3,
@@ -15521,8 +15523,9 @@ in a comment beside the rows they used to sit in. `FILES_WITH_A_DIVERGENCE_AT_LE
 first time this pass has had to lower a floor: it is written beside the constant why that is allowed here and nowhere else -- the
 floor exists so rows that VANISH fail the guard, so it is lowered only in the same pass that closes a group and names the files.
 
-**The checks.** The 53 test files that build or inherit these tables ran on that MariaDB server with `DB_STRICT_TESTS=1`: **1,376
-tests, 7,971 assertions, 0 failures, 9 skipped, 04:24.** The census guard is green at 3 tests, 7 assertions. Tooth: put
+**The checks.** The 53 test files that build or inherit these tables ran with `DB_STRICT_TESTS=1`: 1,376
+tests, 7,971 assertions, 0 failures, 9 skipped, 04:24 -- **on SQLite, not on the server, so it measured nothing about the
+width of an `int`; the sixth pass below gives the engine figure.** The census guard is green at 3 tests, 7 assertions. Tooth: put
 `unsignedBigInteger('product_id')` back at `tests/Feature/Security/VendorPosOwnershipTest.php:275` and
 `test_no_file_diverges_from_production_more_than_its_census_row_allows` fails with
 `tests/Feature/Security/VendorPosOwnershipTest.php: 1 now, 0 allowed`; restore it and the guard is green again. **The group cannot
@@ -15564,9 +15567,11 @@ platform stores -- and the test that wrote it reads as a defect in the platform 
 WIDER one accepts what production refuses.
 
 **The risk in this group was the two narrowing directions**, 21 of the 80: a fixture that comes down to production's width
-can refuse a value a test already writes. That was not argued, it was run. The 73 test files that build or inherit these
-tables ran on that MariaDB server with `DB_STRICT_TESTS=1`: **1,394 tests, 12,604 assertions, 0 failures, 18 skipped,
-07:27.** Nothing in the tree writes a value too long for the column production gives it.
+can refuse a value a test already writes. That was not argued, it was run -- but it was run on the wrong engine. The 73
+test files that build or inherit these tables ran with `DB_STRICT_TESTS=1`: 1,394 tests, 12,604 assertions, 0 failures, 18
+skipped, 07:27 -- **on SQLite, where a `text` column takes any length at all, so that run could not refuse anything.** The
+claim it was meant to carry -- nothing in the tree writes a value too long for the column production gives it -- is true, and
+the sixth pass below is where it was actually proved.
 
 **What was changed.** 37 `text` -> `longText`, 22 `string` -> `text`, 16 `longText` -> `text`, 5 `text` -> `string`, each at
 its own file and line with every other modifier on the line untouched. The census went **196 -> 116**: twenty-five rows came
@@ -15587,3 +15592,90 @@ proved against one is not proved against the other. That family is the next grou
 
 Three groups closed in one round takes this census from **316 on 2026-12-05 to 116**, with every closure measured on a real
 engine rather than argued from the type names.
+
+## Round 21, sixth pass — the boolean family closes, and four runs recorded as MariaDB are corrected (card #314)
+
+**The correction comes first, because it is about every figure in the three sections above.** `phpunit.xml` pins the
+database driver with `<server name="DB_CONNECTION" value="sqlite"/>`, and a PHPUnit `<server>` entry **wins over the
+environment**. So `DB_CONNECTION=mysql DB_HOST=127.0.0.1 ... ./vendor/bin/phpunit <paths>` runs on SQLite in memory, silently,
+with the MySQL variables sitting in the environment doing nothing. Four runs of this round's groups were made that way and
+written down as MariaDB: the `json` group's 1,122 tests, the `unsignedBigInteger` group's 1,376, the width groups' 1,394, and
+the boolean family's own 1,263. They were real runs of real tests and every figure is what that run printed; what they could
+not prove is anything about a **type**, because SQLite has none to speak of -- it took `'foreign-7'` into an
+`unsignedBigInteger` and 65,536 bytes into a `varchar(255)` without a murmur.
+
+**How it was found, and what proved it.** Narrowing `tests/Feature/Address/AddressDataLayerTest.php:57` from `string('city_id')`
+to `unsignedBigInteger` did not fail the test one line below it, which inserts `['city' => 'جدة', 'city_id' => 'foreign-7']`
+and asserts the row survives. A fixture that refuses a word cannot store `'foreign-7'`, so either the test was not running or
+the engine was not the one being claimed. A probe test asserting `DB::connection()->getDriverName()` and
+`getDatabaseName()` settled it: `sqlite` / `:memory:` under the invocation above, `mysql` / `pharmacy_testing` with
+`-c phpunit.mysql.xml` added and nothing else changed. `phpunit.mysql.xml` exists for exactly this and omits the DB_*
+`<server>` pins.
+
+**CI never had this bug.** All seven jobs that declare `DB_CONNECTION: mysql` pass `-c phpunit.mysql.xml`, the workflow says
+why in a comment of its own (`phpunit.xml pins SQLite with <server> entries, which override this job's DB_* variables`), and
+`CiEveryTestDirectoryRunsOnARealEngineTest` counts a job as real-engine **only** if its command contains that file. So every
+MySQL and MariaDB figure this programme has ever cited from a CI run is sound. What was wrong is the local invocation, which
+nothing told a session about -- so `docs/gcc/tools/which_tests_name.php` now prints the engine command beside the plain one,
+and says in one line that without `-c phpunit.mysql.xml` the run is SQLite whatever `DB_CONNECTION` says.
+
+**The figure that replaces all four.** Every test file of this round's four groups -- the union of the json, foreign-key,
+width and boolean lists, **137 files** -- run together on the local MariaDB 10.11 under
+`DB_STRICT_TESTS=1 EXPECT_DB_DRIVER=mysql ./vendor/bin/phpunit -c phpunit.mysql.xml`: **3,212 tests, 24,684 assertions, 0
+failures, 11 skipped**, EXIT=0. The 11 skips declare in their own messages that they build tables no real server keeps. That
+run is what the four groups rest on now, and it is a stronger claim than the four separate runs were ever making, because the
+engine refused nothing in it. **The four old figures are left in place and marked rather than overwritten: a record that
+quietly swaps a wrong number for a right one teaches the next session nothing.**
+
+**What the engine refuses, proved by hand before the run was trusted.** On the same server, typed into the `mysql` client
+under `STRICT_ALL_TABLES`, each table dropped afterwards: `int(11)` takes 2,147,483,647 and refuses 2,147,483,648 with
+`ERROR 1264 (22003) Out of range value for column 'product_id' at row 1`; `bigint(20) unsigned` takes 2,147,483,648 and
+refuses `-7` with the same error; `varchar(255)` refuses 256 characters with `ERROR 1406 (22001) Data too long`; `text`
+refuses 65,536 bytes with 1406 and `longtext` takes them; `tinyint(1)` takes 2, 127 and -128 and refuses 128 and -129 with
+1264. So the instrument can say what each group claimed, and the probes are in the handoff rather than in anyone's memory.
+
+**The boolean family itself.** 42 declarations over 25 files and 20 columns of 12 tables, where production declares
+`tinyint(1)` or a narrow `tinyint` and the fixture declared something else: 27 `integer` -> `boolean`, 11 `integer` ->
+`tinyInteger`, 2 `tinyInteger` -> `integer`, 1 `boolean` -> `integer`, 1 `unsignedInteger` -> `tinyInteger`. The families are
+`admins.status` (nine files alone), the `login_hit_count` / `is_temp_blocked` trio across `users`, `password_resets` and
+`phone_or_email_verifications`, `notification_messages`, the two stock-clearance tables, `products.publish` and
+`products.featured`, `refund_requests.denied_count` / `approved_count`, `sellers.pos_status` and
+`order_details.refund_request`. Nothing truncates in either direction -- a MySQL `boolean` IS a `tinyint(1)` -- but
+signedness differs, and a fixture that says `integer` where production says `tinyint(1)` accepts 300 where production
+refuses it with 1264, so a test can pass on a value the platform would never hold.
+
+**Five stragglers that belong to no group**, each mirroring a shared fixture rather than inventing a shape:
+`NonApprovedSellerCannotDecideRefundsThroughApiV2Test.php:318` `string('change_by_id')` -> `unsignedBigInteger` (mirrors
+`BuildsStaffOrderWorld.php:46`); `SellerApiCatalogueOwnershipTest.php:262` and
+`VendorCategoryShippingCostOwnershipTest.php:32` `unsignedBigInteger('category_id')` -> `unsignedInteger` (mirrors
+`BuildsApiConfigWorld.php:60`); `CustomerTablesAreNotRewrittenTest.php:946` `integer('loyalty_point')` ->
+`decimal('loyalty_point', 40, 20)` (mirrors `BuildsProductCatalog.php:513`); `PlatformMaintenanceModeTest.php:159`
+`integer('visit_count')` -> `bigInteger(...)->unsigned()`, the migration named in a comment beside it.
+
+**Two rows were deliberately not touched, and the reasons are different.** `orders.is_pause` at
+`ReferralRewardCharacterizationTest.php:757` declares `boolean` where production declares a `string`: that is the
+number-vs-string family, which is owner item 13, so it stays in the census. And
+`tests/Feature/Address/AddressDataLayerTest.php:57` -- the line that exposed the whole correction -- keeps its
+`string('city_id')`, because the test it sits in
+(`test_rolling_back_leaves_a_column_it_did_not_add_and_does_not_stop_half_way`) inserts a non-numeric `city_id` and asserts
+it survives the rollback. **A column the table already had is not ours to drop** is what that test exists to prove;
+narrowing the column would delete the only test of that promise. It is the 69th divergence and it is in the census with that
+reason written beside it.
+
+**What moved.** The census went **116 -> 74 -> 69**. The boolean pass took 42: three rows came down
+(`SellerProductOwnershipTest` by 13, `SellerApiPosOwnershipTest` by 3, `OrderActionPermissionCharacterizationTest` by 1) and
+**twenty-two left entirely**. The stragglers took 5: two rows down, three gone. `FILES_WITH_A_DIVERGENCE_AT_LEAST` came down
+with them, 71 -> 49 -> 46, each lowering explained beside the constant. Tooth: put `integer('status')` back at
+`tests/Feature/Marketing/CampaignMarketTest.php:385` and the census fails with
+`tests/Feature/Marketing/CampaignMarketTest.php: 1 now, 0 allowed`; restore it and the guard is green.
+
+**What is left is one question, and it is the owner's.** 69 divergences over 46 files. **68 of them are a fixture that
+declares a NUMBER where production declares a `string`**, and the 69th is the `city_id` row above. A strict server refuses
+the non-numeric value a varchar takes (1366) while a lenient one stores 0; the platform has both behaviours live; and that is
+owner item 13's `carts.customer_id` exactly. A pass that "closed" the remainder by editing types would be deciding that item
+rather than measuring it. **So the census's own work is finished until the decision is read**, and the next session's code
+card is elsewhere -- the 358-key spelling backlog of `NoWordIsAskedForInASpellingNoTranslatorWroteTest` is the largest
+measured one.
+
+Four groups closed in one round takes this census from **316 on 2026-12-05 to 69**, every closure measured on a real engine
+-- and the one claim that was measured on the wrong engine is now marked as such in the three places it was written down.

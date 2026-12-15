@@ -61,13 +61,23 @@ opening, and nothing read the first line a reader sees. The line is corrected, t
 | --- | --- |
 | 32 declarations converted, 20 files | `git diff` on the 20 test files; census arithmetic 316 → 284, json-kind 32 → 0 |
 | the engine really refuses a bare word | MariaDB 10.11.14 scratch database, `ERROR 4025 (23000): CONSTRAINT 't.payload' failed`; database dropped after |
-| the 56 affected files on the real engine | `DB_CONNECTION=mysql … DB_STRICT_TESTS=1` — **1,122 tests, 9,305 assertions, 0 failures**, EXIT=0, 04:07 |
+| the 56 affected files on the real engine | `DB_CONNECTION=mysql … DB_STRICT_TESTS=1` — 1,122 tests, 9,305 assertions, 0 failures, EXIT=0, 04:07. **CORRECTED 2026-12-15: that run was SQLite — see the correction note below** |
 | the census guard still has teeth | reverting `VendorShopOwnershipTest.php:116` to `->text('setup_guide')` fails `tests/Feature/Security/VendorShopOwnershipTest.php: 1 now, 0 allowed`; restored → 3 tests, 7 assertions green |
 | the new STATUS property has teeth | the stale sentence put back fails exactly `test_the_status_opening_names_the_newest_round_as_well_as_the_section`; restored → **12 tests, 218 assertions** |
 | the mechanical net | `Catalog Security Storefront Wallet` + `Unit/Architecture Ci Localization` — **13,980 tests, 141,230 assertions, 0 failures, 174 skipped**, EXIT=0, 53:38 |
 | the guards on the final tree | the net started before the last document edits, so `tests/Unit/Ci tests/Unit/Architecture` was re-run on the tree as committed — **1,089 tests, 79,860 assertions, 0 failures, 150 skipped** |
 | `resources/lang` untouched by any run | `language-files-unchanged.php` EXIT=0 after both runs; `git status --short resources/lang` empty |
 | four gates on `16ea0d6a` | leak-guard EXIT=0 · arabic-review-guard EXIT=0 · `documentation-only-change` `false` · language-files-unchanged EXIT=0 |
+
+**CORRECTION, added 2026-12-15.** The row above claiming "the real engine" is wrong about the engine, and the row below it
+is not: the `ERROR 4025` was typed into the `mysql` client, but the phpunit run was SQLite. `phpunit.xml` pins
+`<server name="DB_CONNECTION" value="sqlite"/>`, and a `<server>` entry wins over the environment, so
+`DB_CONNECTION=mysql … ./vendor/bin/phpunit` runs in memory on SQLite however the DB_* variables are set. The real-engine
+invocation adds `-c phpunit.mysql.xml`, which omits those pins. CI never had the bug — every MySQL job passes that flag and a
+guard asserts it. The 56 files were re-run correctly as part of this round's 137-file union: **3,212 tests, 24,684
+assertions, 0 failures, 11 skipped**, EXIT=0. The figure above is left in place rather than overwritten, because a record
+that quietly swaps a wrong number for a right one teaches the next session nothing. Full account: EXECUTION_STATE's "Round
+21, sixth pass".
 
 Two production facts were read rather than guessed, because the census depends on them: `offline_payments.payment_info` is
 `->json()` and cast `'json'`; `refund_requests.payment_info` is `->longText()` and cast `'string'` — so

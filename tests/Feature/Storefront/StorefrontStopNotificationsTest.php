@@ -244,7 +244,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         });
         Schema::table('order_details', function (Blueprint $table) {
             $table->tinyInteger('is_stock_decreased')->default(1);
-            $table->tinyInteger('refund_request')->default(0);
+            $table->integer('refund_request')->default(0);
             $table->dateTime('refund_started_at')->nullable();
         });
         Schema::create('order_details_rewards', function (Blueprint $table) {
@@ -262,8 +262,8 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             $table->unsignedBigInteger('order_details_id');
             $table->unsignedBigInteger('customer_id');
             $table->string('status');
-            $table->integer('approved_count')->default(0);
-            $table->integer('denied_count')->default(0);
+            $table->tinyInteger('approved_count')->default(0);
+            $table->tinyInteger('denied_count')->default(0);
             $table->decimal('amount', 16, 2)->default(0);
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('order_id');

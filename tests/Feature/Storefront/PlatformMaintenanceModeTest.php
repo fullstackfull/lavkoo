@@ -156,7 +156,7 @@ class PlatformMaintenanceModeTest extends TestCase
         });
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
-            $table->integer('visit_count')->default(0);
+            $table->bigInteger('visit_count')->default(0)->unsigned();   // 2023_05_17_044243
         });
         Schema::create('ai_settings', function (Blueprint $table) {
             $table->id();

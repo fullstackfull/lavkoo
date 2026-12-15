@@ -39,10 +39,10 @@ class AdminStorefrontMenuTest extends AdminStorefrontScreenTestCase
         Schema::create('brands', static fn (Blueprint $table) => $table->id());
         Schema::create('products', static function (Blueprint $table): void {
             $table->id();
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
             $table->integer('status')->default(1);
             $table->string('added_by')->default('admin');
-            $table->integer('is_shipping_cost_updated')->nullable();
+            $table->boolean('is_shipping_cost_updated')->nullable();
         });
         Schema::create('translations', static function (Blueprint $table): void {
             $table->id();

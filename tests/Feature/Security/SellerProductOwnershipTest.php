@@ -423,9 +423,9 @@ class SellerProductOwnershipTest extends TestCase
             $table->string('video_provider')->nullable();
             $table->string('video_url')->nullable();
             $table->decimal('shipping_cost', 16, 2)->default(0);
-            $table->integer('multiply_qty')->default(0);
+            $table->boolean('multiply_qty')->default(0);
             $table->decimal('temp_shipping_cost', 16, 2)->default(0);
-            $table->integer('is_shipping_cost_updated')->default(1);
+            $table->boolean('is_shipping_cost_updated')->default(1);
             $table->string('meta_title')->nullable();
             $table->string('meta_description')->nullable();
             $table->string('meta_image')->nullable();
@@ -534,7 +534,7 @@ class SellerProductOwnershipTest extends TestCase
             $table->string('setup_by')->nullable();
             $table->integer('user_id')->nullable();
             $table->integer('shop_id')->nullable();
-            $table->integer('is_active')->default(1);
+            $table->boolean('is_active')->default(1);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 10, 2)->default(0);
             $table->string('offer_active_time')->nullable();
@@ -547,7 +547,7 @@ class SellerProductOwnershipTest extends TestCase
         $this->createSellerApiTable('stock_clearance_products', function (Blueprint $table) {
             $table->string('added_by')->nullable();
             $table->integer('user_id')->nullable();
-            $table->integer('is_active')->default(1);
+            $table->boolean('is_active')->default(1);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 10, 2)->default(0);
             $table->integer('product_id')->nullable();

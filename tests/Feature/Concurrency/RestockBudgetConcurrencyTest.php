@@ -71,7 +71,7 @@ class RestockBudgetConcurrencyTest extends TestCase
             $table->string('tax_model')->nullable();
             $table->string('payment_status')->nullable();
             $table->text('variation')->nullable();
-            $table->boolean('refund_request')->default(0);
+            $table->integer('refund_request')->default(0);
             $table->timestamp('refund_started_at')->nullable();
         });
 

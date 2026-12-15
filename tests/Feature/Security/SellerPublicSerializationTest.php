@@ -46,7 +46,7 @@ class SellerPublicSerializationTest extends TestCase
             $table->decimal('sales_commission_percentage', 8, 2)->nullable();
             $table->decimal('minimum_order_amount', 24, 2)->default(0);
             $table->decimal('free_delivery_over_amount', 24, 2)->default(0);
-            $table->integer('pos_status')->default(0);
+            $table->boolean('pos_status')->default(0);
             $table->integer('free_delivery_status')->default(0);
         });
         $this->createTheClearanceTables();

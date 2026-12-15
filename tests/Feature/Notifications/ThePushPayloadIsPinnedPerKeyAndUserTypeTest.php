@@ -143,7 +143,7 @@ class ThePushPayloadIsPinnedPerKeyAndUserTypeTest extends ApiAddressTestCase
             $table->string('user_type');
             $table->string('key');
             $table->text('message')->nullable();
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
 

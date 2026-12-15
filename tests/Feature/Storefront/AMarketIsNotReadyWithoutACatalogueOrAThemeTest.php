@@ -283,7 +283,7 @@ class AMarketIsNotReadyWithoutACatalogueOrAThemeTest extends TestCase
             $table->unsignedBigInteger('brand_id')->nullable();
             $table->unsignedBigInteger('user_id')->nullable();
             $table->integer('status')->default(1);
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
             $table->string(StorefrontCatalog::COLUMN, 2)->nullable();
             $table->timestamps();
         });
