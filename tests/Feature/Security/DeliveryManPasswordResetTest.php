@@ -314,7 +314,7 @@ class DeliveryManPasswordResetTest extends TestCase
         $code = $this->codeSentTo(self::OWNER_PHONE);
 
         $this->verifyOtp(self::OWNER_PHONE, $code)->assertOk()->assertJson(['phone' => self::OWNER_PHONE]);
-        $this->resetPassword(self::OWNER_PHONE)->assertOk()->assertJson(['message' => translate('Password_changed_successfully')]);
+        $this->resetPassword(self::OWNER_PHONE)->assertOk()->assertJson(['message' => translate('password_changed_successfully')]);
 
         $this->assertTookPassword($courier);
         $this->assertKeepsPassword($other);

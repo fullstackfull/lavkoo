@@ -534,7 +534,7 @@ class CartManager
         }
 
         if ($product['minimum_order_qty'] > $request['quantity']) {
-            return ['status' => 0, 'message' => translate('Minimum_order_quantity').' '. $product['minimum_order_qty']];
+            return ['status' => 0, 'message' => translate('Minimum_Order_Quantity').' '. $product['minimum_order_qty']];
         }
 
         if ($user == 'offline') {
@@ -765,7 +765,7 @@ class CartManager
     public static function addToCartDigitalProduct($request, $product, $shippingType, $sellerShippingList): array
     {
         if ($product['minimum_order_qty'] > $request['quantity']) {
-            return ['status' => 0, 'message' => translate('Minimum_order_quantity').' '. $product['minimum_order_qty']];
+            return ['status' => 0, 'message' => translate('Minimum_Order_Quantity').' '. $product['minimum_order_qty']];
         }
 
         $price = $product->unit_price;
@@ -906,7 +906,7 @@ class CartManager
     /** The refusal all three cart writers make when the posted quantity is not a number of units, in the shape each already answers in. */
     public static function theQuantityIsNotUnits(?Product $product): string
     {
-        return translate('Minimum_order_quantity') . ' ' . max(1, (int) $product?->minimum_order_qty);
+        return translate('Minimum_Order_Quantity') . ' ' . max(1, (int) $product?->minimum_order_qty);
     }
 
     public static function add_to_cart($request, $from_api = false): array
@@ -1008,7 +1008,7 @@ class CartManager
             return [
                 'status' => 0,
                 'qty' => $cart['quantity'],
-                'message' => translate('Minimum_order_quantity') . ' ' . $minimumOrderQty,
+                'message' => translate('Minimum_Order_Quantity') . ' ' . $minimumOrderQty,
             ];
         }
 

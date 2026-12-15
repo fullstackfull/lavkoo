@@ -106,16 +106,16 @@ class LoginController extends Controller
                     } catch (\Exception $ex) {
                         return response()->json(['message' => translate('email_send_failed')], 403);
                     }
-                    return response()->json(['message' => translate('OTP_sent_successfully.') . ' ' . translate('Please_check_your_email')], 200);
+                    return response()->json(['message' => translate('OTP_sent_successfully') . ' ' . translate('Please_check_your_email')], 200);
                 } else {
                     return response()->json(['message' => translate('email_failed')], 403);
                 }
             } elseif ($verificationBy == 'phone') {
                 $phoneNumber = $deliveryMan->country_code ? '+' . $deliveryMan->country_code . $deliveryMan->phone : $deliveryMan->phone;
                 SMSModule::sendCentralizedSMS($phoneNumber, $otp);
-                return response()->json(['message' => translate('OTP_sent_successfully.') . ' ' . translate('Please_check_your_phone')], 200);
+                return response()->json(['message' => translate('OTP_sent_successfully') . ' ' . translate('Please_check_your_phone')], 200);
             }
-            return response()->json(['message' => translate('OTP_sent_successfully.')], 200);
+            return response()->json(['message' => translate('OTP_sent_successfully')], 200);
         }
 
         return response()->json(['errors' => [
@@ -182,7 +182,7 @@ class LoginController extends Controller
 
         PasswordReset::where('user_type', 'delivery_man')->whereIn('identity', $identities)->delete();
 
-        return response()->json(['message' => translate('Password_changed_successfully')], 200);
+        return response()->json(['message' => translate('password_changed_successfully')], 200);
 
     }
 

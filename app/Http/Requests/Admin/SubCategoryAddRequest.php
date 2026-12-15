@@ -48,7 +48,7 @@ class SubCategoryAddRequest extends FormRequest
         return [
             'name.required' => translate('category_name_is_required'),
             'priority.required' => translate('category_priority_is_required'),
-            'parent_id.required' => translate('Main_Category_is_required'),
+            'parent_id.required' => translate('main_category_is_required'),
             'image.mimes' => translate('The_image_must_be_a_file_of_type_jpeg_jpg_png_gif'),
             'image.max' => translate('The_image_may_not_be_greater_than_2_MB'),
         ];

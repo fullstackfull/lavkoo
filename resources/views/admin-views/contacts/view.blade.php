@@ -125,7 +125,7 @@
                                                     <input class="form-control" name="subject" required placeholder="{{translate('subject')}}">
                                                 </div>
                                                 <div class="col-md-12 mt-3">
-                                                    <label class="mb-2">{{translate('mail_Body')}}</label>
+                                                    <label class="mb-2">{{translate('mail_body')}}</label>
                                                     <textarea class="form-control h-100" name="mail_body"
                                                               placeholder="{{translate('please_send_a_Feedback')}}" required></textarea>
                                                 </div>

@@ -14,7 +14,7 @@ $direction = Session::get('direction');
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ translate('Vendor_Registration') }}</title>
+    <title>{{ translate('vendor_registration') }}</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap');
 
@@ -166,7 +166,7 @@ $direction = Session::get('direction');
             <h3 class="mb-1" id="mail-body">{{ translate('hi').' '.$data['name'].',' }}</h3>
             <div class="mb-1">{{$data['message']}}</div>
             <br>
-            <a href="{{$data['resetRoute']}}" target="_blank" class="reset-password-btn">{{translate('reset_Password')}}</a>
+            <a href="{{$data['resetRoute']}}" target="_blank" class="reset-password-btn">{{translate('reset_password')}}</a>
             <br>
             <div class="mb-1">{{translate('meanwhile_click_here_to_visit_').$companyName.translate('_website')}}.</div>
             <a href="{{route('home')}}" target="_blank" style="text-decoration: underline">{{url('/')}}</a>

@@ -11,7 +11,7 @@
 
                     {{translate('customer').' '.'-'.' '.ucwords($data['customer'] == 'all_customers' ? translate('All_Customers') : $data['customer']['f_name'].' '.$data['customer']['l_name'])}}
                     <br>
-                    {{translate('transaction_Type').' '.'-'.' '.!empty($data['transaction_type']) ?  translate($data['transaction_type']) : translate('all')}}
+                    {{translate('transaction_type').' '.'-'.' '.!empty($data['transaction_type']) ?  translate($data['transaction_type']) : translate('all')}}
                     <br>
 
                         {{translate('from').' '.'-'.' '. ($data['from'] ? date('d M, Y',strtotime($data['from'])) : '') }}
@@ -40,7 +40,7 @@
                 <td> {{translate('credit')}}</td>
                 <td> {{translate('debit')}}</td>
                 <td> {{translate('balance')}}</td>
-                <td> {{translate('transaction_Type')}}</td>
+                <td> {{translate('transaction_type')}}</td>
                 <td> {{translate('reference')}}</td>
                 <td> {{translate('date')}}</td>
             </tr>

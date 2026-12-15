@@ -8,7 +8,7 @@
         <th>{{ translate('filter_Criteria') .' '.'-'}}</th>
         <th></th>
         <th>
-            {{translate('refund_Status').' '.'-'.' '.translate($data['status'])}}
+            {{translate('refund_status').' '.'-'.' '.translate($data['status'])}}
             <br>
             {{translate('search_Bar_Content')}} - {{!empty($data['search']) ?  ucwords($data['search']) : 'N/A'}}
             @if(isset($data['vendor']))
@@ -42,7 +42,7 @@
         <td> {{translate('store_Name')}}</td>
         @endif
         <td> {{translate('delivery_Name')}}</td>
-        <td> {{translate('refund_Reason')}}</td>
+        <td> {{translate('Refund_reason')}}</td>
     </tr>
     @foreach ($data['refundList'] as $key=>$item)
         @php($product =  json_decode($item?->orderDetails->product_details))

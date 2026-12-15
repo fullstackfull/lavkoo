@@ -30,7 +30,7 @@
             @endif
             <td> {{ translate($data['title'] . '_' . 'Name') }}</td>
             @if ($data['title'] == 'sub_sub_category')
-                <td> {{ translate('sub_Category_Name') }}</td>
+                <td> {{ translate('Sub_Category_Name') }}</td>
             @endif
             @if ($data['title'] == 'sub_category' || $data['title'] == 'sub_sub_category')
                 <td> {{ translate('category_Name') }}</td>

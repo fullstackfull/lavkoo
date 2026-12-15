@@ -18,11 +18,11 @@
     </tr>
     <tr>
         <td> {{translate('SL')}}    </td>
-        <td> {{translate('coupon_Title')}}</td>
+        <td> {{translate('coupon_title')}}</td>
         <td> {{translate('coupon_Code')}}</td>
         <td> {{translate('coupon_type')}}</td>
         <td> {{translate('number_of_Uses')}}</td>
-        <td> {{translate('limit_for_Same_User')}}</td>
+        <td> {{translate('limit_for_same_user')}}</td>
         <td> {{translate('min_Purchase_Amount')}}</td>
         <td> {{translate('max_discount_Amount')}}</td>
         <td> {{translate('discount_Type')}}</td>

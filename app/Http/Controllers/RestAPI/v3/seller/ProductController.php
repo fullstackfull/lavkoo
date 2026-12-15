@@ -187,7 +187,7 @@ class ProductController extends Controller
         // competitor's full catalogue (IDOR).
         $authSellerId = $request['seller']->id ?? null;
         if ($authSellerId === null || (string) $authSellerId !== (string) $seller_id) {
-            return response()->json(['message' => translate('unauthorized')], 403);
+            return response()->json(['message' => translate('Unauthorized')], 403);
         }
 
         $brandIds = json_decode($request['brand_ids'] ?? '', true);

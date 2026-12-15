@@ -166,9 +166,9 @@
                                             <li>
                                                 {{translate('step').' '.'1'.' :'.translate('add').' ‘'.translate('Payment_Information').'’'}}
                                             </li>
-                                            <li>{{translate('step').' '.'2'.' :'.translate('click').' ‘ +'.translate('Add_New_Field').'’'.translate('for_more_information').'['.translate('according_to_your_payment_method').']'}}</li>
+                                            <li>{{translate('step').' '.'2'.' :'.translate('click').' ‘ +'.translate('add_new_field').'’'.translate('for_more_information').'['.translate('according_to_your_payment_method').']'}}</li>
                                             <li>{{translate('step').' '.'3'.' :'.translate('add').' ‘'.translate('required_information_from_Customer').'’ '.'['.translate('that_you_need_to_verify_according_to_your_payment_method').']'}}</li>
-                                            <li>{{translate('step').' '.'4'.' :'.translate('click').' ‘ +'.translate('Add_New_Field').'’'.translate('for_more_information').'['.translate('according_to_your_payment_method').']'}}</li>
+                                            <li>{{translate('step').' '.'4'.' :'.translate('click').' ‘ +'.translate('add_new_field').'’'.translate('for_more_information').'['.translate('according_to_your_payment_method').']'}}</li>
                                             <li>{{translate('step').' '.'5'.' :'.translate('mark_the_check_box_if_the_field_is_required')}}</li>
                                             <li>{{translate('step').' '.'6'.' :'.translate('click').' ‘'.translate('submit').'’ '.translate('to_save_the_changes')}}</li>
 

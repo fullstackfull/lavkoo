@@ -165,7 +165,7 @@ class ForgotPasswordController extends Controller
                 if (!$sentByFirebase) {
                     $this->customerPasswordResetService->issueCode(customer: $customer, kind: CustomerPasswordResetService::PHONE, code: $token);
                 }
-                Toastr::success(translate('Check_your_phone') . ' ' . translate('Password_reset_OTP_sent'));
+                Toastr::success(translate('Check_your_phone') . ' ' . translate('password_reset_otp_sent'));
                 return redirect()->route('customer.auth.login.verify-account', ['identity' => base64_encode($identity), 'type' => base64_encode($type), 'action' => base64_encode('password-reset')]);
             } else {
                 Toastr::error($smsErrorMsg);

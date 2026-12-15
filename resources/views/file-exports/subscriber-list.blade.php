@@ -2,7 +2,7 @@
     <table>
         <thead>
             <tr>
-                <th style="font-size: 18px">{{translate('subscriber_List')}}</th>
+                <th style="font-size: 18px">{{translate('subscriber_list')}}</th>
             </tr>
             <tr>
                 <th>{{ translate('Subscriber_analytics').' '.'-' }}</th>
@@ -15,7 +15,7 @@
                 <th>
                     {{ translate('sort_by') . ' - ' . (!empty($data['sortBy']) ?  ($data['sortBy']  === 'asc' ? translate('Sort_By_Oldest') : translate('Sort_By_Newest')) : 'N/A') }}
                     <br>
-                    {{ translate('choose_first'). ' - ' . (!empty($data['chooseFirst']) ? $data['chooseFirst'] : 'N/A')}}
+                    {{ translate('Choose_First'). ' - ' . (!empty($data['chooseFirst']) ? $data['chooseFirst'] : 'N/A')}}
                     <br>
                     {{ translate('search_Bar_Content'). ' - ' . (!empty($data['search']) ? $data['search'] : 'N/A')}}
                     <br>
@@ -26,7 +26,7 @@
             </tr>
             <tr>
                 <td> {{translate('SL')}}	</td>
-                <td> {{translate('Email_ID')}}</td>
+                <td> {{translate('email_ID')}}</td>
                 <td> {{translate('subscription_Date')}}</td>
             </tr>
             @foreach ($data['subscription'] as $key=>$item)

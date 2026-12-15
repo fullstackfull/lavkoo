@@ -2,7 +2,7 @@
     <table>
         <thead>
             <tr>
-                <th style="font-size: 18px">{{(translate('restock_product_list'))}}</th>
+                <th style="font-size: 18px">{{(translate('restock_product_List'))}}</th>
             </tr>
             <tr>
                 <th>{{ translate('Restock_Analytics').' '.'-' }}</th>

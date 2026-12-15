@@ -6,7 +6,7 @@
         <div class="dev-limit">
             <div class="dev-limit__figure">
                 <span class="k-num">{{ $limit['requests'] }}</span>
-                <small>{{ translate('per') }} {{ $limit['minutes'] }} {{ translate('minute_s') }}</small>
+                <small>{{ translate('per') }} {{ $limit['minutes'] }} {{ translate('minutes') }}</small>
             </div>
             <div class="dev-limit__endpoints">
                 <span class="dev-muted">{{ count($limit['endpoints']) }} {{ translate('endpoints') }}</span>

@@ -2,7 +2,7 @@
     <table>
         <thead>
             <tr>
-                <th style="font-size: 18px">{{translate('delivery_Man_List')}}</th>
+                <th style="font-size: 18px">{{translate('deliveryman_List')}}</th>
             </tr>
             <tr>
 
@@ -13,7 +13,7 @@
                         {{translate('store_Name')}} - {{$data['vendor']?->shop?->name}}
                         <br>
                     @endif
-                        {{translate('total_Delivery_Man').' '.'-'.' '.count($data['delivery_men'])}}
+                        {{translate('Total_Delivery_Man').' '.'-'.' '.count($data['delivery_men'])}}
                     <br>
                         {{translate('active_Delivery_Man').' '.'-'.' '.$data['active']}}
                     <br>
@@ -27,7 +27,7 @@
             </tr>
             <tr>
                 <td> {{translate('SL')}}	</td>
-                <td> {{translate('delivery_Man_Image')}}</td>
+                <td> {{translate('Deliveryman_Image')}}</td>
                 <td> {{translate('first_Name')}}</td>
                 <td> {{translate('last_Name')}}</td>
                 <td> {{translate('phone')}}	</td>

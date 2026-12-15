@@ -12,7 +12,7 @@
     </div>
     <div class="mt-2">
         <a href="{{$data['resetPassword'] ?? 'javascript:'}}" target="_blank"
-           class="btn btn-primary view-button-content view-button-link {{ isset($data['resetPassword']) ? '' : 'cursor-default'}}">{{$buttonName??translate('reset_Password')}}</a>
+           class="btn btn-primary view-button-content view-button-link {{ isset($data['resetPassword']) ? '' : 'cursor-default'}}">{{$buttonName??translate('reset_password')}}</a>
     </div>
     <br>
     <div>

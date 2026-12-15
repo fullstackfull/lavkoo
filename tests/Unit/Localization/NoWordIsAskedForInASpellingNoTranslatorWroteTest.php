@@ -43,12 +43,23 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     private const DIRECTORIES_THAT_ASK_FOR_WORDS = ['app', 'resources/views', 'Modules', 'tests'];
 
     /**
-     * The backlog of the third clause, measured on this tree with the six spellings below already corrected.
+     * The backlog of the third clause, measured on this tree with the spellings below already corrected.
      *
      * A CEILING, never a target: lower it when a family of calls is corrected, and never raise it. The figure is keys, not call sites --
-     * 696 sites in 373 files sit behind it.
+     * 408 sites in 267 files sit behind it. It stood at 358 and fell twice in one increment. 112 of those rows left because the census
+     * stopped proposing a sibling that costs the English reader a space or a capital (`readsTheSameToAnEnglishReader` below), which is a
+     * stricter rule and not work done. The other 46 are the family at own 0/7 pinned below, corrected over 73 call sites in 49 files.
      */
-    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 358;
+    private const SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE = 200;
+
+    /**
+     * The floor under the same census, so a scan that has stopped reading the tree fails instead of passing the ceiling.
+     *
+     * A collapsed scan answers 0, not a figure near the backlog, so this sits below the measured 200 with room for one partial pass. It is
+     * lowered deliberately, in the increment that lowers the ceiling and for the same written reason: it was 300 while the backlog was
+     * 358, and tightening the sibling rule and correcting the 0/7 family took the census under it twice over.
+     */
+    private const SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 150;
 
     /**
      * Corrected in the increment that wrote the third clause, widest reach first, and pinned so a revert fails by name.
@@ -64,6 +75,70 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'not_configured' => 'Not_Configured',
         'access_denied' => 'access_Denied',
         'access_denied!' => 'access_Denied',
+    ];
+
+    /**
+     * The family corrected in the increment that closed it: the keys the census found at own 0/7 whose sibling gives five locales their
+     * own language, pinned so a revert fails by name.
+     *
+     * These are the sharpest rows this clause can report. The asked spelling is translated into NO locale's own language, so every reader
+     * of `sa`, `ae`, `bd`, `in` and `ks` is shown the humanised English key `translate()` manufactures, while the sibling spelling
+     * translators wrote is their own language in five of the seven. 46 keys over 73 `translate()` call sites in 49 files, and not one
+     * `__()` or `trans()` site, so the census's count of the family and the rewrite are the same 73. Widest reach first.
+     *
+     * 33 more keys sat at own 0/7 and are NOT here: their sibling's English drops a space the sentence is built on, or begins lowercase
+     * where the label begins with a capital, so `readsTheSameToAnEnglishReader` no longer reports them. They are a wording question for
+     * whoever owns the English, not a spelling this branch may move.
+     *
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
+     */
+    private const SPELLINGS_THE_ZERO_FAMILY_CORRECTED = [
+        'Add_New_Field' => 'add_new_field',
+        'Minimum_order_quantity' => 'Minimum_Order_Quantity',
+        'Vendor_Registration' => 'vendor_registration',
+        'OTP_sent_successfully.' => 'OTP_sent_successfully',
+        'reset_Password' => 'reset_password',
+        'transaction_Type' => 'transaction_type',
+        'Account_Suspended' => 'account_suspended',
+        'Balance' => 'balance',
+        'Password_changed_successfully' => 'password_changed_successfully',
+        'Transaction_type' => 'transaction_type',
+        'all_time' => 'All_Time',
+        'bulk_Import' => 'Bulk_Import',
+        'choose_first' => 'Choose_First',
+        'minute_s' => 'minutes',
+        'name_is_required!' => 'name_is_required',
+        'no_delivery_man_found' => 'No_Deliveryman_Found',
+        'sub_Category_Name' => 'Sub_Category_Name',
+        'the_name_field_is_required!' => 'The_name_field_is_required',
+        'Deliveryman_Settings' => 'delivery_Man_Settings',
+        'Email_ID' => 'email_ID',
+        'Email_Templates' => 'email_templates',
+        "Image\t" => 'Image',
+        'Main_Category_is_required' => 'main_category_is_required',
+        'Password_reset_OTP_sent' => 'password_reset_otp_sent',
+        'Shipping_cost' => 'Shipping_Cost',
+        'Shipping_duration' => 'Shipping_Duration',
+        'Vendor_App' => 'vendor_app',
+        'Vendor_details' => 'Vendor_Details',
+        'add_page' => 'Add_Page',
+        'app_store' => 'App_Store',
+        'coupon_Title' => 'coupon_title',
+        'delivery_Man_Image' => 'Deliveryman_Image',
+        'delivery_Man_List' => 'deliveryman_List',
+        'from ' => 'From',
+        'google_play' => 'Google_Play',
+        'limit_for_Same_User' => 'limit_for_same_user',
+        'mail_Body' => 'mail_body',
+        'maintenance-mode' => 'Maintenance_Mode',
+        'refund_Reason' => 'Refund_reason',
+        'refund_Status' => 'refund_status',
+        'restock_product_list' => 'restock_product_List',
+        'sub_category' => 'Sub_category',
+        'subscriber_List' => 'subscriber_list',
+        'total_Customer' => 'Total_Customer',
+        'total_Delivery_Man' => 'Total_Delivery_Man',
+        'unauthorized' => 'Unauthorized',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
@@ -108,10 +183,11 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * the Arabic away from an Arabic reader. `access_Denied`, also seven, is Arabic in `ae`, so that is the sibling reported.
      *
      * This clause carries a CEILING and not an empty list, in the shape `FixturesKeepProductionsNullabilityTest` uses for the same reason:
-     * the backlog is 358 keys over 696 call sites in 373 files, and correcting them is many increments of work, while an inventory naming
-     * each would be 358 lines nobody reads. The number may only fall. Three spellings were corrected in the increment that wrote it --
-     * `not_configured`, `access_denied` and `access_denied!`, 89 call sites in 51 files -- and they are pinned by name below, so a revert
-     * fails loudly rather than being absorbed by the ceiling.
+     * the backlog is 200 keys over 408 call sites in 267 files, and correcting them is many increments of work, while an inventory naming
+     * each would be 200 lines nobody reads. The number may only fall. Three spellings were corrected in the increment that wrote it --
+     * `not_configured`, `access_denied` and `access_denied!`, 89 call sites in 51 files -- and 46 of the 0/7 family in the increment after
+     * it, over 73 call sites in 49 files. Both are pinned by name below, so a revert fails loudly rather than being absorbed by the
+     * ceiling.
      */
     public function test_no_reader_is_shown_english_where_a_sibling_spelling_would_give_them_their_own_language(): void
     {
@@ -120,14 +196,17 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             textsByLocale: $this->textsEveryLocaleHolds(),
         );
 
-        foreach (self::SPELLINGS_THIS_BRANCH_CORRECTED as $key => $sibling) {
+        $corrected = array_merge(self::SPELLINGS_THIS_BRANCH_CORRECTED, self::SPELLINGS_THE_ZERO_FAMILY_CORRECTED);
+
+        foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
                 . ' wrote for more readers; this call was corrected once already');
         }
 
         $this->assertLessThanOrEqual(self::SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE, count($costly), $this->reportOfCostlySpellings($costly));
-        $this->assertGreaterThan(300, count($costly), 'the census found almost none of the keys it found when it was written, so it has'
-            . ' stopped reading the tree; lower the ceiling deliberately when the family is really closed, and say what closed it');
+        $this->assertGreaterThan(self::SPELLINGS_THE_CENSUS_MUST_STILL_FIND, count($costly), 'the census found almost none of the keys it'
+            . ' found when it was written, so it has stopped reading the tree; lower the ceiling deliberately when the family is really'
+            . ' closed, and say what closed it');
     }
 
     public function test_the_census_reports_a_spelling_that_costs_a_reader_their_own_language(): void
@@ -176,6 +255,27 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
         $this->assertSame([], $costly, 'the census reported a sibling whose English says something else, which is a different sentence and'
             . ' not a spelling of this one');
+    }
+
+    public function test_a_sibling_that_would_cost_an_english_reader_a_space_or_a_capital_is_left_alone(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: ['a_planted_key' => ['a/planted/file.php'], 'A_planted_label' => ['a/planted/file.php']],
+            textsByLocale: [
+                // The `_website` shape, and then the `Add_Fund` shape: same words either way, and the sentence and the label both change.
+                'en' => [
+                    'a_planted_key' => ' a planted key',
+                    'A_Planted_Key' => 'A planted key',
+                    'A_planted_label' => 'A planted label',
+                    'a_planted_label' => 'a planted label',
+                ],
+                'sa' => ['A_Planted_Key' => 'مفتاح مزروع', 'a_planted_label' => 'ملصق مزروع'],
+                'bd' => ['A_Planted_Key' => 'রোপিত কী', 'a_planted_label' => 'রোপিত লেবেল'],
+            ],
+        );
+
+        $this->assertSame([], $costly, 'the census reported a sibling whose English drops a space the sentence is built on, or begins'
+            . ' lowercase where the label begins with a capital -- both are read by somebody');
     }
 
     public function test_the_census_reads_every_locale_this_platform_ships(): void
@@ -356,6 +456,9 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
                 if ($english === null || $loosely($english) !== $loosely($lookup)) {
                     continue;
                 }
+                if (!$this->readsTheSameToAnEnglishReader($textsByLocale['en'][$lookup] ?? null, $english)) {
+                    continue;
+                }
 
                 $then = $readsOwnLanguage($sibling);
                 if (count($then) <= count($now) || array_diff($now, $then)) {
@@ -375,6 +478,31 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         ksort($costly);
 
         return $costly;
+    }
+
+    /**
+     * Whether moving a call to the sibling's text costs the English reader nothing, which is the condition the clause is written under.
+     *
+     * The loose comparison above strips every character that is not a letter or a digit, and that lets two visible changes through. The
+     * first is a space at an edge, load-bearing wherever the text is concatenated into a sentence: `_website` is ' website' where `Website`
+     * is 'Website', so `translate('meanwhile_click_here_to_visit_') . $companyName . translate('Website')` reads "visit AcmeWebsite." where
+     * it read "visit Acme website.", and `Max_` is 'Max ' in front of a figure. The second is the first letter's case: 'Add Fund' and
+     * 'add Fund' are the same words and only one of them is a label.
+     *
+     * Internal case and a trailing `!` or `.` stay allowed. `access_denied!` to `access_Denied` is the precedent this clause was written
+     * with, and a difference of exactly that kind is what a sibling spelling IS.
+     *
+     * A key with no English text is shown the humanised key, so that reader has nothing to lose and every sibling is a gain.
+     */
+    private function readsTheSameToAnEnglishReader(?string $shownToday, string $sibling): bool
+    {
+        if ($shownToday === null || $shownToday === $sibling) {
+            return true;
+        }
+
+        return trim($shownToday) === $shownToday
+            && trim($sibling) === $sibling
+            && ctype_upper(substr($shownToday, 0, 1)) === ctype_upper(substr($sibling, 0, 1));
     }
 
     /** @return array<string, array<string, string>> locale => key => text, empty texts left out because `translate()` returns them */

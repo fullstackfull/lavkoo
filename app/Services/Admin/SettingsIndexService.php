@@ -71,7 +71,7 @@ class SettingsIndexService
                 'items'  => [
                     ['admin.business-settings.shipping-method.index', translate('Shipping_Method'), translate('how_shipping_cost_is_calculated'), 'shipping method cost delivery charge'],
                     ['admin.business-settings.delivery-zone.index', translate('Delivery_Zone'), translate('the_areas_you_deliver_to'), 'delivery zone area region governorate'],
-                    ['admin.business-settings.delivery-man-settings.index', translate('Deliveryman_Settings'), translate('rules_for_your_delivery_staff'), 'deliveryman delivery staff rider'],
+                    ['admin.business-settings.delivery-man-settings.index', translate('delivery_Man_Settings'), translate('rules_for_your_delivery_staff'), 'deliveryman delivery staff rider'],
                 ],
             ],
             [
@@ -81,7 +81,7 @@ class SettingsIndexService
                 'items'  => [
                     ['admin.business-settings.customer-settings', translate('Customer_Settings'), translate('what_customers_can_do_on_the_storefront'), 'customer settings account wallet loyalty'],
                     ['admin.business-settings.vendor-settings.index', translate('Vendor_Settings'), translate('rules_that_apply_to_every_vendor'), 'vendor seller settings commission'],
-                    ['admin.pages-and-media.vendor-registration-settings.index', translate('Vendor_Registration'), translate('what_a_vendor_sees_when_they_apply'), 'vendor registration signup apply'],
+                    ['admin.pages-and-media.vendor-registration-settings.index', translate('vendor_registration'), translate('what_a_vendor_sees_when_they_apply'), 'vendor registration signup apply'],
                 ],
             ],
             [
@@ -120,7 +120,7 @@ class SettingsIndexService
                     ['admin.system-setup.environment-setup', translate('System_Setup'), translate('environment_and_application_configuration'), 'environment system config env'],
                     ['admin.system-setup.language.index', translate('Languages'), translate('the_languages_your_panel_and_store_offer'), 'language translation locale arabic english'],
                     ['admin.system-setup.login-settings.customer-login-setup', translate('Login_Settings'), translate('how_customers_and_staff_sign_in'), 'login otp password signin'],
-                    ['admin.system-setup.email-templates.index', translate('Email_Templates'), translate('the_wording_of_every_automated_email'), 'email template mail wording'],
+                    ['admin.system-setup.email-templates.index', translate('email_templates'), translate('the_wording_of_every_automated_email'), 'email template mail wording'],
                     ['admin.system-setup.file-manager.index', translate('Gallery'), translate('every_file_uploaded_to_the_system'), 'gallery files media uploads'],
                     ['admin.system-setup.app-settings', translate('App_Settings'), translate('settings_for_the_mobile_apps'), 'app mobile android ios'],
                     ['admin.system-setup.software-update', translate('Software_Update'), translate('apply_a_new_version_of_the_software'), 'update version upgrade'],

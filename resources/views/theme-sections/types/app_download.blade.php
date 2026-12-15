@@ -17,10 +17,10 @@
             @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
             <div class="ml-getapp__badges">
                 @if ($androidUrl)
-                    <a class="ml-btn ml-btn-gold" href="{{ $androidUrl }}" rel="noopener">{{ translate('google_play') }}</a>
+                    <a class="ml-btn ml-btn-gold" href="{{ $androidUrl }}" rel="noopener">{{ translate('Google_Play') }}</a>
                 @endif
                 @if ($iosUrl)
-                    <a class="ml-btn ml-btn-light" href="{{ $iosUrl }}" rel="noopener">{{ translate('app_store') }}</a>
+                    <a class="ml-btn ml-btn-light" href="{{ $iosUrl }}" rel="noopener">{{ translate('App_Store') }}</a>
                 @endif
             </div>
         </div>

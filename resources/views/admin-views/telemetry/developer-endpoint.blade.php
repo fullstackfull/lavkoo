@@ -79,7 +79,7 @@
                         <span>{{ translate('rate_limit') }}</span>
                         <strong>
                             @if (($endpoint['rate_limit']['requests'] ?? null) !== null)
-                                {{ $endpoint['rate_limit']['requests'] }} / {{ $endpoint['rate_limit']['minutes'] }} {{ translate('minute_s') }}
+                                {{ $endpoint['rate_limit']['requests'] }} / {{ $endpoint['rate_limit']['minutes'] }} {{ translate('minutes') }}
                             @else
                                 {{ translate('only_the_api_group_limit') }}
                             @endif

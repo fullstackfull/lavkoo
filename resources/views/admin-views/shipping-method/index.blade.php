@@ -413,7 +413,7 @@
                                             <thead>
                                             <tr>
                                                 <th>{{ translate('SL') }}</th>
-                                                <th>{{ translate('Image	') }}</th>
+                                                <th>{{ translate('Image') }}</th>
                                                 <th>{{ translate('Category_name	') }}</th>
                                                 <th>
                                                     {{ translate('Shipping_Cost') }} ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})

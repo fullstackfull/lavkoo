@@ -58,7 +58,7 @@
                         </p>
                     </div>
                     <button class="btn btn-primary fs-12" id="add-more-field" type="button">
-                        <i class="fi fi-sr-add d-flex"></i> {{translate('Add_New_Field')}}
+                        <i class="fi fi-sr-add d-flex"></i> {{translate('add_new_field')}}
                     </button>
                 </div>
 
