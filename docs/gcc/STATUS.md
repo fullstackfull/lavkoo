@@ -171,6 +171,19 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   a byte-identical file. The row stays CODED: its hold is the owner's ruling on what *"views only their own"* means,
   which no test can supply. The thirteen directories the net tool named ran green on the pushed head: **16,680 tests,
   168,510 assertions, 0 failures, 354 skips**, with the four gates at exit 0.
+  **A twelfth pass redeemed the three coupon types `axis-i:283` says nobody redeems in dinars** -- a percentage
+  coupon's CAP, a free-delivery coupon's parcel and a first-order coupon's amount -- as six cases, sixteen data sets,
+  appended to the redemption class the row already names, so again no new test file and no CI declaration moved. The
+  cap is the one figure of a percentage coupon a currency can be wrong about, and the case already on the row lifts it
+  out of the way on purpose. **The two markets price a parcel from different tables**, by the design of H1-14,
+  measured off one stored `order_wise` row: the type in force reads `order_wise` inside the Saudi storefront and
+  `product_wise` inside the Kuwaiti one, so Saudi Arabia waives the 25 its cart's shipping method quotes and Kuwait
+  waives the 2.505 typed on the Kuwaiti product, with that platform-money 25 sitting unread in the dinar cart. **No
+  application file changed** here either; four mutations were measured, each killing its own cases by name -- the
+  H1-14 one killing the KUWAITI legs and no Saudi leg -- and each reversed to a byte-identical file. The row stays
+  CODED on its unchanged reason: the vendor and seller coupon tools are still not given the storefront's money. The
+  thirteen directories the net tool named ran green on the pushed head: **16,696 tests, 168,690 assertions,
+  0 failures, 354 skips**, with the four gates at exit 0.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round. Asked at the end of the tenth pass whether round
   22 should be held on the branch or have a pull request prepared when it was ready, the owner answered **"Prepare PR when

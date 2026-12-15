@@ -17091,3 +17091,115 @@ Tests: 16680, Assertions: 168510, PHPUnit Deprecations: 1, Skipped: 354.
 a run with skips and no failures, and the one deprecation is the repository-wide "Your XML configuration validates
 against a deprecated schema" notice every run in this repository reports. The 354 skips are the suite's standing figure
 for tests that declare an engine or a switch this SQLite run did not have.
+
+## Round 22, twelfth pass -- the three coupon types axis-i:283 says nobody redeems in dinars (card #333)
+
+**What the row asked for.** `axis-i:283` is I1-12's storefront-coupon family, and its third criterion (I1-12.3) is
+that a coupon created for the Kuwaiti storefront is stored, shown and redeemed in dinars with no Saudi conversion. The
+admin halves have been pinned since round 20 and the redemption half since round 21, but the row carried one sentence
+of its own limits: *"Only an amount coupon (discount_on_purchase) is redeemed; a percentage coupon with its cap, a
+free-delivery coupon and a first-order coupon are not (I1-12.2)."* That was read type by type, and all three are closed
+here, as six cases -- sixteen data sets -- appended to `tests/Feature/Storefront/StorefrontCouponRedemptionTest`, the
+class the row already names. Appending rather than adding a file is the same deliberate choice as the pass before: a
+new test file must be declared in four CI guards or it runs in no job, and this file is declared already.
+
+**The cap is the one figure of a percentage coupon a currency can be wrong about.** `coupons.discount` holds a figure of
+per cent for such a coupon and `coupons.max_discount` holds an AMOUNT, and `CouponDiscount::of()` returns
+`$share > $maximumDiscount ? $maximumDiscount : $share` with nothing rounded. The case already on the row --
+`test_the_discount_of_a_percentage_coupon_is_the_share_of_its_own_storefronts_rows` -- lifts the cap out of the way on
+purpose (`max_discount: 1000`) so that what it measures is the eligible total, which is exactly why nothing had measured
+the cap.
+
+| The case | What it pins |
+|---|---|
+| `::test_the_cap_of_a_percentage_coupon_is_the_money_of_its_own_storefront` | A tenth of the 30.000-dinar cart is 3.000 and the cap is 1.005, so the answer is **1.005**: not 3.000 (the share, had the cap not bitten), not 0.268 (1.005 divided by the riyal's rate) and not 3.769 (multiplied by it). The Saudi coupon in the same case is capped at 5.00 of a share of 10.00, which keeps the dinar figure from being read as a cap that fails to bite anywhere |
+| `::test_a_cap_above_the_share_leaves_the_share_in_its_own_money` | The same cap one step the other way -- 3.005 against a share of 3.000, 10.05 against 10.00 -- gives the share back, which is what makes the case above a measurement of the cap rather than of some other refusal |
+| `::test_a_checkout_writes_the_capped_discount_of_its_own_storefront_onto_the_order` | The ORDER carries the capped figure. The apply route answers from `OrderManager::getTotalCouponAmount()`; what is written onto the order comes from `getGroupWiseCouponArray()`, which is handed the already-capped amount and shares it over the group. A cap that reached the customer and not the order would be a discount quoted and not given |
+
+**The two markets price a parcel from DIFFERENT TABLES, and that was measured rather than read.** A free-delivery
+coupon's discount is not read from the coupon at all: `getTotalCouponAmount()` adds `CartManager::get_shipping_cost()`
+for each cart group the coupon covers, so the currency question is about the cart rather than about `coupons.discount`.
+`CouponBehaviourPinsTest` pins the type's behaviour -- it waives the shipping, it is refused when there is none to
+waive, it ignores its minimum purchase -- on the default storefront alone, where there is no second currency for it to
+be wrong about. Off ONE stored `shipping_types` row of `order_wise`,
+`ShippingType::where('seller_id', 0)->first()->shipping_type` answers **`order_wise` inside the Saudi storefront** and
+**`product_wise` inside the Kuwaiti one**, because `StorefrontCurrency::shippingTypeInForce()` forces `product_wise` for
+a market that trades in its own currency and owns no shipping methods -- H1-14's design, measured here by a probe and
+not assumed. So Saudi Arabia waives the 25 its cart's shipping method quotes and Kuwait waives the 2.505 typed on the
+Kuwaiti product, while that same platform-money 25 sits unread in the dinar cart. Neither 9.394 (2.505 at the riyal's
+rate) nor 0.668 (divided by it) nor the 7.77 typed on the Saudi product is the dinar answer either.
+`::test_a_free_delivery_coupon_waives_the_parcel_in_the_money_of_its_own_storefront` pins both markets through the apply
+route, and `::test_a_checkout_writes_the_waived_parcel_of_its_own_storefront_onto_the_order` through the order, which
+also still records what the parcel cost beside what the coupon took off it.
+
+**The first order is the type whose rule is about the customer rather than the cart.** It skips the per-customer limit
+and asks `customerHasOrderedBefore()` instead, so each storefront's case needs a customer with no order at all.
+`::test_a_first_order_coupon_is_redeemed_in_the_money_of_its_own_storefront` is answered the amount stored for that
+market, 1.505 dinars and 10.00 riyals. `CouponCapAndBudgetTest` already applies a Kuwaiti first-order coupon, but to
+count a redemption per store: it sets no currency model, so the platform it runs on converts nothing and a conversion
+could not have shown there.
+
+**No application file changed, and the four teeth say why that is the right answer.** Every bound this pass drives was
+already in the code; what was missing was a case that fails when one is taken out. Each break was applied and reversed
+on its own, with `md5sum -c` OK on all three application files after the final state:
+
+| The mutation | Cases it kills |
+|---|---|
+| `CouponDiscount::of()` returns `$share`, so no cap bites | **6**: both cap cases (2) and the cap checkout (4) |
+| `shippingTypeInForce()` returns `$stored`, H1-14's override off | **4**: the KUWAITI legs of the two parcel cases, and no Saudi leg -- which puts the override itself under measurement |
+| `getGroupWiseCouponArray()` adds `0` instead of the parcel | **4**: the waived-parcel checkout alone, all four data sets |
+| the apply route's discount branch drops `first_order` | **2**: the first-order case alone |
+
+The whole class green before the teeth and after them: `Tests: 58, Assertions: 576, PHPUnit Deprecations: 1.` -- no
+failures, 42 cases before this pass and 16 after it.
+
+**A fixture finding recorded in the helper's docblock and not widened into.** `BuildsSixStorefrontCheckoutWorld`'s own
+comment, *"a shipping method of 25"*, does not describe the cart it leaves behind. The world sets neither the
+`shipping_method` setting nor a `shipping_types` row; a missing setting falls through both branches of
+`CartManager::updateProductShippingCost()`, and a type that is not `order_wise` **deletes** the group's cart-shipping
+row and charges each line `products.shipping_cost` instead, which is 0 for every product of that world. The first
+version of these cases was refused `Not_applicable_for_current_shipping_cost` on BOTH storefronts with `cart_shippings`
+emptied -- Saudi Arabia included, where `CouponBehaviourPinsTest` waives a parcel of 25 every day. The two rows are
+written by the cases rather than by the shared world because every other case of this class asserts an order total that
+a parcel would move. It wants a card of its own.
+
+**What the row still says.** It stays CODED, on its unchanged reason: the vendor and seller coupon tools are still not
+given the storefront's money, which is work in `docs/gcc/GCC-05-STOREFRONT-CURRENCY.md` rather than a test gap.
+
+**A correction to card #325's own list, made by reading rather than by writing.** The card classifies `axis-i:681`
+("every change is permission-gated and audited (who, when, from, to, reason)") as *actionable, not yet taken*. Read in
+full, it is not. The row's own text records **"THE FIRST THREE ARE CLOSED, 2026-12-02, round 12"**, and the five cases
+that closed them are in the tree under the names the row gives:
+`AdminStorefrontLifecycleScreenTest::test_an_admin_without_a_storefront_permission_cannot_pause_a_storefront`,
+`::..._cannot_resume_a_storefront`, `::test_the_role_that_holds_the_permission_pauses_and_resumes_the_same_storefront`,
+`::test_a_change_records_when_it_was_made_on_the_record_and_on_the_audit_line` and
+`::test_every_step_records_what_it_moved_from_and_to_with_its_reason_and_its_person`, in a class of 22 methods. What
+keeps 681 CODED is its FOURTH item, and that one is already the owner's and already registered:
+`GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE` in section 3 of `OWNER_DECISION_REGISTER.md`, the console state gate that
+ships OFF and stays OFF, with `CONSOLE_IDENTITY_AND_THE_AS_FLAG.md` as its examination. No test can move that row, so
+the next row of the card with a real test gap is `axis-i:111`, where one of the four uncovered items -- the rendered
+browser page, which `PushTopicNamesTest` reaches by text scan only -- is writable from here. Nothing was changed by this
+read; the card's list is what needs correcting.
+
+**The commit, the gates and the push.** `63d885af5b08cdd36b00850aaf10e29f3880738c`, 2 files, +225 / -3. The two
+document-guard directories ran green BEFORE the commit (`tests/Unit/Ci tests/Unit/Localization`:
+`Tests: 571, Assertions: 78248, PHPUnit Deprecations: 1.`, no failures, 1 min 35 s), and the four revision-based gates
+ran AFTER it, on that head, all four at exit 0: leak-guard ("nothing that looks like a secret or personal data was
+added"), arabic-review-guard ("every Arabic line this change adds is on the reader's list"),
+language-files-unchanged ("the run left `resources/lang` exactly as it was") and documentation-only-change (exit 0,
+printing `false`). Pushed `4853ae50..63d885af`; the branch ref read back from GitHub equals the local head, and `main`
+is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`. Round 22 now stands at 21 commits, 167 files, +4,745 / -478.
+
+**The net, on the pushed head.** `php docs/gcc/tools/which_tests_name.php`, handed the test file and the tracker row,
+named the same thirteen directories as the pass before -- `tests/Feature/Cart`, `Catalog`, `Concurrency`, `Currency`,
+`Loyalty`, `Reports`, `SalesChannels`, `Security`, `Storefront`, `Wallet`, `tests/Unit/Architecture`, `Ci` and
+`Localization` -- and all thirteen ran together on `63d885af`:
+
+```
+Tests: 16696, Assertions: 168690, PHPUnit Deprecations: 1, Skipped: 354.
+```
+
+**0 failures and 0 errors**, in 1 h 18 min 51 s over 16,696 tests. The one deprecation is the repository-wide "Your
+XML configuration validates against a deprecated schema" notice every run in this repository reports, and the
+354 skips are the suite's standing figure for tests that declare an engine or a switch this SQLite run did not
+have.
