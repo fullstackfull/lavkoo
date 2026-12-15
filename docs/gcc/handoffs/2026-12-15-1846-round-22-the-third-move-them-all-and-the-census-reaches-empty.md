@@ -134,20 +134,20 @@ log, count 0. The lone deprecation is this checkout's pre-existing XML-schema no
 - Still open from axis-i:384: the shop, auction and blog layouts render in no test, the invoice in none at all, and the
   app half (`lavkooapp`) is untouched.
 
-## The first executable next step
+## The draft pull request asked for by section 0b is already open -- do not open a second
 
-Open the draft pull request for round 22, which is what section 0b asks for and the only thing it asks for. The body is
-drafted at `/tmp/claude-0/s/246064219848/scratchpad/pr-r22-body.md`, with one placeholder left for this pass's net;
-`gh pr` porcelain is refused in this session, so:
+**[231](https://github.com/fullstackfull/lavkoo/pull/231)** was opened after this handoff was written, from
+`claude/r22-seven-keys-the-widest-family-left` into `main`: `draft: true`, `auto_merge: null`, `state: open`, base
+`d6ab662b8f709c93a2834729b406fd2e09ba1914`, head `66bdb77c9842c0b85888160bdcfd90e25070aa5d`, 17 commits, 163 files,
++4,167 / -473. The session is subscribed to its activity. **Section 0b's authorization is spent**: marking 231 ready for
+review, enabling auto-merge on it, merging it and opening any further pull request for round 22 each ask the owner again.
+Check before doing anything with it:
 
 ```bash
-gh api -X POST repos/fullstackfull/lavkoo/pulls -f title='<title>' -f head='claude/r22-seven-keys-the-widest-family-left' -f base=main -F draft=true -f body="$(cat /tmp/claude-0/s/246064219848/scratchpad/pr-r22-body.md)"
+gh api repos/fullstackfull/lavkoo/pulls/231 --jq '{state,draft,auto_merge,base:.base.sha,head:.head.sha}'
 ```
 
-Then call `subscribe_pr_activity` for it without asking, say so, and watch it. Do not merge it, do not mark it ready for
-review, and do not enable auto-merge.
-
-## Then
+## The first executable next step
 
 Pick up card #325 at axis-i row **259** (one reader for what a referral reward pays, the half the row still asks for).
 Read the row first, in full:

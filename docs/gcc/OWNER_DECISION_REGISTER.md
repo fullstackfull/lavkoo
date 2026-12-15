@@ -99,6 +99,14 @@ so a later reader could take the mere existence of a pull request for round 22 a
 was approved. It was not. The only thing answered here is *whether to open one*; the answer carries no opinion on the
 round's contents and no permission to land them.
 
+**What was done under it, and the authorization is now spent.** On 2026-12-15 one draft pull request was opened:
+[231](https://github.com/fullstackfull/lavkoo/pull/231), from `claude/r22-seven-keys-the-widest-family-left` into `main`,
+base read back as `d6ab662b8f709c93a2834729b406fd2e09ba1914` and head as `66bdb77c9842c0b85888160bdcfd90e25070aa5d`,
+17 commits, 163 files, +4,167 / -473, `draft: true`, `auto_merge: null`. Its own first paragraph says it is a draft and
+that round 22 has no merge approval. **That is the whole of what this section authorizes**, so a later session must not
+read it as leave to open a second pull request for the round, to mark 231 ready for review, to enable auto-merge on it,
+or to merge it; each of those asks the owner again.
+
 ## 1. Money and finance
 
 ### The eight numbered financial decisions

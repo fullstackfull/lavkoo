@@ -166,7 +166,11 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   round 21 and nothing else** -- not the wording question, and not this round. Asked at the end of the tenth pass whether round
   22 should be held on the branch or have a pull request prepared when it was ready, the owner answered **"Prepare PR when
   ready"** (register section 0b). That authorizes opening ONE DRAFT pull request and nothing else: **round 22 still has no
-  merge approval of any kind.**
+  merge approval of any kind.** That one pull request is open --
+  [231](https://github.com/fullstackfull/lavkoo/pull/231), draft, base `d6ab662b8f709c93a2834729b406fd2e09ba1914`, head
+  `66bdb77c9842c0b85888160bdcfd90e25070aa5d`, 17 commits, 163 files, +4,167 / -473, auto-merge off -- and with it section
+  0b's authorization is spent. Marking it ready for review, enabling auto-merge and merging it are three separate
+  decisions and none of them has been made.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,
