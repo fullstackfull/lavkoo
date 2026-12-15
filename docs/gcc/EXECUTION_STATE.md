@@ -16654,3 +16654,23 @@ in all three, which is what makes 4 + 8 + 44 rows into 47 distinct keys.
 **The guard.** 27 tests, 489 assertions, 0 failures, `resources/lang` clean. The tooth was proved twice by reversing the edit and never
 by `git checkout`: putting `translate('Order_Status')` back to `translate('Order status')` in `web-views/order/tracking.blade.php` failed
 the sibling clause and the themes pin test by name, and `md5sum -c` confirmed the file byte-identical after the reversal.
+
+**Head this pass leaves, read back from GitHub.** `git push -u origin claude/r22-seven-keys-the-widest-family-left` moved the
+branch `d8897fea17ac08d4ef32c70f469324c10cda9779..76f0d33778d363f189d7383adbe3091ca9009028`, and
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/claude/r22-seven-keys-the-widest-family-left --jq '.object.sha'` reads
+**`76f0d33778d363f189d7383adbe3091ca9009028`** — equal to the local head. GitHub reports the commit as **53 files,
++597/-115**. `main` was re-read in the same breath and is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`: **round 22 is
+pushed, not merged, and has no merge approval.** The four gates on that head: leak-guard exit 0, arabic-review-guard exit 0,
+language-files-unchanged exit 0, documentation-only `false`.
+
+**The net, and the one red it found.** `vendor/bin/phpunit tests/Unit/Localization tests/Feature/Localization
+tests/Fixtures/LanguageFileGuard tests/Unit/Ci tests/Unit/Architecture tests/Feature/Storefront tests/Feature/Address`
+answered **8,540 tests, 122,335 assertions, 1 failure, 155 skipped** in about 32 minutes. The failure was
+`Tests\Unit\Ci\MigrationRegisterIsCompleteTest::test_the_register_is_what_its_tool_produces`, and it is this pass's own:
+`php docs/gcc/tools/build_migration_register.php`, which the failure message names, rewrote exactly one line of
+`docs/gcc/MIGRATION_REGISTER.md` — the `storefront` column of
+`2026_12_31_100000_add_storefront_to_payment_routing_rules.php`, **`307 test files` -> `308 test files`** — because the
+register counts test files that mention a column name as a word and the guard file now carries `storefront` in its
+section-2b prose. The same family as cards #95 and #276, and the reason a commit that adds a test file regenerates the
+register in the same breath. The regenerated register, the handoff and register row 14 are the follow-up commit on top of
+`76f0d337`.
