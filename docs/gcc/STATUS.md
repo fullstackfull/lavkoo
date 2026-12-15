@@ -138,6 +138,14 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   so a revert fails by name. `resources/lang` is untouched.
   The 15-directory net the change's own files name ran green on the pushed head: **19,493 tests, 164,406 assertions,
   0 failures, 0 errors**, with the four gates at exit 0 before it.
+  **An eighth pass closed the blind spot that had hidden those calls.** The census read a `translate()` key only where the call
+  handed over a plain quoted literal, so a key written inside a conditional -- `translate($sort == 'ASC' ? 'low_to_high' :
+  'high_to_low')` -- was read by nothing, and every pin test of every family these passes corrected was blind to it. Both
+  collectors now read a conditional whose arms are all literals, to any depth, while a key genuinely built at runtime is
+  **counted and reported** rather than skipped: of the 35,998 calls these directories make, 34,364 hand over one literal, 73 a
+  conditional of literals, and 1,561 are built at runtime. Reading the 73 added 52 keys to the census and produced six findings:
+  one free, corrected in the pass, and **five that change the English, which are section 2c of the decision register** -- the
+  third time this wording question has been put, and the first with two rows whose gain is written down as nil.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head

@@ -40,6 +40,7 @@ Ranked by what each unblocks, with the recommendation first.
 | 11 | **`fullstackfull/lavkoo`'s CI queue is heavily oversubscribed and drains very slowly.** Measured 2026-12-05T03:05Z: 21 runs sit in `queued`, the oldest created 2026-12-04T15:36Z. **CORRECTED the same hour: an earlier version of this row said '0 in progress' and implied nothing was executing. That was a run-level artifact** -- GitHub keeps a run's status at `queued` until every one of its jobs has started, so the run-level filter counts a part-finished run as queued. At job level work IS happening, just slowly: the oldest run has **10 of its 58 jobs completed and 48 still queued after eleven hours**, and a newer run shows 2 completed, 1 running, 5 queued. CI is not dead; it is oversubscribed. Separately and still unexplained: **9 queued runs were cancelled together at 2026-12-04T18:26Z**, within 9 seconds of each other, at ages from 15 minutes to 3 hours, none superseded by a later push to its own branch -- the workflow's `concurrency` is keyed on `ci-${github.ref}`, so that is not the cause | Not an engineering answer: runner concurrency, Actions billing, or self-hosted runners. Nothing in the code fixes it, and nothing here will retry into a full queue because a re-run only lengthens it | **Every criterion flip that waits on green CI**, `b:73` (task #105) first. Five PRs (195, 199, 200, 201, 202) sit on cancelled runs with no green evidence, which under this programme's own rule is not 'waiting on review'. A criterion is not raised on a slow queue, only on a read result |
 | 12 | **The `Deployment overlay` check cannot go green on ANY pull request, and this is not a CI defect.** Measured 2026-12-05: the job runs `build-overlay.php --base="$BASELINE"` where `BASELINE` is `vars.PILOT_BASELINE || '698aa1e'`, i.e. the commit the PILOT SERVER's code corresponds to -- not the pull request's base. So it is a RELEASE PACKAGE built against the deployed server, working exactly as designed and as its own comment says. `698aa1e` is dated **2026-11-06** and `gcc/r13-integration` is **1,161 commits** past it, so the package reports the whole accumulated set an overlay cannot deliver: ~37-41 items on every PR (22 under `Modules/**`, 8 under `public/**`, two deleted payment files, `composer.json`/`composer.lock`, `.htaccess`, `robots.txt`, `firebase-messaging-sw.js`). Verified on five PRs (183, 196, 204, 205, 206) that the intersection with each PR's own changed files is EMPTY -- including a docs-and-tests-only PR. **I could not read whether `PILOT_BASELINE` is set: `gh api .../actions/variables` is 403 through this session's proxy.** Correcting my own earlier framing, published in a comment on #196: I called this a check to repair. It is not. The check is right; the baseline is old because nothing has been deployed | **Not an engineering answer.** It clears only when a pilot deployment happens and `PILOT_BASELINE` is advanced to that package's recorded `head` -- and production deploy is on the forbidden list without your approval. Advancing the variable WITHOUT a real deployment would make the check lie about what the server runs, so it must not be done as a CI fix | Every PR shows a red `Deployment overlay`, so a reviewer cannot see a REAL finding in it. Demonstrated: a stray `files.txt` of mine sat in that list on **ten branches** and read as one more baseline item until I diffed the list against each branch's own changes. **Separately buildable WITHOUT touching this check or the baseline (task #116, draft PR only):** add a per-PR check that fails only on paths the PR ITSELF puts outside the overlay's reach. That is an ADDITION for signal -- the baseline report stays exactly as it is, nothing is suppressed or allow-listed |
 | 13 | **ANSWERED 2026-12-15 — "Move them all".** It was: **one wording answer closes 33 translation keys** -- each is asked for in a spelling some locales never translated, and each has a sibling more translators wrote whose English differs by a full stop or a capital. Section 2a tabulates all 33 with the English before and after | Answered in full: all 33 moved. **Measured, not guessed:** the family opened at 311 keys over 109 call sites, 278 were closed by passes that changed no English, and these 33 over 55 call sites were the whole remainder. Three of them turned out to change no English either, once the concatenation beside the call was read | **Done.** 55 call sites in 47 files repointed, and a census this programme ran for fifteen passes now measures zero. All 33 rows are pinned by name against a revert |
+| 15 | **The same wording question a third time, about five keys no census could see until 2026-12-15.** The census read a `translate()` key only where the call handed over a plain literal, so a key written inside a conditional -- `translate($sort == 'ASC' ? 'low_to_high' : 'high_to_low')` -- was read by nothing. Teaching it to read a conditional's arms added 73 call sites and 52 keys; one finding was free and was corrected, and **these five change the English a reader sees**. Section 2c tabulates all five with the English before and after, and says plainly that two of them gain no reader their own language | Three answers are written out, the second recommended: move only the three that gain a reader their own language. No session may move a wording row on its own judgement | **8 call sites in 4 files.** Nothing is blocked: the five are pinned by name in three census lists and reported every run, so the question stays visible and the code stays as it is until you answer |
 | 14 | **ANSWERED 2026-12-15 — "Move them all", a second time.** It was: the same wording question as row 13, asked about the storefront. `resources/themes`, the whole customer-facing shop front, was in no census until 2026-12-15 and asks for 1,617 keys of its own. 45 rows were corrected without asking; **47 changed the English a reader sees and were yours**. Section 2b tabulates all 47 with the English before and after | Answered in full: all 47 moved. **Measured, not guessed:** no key proposed two destinations, and no reader loses their own language — the one row whose locale count falls, `Starts At`, falls because the locale in question held the ENGLISH string under that key | **Done.** 75 call sites in 37 files repointed, every one under `resources/themes`, plus one ternary arm outside it that no census can read. All three census clauses assert an empty list again, and all 47 rows are pinned by name against a revert |
 
 ---
@@ -336,7 +337,7 @@ same pass** because their English was byte-identical; **the 47 here changed the 
 | | |
 |---|---|
 | Changed | The 47 `translate()` calls below, at **75 call sites in 37 files, every one under `resources/themes`** — so the storefront moved and the admin panel, the vendor panel and the apps did not |
-| Also changed | One call outside that directory, by hand: `resources/views/admin-views/customer/customer-view.blade.php:387` hands `translate()` a ternary whose arms are both literals, and no census can read it. Its billing arm moved to `Billing_address` with the rest; its shipping arm moved by hand in the pass before |
+| Also changed | One call outside that directory, by hand: `resources/views/admin-views/customer/customer-view.blade.php:387` hands `translate()` a ternary whose arms are both literals, which no census could read at the time. Its billing arm moved to `Billing_address` with the rest; its shipping arm moved by hand in the pass before. **Both arms are read by the census since 2026-12-15** (section 2c), so putting either back now fails by name |
 | Not changed | No locale's own text. `resources/lang` is untouched by every commit of this round, so no Arabic, Bengali, Hindi or Kurdish wording moved — only which spelling the code asks for |
 | Pinned | All 47 rows by name, in `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO` in `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`. One test fails by name if a later pass puts one back, and two more check this table against that list in both directions and its stated size against its own rows, so the record below cannot drift from the code |
 
@@ -425,6 +426,66 @@ language. `Paid by Wallet ` is the same shape at 4/7. Those three are where the 
 
 **One lands with a full stop it did not have**: `Log In` → `Log_in.`, rendering 'Log in.' on a button. It is the spelling
 translators wrote for six locales against three, and it was put to the owner with that English shown.
+
+## 2c. OPEN — five translation keys the census could not see until it learnt to read a conditional (2026-12-15)
+
+**This is the same wording question as 2a and 2b, asked about five keys that were invisible to the census when those were
+answered.** Nothing here has been changed. The five calls below still ask for the spelling in the first column.
+
+**How the question arose, and why it is not a repeat.** Until 2026-12-15 the census read a `translate()` call's key only where
+the call handed over a plain quoted literal. It therefore never saw a key written inside a conditional —
+`translate($sort == 'ASC' ? 'low_to_high' : 'high_to_low')` hands over two spellings, both written out in the source, and the
+census read neither. Teaching the two collectors to read a conditional whose arms are all literals added **73 call sites and 52
+distinct keys** to the census. Of the six findings that produced, **one was free and was corrected in the same pass**
+(`Pending_Products` → `pending_Products`, byte-identical English); **these five change the English a reader sees, so they are
+yours.**
+
+**What is asked for, and what it would change:**
+
+| | |
+|---|---|
+| Would change | The five `translate()` calls below, at **8 call sites in 4 files**: two file-export headings, the vendor product list, and the sentence seller API v3 answers a courier's payment decision with |
+| Would not change | No locale's own text. `resources/lang` is untouched by every commit of this round |
+| Pinned meanwhile | All five rows by name, in `SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER`, `SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER` and `SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER` in `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`, with a test checking this table against those three lists in both directions, so neither can drift from the other while the question is open |
+
+---
+
+**Reading the columns.** The same as 2b. *English today* is what a reader of a locale without the asked spelling is shown;
+*English after* is what they would be shown. *own language, now → then* counts how many of the seven locales hold a real
+translation rather than English text; a locale counts when its text carries a character outside ASCII, so `en` and `es` never
+count.
+
+| Asked for as | Would move to | English today | English after | Sites | own language, now -> then |
+|---|---|---|---|---|---|
+| `high_to_low` | `High_to_Low` | High to low | High to Low | 2 | 0/7 -> 5/7 |
+| `low_to_high` | `Low_to_High` | Low to high | Low to High | 2 | 0/7 -> 5/7 |
+| `approved_products` | `approved_Products` | approved products | approved Products | 2 | 4/7 -> 5/7 |
+| `Delivery_man_payment_has_been_approved_successfully!` | `Delivery_man_payment_has_been_approved_successfully` | Delivery man payment has been approved successfully! | Delivery man payment has been approved successfully | 1 | 0/7 -> 0/7 |
+| `Delivery_man_payment_request_has_been_Denied_successfully!` | `Delivery_man_payment_request_has_been_Denied_successfully` | Delivery man payment request has been Denied successfully! | Delivery man payment request has been Denied successfully | 1 | 0/7 -> 0/7 |
+
+**The size.** **5 keys, 8 call sites, 4 files.**
+
+**The two rows that gain nothing, said plainly.** The two `Delivery_man_payment_...!` spellings are one ternary in
+`app/Http/Controllers/RestAPI/v3/seller/DeliverymanWithdrawController.php`, the sentence the seller app is answered with when a
+courier's payment is approved or denied. Neither spelling is in any language file, so every reader is shown the humanised key
+today; the destination without the exclamation mark is held by `en` alone, in English, and by no locale in its own language.
+**Moving them gains nobody their own language.** The only thing that changes is the exclamation mark, and whether a system
+message ends in one is wording. They are listed because the census reports them and because hiding a row whose gain is nil
+would be choosing for you; the honest recommendation is that they are the least worth moving of the five.
+
+**The three rows that do gain.** `high_to_low` is in **no language file in any locale**, so every reader of all seven is shown
+'High to low' manufactured from the key, while `High_to_Low` is held by all seven and read in Arabic, Bengali, Hindi and
+Kurdish. `low_to_high` is held by `en`, `ae` and `es` — all three in English — against a destination five locales read in their
+own language. `approved_products` already reaches four; the destination adds `ae`. All three cost one capital letter on the
+last word.
+
+**The three ways this can be answered.** (1) *"Move them all"*, as 2a and 2b were answered — the three that gain would gain, and
+the two exclamation marks would go. (2) *"Move only the three that gain a reader their own language"*, leaving the courier
+sentences exactly as they read. (3) *"Leave them"* — the census keeps reporting them and the three lists keep pinning them, and
+nothing breaks.
+
+**What a session may not do with this.** Move a row on its own judgement, or add the asked spelling to `resources/lang` to make
+it resolve. The second would make the census silent without a translator having written anything.
 
 ## 3. Security gates, and what may not be opened without you
 

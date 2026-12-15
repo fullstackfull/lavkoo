@@ -1,6 +1,6 @@
 @extends('layouts.vendor.app')
 
-@section('title', translate($type == 'new-request' ? 'Pending_Products' : ($type == 'approved' ? 'Approved_Products' : 'Product_List')))
+@section('title', translate($type == 'new-request' ? 'pending_Products' : ($type == 'approved' ? 'Approved_Products' : 'Product_List')))
 
 @section('content')
     <div class="content container-fluid">

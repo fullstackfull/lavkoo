@@ -59,6 +59,19 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     private const DIRECTORIES_THAT_ASK_FOR_WORDS = ['app', 'resources/views', 'resources/themes', 'Modules', 'tests'];
 
     /**
+     * How many source positions in those directories hand `translate()` a key this census cannot read, measured 2026-12-15.
+     *
+     * A ceiling and not an exact figure, because a call that stops being dynamic is always welcome and a call that starts
+     * being dynamic is a decision somebody should make out loud: a key built at runtime can be asked for in a spelling no
+     * translator wrote and no clause here will ever say so.
+     *
+     * The 35,998 calls these five directories make are 34,364 handing over one literal, 73 handing over literals inside a
+     * conditional, and 1,561 built at runtime. This counts the last group by file and line rather than by call, because that
+     * is the form a reader can open: eleven of those lines hand over two such keys, which is why it is 1,550 and not 1,561.
+     */
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1550;
+
+    /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.
      *
      * Every key here is already in one of the family constants above -- the 2/7, 3/7 and 4/7 families, corrected in earlier
@@ -110,12 +123,14 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * twelve call sites moves from 1/7 to 5/7 with the label unchanged. These are the rows a session may take on its own
      * judgement, by the rule the clause below is written under, and they are pinned so a revert fails by name.
      *
-     * One of them, `'Shipping Address'`, is also asked for at a site NO census can see:
-     * `resources/views/admin-views/customer/customer-view.blade.php:387` hands `translate()` a ternary, and this census reads
-     * the key only where it is a plain quoted literal in the call. That call was corrected by hand in the same pass and is
-     * NOT pinned by the test below, because `keysTheSourceAsksFor()` cannot report it. The measurement behind that gap --
-     * 1,677 call sites in the five directories whose first argument is not a plain literal, about 75 of them handing over
-     * quoted literals inside a ternary -- is a family of its own and is filed as its own card, not widened into this one.
+     * One of them, `'Shipping Address'`, was also asked for at a site no census COULD see:
+     * `resources/views/admin-views/customer/customer-view.blade.php` hands `translate()` a ternary, and until
+     * `theLiteralKeysTheCallHandsOver()` was written this census read a key only where the call handed over a plain quoted
+     * literal. That call was corrected by hand in the pass that found it, and the collectors now read both of its arms, so
+     * the test below pins the shipping one and the storefront's own test pins the billing one: putting either spelling back
+     * fails by name, which it could not do before. What the gap measured -- 73 calls handing over literals inside a
+     * conditional, all of them read now, and 1,561 whose key really is built at runtime -- is
+     * `callsWhoseKeyNoCensusCanRead()`.
      *
      * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
      */
@@ -152,44 +167,82 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     ];
 
     /**
-     * What the case clause reports from `resources/themes`: nothing, since the owner answered on 2026-12-15.
+     * The one row freed by teaching the census to read a key out of a conditional, pinned so a revert fails by name.
      *
-     * It held four rows for one day. The lookup of each was in NO language file in any locale, so every reader of all seven
-     * was shown the English `translate()` manufactures from the key, and each sibling changed that English as well as reaching
-     * more locales -- which is wording, and wording is the owner's. All four moved with the other 43 and are recorded by name
-     * in `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
+     * `resources/views/vendor-views/product/list.blade.php` titles the page from a three-armed ternary. All seven locales
+     * hold both spellings and the English of both is byte-identical `Pending Products`, so nothing an English reader sees
+     * changes; `ae` moves from the English text it holds under the asked spelling to its own language under the sibling,
+     * joining `sa`, `bd`, `in` and `ks`. That makes it free by the rule the sibling clause is written under, and it was
+     * corrected in the pass that found it. The other two arms of that ternary, `Approved_Products` and `Product_List`, are
+     * reported by no clause.
      *
-     * The list stays here, empty, because a named list is what the next family gets written into: a count says how much is
-     * left and not what, and this round spent nine first measurements working out which rows a number stood for.
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
+     */
+    private const SPELLINGS_THE_CONDITIONAL_ARMS_FREED = [
+        'Pending_Products' => 'pending_Products',
+    ];
+
+    /**
+     * What the case clause reports now that the census reads a conditional's arms: one row, and it is the owner's.
+     *
+     * It held four rows from `resources/themes` for one day, and the owner answered all four on 2026-12-15 by moving them;
+     * they are recorded by name in `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`. The row below replaced them
+     * the moment the collectors learnt to read a key out of a conditional.
+     *
+     * `high_to_low` is in no language file in any locale, so every reader of all seven is shown the English `translate()`
+     * manufactures from the key, `High to low`, while `High_to_Low` is held by all seven and read in their own language by
+     * `sa`, `ae`, `bd`, `in` and `ks`. The sibling reads `High to Low`, which is not what the English says today, and
+     * changing the English is wording. Both of its call sites are the sort order printed in a report heading, beside
+     * `low_to_high`, which the sibling clause reports for the same reason: the two are one question and section 2c of
+     * `docs/gcc/OWNER_DECISION_REGISTER.md` tabulates them together.
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
     private const SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER = [
+        'high_to_low' => 'High_to_Low',
     ];
 
     /**
-     * What the punctuation clause reports from `resources/themes`: nothing, since the owner answered on 2026-12-15.
+     * What the punctuation clause reports now that the census reads a conditional's arms: three rows, all the owner's.
      *
-     * It held eight rows -- the case clause's four, plus `'Paid by Wallet '` and `'Sub total '`, whose TRAILING SPACE
-     * `translate()` turns into a trailing underscore nothing holds, and `'Variant :'` and
-     * `'Please_verify_through_the_user_app.'`, which differ from a held key by punctuation the sibling drops. All eight moved;
-     * see `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
+     * It held eight rows from `resources/themes`, all of which the owner moved on 2026-12-15; see
+     * `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
+     *
+     * The two `Delivery_man_payment_...!` spellings are one ternary in
+     * `app/Http/Controllers/RestAPI/v3/seller/DeliverymanWithdrawController.php`, the sentence the seller app is answered with
+     * when a courier's payment is approved or denied. Neither spelling is in any language file, so every reader is shown the
+     * humanised key; the sibling without the exclamation mark is held by `en` alone, in English, and by no locale in its own
+     * language. So moving gains nobody their own language and only drops the exclamation mark -- which is why these are
+     * wording and not free, and why section 2c records their gain as nil rather than pretending to a benefit. `high_to_low`
+     * is the case clause's row, which this clause reports too.
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
     private const SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER = [
+        'Delivery_man_payment_has_been_approved_successfully!' => 'Delivery_man_payment_has_been_approved_successfully',
+        'Delivery_man_payment_request_has_been_Denied_successfully!' => 'Delivery_man_payment_request_has_been_Denied_successfully',
+        'high_to_low' => 'High_to_Low',
     ];
 
     /**
-     * What the sibling clause reports from `resources/themes`: nothing, since the owner answered on 2026-12-15.
+     * What the sibling clause reports now that the census reads a conditional's arms: three rows, all the owner's.
      *
-     * It held 44 rows, reaching 73 of the family's 75 call sites. The clause had asserted an empty list from the moment the
-     * owner's first 33 closed it; the storefront was the first family since, and it is closed the same way -- by the owner
-     * answering, not by a session deciding. See `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
+     * It held 44 rows from `resources/themes`, reaching 73 of that family's 75 call sites, and the owner answered every one of
+     * them on 2026-12-15; see `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO`.
+     *
+     * `approved_products` reads `approved products` today and its sibling reads `approved Products`, a capital the English
+     * does not have. `high_to_low` and `low_to_high` are a pair -- one report heading prints whichever the sort order is --
+     * and both siblings capitalise the last word. All three gain `ae` its own language on top of the locales the asked
+     * spelling already reaches, and all three change the English, so all three are the owner's. The free row this clause
+     * reported in the same pass, `Pending_Products`, was corrected where it was found and is pinned in
+     * `SPELLINGS_THE_CONDITIONAL_ARMS_FREED`.
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
     private const SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER = [
+        'approved_products' => 'approved_Products',
+        'high_to_low' => 'High_to_Low',
+        'low_to_high' => 'Low_to_High',
     ];
 
 
@@ -802,7 +855,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             self::SPELLINGS_THE_TWO_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_ZERO_TO_FOUR_SEVENTH_FAMILY_CORRECTED,
             self::SPELLINGS_THE_ZERO_TO_THREE_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER,
             self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL, self::SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED,
-            self::SPELLINGS_THE_THEMES_DIRECTORY_FREED, self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO);
+            self::SPELLINGS_THE_THEMES_DIRECTORY_FREED, self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO,
+            self::SPELLINGS_THE_CONDITIONAL_ARMS_FREED);
 
         foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
@@ -1020,6 +1074,70 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2b, which is where the owner was'
             . ' asked about the 47 storefront spellings whose English moved, and where the answer of 2026-12-15 is recorded row by row;'
             . ' it is the record of a decision about this application\'s English, so do not delete it to tidy the file');
+
+        return $section[0];
+    }
+
+    /**
+     * The question still open is tabulated where the owner reads it, row for row, in both directions.
+     *
+     * The three clause lists above are what the census reports and section 2c is what the owner is asked. While a question is
+     * open those two drift the moment a clause finds one more row, and a row the owner never saw is a row nobody can answer,
+     * so each is checked against the other rather than left to agree by habit.
+     */
+    public function test_the_conditionals_wording_question_is_tabulated_row_for_row_where_the_owner_reads_it(): void
+    {
+        $asked = array_merge(self::SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER, self::SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER,
+            self::SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER);
+        $tabulated = $this->spellingsTheConditionalQuestionTabulates();
+
+        $untabulated = array_diff_assoc($asked, $tabulated);
+        $this->assertSame([], $untabulated, 'section 2c of docs/gcc/OWNER_DECISION_REGISTER.md does not tabulate these rows that the three'
+            . " clauses above put to the owner, or tabulates a different spelling for them:\n  "
+            . implode("\n  ", array_map(static fn (string $key, string $sibling): string => "'{$key}' -> '{$sibling}'",
+                array_keys($untabulated), $untabulated)));
+
+        $unasked = array_diff_assoc($tabulated, $asked);
+        $this->assertSame([], $unasked, 'section 2c of docs/gcc/OWNER_DECISION_REGISTER.md asks the owner about these rows, and no clause'
+            . " above reports them any more, so either they were answered and the section was not updated, or they were never asked:\n  "
+            . implode("\n  ", array_map(static fn (string $key, string $sibling): string => "'{$key}' -> '{$sibling}'",
+                array_keys($unasked), $unasked)));
+    }
+
+    public function test_the_conditionals_wording_question_states_the_size_it_would_move(): void
+    {
+        $section = $this->conditionalsWordingQuestion();
+
+        $this->assertSame(1, preg_match('/\*\*(\d+) keys, (\d+) call sites, (\d+) files\.\*\*/', $section, $size),
+            'section 2c of docs/gcc/OWNER_DECISION_REGISTER.md no longer states how much it would move, which is the first thing an owner'
+            . ' reading a wording question needs');
+
+        preg_match_all('/^\| `[^`]+` \| `[^`]+` \| [^|]* \| [^|]* \| (\d+) \|/m', $section, $rows);
+        $this->assertSame((int) $size[1], count($rows[1]), "section 2c says it would move {$size[1]} keys and tabulates "
+            . count($rows[1]) . ' rows');
+        $this->assertSame((int) $size[2], array_sum(array_map(intval(...), $rows[1])), "section 2c says {$size[2]} call sites and its own"
+            . ' rows add up to ' . array_sum(array_map(intval(...), $rows[1])));
+    }
+
+    /** @return array<string, string> the spelling asked for => the spelling section 2c would move it to */
+    private function spellingsTheConditionalQuestionTabulates(): array
+    {
+        preg_match_all('/^\| `([^`]+)` \| `([^`]+)` \|/m', $this->conditionalsWordingQuestion(), $rows);
+
+        return array_combine($rows[1], $rows[2]);
+    }
+
+    private function conditionalsWordingQuestion(): string
+    {
+        $register = (string) file_get_contents(base_path('docs/gcc/OWNER_DECISION_REGISTER.md'));
+
+        $this->assertNotSame('', $register, 'docs/gcc/OWNER_DECISION_REGISTER.md was not found, so this guard would pass on nothing');
+
+        $matched = preg_match('/\n## 2c\. .*?(?=\n## )/s', $register, $section);
+
+        $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2c, which is where the owner is asked'
+            . ' about the five spellings the census could not see until it learnt to read a conditional; it is an OPEN question about this'
+            . ' application\'s English, so do not delete it to tidy the file');
 
         return $section[0];
     }
@@ -1272,6 +1390,89 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             . ' the translated spelling would build a key nothing holds');
         $this->assertArrayHasKey('cost_component_shipping', $asked, 'the whole key the prefix builds is written out somewhere too, and the'
             . ' census should see that one');
+    }
+
+    /**
+     * A key handed over inside a conditional is a known constant string, and the census reads it.
+     *
+     * `translate($address['is_billing'] == 0 ? 'shipping_Address' : 'Billing_address')` hands over one of two spellings, both
+     * written out in the source, and for six passes of this census neither was seen: the collectors read a key only where the
+     * call handed over a plain literal. That is how a call asking for a spelling the themes pass had just moved survived its own
+     * pin test. Both arms are read now, and so is the condition's -- which is to say, not read, because a condition decides
+     * which arm is taken and is not itself a key.
+     */
+    public function test_the_census_reads_a_key_out_of_a_conditional_whose_arms_are_all_literals(): void
+    {
+        $either = $this->theTranslateCallsPhpMakes(source: "<?php translate(\$approved ? 'yes_it_is' : 'no_it_is_not');");
+        $this->assertSame(['yes_it_is', 'no_it_is_not'], $either['keys'], 'a two-armed ternary of literals was not read');
+        $this->assertSame([], $either['dynamic'], 'a two-armed ternary of literals was reported as a key nobody can read');
+
+        $nested = $this->theTranslateCallsPhpMakes(source: "<?php translate(\$a == 1 ? 'one' : (\$a == 2 ? 'two' : 'many'));");
+        $this->assertSame(['one', 'two', 'many'], $nested['keys'], 'a nested ternary of literals was not read to the bottom');
+
+        $compared = $this->theTranslateCallsPhpMakes(source: "<?php translate(\$status === 'paid' ? 'is_paid' : 'is_not_paid');");
+        $this->assertSame(['is_paid', 'is_not_paid'], $compared['keys'], "a literal in the CONDITION was read as a key, or stopped the"
+            . ' arms being read');
+
+        $template = $this->theTranslateCallsABladeTemplateMakes(template: '{{ translate($t == 1 ? "a_word" : \'another_word\') }}');
+        $this->assertSame(['a_word', 'another_word'], $template['keys'], 'a Blade template\'s conditional was not read; a template is not'
+            . ' PHP and cannot be tokenised whole, so each call is read from its own offset');
+    }
+
+    /**
+     * A key built at runtime is counted and reported, never passed over in silence.
+     *
+     * This census cannot say whether `translate($order['order_status'])` asks for a spelling a translator wrote, because the
+     * spelling only exists while the request is being answered. Skipping those quietly is what let the conditional arms above
+     * hide for six passes, so they are counted instead: the number is a ceiling, and a call that starts being dynamic has to be
+     * noticed by somebody rather than disappearing into a clause that reports zero.
+     */
+    public function test_a_call_whose_key_is_built_at_runtime_is_reported_and_not_passed_over(): void
+    {
+        $sources = [
+            'a variable' => "<?php translate(\$order['order_status']);",
+            'a concatenation' => "<?php translate('withdraw_request_' . \$status);",
+            'a conditional with one dynamic arm' => "<?php translate(\$flag ? 'a_word' : \$other);",
+            'a short ternary, which yields the condition itself' => "<?php translate(\$word ?: 'a_word');",
+            'a coalesce over a variable' => "<?php translate(\$word ?? 'a_word');",
+            'a method call' => "<?php translate(\$this->wordFor(\$status));",
+        ];
+
+        foreach ($sources as $what => $source) {
+            $calls = $this->theTranslateCallsPhpMakes(source: $source);
+            $this->assertSame([], $calls['keys'], "the census invented a key out of {$what}, which it cannot know");
+            $this->assertCount(1, $calls['dynamic'], "the census passed over {$what} in silence instead of reporting it");
+        }
+    }
+
+    public function test_the_calls_whose_key_no_census_can_read_are_counted_and_do_not_grow(): void
+    {
+        $dynamic = $this->callsWhoseKeyNoCensusCanRead();
+
+        $this->assertLessThanOrEqual(self::CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME, count($dynamic), 'more calls hand over a key this census'
+            . ' cannot read than when that ceiling was measured. A key built at runtime can be asked for in a spelling no translator'
+            . ' wrote and no clause above will ever say so, so say out loud why the new one has to be built, or write the key out.');
+        $this->assertGreaterThan(1000, count($dynamic), 'almost no calls are being reported as unreadable, so the reader has stopped'
+            . ' reading and every clause above would pass whatever the source said');
+
+        $plainLiterals = array_filter(
+            $dynamic,
+            static fn (string $call): bool => preg_match("/^translate\\(\\s*'[^'\\\\]+'\\s*[),]/", $call) === 1,
+        );
+        $this->assertSame([], $plainLiterals, 'these calls hand over a plain quoted literal and are being reported as unreadable, so the'
+            . ' census has stopped reading the one shape it always read');
+    }
+
+    public function test_no_call_asks_again_for_a_spelling_the_conditional_arms_freed(): void
+    {
+        $asked = $this->keysTheSourceAsksFor();
+
+        foreach (self::SPELLINGS_THE_CONDITIONAL_ARMS_FREED as $key => $destination) {
+            $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. It was freed on 2026-12-15 by teaching the census to"
+                . " read a conditional's arms, and this call belongs at '{$destination}', which is the spelling translators wrote");
+            $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call that was moved off"
+                . " '{$key}' has been deleted or moved on again rather than corrected");
+        }
     }
 
     public function test_the_census_reports_a_key_asked_for_in_the_wrong_case(): void
@@ -1619,8 +1820,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         $worst = array_slice($costly, 0, 12, preserve_keys: true);
 
         return count($costly) . ' key(s) are asked for in a spelling that gives fewer readers their own language than a sibling spelling'
-            . ' translators wrote. SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER is empty: the owner answered the storefront\'s 47 on'
-            . ' 2026-12-15 and the 33 before them, so EVERY key reported here is a new question. The last column says which kind:'
+            . ' translators wrote. SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER holds the three rows that are already with the'
+            . ' owner, so any key reported here that is not one of those three is a NEW question. The last column says which kind:'
             . ' "free" means the sibling renders the same English and the call should be corrected in the pass that found it, and'
             . ' "wording" means it does not, which belongs to whoever owns the English and goes to them as a table of before and after,'
             . ' the way sections 2a and 2b tabulate one. Never add the asked spelling to resources/lang to make it resolve.'
@@ -1656,65 +1857,338 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * @return array<string, list<string>> key => the files that ask for it
      */
+    /** @return array<string, list<string>> every key the tree asks for, and the files that ask for it */
     private function keysTheSourceAsksFor(): array
     {
+        return $this->theTranslateCallsTheTreeMakes()['asked'];
+    }
+
+    /**
+     * Every call whose key no census can read, reported rather than skipped.
+     *
+     * A key this census cannot read is not a key it may call correct: `translate($order['order_status'])` and
+     * `translate('withdraw_request_' . $status)` hand over a word that only exists while the request is being answered, and no
+     * clause above can say whether a translator wrote its spelling. Counting them is the honest alternative to passing over them
+     * in silence, which is how the conditional arms below stayed invisible through six passes of this census.
+     *
+     * @return array<string, string> `file:line` => the call as the source writes it
+     */
+    private function callsWhoseKeyNoCensusCanRead(): array
+    {
+        return $this->theTranslateCallsTheTreeMakes()['dynamic'];
+    }
+
+    /** @return array{asked: array<string, list<string>>, dynamic: array<string, string>} */
+    private function theTranslateCallsTheTreeMakes(): array
+    {
         $asked = [];
+        $dynamic = [];
         foreach (self::DIRECTORIES_THAT_ASK_FOR_WORDS as $directory) {
             foreach ($this->phpFilesUnder(directory: base_path($directory)) as $path) {
-                $keys = str_ends_with($path, '.blade.php')
-                    ? $this->keysABladeTemplateAsksFor(template: file_get_contents($path))
-                    : $this->keysPhpAsksFor(source: file_get_contents($path));
-                foreach ($keys as $key) {
-                    $asked[$key][] = str_replace(base_path() . '/', '', $path);
+                $calls = str_ends_with($path, '.blade.php')
+                    ? $this->theTranslateCallsABladeTemplateMakes(template: file_get_contents($path))
+                    : $this->theTranslateCallsPhpMakes(source: file_get_contents($path));
+                $file = str_replace(base_path() . '/', '', $path);
+                foreach ($calls['keys'] as $key) {
+                    $asked[$key][] = $file;
+                }
+                foreach ($calls['dynamic'] as $call) {
+                    $dynamic[$file . ':' . $call['line']] = $call['call'];
                 }
             }
         }
 
-        return $asked;
+        return ['asked' => $asked, 'dynamic' => $dynamic];
     }
 
-    /** @return list<string> */
-    private function keysPhpAsksFor(string $source): array
+    /** @return array{keys: list<string>, dynamic: list<array{line: int, call: string}>} */
+    private function theTranslateCallsPhpMakes(string $source): array
     {
-        $tokens = array_values(array_filter(
-            token_get_all($source),
-            static fn (array|string $token): bool => !is_array($token) || !in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true),
-        ));
+        $tokens = $this->tokensThatCarryMeaning(source: $source);
 
         $keys = [];
+        $dynamic = [];
         foreach ($tokens as $position => $token) {
             if (!is_array($token) || $token[0] !== T_STRING || strtolower($token[1]) !== 'translate') {
                 continue;
             }
-            if (($tokens[$position + 1] ?? null) !== '(' || !is_array($tokens[$position + 2] ?? null)) {
+            if (($tokens[$position + 1] ?? null) !== '(') {
                 continue;
             }
-            $argument = $tokens[$position + 2];
-            if ($argument[0] !== T_CONSTANT_ENCAPSED_STRING || !in_array($tokens[$position + 3] ?? null, [')', ','], true)) {
+            $literals = $this->theLiteralKeysTheCallHandsOver(tokens: $tokens, openParen: $position + 1);
+            if ($literals === null) {
+                $dynamic[] = ['line' => $token[2], 'call' => $this->callAsTheSourceWritesIt(tokens: $tokens, from: $position)];
                 continue;
             }
-            $key = substr($argument[1], 1, -1);
-            if (!str_contains($key, '\\')) {
+            foreach ($literals as $key) {
                 $keys[] = $key;
             }
         }
 
-        return $keys;
+        return ['keys' => $keys, 'dynamic' => $dynamic];
     }
 
-    /** @return list<string> */
-    private function keysABladeTemplateAsksFor(string $template): array
+    /**
+     * A Blade template is not PHP, so it cannot be tokenised whole: everything outside `<?php` is one T_INLINE_HTML token and no
+     * call inside `{{ }}` would be seen at all. Each call is found as text and the tail from it is tokenised as PHP, which is
+     * enough because the reader stops at the call's own closing bracket. The plain literal is read by the pattern this census
+     * always used, so the tokeniser is paid for only where that pattern finds nothing.
+     *
+     * A Blade comment is replaced by its own newlines rather than by nothing, so that the line a call is reported at is the line
+     * a reader opening the file will find it on: dropping the newlines of a multi-line comment moves every line after it up.
+     *
+     * @return array{keys: list<string>, dynamic: list<array{line: int, call: string}>}
+     */
+    private function theTranslateCallsABladeTemplateMakes(string $template): array
     {
-        $withoutComments = preg_replace('/\{\{--.*?--\}\}/s', '', $template);
+        $withoutComments = preg_replace_callback(
+            '/\{\{--.*?--\}\}/s',
+            static fn (array $comment): string => str_repeat("\n", substr_count($comment[0], "\n")),
+            $template,
+        );
 
         $keys = [];
-        foreach (["/translate\(\s*'([^'\\\\]+)'\s*[),]/", '/translate\(\s*"([^"\\\\$]+)"\s*[),]/'] as $pattern) {
-            if (preg_match_all($pattern, $withoutComments, $matches)) {
-                $keys = array_merge($keys, $matches[1]);
+        $dynamic = [];
+        $offset = 0;
+        while (($at = strpos($withoutComments, 'translate(', $offset)) !== false) {
+            $offset = $at + strlen('translate(');
+            if ($at > 0 && preg_match('/[A-Za-z0-9_\\\\]/', $withoutComments[$at - 1]) === 1) {
+                continue;
+            }
+            $tail = substr($withoutComments, $at);
+            if (preg_match("/^translate\(\s*'([^'\\\\]+)'\s*[),]/", $tail, $plain) === 1
+                || preg_match('/^translate\(\s*"([^"\\\\$]+)"\s*[),]/', $tail, $plain) === 1) {
+                $keys[] = $plain[1];
+                continue;
+            }
+            $tokens = array_slice($this->tokensThatCarryMeaning(source: '<?php ' . $tail), 1);
+            $literals = ($tokens[1] ?? null) === '('
+                ? $this->theLiteralKeysTheCallHandsOver(tokens: $tokens, openParen: 1)
+                : null;
+            if ($literals === null) {
+                $dynamic[] = [
+                    'line' => substr_count($withoutComments, "\n", 0, $at) + 1,
+                    'call' => $this->callAsTheSourceWritesIt(tokens: $tokens, from: 0),
+                ];
+                continue;
+            }
+            foreach ($literals as $key) {
+                $keys[] = $key;
             }
         }
 
-        return $keys;
+        return ['keys' => $keys, 'dynamic' => $dynamic];
+    }
+
+    /** @return list<array|string> */
+    private function tokensThatCarryMeaning(string $source): array
+    {
+        return array_values(array_filter(
+            token_get_all($source),
+            static fn (array|string $token): bool => !is_array($token)
+                || !in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true),
+        ));
+    }
+
+    /**
+     * The keys a `translate()` call can hand over, or null when its key is built at runtime.
+     *
+     * A key is readable when every value the first argument can take is a quoted literal: the literal itself, a parenthesised
+     * one, or a conditional whose arms are all readable in the same sense. The condition of a ternary is never read, because it
+     * decides which arm is taken and is not itself a key. `?:` and `??` yield their left operand where it is truthy or set, so
+     * they are readable only where that operand is a literal too, which it almost never is.
+     *
+     * @param list<array|string> $tokens
+     * @return list<string>|null
+     */
+    private function theLiteralKeysTheCallHandsOver(array $tokens, int $openParen): ?array
+    {
+        $argument = $this->theFirstArgumentOf(tokens: $tokens, openParen: $openParen);
+
+        return $argument === null ? null : $this->theLiteralKeysOf(expression: $argument);
+    }
+
+    /**
+     * @param list<array|string> $tokens
+     * @return list<array|string>|null the tokens of the first argument, or null where the call never closes
+     */
+    private function theFirstArgumentOf(array $tokens, int $openParen): ?array
+    {
+        $depth = 0;
+        $argument = [];
+        for ($position = $openParen; $position < count($tokens); $position++) {
+            $token = $tokens[$position];
+            $depth += $this->nestingDeltaOf(token: $token);
+            if ($depth === 0 && $token === ')') {
+                return $argument;
+            }
+            if ($depth === 1 && $token === ',') {
+                return $argument;
+            }
+            if ($position > $openParen) {
+                $argument[] = $token;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param list<array|string> $expression
+     * @return list<string>|null
+     */
+    private function theLiteralKeysOf(array $expression): ?array
+    {
+        $expression = $this->withoutTheBracketsAroundIt(expression: $expression);
+        if ($expression === []) {
+            return null;
+        }
+
+        if (count($expression) === 1) {
+            $literal = $this->theLiteralOf(token: $expression[0]);
+
+            return $literal === null ? null : [$literal];
+        }
+
+        $ternary = $this->theTernaryOf(expression: $expression);
+        if ($ternary !== null) {
+            $whenTrue = array_slice($expression, $ternary['question'] + 1, $ternary['colon'] - $ternary['question'] - 1);
+            if ($whenTrue === []) {
+                return null;
+            }
+            $left = $this->theLiteralKeysOf(expression: $whenTrue);
+            $right = $this->theLiteralKeysOf(expression: array_slice($expression, $ternary['colon'] + 1));
+
+            return ($left === null || $right === null) ? null : array_values(array_unique([...$left, ...$right]));
+        }
+
+        $coalesces = $this->theCoalescesOf(expression: $expression);
+        if ($coalesces === []) {
+            return null;
+        }
+
+        $keys = [];
+        $from = 0;
+        foreach ([...$coalesces, count($expression)] as $until) {
+            $operand = $this->theLiteralKeysOf(expression: array_slice($expression, $from, $until - $from));
+            if ($operand === null) {
+                return null;
+            }
+            $keys = [...$keys, ...$operand];
+            $from = $until + 1;
+        }
+
+        return array_values(array_unique($keys));
+    }
+
+    /** @param list<array|string> $expression @return list<array|string> */
+    private function withoutTheBracketsAroundIt(array $expression): array
+    {
+        while (count($expression) >= 2 && $expression[0] === '(' && $expression[count($expression) - 1] === ')') {
+            $depth = 0;
+            $wrapsItAll = true;
+            foreach ($expression as $position => $token) {
+                $depth += $this->nestingDeltaOf(token: $token);
+                if ($depth === 0 && $position < count($expression) - 1) {
+                    $wrapsItAll = false;
+                    break;
+                }
+            }
+            if (!$wrapsItAll) {
+                break;
+            }
+            $expression = array_values(array_slice($expression, 1, -1));
+        }
+
+        return $expression;
+    }
+
+    private function theLiteralOf(array|string $token): ?string
+    {
+        if (!is_array($token) || $token[0] !== T_CONSTANT_ENCAPSED_STRING) {
+            return null;
+        }
+        $key = substr($token[1], 1, -1);
+
+        return str_contains($key, '\\') ? null : $key;
+    }
+
+    /** @param list<array|string> $expression @return array{question: int, colon: int}|null */
+    private function theTernaryOf(array $expression): ?array
+    {
+        $depth = 0;
+        foreach ($expression as $position => $token) {
+            $depth += $this->nestingDeltaOf(token: $token);
+            if ($depth !== 0 || $token !== '?') {
+                continue;
+            }
+            $nested = 0;
+            for ($after = $position + 1; $after < count($expression); $after++) {
+                $depth += $this->nestingDeltaOf(token: $expression[$after]);
+                if ($depth !== 0) {
+                    continue;
+                }
+                if ($expression[$after] === '?') {
+                    $nested++;
+                } elseif ($expression[$after] === ':') {
+                    if ($nested === 0) {
+                        return ['question' => $position, 'colon' => $after];
+                    }
+                    $nested--;
+                }
+            }
+
+            return null;
+        }
+
+        return null;
+    }
+
+    /** @param list<array|string> $expression @return list<int> */
+    private function theCoalescesOf(array $expression): array
+    {
+        $depth = 0;
+        $found = [];
+        foreach ($expression as $position => $token) {
+            $depth += $this->nestingDeltaOf(token: $token);
+            if ($depth === 0 && is_array($token) && $token[0] === T_COALESCE) {
+                $found[] = $position;
+            }
+        }
+
+        return $found;
+    }
+
+    private function nestingDeltaOf(array|string $token): int
+    {
+        if (is_array($token)) {
+            return in_array($token[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES, T_ATTRIBUTE], true) ? 1 : 0;
+        }
+
+        return match ($token) {
+            '(', '[', '{' => 1,
+            ')', ']', '}' => -1,
+            default => 0,
+        };
+    }
+
+    /** @param list<array|string> $tokens */
+    private function callAsTheSourceWritesIt(array $tokens, int $from): string
+    {
+        $written = '';
+        $depth = 0;
+        for ($position = $from; $position < count($tokens); $position++) {
+            $written .= is_array($tokens[$position]) ? $tokens[$position][1] : $tokens[$position];
+            $depth += $this->nestingDeltaOf(token: $tokens[$position]);
+            if ($position > $from && $depth === 0) {
+                break;
+            }
+            if (strlen($written) > 160) {
+                break;
+            }
+        }
+
+        return trim(preg_replace('/\s+/', ' ', $written));
     }
 
     /** @return array<string, list<string>> every key the language files hold, and the files that hold it */

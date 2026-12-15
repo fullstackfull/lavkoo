@@ -16788,3 +16788,63 @@ the net is green across 19,493 tests and 164,406 assertions, and `main` remains
 `d6ab662b8f709c93a2834729b406fd2e09ba1914`. **Round 22 has no merge approval** — the owner's "Merge when green" of 2026-12-15
 was given for round 21 (PR 230) and is recorded as section 0a of the decision register for that round alone. Nothing here asks
 for the round to be merged; it records that the branch is ready to be asked about.
+
+## Round 22, eighth pass — the census learns to read a key out of a conditional (card #328)
+
+**What was blind, and for how long.** `NoWordIsAskedForInASpellingNoTranslatorWroteTest` read a `translate()` key only where
+the call handed over a plain quoted literal: `keysPhpAsksFor` required the token after `(` to be a
+`T_CONSTANT_ENCAPSED_STRING` followed by `)` or `,`, and `keysABladeTemplateAsksFor` was two regexes of the same shape. A key
+written inside a conditional is a known constant string in a position neither could read, so
+`translate($sort == 'ASC' ? 'low_to_high' : 'high_to_low')` was read as nothing at all. **Six passes of this census, and every
+pin test of every family they corrected, were blind to those calls.** The proof that it mattered was found by the sixth pass's
+own scan: `resources/views/admin-views/customer/customer-view.blade.php:387` was asking for `'Shipping Address'`, one of the
+spellings that pass had just moved, while `test_no_call_asks_again_for_a_spelling_the_themes_directory_was_hiding` asserted
+nothing asked for it any more. It was corrected by hand and could not be pinned, because the census could not report it.
+
+**What was built.** One reader, `theLiteralKeysTheCallHandsOver()`, used by both collectors, which are now
+`theTranslateCallsPhpMakes()` and `theTranslateCallsABladeTemplateMakes()`. It reads the call's first argument as a token slice
+and returns the literals it can evaluate to, or null. A literal is readable; a parenthesised one is readable; a ternary is
+readable when both arms are, to any depth. A ternary's CONDITION is never read -- it decides which arm is taken and is not
+itself a key, so `translate($status === 'paid' ? 'is_paid' : 'is_not_paid')` yields two keys and not three. `?:` and `??` yield
+their left operand where it is truthy or set, so they are readable only where that operand is a literal too, which it never is
+in this tree: both are reported as unreadable. A Blade template cannot be tokenised whole -- everything outside `<?php` is one
+`T_INLINE_HTML` token, so a call inside `{{ }}` would not be seen at all -- so each call is found as text and the tail from it
+is tokenised as PHP, which is enough because the reader stops at the call's own closing bracket. The plain literal is still
+read by the pattern this census always used, so the tokeniser is paid for only where that pattern finds nothing: the guard went
+from 21.5 to 32.1 seconds.
+
+**Measured before anything moved, and the measurement that mattered most.** The five directories make **35,998** `translate()`
+calls: **34,364** hand over one literal, **73** hand over literals inside a conditional, and **1,561** build the key at
+runtime. **The new reader loses nothing the old collectors read** -- the two key multisets were compared file by file over all
+6,623 files and the old collector's keys are a subset at every one of them, 0 files of drift. Reading the 73 added **52
+distinct keys** to the census, 14,090 to 14,142.
+
+**Six findings, one free and five the owner's.** The free one is `Pending_Products` → `pending_Products` at
+`resources/views/vendor-views/product/list.blade.php:3`, a three-armed ternary titling the page: all seven locales hold both
+spellings, the English of both is byte-identical `Pending Products`, and `ae` moves from the English it holds under the asked
+spelling to its own language under the sibling. Corrected in this pass and pinned in
+`SPELLINGS_THE_CONDITIONAL_ARMS_FREED`. The five that change the English are **section 2c of
+`docs/gcc/OWNER_DECISION_REGISTER.md`**, with register row 15: `high_to_low` → `High_to_Low` and `low_to_high` →
+`Low_to_High` (a report heading's sort order, 0/7 held to 5/7 reading their own language, one capital on the last word),
+`approved_products` → `approved_Products` (4/7 to 5/7, a capital the English does not have), and the two
+`Delivery_man_payment_...!` spellings of one ternary in `RestAPI/v3/seller/DeliverymanWithdrawController.php`. **Section 2c
+says plainly that those last two gain nobody their own language**: neither spelling is held anywhere, the destination is held
+by `en` alone in English, and the only change is the exclamation mark. Hiding a row whose gain is nil would be choosing for the
+owner; listing it with its gain written as nil is not.
+
+**The blind spot is now counted, not skipped.** `callsWhoseKeyNoCensusCanRead()` returns every call whose key is built at
+runtime, by file and line, and `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1550` is a ceiling on it -- positions, not calls, because
+eleven lines hand over two such keys each. A Blade comment is now replaced by its own newlines rather than by nothing, so a
+reported line is the line a reader opening the file will find the call on; before that, a multi-line comment moved every line
+after it up. Three new tests pin the reader itself on synthetic sources -- a two-armed ternary, a nested one, a literal in the
+condition, a Blade template's -- and six shapes that must stay unreadable, so a later pass cannot quietly widen the reader into
+inventing a key.
+
+**The teeth, each proved by reversing the edit and never by `git checkout`.** Putting `'Billing_address'` back to
+`'Billing Address'` in the customer-view ternary failed two tests by name --
+`test_no_call_asks_again_for_a_spelling_the_owner_answered_for_the_storefront` and the sibling clause's `$corrected` loop --
+**which is the pin the sixth pass could not have**; `md5sum -c` confirmed the reversal byte-identical. Putting
+`'pending_Products'` back failed `test_no_call_asks_again_for_a_spelling_the_conditional_arms_freed` by name. Changing one
+destination in section 2c's table failed the new cross-check in the direction that catches a table drifting from the code.
+
+**The guard is 35 tests, 656 assertions, 0 failures.** `resources/lang` is untouched -- 0 dirty files, checked after every run.
