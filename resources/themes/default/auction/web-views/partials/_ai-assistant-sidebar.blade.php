@@ -169,7 +169,7 @@
                     <div class="mb-4">
                         <div class="giveTitleContent_text">
                             <h5 class="mb-3 fs-16 fw-bold text-body lh-base">
-                                {{ translate('great!') }}
+                                {{ translate('great') }}
                                 <br>
                                 {{ translate('now,_tell_me_which_product_you_want_to_create._just_type_it_simply,_like:') }}
                             </h5>

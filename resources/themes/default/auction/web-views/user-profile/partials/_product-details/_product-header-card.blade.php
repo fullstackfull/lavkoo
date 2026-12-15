@@ -80,7 +80,7 @@
                         @if($auctionProduct?->shipping_fee)
                             <div class="d-flex align-items-center gap-10px">
                                 <div class="minmax-xs-100px fs-14 title-semidark">
-                                    {{ translate('Shipping Fee') }}
+                                    {{ translate('shipping_Fee') }}
                                 </div>
                                 <span>:</span>
                                 <div class="info-option2">

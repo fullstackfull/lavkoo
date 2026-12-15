@@ -16593,3 +16593,64 @@ it. That is the next pass, and card #327 stays open for it. The two dead `resour
 where they are: this round does not write to `resources/lang`, and a key nothing looks up harms no reader.
 
 **The net.** `tests/Unit/Localization tests/Feature/Localization tests/Fixtures/LanguageFileGuard tests/Unit/Ci tests/Unit/Architecture tests/Feature/Catalog` -- the two touched files' own directories plus every directory whose tests name `ProductUpdateRequest`: **2,200 tests, 83,421 assertions, 0 failures, 152 skipped, exit 0**, in 6m 22s, with `resources/lang` clean afterwards. The only notice is the repository-wide `phpunit.xml` schema deprecation. A four-part scan over the change found nothing else to move: no test anywhere asserts the rendered category sentence, the key appears as a quoted literal only in the two forms and this guard, and the manufactured English with its doubled space appears only in `resources/lang` rows nothing looks up.
+
+## Round 22, sixth pass — the census had never read `resources/themes`, the whole customer-facing storefront (card #327)
+
+**What was wrong.** `DIRECTORIES_THAT_ASK_FOR_WORDS` named four directories: `app`, `resources/views`, `Modules`, `tests`. It had
+never named `resources/themes`, which is the entire customer-facing storefront and asks for **1,617 translation keys of its own**. So
+every spelling clause of the census, and every family this round corrected, was measured over a tree with the shop front missing. The
+pass that found this added the directory and measured what the three clauses then report: **103 rows naming 92 distinct keys**.
+
+**What the pass corrected, and why none of it was a new decision.** 45 rows over **94 call sites in 49 files**:
+
+| group | rows | why a session could take it |
+|---|---|---|
+| `SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED` | 16 | the key is already in a family constant of an earlier pass of this round -- the decision was taken, recorded and pinned then, and the theme copy beside `resources/views` had simply never been carried across. Left alone, the storefront invoice would read `Order Id`, `Shipping fee` and `Due amount` where the admin and vendor invoices read `Order ID`, `Shipping Fee` and `Due Amount`, for one order |
+| `SPELLINGS_THE_THEMES_DIRECTORY_FREED` | 29 | the sibling renders **byte-identical English**, so only the key moved. `'Shipping Fee'` at twelve call sites goes from 1/7 locales reading their own language to 5/7 with the label unchanged |
+
+**Three of the sixteen were found only after the pass had been measured, and the error was the pass's own.** The already-decided list
+was matched against the key as the source SPELLS it, not against the key `translate()` LOOKS UP -- the same blindness the fifth pass had
+just taken out of the census's own two clauses, repeated one layer up in the planning script. `translate('Due amount')` and
+`translate('Due_amount')` both resolve to `Due_amount`, so the spaced literal fell past the family constants, was classified afresh, and
+came out as a question to put to the owner. It was not one: the answer was already in the tree.
+
+| asked for as | same lookup as | destination, already shipped | sites |
+|---|---|---|---|
+| `Due amount` | `Due_amount` (2/7 family) | `Due_Amount` | 1 |
+| `Order status` | `Order_status` (3/7 family) | `Order_Status` | 1 |
+| `Shipping address` | `Shipping_address` (3/7 family) | `shipping_Address` | 2 |
+
+Leaving them would have split one label inside a single page: `web-views/order/tracking.blade.php` asks for `Due_Amount` at line 138 and
+asked for `Order status` at line 51, so one tracking page would have read 'Due Amount' over 'Order status'. Two of the four call sites
+carry `text-capitalize`, so the browser was already rendering the capital the key now asks for. All three were measured first: each
+reads the same to an English reader by `readsTheSameToAnEnglishReader`, each gains one to three locales, and each destination is the one
+an earlier pass of this round already shipped for the same lookup.
+
+**What the pass did NOT take.** **56 rows naming 47 distinct keys, over 75 call sites in 37 files**, every one of them a row where the
+sibling's English differs from the English on the screen by the strict `leaves_the_english_alone` test. They are written out as
+**section 2b of `docs/gcc/OWNER_DECISION_REGISTER.md`**, row for row with the English before and after, the call-site count and the
+locale count now and then -- the same shape as 2a, which the owner answered with "Move them all". **Nothing in 2b may move without an
+answer.** The three clause assertions no longer read `assertSame([], ...)`: each now compares against the exact named list it is allowed
+to report, so a row joining or leaving the owner's question fails by name, and
+`test_the_storefronts_wording_question_is_tabulated_row_for_row_where_the_owner_reads_it` checks the three tables against the three
+constants in both directions.
+
+**A blind spot the fourth scan found, filed as its own card.** `keysTheSourceAsksFor()` reads a key only where it is a plain quoted
+literal in the call. Measured over the five directories: **1,677 call sites** whose first argument is not a plain literal, about **75**
+of them handing `translate()` quoted literals inside a ternary -- a known constant string in a position the regex cannot read. One of
+them asked for a spelling this pass had moved everywhere else:
+`resources/views/admin-views/customer/customer-view.blade.php:387` was
+`translate($address['is_billing'] == 0 ? 'Shipping Address' : 'Billing Address')`, so the pin test asserted "nothing asks for it any
+more" while that call did. The shipping arm was corrected by hand to `shipping_Address` (7/7 held either way, own language 4/7 -> 5/7,
+English byte-identical); the billing arm was left, because its only better-covered sibling `billing_address` reaches 5/7 but reads
+'billing address'. That one call is **not pinned** and cannot be until the collectors are taught to read a conditional, which is
+**card #328**, with the measurement recorded on it.
+
+**Two repairs to the guard's own prose.** The docblock the fifth pass's insertion had orphaned -- the record of section 2a, left sitting
+above the themes test while `test_the_owners_answer_is_recorded_row_for_row_where_the_owner_reads_it` had none -- was moved back above
+the method it describes. The register's note that "five keys appear in two tables" was corrected to name that four of the five appear
+in all three, which is what makes 4 + 8 + 44 rows into 47 distinct keys.
+
+**The guard.** 27 tests, 489 assertions, 0 failures, `resources/lang` clean. The tooth was proved twice by reversing the edit and never
+by `git checkout`: putting `translate('Order_Status')` back to `translate('Order status')` in `web-views/order/tracking.blade.php` failed
+the sibling clause and the themes pin test by name, and `md5sum -c` confirmed the file byte-identical after the reversal.

@@ -32,7 +32,7 @@
                    data-listing-type="live"
                    {{ in_array('live', $selectedListingTypes, true) ? 'checked' : '' }}>
             <label class="form-check-label fs-13 title-clr" for="auction_listing_live">
-                {{ translate('Live') }}
+                {{ translate('live') }}
             </label>
         </div>
         <div class="form-check">

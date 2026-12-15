@@ -84,7 +84,7 @@
             <div class="d-flex align-items-center gap-sm-1 gap-3">
                 <div
                     class="min-w-sm-170px fs-16 lh-sm title-semidark d-flex align-items-center gap-6px info-option">
-                    {{ translate('Shipping Fee') }}
+                    {{ translate('shipping_Fee') }}
                 </div>
                 <div class="info-option2">
                     <h4 class="fs-20 m-0 title-clr text-break fw-semibold">
@@ -344,7 +344,7 @@
                 <div
                     class="mt-20 py-2 px-2 badge text-wrap text-start bg-success title-semidark fw-normal bg-opacity-10 d-flex align-items-center gap-1">
                     <i class="fi fi-sr-info text-success"></i>
-                    {{ translate("You've Participated this auction. Bidding will start soon.") }}
+                    {{ translate("You_ve_Participated_this_auction._Bidding_will_start_soon.") }}
                 </div>
             @endif
         </div>

@@ -76,7 +76,7 @@
                                             </div>
                                             <div class="d-flex align-items-center gap-5px">
                                                 <div class="minmax-xs-100px fs-14 title-semidark lh-sm">
-                                                    {{ translate('Product Type') }}
+                                                    {{ translate('product_Type') }}
                                                 </div>
                                                 <span class="title-semidark lh-1">:</span>
                                                 <div class="info-option2">
@@ -564,7 +564,7 @@
                                     <div class="d-flex align-items-center gap-2 justify-content-between w-100">
                                         <div class="d-flex align-items-center justify-content-between">
                                             <div class="minmax-xl-130px fs-14 title-semidark">
-                                                {{ translate('Shipping Fee') }}
+                                                {{ translate('shipping_Fee') }}
                                             </div>
                                             <span class="title-semidark">:</span>
                                         </div>

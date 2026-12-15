@@ -14,7 +14,7 @@
 
             <div class="modal-header border-0 justify-content-center pe-4">
                 <h1 class="modal-title fs-18 fw-semibold title-clr text-center" id="auctionCodCommissionModalLabel">
-                    {{ translate('Choose_Payment_Method') }}
+                    {{ translate('choose_Payment_Method') }}
                 </h1>
                 <button type="button"
                         class="position-absolute top-0 inset-inline-end-0 m-2 btn p-0 text-light-gray bg-secondary rounded-circle d-center w-35px h-35px min-w-35px"

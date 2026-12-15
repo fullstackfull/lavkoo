@@ -72,7 +72,7 @@
                                 </button>
 
                                 <button class="btn btn--primary w-100 resend-otp-button resendVerifyForm" type="button">
-                                    {{ translate('Resend_OTP') }}
+                                    {{ translate('resend_OTP') }}
                                 </button>
                             </div>
                         </form>

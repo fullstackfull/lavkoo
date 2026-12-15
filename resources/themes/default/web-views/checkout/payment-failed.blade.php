@@ -1,6 +1,6 @@
 @extends('layouts.front-end.app')
 
-@section('title', translate('payment_failed'))
+@section('title', translate('Payment_failed'))
 
 @section('content')
     <div class="container py-5 my-4">
@@ -10,7 +10,7 @@
                     <div class="mb-3 fs-1 text-danger">
                         <i class="czi-close-circle"></i>
                     </div>
-                    <h1 class="h3 mb-2">{{ translate('payment_failed') }}</h1>
+                    <h1 class="h3 mb-2">{{ translate('Payment_failed') }}</h1>
                     <p class="text-muted mb-4">
                         {{ translate('the_payment_did_not_complete_and_no_order_was_placed') }}.
                         {{ translate('your_cart_is_untouched_so_you_can_try_again_or_pick_a_different_payment_method') }}.

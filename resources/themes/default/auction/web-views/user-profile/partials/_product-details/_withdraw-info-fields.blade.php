@@ -13,7 +13,7 @@
     </div>
     @if(!empty($wr->withdrawal_method_fields['method_name']))
         <div class="d-flex gap-2">
-            <span class="fs-12 title-semidark minmax-xs-120px">{{ translate('Method_name') }}</span>
+            <span class="fs-12 title-semidark minmax-xs-120px">{{ translate('method_name') }}</span>
             <span class="fs-12 title-semidark">:</span>
             <span class="fs-12 title-clr">{{ $wr->withdrawal_method_fields['method_name'] }}</span>
         </div>

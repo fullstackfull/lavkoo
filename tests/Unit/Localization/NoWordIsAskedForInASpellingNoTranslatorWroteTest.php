@@ -40,22 +40,213 @@ use Tests\TestCase;
 class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 {
     /**
-     * The directories whose PHP asks for words -- and the four this census reads are NOT the whole tree.
+     * The directories whose PHP asks for words. `resources/themes` was added on 2026-12-15 and is the whole storefront.
      *
-     * `resources/themes` is not among them, and it asks for **1,617 keys** of its own. Measured 2026-12-15 by running this
-     * census's own methods over that directory and merging the result: adding it would report **89 more keys over 165 call
-     * sites in 61 files**, 31 of them free to the English and 58 of them wording, and **every one of the 89 is asked for
-     * only there**, so none overlaps the 33 the owner answered. They are a different shape too -- `'Shipping Fee'`,
-     * `'Item condition'`, `'Product Type'`: keys written as English phrases with spaces in them, where the four directories
-     * below ask in `snake_case`.
+     * It had never been read, and it asks for **1,617 keys** of its own. Opening it was a pass of its own because the
+     * directory is a different SHAPE: its keys are English phrases with spaces in them -- `'Shipping Fee'`,
+     * `'Item condition'`, `'Yes, Remove'` -- where the other four ask in `snake_case`. That shape is what exposed the two
+     * clauses that compared the literal instead of the key `translate()` resolves; they were fixed first, in the commit
+     * before this one, or this directory would have reported 405 phantoms in clause two alone.
      *
-     * The clause below therefore reports zero against THESE FOUR directories, and that is what its empty list means. The
-     * themes family is not opened here because carrying out the owner's answer and opening a new 89-key family in one commit
-     * would hide each behind the other; it is written down so nobody reads "zero" as "the whole tree".
+     * What it reported once the instrument was right: **4 + 8 + 89 rows**, and **every one of them asked for only there**.
+     * 42 were closed in the commit that added the directory, and the three lists below name what is left, row by row.
+     * Thirteen of the 42 were corrections this branch had already made in `resources/views` and never carried across, which
+     * is the reason this directory matters more than its row count: the storefront invoice read `Order Id` while the admin
+     * invoice beside it read `Order ID`, for the same order.
      *
      * @var list<string>
      */
-    private const DIRECTORIES_THAT_ASK_FOR_WORDS = ['app', 'resources/views', 'Modules', 'tests'];
+    private const DIRECTORIES_THAT_ASK_FOR_WORDS = ['app', 'resources/views', 'resources/themes', 'Modules', 'tests'];
+
+    /**
+     * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.
+     *
+     * Every key here is already in one of the family constants above -- the 2/7, 3/7 and 4/7 families, corrected in earlier
+     * passes of this round -- and the call in `resources/themes` kept asking for the OLD spelling, because no census read
+     * that directory. So they are not a new question and were not treated as one: the decision was taken, recorded and
+     * pinned, and this finishes carrying it out. Left alone, the storefront invoice would read `Order Id`, `Shipping fee`
+     * and `Invoice` where the admin and vendor invoices read `Order ID`, `Shipping Fee` and `Invoice`, for one order.
+     *
+     * THREE of the sixteen were found only after the pass had been measured, because this list was matched against the key as the
+     * source SPELLS it and not against the key `translate()` LOOKS UP -- the same blindness the fifth pass took out of the census's own
+     * two clauses. `translate('Due amount')` and `translate('Due_amount')` both resolve to `Due_amount`, so the spaced call fell past
+     * the family constants, was classified afresh, and came out as a question to ask. It is not one: the answer is in the tree already.
+     * The three are `'Due amount'`, `'Order status'` and `'Shipping address'`, and leaving them would have split one label inside a
+     * single page -- `web-views/order/tracking.blade.php` asks for `Due_Amount` at line 138 and asked for `Order status` at line 51, so
+     * one tracking page would read 'Due Amount' over 'Order status'. Two of the four call sites carry `text-capitalize`, so the browser
+     * was already rendering the capital the key now asks for.
+     *
+     * `Shipping_fee` is the one row whose destination is not what the census would propose TODAY. It prefers `shipping_fee`
+     * (5/7, and the English stays 'Shipping fee') over `shipping_Fee` (5/7, English 'Shipping Fee') because it now ranks a
+     * sibling that leaves the English alone ahead of one that reaches as many locales. The pinned destination is kept all
+     * the same: `resources/views`'s two invoices already ask for `shipping_Fee`, and three invoices reading one label is
+     * worth more here than the lower-case 'f'. The row is recorded as a wording change, not a free one.
+     *
+     * @var array<string, string> the spelling the theme copy still asked for => the spelling this branch had already moved to
+     */
+    private const SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED = [
+        'End_date' => 'End_Date',
+        'Start_date' => 'Start_Date',
+        'Due_amount' => 'Due_Amount',
+        'Due amount' => 'Due_Amount',
+        'Order status' => 'Order_Status',
+        'Payment_info' => 'Payment_Info',
+        'Product_Type' => 'product_Type',
+        'Saved Address' => 'saved_address',
+        'INVOICE' => 'Invoice',
+        'OTP_Verification' => 'OTP_verification',
+        'Order_Id' => 'Order_ID',
+        'Reset_Password' => 'reset_password',
+        'Shipping_address' => 'shipping_Address',
+        'Shipping address' => 'shipping_Address',
+        'Shipping_fee' => 'shipping_Fee',
+        'great!' => 'great',
+    ];
+
+    /**
+     * The twenty-nine rows of the themes family whose sibling renders the same English, corrected in the pass that found them.
+     *
+     * Each gives one to five more locales their own language and costs the English reader nothing -- `'Shipping Fee'` at
+     * twelve call sites moves from 1/7 to 5/7 with the label unchanged. These are the rows a session may take on its own
+     * judgement, by the rule the clause below is written under, and they are pinned so a revert fails by name.
+     *
+     * One of them, `'Shipping Address'`, is also asked for at a site NO census can see:
+     * `resources/views/admin-views/customer/customer-view.blade.php:387` hands `translate()` a ternary, and this census reads
+     * the key only where it is a plain quoted literal in the call. That call was corrected by hand in the same pass and is
+     * NOT pinned by the test below, because `keysTheSourceAsksFor()` cannot report it. The measurement behind that gap --
+     * 1,677 call sites in the five directories whose first argument is not a plain literal, about 75 of them handing over
+     * quoted literals inside a ternary -- is a family of its own and is filed as its own card, not widened into this one.
+     *
+     * @var array<string, string> the spelling that was asked for => the spelling translators wrote for more readers
+     */
+    private const SPELLINGS_THE_THEMES_DIRECTORY_FREED = [
+        'Shipping Fee' => 'shipping_Fee',
+        'Live' => 'live',
+        'Optional' => 'optional',
+        'Write_here' => 'write_here',
+        'Add_the_YouTube_video_link_here._Only_the_YouTube-embedded_link_is_supported' => 'add_the_YouTube_video_link_here._Only_the_YouTube-embedded_link_is_supported',
+        'Product Type' => 'product_Type',
+        'Youtube_video_link' => 'youtube_video_link',
+        'Choose Payment Method' => 'choose_Payment_Method',
+        'Choose_Payment_Method' => 'choose_Payment_Method',
+        'Contact Person Name' => 'contact_Person_Name',
+        'Expired' => 'expired',
+        'Full name' => 'full_name',
+        'Overview' => 'overview',
+        'Payment status' => 'payment_status',
+        'Payment_status' => 'payment_status',
+        'Read more' => 'read_more',
+        'Same as shipping address' => 'same_as_shipping_address',
+        'Shipping Address' => 'shipping_Address',
+        'payment_failed' => 'Payment_failed',
+        'Commission Given' => 'commission_Given',
+        'Copy' => 'copy',
+        'Method_name' => 'method_name',
+        'Minutes' => 'minutes',
+        'No_categories_found' => 'no_categories_found',
+        'Order Summary' => 'order_Summary',
+        'Product Info' => 'product_Info',
+        'Resend_OTP' => 'resend_OTP',
+        'Total Earning' => 'total_Earning',
+        'You\'ve Participated this auction. Bidding will start soon.' => 'You_ve_Participated_this_auction._Bidding_will_start_soon.',
+    ];
+
+    /**
+     * What the case clause still reports from `resources/themes`, named row by row, because none of the four is free.
+     *
+     * The lookup of every one of these is in NO language file in any locale, so the reader of each of the seven is shown
+     * the English `translate()` manufactures from the key. The sibling gives one to five locales their own language and
+     * changes the English a reader sees -- `'Frequently Asked Questions'` to 'Frequently asked questions', `'Returned by'`
+     * to 'Returned By' -- which is the owner's decision and not a session's. All four are tabulated in section 2b of
+     * `docs/gcc/OWNER_DECISION_REGISTER.md` and the clause asserts this exact list, not a count: a count can be met by a
+     * different row, and a named list cannot. Add a row here only after it is in that table; remove one only when the call
+     * has moved.
+     *
+     * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
+     */
+    private const SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER = [
+        'Auction Product Update' => 'Auction_Product_update',
+        'Frequently Asked Questions' => 'frequently_asked_questions',
+        'Returned by' => 'Returned_By',
+        'invite_Your_Friends_&_Businesses' => 'invite_your_friends_&_businesses',
+    ];
+
+    /**
+     * What the punctuation clause still reports from `resources/themes`, the same four plus four the case clause cannot see.
+     *
+     * `'Paid by Wallet '` and `'Sub total '` carry a TRAILING SPACE, which `translate()` turns into a trailing underscore
+     * and nothing holds; `'Variant :'` and `'Please_verify_through_the_user_app.'` differ from a held key by punctuation
+     * the sibling drops. All eight change the English and all eight are in section 2b.
+     *
+     * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
+     */
+    private const SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER = [
+        'Auction Product Update' => 'Auction_Product_update',
+        'Frequently Asked Questions' => 'frequently_asked_questions',
+        'Paid by Wallet ' => 'Paid_By_Wallet',
+        'Please_verify_through_the_user_app.' => 'Please_verify_through_the_user_app',
+        'Returned by' => 'Returned_By',
+        'Sub total ' => 'sub_total',
+        'Variant :' => 'variant',
+        'invite_Your_Friends_&_Businesses' => 'invite_your_friends_&_businesses',
+    ];
+
+    /**
+     * What the sibling clause still reports from `resources/themes`: 47 rows over 76 call sites in 37 files, every one wording.
+     *
+     * The clause asserted an empty list from the moment the owner's 33 closed it, and this is the first family since. It is
+     * written as a list and not as a ceiling for the reason the ceiling was retired: a number says how much is left and not
+     * what, and nine passes of this round spent their first measurement working out which rows a number stood for. The
+     * assertion compares key AND proposed sibling, so a row whose best sibling changes fails as loudly as a row added.
+     *
+     * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
+     */
+    private const SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER = [
+        'APPLY' => 'Apply',
+        'All Brands' => 'all_brands',
+        'Amount Pay By Admin' => 'Amount_pay_by_Admin',
+        'Auction Product Update' => 'Auction_Product_update',
+        'Billing Address' => 'Billing_address',
+        'Custom Date' => 'Custom_date',
+        'Custom_Date' => 'Custom_date',
+        'Edit Details' => 'edit_details',
+        'Frequently Asked Questions' => 'frequently_asked_questions',
+        'Item condition' => 'Item_Condition',
+        'JPG, JPEG, PNG Image size : Max 2 MB' => 'JPG,_JPEG,_PNG_image_size_:_max_2_MB',
+        'Log In' => 'Log_in.',
+        'Loyalty Point' => 'Loyalty_point',
+        'Paid by Wallet' => 'Paid_By_Wallet',
+        'Pay Offline' => 'Pay_offline',
+        'Pay Via Online' => 'Pay_via_online',
+        'Pay_Offline' => 'Pay_offline',
+        'Pay_Via_Online' => 'Pay_via_online',
+        'Payment method' => 'Payment_Method',
+        'Payment_method' => 'Payment_Method',
+        'Phone number' => 'phone_Number',
+        'Please select a payment method.' => 'please_select_a_payment_method',
+        'Please_verify_through_the_user_app.' => 'Please_verify_through_the_user_app',
+        'Product video' => 'Product_Video',
+        'Returned by' => 'Returned_By',
+        'Sales Trend' => 'sales_trend',
+        'Same As Shipping Address' => 'same_as_shipping_address',
+        'Same as Shipping Address' => 'same_as_shipping_address',
+        'Select category' => 'Select_Category',
+        'Shopping cart' => 'Shopping_Cart',
+        'Sign Up' => 'Sign_up',
+        'Starts At' => 'starts_at',
+        'Tax Rate' => 'tax_rate',
+        'Thank You For Your Purchase!' => 'Thank_you_for_your_purchase!',
+        'Thank You for Your Purchase!' => 'Thank_you_for_your_purchase!',
+        'Transaction_Type' => 'transaction_type',
+        'Zip Code' => 'ZIP_Code',
+        'confirm_Password.' => 'confirm_Password',
+        'delivery_man_review' => 'delivery_man_Review',
+        'invite_Your_Friends_&_Businesses' => 'invite_your_friends_&_businesses',
+        'new_Password.' => 'new_Password',
+        'tracking_ID' => 'tracking_id',
+        'very_good' => 'very_Good',
+        'why_sell_with_Us' => 'Why_Sell_With_Us',
+    ];
 
 
     /**
@@ -493,8 +684,8 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             byCaseAlone: true,
         );
 
-        $this->assertSame([], $mismatched, $this->report($mismatched, 'are asked for in a case no language file holds, while the same key'
-            . ' in another case is translated'));
+        $this->assertSame(self::SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER, $mismatched,
+            $this->report($mismatched, 'are asked for in a case no language file holds, while the same key in another case is translated'));
     }
 
     public function test_no_key_is_asked_for_in_a_punctuation_no_language_file_holds_while_the_same_words_are_held(): void
@@ -505,8 +696,9 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             byCaseAlone: false,
         );
 
-        $this->assertSame([], $mismatched, $this->report($mismatched, 'differ from a translated key only by punctuation or spacing, and'
-            . ' that key\'s English says the same words'));
+        $this->assertSame(self::SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER, $mismatched,
+            $this->report($mismatched, 'differ from a translated key only by punctuation or spacing, and that key\'s English says the same'
+                . ' words'));
     }
 
     /**
@@ -585,14 +777,19 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             self::SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_THREE_SEVENTH_FAMILY_CORRECTED,
             self::SPELLINGS_THE_TWO_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_ZERO_TO_FOUR_SEVENTH_FAMILY_CORRECTED,
             self::SPELLINGS_THE_ZERO_TO_THREE_SEVENTH_FAMILY_CORRECTED, self::SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER,
-            self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL);
+            self::SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL, self::SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED,
+            self::SPELLINGS_THE_THEMES_DIRECTORY_FREED);
 
         foreach ($corrected as $key => $sibling) {
             $this->assertArrayNotHasKey($key, $costly, "'{$key}' is being asked for again where '{$sibling}' is the spelling translators"
                 . ' wrote for more readers; this call was corrected once already');
         }
 
-        $this->assertSame([], $costly, $this->reportOfCostlySpellings($costly));
+        $this->assertSame(
+            self::SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER,
+            array_map(static fn (array $finding): string => $finding['sibling'], $costly),
+            $this->reportOfCostlySpellings($costly),
+        );
     }
 
     /**
@@ -619,6 +816,27 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             $this->assertArrayHasKey($sibling, $asked, "nothing asks for '{$sibling}' any more, so the call moved off '{$key}' has been"
                 . ' moved again or deleted; say in the commit what replaced it, because this row is the record of a decision the owner'
                 . ' made about the English a reader sees.');
+        }
+    }
+
+    /**
+     * The 45 themes corrections asked of the source directly, the same way the owner's 33 are asked.
+     *
+     * The clause above only sees a row while it still COSTS a reader their own language, which depends on what the language files hold
+     * today; a call put back after a translator adds the missing spelling would cost nobody anything and the census would say nothing.
+     * So this asks the tree. None of the 45 old spellings is asked for anywhere, and every destination is -- the second half catching
+     * the call being deleted or moved on again rather than reverted.
+     */
+    public function test_no_call_asks_again_for_a_spelling_the_themes_directory_was_hiding(): void
+    {
+        $asked = $this->keysTheSourceAsksFor();
+
+        foreach (array_merge(self::SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED, self::SPELLINGS_THE_THEMES_DIRECTORY_FREED)
+            as $key => $destination) {
+            $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. `resources/themes` was added to this census on"
+                . " 2026-12-15 and this call belongs at '{$destination}', which is the spelling translators wrote");
+            $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call that was moved off"
+                . " '{$key}' has been deleted or moved on again rather than corrected");
         }
     }
 
@@ -680,6 +898,63 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         preg_match_all('/^\| `([^`]+)` \| `([^`]+)` \|/m', $this->ownersWordingQuestion(), $rows);
 
         return array_combine($rows[1], $rows[2]);
+    }
+
+    /**
+     * The three themes lists are checked against section 2b of the register in both directions, as section 2a's 33 are.
+     *
+     * A list in a test and a table in a document drift the moment one of them is edited alone, and this programme has had that
+     * happen: section 2a's predecessor went stale behind a pass and the owner read a question that had already moved. So each
+     * table is parsed out of the register by its own heading and compared with the constant the clause asserts, both ways round.
+     */
+    public function test_the_storefronts_wording_question_is_tabulated_row_for_row_where_the_owner_reads_it(): void
+    {
+        $tabulated = [
+            'the case clause' => [self::SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER, 'The case clause'],
+            'the punctuation clause' => [self::SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER, 'The punctuation clause'],
+            'the sibling clause' => [self::SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER, 'The sibling clause'],
+        ];
+
+        foreach ($tabulated as $clause => [$constant, $heading]) {
+            $rows = $this->storefrontsWordingQuestionTabulates($heading);
+
+            $this->assertSame([], array_diff_assoc($constant, $rows), "section 2b of docs/gcc/OWNER_DECISION_REGISTER.md does not"
+                . " tabulate every row {$clause} reports under \"{$heading}\"; the owner cannot answer a row that is not in front of"
+                . ' them, so add it to the table rather than removing it from the list');
+            $this->assertSame([], array_diff_assoc($rows, $constant), "section 2b of docs/gcc/OWNER_DECISION_REGISTER.md tabulates a"
+                . " row under \"{$heading}\" that {$clause} no longer reports; if the call has moved, record the answer the way"
+                . ' section 2a records one rather than deleting the row');
+        }
+    }
+
+    /**
+     * @return array<string, string> the asked spelling => the sibling, read out of one table of section 2b
+     */
+    private function storefrontsWordingQuestionTabulates(string $heading): array
+    {
+        $matched = preg_match('/\n#### ' . preg_quote($heading, '/') . ':.*?(?=\n#### |\n## |\n---)/s',
+            $this->storefrontsWordingQuestion(), $table);
+
+        $this->assertSame(1, $matched, "section 2b of docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a table headed \"{$heading}\"");
+
+        preg_match_all('/^\| `([^`]+)` \| `([^`]+)` \|/m', $table[0], $rows);
+
+        return array_combine($rows[1], $rows[2]);
+    }
+
+    private function storefrontsWordingQuestion(): string
+    {
+        $register = (string) file_get_contents(base_path('docs/gcc/OWNER_DECISION_REGISTER.md'));
+
+        $this->assertNotSame('', $register, 'docs/gcc/OWNER_DECISION_REGISTER.md was not found, so this guard would pass on nothing');
+
+        $matched = preg_match('/\n## 2b\. .*?(?=\n## )/s', $register, $section);
+
+        $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2b, which is where the owner is'
+            . ' asked about the 50 storefront spellings whose English would move; it is an open question about this application\'s'
+            . ' English, so do not delete it to tidy the file');
+
+        return $section[0];
     }
 
     private function ownersWordingQuestion(): string
@@ -1277,10 +1552,12 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         $worst = array_slice($costly, 0, 12, preserve_keys: true);
 
         return count($costly) . ' key(s) are asked for in a spelling that gives fewer readers their own language than a sibling spelling'
-            . ' translators wrote. This census closed on 2026-12-15, so each of these is a new question, and the last column says which'
-            . ' kind: "free" means the sibling renders the same English and the call should be corrected in the pass that found it, and'
-            . ' "wording" means it does not, which belongs to whoever owns the English and goes to them as a table of before and after.'
-            . ' Never add the asked spelling to resources/lang to make it resolve. Widest reach first:' . PHP_EOL . implode(PHP_EOL, array_map(
+            . ' translators wrote. The 47 of SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER are expected here and are waiting on an answer'
+            . ' to section 2b of docs/gcc/OWNER_DECISION_REGISTER.md; anything else is a new question. The last column says which kind:'
+            . ' "free" means the sibling renders the same English and the call should be corrected in the pass that found it, and'
+            . ' "wording" means it does not, which belongs to whoever owns the English and goes to them as a table of before and after,'
+            . ' the way sections 2a and 2b tabulate one. Never add the asked spelling to resources/lang to make it resolve.'
+            . ' Widest reach first:' . PHP_EOL . implode(PHP_EOL, array_map(
                 static fn (string $key, array $finding): string => sprintf("  %-46s own %d/7 -> %-46s own %d/7  (%d site(s))  %s",
                     "'{$key}'", count($finding['reads_own_now']), "'{$finding['sibling']}'", count($finding['reads_own_then']),
                     $finding['sites'], $finding['leaves_the_english_alone'] ? 'free' : 'wording'),

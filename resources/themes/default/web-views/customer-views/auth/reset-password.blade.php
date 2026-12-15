@@ -1,6 +1,6 @@
 @extends('layouts.front-end.app')
 
-@section('title', translate('Reset_Password'))
+@section('title', translate('reset_password'))
 
 @section('content')
     <div class="container py-4 py-lg-5 my-4">

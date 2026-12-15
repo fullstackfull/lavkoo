@@ -102,7 +102,7 @@
 
         @if(!empty($claimShippingInfo))
             @include('auction.web-views.user-profile.partials._product-details._address-card', [
-                'title'        => translate('Shipping address'),
+                'title'        => translate('shipping_Address'),
                 'info'         => $claimShippingInfo,
                 'titleWeight'  => 'semibold',
             ])

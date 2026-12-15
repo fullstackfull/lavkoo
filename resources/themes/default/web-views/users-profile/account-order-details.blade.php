@@ -190,7 +190,7 @@
                                                                         class="text-dark text-capitalize fw-semibold">{{translate($order?->latestEditHistory?->order_due_payment_method)}}</span>
                                                                 </div>
                                                                 <div class="fs-12 d-flex justify-content-start gap-2">
-                                                                    <span class="text-muted text-capitalize">{{translate('Due amount')}} :</span>
+                                                                    <span class="text-muted text-capitalize">{{translate('Due_Amount')}} :</span>
                                                                     <span
                                                                         class="text-dark text-capitalize fw-semibold">{{ webCurrencyConverter(amount: $order?->latestEditHistory?->order_due_amount ?? 0) }}</span>
                                                                 </div>
@@ -256,7 +256,7 @@
                                                                     <span class="text-capitalize text-dark">{{translate('Another Payment Info')}} :</span>
                                                                 </div>
                                                                 <div class="fs-12 d-flex justify-content-start gap-2">
-                                                                    <span class="text-muted text-capitalize">{{translate('Payment_status')}} :</span>
+                                                                    <span class="text-muted text-capitalize">{{translate('payment_status')}} :</span>
                                                                     <span
                                                                         class="text-{{$order?->latestEditHistory?->order_return_payment_status == 'returned' ? 'success' : 'danger'}} text-capitalize fw-semibold">{{ $order?->latestEditHistory?->order_return_payment_status }}</span>
                                                                 </div>
@@ -355,7 +355,7 @@
                                                 @if(AddressSnapshotLines::same($billing, $shipping))
                                                     <div class="bg-white card">
                                                         <div class="d-center py-5 px-4">
-                                                            <p class="fs-14 m-0">{{ translate('Same as shipping address') }}</p>
+                                                            <p class="fs-14 m-0">{{ translate('same_as_shipping_address') }}</p>
                                                         </div>
                                                     </div>
                                                 @else

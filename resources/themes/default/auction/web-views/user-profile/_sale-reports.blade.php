@@ -104,7 +104,7 @@
                                             {{ setCurrencySymbol(amount: usdToDefaultCurrency($total_commission_given), currencyCode: getCurrencyCode()) }}
                                         </h3>
                                         <h5 class="fs-14 fw-medium pragraph-clr2 d-flex align-items-center gap-1 text-capitalize mb-0">
-                                            {{ translate('Commission Given') }}
+                                            {{ translate('commission_Given') }}
                                             <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="{{ translate('Total_admin_commission_already_paid_for_your_sold_auctions') }}">
                                                 <i class="fi fi-sr-info text-light-gray fs-12"></i>
                                             </span>
@@ -164,7 +164,7 @@
                                             {{ setCurrencySymbol(amount: usdToDefaultCurrency($total_earning), currencyCode: getCurrencyCode()) }}
                                         </h3>
                                         <h5 class="fs-14 fw-medium pragraph-clr2 d-flex align-items-center gap-1 text-capitalize mb-0">
-                                            {{ translate('Total Earning') }}
+                                            {{ translate('total_Earning') }}
                                             <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="{{ translate('Net_earning_after_admin_commission_Gross_Sales_minus_total_commission') }}">
                                                 <i class="fi fi-sr-info text-light-gray fs-12"></i>
                                             </span>

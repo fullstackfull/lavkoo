@@ -319,6 +319,138 @@ production data or a release.
 
 ---
 
+## 2b. OPEN — the storefront's own wording: 47 translation keys the census had never read (2026-12-15)
+
+**This is the same question section 2a answered, asked again about a directory no census had ever read.** `resources/themes`
+is the whole customer-facing storefront, and it asks for **1,617 translation keys of its own**. The spelling census read four
+directories -- `app`, `resources/views`, `Modules`, `tests` -- and never that one, so none of its calls was ever measured.
+Adding it on 2026-12-15 made the census's three clauses report **103 rows, naming 92 distinct keys**. **Forty-five of those
+keys were corrected in the same pass** and need nothing from you. **The 47 below change the English a reader sees, so they
+are yours.**
+
+**What was closed without asking, and why that was not your decision:**
+
+| | |
+|---|---|
+| Sixteen rows | Corrections this branch had **already made and already recorded** in `resources/views`, whose copy in `resources/themes` was never carried across, because no census read it. The storefront invoice read `Order Id`, `Shipping fee` and `Due amount` where the admin and vendor invoices beside it read `Order ID`, `Shipping Fee` and `Due Amount`, for the same order. The decision was taken in earlier passes of this round; this finished carrying it out. Three of the sixteen were found only when this section was being written: the list of rows already decided was matched against the key as the source SPELLS it, not against the key `translate()` LOOKS UP, and `Due amount` and `Due_amount` are the same lookup. Left as a question, `web-views/order/tracking.blade.php` would have read 'Due Amount' over 'Order status' on one page |
+| Twenty-nine rows | The sibling spelling renders **byte-identical English**, so only the key moved. `'Shipping Fee'` at twelve call sites went from one locale reading its own language to five, with the label unchanged |
+| Not changed | No locale's own text. `resources/lang` is untouched by every commit of this round |
+| Pinned | All 45 by name, in `SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED` and `SPELLINGS_THE_THEMES_DIRECTORY_FREED`. A test puts each old spelling back and watches the guard refuse it |
+
+---
+
+**What is being asked.** Forty-seven places in the storefront ask for a sentence by a spelling that is translated into fewer
+locales -- often none -- than a sibling spelling translators wrote. Every reader whose locale lacks the asked spelling is
+shown the English `translate()` manufactures from the key itself. **For ten of the 47 that is every reader of every
+locale**: the key resolves to nothing at all, anywhere. Moving each call to the sibling would give one to five locales their
+own language, **and would change the English on the screen** -- a capital, a full stop, a trailing space.
+
+**Why this is your decision and not a session's.** Exactly as in 2a: the English a reader sees is wording, and wording
+belongs to whoever owns it. None of these is a bug. Each is a working English label. A session moving one on its own
+judgement would be editing your copy, so none did.
+
+**The size.** **47 keys over 75 call sites in 37 files**, all of them under `resources/themes`. None is asked for anywhere
+else in the tree, so answering changes the storefront and nothing in the admin panel, the vendor panel or the apps.
+
+**The three ways to answer.** (1) *"Move them all"*, as you answered 2a -- the 47 calls are repointed, one to five locales a
+row gain their own language, and the English changes exactly as the tables say. (2) *"Move only the ten the code resolves to
+nothing"* -- the rows marked **0/7** below, where today every reader of every locale is shown manufactured English, so there
+is no reader the move can cost anything. (3) *"Leave them"* -- the tables stay as the record of why, and the three clauses
+keep asserting these exact lists.
+
+**Reading the columns.** *reads its own language, now -> then* counts how many of the seven locales (`en`, `es`, `ae`, `bd`,
+`in`, `ks`, `sa`) hold a real translation rather than English text; a locale counts when its text carries a character outside
+ASCII. `en` and `es` never count, because every `es` text this tree ships is English. *English today* is what the reader of
+a locale without the asked spelling is shown -- `translate()` builds it from the key.
+
+**Why three tables.** The census asks three questions and these rows answer different ones. Five keys appear in more than one table
+because more than one clause sees them -- four of the five in all three -- so the tables hold 4 + 8 + 44 rows and name
+**47 distinct keys**. Each table is the exact list
+one clause asserts, checked against this document in both directions by
+`tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest`.
+
+#### The case clause: a case no language file holds, while another case is translated -- 4 rows
+
+The lookup of all four is in **no language file in any locale**, so every reader sees manufactured English.
+
+| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then |
+|---|---|---|---|---|---|
+| `Auction Product Update` | `Auction_Product_update` | Auction Product Update | Auction Product update | 2 | 0/7 -> 1/7 |
+| `Frequently Asked Questions` | `frequently_asked_questions` | Frequently Asked Questions | Frequently asked questions | 1 | 0/7 -> 5/7 |
+| `Returned by` | `Returned_By` | Returned by | Returned By | 1 | 0/7 -> 2/7 |
+| `invite_Your_Friends_&_Businesses` | `invite_your_friends_&_businesses` | Invite Your Friends & Businesses | Invite your friends & businesses | 1 | 0/7 -> 4/7 |
+
+#### The punctuation clause: punctuation or spacing nobody wrote -- 8 rows
+
+The same four, plus four the case clause cannot see. `'Paid by Wallet '` and `'Sub total '` carry a **trailing space**, which
+`translate()` turns into a trailing underscore that nothing holds. `'Variant :'` and
+`'Please_verify_through_the_user_app.'` differ from a held key by punctuation the sibling drops.
+
+| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then |
+|---|---|---|---|---|---|
+| `Auction Product Update` | `Auction_Product_update` | Auction Product Update | Auction Product update | 2 | 0/7 -> 1/7 |
+| `Frequently Asked Questions` | `frequently_asked_questions` | Frequently Asked Questions | Frequently asked questions | 1 | 0/7 -> 5/7 |
+| `Paid by Wallet ` | `Paid_By_Wallet` | Paid by Wallet  | Paid By Wallet | 1 | 0/7 -> 3/7 |
+| `Please_verify_through_the_user_app.` | `Please_verify_through_the_user_app` | Please verify through the user app. | Please verify through the user app | 1 | 0/7 -> 2/7 |
+| `Returned by` | `Returned_By` | Returned by | Returned By | 1 | 0/7 -> 2/7 |
+| `Sub total ` | `sub_total` | Sub total  | sub total | 1 | 0/7 -> 5/7 |
+| `Variant :` | `variant` | Variant : | variant | 1 | 0/7 -> 5/7 |
+| `invite_Your_Friends_&_Businesses` | `invite_your_friends_&_businesses` | Invite Your Friends & Businesses | Invite your friends & businesses | 1 | 0/7 -> 4/7 |
+
+#### The sibling clause: a sibling spelling translators wrote for more readers -- 44 rows
+
+This is the clause section 2a closed. These 47 are the first family reported since, and every one of them is wording: a
+sibling whose English differs. Widest reach first.
+
+| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then |
+|---|---|---|---|---|---|
+| `Item condition` | `Item_Condition` | Item condition | Item Condition | 7 | 1/7 -> 3/7 |
+| `JPG, JPEG, PNG Image size : Max 2 MB` | `JPG,_JPEG,_PNG_image_size_:_max_2_MB` | JPG, JPEG, PNG Image size : Max 2 MB | JPG, JPEG, PNG image size : max 2 MB | 6 | 1/7 -> 4/7 |
+| `Product video` | `Product_Video` | Product video | Product Video | 3 | 1/7 -> 5/7 |
+| `Select category` | `Select_Category` | Select category | Select Category | 3 | 1/7 -> 5/7 |
+| `Auction Product Update` | `Auction_Product_update` | Auction Product Update | Auction Product update | 2 | 0/7 -> 1/7 |
+| `Billing Address` | `Billing_address` | Billing Address | Billing address | 2 | 4/7 -> 5/7 |
+| `Edit Details` | `edit_details` | Edit Details | Edit details | 2 | 1/7 -> 5/7 |
+| `Paid by Wallet` | `Paid_By_Wallet` | Paid by Wallet | Paid By Wallet | 2 | 1/7 -> 3/7 |
+| `Pay Offline` | `Pay_offline` | Pay Offline | Pay offline | 2 | 3/7 -> 5/7 |
+| `Pay Via Online` | `Pay_via_online` | Pay Via Online | Pay via online | 2 | 3/7 -> 5/7 |
+| `Payment method` | `Payment_Method` | Payment method | Payment Method | 2 | 3/7 -> 5/7 |
+| `Phone number` | `phone_Number` | Phone number | Phone Number | 2 | 1/7 -> 5/7 |
+| `Sign Up` | `Sign_up` | Sign Up | Sign up | 2 | 1/7 -> 4/7 |
+| `Starts At` | `starts_at` | Starts At | Starts at | 2 | 1/7 -> 3/7 |
+| `Thank You for Your Purchase!` | `Thank_you_for_your_purchase!` | Thank You for Your Purchase! | Thank you for your purchase! | 2 | 3/7 -> 4/7 |
+| `Zip Code` | `ZIP_Code` | Zip Code | ZIP Code | 2 | 4/7 -> 5/7 |
+| `very_good` | `very_Good` | Very good | Very Good | 2 | 2/7 -> 5/7 |
+| `APPLY` | `Apply` | APPLY | Apply | 1 | 2/7 -> 5/7 |
+| `All Brands` | `all_brands` | All Brands | All brands | 1 | 1/7 -> 3/7 |
+| `Amount Pay By Admin` | `Amount_pay_by_Admin` | Amount Pay By Admin | Amount pay by Admin | 1 | 1/7 -> 3/7 |
+| `Custom Date` | `Custom_date` | Custom Date | Custom date | 1 | 3/7 -> 5/7 |
+| `Custom_Date` | `Custom_date` | Custom Date | Custom date | 1 | 3/7 -> 5/7 |
+| `Frequently Asked Questions` | `frequently_asked_questions` | Frequently Asked Questions | Frequently asked questions | 1 | 0/7 -> 5/7 |
+| `Log In` | `Log_in.` | Log In | Log in. | 1 | 1/7 -> 4/7 |
+| `Loyalty Point` | `Loyalty_point` | Loyalty Point | Loyalty point | 1 | 1/7 -> 4/7 |
+| `Pay_Offline` | `Pay_offline` | Pay Offline | Pay offline | 1 | 3/7 -> 5/7 |
+| `Pay_Via_Online` | `Pay_via_online` | Pay Via Online | Pay via online | 1 | 3/7 -> 5/7 |
+| `Payment_method` | `Payment_Method` | Payment method | Payment Method | 1 | 3/7 -> 5/7 |
+| `Please select a payment method.` | `please_select_a_payment_method` | Please select a payment method. | Please select a payment method | 1 | 1/7 -> 3/7 |
+| `Please_verify_through_the_user_app.` | `Please_verify_through_the_user_app` | Please verify through the user app. | Please verify through the user app | 1 | 0/7 -> 2/7 |
+| `Returned by` | `Returned_By` | Returned by | Returned By | 1 | 0/7 -> 2/7 |
+| `Sales Trend` | `sales_trend` | Sales Trend | Sales trend | 1 | 1/7 -> 3/7 |
+| `Same As Shipping Address` | `same_as_shipping_address` | Same As Shipping Address | Same as shipping address | 1 | 1/7 -> 5/7 |
+| `Same as Shipping Address` | `same_as_shipping_address` | Same as Shipping Address | Same as shipping address | 1 | 1/7 -> 5/7 |
+| `Shopping cart` | `Shopping_Cart` | Shopping cart | Shopping Cart | 1 | 1/7 -> 4/7 |
+| `Tax Rate` | `tax_rate` | Tax Rate | Tax rate | 1 | 1/7 -> 5/7 |
+| `Thank You For Your Purchase!` | `Thank_you_for_your_purchase!` | Thank You For Your Purchase! | Thank you for your purchase! | 1 | 1/7 -> 4/7 |
+| `Transaction_Type` | `transaction_type` | Transaction Type | Transaction type | 1 | 2/7 -> 5/7 |
+| `confirm_Password.` | `confirm_Password` | Confirm Password. | Confirm Password | 1 | 0/7 -> 5/7 |
+| `delivery_man_review` | `delivery_man_Review` | Delivery man review | Delivery man Review | 1 | 2/7 -> 3/7 |
+| `invite_Your_Friends_&_Businesses` | `invite_your_friends_&_businesses` | Invite Your Friends & Businesses | Invite your friends & businesses | 1 | 0/7 -> 4/7 |
+| `new_Password.` | `new_Password` | New Password. | New Password | 1 | 0/7 -> 5/7 |
+| `tracking_ID` | `tracking_id` | Tracking ID | Tracking id | 1 | 2/7 -> 5/7 |
+| `why_sell_with_Us` | `Why_Sell_With_Us` | Why sell with Us | Why Sell With Us | 1 | 2/7 -> 5/7 |
+
+---
+
 ## 3. Security gates, and what may not be opened without you
 
 | Where | The question |

@@ -277,7 +277,7 @@
                             @endif
 
                             <textarea name="message" class="form-control" required
-                                      placeholder="{{ translate('Write_here') }}..."></textarea>
+                                      placeholder="{{ translate('write_here') }}..."></textarea>
                             <br>
                             <div class="justify-content-end gap-2 d-flex flex-wrap">
                                 <a href="{{route('chat', ['type' => 'delivery-man'])}}"

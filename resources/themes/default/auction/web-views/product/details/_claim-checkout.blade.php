@@ -126,7 +126,7 @@
                     <div class="card-body">
                         <h5 class="fs-16 fw-semibold title-clr mb-3">
                             {{ translate('Claim Note') }}
-                            <span class="fs-13 fw-normal title-semidark">({{ translate('Optional') }})</span>
+                            <span class="fs-13 fw-normal title-semidark">({{ translate('optional') }})</span>
                         </h5>
                         <textarea class="form-control fs-13" name="claim" rows="2"
                                   placeholder="{{ translate('Type your note here') }}"></textarea>
@@ -137,10 +137,10 @@
                 <div class="card bs-border shadow-sm mb-3" id="shipping-address-section">
                     <div class="card-header light-box border-0 py-12px px-xxl-20 px-3">
                         <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0 fs-16 fw-semibold">{{ translate('Shipping Address') }}</h5>
+                            <h5 class="mb-0 fs-16 fw-semibold">{{ translate('shipping_Address') }}</h5>
                             @if($shipping_addresses->isNotEmpty())
                             <select class="form-select outline-0 shadow-none w-auto py-2 bg-white bs-border fs-12" id="claim-saved-address-select">
-                                <option value="">{{ translate('Saved Address') }}</option>
+                                <option value="">{{ translate('saved_address') }}</option>
                                 @foreach($shipping_addresses as $addr)
                                     <option value="{{ json_encode($addr->only(['id','contact_person_name','phone','address','city','zip','country'])) }}">
                                         {{ ucfirst($addr->address_type) }}{{ $addr->address ? ' — '.\Illuminate\Support\Str::limit($addr->address, 28) : '' }}
@@ -154,11 +154,11 @@
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label mb-1 fs-13">{{ translate('Contact Person Name') }}</label>
+                                <label class="form-label mb-1 fs-13">{{ translate('contact_Person_Name') }}</label>
                                 <input type="text" class="form-control min-h-40 fs-13"
                                        name="shipping_address_info[contact_person_name]"
                                        value="{{ $customer->f_name }} {{ $customer->l_name }}"
-                                       placeholder="{{ translate('Full name') }}">
+                                       placeholder="{{ translate('full_name') }}">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label mb-1 fs-13">{{ translate('Phone') }}</label>
@@ -225,7 +225,7 @@
                         @if($shipping_addresses->isNotEmpty())
                         <div class="d-flex justify-content-end mt-3">
                             <select class="form-select outline-0 shadow-none w-auto py-2 bg-white bs-border fs-12" id="claim-saved-billing-address-select">
-                                <option value="">{{ translate('Saved Address') }}</option>
+                                <option value="">{{ translate('saved_address') }}</option>
                                 @foreach($shipping_addresses as $addr)
                                     <option value="{{ json_encode($addr->only(['id','contact_person_name','phone','address','city','zip','country'])) }}">
                                         {{ ucfirst($addr->address_type) }}{{ $addr->address ? ' — '.\Illuminate\Support\Str::limit($addr->address, 28) : '' }}
@@ -237,10 +237,10 @@
                         <input type="hidden" name="billing_address_id" id="billing_address_id_input" value="">
                         <div class="row g-3 mt-2">
                             <div class="col-md-6">
-                                <label class="form-label mb-1 fs-13">{{ translate('Contact Person Name') }}</label>
+                                <label class="form-label mb-1 fs-13">{{ translate('contact_Person_Name') }}</label>
                                 <input type="text" class="form-control min-h-40 fs-13"
                                        name="billing_address_info[contact_person_name]"
-                                       placeholder="{{ translate('Full name') }}">
+                                       placeholder="{{ translate('full_name') }}">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label mb-1 fs-13">{{ translate('Phone') }}</label>
@@ -373,7 +373,7 @@
                         </button>
                     </div>
                     <div class="card bs-border shadow-sm rounded p-xxl-20px p-3">
-                        <h5 class="fs-16 fw-semibold title-clr mb-3">{{ translate('Order Summary') }}</h5>
+                        <h5 class="fs-16 fw-semibold title-clr mb-3">{{ translate('order_Summary') }}</h5>
 
                         <div class="d-flex flex-column gap-3">
                             <div class="d-flex justify-content-between align-items-center">
@@ -383,7 +383,7 @@
 
                             @if($shippingFee > 0)
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <span class="fs-14 title-semidark">{{ translate('Shipping Fee') }}</span>
+                                    <span class="fs-14 title-semidark">{{ translate('shipping_Fee') }}</span>
                                     <span class="fs-14 fw-semibold title-clr">{{ webCurrencyConverter(amount: $shippingFee) }}</span>
                                 </div>
                             @endif
@@ -436,7 +436,7 @@
             {{ translate('Go Back') }}
         </button>
         <h1 class="modal-title fs-18 fw-semibold title-clr text-center">
-            {{ translate('Choose Payment Method') }}
+            {{ translate('choose_Payment_Method') }}
         </h1>
         <div></div>
         <button type="button" class="position-absolute top-0 inset-inline-end-0 m-2 btn p-0 text-light-gray bg-secondary rounded-circle d-center w-35px h-35px min-w-35px" data-bs-dismiss="modal" aria-label="Close">

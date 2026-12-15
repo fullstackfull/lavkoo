@@ -4,7 +4,7 @@
             <h6 class="fs-13 fw-semibold mb-0">{{ translate('Auction Ending Time') }}</h6>
             <div>
                 <select name="duration_time_type" id="" class="form-select min-w-70px h-30px fs-11 duration_time_type" data-default-value="min">
-                    <option value="min" {{ request('duration_time_type', 'min') === 'min' ? 'selected' : '' }}>{{ translate('Minutes') }}</option>
+                    <option value="min" {{ request('duration_time_type', 'min') === 'min' ? 'selected' : '' }}>{{ translate('minutes') }}</option>
                     <option value="hour" {{ request('duration_time_type') === 'hour' ? 'selected' : '' }}>{{ translate('Hours') }}</option>
                     <option value="day" {{ request('duration_time_type') === 'day' ? 'selected' : '' }}>{{ translate('Day') }}</option>
                 </select>

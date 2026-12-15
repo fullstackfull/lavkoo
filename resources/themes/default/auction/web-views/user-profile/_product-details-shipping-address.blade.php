@@ -1,6 +1,6 @@
 <div class="p-15px card border-0 shadow-sm rounded">
     <div class="fs-14 fw-semibold title-clr mb-3">
-        {{ translate('Shipping Address') }}
+        {{ translate('shipping_Address') }}
     </div>
     <div class="d-flex flex-column gap-15px">
         @foreach($auctionProduct?->shipping_address_info as $addressInfoKey => $addressInfo)

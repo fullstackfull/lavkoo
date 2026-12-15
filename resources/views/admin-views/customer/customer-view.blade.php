@@ -384,7 +384,7 @@
                         <div class="fs-14 mb-2">
                             <span class="text-dark fw-medium">{{ ucwords($address['address_type']) }}</span>
                             <span>
-                                ({{ translate($address['is_billing'] == 0 ? 'Shipping Address' : 'Billing Address') }})
+                                ({{ translate($address['is_billing'] == 0 ? 'shipping_Address' : 'Billing Address') }})
                             </span>
                             @if(in_array($address['id'], $incompleteAddressIds, true))
                                 <span class="badge text-bg-warning">{{ translate('address_needs_completion') }}</span>

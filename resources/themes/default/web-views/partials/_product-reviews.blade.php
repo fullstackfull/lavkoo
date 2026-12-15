@@ -32,7 +32,7 @@
                            class="text-primary ms-1"
                            data-toggle="modal"
                            data-target="#reviewCommentModal{{ $productReview->id }}">
-                            {{ translate('Read more') }}
+                            {{ translate('read_more') }}
                         </a>
                     @endif
                 </p>
@@ -97,7 +97,7 @@
                            class="text-primary ms-1"
                            data-toggle="modal"
                            data-target="#reviewReplyModal{{ $productReview->id }}">
-                            {{ translate('Read more') }}
+                            {{ translate('read_more') }}
                         </a>
                     @endif
                 </p>

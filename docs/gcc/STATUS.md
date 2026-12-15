@@ -114,6 +114,18 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   lookup `category__is_required!` -- held by nobody -- while its twin `ProductAddRequest` asks `translate('category_is_required!')`,
   which all seven locales hold and four hold in their own language. So a seller adding a product was refused in Arabic and the same
   seller editing one was shown the manufactured 'Category  is required!'. Both are fixed and pinned.
+  **A sixth pass then corrected the storefront itself.** With `resources/themes` in the census and the lookup used throughout, the three
+  clauses report 103 rows naming 92 keys. **45 of them were corrected in that pass, over 94 call sites in 49 files**: sixteen are
+  corrections this round had already made and recorded in `resources/views`, whose theme copy beside them had never been carried across,
+  and twenty-nine render byte-identical English, so only the key moved. Three of the sixteen were nearly asked as a question by mistake:
+  the already-decided list was matched against the key as the source spells it rather than the key `translate()` looks up, and
+  `translate('Due amount')` and `translate('Due_amount')` are the same lookup -- so one tracking page would have read 'Due Amount' over
+  'Order status'. **The other 47 keys change the English a reader sees and are the owner's**, written out row for row as **section 2b of
+  [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md)** with the English before and after, the call sites and the locale counts.
+  Nothing in 2b moves without an answer, and the three clauses now assert those exact lists by name rather than an empty one. The pass's
+  fourth scan also measured a blind spot the census has always had: **1,677 calls hand `translate()` a key that is not a plain quoted
+  literal**, about 75 of them handing over known literals inside a ternary, and one of those was still asking for a spelling this pass had
+  moved everywhere else. That one call was corrected; the family is card #328.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head

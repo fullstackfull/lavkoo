@@ -302,7 +302,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                     <div class="col-md-6">
                                                         <label class="form-label mb-10px">
                                                             <h5 class="d-flex fs-14 align-items-center mb-0 gap-1">
-                                                                {{ translate('Shipping Fee') }}
+                                                                {{ translate('shipping_Fee') }}
                                                                 <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="{{ translate('Amount charged for shipping the item to the buyer.') }}">
                                                                     <i class="fi fi-sr-info text-light-gray fs-12"></i>
                                                                 </span>
@@ -421,12 +421,12 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                             <div class="light-box rounded-10 p-3 youtube-link-here {{ $videoType === 'custom_video' ? 'd--none' : '' }}">
                                 <div class="mb-2">
                                     <label class="form-label title-clr fs-14 mb-0">
-                                        {{ translate('Youtube_video_link') }}
+                                        {{ translate('youtube_video_link') }}
                                     </label>
-                                    <span class="fs-14 text-light-gray">({{ translate('Optional') }})</span>
+                                    <span class="fs-14 text-light-gray">({{ translate('optional') }})</span>
                                 </div>
                                 <input type="text" name="youtube_video_url" value="{{ old('youtube_video_url', $product['youtube_video_url']) }}" placeholder="Ex: https://www.youtube.com/embed/5R06LRdUCSE" class="form-control border min-h-40">
-                                <p class="mt-1 fs-14 text-light-gray mb-0">{{ translate('Add_the_YouTube_video_link_here._Only_the_YouTube-embedded_link_is_supported') }}.</p>
+                                <p class="mt-1 fs-14 text-light-gray mb-0">{{ translate('add_the_YouTube_video_link_here._Only_the_YouTube-embedded_link_is_supported') }}.</p>
                             </div>
                             <div class="light-box rounded-10 p-3 upload-video-file-here {{ $videoType === 'youtube_link' ? 'd--none' : '' }}">
                                 <div class="image-uploader overflow-visible" style="--size: 100px;"
@@ -568,7 +568,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                         </label>
                                                         <div class="position-relative">
                                                             <span class="fi fi-sr-calendar icon-absolute-on-right"></span>
-                                                            <input type="text" name="auction_start_time" id="auction_start_time" value="{{ old('auction_start_time') }}" class="form-control js-auction-datetime min-h-40" placeholder="{{ translate('Start_date') }}">
+                                                            <input type="text" name="auction_start_time" id="auction_start_time" value="{{ old('auction_start_time') }}" class="form-control js-auction-datetime min-h-40" placeholder="{{ translate('Start_Date') }}">
                                                         </div>
                                                     </div>
                                                 </div>
@@ -584,7 +584,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
                                                         </label>
                                                         <div class="position-relative">
                                                             <span class="fi fi-sr-calendar icon-absolute-on-right"></span>
-                                                            <input type="text" name="auction_end_time" id="auction_end_time" value="{{ old('auction_end_time') }}" class="form-control js-auction-datetime min-h-40" placeholder="{{ translate('End_date') }}">
+                                                            <input type="text" name="auction_end_time" id="auction_end_time" value="{{ old('auction_end_time') }}" class="form-control js-auction-datetime min-h-40" placeholder="{{ translate('End_Date') }}">
                                                         </div>
                                                     </div>
                                                 </div>

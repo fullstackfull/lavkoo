@@ -115,7 +115,7 @@
                                 <div class="mb-20 max-w-400 mx-auto d-flex align-items-center justify-content-between gap-2 border-dash-custom rounded-pill py-1 px-1">
                                     <div class="fs-14 pl-3 order-item">{{translate('Order_ID')}} #<span  class="order-id-text">{{$orderSuccessIds[0]}}</span></div>
                                     <button class="btn pt-1 pb-2 btn--primary font-bold px-3 rounded-pill font-weight-normal copy-order-id">
-                                        {{ translate('Copy') }}
+                                        {{ translate('copy') }}
                                     </button>
                                 </div>
 

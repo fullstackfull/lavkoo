@@ -8,7 +8,7 @@
     <div class="fs-14 fw-{{ $titleWeight }} title-clr {{ $titleMargin }}">{{ $title }}</div>
     @if($isBillingSame)
         <div class="bg-light rounded text-center fs-14 title-semidark p-12px">
-            {{ translate('Same as shipping address') }}
+            {{ translate('same_as_shipping_address') }}
         </div>
     @else
         <div class="d-flex flex-column gap-15px">

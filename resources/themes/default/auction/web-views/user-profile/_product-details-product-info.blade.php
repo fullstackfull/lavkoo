@@ -1,6 +1,6 @@
 <div class="p-15px card border-0 shadow-sm rounded">
     <div class="fs-14 fw-semibold title-clr">
-        {{ translate('Product Info') }}
+        {{ translate('product_Info') }}
     </div>
     <div>
 
