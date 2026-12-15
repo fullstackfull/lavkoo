@@ -15736,3 +15736,62 @@ its run is cancelled, and that this was the only reason card #309 was ever found
 round -- and both times the failing job sat in a run whose own conclusion says `cancelled`. **Reading a run's conclusion
 is not reading its jobs.** A push that supersedes a run buries whatever that run had already proved, so the check after
 a push is the per-job conclusions of the run just cancelled, not only the new run's progress.
+
+## Round 21, eighth pass — the 0/7 spelling family, and the census's own rule was not the rule it stated (card #315)
+
+**The family.** `NoWordIsAskedForInASpellingNoTranslatorWroteTest`'s third clause asks a question the first two cannot:
+a key the language files DO hold, but not in every locale. Its sharpest rows are the ones at **own 0/7** — the spelling
+the code asks for is translated into no locale's own language, while a sibling spelling translators wrote is Arabic,
+Bengali, Hindi or Urdu for five of the seven. A reader of `sa`, `ae`, `bd`, `in` or `ks` is shown the humanised English
+key `translate()` manufactures from the key itself. The loose census put that family at **79 keys over 138 call sites**,
+every one a `translate()` call and not one `__()` or `trans()`, which is what the family was first rewritten as.
+
+**Then it was measured against what an English reader sees, and the clause failed its own standard.** The docblock says
+a sibling is reported only when **it costs no reader anything**. What the code checked was a comparison that strips every
+character that is not a letter or a digit, and that let two visible changes through:
+
+| shape | keys | what the English reader loses |
+| --- | --- | --- |
+| a space at an edge | 16 | `_website` is `' website'` and `Website` is `'Website'`, so `translate('meanwhile_click_here_to_visit_') . $companyName . translate('Website')` reads **"visit AcmeWebsite."** where it read "visit Acme website.". `Max_` is `'Max '` in front of a figure; `The_banner_type_must_be_` is the first half of a refusal. |
+| the first letter's case | 21 | `'Add Fund'` and `'add Fund'` are the same words and only one of them is a label. So are `'Store not found'` / `'store not found'` and `'Order Settings'` / `'order settings'`. |
+
+**So the rule is the fix, and the 37 rewrites were withdrawn.** `readsTheSameToAnEnglishReader` compares the sibling's
+English with the text that reader is shown **today** and rejects it unless the two are identical, or both are free of
+edge whitespace and begin with the same case. Internal case and a trailing `!` or `.` stay allowed: `access_denied!` to
+`access_Denied` is this clause's own precedent, and a difference of exactly that kind is what a sibling spelling IS. A
+key with no English text at all has nothing to lose, because that reader is shown the humanised key either way.
+
+**The rule does not only drop rows — it picks a better sibling where one exists.** `Vendor_Registration`
+(`'Vendor Registration'`) now moves to `vendor_registration` (`'Vendor registration'`) instead of `vendor_Registration`
+(`'vendor Registration'`). The English reader keeps the capital and the five locales still gain their own language.
+
+**Measured, in this order.**
+
+| step | keys | call sites | files |
+| --- | --- | --- | --- |
+| the backlog as the loose rule reported it | 358 | 707 | — |
+| after tightening the sibling rule | **246** | 481 | — |
+| the 0/7 → 5/7 family under the tightened rule (was 79 / 138 / 75) | **46** | **73** | **49** |
+| the backlog after correcting that family | **200** | 408 | 267 |
+
+**112 rows left the census because the rule got stricter, not because any work was done** — nearly a third of what the
+clause called a backlog was proposing a sibling that costs the English reader a space or a capital. The ceiling falls
+358 → 200 and the floor 300 → 150, each with both reasons written beside it, and `SPELLINGS_THE_CENSUS_MUST_STILL_FIND`
+is now a named constant rather than a bare `300` inside the assertion.
+
+**Pinned, and proved.** The 46 corrected spellings sit in `SPELLINGS_THE_ZERO_FAMILY_CORRECTED` beside the three the
+clause was written with, each as `asked => sibling`, so a revert fails naming the key instead of being absorbed by the
+ceiling. Reverting `resources/views/email-templates/vendor-registration.blade.php:19` to `Vendor_Registration` fails with
+`'Vendor_Registration' is being asked for again where 'vendor_registration' is the spelling translators wrote for more
+readers`; the file restores md5-identical. A new test plants both shapes and asserts the census reports neither:
+`test_a_sibling_that_would_cost_an_english_reader_a_space_or_a_capital_is_left_alone`.
+
+**The 33 keys the tightening dropped are left in the backlog deliberately**, with the reason written in the pinned
+family's docblock: their English is a wording question for whoever owns it — a lowercase label or a sentence rebuilt
+around a placeholder — and not a spelling this branch may move. **Nothing under `resources/lang` was touched**, by the
+change or by any run: adding the asked spelling to a language file to make it resolve is the thing this clause exists to
+prevent, and correcting a sibling's English would rewrite the shop's own wording at every other call site of that key.
+
+**Figures.** `tests/Unit/Localization`: **36 tests, 179 assertions, 0 failures** (13 in the guard itself, up from 12).
+The four gates on the commit: leak-guard, arabic-review-guard, `language-files-unchanged` and the documentation-only
+check all green, the last answering `false`.

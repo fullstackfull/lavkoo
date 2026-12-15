@@ -16,14 +16,19 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
   commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
-  nine commits over seven passes: the record of round 20's merge, the reader's list after it, and four passes that
+  ten commits over eight passes: the record of round 20's merge, the reader's list after it, and four passes that
   took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
   and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
   pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
   driver with a `<server>` entry, which wins over the environment); CI never had that bug, and the 137 files were re-run on
   the engine at 3,212 tests, 24,684 assertions, 0 failures. A seventh pass then fixed the one real red that round left:
   three MySQL 8 jobs failed on a single assertion that compared a whole decoded JSON object with `assertSame`, which the
-  json pass had made order-sensitive, and a guard now forbids that shape.
+  json pass had made order-sensitive, and a guard now forbids that shape. An eighth pass corrected the spelling census's
+  sharpest family -- 46 keys asked for in a spelling no locale holds in its own language, 73 call sites -- and, measuring
+  that family against what an English reader is shown, found the census proposing siblings that drop a space a sentence is
+  built on (`' website'` to `'Website'`) or begin a label lowercase (`'Add Fund'` to `'add Fund'`). The rule now compares
+  the sibling's English with the text shown today, which took the backlog from 358 keys to 246 before a single call moved,
+  and to 200 after.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,
