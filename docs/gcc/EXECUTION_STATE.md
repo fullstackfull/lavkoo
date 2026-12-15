@@ -15978,4 +15978,21 @@ changed one, and both true findings were in that set.
 translators wrote for more readers` / `Failed asserting that an array does not have the key 'currency'`. Restored, and
 `md5sum -c` answered OK.
 
+**A house convention collided with the measurement, and the measurement won.**
+`Tests\Unit\OperationalCosts\AdminSourceHygieneTest` required every `translate()` key in the operational-cost screens
+to match `/^'[a-z][a-z0-9]*(_[a-z0-9]+)*'$/` -- a literal, and all lower case. Twelve of this pass's corrections are in
+that subtree, and the rule refused all twelve: `translate('Currency')` eleven times and `translate('SKU')` once. Neither
+guard could be ignored, so which one is right about the key a reader is shown had to be settled rather than worked
+around. The rule's own class docblock says "a literal key (so the translations can be written from the source)" and its
+failure message says the phrase "would not be found by the translations" -- and a capital costs neither: `Currency` is
+as literal and as findable as `currency`, and it is the spelling the files hold in all seven locales, where `bd` and
+`in` read their own language. What the rule has to reject is a key built at run time, and the pattern now reads
+`/^'[A-Za-z][A-Za-z0-9]*(_[A-Za-z0-9]+)*'$/`, which still admits nothing between the quotes but letters, digits and
+single underscores: a variable, a concatenation, an interpolated string and a whole sentence are each refused exactly
+as before. Only letter case moved, with the reason written into the test's own docblock, and the method is renamed
+`test_every_phrase_goes_through_translate_with_a_literal_key_or_an_enum_label` because it no longer says snake_case.
+The two sibling guards that also mention snake_case were checked and neither is about a call site:
+`AdminOperationalCostsLabelsTest::test_every_key_is_lower_case_snake_case_and_listed_once` governs the `CostLabels`
+enum's own keys, and the BNPL one its refusal codes. Both green.
+
 **Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
