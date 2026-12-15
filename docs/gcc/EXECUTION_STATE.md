@@ -15679,3 +15679,60 @@ measured one.
 
 Four groups closed in one round takes this census from **316 on 2026-12-05 to 69**, every closure measured on a real engine
 -- and the one claim that was measured on the wrong engine is now marked as such in the three places it was written down.
+
+## Round 21, seventh pass — the json pass's own red, found in a cancelled run's webhook events (card #316)
+
+**Three MySQL 8 jobs were red on `60a3c2d3`, and two on `d5b0b00c`, inside runs the next push cancelled.** A cancelled
+run reports `cancelled`, so reading the run tells you nothing about the jobs that had already finished -- and these had.
+They surfaced only because the branch is subscribed and GitHub queued one `check_run.completed` event per failure:
+`Wallet tests, MySQL 8` (job 152140504726), `Sales-channel and cost tests, MySQL 8.0 (myfatoorah)` (152140503947) and
+`... (concurrency)` (152140503868). **All five failures are one assertion**,
+`tests/Feature/Wallet/WithdrawBoundaryCharacterizationTest.php:317`:
+
+```
+Failed asserting that two arrays are identical.
++    'iban' => 'SA0380000000608010167519',
+     'method_name' => 'Bank transfer',
+-    'iban' => 'SA0380000000608010167519',
+```
+
+**The cause is this round's own second pass.** Card #310 converted that file's `withdrawal_method_fields` fixture from
+`text` to `->json()`. MySQL 8's native `json` type stores a parsed document and returns an object's keys ordered **by key
+length, then bytewise** -- `iban` (4) before `method_name` (11) -- and `assertSame` on arrays is `===`, which compares key
+order. The assertion had been right for as long as the column was TEXT. Neither of the engines a session can reach here
+reproduces it: MariaDB 10.11 declares `json` as `longtext ... CHECK (json_valid(...))` and keeps the written order, and
+SQLite has no `json` type at all. **The rule was already written** -- in the census guard's own docblock, from the json
+pass: "a test that reads one must sort the keys or name them one at a time". Writing it in a docblock and not sweeping
+the tree for the tests already doing the forbidden thing is exactly how this got through, and it is the second time the
+family has gone red (card #309 was the first, on a setup guide, found the same way).
+
+**The fix is the house convention, which was already in the tree two files away.**
+`TorodCityMappingServiceTest.php:492` and `TorodCityResolutionTest.php:410` both use `assertEquals` with the reason
+`'MySQL keeps the keys of a JSON column in its own order'`. `assertEquals` compares an array's keys and values and not
+their order, so it still fails on a missing key, an extra key or a wrong value: nothing is given up but an ordering no
+engine promises. Two sites now carry it -- line 317, and `ApiDuePaymentOwnershipTest.php:339`, which asserts three keys
+of `order_due_payment_info` and was passing **by luck**, its written order happening to match MySQL's length sort.
+
+**A guard, so there is no third time.** `NoTestAssertsAWholeJsonObjectInAWrittenOrderTest` scans every `*Test.php` and
+`*TestCase.php` for an `assertSame` whose first argument is an array literal of two or more string keys on a line that
+also contains `json_decode`. A single-key array is left alone -- one key has no order to get wrong. It says in its own
+docblock what it cannot see: an assertion split over several lines, and one that compares a json-encoded string rather
+than a decoded array. It cannot tell from one line whether the document came from an engine, so the one line on this tree
+that does not is named with its reason -- `NoonConnectionTest.php:93` decodes a **JWT header**, whose byte order the
+signature covers, so there the written order IS the thing being asserted. A second test checks that every named line
+still exists and still carries the shape, so the exemption cannot rot into a licence. Tooth: put the `assertSame` back at
+line 317 and the guard fails with
+`tests/Feature/Wallet/WithdrawBoundaryCharacterizationTest.php:317  $this->assertSame([...], json_decode(...))`; restore
+it (md5 identical) and it is green.
+
+**What this pass can and cannot prove here.** The three touched files on the local MariaDB under
+`-c phpunit.mysql.xml`: **81 tests, 703 assertions, 0 failures**, EXIT=0 -- which shows the change breaks nothing and
+**does not show that it fixes the red**, because this engine never produced the red. `tests/Unit/Ci` and
+`tests/Unit/Architecture`: **1,093 tests, 79,871 assertions, 0 failures, 150 skipped**, EXIT=0. The proof of the fix is
+the MySQL 8 job on the next head, and until that job is read this is a fix believed rather than a fix shown.
+
+**The procedural lesson, which is the larger half.** The round's first pass already recorded that a job can fail before
+its run is cancelled, and that this was the only reason card #309 was ever found. It happened again, twice, in the same
+round -- and both times the failing job sat in a run whose own conclusion says `cancelled`. **Reading a run's conclusion
+is not reading its jobs.** A push that supersedes a run buries whatever that run had already proved, so the check after
+a push is the per-job conclusions of the run just cancelled, not only the new run's progress.

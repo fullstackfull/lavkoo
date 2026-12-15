@@ -314,7 +314,7 @@ class WithdrawBoundaryCharacterizationTest extends TestCase
         $this->assertSame([0.0, 120.0], $this->wallet());
         $row = DB::table('withdraw_requests')->sole();
         $this->assertSame([self::SELLER_ID, 100.0, self::METHOD_ID, 0, null], [(int) $row->seller_id, (float) $row->amount, (int) $row->withdrawal_method_id, (int) $row->approved, $row->transaction_note]);
-        $this->assertSame(['method_name' => 'Bank transfer', 'iban' => 'SA0380000000608010167519'], json_decode($row->withdrawal_method_fields, true));
+        $this->assertEquals(['method_name' => 'Bank transfer', 'iban' => 'SA0380000000608010167519'], json_decode($row->withdrawal_method_fields, true), 'MySQL keeps the keys of a JSON column in its own order');
     }
 
     public function test_v3_moves_a_partial_amount_to_pending_withdraw_and_records_the_same_amount_on_the_request(): void
