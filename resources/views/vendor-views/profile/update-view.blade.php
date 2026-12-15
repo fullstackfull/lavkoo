@@ -163,7 +163,7 @@
                                 <div><img
                                         src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/password-lock.svg') }}"
                                         alt=""></div>
-                                <h4 class="card-title m-0 fs-16">{{ translate('change_Password') }}</h4>
+                                <h4 class="card-title m-0 fs-16">{{ translate('change_password') }}</h4>
                             </div>
                         </div>
                         <div class="card-body">

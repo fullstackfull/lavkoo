@@ -12,7 +12,7 @@
                 <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap flex-grow-1">
                     <div class="flex-grow-1">
                         <h3 class="text-capitalize">{{ translate('edit_Shop') }}</h3>
-                        <p class="fs-12 mb-0">{{ translate('here_you_setup_your_all_business_information.') }}</p>
+                        <p class="fs-12 mb-0">{{ translate('here_you_setup_your_all_business_information') }}</p>
                     </div>
                     <a href="{{ route('vendor.shop.index') }}" class="d-flex gap-2 align-items-center">
                         <i class="fi fi-rr-arrow-small-left mt-1"></i>

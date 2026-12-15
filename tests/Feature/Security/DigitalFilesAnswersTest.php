@@ -269,11 +269,11 @@ class DigitalFilesAnswersTest extends TestCase
         Schema::create('stock_clearance_products', static function (Blueprint $table) {
             $table->id();
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('user_id')->nullable();
             $table->boolean('is_active')->default(false);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
         Schema::table('reviews', static function (Blueprint $table) {

@@ -21,7 +21,7 @@
             <span class="fs-12"><strong>{{ translate('account_switch') }}</strong>
                 <span class="d-block text-muted">{{ translate('account_switch_help') }}</span></span>
             <form method="POST" action="{{ route('admin.sales-channels.accounts.toggle', ['account' => $account, 'action' => $account->enabled ? 'disable' : 'enable']) }}" class="d-flex gap-2 align-items-center">@csrf
-                <x-k.badge :tone="$account->enabled ? 'success' : 'neutral'">{{ $account->enabled ? translate('enabled') : translate('disabled') }}</x-k.badge>
+                <x-k.badge :tone="$account->enabled ? 'success' : 'neutral'">{{ $account->enabled ? translate('enabled') : translate('Disabled') }}</x-k.badge>
                 <button class="btn btn-outline-primary btn-sm" type="submit">{{ $account->enabled ? translate('disable_account') : translate('enable_account') }}</button>
             </form>
         </li>

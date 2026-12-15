@@ -439,7 +439,7 @@ class SellerController extends Controller
         $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
 
         if (!$method) {
-            return response()->json(['message' => translate('Invalid_withdraw_request')], 403);
+            return response()->json(['message' => translate('invalid_withdraw_request')], 403);
         }
 
         $fields = !is_null($method->method_fields) ? array_column($method->method_fields, 'input_name') : [];
@@ -488,7 +488,7 @@ class SellerController extends Controller
         if ($isCreated) {
             return response()->json(translate('Withdraw request sent successfully!'), 200);
         }
-        return response()->json(['message' => translate('Invalid_withdraw_request')], 403);
+        return response()->json(['message' => translate('invalid_withdraw_request')], 403);
     }
 
 
@@ -496,7 +496,7 @@ class SellerController extends Controller
     {
         $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
         if (!$method) {
-            return response()->json(['message' => translate('Invalid_withdraw_request')], 403);
+            return response()->json(['message' => translate('invalid_withdraw_request')], 403);
         }
 
         $fields = !is_null($method->method_fields) ? array_column($method->method_fields, 'input_name') : [];
@@ -549,7 +549,7 @@ class SellerController extends Controller
                 return response()->json(translate('Withdraw_request_update_successfully!'), 200);
             }
         }
-        return response()->json(['message' => translate('Invalid_withdraw_request')], 403);
+        return response()->json(['message' => translate('invalid_withdraw_request')], 403);
     }
 
     public function close_withdraw_request(Request $request): JsonResponse
@@ -677,7 +677,7 @@ class SellerController extends Controller
             'cm_firebase_token' => $request['cm_firebase_token'],
         ]);
 
-        return response()->json(['message' => translate('successfully updated!')], 200);
+        return response()->json(['message' => translate('successfully_updated')], 200);
     }
 
     public function account_delete(Request $request): JsonResponse

@@ -132,7 +132,7 @@
                                             data-store="{{ route('admin.commerce.segments.store') }}"
                                             data-update="{{ route('admin.commerce.segments.update') }}"
                                             data-create-label="{{ translate('create_segment') }}"
-                                            data-update-label="{{ translate('save_changes') }}">{{ translate('create_segment') }}</button>
+                                            data-update-label="{{ translate('save_Changes') }}">{{ translate('create_segment') }}</button>
                                     <button type="button" class="btn btn-link w-100" id="sg-cancel-edit" hidden>
                                         {{ translate('stop_editing_and_make_a_new_one') }}
                                     </button>

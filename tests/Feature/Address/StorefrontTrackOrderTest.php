@@ -26,7 +26,7 @@ class StorefrontTrackOrderTest extends StorefrontTestCase
         Schema::create('offline_payment_methods', function (Blueprint $table) {
             $table->id();
             $table->string('method_name')->nullable();
-            $table->longText('method_informations')->nullable();
+            $table->text('method_informations')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

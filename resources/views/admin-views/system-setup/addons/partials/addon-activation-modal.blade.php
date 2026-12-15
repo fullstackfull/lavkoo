@@ -67,7 +67,7 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label class="form-label text-capitalize" for="addon_purchase_key">
-                            {{ translate('Purchase_Code') }}
+                            {{ translate('purchase_code') }}
                             <span class="text-danger">*</span>
                             <span class="tooltip-icon"
                                   data-bs-toggle="tooltip"

@@ -727,7 +727,7 @@
     <span id="message-deliveryman-charge-error-text"
           data-text="{{ translate("deliveryman_charge_can_not_add_in_this_order") }}"></span>
     <span id="message-deliveryman-charge-invalid-text" data-text="{{ translate("add_valid_data") }}"></span>
-    <span id="amount-cannot-be-empty-message" data-message="{{ translate('amount_cannot_be_empty_or_zero') }}"></span>
+    <span id="amount-cannot-be-empty-message" data-message="{{ translate('Amount_cannot_be_empty_or_zero') }}"></span>
     <span id="add-date-update-url" data-url="{{route('admin.orders.amount-date-update')}}"></span>
     <span id="delivery-type" data-type="{{ $order->delivery_type }}"></span>
 @endsection

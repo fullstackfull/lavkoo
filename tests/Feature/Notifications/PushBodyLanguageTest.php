@@ -77,7 +77,7 @@ class PushBodyLanguageTest extends ApiAddressTestCase
             $table->id();
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
-            $table->text('description')->nullable();
+            $table->string('description')->nullable();
             $table->timestamps();
         });
         Schema::table('referral_customers', static function (Blueprint $table): void {
@@ -88,7 +88,7 @@ class PushBodyLanguageTest extends ApiAddressTestCase
             $table->string('user_type');
             $table->string('key');
             $table->text('message')->nullable();
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
 

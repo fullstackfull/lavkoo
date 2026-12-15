@@ -29,7 +29,7 @@ class VendorCategoryShippingCostOwnershipTest extends VendorPanelTestCase
         Schema::create('category_shipping_costs', static function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('seller_id');
-            $table->unsignedBigInteger('category_id');
+            $table->unsignedInteger('category_id');
             $table->decimal('cost', 16, 2)->default(0);
             $table->boolean('multiply_qty')->default(false);
             $table->timestamps();

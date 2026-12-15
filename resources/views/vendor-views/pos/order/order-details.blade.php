@@ -609,7 +609,7 @@
         </div>
     </div>
 
-    <span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status.') }}"
+    <span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') }}"
           data-message="{{ translate('you_want_to_change_this_payment_status').'?' }}"></span>
     <span id="payment-status-alert-message" data-message="{{ translate('you_can_not_change_the_payment_status_after_paid') }}"></span>
     <span id="message-status-title-text" data-text="{{ translate("are_you_sure_change_this") }}"></span>
@@ -627,7 +627,7 @@
     <span id="delivery-type" data-type="{{ $order->delivery_type }}"></span>
     <span id="add-delivery-man-url" data-url="{{url('/vendor/orders/add-delivery-man/'.$order['id'])}}/"></span>
     <span id="add-date-update-url" data-url="{{route('vendor.orders.amount-date-update')}}"></span>
-    <span id="amount-cannot-be-empty-message" data-message="{{ translate('amount_cannot_be_empty_or_zero') }}"></span>
+    <span id="amount-cannot-be-empty-message" data-message="{{ translate('Amount_cannot_be_empty_or_zero') }}"></span>
 @endsection
 
 @push('script')

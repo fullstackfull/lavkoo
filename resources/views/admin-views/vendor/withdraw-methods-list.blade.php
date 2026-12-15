@@ -13,13 +13,13 @@
 
         @include('admin-views.third-party._third-party-payment-method-menu')
 
-        <x-k.data-view class="mt-3" :title="translate('Withdraw_Method_List')" :count="$withdrawalMethods->total()"
+        <x-k.data-view class="mt-3" :title="translate('withdraw_method_list')" :count="$withdrawalMethods->total()"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('Search_by_withdraw_method_name')">
 
             <x-slot:actions>
                 <a href="{{route('admin.third-party.withdraw-method.add')}}" class="k-btn k-btn--primary">
-                    <x-k.icon name="plus" :size="15" /> {{translate('Add_New_Method')}}
+                    <x-k.icon name="plus" :size="15" /> {{translate('add_New_Method')}}
                 </a>
             </x-slot:actions>
 

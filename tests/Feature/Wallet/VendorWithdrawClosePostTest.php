@@ -295,7 +295,7 @@ class VendorWithdrawClosePostTest extends TestCase
             $table->string('phone')->nullable();
             $table->string('password')->nullable();
             $table->string('status')->default('approved');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->string('remember_token')->nullable();
             $table->timestamps();
             $table->softDeletes();
@@ -318,8 +318,8 @@ class VendorWithdrawClosePostTest extends TestCase
             $table->unsignedBigInteger('admin_id')->nullable();
             $table->decimal('amount', 16, 2)->default(0);
             $table->unsignedBigInteger('withdrawal_method_id')->nullable();
-            $table->text('withdrawal_method_fields')->nullable();
-            $table->string('transaction_note')->nullable();
+            $table->json('withdrawal_method_fields')->nullable();
+            $table->text('transaction_note')->nullable();
             $table->unsignedTinyInteger('approved')->default(0);
             $table->string('request_method_type')->nullable();
             $table->timestamps();

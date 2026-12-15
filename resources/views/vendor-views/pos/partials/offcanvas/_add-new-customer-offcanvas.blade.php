@@ -8,7 +8,7 @@
 
         <div class="offcanvas-content bg-white shadow d-flex flex-column">
             <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
-                <h3 class="text-capitalize m-0">{{ translate('Add_New_Customer') }}</h3>
+                <h3 class="text-capitalize m-0">{{ translate('Add_new_Customer') }}</h3>
                 <button type="button" class="close" data-dismiss="offcanvas" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>

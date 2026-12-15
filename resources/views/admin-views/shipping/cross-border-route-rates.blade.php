@@ -90,7 +90,7 @@
                         <thead>
                             <tr>
                                 <th>{{ translate('route') }}</th>
-                                <th>{{ translate('currency') }}</th>
+                                <th>{{ translate('Currency') }}</th>
                                 <th>{{ translate('weight') }}</th>
                                 <th>{{ translate('order_value') }}</th>
                                 <th>{{ translate('base_cost') }}</th>

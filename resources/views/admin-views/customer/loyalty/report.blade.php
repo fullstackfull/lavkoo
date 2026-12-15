@@ -29,7 +29,7 @@
                                         class="js-daterangepicker form-control previous-date-true placeholder-mode-true"
                                         name="date"
                                         value="{{ $dateRange }}"
-                                        placeholder="{{ translate('Start_date') . ' - ' . translate('End_date') }}"
+                                        placeholder="{{ translate('Start_Date') . ' - ' . translate('End_Date') }}"
                                     >
                                 </div>
                             </div>
@@ -37,7 +37,7 @@
                         <div class="col-lg-4">
                             <div class="form-group mb-0">
                                 <label class="form-label" for="transaction_type">
-                                    {{ translate('Transaction_type') }}
+                                    {{ translate('transaction_type') }}
                                 </label>
                                 @php
                                 $transaction_status=request()->get('transaction_type');
@@ -92,7 +92,7 @@
                         <h2 class="fs-26 fw-bold mb-2">
                             {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $balance ?? 0)) }}
                         </h2>
-                        <div class="text-dark">{{ translate('Balance') }}</div>
+                        <div class="text-dark">{{ translate('balance') }}</div>
                     </div>
                 </div>
                 <div class="flex-grow-1 d-flex gap-3 align-items-center bg-success bg-opacity-10 rounded-10 p-3 px-sm-20 overflow-wrap-anywhere h-100">

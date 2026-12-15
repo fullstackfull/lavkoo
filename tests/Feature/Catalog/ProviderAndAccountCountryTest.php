@@ -281,7 +281,7 @@ class ProviderAndAccountCountryTest extends TestCase
             $table->id();
             $table->string('provider')->index();
             $table->boolean('enabled')->default(false);
-            $table->text('settings')->nullable();
+            $table->json('settings')->nullable();
             $table->timestamps();
         });
     }

@@ -46,7 +46,7 @@
 
 @if(isset($filterSection) && in_array('product_type', $filterSection))
     <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20 overflow-wrap-anywhere">
-        <label for="" class="form-label title-color">{{ translate('Product_Type') }}</label>
+        <label for="" class="form-label title-color">{{ translate('product_Type') }}</label>
         <div class="bg-white rounded checkbox-16 p-3 pb-30 max-h-300 overflow-x-hidden overflow-y-auto">
             <div class="row g-3">
                 <div class="col-sm-6">

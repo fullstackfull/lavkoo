@@ -14,7 +14,7 @@
                 <th></th>
                 <th>
                     <br>
-                    {{ translate('total_tax_amount') }} - {{  setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_tax_amount']), currencyCode: getCurrencyCode()) }}
+                    {{ translate('Total_Tax_Amount') }} - {{  setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_tax_amount']), currencyCode: getCurrencyCode()) }}
                     <br>
                     {{ translate('total_amount') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_amount']), currencyCode: getCurrencyCode()) }}
 

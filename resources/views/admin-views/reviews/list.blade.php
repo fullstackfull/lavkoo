@@ -249,7 +249,7 @@
                                                 {{ $review->customer?->f_name ?? translate('Customer') }}
                                             </span>
                                         </div>
-                                        <p class="mb-0 fs-14">{{ $review['comment'] ?? translate('No comment found') }}</p>
+                                        <p class="mb-0 fs-14">{{ $review['comment'] ?? translate('no_comment_found') }}</p>
                                     </div>
 
                                     @if(count($review->attachment_full_url) > 0)

@@ -49,7 +49,7 @@ class ReturnCreditTest extends PanelAddressTestCase
             $table->string('order_return_payment_status')->nullable();
             $table->string('order_return_payment_method')->nullable();
             $table->string('order_return_transaction_ref')->nullable();
-            $table->string('order_return_payment_note')->nullable();
+            $table->text('order_return_payment_note')->nullable();
             $table->string('edit_by')->nullable();
             $table->unsignedBigInteger('edited_user_id')->nullable();
             $table->string('edited_user_name')->nullable();

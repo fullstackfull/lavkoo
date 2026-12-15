@@ -382,7 +382,7 @@ class CampaignMarketTest extends TestCase
             $table->string('name')->nullable();
             $table->string('email')->nullable();
             $table->unsignedBigInteger('admin_role_id')->default(1);
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
         DB::table('admin_roles')->insert([

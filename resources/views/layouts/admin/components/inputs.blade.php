@@ -2514,7 +2514,7 @@
                                                                 {{ translate('inhouse_shipping') }}
                                                             </label>
                                                             <p class="fs-12 mb-3">
-                                                                {{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method.') }}.
+                                                                {{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method') }}.
                                                             </p>
                                                         </div>
                                                     </div>
@@ -2535,7 +2535,7 @@
                                                                 {{ translate('vendor_wise_shipping') }}
                                                             </label>
                                                             <p class="fs-12 mb-3">
-                                                                {{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method.') }}.
+                                                                {{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method') }}.
                                                             </p>
                                                         </div>
                                                     </div>
@@ -2598,7 +2598,7 @@
                                         {{ translate('inhouse_shipping') }}
                                     </label>
                                     <p class="fs-12 mb-3">
-                                        {{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method.') }}.
+                                        {{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method') }}.
                                     </p>
                                 </div>
                             </div>
@@ -2619,7 +2619,7 @@
                                         {{ translate('vendor_wise_shipping') }}
                                     </label>
                                     <p class="fs-12 mb-3">
-                                        {{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method.') }}.
+                                        {{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method') }}.
                                     </p>
                                 </div>
                             </div>

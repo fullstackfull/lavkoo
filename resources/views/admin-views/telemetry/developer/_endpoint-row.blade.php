@@ -15,7 +15,7 @@
         @elseif ($endpoint['auth']['optional_auth'] ?? false)
             <x-k.badge tone="neutral">{{ translate('guest_or_customer') }}</x-k.badge>
         @else
-            <x-k.badge tone="neutral">{{ translate('public') }}</x-k.badge>
+            <x-k.badge tone="neutral">{{ translate('Public') }}</x-k.badge>
         @endif
 
         @if ($endpoint['deprecated'])

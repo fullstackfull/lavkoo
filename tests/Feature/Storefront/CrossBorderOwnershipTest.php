@@ -43,7 +43,7 @@ class CrossBorderOwnershipTest extends TestCase
         parent::setUp();
 
         $this->buildLegalEntityWorld();
-        Schema::table('orders', static fn (Blueprint $table) => $table->longText('shipping_address_data')->nullable());
+        Schema::table('orders', static fn (Blueprint $table) => $table->text('shipping_address_data')->nullable());
 
         // The market stamp lives in the CURRENCY snapshot (`OrderStorefrontSnapshot::recordCurrency`), so an order records which
         // market sold it only while GCC-05's switch is on. Said here rather than left as a surprise: it is the coupling a reader of

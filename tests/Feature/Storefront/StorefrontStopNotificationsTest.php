@@ -244,7 +244,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         });
         Schema::table('order_details', function (Blueprint $table) {
             $table->tinyInteger('is_stock_decreased')->default(1);
-            $table->tinyInteger('refund_request')->default(0);
+            $table->integer('refund_request')->default(0);
             $table->dateTime('refund_started_at')->nullable();
         });
         Schema::create('order_details_rewards', function (Blueprint $table) {
@@ -262,16 +262,16 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             $table->unsignedBigInteger('order_details_id');
             $table->unsignedBigInteger('customer_id');
             $table->string('status');
-            $table->integer('approved_count')->default(0);
-            $table->integer('denied_count')->default(0);
+            $table->tinyInteger('approved_count')->default(0);
+            $table->tinyInteger('denied_count')->default(0);
             $table->decimal('amount', 16, 2)->default(0);
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('order_id');
             $table->longText('refund_reason');
             $table->text('images')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
-            $table->text('payment_info')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
             $table->string('change_by')->nullable();
             $table->timestamps();
         });
@@ -342,7 +342,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         DB::table('admin_wallets')->insert(['admin_id' => 1, 'inhouse_earning' => 500, 'pending_amount' => 50]);
         DB::table('delivery_men')->insert(['id' => self::DELIVERY_MAN_ID, 'f_name' => 'Driver', 'auth_token' => self::DELIVERY_MAN_TOKEN, 'fcm_token' => self::DELIVERY_MAN_DEVICE]);
         Schema::table('sellers', function (Blueprint $table) {
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
         });
         DB::table('sellers')->insert(['id' => self::VENDOR_ID, 'f_name' => 'Vendor', 'status' => 'approved', 'auth_token' => self::VENDOR_TOKEN, 'cm_firebase_token' => self::VENDOR_DEVICE]);
         DB::table('shops')->insert(['seller_id' => self::VENDOR_ID, 'author_type' => 'vendor', 'name' => 'Pharmacy of the vendor']);

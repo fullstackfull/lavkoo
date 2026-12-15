@@ -31,7 +31,7 @@ class SocialMediaUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => translate('the_name_field_is_required'),
+            'name.required' => translate('The_name_field_is_required'),
             'name.unique' => translate('name_already_used'),
             'link.required' => translate('the_link_field_is_required'),
         ];

@@ -5,7 +5,7 @@
 @php
     $columns = [
         ['key' => 'time', 'label' => translate('timestamp'), 'width' => 150],
-        ['key' => 'sku', 'label' => translate('sku'), 'width' => 130],
+        ['key' => 'sku', 'label' => translate('SKU'), 'width' => 130],
         ['key' => 'product', 'label' => translate('product')],
         ['key' => 'type', 'label' => translate('type'), 'width' => 110],
         ['key' => 'change', 'label' => translate('change'), 'width' => 80, 'num' => true],

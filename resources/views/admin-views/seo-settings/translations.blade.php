@@ -63,7 +63,7 @@
                                         <input type="text" name="keywords" class="form-control" value="{{ old('keywords', $existing->keywords ?? '') }}">
                                     </div>
                                     <div class="col-md-6 form-group">
-                                        <label class="form-label">{{ translate('canonical_url') }}</label>
+                                        <label class="form-label">{{ translate('canonical_URL') }}</label>
                                         <input type="text" dir="ltr" name="canonical_url" class="form-control" value="{{ old('canonical_url', $existing->canonical_url ?? '') }}">
                                     </div>
                                 </div>

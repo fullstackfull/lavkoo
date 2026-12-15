@@ -1981,7 +1981,7 @@
     @include('vendor-views.order.partials.modal._confirm-edit-order')
     @include('vendor-views.order.partials.offcanvas._edit-products-offcanvas')
 
-    <span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status.') }}"
+    <span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') }}"
           data-message="{{ translate('Change_the_status_to_Paid_only_when_you_receive_the_customers_payment_and_have_verified_it.') }}"></span>
 
     <span id="message-status-title-text" data-text="{{ translate("are_you_sure_change_this") }}"></span>

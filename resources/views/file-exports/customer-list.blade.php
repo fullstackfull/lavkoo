@@ -8,18 +8,18 @@
         <th>{{ translate('customer_Analytics').' '.'-' }}</th>
         <th></th>
         <th>
-            {{translate('total_Customer').' '.'-'.' '.count($data['customers'])}}
+            {{translate('Total_Customer').' '.'-'.' '.count($data['customers'])}}
         </th>
     </tr>
     <tr>
-        <th>{{translate('Filter_Criteria')}}-</th>
+        <th>{{translate('filter_Criteria')}}-</th>
         <th></th>
         <th>
             {{ translate('status') . ' - ' . ($data['status'] === '1' ? 'Active' : ($data['status'] === '0' ? 'Inactive' : 'All')) }}
             <br>
             {{ translate('sort_by') . ' - ' . (!empty($data['sortBy']) ? ($data['sortBy'] === 'order_amount' ? translate('Sort_By_Order_Amount') : ($data['sortBy']  === 'asc' ? translate('Sort_By_Oldest') : translate('Sort_By_Newest'))) : 'N/A') }}
             <br>
-            {{ translate('choose_first'). ' - ' . (!empty($data['chooseFirst']) ? $data['chooseFirst'] : 'N/A')}}
+            {{ translate('Choose_First'). ' - ' . (!empty($data['chooseFirst']) ? $data['chooseFirst'] : 'N/A')}}
             <br>
             {{ translate('search_Bar_Content'). ' - ' . (!empty($data['searchValue']) ? $data['searchValue'] : 'N/A')}}
             <br>

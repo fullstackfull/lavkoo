@@ -243,7 +243,7 @@
                     <div class="vendor-login-badge">
                         {{ translate('Forgot_Password') }}
                     </div>
-                    <h1>{{ translate('Reset_Password') }}</h1>
+                    <h1>{{ translate('reset_password') }}</h1>
                     <p>{{ translate('Follow_steps_to_reset_vendor_password') }}</p>
                 </div>
 

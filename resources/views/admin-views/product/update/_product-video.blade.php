@@ -10,7 +10,7 @@
             <label class="form-label mb-0">
                 {{ translate('youtube_video_link') }}
             </label>
-            <span class="text-info"> ({{ translate('optional_please_provide_embed_link_not_direct_link.') }})</span>
+            <span class="text-info"> ({{ translate('optional_please_provide_embed_link_not_direct_link') }})</span>
         </div>
         <input type="text" name="video_url" value="{{ $product['video_url'] }}"
                 placeholder="{{ translate('ex').': https://www.youtube.com/embed/5R06LRdUCSE' }}"

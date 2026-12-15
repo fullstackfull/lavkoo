@@ -1,6 +1,6 @@
 # Lavkoo GCC — Current Project Status & Handoff Index
 
-**Last update:** 2026-12-08. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 18 are merged into `main`** and round 19 is open. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
+**Last update:** 2026-12-15. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 20 are merged into `main`** and round 21 is open. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
 
 ## What is true today
 
@@ -9,18 +9,81 @@
 newest round in [EXECUTION_STATE.md](./EXECUTION_STATE.md). A section called "what is true today" is the one place in this programme where
 going quietly stale is indistinguishable from lying, so it is checked rather than remembered.*
 
-- **Six rounds are merged into `main`, and `main` is `47b612a9`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
+- **Seven rounds are merged into `main`, and `main` is `1a47e320`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
   2026-12-06), round 15 ([221](https://github.com/fullstackfull/lavkoo/pull/221)), round 16
   ([225](https://github.com/fullstackfull/lavkoo/pull/225)), round 17 ([226](https://github.com/fullstackfull/lavkoo/pull/226), round 18
   ([227](https://github.com/fullstackfull/lavkoo/pull/227), merged as a true merge commit whose tree is byte for byte the branch's) and round 19
-  ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13). Round 20 is open as a draft
-  ([229](https://github.com/fullstackfull/lavkoo/pull/229)) on `claude/r20-the-stock-census-main-went-red-on-179717513021789`.
-  Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` itself
-  took on `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) is red**, on seven
-  required jobs and in every one of them the same single assertion,
-  `NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`. The hundred and forty-fourth
-  pass of [EXECUTION_STATE.md](./EXECUTION_STATE.md) fixed it on the open branch, and it stays red on `main` until that
-  branch merges.
+  ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
+  ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
+  commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
+  twenty-six commits over thirteen passes: the record of round 20's merge, the reader's list after it, and four passes that
+  took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
+  and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
+  pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
+  driver with a `<server>` entry, which wins over the environment); CI never had that bug, and the 137 files were re-run on
+  the engine at 3,212 tests, 24,684 assertions, 0 failures. A seventh pass then fixed the one real red that round left:
+  three MySQL 8 jobs failed on a single assertion that compared a whole decoded JSON object with `assertSame`, which the
+  json pass had made order-sensitive, and a guard now forbids that shape. An eighth pass corrected the spelling census's
+  sharpest family -- 46 keys asked for in a spelling no locale holds in its own language, 73 call sites -- and, measuring
+  that family against what an English reader is shown, found the census proposing siblings that drop a space a sentence is
+  built on (`' website'` to `'Website'`) or begin a label lowercase (`'Add Fund'` to `'add Fund'`). The rule now compares
+  the sibling's English with the text shown today, which took the backlog from 358 keys to 246 before a single call moved,
+  and to 200 after. A ninth pass took the next family -- 50 keys over 102 call sites where four of the five non-Latin
+  locales read their own language and the fifth reads the humanised English key -- and found the same rule failing one
+  layer in: it read a text's edges and its first letter, never its inside, so it called `'In-house Shop'` and
+  `'Inhouse Shop'` one spelling, and `'Log in.'` and `'Login'`. Worse, a text with no letter or digit loosely becomes the
+  empty string, so `translate('%')` beside a wallet bonus figure was to become Arabic for "Log in". The sibling's English
+  must now match today's text character for character apart from letter case and trailing punctuation, which took the
+  backlog 200 -> 180 before a call moved and to 130 after. Four of the eighth pass's own corrections would not be
+  proposed under it -- including `'Delivery Man'` -> `'Deliveryman'` AND `'Deliveryman'` -> `'Delivery Man'`, proposed in
+  the same increment -- and they stay corrected, recorded and not endorsed, because reverting would take five languages
+  back. A tenth pass took the largest family left -- 54 keys over 125 call sites where three of the five non-Latin locales
+  read their own language and two read the humanised English key -- and found the rule failing at the one place it had
+  stopped looking: it treated a key `en` holds no text for as a reader with nothing to lose, when `translate()` shows that
+  reader `ucfirst()` of the key, so `place_order` reads 'Place order' and the sibling the files hold reads 'place Order'.
+  The comparison now runs against the invented text as well as the held one, which took the backlog 130 -> 128 before a
+  call moved and to 74 after. Three keys of that family sit on the same path and all three survive it on their merits,
+  which is the measurement that makes it a rule and not a blanket.
+  An eleventh pass closed the next family -- 20 keys over 40 call sites, all 20 the same gain for the same three readers --
+  and left the twenty-first where it was: `LIVE` is the text of a `badge bg-warning` at all three of its sites and
+  `.claude/rules/status.md` pins that badge by the shouted word, so the row stays in the census with its reason pinned
+  beside it and a test that fails if someone moves it quietly. The pass also learnt what the scan after a rewrite has to
+  be. Two tests went red in CI and neither could have been found by the scans used before: one reads a Blade file as TEXT
+  and asserts the KEY `total_earning` with a regular expression, which no rewrite of call sites can reach, and the other
+  asserts a FRAGMENT of a refusal sentence the 0/7 pass had changed two passes earlier, in a job that four pushes in a row
+  had cancelled before it could run. The scan is now over the old English text as a SUBSTRING, across every corrected pair
+  of all five families at once; 122 pairs change their English, 32 hits, two defects, the rest read and dismissed one by one.
+  A twelfth pass took the next family, 15 keys at own 0/7 -> 4/7, and moved only FIVE of them: `public`, `reCAPTCHA` and the
+  three `Currency_*_is_required` messages, 10 call sites in 7 files, every one of which leaves the English reader's text
+  byte-identical. The other ten are left where they are and put to the owner as a wording question, because moving them
+  takes a full stop off four help sentences, puts an exclamation mark on a product-form refusal, turns `Write something`
+  into `Write Something...`, and changes a capital inside `Error Logs`, `Social Media Links`, `Go to Apple configuration`
+  and `Identify Number`. The clause that reports them is not at fault -- it tolerates a trailing stop and internal case by
+  design -- so they are pinned in `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES` with each change tabulated,
+  under a test that fails if one moves quietly. **Owner question: who decides this wording?** Until it is answered these
+  ten stay asked for as they are.
+  A thirteenth pass split the next family the same way: own 0/7 -> 3/7 was 10 keys, and FIVE moved -- `description_is_required`,
+  `Invalid_withdraw_request`, `condition`, `Appearance` and `subscription_Date`, 13 call sites in 9 files -- while five are
+  held as the same wording question, among them `tax_rate_is_required!`, which LOSES an exclamation mark where the twelfth
+  pass's refusal would have gained one. Moving `Invalid_withdraw_request` closed an asymmetry between the two seller API
+  versions, so the seller-API refusal register's two hand-written lines for it went stale and were deleted in the same
+  commit, which is what that register's own failure message asks for. The scan that found it was over the touched FILES by
+  name: the key sits inside a longer census key, so scanning for it as a quoted literal missed it, and a rewrite's scan now
+  has three parts, not two.
+  The backlog stands at 44 keys over 86 call sites in 68 files, of which SIXTEEN -- fifteen whose sibling would change the
+  English a reader sees, plus `LIVE` -- are rows this programme has decided not to move. **Owner question, now covering
+  fifteen rows: who decides this wording?** The actionable remainder is 28 keys in seven families, the widest of them 7 keys
+  at own 1/7 -> 5/7 over 17 call sites in 12 files.
+  Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
+  `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
+  in every one of them the same single assertion,
+  `NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`. The hundred and forty-fourth pass of
+  [EXECUTION_STATE.md](./EXECUTION_STATE.md) fixed it, and round 20 carries that fix, so `main`'s own run on `1a47e320`
+  ([49408436527](https://github.com/fullstackfull/lavkoo/actions/runs/49408436527)) is where it is measured. **It cleared: that run
+  completed green on 2026-12-14, 60 jobs successful, 5 skipped, zero failures**, so the stock-engine assertion that was red on
+  `47b612a9` passes on `main` itself. Round 20's own run on the head that merged
+  ([49385520486](https://github.com/fullstackfull/lavkoo/actions/runs/49385520486)) was green on 62 jobs, with the two deliberate
+  skips and the standing `Deployment overlay` failure, and the tree it measured is the tree `main` received.
 - **Nothing is deployed, and the gap is a backlog rather than a defect.** The pilot server runs `698aa1e` (2026-11-06), so the
   `Deployment overlay (artifact, deploys nothing)` job reports the whole accumulated backlog — about 37 items — on every pull request
   alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a

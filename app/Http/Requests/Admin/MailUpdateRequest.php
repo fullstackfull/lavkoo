@@ -44,7 +44,7 @@ class MailUpdateRequest extends Request
     public function messages(): array
     {
         return [
-            'name.required' => translate('the_name_field_is_required!'),
+            'name.required' => translate('The_name_field_is_required'),
             'host.required' => translate('the_host_field_is_required!'),
             'driver.required' => translate('the_driver_field_is_required!'),
             'port.required' => translate('the_port_field_is_required!'),

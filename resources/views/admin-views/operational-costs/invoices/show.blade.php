@@ -69,7 +69,7 @@
                     <dl class="row mb-0 fs-12">
                         <dt class="col-sm-4">{{ translate('status') }}</dt>
                         <dd class="col-sm-8"><x-k.badge :tone="CostTones::invoice($invoice->status)">{{ CostLabels::of('invoice_status', $invoice->status) }}</x-k.badge></dd>
-                        <dt class="col-sm-4">{{ translate('company_name') }}</dt>
+                        <dt class="col-sm-4">{{ translate('Company_Name') }}</dt>
                         <dd class="col-sm-8">{{ $invoice->party_name }} <span class="text-muted" dir="ltr">· {{ $invoice->provider_code }} · {{ CostLabels::of('party_type', $invoice->party_type) }}</span></dd>
                         <dt class="col-sm-4">{{ translate('invoice_date') }}</dt>
                         <dd class="col-sm-8 k-num">{{ $invoice->invoice_date->toDateString() }}</dd>

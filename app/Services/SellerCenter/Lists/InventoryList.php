@@ -220,7 +220,7 @@ class InventoryList
     {
         return [
             'state' => ['label' => 'state', 'type' => 'enum', 'group' => 'inventory', 'options' => [
-                ['value' => 'low_stock', 'label' => translate('low_stock')],
+                ['value' => 'low_stock', 'label' => translate('Low_Stock')],
                 ['value' => 'out_of_stock', 'label' => translate('out_of_stock')],
             ]],
         ];

@@ -26,7 +26,7 @@
                     </x-k.field>
                 </div>
                 <div class="col-md-2">
-                    <x-k.field :label="translate('currency')" name="currency" required>
+                    <x-k.field :label="translate('Currency')" name="currency" required>
                         <input class="form-control" type="text" id="currency" name="currency" maxlength="3" required value="{{ $currency }}">
                     </x-k.field>
                 </div>

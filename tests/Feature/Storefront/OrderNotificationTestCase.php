@@ -147,7 +147,7 @@ abstract class OrderNotificationTestCase extends ApiAddressTestCase
             $table->id();
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
-            $table->text('description')->nullable();
+            $table->string('description')->nullable();
             $table->timestamps();
         });
         Schema::create('notification_messages', static function (Blueprint $table): void {
@@ -155,7 +155,7 @@ abstract class OrderNotificationTestCase extends ApiAddressTestCase
             $table->string('user_type');
             $table->string('key');
             $table->text('message')->nullable();
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
         Schema::create('email_templates', static function (Blueprint $table): void {
@@ -172,13 +172,13 @@ abstract class OrderNotificationTestCase extends ApiAddressTestCase
             $table->string('button_url')->nullable();
             $table->string('footer_text')->nullable();
             $table->string('copyright_text')->nullable();
-            $table->text('pages')->nullable();
-            $table->text('social_media')->nullable();
-            $table->text('hide_field')->nullable();
-            $table->integer('button_content_status')->default(1);
-            $table->integer('product_information_status')->default(1);
-            $table->integer('order_information_status')->default(1);
-            $table->integer('status')->default(1);
+            $table->json('pages')->nullable();
+            $table->json('social_media')->nullable();
+            $table->json('hide_field')->nullable();
+            $table->tinyInteger('button_content_status')->default(1);
+            $table->tinyInteger('product_information_status')->default(1);
+            $table->tinyInteger('order_information_status')->default(1);
+            $table->tinyInteger('status')->default(1);
             $table->timestamps();
         });
         Schema::create('social_medias', static function (Blueprint $table): void {

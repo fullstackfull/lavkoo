@@ -61,7 +61,7 @@ class RestockBudgetConcurrencyTest extends TestCase
         // here rather than in the worker: several workers run at the same instant and two of them adding one column
         // is `1060 Duplicate column name`, which is a fixture failing and not a race being measured.
         Schema::table('order_details', static function (Blueprint $table): void {
-            $table->text('product_details')->nullable();
+            $table->longText('product_details')->nullable();
             $table->string('digital_file_after_sell')->nullable();
             $table->unsignedBigInteger('shipping_method_id')->nullable();
             $table->string('discount_type')->nullable();
@@ -71,7 +71,7 @@ class RestockBudgetConcurrencyTest extends TestCase
             $table->string('tax_model')->nullable();
             $table->string('payment_status')->nullable();
             $table->text('variation')->nullable();
-            $table->boolean('refund_request')->default(0);
+            $table->integer('refund_request')->default(0);
             $table->timestamp('refund_started_at')->nullable();
         });
 

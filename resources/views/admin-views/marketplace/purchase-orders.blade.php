@@ -18,7 +18,7 @@
 
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h5 class="mb-0">{{ translate('all_orders') }}</h5>
+                <h5 class="mb-0">{{ translate('all_Orders') }}</h5>
                 <form method="get">
                     <select name="status" class="form-control form-control-sm" onchange="this.form.submit()">
                         <option value="">{{ translate('all_statuses') }}</option>

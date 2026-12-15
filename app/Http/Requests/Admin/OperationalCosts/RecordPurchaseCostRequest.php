@@ -53,7 +53,7 @@ class RecordPurchaseCostRequest extends FormRequest
             'quantity' => translate('quantity'),
             'unit_cost' => translate('unit_cost'),
             'landed_unit_cost' => translate('landed_cost_per_unit'),
-            'currency' => translate('currency'),
+            'currency' => translate('Currency'),
             'received_at' => translate('received_on'),
             'source_type' => translate('source'),
             'reference' => translate('reference'),

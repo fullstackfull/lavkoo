@@ -11,13 +11,13 @@
                 <th></th>
                 <th>
                     <br>
-                    {{ translate('total_tax_amount') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalTaxAmount']), currencyCode: getCurrencyCode()) }}
+                    {{ translate('Total_Tax_Amount') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalTaxAmount']), currencyCode: getCurrencyCode()) }}
                     <br>
 
                     @if($data['taxSource'] == 'admin_commission')
                     {{ translate('Total_Commission') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalAmount']), currencyCode: getCurrencyCode()) }}
                     @else
-                        {{ translate('Total_Delivery_Charge') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalAmount']), currencyCode: getCurrencyCode()) }}
+                        {{ translate('total_Delivery_Charge') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalAmount']), currencyCode: getCurrencyCode()) }}
                     @endif
 
                     @if (isset($data['startDate']))
@@ -41,7 +41,7 @@
             <tr>
                 <th class="border-0">{{ translate('Sl') }}</th>
                 <th class="border-0">{{ translate('Order_ID') }}</th>
-                <th class="border-0">{{ translate('Transaction_ID') }}</th>
+                <th class="border-0">{{ translate('transaction_ID') }}</th>
                 @if($data['taxSource'] == 'admin_commission')
                     <th class="border-0">{{ translate('Commission') }}</th>
                 @else

@@ -45,7 +45,7 @@
                     @endif
                 </td>
                 <td> {{translate('category_Name')}}</td>
-                <td> {{translate('sub_Category_Name')}}</td>
+                <td> {{translate('Sub_Category_Name')}}</td>
                 <td> {{translate('sub_Sub_Category_Name')}}</td>
                 <td> {{translate('brand')}}</td>
                 <td> {{translate('product_Type')}}</td>

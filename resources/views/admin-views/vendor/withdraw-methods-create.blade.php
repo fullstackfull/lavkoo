@@ -13,7 +13,7 @@
                 <div class="bg-section rounded-10 p-12 p-sm-20">
                     <div class="row g-3">
                         <div class="col-lg-6">
-                            <label for="method_name" class="form-label mb-2">{{ translate('Method_Name') }}</label>
+                            <label for="method_name" class="form-label mb-2">{{ translate('method_name') }}</label>
                             <input type="text" class="form-control" name="method_name" id="method_name"
                                    placeholder="{{translate('Ex:_PayPal')}}" value=""  data-required-msg="{{translate('method_name_field_is_required')}}" required>
                         </div>
@@ -51,7 +51,7 @@
                         </p>
                     </div>
                     <button class="btn btn-primary fs-12" id="add-more-field">
-                        <i class="fi fi-sr-add d-flex"></i> {{translate('Add_New_Field')}}
+                        <i class="fi fi-sr-add d-flex"></i> {{translate('add_new_field')}}
                     </button>
                 </div>
                 <div id="custom-field-section" class="d-flex flex-column gap-3">

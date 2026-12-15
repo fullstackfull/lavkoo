@@ -215,7 +215,7 @@
                                             data-store="{{ route('admin.commerce.collections.store') }}"
                                             data-update="{{ route('admin.commerce.collections.update') }}"
                                             data-create-label="{{ translate('create_collection') }}"
-                                            data-update-label="{{ translate('save_changes') }}">{{ translate('create_collection') }}</button>
+                                            data-update-label="{{ translate('save_Changes') }}">{{ translate('create_collection') }}</button>
                                     <button type="button" class="btn btn-link w-100" id="cx-cancel-edit" hidden>
                                         {{ translate('stop_editing_and_make_a_new_one') }}
                                     </button>

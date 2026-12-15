@@ -52,7 +52,7 @@ class StorefrontCartGuardTest extends TestCase
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('reviews', function ($table) {
             $table->id();
@@ -64,8 +64,8 @@ class StorefrontCartGuardTest extends TestCase
         DigitalProductVariationsTable::createOnceAndWiden();
         Schema::create('stock_clearance_products', function ($table) {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('setup_id')->nullable();
+            $table->integer('product_id');
+            $table->integer('setup_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('added_by')->nullable();
         });

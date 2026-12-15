@@ -22,7 +22,7 @@
                                     {{ translate('your_maintenance_mode_is_activated') }}
 
                                     @if ($selectedMaintenanceDuration['maintenance_duration'] != 'until_change')
-                                        {{ translate('from ') }}<strong>{{ $maintenanceStartDate->format('m/d/Y, h:i A') }}</strong>
+                                        {{ translate('From') }}<strong>{{ $maintenanceStartDate->format('m/d/Y, h:i A') }}</strong>
                                         to <strong>{{ $maintenanceEndDate->format('m/d/Y, h:i A') }}</strong>.
                                     @endif
                                 </p>

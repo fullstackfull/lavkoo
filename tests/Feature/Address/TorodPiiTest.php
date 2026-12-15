@@ -70,7 +70,7 @@ class TorodPiiTest extends TorodAddressTestCase
             $table->string('longitude')->nullable();
         });
         if (!Schema::hasColumn('orders', 'billing_address_data')) {
-            Schema::table('orders', static fn (Blueprint $table) => $table->longText('billing_address_data')->nullable());
+            Schema::table('orders', static fn (Blueprint $table) => $table->text('billing_address_data')->nullable());
         }
 
         $snapshot = $this->canarySnapshot();

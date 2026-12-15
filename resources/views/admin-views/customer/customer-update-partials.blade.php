@@ -50,7 +50,7 @@
             <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20 d-flex flex-column gap-20">
                 <div class="form-group mb-0">
                     <label class="form-label" for="">
-                        {{ translate('First_Name') }}
+                        {{ translate('first_Name') }}
                         <span class="text-danger">*</span>
                     </label>
                     <input type="text" class="form-control" value="{{ $customer['f_name'] }}"
@@ -58,7 +58,7 @@
                 </div>
                 <div class="form-group mb-0">
                     <label class="form-label" for="">
-                        {{ translate('Last_Name') }}
+                        {{ translate('last_Name') }}
                         <span class="text-danger">*</span>
                     </label>
                     <input type="text" class="form-control" value="{{ $customer['l_name'] }}"

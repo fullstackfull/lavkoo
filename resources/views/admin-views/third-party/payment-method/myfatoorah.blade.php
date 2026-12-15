@@ -119,7 +119,7 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label" for="currency">{{ translate('currency') }}</label>
+                                    <label class="form-label" for="currency">{{ translate('Currency') }}</label>
                                     <input type="text" class="form-control" id="currency" value="{{ $config['currency'] }}" disabled>
                                     <small class="text-muted">
                                         {{ translate('fixed_for_this_integration_a_payment_in_any_other_currency_is_refused') }}.

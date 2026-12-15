@@ -25,6 +25,11 @@ use Tests\TestCase;
  * `Not_Configured`. `access_denied!!`, also held by all seven, was REJECTED as the target because `ae`'s text for it is the English
  * `Access denied!!`, so the move would have taken Arabic away from an Arabic reader to give Bengali to a Bengali one.
  *
+ * Round 21's ninth pass closed that from the other side: `Web/ShopViewController`'s two `translate('access_denied!!')` calls now ask for
+ * `access_Denied`, where `ae` holds `تم رفض الوصول`. The reader this note identified as the one with something to lose is the reader who
+ * gains, because the calls moved AWAY from the spelling rather than towards it. Pinned in
+ * `NoWordIsAskedForInASpellingNoTranslatorWroteTest::SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED`.
+ *
  * What this class does NOT do is ask `translate()` for a key the files do not hold: that WRITES, and a test that writes into
  * `resources/lang` is the thing `ATestRunLeavesTheLanguageFilesAloneTest` exists to forbid. The old state is read out of the files instead.
  */

@@ -286,7 +286,7 @@ class OrderActionPermissionCharacterizationTest extends TestCase
             $table->id();
             $table->string('f_name')->nullable();
             $table->string('status')->default('pending');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->boolean('pos_status')->default(false);
             $table->timestamps();
             $table->softDeletes();
@@ -335,7 +335,7 @@ class OrderActionPermissionCharacterizationTest extends TestCase
             $table->string('name')->nullable();
             $table->string('email')->nullable();
             $table->unsignedBigInteger('admin_role_id')->default(1);
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
 
@@ -399,8 +399,8 @@ class OrderActionPermissionCharacterizationTest extends TestCase
             $table->string('status')->default('pending');
             $table->decimal('amount', 16, 2)->default(0);
             $table->string('change_by')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
             $table->timestamps();
         });
 
@@ -419,7 +419,7 @@ class OrderActionPermissionCharacterizationTest extends TestCase
             $table->string('change_by')->nullable();
             $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->timestamps();
         });
     }

@@ -699,7 +699,7 @@ class ReferralRewardCharacterizationTest extends TestCase
             $table->decimal('wallet_balance', 18, 12)->default(0);
             $table->decimal('loyalty_point', 18, 12)->default(0);
             $table->string('referral_code')->nullable();
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
             $table->boolean('is_active')->default(1);
             $table->string('app_language')->default('en');
             $table->timestamps();
@@ -763,7 +763,7 @@ class ReferralRewardCharacterizationTest extends TestCase
             $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->text('product_details')->nullable();
+            $table->longText('product_details')->nullable();
             $table->string('digital_file_after_sell')->nullable();
             $table->string('delivery_status')->nullable();
             $table->string('payment_status')->nullable();
@@ -778,7 +778,7 @@ class ReferralRewardCharacterizationTest extends TestCase
             $table->string('order_due_payment_method')->nullable();
             $table->string('order_due_payment_status')->nullable();
             $table->string('order_return_payment_status')->nullable();
-            $table->string('order_due_payment_note')->nullable();
+            $table->text('order_due_payment_note')->nullable();
             $table->decimal('order_due_amount', 24, 6)->default(0);
             // The edit-history reader asks for the RETURN side too -- `order_due_amount > 0 or order_return_amount > 0` -- so a
             // table without this column makes every order-status change raise, whatever the test was about.
@@ -864,7 +864,7 @@ class ReferralRewardCharacterizationTest extends TestCase
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->string('f_name')->nullable();
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             // The seller API authenticates on `status = approved`, so the token alone finds nobody without this column.
             $table->string('status')->default('pending');
             $table->timestamps();

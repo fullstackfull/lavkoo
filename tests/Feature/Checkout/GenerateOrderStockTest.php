@@ -31,7 +31,7 @@ class GenerateOrderStockTest extends ApiAddressTestCase
         $this->useTaxIncludedPrices();
         if (!Schema::hasColumn('carts', 'variations')) {
             Schema::table('carts', static function (Blueprint $table): void {
-                $table->longText('variations')->nullable();
+                $table->text('variations')->nullable();
             });
         }
         $this->customer = $this->makeCustomer();

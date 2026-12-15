@@ -255,7 +255,7 @@ class AdminGalleryCopyFiguresTest extends TestCase
         Schema::create('ai_settings', function ($table): void {
             $table->id();
             $table->boolean('status')->default(false);
-            $table->string('api_key')->nullable();
+            $table->text('api_key')->nullable();
         });
     }
 

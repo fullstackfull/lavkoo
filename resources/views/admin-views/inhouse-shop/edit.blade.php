@@ -36,7 +36,7 @@
                         <i class="fi fi-sr-info text-warning"></i>
                         <span>
                             {{ translate('After_changes_all_information_make_sure_you_click') }}
-                            <b>{{ translate('Save_button.') }}</b>
+                            <b>{{ translate('Save_Button') }}</b>
                             {{ translate('this_setup_not_related_or_overwrite_to_your_business_information.') }}
                         </span>
                     </div>

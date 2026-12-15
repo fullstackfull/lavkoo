@@ -92,7 +92,7 @@
             </div>
             <div class="col-lg-4">
                 <div class="card card-body h-100">
-                    <h3 class="mb-2">{{ translate('Saved Address') }}</h3>
+                    <h3 class="mb-2">{{ translate('saved_address') }}</h3>
                     <div
                         class="bg-section p-3 rounded-10 d-flex gap-2 align-items-center justify-content-between flex-wrap h-100">
                         <div class="flex-grow-1">
@@ -368,7 +368,7 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="savedAddressOffcanvas"
          aria-labelledby="savedAddressOffcanvasLabel">
         <div class="offcanvas-header bg-body">
-            <h3 class="mb-0">{{ translate('Saved Address') }}</h3>
+            <h3 class="mb-0">{{ translate('saved_address') }}</h3>
             <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body">

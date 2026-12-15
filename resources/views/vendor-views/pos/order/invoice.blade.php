@@ -7,7 +7,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
         <div class="d-inline-block mb-10px">
             <img width="24" height="24" class="pos-logo"
                  src="{{ getStorageImages(path: $shop?->image_full_url ?? null, type: 'backend-logo') ?: getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}"
-                 alt="{{ translate('shop_logo') }}">
+                 alt="{{ translate('Shop_Logo') }}">
             <h2 class="font-size-16px line-height-1 text-body px-1 mb-0 d-inline-block">{{ $shop->name ?? getWebConfig(name: 'company_name') }}</h2>
         </div>
         <p class="fs-12 mb-0">

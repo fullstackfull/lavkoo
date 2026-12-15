@@ -112,7 +112,7 @@ class ProductAddRequest extends Request
             'unit' . '.' . 'required_if' => translate('unit_is_required!'),
             'code.max' => translate('please_ensure_your_code_does_not_exceed_20_characters'),
             'code.min' => translate('code_with_a_minimum_length_requirement_of_6_characters'),
-            'minimum_order_qty' . '.' . 'required' => translate('minimum_order_quantity_is_required!'),
+            'minimum_order_qty' . '.' . 'required' => translate('minimum_order_quantity_is_required'),
             'minimum_order_qty' . '.' . 'min' => translate('minimum_order_quantity_must_be_positive!'),
             // 'digital_file_ready' . '.' . 'required_if' => translate('Ready_product_upload_is_required!'),
             // 'digital_file_ready' . '.' . 'mimes' => translate('ready_product_upload_must_be_a_file_of_type') . ':' . 'pdf, zip, jpg, jpeg, png, gif.',

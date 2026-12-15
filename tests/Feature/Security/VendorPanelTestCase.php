@@ -120,8 +120,8 @@ abstract class VendorPanelTestCase extends TestCase
             $table->dateTime('vacation_start_date')->nullable();
             $table->dateTime('vacation_end_date')->nullable();
             $table->string('vacation_note')->nullable();
-            $table->text('setup_guide')->nullable();
-            $table->text('setup_guide_app')->nullable();
+            $table->json('setup_guide')->nullable();
+            $table->json('setup_guide_app')->nullable();
         });
 
         Schema::table(table: 'products', callback: static function (Blueprint $table): void {
@@ -131,7 +131,7 @@ abstract class VendorPanelTestCase extends TestCase
         Schema::table(table: 'reviews', callback: static function (Blueprint $table): void {
             $table->unsignedBigInteger('order_id')->nullable();
             $table->text('comment')->nullable();
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->integer('rating')->default(5);
             $table->boolean('is_saved')->default(false);
         });
@@ -156,7 +156,7 @@ abstract class VendorPanelTestCase extends TestCase
 
         Schema::create('product_seos', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('title')->nullable();
             $table->timestamps();
         });

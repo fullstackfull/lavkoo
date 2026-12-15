@@ -411,7 +411,7 @@ class ThemeBuilderController extends BaseController
                 ->map(fn ($category) => [
                     'value' => $category->id,
                     // The level tells a merchant why two categories share a name.
-                    'label' => $category->name . ($category->position ? ' · ' . translate('sub_category') : ''),
+                    'label' => $category->name . ($category->position ? ' · ' . translate('Sub_category') : ''),
                 ]),
             'brand' => $this->selection->narrowOffered(\App\Models\Brand::query(), \App\Services\Storefront\StorefrontVisibility::BRAND)
                 ->when($term !== '', fn ($query) => $query->where('name', 'like', $like))

@@ -383,8 +383,8 @@ class BroadcastMarketTest extends ApiAddressTestCase
         Schema::dropIfExists('notification_seens');
         Schema::create('notification_seens', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('notification_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('notification_id')->nullable();
             $table->timestamps();
         });
 
@@ -417,7 +417,7 @@ class BroadcastMarketTest extends ApiAddressTestCase
             $table->string('name')->nullable();
             $table->string('email')->nullable();
             $table->unsignedBigInteger('admin_role_id')->default(1);
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
         DB::table('admin_roles')->insert([

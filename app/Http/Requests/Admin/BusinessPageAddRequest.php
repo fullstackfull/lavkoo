@@ -30,7 +30,7 @@ class BusinessPageAddRequest extends FormRequest
     {
         return [
             'title.required' => translate('title_is_required'),
-            'description.required' => translate('description_is_required'),
+            'description.required' => translate('Description_is_required'),
             'slug.unique' => translate('slug_must_be_unique'),
             'banner.mimes' => translate('banner_image_type_must_be').' jpg, jpeg, png, gif',
             'banner.max' => translate('banner_image_max_size_is_2_MB'),

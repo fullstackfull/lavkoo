@@ -89,7 +89,7 @@ class WithdrawBoundaryCharacterizationTest extends TestCase
             $table->string('f_name')->nullable();
             $table->string('l_name')->nullable();
             $table->string('status')->default('approved');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->string('bank_name')->nullable();
             $table->string('account_no')->nullable();
             $table->timestamps();
@@ -112,7 +112,7 @@ class WithdrawBoundaryCharacterizationTest extends TestCase
         Schema::create('withdrawal_methods', function (Blueprint $table) {
             $table->id();
             $table->string('method_name');
-            $table->longText('method_fields')->nullable();
+            $table->text('method_fields')->nullable();
             $table->boolean('is_default')->default(false);
             $table->boolean('is_active')->default(true);
             $table->boolean('vendor_status')->default(true);
@@ -127,8 +127,8 @@ class WithdrawBoundaryCharacterizationTest extends TestCase
             $table->unsignedBigInteger('admin_id')->nullable();
             $table->decimal('amount', 40, 20)->default(0);
             $table->unsignedBigInteger('withdrawal_method_id')->nullable();
-            $table->longText('withdrawal_method_fields')->nullable();
-            $table->longText('transaction_note')->nullable();
+            $table->json('withdrawal_method_fields')->nullable();
+            $table->text('transaction_note')->nullable();
             $table->boolean('approved')->default(false);
             $table->string('request_method_type')->nullable();
             $table->timestamps();
@@ -314,7 +314,7 @@ class WithdrawBoundaryCharacterizationTest extends TestCase
         $this->assertSame([0.0, 120.0], $this->wallet());
         $row = DB::table('withdraw_requests')->sole();
         $this->assertSame([self::SELLER_ID, 100.0, self::METHOD_ID, 0, null], [(int) $row->seller_id, (float) $row->amount, (int) $row->withdrawal_method_id, (int) $row->approved, $row->transaction_note]);
-        $this->assertSame(['method_name' => 'Bank transfer', 'iban' => 'SA0380000000608010167519'], json_decode($row->withdrawal_method_fields, true));
+        $this->assertEquals(['method_name' => 'Bank transfer', 'iban' => 'SA0380000000608010167519'], json_decode($row->withdrawal_method_fields, true), 'MySQL keeps the keys of a JSON column in its own order');
     }
 
     public function test_v3_moves_a_partial_amount_to_pending_withdraw_and_records_the_same_amount_on_the_request(): void

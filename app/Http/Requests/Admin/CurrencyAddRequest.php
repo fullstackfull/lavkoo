@@ -48,9 +48,9 @@ class CurrencyAddRequest extends FormRequest
     public function messages(): array
     {
         $result = [
-            'name.required' => translate('Currency_name_is_required'),
-            'symbol.required' => translate('Currency_symbol_is_required'),
-            'code.required' => translate('Currency_code_is_required'),
+            'name.required' => translate('currency_name_is_required'),
+            'symbol.required' => translate('currency_symbol_is_required'),
+            'code.required' => translate('currency_code_is_required'),
         ];
 
         $currencyModel = getWebConfig(name: 'currency_model');

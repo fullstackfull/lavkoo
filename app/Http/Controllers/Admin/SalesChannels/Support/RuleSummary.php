@@ -29,7 +29,7 @@ final class RuleSummary
             translate('fulfillment_mode') => $this->enumLabel(FulfillmentMode::tryFrom((string) $rule->fulfillment_mode)?->labelKey(), $rule->fulfillment_mode),
             translate('execution_policy') => $this->enumLabel(ExecutionPolicy::tryFrom((string) $rule->execution_policy)?->labelKey(), $rule->execution_policy),
             translate('product') => $rule->product_id === null ? null : trim('#' . $rule->product_id . ' ' . ($products->get($rule->product_id)?->name ?? '')),
-            translate('sku') => $rule->sku,
+            translate('SKU') => $rule->sku,
             translate('stock_location') => $rule->inventory_location_id === null ? null : ($locations->get($rule->inventory_location_id) ?? '#' . $rule->inventory_location_id),
             translate('product_provider') => $rule->product_provider === null ? null : (ProviderCode::tryFrom($rule->product_provider)?->label() ?? $rule->product_provider),
             translate('country_code') => $rule->country,

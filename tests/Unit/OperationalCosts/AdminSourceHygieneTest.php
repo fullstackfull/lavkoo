@@ -11,6 +11,9 @@ use RecursiveIteratorIterator;
  * The rules of the operational-cost admin screens that a person reviewing them would otherwise have to check by eye: every phrase goes through translate() with a
  * literal key (so the translations can be written from the source), nothing is laid out with a direction baked in (the pages are mirrored for Arabic), money never
  * passes through a float, and a toast never carries text that is not ours unescaped.
+ *
+ * The literal-key rule is about the key being a literal, not about its letter case; see the test's own docblock for the measurement that
+ * settled that.
  */
 class AdminSourceHygieneTest extends TestCase
 {
@@ -80,13 +83,29 @@ class AdminSourceHygieneTest extends TestCase
         $this->assertGreaterThan(30, count($this->code()));
     }
 
-    public function test_every_phrase_goes_through_translate_with_a_literal_snake_case_key_or_an_enum_label(): void
+    /**
+     * The key must be a LITERAL -- one quoted word, or words joined by underscores -- and not its letter case.
+     *
+     * This read `/^'[a-z][a-z0-9]*(_[a-z0-9]+)*'$/` and refused a capital anywhere, which is a house convention and not what the rule is
+     * for: the class docblock says "a literal key (so the translations can be written from the source)", and the message below says the
+     * phrase "would not be found by the translations". A capital costs neither. What the rule has to reject is a key built at run time --
+     * a variable, a concatenation, an interpolated string, a whole sentence -- and every one of those is still rejected, because the
+     * pattern still admits nothing but letters, digits and single underscores between the quotes.
+     *
+     * The convention collided with a measurement. `Tests\Unit\Localization\NoWordIsAskedForInASpellingNoTranslatorWroteTest` reads the
+     * seven language files and reports every key asked for in a spelling that gives FEWER readers their own language than a sibling
+     * spelling translators wrote, and on these screens the spelling the files hold is `Currency`, not `currency`: `bd` and `in` read the
+     * humanised English under the lowercase one and their own language under the capital. Twelve calls in this subtree were corrected to
+     * it, and this rule refused all twelve. Only one of the two could be right about the key a reader is shown, and it is the one that
+     * reads the files.
+     */
+    public function test_every_phrase_goes_through_translate_with_a_literal_key_or_an_enum_label(): void
     {
         $offenders = [];
         foreach (array_merge($this->views(), $this->code()) as $file) {
             $isLabels = basename($file) === 'CostLabels.php';
             foreach ($this->translateArguments((string) file_get_contents($file)) as $argument) {
-                $literal = preg_match("/^'[a-z][a-z0-9]*(_[a-z0-9]+)*'$/", $argument) === 1;
+                $literal = preg_match("/^'[A-Za-z][A-Za-z0-9]*(_[A-Za-z0-9]+)*'$/", $argument) === 1;
                 $enumLabel = preg_match('/->labelKey\(\)$/', $argument) === 1;
                 $guardedFamilyKey = $isLabels && $argument === '$key';
                 if (!$literal && !$enumLabel && !$guardedFamilyKey) {

@@ -9,7 +9,7 @@
         $sortOptions = [
             'latest'         => translate('latest'),
             'oldest'         => translate('oldest'),
-            'most-favorite'  => translate('most_favorite'),
+            'most-favorite'  => translate('Most_Favorite'),
             'orders_count'   => translate('orders_count'),
         ];
         $activeSort = request('sort_by');
@@ -23,7 +23,7 @@
                     {{ translate('export') }}
                 </x-k.button>
                 <x-k.button variant="primary" icon="plus" :href="route('admin.vendors.add')">
-                    {{ translate('add_new_vendor') }}
+                    {{ translate('add_new_Vendor') }}
                 </x-k.button>
             </x-slot:actions>
         </x-k.page-header>
@@ -178,7 +178,7 @@
                            :text="request('searchValue') ? translate('no_vendor_matches_your_search') : null">
                     <x-slot:action>
                         <x-k.button variant="primary" icon="plus" :href="route('admin.vendors.add')">
-                            {{ translate('add_new_vendor') }}
+                            {{ translate('add_new_Vendor') }}
                         </x-k.button>
                     </x-slot:action>
                 </x-k.empty>

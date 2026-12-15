@@ -401,7 +401,7 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
     public function test_the_rewards_of_a_line_without_a_product_id_are_kept_and_the_others_are_shared_over_everything_the_order_holds(): void
     {
         Schema::table('order_details_rewards', static function (Blueprint $table): void {
-            $table->text('reward_details')->nullable();
+            $table->json('reward_details')->nullable();
         });
         DB::table('business_settings')->insert([
             ['type' => 'loyalty_point_status', 'value' => '1'], ['type' => 'loyalty_point_for_each_order', 'value' => '1'], ['type' => 'loyalty_point_item_purchase_point', 'value' => '10'],
@@ -980,14 +980,14 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
         }
         Schema::create('digital_product_authors', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('author_id');
+            $table->integer('product_id');
+            $table->integer('author_id');
             $table->timestamps();
         });
         Schema::create('digital_product_publishing_houses', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('publishing_house_id');
+            $table->integer('product_id');
+            $table->integer('publishing_house_id');
             $table->timestamps();
         });
     }

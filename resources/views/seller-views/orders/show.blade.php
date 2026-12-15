@@ -58,7 +58,7 @@
                             <thead>
                                 <tr>
                                     <th>{{ translate('product') }}</th>
-                                    <th style="width:130px">{{ translate('sku') }}</th>
+                                    <th style="width:130px">{{ translate('SKU') }}</th>
                                     <th class="sc-cell--num" style="width:60px">{{ translate('qty') }}</th>
                                     <th class="sc-cell--num" style="width:110px">{{ translate('unit') }}</th>
                                     <th class="sc-cell--num" style="width:110px">{{ translate('line') }}</th>

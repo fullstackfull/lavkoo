@@ -1,6 +1,6 @@
 @extends('layouts.vendor.app')
 
-@section('title', translate('Restock_Product_List'))
+@section('title', translate('restock_product_List'))
 
 @section('content')
     <div class="content container-fluid">

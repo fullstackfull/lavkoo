@@ -438,7 +438,7 @@ class MarketMessagingAccountTest extends TestCase
             $table->boolean('enabled')->default(false);
             $table->string('base_url')->nullable();
             $table->text('credentials')->nullable();
-            $table->text('settings')->nullable();
+            $table->json('settings')->nullable();
             $table->timestamps();
         });
 

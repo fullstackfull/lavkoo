@@ -41,7 +41,7 @@
                             <div>
                                 <div class="form-group">
                                     <div class="input-group">
-                                        <input id="searchLanguage" type="search" class="form-control" placeholder="{{ translate('Search_language...') }}">
+                                        <input id="searchLanguage" type="search" class="form-control" placeholder="{{ translate('Search_Language') }}">
                                         <div class="input-group-append search-submit">
                                             <button type="submit">
                                                 <i class="fi fi-rr-search"></i>

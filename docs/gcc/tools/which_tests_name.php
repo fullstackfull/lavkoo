@@ -292,6 +292,17 @@ echo "\n  ./vendor/bin/phpunit " . implode(' ', array_keys($hits)) . "\n";
 echo "\n  ./vendor/bin/phpunit " . implode(' ', $directories) . "\n";
 echo "\nA phpunit run that prints no `Tests:` line ran nothing, whatever it exited with.\n";
 
+// Both commands above run on SQLite, because phpunit.xml pins it with `<server name="DB_CONNECTION" value="sqlite"/>`, and a
+// <server> entry WINS over the environment. So `DB_CONNECTION=mysql ... ./vendor/bin/phpunit` is still SQLite, silently, and a
+// fixture-type change proved that way is not proved at all. On 2026-12-14 four runs of round 21 were recorded as MariaDB and had
+// run on SQLite; CI never had the bug (every MySQL job passes -c phpunit.mysql.xml, and
+// CiEveryTestDirectoryRunsOnARealEngineTest counts a job as a real-engine job only if it does), but nothing told a session the
+// same thing, so this tool now does. EXPECT_DB_DRIVER=mysql makes a run that fell back to SQLite fail instead of passing quietly.
+echo "\nOn a real engine -- a type, a width or a bound is only proved here:\n";
+echo "\n  DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=pharmacy_testing DB_USERNAME=<user> DB_PASSWORD=<password> \\\n";
+echo "    DB_STRICT_TESTS=1 EXPECT_DB_DRIVER=mysql ./vendor/bin/phpunit -c phpunit.mysql.xml " . implode(' ', array_keys($hits)) . "\n";
+echo "\nWithout `-c phpunit.mysql.xml` that run is SQLite whatever DB_CONNECTION says: phpunit.xml pins it.\n";
+
 /** @return string|null the class, trait, interface or enum this PHP source declares, if it declares one */
 function declaredNameIn(string $source): ?string
 {

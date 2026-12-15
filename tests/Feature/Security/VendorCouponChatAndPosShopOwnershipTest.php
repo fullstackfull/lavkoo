@@ -68,7 +68,7 @@ class VendorCouponChatAndPosShopOwnershipTest extends VendorPanelTestCase
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->text('message')->nullable();
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->boolean('sent_by_seller')->default(0);
             $table->boolean('seen_by_seller')->default(0);
             $table->boolean('seen_by_delivery_man')->default(0);

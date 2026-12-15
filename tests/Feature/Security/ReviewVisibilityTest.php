@@ -245,8 +245,8 @@ class ReviewVisibilityTest extends TestCase
         });
         Schema::create('digital_product_publishing_houses', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('publishing_house_id')->nullable();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('publishing_house_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->timestamps();
         });
 
@@ -286,13 +286,13 @@ class ReviewVisibilityTest extends TestCase
         Schema::create('stock_clearance_products', function (Blueprint $table) {
             $table->id();
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('user_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 16, 2)->default(0);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
     }

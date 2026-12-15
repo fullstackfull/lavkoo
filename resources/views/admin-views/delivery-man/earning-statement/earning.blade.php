@@ -31,7 +31,7 @@
                             <div class="card-body d-flex flex-column gap-2 align-items-center justify-content-center">
                                 <img src="{{ dynamicAsset('public/assets/back-end/img/aw.png') }}" width="48"
                                     class="mb-2" alt="">
-                                <h4 class="text-capitalize mb-2">{{ translate('total_earning') }}</h4>
+                                <h4 class="text-capitalize mb-2">{{ translate('total_Earning') }}</h4>
                                 <h2 class="business-analytics__title h1 fw-bold">
                                     {{ $totalEarn ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalEarn), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode()) }}
                                 </h2>

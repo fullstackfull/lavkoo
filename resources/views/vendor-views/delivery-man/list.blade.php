@@ -152,7 +152,7 @@
             </table>
 
             @if(count($deliveryMen)==0)
-                <x-k.empty icon="customers" :title="translate('no_delivery_man_found')"
+                <x-k.empty icon="customers" :title="translate('No_Deliveryman_Found')"
                            :text="request('search') ? null : translate('add_a_delivery_man_to_start_self_delivery')">
                     <x-slot:action>
                         <x-k.button variant="primary" icon="plus" :href="route('vendor.delivery-man.index')">

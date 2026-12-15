@@ -51,7 +51,7 @@
                         <div class="fs-12 text-muted">{{ translate('company_code_help') }}</div>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" for="party_name">{{ translate('company_name') }}</label>
+                        <label class="form-label" for="party_name">{{ translate('Company_Name') }}</label>
                         <input class="form-control" id="party_name" name="party_name" value="{{ old('party_name') }}" maxlength="160" required>
                     </div>
                     <div class="col-md-3">
@@ -71,7 +71,7 @@
                         <input class="form-control" type="date" id="period_end" name="period_end" value="{{ old('period_end') }}">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label" for="currency">{{ translate('currency') }}</label>
+                        <label class="form-label" for="currency">{{ translate('Currency') }}</label>
                         <input class="form-control" id="currency" name="currency" value="{{ old('currency') }}" maxlength="8" required dir="ltr">
                     </div>
                     <div class="col-md-3">

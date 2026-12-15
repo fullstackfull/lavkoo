@@ -84,7 +84,7 @@
                                 <div class="py-5">
                                     <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/empty-product.png') }}" width="64" alt="">
                                     <div class="mx-auto my-3 max-w-353px">
-                                        {{ translate('No_product_found') }}
+                                        {{ translate('No_Product_Found') }}
                                     </div>
                                 </div>
                             </div>

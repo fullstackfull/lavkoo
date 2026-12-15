@@ -55,13 +55,13 @@ class CouponAddRequest extends FormRequest
     public function messages(): array
     {
         $data = [
-            'coupon_bearer.required_if' => translate('coupon_bearer_is_required!'),
-            'seller_id.required_if' => translate('select_vendor_is_required!'),
-            'customer_id.required_if' => translate('select_customer_is_required!'),
-            'limit.required_if' => translate('limit_for_same_user_is_required!'),
-            'discount_type.required_if' => translate('discount_type_is_required!'),
-            'discount.required_if' => translate('discount_amount_is_required!'),
-            'min_purchase.required' => translate('minimum_purchase_is_required!'),
+            'coupon_bearer.required_if' => translate('coupon_bearer_is_required'),
+            'seller_id.required_if' => translate('select_vendor_is_required'),
+            'customer_id.required_if' => translate('select_customer_is_required'),
+            'limit.required_if' => translate('limit_for_same_user_is_required'),
+            'discount_type.required_if' => translate('discount_type_is_required'),
+            'discount.required_if' => translate('discount_amount_is_required'),
+            'min_purchase.required' => translate('minimum_purchase_is_required'),
         ];
 
         if (isset($this['discount_type']) && $this['discount_type'] == 'percentage' && empty($this['max_discount'])) {

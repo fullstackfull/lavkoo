@@ -29,7 +29,7 @@
                     @csrf
                     <input type="hidden" name="status" value="{{ $makerChecker ? 0 : 1 }}">
                     <span class="k-badge {{ $makerChecker ? 'k-badge--success' : '' }}">
-                        {{ $makerChecker ? translate('enabled') : translate('disabled') }}
+                        {{ $makerChecker ? translate('enabled') : translate('Disabled') }}
                     </span>
                     <button class="btn btn-sm {{ $makerChecker ? 'btn-outline-danger' : 'btn-primary' }}">
                         {{ $makerChecker ? translate('turn_off') : translate('turn_on') }}

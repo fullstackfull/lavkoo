@@ -156,14 +156,14 @@ class AdminRealTimeActivitiesTest extends TestCase
         });
         Schema::create('restock_products', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant')->nullable();
             $table->timestamps();
         });
         Schema::create('restock_product_customers', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('restock_product_id');
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id');
+            $table->integer('customer_id')->nullable();
             $table->timestamps();
         });
         Schema::create('chattings', static function (Blueprint $table): void {

@@ -147,7 +147,7 @@ class SellerController extends Controller
             'updated_at' => now()
         ]);
 
-        return response()->json(translate('Shop info updated successfully!'), 200);
+        return response()->json(translate('Shop_info_updated_successfully'), 200);
     }
 
     public function seller_info_update(Request $request):JsonResponse
@@ -382,7 +382,7 @@ class SellerController extends Controller
             'cm_firebase_token' => $request['cm_firebase_token'],
         ]);
 
-        return response()->json(['message' => translate('successfully updated!')], 200);
+        return response()->json(['message' => translate('successfully_updated')], 200);
     }
 
     public function account_delete(Request $request):JsonResponse

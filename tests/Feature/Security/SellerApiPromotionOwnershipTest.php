@@ -283,7 +283,7 @@ class SellerApiPromotionOwnershipTest extends TestCase
             $table->boolean('status')->default(true);
             $table->boolean('request_status')->default(true);
             $table->string('product_type')->default('physical');
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->string('thumbnail')->nullable();
             $table->decimal('unit_price', 16, 2)->default(0);
             $table->integer('current_stock')->default(0);
@@ -299,7 +299,7 @@ class SellerApiPromotionOwnershipTest extends TestCase
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         $this->createSellerApiTable('reviews', function (Blueprint $table) {
             $table->unsignedBigInteger('product_id')->nullable();
@@ -315,9 +315,9 @@ class SellerApiPromotionOwnershipTest extends TestCase
         });
         $this->createSellerApiTable('stock_clearance_setups', function (Blueprint $table) {
             $table->string('setup_by');
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
-            $table->integer('is_active')->default(1);
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
+            $table->boolean('is_active')->default(1);
             $table->string('discount_type')->default('product_wise');
             $table->decimal('discount_amount', 10, 2)->default(0);
             $table->string('offer_active_time')->nullable();
@@ -329,13 +329,13 @@ class SellerApiPromotionOwnershipTest extends TestCase
         });
         $this->createSellerApiTable('stock_clearance_products', function (Blueprint $table) {
             $table->string('added_by');
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->integer('is_active')->default(1);
+            $table->integer('user_id')->nullable();
+            $table->boolean('is_active')->default(1);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 10, 2)->default(0);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
     }

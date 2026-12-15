@@ -6,7 +6,7 @@
     use App\Services\SellerCenter\Lists\InventoryList;
 
     $columns = [
-        ['key' => 'sku', 'label' => translate('sku'), 'width' => 130, 'sortable' => true],
+        ['key' => 'sku', 'label' => translate('SKU'), 'width' => 130, 'sortable' => true],
         ['key' => 'product', 'label' => translate('product'), 'sortable' => true],
         ['key' => 'available', 'label' => translate('available'), 'width' => 90, 'num' => true, 'sortable' => true],
         ['key' => 'reserved', 'label' => translate('reserved'), 'width' => 90, 'num' => true],

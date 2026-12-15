@@ -54,7 +54,7 @@
                                 </label>
                                 <textarea class="form-control" name="description" rows="6"
                                           placeholder="{{translate('write_description').'...'}}" data-maxlength="150"
-                                          data-required-msg="{{ translate('description_is_required') }}"
+                                          data-required-msg="{{ translate('Description_is_required') }}"
                                           required></textarea>
                                 <div class="d-flex justify-content-end">
                                     <span class="text-body-light">0/150</span>

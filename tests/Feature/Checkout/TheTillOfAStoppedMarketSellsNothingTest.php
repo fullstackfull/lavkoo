@@ -105,7 +105,7 @@ class TheTillOfAStoppedMarketSellsNothingTest extends ApiAddressTestCase
     private function createTillTables(): void
     {
         Schema::table('sellers', static function (Blueprint $table): void {
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
         });
 
         Schema::create('wallet_transactions', static function (Blueprint $table): void {

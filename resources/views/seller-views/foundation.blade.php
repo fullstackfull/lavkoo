@@ -190,7 +190,7 @@
                             <x-sc.button variant="ghost">{{ translate('ghost') }}</x-sc.button>
                             <x-sc.button variant="danger">{{ translate('danger') }}</x-sc.button>
                             <x-sc.button variant="primary" loading>{{ translate('saving') }}…</x-sc.button>
-                            <x-sc.button variant="secondary" disabled>{{ translate('disabled') }}</x-sc.button>
+                            <x-sc.button variant="secondary" disabled>{{ translate('Disabled') }}</x-sc.button>
                         </div>
                         <x-sc.field :label="translate('selling_price')" required :help="translate('no_decimal_places_in_syp')">
                             <x-sc.input type="number" num suffix="SYP" value="417000" />

@@ -20,7 +20,7 @@
             <form action="{{ route('admin.third-party.social-media-chat.update',['whatsapp']) }}" method="post">
                 @csrf
                 <div class="card-header px-20 py-3">
-                    <h2>{{ translate('Social Media Chat') }}</h2>
+                    <h2>{{ translate('social_media_chat') }}</h2>
                     <p class="mb-0 fs-12">
                         {{ translate('setup_social_media_chatting_feature_for_customer_easy_to_talk_to_you') }}.
                     </p>

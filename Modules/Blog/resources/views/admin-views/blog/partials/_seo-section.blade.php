@@ -4,7 +4,7 @@
             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                 <div>
                     <h3 class="mb-1">
-                        {{ translate('Seo_section') }}
+                        {{ translate('seo_section') }}
                         <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
                               data-bs-title="{{ translate('add_meta_titles_descriptions_and_images_for_blogs').', '.translate('this_will_help_more_people_to_find_them_on_search_engines_and_see_the_right_details_while_sharing_on_other_social_platforms') }}">
                             <i class="fi fi-sr-info"></i>

@@ -38,7 +38,7 @@ class AttributeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => translate('the_name_field_is_required!'),
+            'name.required' => translate('The_name_field_is_required'),
         ];
     }
 

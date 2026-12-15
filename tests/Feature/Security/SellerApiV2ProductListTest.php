@@ -38,7 +38,7 @@ class SellerApiV2ProductListTest extends TestCase
             $table->boolean('status')->default(true);
             $table->boolean('request_status')->default(true);
             $table->string('product_type')->default('physical');
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->string('thumbnail')->nullable();
             $table->decimal('unit_price', 16, 2)->default(0);
             $table->decimal('purchase_price', 16, 2)->default(0);
@@ -74,7 +74,7 @@ class SellerApiV2ProductListTest extends TestCase
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
 
         $product = fn (int $id, int $userId, string $addedBy, float $purchasePrice) => DB::table('products')->insert([

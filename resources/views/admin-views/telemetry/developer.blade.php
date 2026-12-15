@@ -45,7 +45,7 @@
             </div>
             <div class="dev-surface__figure">
                 <span class="k-num">{{ number_format($manifest['summary']['public']) }}</span>
-                <small>{{ translate('public') }}</small>
+                <small>{{ translate('Public') }}</small>
             </div>
             <div class="dev-surface__figure">
                 <span class="k-num">{{ count($manifest['summary']['by_version']) }}</span>

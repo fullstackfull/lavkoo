@@ -121,14 +121,14 @@ class StorefrontStopBrowsingTest extends ApiAddressTestCase
         });
         Schema::create('restock_products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant')->nullable();
             $table->timestamps();
         });
         Schema::create('restock_product_customers', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('restock_product_id');
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id');
+            $table->integer('customer_id')->nullable();
             $table->string('variant')->nullable();
             $table->timestamps();
         });
@@ -139,13 +139,13 @@ class StorefrontStopBrowsingTest extends ApiAddressTestCase
         });
         Schema::create('digital_product_authors', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('author_id');
-            $table->unsignedBigInteger('product_id');
+            $table->integer('author_id');
+            $table->integer('product_id');
         });
         Schema::create('digital_product_publishing_houses', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('publishing_house_id');
-            $table->unsignedBigInteger('product_id');
+            $table->integer('publishing_house_id');
+            $table->integer('product_id');
         });
     }
 

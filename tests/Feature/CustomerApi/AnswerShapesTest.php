@@ -91,7 +91,7 @@ class AnswerShapesTest extends ApiAddressTestCase
     {
         if (!Schema::hasColumn('users', 'referred_by')) {
             Schema::table('users', static function (Blueprint $table): void {
-                $table->unsignedBigInteger('referred_by')->nullable();
+                $table->integer('referred_by')->nullable();
             });
         }
 
@@ -113,7 +113,7 @@ class AnswerShapesTest extends ApiAddressTestCase
         Schema::dropIfExists('notification_seens');
         Schema::create('notification_seens', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('notification_id')->nullable();
+            $table->integer('notification_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->unsignedBigInteger('vendor_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();

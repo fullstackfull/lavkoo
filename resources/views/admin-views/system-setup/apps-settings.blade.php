@@ -76,8 +76,8 @@
                                             <label class="form-label mb-0 text-capitalize" for="">{{ translate('minimum_user_app_version_for_force_update') }} ({{ translate('android') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
-                                                      aria-label="{{ translate('define_the_minimum_Android_app_version_for_best_user_experience.') .' '. translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app.') }}"
-                                                      data-bs-title="{{ translate('define_the_minimum_Android_app_version_for_best_user_experience.') .' '. translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app.') }}">
+                                                      aria-label="{{ translate('define_the_minimum_Android_app_version_for_best_user_experience') .' '. translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app.') }}"
+                                                      data-bs-title="{{ translate('define_the_minimum_Android_app_version_for_best_user_experience') .' '. translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app.') }}">
                                                         <i class="fi fi-sr-info"></i>
                                                     </span>
                                             </label>
@@ -91,8 +91,8 @@
                                             <label class="form-label mb-0 text-capitalize" for="">{{ translate('download_URL_for_user_app') }} ({{ translate('Android') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
-                                                      aria-label="{{ translate('add_the_Android_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app.') }}"
-                                                      data-bs-title="{{ translate('add_the_Android_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app.') }}">
+                                                      aria-label="{{ translate('add_the_Android_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app') }}"
+                                                      data-bs-title="{{ translate('add_the_Android_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app') }}">
                                                         <i class="fi fi-sr-info"></i>
                                                 </span>
                                             </label>
@@ -134,8 +134,8 @@
                                                 {{ translate('minimum_user_app_version_for_force_update') }} ({{ translate('ios') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
-                                                      aria-label="{{ translate('define_the_minimum_iOS_app_version_for_best_user_experience.').' '. translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app.') }}"
-                                                      data-bs-title="{{ translate('define_the_minimum_iOS_app_version_for_best_user_experience.').' '. translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app.') }}">
+                                                      aria-label="{{ translate('define_the_minimum_iOS_app_version_for_best_user_experience').' '. translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app.') }}"
+                                                      data-bs-title="{{ translate('define_the_minimum_iOS_app_version_for_best_user_experience').' '. translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app.') }}">
                                                         <i class="fi fi-sr-info"></i>
                                                 </span>
                                             </label>
@@ -151,8 +151,8 @@
                                                 {{ translate('download_URL_For_user_App') }} ({{ translate('ios') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
-                                                      aria-label="{{ translate('add_the_iOS_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app.') }}"
-                                                      data-bs-title="{{ translate('add_the_iOS_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app.') }}">
+                                                      aria-label="{{ translate('add_the_iOS_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app') }}"
+                                                      data-bs-title="{{ translate('add_the_iOS_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app') }}">
                                                         <i class="fi fi-sr-info"></i>
                                                 </span>
                                             </label>

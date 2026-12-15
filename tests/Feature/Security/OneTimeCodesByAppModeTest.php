@@ -172,8 +172,8 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
             $table->id();
             $table->string('phone_or_email')->nullable();
             $table->text('token')->nullable();
-            $table->integer('otp_hit_count')->default(0);
-            $table->integer('is_temp_blocked')->default(0);
+            $table->tinyInteger('otp_hit_count')->default(0);
+            $table->boolean('is_temp_blocked')->default(0);
             $table->dateTime('temp_block_time')->nullable();
             $table->dateTime('expires_at')->nullable();
             $table->timestamps();
@@ -183,8 +183,8 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
             $table->string('identity')->nullable();
             $table->string('token')->nullable();
             $table->string('user_type')->default('customer');
-            $table->integer('otp_hit_count')->default(0);
-            $table->integer('is_temp_blocked')->default(0);
+            $table->tinyInteger('otp_hit_count')->default(0);
+            $table->boolean('is_temp_blocked')->default(0);
             $table->dateTime('temp_block_time')->nullable();
             $table->dateTime('expires_at')->nullable();
             $table->timestamps();

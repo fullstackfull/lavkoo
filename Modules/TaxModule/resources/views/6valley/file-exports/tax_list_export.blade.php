@@ -6,10 +6,10 @@
         <table>
             <thead>
             <tr>
-                <th>{{ translate('Filter_Criteria') }}</th>
+                <th>{{ translate('filter_Criteria') }}</th>
                 <th></th>
                 <th>
-                    {{ translate('Search_Bar_Content')  }}: {{ $data['search'] ?? translate('N/A') }}
+                    {{ translate('search_Bar_Content')  }}: {{ $data['search'] ?? translate('N/A') }}
                 </th>
                 <th></th>
             </tr>

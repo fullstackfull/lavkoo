@@ -61,7 +61,7 @@
                                             {{ translate('driving_License') }}
                                         </option>
                                         <option value="nid" {{ $deliveryMan['identity_type'] == 'nid' ? 'selected' : ''}}>
-                                            {{ translate('nid') }}
+                                            {{ translate('NID') }}
                                         </option>
                                         <option value="company_id" {{ $deliveryMan['identity_type'] == 'company_id' ? 'selected' : ''}}>
                                             {{ translate('company_ID') }}

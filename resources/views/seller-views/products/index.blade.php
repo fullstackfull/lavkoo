@@ -5,7 +5,7 @@
 @php
     $columns = [
         ['key' => 'product', 'label' => translate('product'), 'sortable' => true],
-        ['key' => 'sku', 'label' => translate('sku'), 'width' => 130],
+        ['key' => 'sku', 'label' => translate('SKU'), 'width' => 130],
         ['key' => 'brand', 'label' => translate('brand'), 'width' => 90, 'priority' => 'md'],
         ['key' => 'category', 'label' => translate('category'), 'width' => 120, 'priority' => 'md'],
         ['key' => 'price', 'label' => translate('price'), 'width' => 110, 'num' => true, 'sortable' => true],

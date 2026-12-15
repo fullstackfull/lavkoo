@@ -27,7 +27,7 @@
                         <label class="form-label mb-2" for="">
                             {{ translate('Approval_Note') }} <span class="text-danger">*</span>
                         </label>
-                        <textarea name="approved_note" id="" class="form-control" rows="3" placeholder="{{ translate('Please_write_the_approve_reason..') }}" required></textarea>
+                        <textarea name="approved_note" id="" class="form-control" rows="3" placeholder="{{ translate('please_write_the_approve_reason') }}" required></textarea>
                     </div>
                     @endif
 

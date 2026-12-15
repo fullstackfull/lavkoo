@@ -298,7 +298,7 @@
                                     </span>
                                 </div>
                             </div>
-                            <p class="text-muted">{{ translate('Upload_a_short_preview.') }}</p>
+                            <p class="text-muted">{{ translate('Upload_a_short_preview') }}</p>
                         </div>
                         <div class="image-uploader">
                             <input type="file" name="preview_file" class="image-uploader__zip" id="input-file" data-max-size="{{ getFileUploadMaxSize(type: 'file')  }}">

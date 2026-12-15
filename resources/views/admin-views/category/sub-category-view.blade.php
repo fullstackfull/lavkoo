@@ -68,7 +68,7 @@
                                 <thead>
                                 <tr>
                                     <th>{{ translate('SL') }}</th>
-                                    <th>{{ translate('icon') }}</th>
+                                    <th>{{ translate('Icon') }}</th>
                                     <th>{{ translate('Sub_Category_Name') }}</th>
                                     <th>{{ translate('Main_Category_Name') }}</th>
                                     <th class="text-center">{{ translate('priority') }}</th>

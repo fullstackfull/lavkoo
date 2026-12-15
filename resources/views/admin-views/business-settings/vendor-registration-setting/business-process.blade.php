@@ -68,7 +68,7 @@
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
-                                    <textarea class="form-control" name="sub_title" rows="1" placeholder="{{translate('enter_sub_title')}}" data-maxlength="160"  data-required-msg="{{ translate('description_is_required') }}" required>{{$businessProcess?->sub_title}}</textarea>
+                                    <textarea class="form-control" name="sub_title" rows="1" placeholder="{{translate('enter_sub_title')}}" data-maxlength="160"  data-required-msg="{{ translate('Description_is_required') }}" required>{{$businessProcess?->sub_title}}</textarea>
                                     <div class="d-flex justify-content-end">
                                         <span class="text-body-light">0/160</span>
                                     </div>

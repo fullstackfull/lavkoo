@@ -19,7 +19,7 @@
                     @csrf
                     <input type="hidden" name="status" value="{{ $zoneShippingEnabled ? 0 : 1 }}">
                     <span class="k-badge {{ $zoneShippingEnabled ? 'k-badge--success' : '' }}">
-                        {{ $zoneShippingEnabled ? translate('enabled') : translate('disabled') }}
+                        {{ $zoneShippingEnabled ? translate('enabled') : translate('Disabled') }}
                     </span>
                     <button class="btn btn-sm {{ $zoneShippingEnabled ? 'btn-outline-danger' : 'btn-primary' }}">
                         {{ $zoneShippingEnabled ? translate('turn_off') : translate('turn_on') }}

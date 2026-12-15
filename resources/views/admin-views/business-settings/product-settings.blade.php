@@ -87,7 +87,7 @@
                                                 data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-brand-off.png') }}"
                                                 data-on-title = "{{ translate('Do_You_Want_to_Show_Brands') . '?' }}"
                                                 data-off-title = "{{ translate('Do_You_Want_to_Hide_Brands') . '?' }}"
-                                                data-on-message = "<p>{{ translate('If_enabled_customers_can_see_brands_and_they_can_browse_and_search_for_products_from_each_brand_inside_any_shop.') }}</p>"
+                                                data-on-message = "<p>{{ translate('if_enabled_customers_can_see_brands_and_they_can_browse_and_search_for_products_from_each_brand_inside_any_shop') }}</p>"
                                                 data-off-message = "<p>{{ translate('if_disabled_brand_section_will_be_hidden_from_the_customer_app_and_website') }}</p>"
                                                 data-on-button-text="{{ translate('turn_on') }}"
                                                 data-off-button-text="{{ translate('turn_off') }}">

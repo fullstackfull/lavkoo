@@ -34,7 +34,7 @@
                 <div class="col-xl-6">
                     <x-k.card :title="$card['label']">
                         <x-slot:actions>
-                            <x-k.badge :tone="$card['enabled'] ? 'success' : 'neutral'">{{ $card['enabled'] ? translate('enabled') : translate('disabled') }}</x-k.badge>
+                            <x-k.badge :tone="$card['enabled'] ? 'success' : 'neutral'">{{ $card['enabled'] ? translate('enabled') : translate('Disabled') }}</x-k.badge>
                             @if (!$card['dispatchEnabled'])
                                 <x-k.badge tone="neutral">{{ translate('dispatch_off') }}</x-k.badge>
                             @elseif ($card['dryRun'])

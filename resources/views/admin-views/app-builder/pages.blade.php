@@ -118,7 +118,7 @@
                                             {{ translate('the_website_and_the_app_both_show_this_page') }}
                                         </label>
                                     </div>
-                                    <button type="submit" class="btn btn-primary w-100">{{ translate('add_page') }}</button>
+                                    <button type="submit" class="btn btn-primary w-100">{{ translate('Add_Page') }}</button>
                                 </form>
                             @else
                                 <p class="text-muted mb-0">{{ translate('you_do_not_have_permission_to_edit_a_theme') }}</p>

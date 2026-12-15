@@ -42,9 +42,9 @@
                         <dd class="col-sm-8" dir="ltr">{{ $contract->provider_code }}</dd>
                         <dt class="col-sm-4">{{ translate('contract_reference') }}</dt>
                         <dd class="col-sm-8">{{ $contract->reference ?? '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('currency') }}</dt>
+                        <dt class="col-sm-4">{{ translate('Currency') }}</dt>
                         <dd class="col-sm-8">{{ $contract->currency }}</dd>
-                        <dt class="col-sm-4">{{ translate('validity') }}</dt>
+                        <dt class="col-sm-4">{{ translate('Validity') }}</dt>
                         <dd class="col-sm-8 k-num">{{ $contract->effective_from->toDateString() }} → {{ $contract->effective_to?->toDateString() ?? translate('open_ended') }}</dd>
                         <dt class="col-sm-4">{{ translate('books_of') }}</dt>
                         <dd class="col-sm-8">@include('admin-views.operational-costs.partials._seller', ['seller' => $contract->seller_id])</dd>
@@ -101,7 +101,7 @@
                 <table class="k-table">
                     <thead><tr>
                         <th>{{ translate('service') }}</th><th>{{ translate('calculation_method') }}</th><th>{{ translate('figures') }}</th><th>{{ translate('conditions') }}</th>
-                        <th class="k-table__num">{{ translate('priority') }}</th><th>{{ translate('validity') }}</th>@if ($isDraft)<th></th>@endif
+                        <th class="k-table__num">{{ translate('priority') }}</th><th>{{ translate('Validity') }}</th>@if ($isDraft)<th></th>@endif
                     </tr></thead>
                     <tbody>
                     @forelse ($rules as $rule)
@@ -149,7 +149,7 @@
                 <x-k.card :title="translate('versions_of_this_contract')" :padded="false">
                     <div class="k-table-wrap table-responsive">
                         <table class="k-table">
-                            <thead><tr><th>{{ translate('version') }}</th><th>{{ translate('status') }}</th><th>{{ translate('validity') }}</th></tr></thead>
+                            <thead><tr><th>{{ translate('version') }}</th><th>{{ translate('status') }}</th><th>{{ translate('Validity') }}</th></tr></thead>
                             <tbody>
                             @foreach ($versions as $version)
                                 <tr @if ($version->id === $contract->id) aria-current="true" @endif>

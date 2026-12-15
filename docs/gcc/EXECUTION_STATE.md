@@ -8,7 +8,7 @@ repository, without asking for approval per feature or per technical decision. F
 production deploy, production data, real balance migration, activating a country before G0 closes, weakening a security
 or financial control. A pending owner decision stops its own task, never the project.
 
-**`main` of record: `47b612a9`** — round 19, pull request [228](https://github.com/fullstackfull/lavkoo/pull/228), merged
+**`main` of record: `1a47e320`** — round 20, pull request [229](https://github.com/fullstackfull/lavkoo/pull/229), merged
 2026-12-13. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
 `tests/Unit/Ci/TheHubAndStatusDescribeTodayTest` reads it and goes red unless `docs/gcc/README.md`'s opening and the "What is true
 today" section of `docs/gcc/STATUS.md` name the same head: the commit that records a merge is therefore the commit that updates all
@@ -15365,3 +15365,917 @@ have now read `cancelled`, each superseded by the next push.
 Stating it so it cannot go stale again: **the run to read is whichever one is on the branch's current head**, and no claim
 that a particular commit is the final one survives the next push. The round merges on the evidence of a run that completes,
 and the tree it measures must be the one that merges.
+
+## Round 21, first pass — the record names the head it merged (round 20's merge, pull request 229)
+
+**Round 20 is on `main`.** Merge commit **`1a47e320f9839301e60bc81da25cc876f43f98b2`**, parents `47b612a9` (the previous `main`) and
+`9600aaf1` (the branch), pushed and the ref read back from GitHub as equal to local. GitHub records pull request
+[229](https://github.com/fullstackfull/lavkoo/pull/229) as merged at 2026-12-14T22:25:38Z with that commit. 104 commits, 320 files,
++56,749/-1,109, twenty-four passes.
+
+**The check that makes it a true merge rather than a hopeful one:** `git diff --stat <branch> HEAD` after the merge was **empty**. The
+tree `main` received is byte for byte the tree CI measured, so the run below is evidence about `main` and not only about a branch that
+once resembled it.
+
+**What it was merged on.** Run [49385520486](https://github.com/fullstackfull/lavkoo/actions/runs/49385520486) on `9600aaf1` --
+**62 jobs green**, two deliberate skips (the release-package rehearsal and the storefront-flag measurement), and one failure,
+`Deployment overlay (artifact, deploys nothing)`, which is OWNER_DECISION_REGISTER section 0 row 12 and cannot go green on any pull
+request until a pilot deployment moves `PILOT_BASELINE`. It already carried its one comment on the pull request and was not
+re-reported. The two jobs that were the only instrument able to see card #309's key-order red were both green on the fix:
+`Fulfillment + security tests, MySQL 8` (job 151995787368) at **8,128 tests / 78,409 assertions / 0 failures / 12 skipped**, and
+`Fulfillment, security and customer tests, MySQL 8` (job 151995787550) at **7,378 tests / 30,007 assertions / 0 failures / 12 skipped**.
+The same two jobs on `8d053cc5` had exactly one failure each, that test.
+
+**It was the round's FIRST completed run.** The fourteen before it each read `cancelled`, every one superseded by the next push --
+`e0a481ca`, `7d63da80`, `643ff5e3`, `d44532df`, `ce58a497`, `1d1bd43b`, `29ce1b86`, `a5b103c9`, `1165604d`, `f2137be9`, `6bcec74f`,
+`8d053cc5`, `a681f666`, `73e09964`. A job can still fail before its run is cancelled, which is the only reason `a5b103c9`'s two MySQL 8
+failures were ever reported, and so the only reason card #309 was found at all. **The lesson this round paid for twice: a round's
+closing work -- the handoff, this record and any last fix -- belongs in ONE push, and after it nothing is pushed until the run
+reports.** Stating it about the branch's head rather than about a SHA, because `a681f666` called itself the round's last commit and my
+own next two pushes falsified it.
+
+**`main`'s own red, and where it is measured.** The run `main` took on `47b612a9`
+([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red on seven required jobs, every one of them on
+the same single assertion, `NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`, fixed in the
+hundred and forty-fourth pass. Round 20 carries that fix, so `main`'s run on `1a47e320`
+([49408436527](https://github.com/fullstackfull/lavkoo/actions/runs/49408436527)) is where it clears or does not. **It cleared.** That
+run completed on 2026-12-14 with 60 jobs successful, 5 skipped and no failure of any kind -- the storefront, marketplace and
+fulfillment jobs on both engines among them, which are the seven that were red -- so the assertion passes on `main` and not only on
+the branch that fixed it. A head read from GitHub and a run read job by job, in that order: the figures above are the job counts the
+API returned, not a colour read off a badge.
+
+**Why this pass exists at all.** `TheHubAndStatusDescribeTodayTest` reads the record, not git: a merge moves no figure, no round and no
+refusal, so every other check in this programme stays green while the two documents a session opens first describe the head before the
+merge. That is the failure the owner has named as unacceptable -- a reader who believes a stale head re-lands work already on `main` --
+and it is why the guard requires the declared head to appear in the pass that records its merge, never on its own. The figures were
+re-read rather than copied: `count.php` still prints **359 requirements, 1,775 criteria, 1,583 MET, 114 CODED, 78 MISSING**, in code
+1,697 of 1,775 (96%), proven 1,583 of 1,775 (89%) -- a merge moves none of them, which is the point.
+
+## Round 21, second pass — the inline census's `json` group closes, and what it cost to measure (card #310)
+
+**What the group was.** `InlineTablesDoNotDivergeFurtherFromProductionTest` has carried, since 2026-12-05, a census of the tables a
+single test file builds inline in its own `Schema::create`: 316 divergences from production's declared types over 116 files, each
+file's count a ceiling. One of its four named groups was **31 `text` and 1 `longText` where production declares `json`**. Production
+validates a `json` column; a `text` takes anything, so a fixture of that shape lets a test build a row production would refuse.
+
+**Measured first, with the scanner, not grep.** `ColumnTypeFidelity::divergencesIn('tests', <not tests/Support>)` filtered to the rows
+whose production type is of kind `json`: **32 declarations, over 20 files and 19 distinct columns**, the widest being
+`withdraw_requests.withdrawal_method_fields` (5 files), `chattings.attachment` and `reviews.attachment` (3 each), then
+`order_edit_histories.order_due_payment_info`, `integration_settings.settings`, `vendor_withdraw_method_infos.method_info`,
+`shops.setup_guide` and `shops.setup_guide_app` (2 each). Thirty-one were `->text(...)`, one `->longText(...)`, and **all 32 were
+already `->nullable()`**, so no row's nullability changed with its type. *Correction to the card, which said 23 files: it is 20. The
+figure came from counting headings in a per-file listing rather than from the scanner's own `count`.*
+
+**The change.** Each of the 32 declarations now reads `$table->json('<column>')->nullable()`, written at its own file and line, every
+one asserted to hold the exact `->text('<column>')` or `->longText('<column>')` it replaced -- not a `sed` over the tree, because the
+same column name appears in files where production does NOT declare `json` (`refund_requests.payment_info` is cast `string` and takes
+the bare word `'wallet'`; `offline_payments.payment_info` is the `json` one).
+
+**The engine is the instrument, and it was checked before it was trusted.** This container's only server is MariaDB 10.11
+(`/usr/sbin/mysqld` is a symlink to `mariadbd`), which declares a `json` column as `longtext ... CHECK (json_valid(...))`. By hand on
+that server: `INSERT ... VALUES ('{"a":1}')` is accepted and `INSERT ... VALUES ('wallet')` is refused with
+`ERROR 4025 (23000): CONSTRAINT 't.payload' failed`. So a run against it proves what the fixtures now accept. The **56 test files that
+build or inherit the 20** -- the 18 concrete files, plus every subclass of `VendorPanelTestCase` and `OrderNotificationTestCase`, whose
+declarations their children inherit -- were run with `DB_CONNECTION=mysql DB_STRICT_TESTS=1`: 1,122 tests, 9,305
+assertions, 0 failures. **That run was SQLite, not the engine** -- `phpunit.xml` pins the driver and the pin wins over the
+environment; the sixth pass below says how that was found and gives the figure the engine printed. The hand-run `ERROR 4025`
+above is unaffected: it was typed into the `mysql` client, not into phpunit.
+
+**What moved in the census.** `DIVERGENCES_TODAY` 316 -> 284. Twelve rows came down (`SellerProductOwnershipTest` 40 -> 39,
+`OrderNotificationTestCase` 9 -> 6, `SellerApiOrderScopingTest` 8 -> 7, `StorefrontStopContinuityTest` 6 -> 3,
+`StorefrontByIdReadsTest` and `WithdrawBoundaryCharacterizationTest` 6 -> 5, `VendorOrderEditProductsTest` 5 -> 4,
+`VendorPanelTestCase` 4 -> 1, `VendorWithdrawClosePostTest` 4 -> 3, `SellerApiPayoutOwnershipTest` and
+`SellerWorkContinuesWhileAMarketIsStoppedTest` 3 -> 1, `VendorWithdrawOwnershipTest` 2 -> 1) and **eight rows left it entirely**,
+each file having diverged in nothing but a `json` column: `ProductCopyToCountryTest`, `CustomerOrderEditPayDueAmountTest`,
+`VendorShopOwnershipTest`, `ApiDuePaymentOwnershipTest`, `ProviderAndAccountCountryTest`, `MarketMessagingAccountTest`,
+`SellerApiDeliveryManOwnershipTest` and `VendorCouponChatAndPosShopOwnershipTest`. The census is 116 rows -> 108, so the floor
+`FILES_WITH_A_DIVERGENCE_AT_LEAST = 100` still holds and was not touched; `INLINE_DECLARATIONS_AT_LEAST = 6000` is about how much the
+scan reads, which a type change does not move.
+
+**The cost the group carries, written into the guard's own docblock.** A `json` column does not keep an object's keys in the order they
+were written: MySQL 8 sorts them by length and then by value, while SQLite's `json` is TEXT and MariaDB's a checked LONGTEXT, so both
+keep the bytes. An assertion comparing a decoded object with a literal therefore passes on two engines and fails on the third -- which
+is the whole of round 20's one CI red, `SellerStatusAccessTest::test_an_approved_seller_signing_in_on_the_app_is_given_the_setup_guide`
+on `shops.setup_guide_app` (job 151756523708 of run 49318815231), where `'add_new_product' => 0` moved from second place to fourth.
+The docblock now states the rule the group leaves behind: **a test that reads one of these columns sorts the keys or names them one at
+a time, and may not assert a whole object in a written order.** Twenty files' fixtures just became able to produce that failure, so the
+rule is recorded where the next person to widen the group will read it, not only in this history.
+
+**Checked.** The census guard itself: 3 tests, 7 assertions, 0 failures. Tooth: put `->text('setup_guide')` back in one file and
+`test_no_file_diverges_from_production_more_than_its_census_row_allows` fails with `VendorShopOwnershipTest.php: 1 now, 0 allowed`;
+restore it and the guard is green again -- so the 284 is measured from the tree, not declared.
+
+**The group cannot reopen quietly, and that is the same tooth.** The guard reads `self::CENSUS[$file] ?? 0`, so a file with no row is
+allowed no divergence at all. The eight files that left the census are therefore held at zero by the guard itself, and a new test file
+that declares `text` where production declares `json` fails for the same reason -- which is exactly what the tooth above measured, on a
+file whose row had just been deleted. Nothing further is needed to hold the group closed.
+
+## Round 21, third pass — the first line a reader sees was read by nothing
+
+`TheHubAndStatusDescribeTodayTest` was written on 2026-12-08 because the two documents a session opens first had gone materially
+stale, and it has six properties: the figures are the counter's, both documents name the newest round, neither says nothing is
+merged, no prose carries a pull-request count, the history stays, and the head they name is the head the record declares. All six
+read the section headed `## What is true today` and the hub's opening.
+
+**STATUS.md's own first paragraph, three lines above that section, was read by none of them.** On 2026-12-14 it said:
+
+> **Last update:** 2026-12-08. [...] **Rounds 14 to 18 are merged into `main`** and round 19 is open.
+
+Five rounds and six days stale, while the section immediately below it correctly said seven rounds and `1a47e320`. The opening is
+what a reader reads first, and this programme's own rule for that section -- "the one place where going quietly stale is
+indistinguishable from lying" -- applies to the line above it with more force, not less.
+
+The opening now reads "**Rounds 14 to 20 are merged into `main`** and round 21 is open", and it says which lines are checked and
+which are not, so the next reader knows. A seventh property was added to the guard:
+`test_the_status_opening_names_the_newest_round_as_well_as_the_section()`, with `statusOpening()` -- everything above the section --
+beside the existing `todaySection()`. Tooth: put the stale sentence back and exactly that test fails; restore it and the guard is
+green at **12 tests, 218 assertions, 0 failures**.
+
+What it does and does not ask: that the opening NAMES the newest round, by the same mechanism as the section, which is the smallest
+check that would have caught this. It does not read the rest of the sentence -- "Rounds 14 to 20" is prose a reader must still write
+truthfully -- because a guard that tried to parse a range would be a second counter, and this programme has one.
+
+## Round 21, fourth pass — the census's largest group closes, and the production shape it leaves behind (card #312)
+
+**What was measured.** The inline census's largest group, read from the scanner and not from the 2026-12-05 bullets: **88
+declarations over 28 files and 23 columns** where a test's own `Schema::create` says `unsignedBigInteger` and production says a
+plain four-byte `integer`. Every one of the 23 is a foreign key or a reference -- `stock_clearance_products.product_id` and
+`.setup_id` 8 sites each, `users.referred_by` 8, `digital_product_publishing_houses` 12 across its two columns,
+`restock_product_customers` 10 across its two. The 2026-12-05 measurement said 93; four earlier passes had already taken five of
+them, which is why the figure quoted in the docblock's history and the figure closed here are not the same number.
+
+**Why this group and not another.** The shared half of the same question closed it first, and one of those fixtures still carries
+the note it was closed with -- `tests/Support/BuildsSellerMarketWorld.php:232`, `$table->integer('referred_by')->nullable(); //
+2023_06_05_115153: an integer, not an unsignedBigInteger`. So the right answer was already written down in the tree; the inline half
+simply had not been brought to it.
+
+**What the engine actually does, proved by hand before the edit was trusted.** On a MariaDB 10.11 server under
+`STRICT_ALL_TABLES`, an `int(11)` takes `2147483647` and refuses `2147483648` with `ERROR 1264 (22003) Out of range value for column
+'product_id' at row 1`; a `bigint(20) unsigned` takes that same value and refuses `-7` with the identical error. That is the whole
+cost of the group in two lines: the old fixture accepted an id production would have refused, and refused a negative id production
+accepts. Both edges were then checked against the tree rather than hoped for -- **no test in the 28 files inserts an id of ten digits
+or more, and none writes a negative one** -- so nothing depended on either.
+
+**What was changed.** All 88 declarations now read `integer`, each at its own file and line, `->nullable()` and everything else on
+the line untouched. The census went **284 -> 196**: fifteen rows came down (`SellerProductOwnershipTest` 39 -> 22,
+`SellerApiPromotionOwnershipTest` 10 -> 4, `StorefrontCacheFillTest` 7 -> 1 the largest) and **thirteen rows left entirely**, named
+in a comment beside the rows they used to sit in. `FILES_WITH_A_DIVERGENCE_AT_LEAST` came down with them, 100 -> 95, which is the
+first time this pass has had to lower a floor: it is written beside the constant why that is allowed here and nowhere else -- the
+floor exists so rows that VANISH fail the guard, so it is lowered only in the same pass that closes a group and names the files.
+
+**The checks.** The 53 test files that build or inherit these tables ran with `DB_STRICT_TESTS=1`: 1,376
+tests, 7,971 assertions, 0 failures, 9 skipped, 04:24 -- **on SQLite, not on the server, so it measured nothing about the
+width of an `int`; the sixth pass below gives the engine figure.** The census guard is green at 3 tests, 7 assertions. Tooth: put
+`unsignedBigInteger('product_id')` back at `tests/Feature/Security/VendorPosOwnershipTest.php:275` and
+`test_no_file_diverges_from_production_more_than_its_census_row_allows` fails with
+`tests/Feature/Security/VendorPosOwnershipTest.php: 1 now, 0 allowed`; restore it and the guard is green again. **The group cannot
+reopen quietly, and that is the same tooth the `json` group closed on.**
+
+**What this pass does NOT do, and why it is written here rather than acted on.** Those 23 production columns are four-byte signed
+references to parents whose own `id()` is an eight-byte unsigned `bigIncrements`. A parent id above 2,147,483,647 cannot be stored
+in the child at all, and a real foreign-key constraint between a signed `int` and an `unsigned bigint` cannot be declared on MySQL.
+That has been the shape since each table was created, no table on this platform is near the ceiling, and nothing is broken today --
+so it is recorded, measured, and left to the owner. Changing those columns is a production migration, which this programme does not
+take on its own authority. The fixtures now tell the truth about the columns as they are, which is the only thing a test can
+honestly prove.
+
+**Where the backlog stands and what is next.** 196 divergences over 95 files, in 18 shapes. `text <- longText` (37 over 20 files) is
+now the largest and the cheapest: the fixture is NARROWER than production there, so a long value truncates or is refused where
+production stores it, and a defect reads into the test that is not in the platform. `decimal <- string` (34 over 28 files) is the one
+with a live defect behind it -- a strict server refuses the non-numeric value a varchar takes (1366) while a lenient one stores 0,
+and the platform has both behaviours live -- so it is owner item 13's `carts.customer_id` and needs that decision read first, not a
+type edit.
+
+## Round 21, fifth pass — the four width groups close, and what is left is two families (card #313)
+
+**What was measured.** The four groups where a fixture and production disagree about WIDTH, read from the scanner:
+`text <- longText` 37 over 20 files, `string <- text` 22 over 19, `longText <- text` 16 over 13, `text <- string` 5 over 5
+-- **80 declarations over 49 files and 23 columns.** The widest single columns are `sellers.auth_token` (12 sites, a
+production `text` declared `string` in the fixtures), `translations.value` (10) and `carts.variations` (4). One column,
+`withdraw_requests.transaction_note`, appears in two groups at once: one fixture calls it `string` and another `longText`
+while production says `text`, which is the clearest statement of why a census is kept per file rather than per column.
+
+**The worked example was in the tree again.** `tests/Feature/Storefront/StorefrontStopNotificationsTest.php:316` already
+declared `deliveryman_notifications.description` exactly as production does, `$table->string('description')`, while four
+sibling fixtures said `text`. As with the `unsignedBigInteger` group the answer had been written down once and not carried
+across; the pass is carrying it, not inventing it.
+
+**What each width refuses, proved by hand first.** On MariaDB 10.11 under `STRICT_ALL_TABLES`: a `varchar(255)` takes 255
+characters and refuses 256 with `ERROR 1406 (22001) Data too long for column 'v' at row 1`; a `text` takes 256 and refuses
+65,536 bytes with the same error; a `longtext` takes 65,536. So a fixture NARROWER than production refuses a value the
+platform stores -- and the test that wrote it reads as a defect in the platform when the defect is in the fixture -- while a
+WIDER one accepts what production refuses.
+
+**The risk in this group was the two narrowing directions**, 21 of the 80: a fixture that comes down to production's width
+can refuse a value a test already writes. That was not argued, it was run -- but it was run on the wrong engine. The 73
+test files that build or inherit these tables ran with `DB_STRICT_TESTS=1`: 1,394 tests, 12,604 assertions, 0 failures, 18
+skipped, 07:27 -- **on SQLite, where a `text` column takes any length at all, so that run could not refuse anything.** The
+claim it was meant to carry -- nothing in the tree writes a value too long for the column production gives it -- is true, and
+the sixth pass below is where it was actually proved.
+
+**What was changed.** 37 `text` -> `longText`, 22 `string` -> `text`, 16 `longText` -> `text`, 5 `text` -> `string`, each at
+its own file and line with every other modifier on the line untouched. The census went **196 -> 116**: twenty-five rows came
+down and **twenty-four left entirely**, named in the comment beside the rows. `FILES_WITH_A_DIVERGENCE_AT_LEAST` came down
+with them, 95 -> 71, and the comment beside it now says what else catches a scanner that has stopped reading, so the floor is
+not the only thing standing between this census and a quiet clean tree. Tooth: put `string('transaction_note')` back at
+`tests/Feature/Wallet/VendorWithdrawClosePostTest.php:322` and the census fails with
+`tests/Feature/Wallet/VendorWithdrawClosePostTest.php: 2 now, 1 allowed`; restore it and the guard is green.
+
+**What is left, and why only half of it is a session's to close.** 116 divergences over 71 files, in 14 shapes, and they fall
+into two families. **68 of the 116 are a fixture that declares a NUMBER where production declares a `string`** -- 34
+`decimal`, 23 `unsignedBigInteger`, 7 `integer`, 3 `double`, 1 `boolean`. A strict server refuses the non-numeric value a
+varchar takes (1366) while a lenient one stores 0, the platform has both behaviours live, and this is owner item 13's
+`carts.customer_id`: a pass that "closed" it by editing types would be deciding that item, so it stays until the decision is
+read. **The other 42 are the boolean family** -- 27 `integer <- boolean`, 11 `integer <- tinyInteger`, 4 the other way.
+Nothing truncates there, because a MySQL `boolean` IS a `TINYINT(1)` and holds 2, but signedness differs, so a refusal
+proved against one is not proved against the other. That family is the next group to take, and it is a session's own work.
+
+Three groups closed in one round takes this census from **316 on 2026-12-05 to 116**, with every closure measured on a real
+engine rather than argued from the type names.
+
+## Round 21, sixth pass — the boolean family closes, and four runs recorded as MariaDB are corrected (card #314)
+
+**The correction comes first, because it is about every figure in the three sections above.** `phpunit.xml` pins the
+database driver with `<server name="DB_CONNECTION" value="sqlite"/>`, and a PHPUnit `<server>` entry **wins over the
+environment**. So `DB_CONNECTION=mysql DB_HOST=127.0.0.1 ... ./vendor/bin/phpunit <paths>` runs on SQLite in memory, silently,
+with the MySQL variables sitting in the environment doing nothing. Four runs of this round's groups were made that way and
+written down as MariaDB: the `json` group's 1,122 tests, the `unsignedBigInteger` group's 1,376, the width groups' 1,394, and
+the boolean family's own 1,263. They were real runs of real tests and every figure is what that run printed; what they could
+not prove is anything about a **type**, because SQLite has none to speak of -- it took `'foreign-7'` into an
+`unsignedBigInteger` and 65,536 bytes into a `varchar(255)` without a murmur.
+
+**How it was found, and what proved it.** Narrowing `tests/Feature/Address/AddressDataLayerTest.php:57` from `string('city_id')`
+to `unsignedBigInteger` did not fail the test one line below it, which inserts `['city' => 'جدة', 'city_id' => 'foreign-7']`
+and asserts the row survives. A fixture that refuses a word cannot store `'foreign-7'`, so either the test was not running or
+the engine was not the one being claimed. A probe test asserting `DB::connection()->getDriverName()` and
+`getDatabaseName()` settled it: `sqlite` / `:memory:` under the invocation above, `mysql` / `pharmacy_testing` with
+`-c phpunit.mysql.xml` added and nothing else changed. `phpunit.mysql.xml` exists for exactly this and omits the DB_*
+`<server>` pins.
+
+**CI never had this bug.** All seven jobs that declare `DB_CONNECTION: mysql` pass `-c phpunit.mysql.xml`, the workflow says
+why in a comment of its own (`phpunit.xml pins SQLite with <server> entries, which override this job's DB_* variables`), and
+`CiEveryTestDirectoryRunsOnARealEngineTest` counts a job as real-engine **only** if its command contains that file. So every
+MySQL and MariaDB figure this programme has ever cited from a CI run is sound. What was wrong is the local invocation, which
+nothing told a session about -- so `docs/gcc/tools/which_tests_name.php` now prints the engine command beside the plain one,
+and says in one line that without `-c phpunit.mysql.xml` the run is SQLite whatever `DB_CONNECTION` says.
+
+**The figure that replaces all four.** Every test file of this round's four groups -- the union of the json, foreign-key,
+width and boolean lists, **137 files** -- run together on the local MariaDB 10.11 under
+`DB_STRICT_TESTS=1 EXPECT_DB_DRIVER=mysql ./vendor/bin/phpunit -c phpunit.mysql.xml`: **3,212 tests, 24,684 assertions, 0
+failures, 11 skipped**, EXIT=0. The 11 skips declare in their own messages that they build tables no real server keeps. That
+run is what the four groups rest on now, and it is a stronger claim than the four separate runs were ever making, because the
+engine refused nothing in it. **The four old figures are left in place and marked rather than overwritten: a record that
+quietly swaps a wrong number for a right one teaches the next session nothing.**
+
+**What the engine refuses, proved by hand before the run was trusted.** On the same server, typed into the `mysql` client
+under `STRICT_ALL_TABLES`, each table dropped afterwards: `int(11)` takes 2,147,483,647 and refuses 2,147,483,648 with
+`ERROR 1264 (22003) Out of range value for column 'product_id' at row 1`; `bigint(20) unsigned` takes 2,147,483,648 and
+refuses `-7` with the same error; `varchar(255)` refuses 256 characters with `ERROR 1406 (22001) Data too long`; `text`
+refuses 65,536 bytes with 1406 and `longtext` takes them; `tinyint(1)` takes 2, 127 and -128 and refuses 128 and -129 with
+1264. So the instrument can say what each group claimed, and the probes are in the handoff rather than in anyone's memory.
+
+**The boolean family itself.** 42 declarations over 25 files and 20 columns of 12 tables, where production declares
+`tinyint(1)` or a narrow `tinyint` and the fixture declared something else: 27 `integer` -> `boolean`, 11 `integer` ->
+`tinyInteger`, 2 `tinyInteger` -> `integer`, 1 `boolean` -> `integer`, 1 `unsignedInteger` -> `tinyInteger`. The families are
+`admins.status` (nine files alone), the `login_hit_count` / `is_temp_blocked` trio across `users`, `password_resets` and
+`phone_or_email_verifications`, `notification_messages`, the two stock-clearance tables, `products.publish` and
+`products.featured`, `refund_requests.denied_count` / `approved_count`, `sellers.pos_status` and
+`order_details.refund_request`. Nothing truncates in either direction -- a MySQL `boolean` IS a `tinyint(1)` -- but
+signedness differs, and a fixture that says `integer` where production says `tinyint(1)` accepts 300 where production
+refuses it with 1264, so a test can pass on a value the platform would never hold.
+
+**Five stragglers that belong to no group**, each mirroring a shared fixture rather than inventing a shape:
+`NonApprovedSellerCannotDecideRefundsThroughApiV2Test.php:318` `string('change_by_id')` -> `unsignedBigInteger` (mirrors
+`BuildsStaffOrderWorld.php:46`); `SellerApiCatalogueOwnershipTest.php:262` and
+`VendorCategoryShippingCostOwnershipTest.php:32` `unsignedBigInteger('category_id')` -> `unsignedInteger` (mirrors
+`BuildsApiConfigWorld.php:60`); `CustomerTablesAreNotRewrittenTest.php:946` `integer('loyalty_point')` ->
+`decimal('loyalty_point', 40, 20)` (mirrors `BuildsProductCatalog.php:513`); `PlatformMaintenanceModeTest.php:159`
+`integer('visit_count')` -> `bigInteger(...)->unsigned()`, the migration named in a comment beside it.
+
+**Two rows were deliberately not touched, and the reasons are different.** `orders.is_pause` at
+`ReferralRewardCharacterizationTest.php:757` declares `boolean` where production declares a `string`: that is the
+number-vs-string family, which is owner item 13, so it stays in the census. And
+`tests/Feature/Address/AddressDataLayerTest.php:57` -- the line that exposed the whole correction -- keeps its
+`string('city_id')`, because the test it sits in
+(`test_rolling_back_leaves_a_column_it_did_not_add_and_does_not_stop_half_way`) inserts a non-numeric `city_id` and asserts
+it survives the rollback. **A column the table already had is not ours to drop** is what that test exists to prove;
+narrowing the column would delete the only test of that promise. It is the 69th divergence and it is in the census with that
+reason written beside it.
+
+**What moved.** The census went **116 -> 74 -> 69**. The boolean pass took 42: three rows came down
+(`SellerProductOwnershipTest` by 13, `SellerApiPosOwnershipTest` by 3, `OrderActionPermissionCharacterizationTest` by 1) and
+**twenty-two left entirely**. The stragglers took 5: two rows down, three gone. `FILES_WITH_A_DIVERGENCE_AT_LEAST` came down
+with them, 71 -> 49 -> 46, each lowering explained beside the constant. Tooth: put `integer('status')` back at
+`tests/Feature/Marketing/CampaignMarketTest.php:385` and the census fails with
+`tests/Feature/Marketing/CampaignMarketTest.php: 1 now, 0 allowed`; restore it and the guard is green.
+
+**What is left is one question, and it is the owner's.** 69 divergences over 46 files. **68 of them are a fixture that
+declares a NUMBER where production declares a `string`**, and the 69th is the `city_id` row above. A strict server refuses
+the non-numeric value a varchar takes (1366) while a lenient one stores 0; the platform has both behaviours live; and that is
+owner item 13's `carts.customer_id` exactly. A pass that "closed" the remainder by editing types would be deciding that item
+rather than measuring it. **So the census's own work is finished until the decision is read**, and the next session's code
+card is elsewhere -- the 358-key spelling backlog of `NoWordIsAskedForInASpellingNoTranslatorWroteTest` is the largest
+measured one.
+
+Four groups closed in one round takes this census from **316 on 2026-12-05 to 69**, every closure measured on a real engine
+-- and the one claim that was measured on the wrong engine is now marked as such in the three places it was written down.
+
+## Round 21, seventh pass — the json pass's own red, found in a cancelled run's webhook events (card #316)
+
+**Three MySQL 8 jobs were red on `60a3c2d3`, and two on `d5b0b00c`, inside runs the next push cancelled.** A cancelled
+run reports `cancelled`, so reading the run tells you nothing about the jobs that had already finished -- and these had.
+They surfaced only because the branch is subscribed and GitHub queued one `check_run.completed` event per failure:
+`Wallet tests, MySQL 8` (job 152140504726), `Sales-channel and cost tests, MySQL 8.0 (myfatoorah)` (152140503947) and
+`... (concurrency)` (152140503868). **All five failures are one assertion**,
+`tests/Feature/Wallet/WithdrawBoundaryCharacterizationTest.php:317`:
+
+```
+Failed asserting that two arrays are identical.
++    'iban' => 'SA0380000000608010167519',
+     'method_name' => 'Bank transfer',
+-    'iban' => 'SA0380000000608010167519',
+```
+
+**The cause is this round's own second pass.** Card #310 converted that file's `withdrawal_method_fields` fixture from
+`text` to `->json()`. MySQL 8's native `json` type stores a parsed document and returns an object's keys ordered **by key
+length, then bytewise** -- `iban` (4) before `method_name` (11) -- and `assertSame` on arrays is `===`, which compares key
+order. The assertion had been right for as long as the column was TEXT. Neither of the engines a session can reach here
+reproduces it: MariaDB 10.11 declares `json` as `longtext ... CHECK (json_valid(...))` and keeps the written order, and
+SQLite has no `json` type at all. **The rule was already written** -- in the census guard's own docblock, from the json
+pass: "a test that reads one must sort the keys or name them one at a time". Writing it in a docblock and not sweeping
+the tree for the tests already doing the forbidden thing is exactly how this got through, and it is the second time the
+family has gone red (card #309 was the first, on a setup guide, found the same way).
+
+**The fix is the house convention, which was already in the tree two files away.**
+`TorodCityMappingServiceTest.php:492` and `TorodCityResolutionTest.php:410` both use `assertEquals` with the reason
+`'MySQL keeps the keys of a JSON column in its own order'`. `assertEquals` compares an array's keys and values and not
+their order, so it still fails on a missing key, an extra key or a wrong value: nothing is given up but an ordering no
+engine promises. Two sites now carry it -- line 317, and `ApiDuePaymentOwnershipTest.php:339`, which asserts three keys
+of `order_due_payment_info` and was passing **by luck**, its written order happening to match MySQL's length sort.
+
+**A guard, so there is no third time.** `NoTestAssertsAWholeJsonObjectInAWrittenOrderTest` scans every `*Test.php` and
+`*TestCase.php` for an `assertSame` whose first argument is an array literal of two or more string keys on a line that
+also contains `json_decode`. A single-key array is left alone -- one key has no order to get wrong. It says in its own
+docblock what it cannot see: an assertion split over several lines, and one that compares a json-encoded string rather
+than a decoded array. It cannot tell from one line whether the document came from an engine, so the one line on this tree
+that does not is named with its reason -- `NoonConnectionTest.php:93` decodes a **JWT header**, whose byte order the
+signature covers, so there the written order IS the thing being asserted. A second test checks that every named line
+still exists and still carries the shape, so the exemption cannot rot into a licence. Tooth: put the `assertSame` back at
+line 317 and the guard fails with
+`tests/Feature/Wallet/WithdrawBoundaryCharacterizationTest.php:317  $this->assertSame([...], json_decode(...))`; restore
+it (md5 identical) and it is green.
+
+**What this pass can and cannot prove here.** The three touched files on the local MariaDB under
+`-c phpunit.mysql.xml`: **81 tests, 703 assertions, 0 failures**, EXIT=0 -- which shows the change breaks nothing and
+**does not show that it fixes the red**, because this engine never produced the red. `tests/Unit/Ci` and
+`tests/Unit/Architecture`: **1,093 tests, 79,871 assertions, 0 failures, 150 skipped**, EXIT=0. The proof of the fix is
+the MySQL 8 job on the next head, and until that job is read this is a fix believed rather than a fix shown.
+
+**The procedural lesson, which is the larger half.** The round's first pass already recorded that a job can fail before
+its run is cancelled, and that this was the only reason card #309 was ever found. It happened again, twice, in the same
+round -- and both times the failing job sat in a run whose own conclusion says `cancelled`. **Reading a run's conclusion
+is not reading its jobs.** A push that supersedes a run buries whatever that run had already proved, so the check after
+a push is the per-job conclusions of the run just cancelled, not only the new run's progress.
+
+## Round 21, eighth pass — the 0/7 spelling family, and the census's own rule was not the rule it stated (card #315)
+
+**The family.** `NoWordIsAskedForInASpellingNoTranslatorWroteTest`'s third clause asks a question the first two cannot:
+a key the language files DO hold, but not in every locale. Its sharpest rows are the ones at **own 0/7** — the spelling
+the code asks for is translated into no locale's own language, while a sibling spelling translators wrote is Arabic,
+Bengali, Hindi or Urdu for five of the seven. A reader of `sa`, `ae`, `bd`, `in` or `ks` is shown the humanised English
+key `translate()` manufactures from the key itself. The loose census put that family at **79 keys over 138 call sites**,
+every one a `translate()` call and not one `__()` or `trans()`, which is what the family was first rewritten as.
+
+**Then it was measured against what an English reader sees, and the clause failed its own standard.** The docblock says
+a sibling is reported only when **it costs no reader anything**. What the code checked was a comparison that strips every
+character that is not a letter or a digit, and that let two visible changes through:
+
+| shape | keys | what the English reader loses |
+| --- | --- | --- |
+| a space at an edge | 16 | `_website` is `' website'` and `Website` is `'Website'`, so `translate('meanwhile_click_here_to_visit_') . $companyName . translate('Website')` reads **"visit AcmeWebsite."** where it read "visit Acme website.". `Max_` is `'Max '` in front of a figure; `The_banner_type_must_be_` is the first half of a refusal. |
+| the first letter's case | 21 | `'Add Fund'` and `'add Fund'` are the same words and only one of them is a label. So are `'Store not found'` / `'store not found'` and `'Order Settings'` / `'order settings'`. |
+
+**So the rule is the fix, and the 37 rewrites were withdrawn.** `readsTheSameToAnEnglishReader` compares the sibling's
+English with the text that reader is shown **today** and rejects it unless the two are identical, or both are free of
+edge whitespace and begin with the same case. Internal case and a trailing `!` or `.` stay allowed: `access_denied!` to
+`access_Denied` is this clause's own precedent, and a difference of exactly that kind is what a sibling spelling IS. A
+key with no English text at all has nothing to lose, because that reader is shown the humanised key either way.
+
+**The rule does not only drop rows — it picks a better sibling where one exists.** `Vendor_Registration`
+(`'Vendor Registration'`) now moves to `vendor_registration` (`'Vendor registration'`) instead of `vendor_Registration`
+(`'vendor Registration'`). The English reader keeps the capital and the five locales still gain their own language.
+
+**Measured, in this order.**
+
+| step | keys | call sites | files |
+| --- | --- | --- | --- |
+| the backlog as the loose rule reported it | 358 | 707 | — |
+| after tightening the sibling rule | **246** | 481 | — |
+| the 0/7 → 5/7 family under the tightened rule (was 79 / 138 / 75) | **46** | **73** | **49** |
+| the backlog after correcting that family | **200** | 408 | 267 |
+
+**112 rows left the census because the rule got stricter, not because any work was done** — nearly a third of what the
+clause called a backlog was proposing a sibling that costs the English reader a space or a capital. The ceiling falls
+358 → 200 and the floor 300 → 150, each with both reasons written beside it, and `SPELLINGS_THE_CENSUS_MUST_STILL_FIND`
+is now a named constant rather than a bare `300` inside the assertion.
+
+**Pinned, and proved.** The 46 corrected spellings sit in `SPELLINGS_THE_ZERO_FAMILY_CORRECTED` beside the three the
+clause was written with, each as `asked => sibling`, so a revert fails naming the key instead of being absorbed by the
+ceiling. Reverting `resources/views/email-templates/vendor-registration.blade.php:19` to `Vendor_Registration` fails with
+`'Vendor_Registration' is being asked for again where 'vendor_registration' is the spelling translators wrote for more
+readers`; the file restores md5-identical. A new test plants both shapes and asserts the census reports neither:
+`test_a_sibling_that_would_cost_an_english_reader_a_space_or_a_capital_is_left_alone`.
+
+**The 33 keys the tightening dropped are left in the backlog deliberately**, with the reason written in the pinned
+family's docblock: their English is a wording question for whoever owns it — a lowercase label or a sentence rebuilt
+around a placeholder — and not a spelling this branch may move. **Nothing under `resources/lang` was touched**, by the
+change or by any run: adding the asked spelling to a language file to make it resolve is the thing this clause exists to
+prevent, and correcting a sibling's English would rewrite the shop's own wording at every other call site of that key.
+
+**Figures.** `tests/Unit/Localization`: **36 tests, 179 assertions, 0 failures** (13 in the guard itself, up from 12).
+The four gates on the commit: leak-guard, arabic-review-guard, `language-files-unchanged` and the documentation-only
+check all green, the last answering `false`.
+
+## Round 21, ninth pass — the 4/7 spelling family, and the census called two different words one spelling (card #317)
+
+**The family.** After the eighth pass the third clause's backlog stood at 200 keys, and its largest readable family was
+**own 4/7 → own 5/7**: the spelling the code asks for is one of the five non-Latin locales' own language in four of
+them, and the sibling translators wrote is in all five, so exactly ONE reader of `sa`, `ae`, `bd`, `in` or `ks` is shown
+the humanised English key at each call site while the other four read their language. The census put that family at
+**62 keys over 118 call sites in 80 files**.
+
+**Measured against what an English reader sees, and the rule failed again — one layer in.** The eighth pass taught
+`readsTheSameToAnEnglishReader` to read the EDGES of a text and its FIRST LETTER. It never read the inside. The loose
+comparison strips every character that is not a letter or a digit, so it calls two texts one spelling when they are
+different words:
+
+| shape | keys | sites | what the English reader loses |
+| --- | --- | --- | --- |
+| a separator changes between the same words | 13 | 16 | `'In-Stock'` becomes `'In Stock'`, `'Sub-title'` becomes `'Sub Title'`, `'Vendor-Info'` becomes `'Vendor Info'`, `'Update Product-wise shipping cost'` becomes `'Update Product Wise Shipping Cost'`, `'Yes, Delete'` becomes `'Yes Delete'`, `'Ex :'` becomes `'Ex'`. The strip takes accents too, so `'Per'` was to become `'Perú'`, and one seller-app section title was to gain a stray `*—`. |
+| a word boundary appears or disappears | 6 | 12 | `'In-house Shop'` becomes `'Inhouse Shop'`, `'Log in.'` becomes `'Login'`, `'User Name'` becomes `'Username'`, `'Update Delivery Man'` becomes `'Update Deliveryman'`, `'Pageviews'` becomes `'Page views'`, `'setup vat'` becomes `'set up vat'`. |
+| a text with no letter or digit in it | 1 | 2 | It loosely becomes the EMPTY STRING, so every such text is a sibling of every other. `translate('%')` sits beside a wallet bonus figure in two admin views, and the census proposed the key `تسجيل_الدخول` for it — written in Arabic, and its English text is Arabic too. |
+
+**So the rule is the fix again.** The sibling's English must now be today's text **character for character, apart from
+the case of its letters and punctuation at the very end**. Internal case and a trailing `!`, `.`, `:` or `...` stay
+allowed — `access_denied!` to `access_Denied` is this clause's own precedent. Where a key has no English text at all the
+reader sees the humanised key, so any sibling is a gain, **unless the sibling's English has no English letter in it**:
+no key in the tree needs that clause today, and the `%` pair is why it is written down. The trailing strip is a pattern,
+not a byte list, because a byte-wise `rtrim` would eat the second byte of an Arabic letter that happens to be `0xA6`.
+
+**Measured, in this order.**
+
+| step | keys | call sites | files |
+| --- | --- | --- | --- |
+| the backlog as the eighth pass left it | 200 | 408 | 267 |
+| after the rule learned to read the inside of a text | **180** | 378 | — |
+| the 4/7 → 5/7 family under the stricter rule (was 62 / 118 / 80) | **50** | **102** | **66** |
+| the backlog after correcting that family | **130** | 276 | 184 |
+
+**20 rows left the census because the rule got stricter, not because any work was done.** The ceiling falls 200 → 130
+and the floor 150 → 100, each with both reasons written beside it.
+
+**Four of the eighth pass's own corrections would not be proposed today, and the record says so.** `minute_s` →
+`minutes` (`'Minute s'` → `'Minutes'`), `no_delivery_man_found` → `No_Deliveryman_Found`, `Deliveryman_Settings` →
+`delivery_Man_Settings`, and `maintenance-mode` → `Maintenance_Mode`. The middle two are the proof the stricter rule was
+needed: the census proposed `'Delivery Man'` → `'Deliveryman'` AND `'Deliveryman'` → `'Delivery Man'`, in the same
+increment, because its loose comparison cannot tell a separator from no separator. They **stay corrected** — each gives
+all five non-Latin locales their own language where they had none, and reverting would take five languages back to
+restore an English wording that is broken (`'Minute s'`) or merely different (`'Maintenance-mode'`). They are recorded
+in the pinned family's docblock, not endorsed by the rule.
+
+**`Yes,Delete` is corrected and `Yes,_Delete` is not, two adjacent views apart.** The first already reads `'Yes Delete'`
+in English, so moving it costs that reader nothing; the second reads `'Yes, Delete'`, so it would. Same words, same
+sibling, opposite verdicts, and the difference is the text each one is shown today.
+
+**The rewriter has the trap the census was built to avoid.** The census reads ordinary PHP with the tokeniser precisely
+so a key quoted in a COMMENT is never counted; the rewrite is a regular expression, which counted two. `access_denied!!`
+came back as 4 sites rewritten where the census reported 2, and the two extra were docblocks in
+`EnsureTheTillIsOpenToThisSeller` and `TheVendorTillOpensOnlyWhenBothSwitchesDoTest` recording what
+`Vendor/POS/POSController::index` answered **before** card #299 changed it. Rewriting those sentences would have made the
+record false. Both are restored, and the per-key count check against the census is what caught it.
+
+**Two CI registers moved with the rewrite, and one asymmetry closed.** `EveryRefusalOneSideMakesAloneIsReadTest`'s
+shipping row is re-keyed from `Status_updated_successfully!` to `Status_updated_successfully` — `ae` holds the first in
+English and the second in Arabic, so that reader gains their own language and the asymmetry itself is unchanged. In
+`EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest` both `SellerController::shop_info_update` rows are **deleted**:
+v2 answered `translate('Shop info updated successfully!')` and v3 the underscored key, and the rewrite moved v2 onto v3's
+spelling, so the two sides now say one thing. That is the register's own instruction for a line that goes away.
+
+**Pinned, and proved.** The 50 corrected spellings sit in `SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED`, each as
+`asked => sibling`, so a revert fails naming the key. Reverting
+`resources/views/admin-views/partials/_product-filters-sections.blade.php` to `Product_Type` fails with `'Product_Type'
+is being asked for again where 'product_Type' is the spelling translators wrote for more readers`; the file restores
+md5-identical. Two new tests plant both of this pass's shapes and assert the census reports neither:
+`test_a_sibling_that_changes_a_separator_inside_the_text_is_left_alone` and
+`test_a_sibling_whose_english_is_not_english_is_left_alone`, the second planting the real `%` pair.
+
+**The 12 keys the tightening dropped are left in the backlog deliberately**, named one by one in the pinned family's
+docblock. **Nothing under `resources/lang` was touched**, by the change or by any run.
+
+**Figures.** `tests/Unit/Localization`: **38 tests, 231 assertions, 0 failures** (15 in the guard itself, up from 13).
+The two refusal registers: **83 tests, 175 assertions** — two fewer than before, because the closed asymmetry's two rows
+were data sets. The four surfaces the rewrite can reach (`tests/Unit`, `tests/Feature/Security`,
+`tests/Feature/Localization`, `tests/Fixtures/LanguageFileGuard`): **8,703 tests, 854,054 assertions, 0 failures, 168
+skipped** in 18 m 34 s on SQLite, with `resources/lang` unchanged before and after. The four gates on both commits:
+leak-guard, arabic-review-guard, `language-files-unchanged` and the documentation-only check all green, the last
+answering `false`. `check_citations.php`: **0 unresolved of 9,263 followed**.
+
+## Round 21, tenth pass — the 3/7 spelling family, and a reader with no text of their own still has a capital (card #318)
+
+**The family.** After the ninth pass the census stood at **130 keys over 276 call sites in 184 files**, in eleven groups
+by how many of the five non-Latin locales read their own language before and after. The largest was **own 3/7 -> 5/7,
+55 keys**: the asked spelling is three locales' own language and the sibling translators wrote is all five, so TWO
+readers of `sa`, `ae`, `bd`, `in` or `ks` are shown the humanised English key at each call site while the other three
+read theirs. Measured row by row, the two are the same two every time: in all 54, `sa`, `ae` and `ks` already read their
+own language and **`bd` and `in` are the readers who gain it** -- Bengali and Hindi, at every one of the 125 sites. It was measured with the reflection harness the eighth pass built -- boot Laravel, `require_once` the
+guard, `newInstanceWithoutConstructor()`, `setAccessible(true)` on the private methods -- so the guard's own file was
+never edited to take a measurement, and the harness and the guard agreed exactly: 130 keys, 276 sites.
+
+**What the English-impact measurement found.** 23 of the 55 change nothing an English reader can see: the two spellings
+are held with the same text, so only the key moves. 31 change the case of a letter inside the sentence and nothing else
+-- 'Save changes' to 'Save Changes', 'Order Id' to 'Order ID', 'Method Name' to 'Method name'. **One did not belong**,
+and it is this pass's finding.
+
+**A key with no English text is not a reader with nothing to lose.** `readsTheSameToAnEnglishReader` opened with a
+branch for the case where `en` holds no text under the asked spelling:
+
+```php
+if ($shownToday === null) {
+    return preg_match('/[A-Za-z]/', $sibling) === 1;
+}
+```
+
+and its docblock said "A key with no English text is shown the humanised key, so that reader has nothing to lose". That
+is false. `translate()` does not show them the key. `getOrPutTranslateMessageValueByKey` builds
+`ucfirst(str_replace('_', ' ', removeSpecialCharacters($key)))` **before** it knows whether the key is known, and
+returns it from both branches that find it is not -- so the reader of a key no file holds is shown a sentence that
+always begins with a CAPITAL. `place_order` reads **'Place order'** today. Its sibling `place_Order` is held as **'place
+Order'**. That is the second of the four shapes the same docblock names as load-bearing -- 'Add Fund' and 'add Fund' are
+the same words and only one of them is a label -- and the branch waved it through on the grounds that a missing text
+cannot be worsened.
+
+So the branch is gone. A new private `theTextTranslateInventsFor()` mirrors `removeSpecialCharacters` and the `ucfirst`
+character for character, the caller passes what the reader is shown -- held or invented -- and the one comparison judges
+both:
+
+```php
+$shownToday = $textsByLocale['en'][$lookup] ?? $this->theTextTranslateInventsFor($lookup);
+if (!$this->readsTheSameToAnEnglishReader($shownToday, $english)) {
+```
+
+**What the tightening dropped, and what it kept.** Two rows, measured by re-implementing the clause twice and diffing --
+the reimplementation reproduced the guard exactly at 130/276 before it was trusted at 128/274:
+
+| asked | sibling | shown today | after | why it is refused |
+| --- | --- | --- | --- | --- |
+| `place_order` | `place_Order` | 'Place order' | 'place Order' | the first letter's case, in a label |
+| `category  is required!` | `Category_is_required!` | 'Category  is required!' | 'Category is required!' | a doubled space inside the text |
+
+Three keys of the family sit on the same path and **all three survive it on their merits**, which is the measurement
+that says the tightening is a rule and not a blanket: `Please_note` invents 'Please note' and `please_note` is held as
+'Please note'; `always` invents 'Always' and `Always` is held as 'Always'; `canonical_url` invents 'Canonical url' and
+`canonical_URL` is held as 'Canonical URL', which differs inside the text and not at its first letter. Two new tests
+plant both sides: `test_a_sibling_that_lowercases_the_first_letter_of_an_invented_english_text_is_left_alone` with the
+real `place_order` pair, and `test_a_key_with_no_english_text_is_reported_when_its_sibling_says_what_the_invented_text_says`
+with the real `always` pair, so the clause cannot be read as refusing every key `en` does not hold.
+
+**The rewrite.** **54 keys over 125 `translate()` call sites in 97 files**, by the same regex as the eighth and ninth
+passes -- `(translate\(\s*)` + the quoted key + `(\s*[),])`, both quote characters -- and **every key's rewritten count
+was checked against the census's count for it before anything was committed**. All 54 matched. That check exists
+because the ninth pass rewrote two docblocks that recorded history: the census reads ordinary PHP with the tokeniser and
+never sees a key quoted in a comment, while a regex does. This time the trap caught nothing, which is the point of
+keeping it.
+
+| | before | after |
+| --- | --- | --- |
+| census, keys | 130 | **74** |
+| census, call sites | 276 | **149** |
+| census, files | 184 | **106** |
+| ceiling | 130 | **74** |
+| floor | 100 | **50** |
+
+**Three tests had to follow the views, and two did not.** `PanelInvoiceTest` locates each address block of the printed
+invoice by its heading, and the two invoice templates were the only files in the tree asking for `Shipping_address`:
+its six `'Shipping address'` locators are now `'Shipping Address'`, and the eight failures that named them are green.
+`PanelOrderDisplayTest` was **not** touched and stays green, because the order-details pages ask for a THIRD spelling,
+`shipping_address`, which `en` holds as 'shipping address' and which no sibling of this family reaches.
+`TheTwoTillsSearchTheirOwnShelfAlikeTest` asserts 'No Product Found' and is green without a change, because the two
+search PARTIALS already asked for `No_Product_Found` and only the two till index pages were corrected. The other two
+test files the rewriter touched are its own call sites moving with the views they assert on:
+`AdminSalesChannelsHubTest` (`e(translate('Disabled'))`) and `StorefrontOrderPagesTest`
+(`translate('shipping_Address')`).
+
+**What the scan of `tests/` actually required.** A plain substring search over the 54 keys and the 31 changed texts
+returned **8,325 mentions in 1,104 files** and was useless: `currency`, `sku`, `disabled`, `icon`, `direction` and
+`total_earning` are column names and array keys everywhere in this suite. Narrowed to the needle as a whole quoted
+literal it was 1,242, and narrowed again to lines that assert rendered text or belong to a CI refusal register, **17**
+-- of which 13 were columns, payload keys or HTML attributes, 2 were the rewriter's own work, and 2 were the real ones
+above. The lesson for the next family: scan for the ENGLISH TEXTS THAT CHANGE, not for the keys. Only 31 of the 54
+changed one, and both true findings were in that set.
+
+**The tooth.** `resources/views/admin-views/operational-costs/contracts/index.blade.php` was reverted to
+`translate('currency')`; the guard failed with `'currency' is being asked for again where 'Currency' is the spelling
+translators wrote for more readers` / `Failed asserting that an array does not have the key 'currency'`. Restored, and
+`md5sum -c` answered OK.
+
+**A house convention collided with the measurement, and the measurement won.**
+`Tests\Unit\OperationalCosts\AdminSourceHygieneTest` required every `translate()` key in the operational-cost screens
+to match `/^'[a-z][a-z0-9]*(_[a-z0-9]+)*'$/` -- a literal, and all lower case. Twelve of this pass's corrections are in
+that subtree, and the rule refused all twelve: `translate('Currency')` eleven times and `translate('SKU')` once. Neither
+guard could be ignored, so which one is right about the key a reader is shown had to be settled rather than worked
+around. The rule's own class docblock says "a literal key (so the translations can be written from the source)" and its
+failure message says the phrase "would not be found by the translations" -- and a capital costs neither: `Currency` is
+as literal and as findable as `currency`, and it is the spelling the files hold in all seven locales, where `bd` and
+`in` read their own language. What the rule has to reject is a key built at run time, and the pattern now reads
+`/^'[A-Za-z][A-Za-z0-9]*(_[A-Za-z0-9]+)*'$/`, which still admits nothing between the quotes but letters, digits and
+single underscores: a variable, a concatenation, an interpolated string and a whole sentence are each refused exactly
+as before. Only letter case moved, with the reason written into the test's own docblock, and the method is renamed
+`test_every_phrase_goes_through_translate_with_a_literal_key_or_an_enum_label` because it no longer says snake_case.
+The two sibling guards that also mention snake_case were checked and neither is about a call site:
+`AdminOperationalCostsLabelsTest::test_every_key_is_lower_case_snake_case_and_listed_once` governs the `CostLabels`
+enum's own keys, and the BNPL one its refusal codes. Both green.
+
+**Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
+
+## Round 21, eleventh pass — the 2/7 spelling family, a badge a project rule names, and the test that reads a view as text (card #319)
+
+The family at own 2/7 → 5/7 was the largest of the 74 keys the census still reported: **21 keys / 43 sites / 33 files**,
+measured with the same reflection harness as the three passes before it and checked against the guard's own census,
+which agreed exactly. Every one of the 21 is already read by `sa` and `ae` and reaches `bd`, `in` and `ks` only under
+the sibling, so all 21 are the same gain for the same three readers — the first family of this round where the answer
+to "which readers gain" is uniform across every row.
+
+**Twenty are corrected, over 40 call sites in 30 files**; the figures are the census's own, checked key by key before
+committing. Nine change what an English reader sees, all nine by letter case inside the sentence and none by its first
+letter:
+
+| asked | sibling | sites | English before | English after |
+| --- | --- | --- | --- | --- |
+| `company_name` | `Company_Name` | 8 | Company name | Company Name |
+| `Due_amount` | `Due_Amount` | 2 | Due amount | Due Amount |
+| `total_tax_amount` | `Total_Tax_Amount` | 2 | Total tax amount | Total Tax Amount |
+| `OTP_Verification` | `OTP_verification` | 1 | OTP Verification | OTP verification |
+| `Reset_Password` | `reset_password` | 1 | Reset Password | Reset password |
+| `create_blog` | `Create_Blog` | 1 | Create blog | Create Blog |
+| `edit_Blog` | `edit_blog` | 1 | Edit Blog | Edit blog |
+| `mobile_app` | `Mobile_App` | 1 | Mobile app | Mobile App |
+| `removed_successfully` | `Removed_Successfully` | 1 | Removed successfully | Removed Successfully |
+
+The other eleven leave the English identical.
+
+### The twenty-first row stays where it is, because a project rule names the word
+
+`LIVE` is the only row of the family left uncorrected. All three of its sites are the text of a badge:
+
+```
+<span class="badge bg-warning">{{ translate('LIVE') }}</span>
+```
+
+in `admin-views/app-builder/health.blade.php:100`, `admin-views/commerce/experiments.blade.php:77` and
+`admin-views/commerce/campaigns.blade.php:71`. `.claude/rules/status.md` — a rule checked into this repository and read
+at the start of every session — pins that badge by the shouted word:
+
+```
+UPCOMING
+bg-primary
+
+LIVE
+bg-warning
+```
+
+The sibling five locales hold is `live`, whose English is `Live`, so pointing the three calls at it would change the
+very word the rule names. The other remedy, giving `LIVE` its own text in the five locales that hold `live`, is
+WORDING, which belongs to the native reader and not to a branch, and this round has left `resources/lang` untouched on
+every commit. So the row stays in the census, counted in the ceiling, pinned in
+`SPELLINGS_A_PROJECT_RULE_NAMES_BY_THEIR_OWN_SPELLING` with the reason beside it, and
+`test_the_badge_word_a_project_rule_names_is_still_asked_for_in_its_own_spelling` fails if a later increment moves it
+quietly. That is the opposite shape to the other pins: the corrected rows are asserted ABSENT from the census, this one
+asserted PRESENT.
+
+### The lesson: a test can read a view as TEXT, where the census reads it as PHP
+
+Two tests went red, and **both were found by a CI job, not by my own scan.** The scan of the tenth pass had been
+narrowed — after a key scan returned 8,325 useless hits — to the ENGLISH TEXTS a rewrite changes, asserted as whole
+strings. That narrowing is what let these through:
+
+1. **`Tests\Feature\StaffScope\StaffPeopleScreensTest`** reads `earning.blade.php` with `file_get_contents` and
+   asserts, with a regular expression over the Blade SOURCE, that the guarded card contains `total_earning`. The 3/7
+   pass renamed that call to `total_Earning`. The census reads source with the PHP tokeniser and sees a `translate()`
+   argument; this test reads the same file as a string and sees a KEY — which no rewrite of call sites can reach,
+   because it is not a call. Read from run 49452551607's `Strict-mode staff scope and platform tests, MariaDB 11.4.2`,
+   and from `Staff scope tests, MariaDB 11.4.2`, which is the same test in the other shard.
+2. **`Tests\Feature\Cart\AQuantityTheCartTakesIsWholeUnitsTest`** asserts the cart's refusal CONTAINS
+   `'Minimum order quantity'`. The **0/7 pass — two passes before this one** — moved that call to
+   `Minimum_Order_Quantity`, whose English is `Minimum Order Quantity`. Twenty-six data sets red, identically on MySQL 8
+   and MariaDB 11.4.2. It had never been seen because `Checkout, payment and permission tests` was among the jobs
+   cancelled by the next push on **all four** previous runs of this round (49442725532, 49446060400, 49448197301,
+   49451716017). A whole-string scan could not find it either: the test asserts a FRAGMENT of a longer sentence.
+
+So the scan is now a **substring** scan over the old English text, run across every corrected pair of all five families
+at once — 122 pairs whose English changes, of which those two were the only defects. Its 32 hits were each read: seven
+in `PanelOrderDisplayTest` and one in `PanelPosOrderDisplayTest` match `'Shipping address'` but those pages ask for a
+third spelling, `shipping_address`, which no pass has moved (both files green in the 11,415-test run); five in
+`StorefrontStopNotificationsTest` match `Order status` inside `'Order status updated successfully!'`, a different key
+that nothing moved; seven `INVOICE` hits are constants and prose about invoices, not assertions on a rendered heading;
+and three are this programme's own records of what was moved.
+
+**Both the key scan and the whole-text scan are now known to be insufficient**, for reasons that are opposite: the key
+scan drowns because keys are ordinary words and column names, the whole-text scan misses because a test may assert a
+fragment or may read the view as text. The substring scan over the measured old texts is the one that finds both, and
+it is cheap because the set of changed texts is small and measured, not guessed.
+
+### Figures
+
+| | before | after |
+| --- | --- | --- |
+| census keys | 74 | 54 |
+| census call sites | 149 | 109 |
+| census files | 106 | 83 |
+| ceiling `SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE` | 74 | 54 |
+| floor `SPELLINGS_THE_CENSUS_MUST_STILL_FIND` | 50 | 35 |
+
+The clause's own docblock said "the backlog is 200 keys over 408 call sites in 267 files" — true when it was written,
+three passes stale. It now names the figure it stands at and all five corrected families with their sizes.
+
+What remains is **54 keys over 109 call sites in 83 files**, in ten families: 0/7→4/7 15 keys/20 sites; 0/7→3/7 10/20;
+1/7→5/7 7/17; 0/7→2/7 6/14; 2/7→3/7 6/11; 0/7→1/7 4/11; 3/7→4/7 3/10; 2/7→5/7 1/3 (`LIVE`); 2/7→4/7 1/1; 1/7→4/7 1/2.
+
+### Checks
+
+- `php -l` clean on all 30 changed source files; `git status --short resources/lang` **0** before and after every run.
+- The guard: **18 tests / 206 assertions**, 0 failures, with the new `LIVE` test among them.
+- **The tooth**: `app/Http/Requests/Admin/OperationalCosts/InvoiceRequest.php` reverted to `translate('company_name')`
+  → `'company_name' is being asked for again where 'Company_Name' is the spelling translators wrote for more readers`
+  / `Failed asserting that an array does not have the key 'company_name'`. Restored, `md5sum -c` OK, guard green again.
+- **The cost-screen collision did NOT recur**: `tests/Unit/OperationalCosts` is **229 tests / 833 assertions** green,
+  because the tenth pass had already widened `AdminSourceHygieneTest`'s pattern to any letter case. Checked, not assumed.
+- `tests/Feature/Cart` **69/249**, `tests/Feature/Refund` **100/316**, `StaffPeopleScreensTest` **34/191**,
+  `StorefrontThemeAppCompatibilityTest` **8/35** — all green after the fixes.
+- Running the whole of `tests/Feature/StaffScope` in ONE process reports 16 risky-as-failure results in
+  `StaffSliceSixScreensTest` ("did not remove its own error handlers"). That file alone is **42/268 green**, and the CI
+  job that covers it reported only the one real failure, so it is an order-dependent artifact of a single-process run
+  over the whole directory and not this change: this pass touched neither that file nor anything it reads.
+- The rewrite rewrote one TEST file by design — `StorefrontThemeAppCompatibilityTest` computes its expectation with
+  `translate('app')`, so the key had to follow the view's, or the comparison would break in every locale where the two
+  spellings differ. `tests` is one of the four roots the census and the rewriter both read, which is why that followed
+  automatically and the two above did not.
+
+**Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
+
+## Round 21, twelfth pass — the five rows of the 0/7 family the English can afford, and the ten it cannot (card #320)
+
+The family at own 0/7 → 4/7 was the second-largest of the 54 keys the census still reported: **15 keys / 20 sites / 13
+files**, measured with the same reflection harness as the four passes before it. The measurement was taken twice, a
+pass apart, and came back identical both times. The gains are not uniform across the family, unlike the pass before it:
+eleven rows reach `sa`, `bd`, `in` and `ks` under the sibling, three reach `sa`, `ae`, `bd` and `in`, and one reaches
+`sa`, `ae`, `in` and `ks`.
+
+**Five are corrected, over 10 call sites in 7 files.** They are the five whose sibling leaves the English reader's text
+byte-identical — not merely similar, identical:
+
+| asked | sibling | sites | readers gained | English before | English after |
+| --- | --- | --- | --- | --- | --- |
+| `public` | `Public` | 5 | sa, bd, in, ks | Public | Public |
+| `reCAPTCHA` | `ReCAPTCHA` | 2 | sa, ae, in, ks | ReCAPTCHA | ReCAPTCHA |
+| `Currency_code_is_required` | `currency_code_is_required` | 1 | sa, ae, bd, in | Currency code is required | Currency code is required |
+| `Currency_name_is_required` | `currency_name_is_required` | 1 | sa, ae, bd, in | Currency name is required | Currency name is required |
+| `Currency_symbol_is_required` | `currency_symbol_is_required` | 1 | sa, ae, bd, in | Currency symbol is required | Currency symbol is required |
+
+The seven files are the four telemetry developer views and the monitoring APIs section (the five `public` sites), the
+reCAPTCHA setup offcanvas (both `reCAPTCHA` sites), and `app/Http/Requests/Admin/CurrencyAddRequest.php`, where the
+three currency keys are the `required` messages of three rules.
+
+The census fell **54 → 49 keys, 109 → 99 call sites, 83 → 76 files**. The keys it no longer reports are exactly those
+five; `keys newly reported: []`. The ceiling `SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE` fell 54 → 49 and the floor
+`SPELLINGS_THE_CENSUS_MUST_STILL_FIND` 35 → 30.
+
+### The ten rows that are not moved, and why the clause is not at fault
+
+The first draft of this card said the other ten slipped through a gap in `readsTheSameToAnEnglishReader`, the clause
+that decides whether a sibling is safe for an English reader. **Reading the clause showed the opposite.** It strips a
+trailing `.!?:;,…` and lowercases before comparing, by design and with the design written in its own comment; what it
+refuses is surrounding whitespace and a changed FIRST letter. So it reports these ten on purpose. Do not go looking for
+a bug in it.
+
+What it tolerates is exactly what makes these ten a WORDING question rather than a mechanical one:
+
+| asked | sibling | what the English reader loses or gains |
+| --- | --- | --- |
+| `if_the_app_is_not_installed_…_app_store.` | same without the stop | a full stop off a help sentence |
+| `on_this_page_you_can_configure_…_and_ios.` | same without the stop | a full stop off a help sentence |
+| `please_provide_correct_app_identifiers_…_redirection.` | same without the stop | a full stop off a help sentence |
+| `this_setup_ensures_smooth_app_opening_…_platforms.` | same without the stop | a full stop off a help sentence |
+| `discount_can_not_be_more_or_equal_to_the_price` | `Discount_can_not_be_more_or_equal_to_the_price!` | an exclamation mark onto a product-form refusal |
+| `write_something` | `Write_Something...` | `Write something` becomes `Write Something...` |
+| `Error_Logs` | `error_logs` | `Error Logs` becomes `Error logs` |
+| `Social_Media_Links` | `Social_media_links` | `Social Media Links` becomes `Social media links` |
+| `go_to_Apple_configuration` | `Go_to_Apple_Configuration` | `Go to Apple configuration` becomes `Go to Apple Configuration` |
+| `identify_Number` | `identify_number` | `Identify Number` becomes `Identify number` |
+
+Four help sentences would lose their full stop, a refusal would gain an exclamation mark, a placeholder would gain two
+capitals and an ellipsis, and four labels would change a capital inside themselves. None of that is a translator's
+decision and none of it is a branch's: it is the owner's wording. So the ten stay in the census, counted in the
+ceiling, pinned in `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES` with each change tabulated beside it,
+and `test_the_ten_spellings_whose_sibling_would_change_the_english_are_still_asked_for_as_they_are` fails if a later
+increment moves one quietly. That is the same PRESENT-not-ABSENT shape as `LIVE` in the eleventh pass, and this round
+now has two of them.
+
+**Eleven of the 49 keys the census still reports are therefore rows this programme has decided NOT to move** — these
+ten and `LIVE`. The gap between the floor (30) and the ceiling (49) is no longer all backlog: the actionable remainder
+is **38 keys in eight families** -- the ten measured families less the two that are wholly held. Read the two held lists before taking the ceiling at face value.
+
+### The tooth
+
+Reverting `CurrencyAddRequest.php` to `translate('Currency_code_is_required')` made the guard fail with
+`'Currency_code_is_required' is being asked for again where 'currency_code_is_required' is the spelling translators
+wrote for more readers; this call was corrected once already`, at 19 tests / 216 assertions / 1 failure. Restored, the
+file hashed back to its committed md5 and the guard returned to 19 tests / 221 assertions / 0 failures.
+
+### What a rewrite of this family could have broken, and the scans that showed it had not
+
+The lesson of the eleventh pass — that a test can read a view as TEXT where the census reads it as PHP — was applied
+before this rewrite rather than after it. The five asked keys were scanned as quoted literals across `tests/` and
+`Modules/*/tests`: only `public` returned hits, all of them noise (disk names, PHP visibility, passport keys), and the
+other four returned none. No test file names `telemetry/developer`, `monitoring/sections/apis` or
+`3rd-party-recaptcha-setup`. No test asserts any of the three currency sentences; the one test that names
+`CurrencyAddRequest` — `tests/Feature/Currency/AnExchangeRateIsANumberAboveZeroTest.php:128` — asserts
+`->errors()->keys()`, the field names, not the message text. The rewrite then reported `files changed: 7`,
+`sites rewritten: 10`, `keys placed: 5 of 5`, with both of its own refusal lists empty, and `php -l` found 0 syntax
+failures.
+
+**Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
+
+## Round 21, thirteenth pass — the 0/7 → 3/7 family, and a register line that goes away when both sides say one thing (card #321)
+
+The family at own 0/7 → 3/7 was the widest actionable group the census still reported: **10 keys / 20 call sites / 16
+files**, measured with the same reflection harness and agreeing with the census exactly. Every one of the ten reaches
+`sa`, `ae` and `ks` under the sibling and none is read by any locale as asked — a uniform family, like the 2/7 one.
+
+**Five are corrected, over 13 call sites in 9 files** — the five whose sibling leaves the English reader's text
+byte-identical:
+
+| asked | sibling | sites | where |
+| --- | --- | --- | --- |
+| `description_is_required` | `Description_is_required` | 5 | `BusinessPageAddRequest`, `NotificationRequest`, and three `vendor-registration-setting` views |
+| `Invalid_withdraw_request` | `invalid_withdraw_request` | 4 | all four refusals of `RestAPI/v3/seller/SellerController` |
+| `condition` | `Condition` | 2 | `admin-views/monitoring/sections/alerts.blade.php` |
+| `Appearance` | `appearance` | 1 | `app/Services/Admin/SettingsIndexService.php` |
+| `subscription_Date` | `Subscription_Date` | 1 | `resources/views/file-exports/subscriber-list.blade.php` |
+
+The census fell **49 → 44 keys, 99 → 86 call sites, 76 → 68 files**, exactly those five gone and none newly reported.
+Ceiling 49 → 44; floor 30 → 25.
+
+### The five not moved, and the reason, which is the same reason as the pass before
+
+| asked | sibling | the English reader's change |
+| --- | --- | --- |
+| `Method_For` | `method_for` | `Method For` → `Method for` |
+| `tax_rate_is_required!` | `tax_rate_is_required` | `Tax rate is required!` → `Tax rate is required` |
+| `Customer_App` | `customer_app` | `Customer App` → `Customer app` |
+| `open_theme_builder` | `Open_Theme_Builder` | `Open theme builder` → `Open Theme Builder` |
+| `product_Barcode` | `product_barcode` | `Product Barcode` → `Product barcode` |
+
+`tax_rate_is_required!` LOSES an exclamation mark where the twelfth pass's
+`discount_can_not_be_more_or_equal_to_the_price` would have GAINED one — the same question in both directions. The
+other four change a capital inside a label. All five are now in
+`SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES`, which goes from ten rows to **fifteen**, under the test
+renamed `test_the_fifteen_spellings_whose_sibling_would_change_the_english_are_still_asked_for_as_they_are`. Its
+message now names both directions, because a held row can gain punctuation or lose it.
+
+**Sixteen of the 44 keys the census still reports are therefore held on purpose** — these fifteen and `LIVE`. The
+actionable remainder is **28 keys in seven families**, the widest now 7 keys at own 1/7 → 5/7 (17 sites in 12 files).
+
+### What the rewrite broke, and why that is the fix and not a regression
+
+Rewriting `Invalid_withdraw_request` **closed an asymmetry** between the two seller API versions, and
+`tests/Unit/Ci/EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest.php` held two hand-written lines explaining it:
+
+```
+"v2/v3\tSellerController.php::withdraw_request\tleft only: invalid_withdraw_request"  => 'The lowercase spelling of one key. …'
+"v2/v3\tSellerController.php::withdraw_request\tright only: Invalid_withdraw_request" => 'The capitalised spelling: …:442, and its twin at :499. …'
+```
+
+With both sides saying `invalid_withdraw_request`, the census prints neither difference, and that register's
+`test_no_line_of_this_register_describes_a_difference_the_census_no_longer_reports` went red naming both lines. **Its
+own failure message states the remedy**: "A line goes away when the two sides are made to say one thing, which is
+usually the fix: delete it in the same commit." Both lines were deleted in this commit; that register is green again at
+42 tests / 93 assertions, down from 44 / 97 — the two lines were two data sets.
+
+This is the shape the eleventh pass paid two CI reds to learn, and this time it was caught **before** the commit, not
+by a job. The quoted-literal scan over `tests/` did NOT find it: the key sits inside a longer double-quoted census
+key, so `"Invalid_withdraw_request"` as a literal never matched. What found it was scanning the tests for the nine
+**files** the rewrite touches, by path and by basename. That scan is now part of the method: a rewrite's scan is over
+the old English text as a substring, the keys as quoted literals, AND the touched files by name.
+
+### Checks
+
+- `php -l` clean on all 9 changed source files; `git status --short resources/lang` **0** before and after every run.
+- The guard: **19 tests / 231 assertions**, 0 failures (was 19 / 221 — five rows asserted absent and five asserted
+  present).
+- **Tooth proved.** Reverting `SettingsIndexService.php` to `translate('Appearance')` failed the guard with
+  `'Appearance' is being asked for again where 'appearance' is the spelling translators wrote for more readers; this
+  call was corrected once already` at 19 tests / 227 assertions / 1 failure. Restored, `md5sum -c` passed and the guard
+  returned to 231 assertions.
+- The rewriter reported `files changed: 9`, `sites rewritten: 13`, `keys placed: 5 of 5`, both refusal lists empty.
+
+**Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.

@@ -255,8 +255,8 @@ class VendorController extends BaseController
                 $data = [
                     'vendorName' => $vendor['f_name'],
                     'status' => 'suspended',
-                    'subject' => translate('Account_Suspended'),
-                    'title' => translate('Account_Suspended'),
+                    'subject' => translate('account_suspended'),
+                    'title' => translate('account_suspended'),
                     'userType' => 'vendor',
                     'templateName' => 'account-suspended',
                 ];

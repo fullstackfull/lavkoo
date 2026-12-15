@@ -51,7 +51,7 @@ class ApiDuePaymentOwnershipTest extends ApiAddressTestCase
             $table->decimal('order_amount', 16, 2)->default(0);
             $table->decimal('order_due_amount', 16, 2)->default(0);
             $table->string('order_due_payment_status')->nullable();
-            $table->text('order_due_payment_info')->nullable();
+            $table->json('order_due_payment_info')->nullable();
             $table->string('order_due_payment_method')->nullable();
             $table->text('order_due_payment_note')->nullable();
             $table->decimal('order_return_amount', 16, 2)->default(0);
@@ -336,7 +336,7 @@ class ApiDuePaymentOwnershipTest extends ApiAddressTestCase
         $history = DB::table('order_edit_histories')->where('order_id', self::CUSTOMER_ORDER)->first();
         $this->assertSame('offline_payment', $history->order_due_payment_method);
         $this->assertSame('paid by transfer', $history->order_due_payment_note);
-        $this->assertSame(['method_id' => 1, 'method_name' => 'Bank transfer', 'transaction_number' => 'TX-1'], json_decode($history->order_due_payment_info, true));
+        $this->assertEquals(['method_id' => 1, 'method_name' => 'Bank transfer', 'transaction_number' => 'TX-1'], json_decode($history->order_due_payment_info, true), 'MySQL keeps the keys of a JSON column in its own order');
     }
 
     public function test_the_owner_can_pay_from_their_own_wallet(): void

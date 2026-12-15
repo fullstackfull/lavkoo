@@ -30,8 +30,8 @@
                             <label class="form-label">{{translate('Sort_By')}}</label>
                             <select class="custom-select" name="sort_by">
                                 <option disabled {{ is_null(request('sort_by')) ? 'selected' : '' }}>{{ translate('select_mail_sorting_order') }}</option>
-                                <option value="asc" {{ request('sort_by') === 'asc' ? 'selected' : '' }}>{{ translate('Sort_by_oldest') }}</option>
-                                <option value="desc" {{ request('sort_by') === 'desc' ? 'selected' : '' }}>{{ translate('Sort_by_newest') }}</option>
+                                <option value="asc" {{ request('sort_by') === 'asc' ? 'selected' : '' }}>{{ translate('Sort_By_Oldest') }}</option>
+                                <option value="desc" {{ request('sort_by') === 'desc' ? 'selected' : '' }}>{{ translate('Sort_By_Newest') }}</option>
                             </select>
                         </div>
                     </div>

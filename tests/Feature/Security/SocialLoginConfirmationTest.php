@@ -126,7 +126,7 @@ class SocialLoginConfirmationTest extends TestCase
         Schema::create('phone_or_email_verifications', function ($table) {
             $table->id();
             $table->string('phone_or_email')->nullable();
-            $table->string('token')->nullable();
+            $table->text('token')->nullable();
             $table->unsignedTinyInteger('otp_hit_count')->default(0);
             $table->boolean('is_temp_blocked')->default(false);
             $table->timestamp('temp_block_time')->nullable();
@@ -165,8 +165,8 @@ class SocialLoginConfirmationTest extends TestCase
         });
         Schema::create('restock_product_customers', function ($table) {
             $table->id();
-            $table->unsignedBigInteger('restock_product_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id')->nullable();
+            $table->integer('customer_id')->nullable();
         });
         Schema::create('storages', function ($table) {
             $table->id();

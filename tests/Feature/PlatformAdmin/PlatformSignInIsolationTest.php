@@ -53,7 +53,7 @@ class PlatformSignInIsolationTest extends PlatformAdminTestCase
             $table->boolean('is_active')->default(true);
             $table->boolean('is_phone_verified')->default(true);
             $table->boolean('is_email_verified')->default(true);
-            $table->unsignedInteger('login_hit_count')->default(0);
+            $table->tinyInteger('login_hit_count')->default(0);
             $table->boolean('is_temp_blocked')->default(false);
             $table->timestamp('temp_block_time')->nullable();
             $table->string('remember_token')->nullable();

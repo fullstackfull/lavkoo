@@ -227,7 +227,7 @@ final class RoutingRuleForm
             'fulfillment_mode' => translate('fulfillment_mode'),
             'execution_policy' => translate('execution_policy'),
             'product_id' => translate('product'),
-            'sku' => translate('sku'),
+            'sku' => translate('SKU'),
             'inventory_location_id' => translate('stock_location'),
             'product_provider' => translate('product_provider'),
             'country' => translate('country_code'),

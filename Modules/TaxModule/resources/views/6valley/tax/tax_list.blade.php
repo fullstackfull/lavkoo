@@ -128,7 +128,7 @@
                             <div class="text-center p-4">
                                 <img class="mb-3" alt="{{ translate('image_description') }}"
                                      src="{{ dynamicAsset(path: 'public/assets/back-end/img/tax.png') }}">
-                                <p class="mb-0">{{ translate('no_Data_Found') }}</p>
+                                <p class="mb-0">{{ translate('No_Data_Found') }}</p>
                             </div>
                         @endif
 

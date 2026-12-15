@@ -36,6 +36,12 @@ use Tests\Support\WalksTheDocsHub;
  *     that disagrees with it. No network and no `git`: three documents agreeing is the whole check, with the record as the one that
  *     speaks. A shallow CI checkout therefore reads it exactly as a session does.
  *
+ *   - and STATUS.md's OPENING names that round too, not only the section. The six properties above read the section headed "What is
+ *     true today" and the hub's opening, so STATUS.md's own first paragraph was read by nothing: on 2026-12-14 it still said "Rounds 14
+ *     to 18 are merged into `main` and round 19 is open" -- five rounds and six days stale -- while the section three lines below it
+ *     correctly said seven rounds and `1a47e320`. The first thing a reader sees was the last thing checked, which is the same failure
+ *     as the one this guard was written for, one paragraph higher up the page.
+ *
  * Teeth, each confirmed red before this was committed: one figure changed by one; "Round 19" struck from the hub's opening; "nothing is
  * merged" put back into the status line; the retitled history section deleted; a count of draft pull requests written into the section.
  * For the head, four more: the declared line moved back to `93551da3`; the hub's opening left naming the head before it; the declared
@@ -131,6 +137,20 @@ class TheHubAndStatusDescribeTodayTest extends TestCase
                 . 'DOING ITS JOB: a round was written down and the two documents a session opens first still describe the one before it.',
             );
         }
+    }
+
+    public function test_the_status_opening_names_the_newest_round_as_well_as_the_section(): void
+    {
+        $round = $this->newestRound();
+
+        $this->assertMatchesRegularExpression(
+            '/round\s+' . $round . '\b/i',
+            $this->statusOpening(),
+            'STATUS.md\'s opening -- everything above "' . self::TODAY . '", which is the first thing a reader sees -- does not mention '
+            . "round {$round}. THIS IS THE GUARD DOING ITS JOB: on 2026-12-14 that opening still read \"Rounds 14 to 18 are merged into "
+            . '`main` and round 19 is open" while five rounds had merged and the section below was correct, because this guard read the '
+            . 'section and the hub and not this line. Bring the opening up to date in the same pass that writes the round down.',
+        );
     }
 
     public function test_neither_says_nothing_is_merged(): void
@@ -320,6 +340,17 @@ class TheHubAndStatusDescribeTodayTest extends TestCase
         $this->assertNotEmpty($matches[1], self::RECORD . ' has no round sections at all, so no document can be checked against it');
 
         return max(array_map('intval', $matches[1]));
+    }
+
+    /** STATUS.md's opening: everything above the section that speaks for today, which is what a reader reads first. */
+    private function statusOpening(): string
+    {
+        $text = $this->contentsOf(document: self::STATUS);
+        $start = strpos($text, self::TODAY);
+
+        $this->assertNotFalse($start, 'STATUS.md has no "' . self::TODAY . '" section');
+
+        return substr($text, 0, $start);
     }
 
     /** "What is true today", up to the next section. */

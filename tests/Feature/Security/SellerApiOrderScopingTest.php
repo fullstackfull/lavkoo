@@ -377,7 +377,7 @@ class SellerApiOrderScopingTest extends TestCase
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->string('f_name')->nullable();
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->string('status')->default('pending');
             $table->boolean('pos_status')->default(false);
             $table->timestamps();
@@ -429,8 +429,8 @@ class SellerApiOrderScopingTest extends TestCase
             $table->decimal('amount', 16, 2)->default(0);
             $table->text('images')->nullable();
             $table->string('change_by')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
             $table->timestamps();
         });
 
@@ -440,7 +440,7 @@ class SellerApiOrderScopingTest extends TestCase
             $table->string('change_by')->nullable();
             $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->timestamps();
         });
 
@@ -453,8 +453,8 @@ class SellerApiOrderScopingTest extends TestCase
 
         Schema::create('offline_payments', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('order_id');
-            $table->text('payment_info')->nullable();
+            $table->integer('order_id');
+            $table->json('payment_info')->nullable();
             $table->timestamps();
         });
 
@@ -467,7 +467,7 @@ class SellerApiOrderScopingTest extends TestCase
         Schema::create('order_delivery_verifications', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
-            $table->string('image')->nullable();
+            $table->text('image')->nullable();
             $table->timestamps();
         });
 

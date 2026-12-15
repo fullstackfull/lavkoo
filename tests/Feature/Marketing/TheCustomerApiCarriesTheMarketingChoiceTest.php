@@ -68,7 +68,7 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
             $table->string('email_verification_token')->nullable();
             // `customer/info` counts the people this customer referred, which is a WHERE on this column: a real engine answers
             // "Unknown column" where SQLite is content, so it is added here rather than discovered in CI.
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
         });
     }
 

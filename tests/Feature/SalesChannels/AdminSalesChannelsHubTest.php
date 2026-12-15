@@ -67,7 +67,7 @@ class AdminSalesChannelsHubTest extends AdminSalesChannelsTestCase
 
         $html = $this->get(route('admin.sales-channels.index'))->assertOk()->getContent();
 
-        $this->assertStringContainsString(e(translate('disabled')), $html);
+        $this->assertStringContainsString(e(translate('Disabled')), $html);
         $this->assertStringContainsString(e(translate('disabled_no_mode')), $html);
         $this->assertStringContainsString(e(translate('write_state_account_disabled')), $html);
     }

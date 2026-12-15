@@ -8,7 +8,7 @@
         <div class="mb-4">
             <h2 class="h1 mb-1 text-capitalize d-flex gap-2">
                 <img src="{{dynamicAsset(path: 'public/assets/back-end/img/bulk-import.png')}}" alt="">
-                {{translate('bulk_Import')}}
+                {{translate('Bulk_Import')}}
             </h2>
         </div>
 

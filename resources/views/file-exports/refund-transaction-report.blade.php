@@ -24,7 +24,7 @@
         <th>{{translate('payment_Status')}}</th>
         <th>{{translate('paid_By')}}</th>
         <th>{{translate('amount')}}</th>
-        <th>{{translate('transaction_Type')}}</th>
+        <th>{{translate('transaction_type')}}</th>
     </tr>
     @foreach ($data['transactions'] as $key=>$transaction)
         <tr>

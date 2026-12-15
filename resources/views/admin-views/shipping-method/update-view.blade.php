@@ -29,7 +29,7 @@
                         <div class="form-group">
                             <div class="row ">
                                 <div class="col-md-12">
-                                    <label class="title-color" for="duration">{{translate('Shipping_duration')}} <span class="text-danger">*</span></label>
+                                    <label class="title-color" for="duration">{{translate('Shipping_Duration')}} <span class="text-danger">*</span></label>
                                     <input type="text" name="duration" value="{{$method['duration']}}"
                                            class="form-control"
                                            placeholder="{{translate('ex').' '.':'.' '.translate('4_to_6_days')}}">
@@ -40,7 +40,7 @@
                         <div class="form-group">
                             <div class="row ">
                                 <div class="col-md-12">
-                                    <label class="title-color" for="cost">{{translate('Shipping_cost')}} <span class="text-danger">*</span></label>
+                                    <label class="title-color" for="cost">{{translate('Shipping_Cost')}} <span class="text-danger">*</span></label>
                                     <input type="number" min="0" max="1000000" name="cost"
                                            value="{{usdToDefaultCurrency(amount: $method['cost'])}}"
                                            class="form-control"

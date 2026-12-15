@@ -349,7 +349,7 @@ class SellerApiPosOwnershipTest extends TestCase
             $table->boolean('request_status')->default(true);
             $table->string('product_type')->default('physical');
             $table->string('digital_product_type')->nullable();
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->string('thumbnail')->nullable();
             $table->decimal('unit_price', 16, 2)->default(0);
             $table->decimal('purchase_price', 16, 2)->default(0);
@@ -388,7 +388,7 @@ class SellerApiPosOwnershipTest extends TestCase
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         $this->createSellerApiTable('storages', function (Blueprint $table) {
             $table->string('data_type');
@@ -405,22 +405,22 @@ class SellerApiPosOwnershipTest extends TestCase
             $table->timestamps();
         });
         $this->createSellerApiTable('digital_product_variations', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant_key')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('stock_clearance_products', function (Blueprint $table) {
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->integer('is_active')->default(1);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->boolean('is_active')->default(1);
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('stock_clearance_setups', function (Blueprint $table) {
             $table->string('setup_by')->nullable();
-            $table->integer('is_active')->default(1);
+            $table->boolean('is_active')->default(1);
             $table->dateTime('duration_start_date')->nullable();
             $table->dateTime('duration_end_date')->nullable();
             $table->string('offer_active_time')->nullable();

@@ -103,7 +103,7 @@ class CouponController extends BaseController
         $customers = $this->customerRepo->getListWhereNotIn([0]);
         $coupon = $this->couponRepo->getFirstWhere(['id' => $id]);
         if (!$coupon) {
-            ToastMagic::error(translate('invalid_Coupon'));
+            ToastMagic::error(translate('invalid_coupon'));
             return redirect()->route('admin.coupon.add');
         }
 

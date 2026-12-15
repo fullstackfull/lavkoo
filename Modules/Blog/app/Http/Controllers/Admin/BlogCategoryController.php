@@ -44,7 +44,7 @@ class BlogCategoryController extends Controller
         $result = $this->renderBlogCategoryList();
 
         return response()->json([
-            'message' => translate('Category_updated_successfully.'),
+            'message' => translate('category_updated_successfully'),
             'html' => $result['html'],
             'count' => $result['count'],
         ]);
@@ -67,7 +67,7 @@ class BlogCategoryController extends Controller
         $result = $this->renderBlogCategoryList();
 
         return response()->json([
-            'message' => translate('Status_updated_successfully.'),
+            'message' => translate('Status_updated_successfully'),
             'html' => $result['html'],
             'count' => $result['count'],
         ]);

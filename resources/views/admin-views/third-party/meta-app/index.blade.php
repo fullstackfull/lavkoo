@@ -62,7 +62,7 @@
                                 value="vendor"
                                 {{ $appType === 'vendor' ? 'selected' : '' }}
                             >
-                                {{ translate('Vendor_App') }}
+                                {{ translate('vendor_app') }}
                             </option>
 
                             <option

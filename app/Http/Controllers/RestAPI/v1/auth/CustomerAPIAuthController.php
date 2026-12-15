@@ -61,8 +61,8 @@ class CustomerAPIAuthController extends Controller
             'phone' => ['required', 'min:6', 'max:20', 'unique:users', new OneAccountPerPhone()],
             'password' => app(PasswordPolicy::class)->ruleString(),
         ], [
-            'f_name.required' => translate('The first name field is required.'),
-            'l_name.required' => translate('The last name field is required.'),
+            'f_name.required' => translate('The_first_name_field_is_required'),
+            'l_name.required' => translate('The_last_name_field_is_required'),
         ]);
 
         if ($validator->fails()) {
@@ -491,8 +491,8 @@ class CustomerAPIAuthController extends Controller
             'phone' => ['required', 'min:6', 'max:20', 'unique:users', new OneAccountPerPhone()],
             'password' => app(PasswordPolicy::class)->ruleString(),
         ], [
-            'f_name.required' => translate('The first name field is required.'),
-            'l_name.required' => translate('The last name field is required.'),
+            'f_name.required' => translate('The_first_name_field_is_required'),
+            'l_name.required' => translate('The_last_name_field_is_required'),
         ]);
 
         if ($validator->fails()) {

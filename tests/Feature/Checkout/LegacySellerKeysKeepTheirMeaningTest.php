@@ -147,15 +147,15 @@ class LegacySellerKeysKeepTheirMeaningTest extends ApiAddressTestCase
         // in the shared trait, which the whole address and order-placement suite builds on.
         Schema::table('products', function (Blueprint $table): void {
             $table->longText('choice_options')->nullable();
-            $table->longText('colors')->nullable();
+            $table->text('colors')->nullable();
         });
 
         // The same reason on the other side of the write: the real writer names nine more columns of `carts` than the fixture
         // declares, because every other test of this world inserts the cart row itself.
         Schema::table('carts', function (Blueprint $table): void {
             $table->string('color')->nullable();
-            $table->longText('choices')->nullable();
-            $table->longText('variations')->nullable();
+            $table->text('choices')->nullable();
+            $table->text('variations')->nullable();
             $table->string('slug')->nullable();
             $table->string('name')->nullable();
             $table->string('thumbnail')->nullable();

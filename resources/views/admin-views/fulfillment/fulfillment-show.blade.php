@@ -106,7 +106,7 @@
                 <x-k.card :title="translate('items')" :padded="false" class="mb-3">
                     <div class="k-table-wrap">
                         <table class="k-table">
-                            <thead><tr><th>{{ translate('product') }}</th><th>{{ translate('sku') }}</th><th>{{ translate('provider_product_id') }}</th><th>{{ translate('quantity') }}</th><th>{{ translate('line_total') }}</th></tr></thead>
+                            <thead><tr><th>{{ translate('product') }}</th><th>{{ translate('SKU') }}</th><th>{{ translate('provider_product_id') }}</th><th>{{ translate('quantity') }}</th><th>{{ translate('line_total') }}</th></tr></thead>
                             <tbody>
                             @foreach ($fulfillment->items as $item)
                                 <tr>

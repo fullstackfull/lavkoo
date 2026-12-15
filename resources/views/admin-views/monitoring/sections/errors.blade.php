@@ -399,7 +399,7 @@
 
                 <div class="mon-metric">
                     <span class="mon-metric__label">{{ translate('occurrences') }}</span>
-                    <span class="mon-metric__value k-num">{{ number_format($group['occurrences_all_time']) }}<i>{{ translate('all_time') }}</i></span>
+                    <span class="mon-metric__value k-num">{{ number_format($group['occurrences_all_time']) }}<i>{{ translate('All_Time') }}</i></span>
                     @if ($group['occurrences_in_window'] === null)
                         <span class="mon-metric__state">{{ translate('not_read') }}</span>
                     @else
@@ -409,7 +409,7 @@
 
                 <div class="mon-metric">
                     <span class="mon-metric__label">{{ translate('affected_users') }}</span>
-                    <span class="mon-metric__value k-num">{{ number_format($group['affected_users_all_time']) }}<i>{{ translate('all_time') }}</i></span>
+                    <span class="mon-metric__value k-num">{{ number_format($group['affected_users_all_time']) }}<i>{{ translate('All_Time') }}</i></span>
                     <span class="mon-metric__source">monitoring_error_groups.affected_users</span>
                 </div>
 
