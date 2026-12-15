@@ -15795,3 +15795,83 @@ prevent, and correcting a sibling's English would rewrite the shop's own wording
 **Figures.** `tests/Unit/Localization`: **36 tests, 179 assertions, 0 failures** (13 in the guard itself, up from 12).
 The four gates on the commit: leak-guard, arabic-review-guard, `language-files-unchanged` and the documentation-only
 check all green, the last answering `false`.
+
+## Round 21, ninth pass — the 4/7 spelling family, and the census called two different words one spelling (card #317)
+
+**The family.** After the eighth pass the third clause's backlog stood at 200 keys, and its largest readable family was
+**own 4/7 → own 5/7**: the spelling the code asks for is one of the five non-Latin locales' own language in four of
+them, and the sibling translators wrote is in all five, so exactly ONE reader of `sa`, `ae`, `bd`, `in` or `ks` is shown
+the humanised English key at each call site while the other four read their language. The census put that family at
+**62 keys over 118 call sites in 80 files**.
+
+**Measured against what an English reader sees, and the rule failed again — one layer in.** The eighth pass taught
+`readsTheSameToAnEnglishReader` to read the EDGES of a text and its FIRST LETTER. It never read the inside. The loose
+comparison strips every character that is not a letter or a digit, so it calls two texts one spelling when they are
+different words:
+
+| shape | keys | sites | what the English reader loses |
+| --- | --- | --- | --- |
+| a separator changes between the same words | 13 | 16 | `'In-Stock'` becomes `'In Stock'`, `'Sub-title'` becomes `'Sub Title'`, `'Vendor-Info'` becomes `'Vendor Info'`, `'Update Product-wise shipping cost'` becomes `'Update Product Wise Shipping Cost'`, `'Yes, Delete'` becomes `'Yes Delete'`, `'Ex :'` becomes `'Ex'`. The strip takes accents too, so `'Per'` was to become `'Perú'`, and one seller-app section title was to gain a stray `*—`. |
+| a word boundary appears or disappears | 6 | 12 | `'In-house Shop'` becomes `'Inhouse Shop'`, `'Log in.'` becomes `'Login'`, `'User Name'` becomes `'Username'`, `'Update Delivery Man'` becomes `'Update Deliveryman'`, `'Pageviews'` becomes `'Page views'`, `'setup vat'` becomes `'set up vat'`. |
+| a text with no letter or digit in it | 1 | 2 | It loosely becomes the EMPTY STRING, so every such text is a sibling of every other. `translate('%')` sits beside a wallet bonus figure in two admin views, and the census proposed the key `تسجيل_الدخول` for it — written in Arabic, and its English text is Arabic too. |
+
+**So the rule is the fix again.** The sibling's English must now be today's text **character for character, apart from
+the case of its letters and punctuation at the very end**. Internal case and a trailing `!`, `.`, `:` or `...` stay
+allowed — `access_denied!` to `access_Denied` is this clause's own precedent. Where a key has no English text at all the
+reader sees the humanised key, so any sibling is a gain, **unless the sibling's English has no English letter in it**:
+no key in the tree needs that clause today, and the `%` pair is why it is written down. The trailing strip is a pattern,
+not a byte list, because a byte-wise `rtrim` would eat the second byte of an Arabic letter that happens to be `0xA6`.
+
+**Measured, in this order.**
+
+| step | keys | call sites | files |
+| --- | --- | --- | --- |
+| the backlog as the eighth pass left it | 200 | 408 | 267 |
+| after the rule learned to read the inside of a text | **180** | 378 | — |
+| the 4/7 → 5/7 family under the stricter rule (was 62 / 118 / 80) | **50** | **102** | **66** |
+| the backlog after correcting that family | **130** | 276 | 184 |
+
+**20 rows left the census because the rule got stricter, not because any work was done.** The ceiling falls 200 → 130
+and the floor 150 → 100, each with both reasons written beside it.
+
+**Four of the eighth pass's own corrections would not be proposed today, and the record says so.** `minute_s` →
+`minutes` (`'Minute s'` → `'Minutes'`), `no_delivery_man_found` → `No_Deliveryman_Found`, `Deliveryman_Settings` →
+`delivery_Man_Settings`, and `maintenance-mode` → `Maintenance_Mode`. The middle two are the proof the stricter rule was
+needed: the census proposed `'Delivery Man'` → `'Deliveryman'` AND `'Deliveryman'` → `'Delivery Man'`, in the same
+increment, because its loose comparison cannot tell a separator from no separator. They **stay corrected** — each gives
+all five non-Latin locales their own language where they had none, and reverting would take five languages back to
+restore an English wording that is broken (`'Minute s'`) or merely different (`'Maintenance-mode'`). They are recorded
+in the pinned family's docblock, not endorsed by the rule.
+
+**`Yes,Delete` is corrected and `Yes,_Delete` is not, two adjacent views apart.** The first already reads `'Yes Delete'`
+in English, so moving it costs that reader nothing; the second reads `'Yes, Delete'`, so it would. Same words, same
+sibling, opposite verdicts, and the difference is the text each one is shown today.
+
+**The rewriter has the trap the census was built to avoid.** The census reads ordinary PHP with the tokeniser precisely
+so a key quoted in a COMMENT is never counted; the rewrite is a regular expression, which counted two. `access_denied!!`
+came back as 4 sites rewritten where the census reported 2, and the two extra were docblocks in
+`EnsureTheTillIsOpenToThisSeller` and `TheVendorTillOpensOnlyWhenBothSwitchesDoTest` recording what
+`Vendor/POS/POSController::index` answered **before** card #299 changed it. Rewriting those sentences would have made the
+record false. Both are restored, and the per-key count check against the census is what caught it.
+
+**Two CI registers moved with the rewrite, and one asymmetry closed.** `EveryRefusalOneSideMakesAloneIsReadTest`'s
+shipping row is re-keyed from `Status_updated_successfully!` to `Status_updated_successfully` — `ae` holds the first in
+English and the second in Arabic, so that reader gains their own language and the asymmetry itself is unchanged. In
+`EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest` both `SellerController::shop_info_update` rows are **deleted**:
+v2 answered `translate('Shop info updated successfully!')` and v3 the underscored key, and the rewrite moved v2 onto v3's
+spelling, so the two sides now say one thing. That is the register's own instruction for a line that goes away.
+
+**Pinned, and proved.** The 50 corrected spellings sit in `SPELLINGS_THE_FOUR_SEVENTH_FAMILY_CORRECTED`, each as
+`asked => sibling`, so a revert fails naming the key. Reverting
+`resources/views/admin-views/partials/_product-filters-sections.blade.php` to `Product_Type` fails with `'Product_Type'
+is being asked for again where 'product_Type' is the spelling translators wrote for more readers`; the file restores
+md5-identical. Two new tests plant both of this pass's shapes and assert the census reports neither:
+`test_a_sibling_that_changes_a_separator_inside_the_text_is_left_alone` and
+`test_a_sibling_whose_english_is_not_english_is_left_alone`, the second planting the real `%` pair.
+
+**The 12 keys the tightening dropped are left in the backlog deliberately**, named one by one in the pinned family's
+docblock. **Nothing under `resources/lang` was touched**, by the change or by any run.
+
+**Figures.** `tests/Unit/Localization`: **38 tests, 231 assertions, 0 failures** (15 in the guard itself, up from 13).
+The two refusal registers: **83 tests, 175 assertions** — two fewer than before, because the closed asymmetry's two rows
+were data sets.

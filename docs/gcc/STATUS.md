@@ -16,7 +16,7 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
   commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
-  ten commits over eight passes: the record of round 20's merge, the reader's list after it, and four passes that
+  fourteen commits over nine passes: the record of round 20's merge, the reader's list after it, and four passes that
   took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
   and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
   pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
@@ -28,7 +28,16 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   that family against what an English reader is shown, found the census proposing siblings that drop a space a sentence is
   built on (`' website'` to `'Website'`) or begin a label lowercase (`'Add Fund'` to `'add Fund'`). The rule now compares
   the sibling's English with the text shown today, which took the backlog from 358 keys to 246 before a single call moved,
-  and to 200 after.
+  and to 200 after. A ninth pass took the next family -- 50 keys over 102 call sites where four of the five non-Latin
+  locales read their own language and the fifth reads the humanised English key -- and found the same rule failing one
+  layer in: it read a text's edges and its first letter, never its inside, so it called `'In-house Shop'` and
+  `'Inhouse Shop'` one spelling, and `'Log in.'` and `'Login'`. Worse, a text with no letter or digit loosely becomes the
+  empty string, so `translate('%')` beside a wallet bonus figure was to become Arabic for "Log in". The sibling's English
+  must now match today's text character for character apart from letter case and trailing punctuation, which took the
+  backlog 200 -> 180 before a call moved and to 130 after. Four of the eighth pass's own corrections would not be
+  proposed under it -- including `'Delivery Man'` -> `'Deliveryman'` AND `'Deliveryman'` -> `'Delivery Man'`, proposed in
+  the same increment -- and they stay corrected, recorded and not endorsed, because reverting would take five languages
+  back.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,
