@@ -16399,3 +16399,51 @@ The call site was then restored and all 29 touched files checked byte-identical 
 
 **Round 22 has no merge approval.** The owner's *"Merge when green"* of 2026-12-15 names round 21, and
 [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md) section 0a says so in its own text. This round asks again when it is ready.
+
+---
+
+## Round 22, third pass — the wording question is a table the owner can answer, and the table is checked against the census
+
+**The previous pass left 33 rows and no way for the owner to see them.** Fifteen were pinned by name in two constants of
+`tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`, with their reasons in a docblock; the other
+eighteen were in **no document at all**. So a reader of `OWNER_DECISION_REGISTER.md` could not see the size of the decision
+they were being asked for, and the only complete statement of it was in a test file. That is the gap this pass closes.
+
+**Section 2a of [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md).** All 33 rows, in four groups by what moving each
+one does to the English: **12** where a trailing full stop or exclamation mark is gained or lost, **19** where a capital
+changes inside the label (one of them also gaining an ellipsis), **1** where a trailing colon is lost, and **1** — `LIVE` —
+that `.claude/rules/status.md` names by the shouted word. Each row carries the key as the code asks for it, the sibling
+translators wrote, **the English today and the English if it moved**, the call sites, and how many of the seven locales read
+their own language now and would then. Three ways to answer are written out, any of them complete: move them all; move only
+the twelve where a full stop moves; leave them. A per-row answer is also fine, because the rows are independent. The question
+is also row 13 of section 0's ranked list, so it is visible without reading to section 2a.
+
+**The table is the census, not a snapshot of it — and three new tests say so.** A table written once goes stale the first
+time a pass moves a row, and a stale table of a decision is worse than no table: it invites an answer about rows that are
+already corrected. So the table is checked BOTH ways against the live census, plus its own stated size:
+
+- `test_every_spelling_the_census_still_reports_is_tabulated_where_the_owner_reads_it` — nothing the census reports may be
+  missing from section 2a. Proved by deleting the `LIVE` row from the table and watching the test name it:
+  *"the census reports 33 spellings and section 2a … tabulates 32; these … appear in no table the owner reads: LIVE"*.
+- `test_the_owners_wording_table_names_no_spelling_the_census_has_stopped_reporting` — nothing in the table may have stopped
+  being reported. Proved by planting a row for `a_row_already_corrected` and watching the test name it:
+  *"section 2a … still asks the owner to decide the wording of spellings this census no longer reports, so the table is
+  describing work that is already done"*.
+- `test_the_owners_wording_question_states_the_size_the_census_measures` — the sentence **"33 keys, 55 call sites, 47
+  files."** is parsed out of the prose and compared against what the census measures, in that order. The file count is the
+  distinct files behind the reported keys, taken from `keysTheSourceAsksFor()` and not from the prose.
+
+Both planted changes were reverted and the register checked **byte-identical** against a checksum taken before them.
+
+**A mistake worth recording, because it nearly cost the section.** Reverting the first planted change was done with
+`git checkout -- docs/gcc/OWNER_DECISION_REGISTER.md`, which restores the file from the INDEX — and section 2a was still
+uncommitted, so the whole section went with the planted row. It was rebuilt from the generated table and the two measured
+corrections re-applied. The rule this programme already had for source files — *restore a tooth by reversing the exact edit,
+never by `git checkout`* — applies to documents too, and it applies with more force while the document is uncommitted.
+
+**What the guard costs.** `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php` goes from 21 tests /
+251 assertions to **24 tests / 261 assertions**. The census runs three more times, which is the price of the table never
+lying about what is open.
+
+**Nothing was corrected in this pass, and that is the point.** All 33 rows are left exactly as they are. The ceiling stays at
+33 and the floor at 25. **Round 22 still has no merge approval:** *"Merge when green"* named round 21.

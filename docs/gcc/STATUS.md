@@ -87,8 +87,12 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   corrected on the strength of it, each pair checked against `resources/lang/en/*.php` directly.
   **Every one of the 33 rows that remain answers that flag false**, so what is left is one wording decision and not a backlog:
   fifteen pinned by name with their reason (the fourteen whose sibling changes the English, plus `LIVE`, which a project rule
-  names by its own spelling) and 18 unpinned only because no pass has put them to the owner yet. **Owner question, now
-  covering all 33 rows: who decides this wording?** The next card tabulates them.
+  names by its own spelling) and 18 were in no document at all. **All 33 are now tabulated for the owner as section 2a of
+  [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md)** -- key, sibling, the English today and the English if it
+  moved, call sites, and locales gained -- in four groups by what moving each one costs: 12 where a full stop moves, 19
+  where a capital changes, one colon, and `LIVE`. Three ways to answer are written out, any of them complete, and the table
+  is checked against the live census in BOTH directions plus its own stated size, so it cannot go stale behind a later pass.
+  **Owner question, now covering all 33 rows: who decides this wording?**
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
   round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head

@@ -563,7 +563,9 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * would change the English a reader sees. The other 18 are the same kind of row, unpinned only because no increment has put them to the
      * owner yet: EVERY ONE of the 33 now answers `leaves_the_english_alone` false, so there is nothing a session may correct on its own
      * judgement left in this census. What remains is one wording decision over 33 rows, and the flag is what says so -- read it, and the
-     * two held lists, before taking the ceiling at face value.
+     * two held lists, before taking the ceiling at face value. All 33 are tabulated for the owner with each one's English before and
+     * after, as section 2a of `docs/gcc/OWNER_DECISION_REGISTER.md`, and three tests below check that table against this census in both
+     * directions, so it cannot go stale behind a pass that moves a row.
      */
     public function test_no_reader_is_shown_english_where_a_sibling_spelling_would_give_them_their_own_language(): void
     {
@@ -630,6 +632,101 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
                 . ' full stop or an exclamation mark, or changes a capital inside a label. Say in the commit who decided the wording, and'
                 . ' take the row out of this list.');
         }
+    }
+
+    /**
+     * The 33 rows this census still reports are tabulated where the OWNER reads them, and the table is the census, not a snapshot of it.
+     *
+     * Every row left is a wording question: correcting it would change the English a reader sees, which belongs to whoever owns the copy.
+     * Fifteen of them were pinned by name in the two held lists above, and the other eighteen were in no document at all -- so a reader of
+     * `OWNER_DECISION_REGISTER.md` could not see the size of the decision they were being asked for. Section 2a of that file now carries
+     * all 33 with each one's English before and after.
+     *
+     * A table written once goes stale the first time a pass moves a row, and a stale table of a decision is worse than none: it invites an
+     * answer about rows that are already corrected. So the table is checked BOTH ways -- nothing the census reports may be missing from it,
+     * and nothing in it may have stopped being reported. A pass that corrects one of the 33 must take its row out, and a pass that widens
+     * the census must put its row in.
+     */
+    public function test_every_spelling_the_census_still_reports_is_tabulated_where_the_owner_reads_it(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: $this->keysTheSourceAsksFor(),
+            textsByLocale: $this->textsEveryLocaleHolds(),
+        );
+        $tabulated = $this->spellingsTheOwnersWordingQuestionTabulates();
+
+        $missing = array_diff(array_keys($costly), $tabulated);
+        sort($missing);
+
+        $this->assertSame([], $missing, 'the census reports ' . count($costly) . ' spellings and section 2a of'
+            . ' docs/gcc/OWNER_DECISION_REGISTER.md tabulates ' . count($tabulated) . '; these are asked for in a spelling some locales'
+            . " never translated and appear in no table the owner reads:\n  " . implode("\n  ", $missing));
+    }
+
+    public function test_the_owners_wording_table_names_no_spelling_the_census_has_stopped_reporting(): void
+    {
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(
+            asked: $this->keysTheSourceAsksFor(),
+            textsByLocale: $this->textsEveryLocaleHolds(),
+        );
+
+        $corrected = array_diff($this->spellingsTheOwnersWordingQuestionTabulates(), array_keys($costly));
+        sort($corrected);
+
+        $this->assertSame([], $corrected, 'section 2a of docs/gcc/OWNER_DECISION_REGISTER.md still asks the owner to decide the wording of'
+            . " spellings this census no longer reports, so the table is describing work that is already done:\n  "
+            . implode("\n  ", $corrected));
+    }
+
+    /**
+     * The three figures section 2a states in its own prose are the three the census measures, so the sentence cannot drift from the table.
+     */
+    public function test_the_owners_wording_question_states_the_size_the_census_measures(): void
+    {
+        $asked = $this->keysTheSourceAsksFor();
+        $costly = $this->spellingsThatCostAReaderTheirOwnLanguage(asked: $asked, textsByLocale: $this->textsEveryLocaleHolds());
+
+        $files = [];
+        $sites = 0;
+        foreach (array_keys($costly) as $key) {
+            $files = array_merge($files, $asked[$key]);
+            $sites += $costly[$key]['sites'];
+        }
+
+        $matched = preg_match('/\*\*(\d+) keys, (\d+) call sites, (\d+) files\.\*\*/', $this->ownersWordingQuestion(), $figures);
+
+        $this->assertSame(1, $matched, 'section 2a of docs/gcc/OWNER_DECISION_REGISTER.md no longer states its size in the shape'
+            . ' "**N keys, N call sites, N files.**", so nothing can check that the sentence agrees with the table under it');
+        $this->assertSame(
+            [count($costly), $sites, count(array_unique($files))],
+            [(int) $figures[1], (int) $figures[2], (int) $figures[3]],
+            'the size section 2a states is not the size the census measures, in the order keys, call sites, files',
+        );
+    }
+
+    /**
+     * @return list<string> the keys section 2a's tables ask the owner about, taken from the first cell of every row
+     */
+    private function spellingsTheOwnersWordingQuestionTabulates(): array
+    {
+        preg_match_all('/^\| `([^`]+)` \| `[^`]+` \|/m', $this->ownersWordingQuestion(), $rows);
+
+        return array_map(static fn (string $key): string => str_replace('`+TAB', "\t", $key), $rows[1]);
+    }
+
+    private function ownersWordingQuestion(): string
+    {
+        $register = (string) file_get_contents(base_path('docs/gcc/OWNER_DECISION_REGISTER.md'));
+
+        $this->assertNotSame('', $register, 'docs/gcc/OWNER_DECISION_REGISTER.md was not found, so this guard would pass on nothing');
+
+        $matched = preg_match('/\n## 2a\. .*?(?=\n## )/s', $register, $section);
+
+        $this->assertSame(1, $matched, 'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2a, which is where the 33 spellings'
+            . ' whose English moves if they are corrected are put to the owner; if the question was answered, say so in the section rather'
+            . ' than deleting it, and change these tests deliberately');
+
+        return $section[0];
     }
 
     public function test_the_census_reports_a_spelling_that_costs_a_reader_their_own_language(): void

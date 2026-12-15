@@ -39,6 +39,7 @@ Ranked by what each unblocks, with the recommendation first.
 | 10 | **G1-13: does a payment gateway or a payout destination belong to a market at all** | Not an engineering answer — a market column invented here would be a financial data model nobody chose | `g:340` `k:449` |
 | 11 | **`fullstackfull/lavkoo`'s CI queue is heavily oversubscribed and drains very slowly.** Measured 2026-12-05T03:05Z: 21 runs sit in `queued`, the oldest created 2026-12-04T15:36Z. **CORRECTED the same hour: an earlier version of this row said '0 in progress' and implied nothing was executing. That was a run-level artifact** -- GitHub keeps a run's status at `queued` until every one of its jobs has started, so the run-level filter counts a part-finished run as queued. At job level work IS happening, just slowly: the oldest run has **10 of its 58 jobs completed and 48 still queued after eleven hours**, and a newer run shows 2 completed, 1 running, 5 queued. CI is not dead; it is oversubscribed. Separately and still unexplained: **9 queued runs were cancelled together at 2026-12-04T18:26Z**, within 9 seconds of each other, at ages from 15 minutes to 3 hours, none superseded by a later push to its own branch -- the workflow's `concurrency` is keyed on `ci-${github.ref}`, so that is not the cause | Not an engineering answer: runner concurrency, Actions billing, or self-hosted runners. Nothing in the code fixes it, and nothing here will retry into a full queue because a re-run only lengthens it | **Every criterion flip that waits on green CI**, `b:73` (task #105) first. Five PRs (195, 199, 200, 201, 202) sit on cancelled runs with no green evidence, which under this programme's own rule is not 'waiting on review'. A criterion is not raised on a slow queue, only on a read result |
 | 12 | **The `Deployment overlay` check cannot go green on ANY pull request, and this is not a CI defect.** Measured 2026-12-05: the job runs `build-overlay.php --base="$BASELINE"` where `BASELINE` is `vars.PILOT_BASELINE || '698aa1e'`, i.e. the commit the PILOT SERVER's code corresponds to -- not the pull request's base. So it is a RELEASE PACKAGE built against the deployed server, working exactly as designed and as its own comment says. `698aa1e` is dated **2026-11-06** and `gcc/r13-integration` is **1,161 commits** past it, so the package reports the whole accumulated set an overlay cannot deliver: ~37-41 items on every PR (22 under `Modules/**`, 8 under `public/**`, two deleted payment files, `composer.json`/`composer.lock`, `.htaccess`, `robots.txt`, `firebase-messaging-sw.js`). Verified on five PRs (183, 196, 204, 205, 206) that the intersection with each PR's own changed files is EMPTY -- including a docs-and-tests-only PR. **I could not read whether `PILOT_BASELINE` is set: `gh api .../actions/variables` is 403 through this session's proxy.** Correcting my own earlier framing, published in a comment on #196: I called this a check to repair. It is not. The check is right; the baseline is old because nothing has been deployed | **Not an engineering answer.** It clears only when a pilot deployment happens and `PILOT_BASELINE` is advanced to that package's recorded `head` -- and production deploy is on the forbidden list without your approval. Advancing the variable WITHOUT a real deployment would make the check lie about what the server runs, so it must not be done as a CI fix | Every PR shows a red `Deployment overlay`, so a reviewer cannot see a REAL finding in it. Demonstrated: a stray `files.txt` of mine sat in that list on **ten branches** and read as one more baseline item until I diffed the list against each branch's own changes. **Separately buildable WITHOUT touching this check or the baseline (task #116, draft PR only):** add a per-PR check that fails only on paths the PR ITSELF puts outside the overlay's reach. That is an ADDITION for signal -- the baseline report stays exactly as it is, nothing is suppressed or allow-listed |
+| 13 | **One wording answer closes 33 translation keys** -- each is asked for in a spelling some locales never translated, and each has a sibling more translators wrote whose English differs by a full stop or a capital. Section 2a tabulates all 33 with the English before and after | Three ways to answer, any of them complete: move them all, move only the 12 where a full stop moves, or leave them and keep the record. **Measured, not guessed:** the family opened at 311 keys over 109 call sites and 278 are closed; these 33 over 55 call sites are the whole remainder, and every one of them changes English a reader sees | **55 call sites in 47 files**, and the end of a census this programme has run for fifteen passes. Nothing else in it is open |
 
 ---
 
@@ -194,6 +195,102 @@ changed.
 | Item 13 | A `guest_id` that is not a number shares one cart between callers | A recommended: refuse a non-positive-integer id at the door. Cost: a released client that sends one stops working, and nobody here knows whether one does |
 | Item 18 | Two seller notifications the installer seeds and a vendor can switch on are never sent | A recommended: add both entries. It **starts** sending two messages nobody receives today |
 | `sent_at` | What `sent_at` on the abandoned-cart ledger means | Today a reminder the mail server refused carries a `sent_at` exactly like a delivered one, so every counter reading not-null as "sent" is counting ATTEMPTS. Separating them needs a second column or a status |
+
+---
+
+## 2a. ONE ANSWER CLOSES 33 ROWS — the translation keys whose English moves if they are corrected
+
+**What is being asked.** Thirty-three places in this application ask for a sentence by a spelling that some locales have
+translated and others have not, so every reader whose locale is missing that spelling is shown the humanised English key
+instead of their own language. For each one a **sibling spelling exists that more translators wrote** — moving the call there
+would give those readers their own language — **but the sibling's English is not byte for byte the English on the screen
+today.** A full stop appears or vanishes, or a capital changes inside a label.
+
+**Why this is your decision and not a session's.** The English a reader sees is wording, and wording belongs to whoever owns
+it. Nothing below is a bug: each row is a working label that reads correctly in English today, and is shown as English to
+between three and seven of the seven locales. A session correcting one of them on its own judgement would be editing your
+copy. So it has not; every row below is left exactly as it is, and **fifteen of them are pinned by name in a test that fails
+if a later pass quietly moves one** (`tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`). The
+other 18 are the same kind of row, listed here for the first time.
+
+**How large the family was, and what is left.** The census opened at **311 keys over 109 call sites in 83 files**, measured
+2026-12-13. Thirteen passes of round 21 and two of round 22 corrected everything that cost an English reader nothing:
+**278 keys are closed, every one proved by a test that puts the old spelling back and watches the guard refuse it by name.**
+What is below is the whole remainder: **33 keys, 55 call sites, 47 files.** There is no other open work in this family.
+
+**The three ways to answer.** (1) *"Move them all"* — the 33 calls are repointed, one to four locales per row gain their own
+language, and the English changes exactly as the table says. (2) *"Move the ones where only a full stop moves, keep the
+capitals"* — group A below, 12 rows. (3) *"Leave them"* — the table stays as the record of why, and the ceiling in the guard
+stops falling. **Any of the three is a complete answer**; the rows are independent, so a per-row answer is also fine.
+
+**Reading the columns.** *reads its own language, now -> then* counts how many of the seven locales (`en`, `es`, `ae`, `bd`,
+`in`, `ks`, `sa`) hold a real translation rather than English text; a locale counts when its text for the key carries a
+character outside ASCII. `en` and `es` never count, because every `es` text this tree ships is English. *pinned by a test*
+means a test already asserts the row is still asked for as it is, so moving it needs a line in the commit saying who decided.
+
+#### A trailing full stop or exclamation mark is gained or lost -- 12 rows
+
+The sibling's English is the same sentence with its final mark added or taken away. Nothing else moves.
+
+| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then | pinned by a test |
+|---|---|---|---|---|---|---|
+| `something_went_wrong!` | `something_went_wrong.` | Something went wrong! | Something went wrong. | 3 | 3/7 -> 4/7 | no |
+| `Digital_Product_variations_are_required` | `Digital_Product_variations_are_required!` | Digital Product variations are required | Digital Product variations are required! | 2 | 0/7 -> 4/7 | no |
+| `tax_rate_is_required!` | `tax_rate_is_required` | Tax rate is required! | Tax rate is required | 2 | 0/7 -> 3/7 | **yes** |
+| `write_a_short_description_of_the_blog.` | `write_a_short_description_of_the_blog` | Write a short description of the blog. | Write a short description of the blog | 2 | 1/7 -> 5/7 | no |
+| `This_action_will_permanently_remove_all_items_from_your_current_cart.` | `This_action_will_permanently_remove_all_items_from_your_current_cart` | This action will permanently remove all items from your current cart. | This action will permanently remove all items from your current cart | 1 | 1/7 -> 5/7 | no |
+| `configure_minimum_order_amount_free_delivery_threshold_and_product_reorder_level_to_optimize_order_flow_and_stock_management.` | `configure_minimum_order_amount_free_delivery_threshold_and_product_reorder_level_to_optimize_order_flow_and_stock_management` | Configure minimum order amount free delivery threshold and product reorder level to optimize order flow and stock management. | Configure minimum order amount free delivery threshold and product reorder level to optimize order flow and stock management | 1 | 1/7 -> 5/7 | no |
+| `discount_can_not_be_more_or_equal_to_the_price` | `Discount_can_not_be_more_or_equal_to_the_price!` | Discount can not be more or equal to the price | Discount can not be more or equal to the price! | 1 | 0/7 -> 4/7 | **yes** |
+| `if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store.` | `if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store` | If the app is not installed users will be redirected to the respective app store. | If the app is not installed users will be redirected to the respective app store | 1 | 0/7 -> 4/7 | **yes** |
+| `on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios.` | `on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios` | On this page you can configure app deep links and store redirect settings for android and ios. | On this page you can configure app deep links and store redirect settings for android and ios | 1 | 0/7 -> 4/7 | **yes** |
+| `please_provide_correct_app_identifiers_and_store_links_for_proper_redirection.` | `please_provide_correct_app_identifiers_and_store_links_for_proper_redirection` | Please provide correct app identifiers and store links for proper redirection. | Please provide correct app identifiers and store links for proper redirection | 1 | 0/7 -> 4/7 | **yes** |
+| `this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms.` | `this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms` | This setup ensures smooth app opening experience through links on both platforms. | This setup ensures smooth app opening experience through links on both platforms | 1 | 0/7 -> 4/7 | **yes** |
+| `to_save_the_changes` | `to_save_the_changes.` | To save the changes | To save the changes. | 1 | 0/7 -> 4/7 | no |
+
+#### A capital changes inside the label -- 19 rows
+
+The sibling's English is the same words in different case. One of them, `write_something`, also gains an ellipsis.
+
+| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then | pinned by a test |
+|---|---|---|---|---|---|---|
+| `invoice_date` | `Invoice_Date` | Invoice date | Invoice Date | 5 | 2/7 -> 3/7 | no |
+| `out_of_stock.` | `Out_Of_Stock` | Out of stock. | Out Of Stock | 4 | 1/7 -> 5/7 | no |
+| `sub_title_is_required` | `Sub_Title_is_required` | Sub title is required | Sub Title is required | 4 | 0/7 -> 1/7 | no |
+| `recently_viewed` | `Recently_Viewed` | Recently viewed | Recently Viewed | 3 | 0/7 -> 1/7 | no |
+| `Method_For` | `method_for` | Method For | Method for | 2 | 0/7 -> 3/7 | **yes** |
+| `UPCOMING` | `Upcoming` | UPCOMING | Upcoming | 2 | 2/7 -> 3/7 | no |
+| `order_&_shipping_info` | `order_&_Shipping_Info` | Order & shipping info | Order & Shipping Info | 2 | 1/7 -> 4/7 | no |
+| `App_Builder` | `app_builder` | App Builder | App builder | 1 | 0/7 -> 2/7 | no |
+| `Category_name` | `Category_Name` | Category name | Category Name | 1 | 4/7 -> 5/7 | no |
+| `Commerce_Experience` | `commerce_experience` | Commerce Experience | Commerce experience | 1 | 0/7 -> 2/7 | no |
+| `Customer_App` | `customer_app` | Customer App | Customer app | 1 | 0/7 -> 3/7 | **yes** |
+| `Error_Logs` | `error_logs` | Error Logs | Error logs | 1 | 0/7 -> 4/7 | **yes** |
+| `Minimum_Order_Amount` | `Minimum_order_amount` | Minimum Order Amount | Minimum order amount | 1 | 0/7 -> 4/7 | no |
+| `Social_Media_Links` | `Social_media_links` | Social Media Links | Social media links | 1 | 0/7 -> 4/7 | **yes** |
+| `go_to_Apple_configuration` | `Go_to_Apple_Configuration` | Go to Apple configuration | Go to Apple Configuration | 1 | 0/7 -> 4/7 | **yes** |
+| `open_theme_builder` | `Open_Theme_Builder` | Open theme builder | Open Theme Builder | 1 | 0/7 -> 3/7 | **yes** |
+| `platform_policies` | `Platform_Policies` | Platform policies | Platform Policies | 1 | 2/7 -> 3/7 | no |
+| `product_Barcode` | `product_barcode` | Product Barcode | Product barcode | 1 | 0/7 -> 3/7 | **yes** |
+| `write_something` | `Write_Something...` | Write something | Write Something... | 1 | 0/7 -> 4/7 | **yes** |
+
+#### A trailing colon is lost -- 1 row
+
+The only row where the punctuation that moves is not a sentence-ending mark.
+
+| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then | pinned by a test |
+|---|---|---|---|---|---|---|
+| `Basic_Setup:` | `Basic_Setup` | Basic Setup: | Basic Setup | 1 | 1/7 -> 5/7 | no |
+
+#### A project rule names the spelling -- 1 row
+
+`.claude/rules/status.md` pins this badge by the shouted word, so moving it contradicts a rule in the repository.
+
+| asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then | pinned by a test |
+|---|---|---|---|---|---|---|
+| `LIVE` | `live` | LIVE | Live | 3 | 2/7 -> 5/7 | **yes** |
+
+**Not part of this question:** the Arabic wording itself (every locale's own text is as its translators wrote it), the key
+names, and anything outside `translate()` call sites. Nothing below touches money, a gate, production data or a release.
 
 ---
 
