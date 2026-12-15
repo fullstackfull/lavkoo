@@ -16920,3 +16920,73 @@ repository-wide XML-schema notice. Four gates exit 0; `resources/lang` dirty cou
 **Recorded and not widened into:** `getCheckLocale` runs `foreach (getWebConfig('language') as ...)` with no `is_iterable`
 guard, which is the fatal `getDefaultLanguage()` carries a guard against, reachable on a fresh or partly configured install
 through any `?locale=`. It wants its own card, a reproducer first.
+
+## Round 22, tenth pass -- the owner's third "Move them all", and the census's three clause lists reach empty (card #330)
+
+Section 2c of `OWNER_DECISION_REGISTER.md` put five translation keys to the owner as a wording question with three
+answers written out: move all five, move only the three that gain a reader their own language, or leave all five where
+they were. The second was the recommendation. **The owner answered "Move them all"** -- the same answer given to 2a's 33
+rows and to 2b's 47 -- and this pass carries it out at 8 call sites in 4 files and does nothing else.
+
+| Asked for as | Moved to | Sites | own language, now -> then |
+|---|---|---|---|
+| `high_to_low` | `High_to_Low` | 2 | 0/7 -> 5/7 |
+| `low_to_high` | `Low_to_High` | 2 | 0/7 -> 5/7 |
+| `approved_products` | `approved_Products` | 2 | 4/7 -> 5/7 |
+| `Delivery_man_payment_has_been_approved_successfully!` | the same without the `!` | 1 | 0/7 -> 0/7 |
+| `Delivery_man_payment_request_has_been_Denied_successfully!` | the same without the `!` | 1 | 0/7 -> 0/7 |
+
+**Every figure in that table was re-derived by hand before it was published**, from `resources/lang/*/[^.bak]*.php`,
+rather than carried over from the section that claimed it. Every one matched.
+
+The two `Delivery_man_payment_...!` rows are one ternary in
+`app/Http/Controllers/RestAPI/v3/seller/DeliverymanWithdrawController.php`, the sentence the seller app is answered with
+when a courier's payment is approved or denied. Neither spelling is in any language file, the destination without the
+exclamation mark is held by `en` alone and in English, and **moving them gained nobody their own language**. They were
+put to the owner with that written down as nil and with the recommendation that they were the least worth moving of the
+five. The owner moved them with the other three.
+
+**Deliberately left alone:** the `high_to_low` and `low_to_high` at
+`resources/themes/default/auction/web-views/partials/_product-list-header.blade.php:88-89`, which are an `<option value>`
+and a `request('sort_by')` comparison and not translation keys at all. Moving them would break the sort parameter of the
+auction product list. The register names them in its own "deliberately not touched" row so a later pass cannot read them
+as rows this answer missed.
+
+**The guard's three clause lists are now empty.** `SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER`,
+`SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER` and `SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER` are all `[]`:
+every row any of the three ever reported has been answered. `reportOfCostlySpellings` was rewritten to say so in those
+words, so a session that sees the census report a key from here on is looking at a NEW question rather than a backlog
+item. A fourteenth constant, `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO`, holds the five rows, and
+three tests hold them: one fails if an old spelling is asked for again AND if a destination stops being asked for, one
+checks the register's table against that list in both directions, and one checks the size sentence against the table's
+own rows. All five of these calls sit inside a conditional -- the position no census could read before card #328 -- so
+this is the first pin of the family that can see its own rows.
+
+**Three teeth, each reversed by reversing the edit and confirmed byte-identical with `md5sum -c`:**
+
+| Tooth | What was put back | What went red, by name |
+|---|---|---|
+| 1 | `High_to_Low` to `high_to_low` at one call site | `test_no_call_asks_again_for_a_spelling_the_owner_answered_for_the_conditionals`, and three census tests with it |
+| 2 | `approved_Products` to `Approved_Products` in section 2c's table | `test_the_conditionals_answer_is_recorded_row_for_row_where_the_owner_reads_it` |
+| 3 | the size sentence raised from 8 call sites to 9 | `test_the_conditionals_answer_states_the_size_it_moved`: *"section 2c says 9 call sites and its own rows add up to 8"* |
+
+**Checks before the commit.** The guard alone: `Tests: 36, Assertions: 671`, no failures. `tests/Unit/Ci`, run because
+the register changed: `Tests: 512, Assertions: 77474`, no failures -- the rewrite breaks no document guard and the
+pinned claim count still holds at 15. `git status --porcelain resources/lang` empty at every check of the pass.
+
+**Committed `ea0f0e6ee8563eed49b1769c59591b240305b77b`** (6 files, +148/-113). The four revision-based gates, run after
+the commit: `leak-guard` exit 0, `arabic-review-guard` exit 0, `language-files-unchanged` exit 0 (*"the run left
+resources/lang exactly as it was"*), `documentation-only-change` exit 0. Pushed `033b6ac3..ea0f0e6e`, and the branch ref
+read back from GitHub equals the local head. `main` re-read after the push: still
+`d6ab662b8f709c93a2834729b406fd2e09ba1914`.
+
+**The net.** `php docs/gcc/tools/which_tests_name.php` named sixteen directories for the six changed files, and they ran
+on the pushed head: `Tests: 16436, Assertions: 167676, PHPUnit Deprecations: 1, Skipped: 199.` after `Time: 01:01:01.003, Memory: 5.13 GB`,
+**no failures and no errors** -- the failure-marker grep (`FAILURES|ERRORS|^[0-9]+\) |Failed asserting|Errors:|Failures:`)
+counts 0 over the whole log. The lone deprecation is this checkout's pre-existing XML-schema notice, which every run of
+this repository reports.
+
+**The owner also answered the pull-request question.** Asked whether round 22 should be held on the branch or get a pull
+request prepared when the round was ready, the owner answered **"Prepare PR when ready"**, recorded as section 0b of the
+register. It authorizes opening ONE DRAFT pull request and nothing else. **Round 22 still has no merge approval**:
+section 0a's "Merge when green" was spent on round 21 and says in its own words that a future round asks again.

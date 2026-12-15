@@ -148,8 +148,25 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   third time this wording question has been put, and the first with two rows whose gain is written down as nil.
   The eleven directories the net tool named for that pass ran green on the pushed head: **15,335 tests, 145,026
   assertions, 0 failures, 0 errors**, with the four gates at exit 0.
+  **A ninth pass fixed a runtime defect that the tests a tracker row asked for had found.** The blog page's `?locale=` switch
+  wrote the visitor's language and left the text direction behind it: `getDefaultLanguage()` fills `local` and `direction`
+  together only on the branch where the session holds neither, so once the blog had set `local` nothing looked at the direction
+  again -- the previous language's direction stayed for the rest of the visit, and a fresh session kept none at all. The fix
+  writes it in the same breath, two templates that printed `session('direction')` raw now print one that cannot be empty, and a
+  new census asserts that **every writer of the session language writes its direction with it**, with the one deliberate
+  exception named and its reason written down. The eleven directories the net tool named ran green on the pushed head:
+  **16,626 tests, 152,609 assertions, 0 failures, 0 errors**.
+  **A tenth pass carried out the owner's third "Move them all"**, the five keys the eighth pass had uncovered, at 8 call sites
+  in 4 files -- and with it **the census's three clause lists reach empty**: every row the case, the punctuation and the
+  sibling clause ever reported has now been answered, so a key the census reports from here on is a new question rather than a
+  backlog item. Two of the five were put to the owner with their gain written down as nil and the recommendation that they were
+  the least worth moving of the five; the owner moved them with the other three. The sixteen directories the net tool named ran
+  green on the pushed head: **16,436 tests, 167,676 assertions, 0 failures, 0 errors**, with the four gates at exit 0.
   Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
-  round 21 and nothing else** -- not the wording question, and not this round, which asks for itself when it is ready.
+  round 21 and nothing else** -- not the wording question, and not this round. Asked at the end of the tenth pass whether round
+  22 should be held on the branch or have a pull request prepared when it was ready, the owner answered **"Prepare PR when
+  ready"** (register section 0b). That authorizes opening ONE DRAFT pull request and nothing else: **round 22 still has no
+  merge approval of any kind.**
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,
