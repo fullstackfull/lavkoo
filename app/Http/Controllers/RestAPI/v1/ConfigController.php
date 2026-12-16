@@ -76,7 +76,7 @@ class ConfigController extends Controller
         $companyShopBanner = getWebConfig(name: 'shop_banner');
 
         $loginOptions = getLoginConfig(key: 'login_options');
-        $socialMediaLoginOptions = getLoginConfig(key: 'social_media_for_login');
+        $socialMediaLoginOptions = loginConfigList(key: 'social_media_for_login');
 
         foreach ($socialMediaLoginOptions as $socialMediaLoginKey => $socialMediaLogin) {
             $socialMediaLoginOptions[$socialMediaLoginKey] = (int)$socialMediaLogin;
@@ -145,14 +145,14 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
 ] : null,
 ],
 
-            'primary_color' => $systemColors['primary'],
-            'secondary_color' => $systemColors['secondary'],
+            'primary_color' => $systemColors['primary'] ?? '',
+            'secondary_color' => $systemColors['secondary'] ?? '',
             'primary_color_light' => $systemColors['primary_light'] ?? '',
             'brand_setting' => (string)getWebConfig(name: 'product_brand'),
             'digital_product_setting' => (string)getWebConfig(name: 'digital_product'),
             'system_default_currency' => (int)getWebConfig(name: 'system_default_currency'),
-            'digital_payment' => (boolean)getWebConfig(name: 'digital_payment')['status'] ?? 0,
-            'cash_on_delivery' => (boolean)getWebConfig(name: 'cash_on_delivery')['status'] ?? 0,
+            'digital_payment' => (boolean)(getWebConfig(name: 'digital_payment')['status'] ?? 0),
+            'cash_on_delivery' => (boolean)(getWebConfig(name: 'cash_on_delivery')['status'] ?? 0),
             'seller_registration' => (string)getWebConfig(name: 'seller_registration') ?? 0,
             'pos_active' => (string)getWebConfig(name: 'seller_pos') ?? 0,
             'company_name' => getWebConfig(name: 'company_name') ?? '',

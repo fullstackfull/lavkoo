@@ -47,6 +47,9 @@ class ConfigAnswersWithoutItsLoginSettingsTest extends ApiAddressTestCase
             'the list of languages the app offers' => ['pnc_language'],
             'the language list itself, read for each offered code' => ['language'],
             'the offline-payment setting, read for one key' => ['offline_payment'],
+            'the colours the app paints itself in' => ['colors'],
+            'the digital-payment setting, read for one key' => ['digital_payment'],
+            'the cash-on-delivery setting, read for one key' => ['cash_on_delivery'],
         ];
     }
 
@@ -54,6 +57,21 @@ class ConfigAnswersWithoutItsLoginSettingsTest extends ApiAddressTestCase
     public function test_the_app_is_answered_when_a_setting_it_reads_has_no_row(string $setting): void
     {
         DB::table('business_settings')->where('type', $setting)->delete();
+        Cache::flush();
+
+        $this->withHeader('X-Storefront', CustomerV1Shapes::MARKET)
+            ->getJson('/api/v1/config')
+            ->assertOk();
+    }
+
+    /**
+     * The sixth read, and the only one of the six that is not a business setting: the login options come from `login_setups`, through
+     * `getLoginConfig()`, which answers null for an absent key exactly as `getWebConfig()` does -- and the answer walks that one to cast
+     * each option to an integer. This class is named for the login settings and never removed one of their rows until now.
+     */
+    public function test_the_app_is_answered_when_the_login_setups_name_no_social_media(): void
+    {
+        DB::table('login_setups')->where('key', 'social_media_for_login')->delete();
         Cache::flush();
 
         $this->withHeader('X-Storefront', CustomerV1Shapes::MARKET)

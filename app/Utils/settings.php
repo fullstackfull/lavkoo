@@ -83,6 +83,25 @@ if (!function_exists('webConfigList')) {
     }
 }
 
+if (!function_exists('loginConfigList')) {
+    /**
+     * A login setting read as a list, for the same reason {@see webConfigList()} exists and from the other table.
+     *
+     * getLoginConfig() answers null for a key whose `login_setups` row is not there, and the one reader that walks such a key --
+     * the configuration answer the customer app starts from -- raised E_WARNING on it, which the framework's error handler turns
+     * into an ErrorException: a 500 on the first request an installation that has not saved its login setup yet ever serves.
+     *
+     * `array` is the only list shape getLoginConfig() produces: it json_decodes associatively, and a value it cannot decode comes
+     * back as null, which is no list either.
+     */
+    function loginConfigList(string $key): array
+    {
+        $value = getLoginConfig(key: $key);
+
+        return is_array($value) ? $value : [];
+    }
+}
+
 if (!function_exists('getInHouseShopConfig')) {
     function getInHouseShopConfig($key = null): string|object|array|null
     {
