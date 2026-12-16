@@ -252,3 +252,97 @@ behind `main` — so it describes the whole undeployed backlog, rounds 15 throug
 as a list of things this pull request did is the mistake §2 warns about, from the other direction. Pull request 228
 carries one comment saying so, with both jobs' numbers, so that a reviewer who opens the checks tab first is not left
 to work it out from the logs.
+
+## 9. Round 23 (pull request 232, head `7d3bb40b`): one deletion, one module line, and a migration whose only change is a comment
+
+**Read on:** CI run `49870165974`, job `153678166777`, *What this change asks of a deployment*, head `7d3bb40b`, base
+`07699b5a` (main) · **Written:** 2026-12-16, after running the same command on the checkout and getting the same three
+numbers.
+
+`--check-only --base=origin/main` reports **17 files an overlay deploys as they are, 1 a build must be told to carry
+with `--outside`, and 1 it cannot deploy**, and exits **1**. Run again on the checkout it prints that line character
+for character. Counted against the diff by hand:
+`git diff --diff-filter=D --name-only origin/main..HEAD` → **one path**, the one the job names, and
+`git diff --name-only origin/main..HEAD -- Modules public` → **one path**, under `Modules/` with nothing under
+`public/`. `composer.json` and `composer.lock` are untouched, so items 6 and 7 of §3 again have no counterpart.
+
+**A correction this section exists to make.** While round 23 was being built, this session told the owner that the only
+red to expect on pull request 232 was `Deployment overlay` (§2). That was wrong, and wrong in the exact way §8 warns
+about: *What this change asks of a deployment* is red too, and has been since the fifth batch. Measured on the heads CI
+reached: green through `f4d6431e`, `17b85947`, `ef6f89d0` and `d35a479f`, then red on `52e528f9`, `f5994e91`,
+`14029f8a`, `7bb00900` and `7d3bb40b` — the commit that turned it is the one that deleted the file below, and nothing
+since has added a second cause. Those four greens also measure the tiers apart: the `Modules/Blog` file of the next
+heading has been in this branch's diff since `f4d6431e`, its very first commit, and the square was green for four heads
+with it there. A file needing `--outside` is printed and the exit code stays 0; only something an overlay cannot do at
+all turns it red. Calling the square standing noise is how a real item in it would go unread, which is §2's whole
+subject; the owner has been told the count is two reds, not one.
+
+### One it cannot do: a trait nothing used, while the captcha a visitor meets is a different file
+
+| deleted | by | what reaches it |
+|---|---|---|
+| `app/Traits/RecaptchaTrait.php` (44 lines) | `52e528f9`, *"Nine reads that index a setting with no row, and the dead trait that was the tenth"* | nothing. `grep -rn 'RecaptchaTrait'` over `app/ bootstrap/ config/ routes/ Modules/ public/ database/` finds **no hit at all**, and no `use` statement anywhere named it. The two mentions left in the tree are prose about it: one sentence in `EveryPaymentStartReadsItsBrandingThroughAHelperTest`'s docblock saying the trait is gone, and the tracker line of an earlier round that listed `RecaptchaTrait:14` among the reads of the same shape left untouched — the list batch 5 then closed |
+
+What the file held was a second, unreachable copy of the captcha work: `isGoogleRecaptchaValid()`,
+`generateDefaultReCaptcha()` and `saveRecaptchaValueInSession()`. The captcha a visitor actually meets is
+`app/Services/RecaptchaService.php` — `verify()`, `verificationStatus()`, `isEnforced()` — reached by the admin, vendor
+and customer authentication controllers and by the Integrations monitoring panel. **Deleting the trait removes no
+behaviour.** Its first line, `getWebConfig(name: 'recaptcha')['secret_key']`, was the tenth of the unguarded indexes
+batch 5 closed, and the cheapest correct answer to an unguarded index inside code nothing calls is to stop shipping the
+code rather than to guard it.
+
+As on CI 875, round 16 and round 19, the deletion is the removal of code nothing reaches, and the overlay's inability to
+carry a deletion is the overlay's limit, not a reason to keep dead code. **The exit 1 is the tool's right answer, and
+round 23 left it alone**: `git diff --name-only origin/main..HEAD -- scripts/deploy` is empty. Editing
+`build-overlay.php` so a deletion no longer exits 1 would be weakening a gate to get a square green — forbidden by §4
+and by the standing authorisation alike, and it would blind the next release to the by-hand step this section exists to
+record.
+
+### One that needs a human to say it was read: a single line, under `Modules/Blog`
+
+| file | what changed, and in which commit |
+|---|---|
+| `Modules/Blog/app/Services/Frontend/FrontendBlogService.php` | `foreach (getWebConfig('language') as $language)` became `foreach (webConfigList(name: 'language') as $language)` — `f4d6431e`, 1 line added, 1 removed |
+
+That one line is the blog half of round 23's first batch. With no `language` row in `business_settings`,
+`getWebConfig('language')` is `null`, `foreach (null)` is a fatal, and `/blog?locale=ar` answered a guest 500 on a fresh
+install. `webConfigList(string $name): array` is the reader added by the same commit at `app/Utils/settings.php:78`,
+which answers `[]` where the row is absent. The module file reaches it the same way every other caller does, through
+the helper file Laravel autoloads; no route address, service binding or view moves. `--outside=Modules` (or the single
+path) is what a build would be given to carry it, and giving it is a person's step, not a session's (§2).
+
+### The 17 an overlay deploys as they are
+
+| group | files | commits |
+|---|---|---|
+| the business setting with no row — batch 1's eleven reads and batch 5's nine — and the reader they now use | `app/Utils/settings.php` (+40), `app/Utils/Helpers.php`, `app/Utils/language.php`, `app/Traits/CacheManagerTrait.php`, `Admin/Settings/LanguageController.php`, `Web/UserProfileController.php`, `RestAPI/v1/ConfigController.php` | `f4d6431e`, `52e528f9` |
+| the coupon that published itself when paused, and the writer that named no customer | `app/Services/CouponService.php` (+38), `RestAPI/v3/seller/CouponController.php` | `17b85947` |
+| the admin PDF route that answered 500 on every request | `Admin/Report/RefundTransactionController.php`, `app/Services/RefundTransactionService.php`, `app/Traits/PdfGenerator.php`, `RestAPI/v1/CustomerController.php` | `d35a479f` |
+| the category kind that reached no channel payload | `app/Services/SalesChannels/Listings/ChannelTaxonomyMap.php` | `14029f8a` |
+| two views | `resources/themes/default/web-views/partials/_choose-payment-method-order-details.blade.php` (an unguarded `['status']` became `['status'] ?? false`), `resources/views/admin-views/refund-transaction/refund_transaction_summary_report_pdf.blade.php` (the refund summary printed the **expense** report's three figures; it now prints the refund total it is named for) | `f4d6431e`, `d35a479f` |
+| one migration, comment-only | `database/migrations/2027_02_03_100000_create_channel_taxonomy_mappings_table.php` | `14029f8a` |
+
+Seventeen files, 160 lines added and 98 removed. Every one is inside the directories an overlay carries without being
+told, which is why the job names none of them.
+
+### What a deployment of round 23 will have to do, in order
+
+Not now, and not under this authorisation. Recorded so that the next person does not re-derive it:
+
+1. Install the 17 above. They need no flag and no decision; the table says which finding each belongs to.
+2. **Read** `Modules/Blog/app/Services/Frontend/FrontendBlogService.php` — one line, printed in full above — and install
+   it with `--outside=Modules` (or with that single path). A release that starts writing to `Modules/` because nobody
+   looked is the thing the flag exists to prevent.
+3. `php artisan optimize:clear`. Two Blade files changed and one of them is a **printed document**: until the view cache
+   is cleared, the refund summary PDF keeps printing the expense report's figures.
+4. After the release is serving, remove `app/Traits/RecaptchaTrait.php` by hand. Nothing loads it, nothing `use`s it,
+   and the live captcha is `app/Services/RecaptchaService.php`; leaving the file in place breaks nothing, so this is
+   cleanup and not a cutover step.
+5. **No `composer install` for this release**: no dependency changed.
+6. **No migration to run for round 23.** The one migration in the diff is already on `main`, and its only change is the
+   comment above `$table->string('kind', 16)`, which now says a `category` kind was removed and where to read why. The
+   schema is identical byte for byte: `git diff origin/main..HEAD -- database/migrations/` is one hunk, one `//` line.
+   Where the table has already been created nothing re-runs; where it has not, it is the same table `main` describes.
+   Migrations remain their own gate and their own register (`MIGRATION_REGISTER.md`), unchanged by this round.
+
+Nothing above blocks the merge, for the reasons of §1 and §4, and §6 still holds word for word.
