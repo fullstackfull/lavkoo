@@ -17281,3 +17281,8 @@ the three-decimal coupon form -- and three findings recorded deliberately withou
 card of its own: `FrontendBlogService::getCheckLocale()`'s unguarded `foreach (getWebConfig('language') as ...)`, the
 unverifiable `coupons` defaults, and `BuildsSixStorefrontCheckoutWorld`'s comment about a shipping method of 25.
 Development is not resumed by this answer: "Merge round 22" ends round 22 and starts nothing.
+
+**The record's own branch.** This section, the register's 0c and the closing handoff are on
+`claude/r22-merge-record`, cut from the merge commit because `main` is not a branch a session pushes to. Asked
+whether that branch should become a pull request, the owner answered **"Leave the branch"** on 2026-12-16: it stays
+a pushed branch with no pull request, and a later session must not open one for it.

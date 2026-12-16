@@ -22,8 +22,9 @@ gh api repos/fullstackfull/lavkoo/git/ref/heads/claude/r22-merge-record --jq .ob
 - **Pull request [231](https://github.com/fullstackfull/lavkoo/pull/231)**: `state closed`, `merged true`,
   `merged_at 2026-12-16T05:59:52Z`, `merge_commit_sha 07699b5a`.
 - **This handoff's own commit** is on `claude/r22-merge-record`, cut from the merge commit itself, because `main` is
-  not a branch a session pushes to. The branch carries the merge record and nothing else; whether it becomes a pull
-  request is the owner's call, not a session's.
+  not a branch a session pushes to. The branch carries the merge record and nothing else. **Asked whether it should
+  become a pull request, the owner answered on 2026-12-16: "Leave the branch".** So it stays as a pushed branch
+  with no pull request, and a later session must not open one for it.
 
 ## The run the merge rested on, read job by job
 
