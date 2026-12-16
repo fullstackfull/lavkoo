@@ -52,8 +52,14 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * cited it corrected twenty-six lines that still said no CI run had read their head. The run itself is cited on seven axis files
      * and the six jobs on three of them -- two concurrency jobs for the reminder that survives a killed run, and the two engine pairs
      * that ran the seller API's market-bound census and its driven half.
+     *
+     * 339 on 2026-12-17: run 49889156771 and three of its jobs, the run round 23 merged on. The RUN is recorded `failure` and every
+     * line citing it says so and says what failed -- the two deployment-overlay jobs that are red by design, and seventeen test jobs
+     * a Docker Hub outage stopped on attempt 1 before any test in them ran, all green on a re-run. The three jobs are green and are
+     * the real-engine jobs `.github/workflows/ci.yml` names the directories in: 153855254434 for `tests/Unit/Ci`, and 153855257449
+     * with 153855256976 for `tests/Feature/Storefront`. They are what five criteria were raised to MET on.
      */
-    private const IDS_COLLECTED = 335;
+    private const IDS_COLLECTED = 339;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

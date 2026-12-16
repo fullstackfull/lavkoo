@@ -107,6 +107,68 @@ that round 22 has no merge approval. **That is the whole of what this section au
 read it as leave to open a second pull request for the round, to mark 231 ready for review, to enable auto-merge on it,
 or to merge it; each of those asks the owner again.
 
+## 0c. ANSWERED — round 22 may be merged into `main` (2026-12-15), and WAS, as `07699b5a`; and its merge-record branch gets no pull request
+
+**The owner answered, in this session, on 2026-12-15, twice.** First, with round 22 held at twelve passes and PR 231 in
+draft: **"Merge round 22."** Then, asked whether to open a pull request for `claude/r22-merge-record`, the branch
+carrying this round's merge record: **"Leave the branch."**
+
+The first answer is the approval `AUTONOMOUS_DEVELOPMENT_CHARTER.md` line 45 requires. Section 0b above says in its own
+words that round 22 had no merge approval of any kind and that "Hold round 22 here" created none; this entry is that
+approval, given afterwards and separately.
+
+**What it authorizes, and nothing wider:**
+
+| | |
+|---|---|
+| Authorized | Merging PR [231](https://github.com/fullstackfull/lavkoo/pull/231) — round 22, 23 commits over twelve passes, head `1f05b277` — into `main` as a true merge commit. **Done 2026-12-16T05:59:52Z**: `main` became `07699b5a`, parents `d6ab662b` and `1f05b277`, and `git diff --stat 1f05b277 07699b5a` was empty |
+| Authorized | Leaving `claude/r22-merge-record` on the remote as it is, with **no pull request**. The branch is not deleted and not merged; its content was rewritten into `EXECUTION_STATE.md` on a later branch instead |
+| NOT authorized | Any production deploy or release; advancing `PILOT_BASELINE`; any production DB access, migration, export or backup; real payments or shipping; credentials rotation; force-push or history rewrite; a seller app version change; opening G0 |
+| NOT authorized | Merging any LATER round, and opening a pull request for `claude/r22-merge-record` at any time |
+
+**The run the merge rested on.** [49679238590](https://github.com/fullstackfull/lavkoo/actions/runs/49679238590) on
+`1f05b277`, read at completion: **62 jobs `success`, 2 `skipped`, 1 `failure`**, the failure being `Deployment overlay
+(artifact, deploys nothing)` — section 0 row 12, which cannot go green on any pull request. The two skips are the same
+two deliberate conditionals section 0a names.
+
+**And `main`'s own run on the merge was wholly clean**, as `main`'s own runs are when they pass -- `1a47e320` (round 20's merge) reported the same 60/5/0, and this is not a first.
+[49730974276](https://github.com/fullstackfull/lavkoo/actions/runs/49730974276) on `07699b5a`: **60 jobs `success`, 5
+`skipped`, no failure of any kind.** It is clean because the five skipped jobs are pull-request jobs — the two overlay
+jobs, `Saudi baseline expectations unchanged`, the release-stage rehearsal and the storefront-flag measurement — so on a
+push to `main` the standing overlay red neither passes nor fails. **This changes nothing about the deployment backlog**,
+which row 12 measures and which a merge does not touch; what changed is only which jobs ran.
+
+## 0d. ANSWERED — "ادمج عند الأخضر": round 23 may be merged into `main` when CI is green (2026-12-16), and WAS, as `1684e835`
+
+**The owner answered, in this session, on 2026-12-16: "ادمج عند الأخضر"** — merge when green. The question put to them,
+in their own language, was: *"هل أدمج الجولة 23 في `main` إذا جاء تشغيل CI أخضر؟"* — do I merge round 23 into `main` if
+the CI run comes back green?
+
+**What it authorizes, and nothing wider:**
+
+| | |
+|---|---|
+| Authorized | Merging PR [232](https://github.com/fullstackfull/lavkoo/pull/232) — round 23, 12 commits, head `cdb194dc` — into `main` as a true merge commit, once its CI run is green. **Done 2026-12-16T23:17:58Z**: `main` is `1684e835`, parents `07699b5a` and `cdb194dc`, and `git diff --name-only cdb194dc 1684e835` is empty |
+| "Green" means | Every job `success` or a deliberate `skipped`, EXCEPT the two deployment jobs — `Deployment overlay (artifact, deploys nothing)` and `What this change asks of a deployment` — which are red by design on this round because the release deletes `app/Traits/RecaptchaTrait.php`, a thing an overlay cannot do. **A THIRD red was NOT covered**: the rule stated back to the owner before the merge was that any other red is fixed and a new run read, not merged around |
+| NOT authorized | Any production deploy or release; advancing `PILOT_BASELINE`; any production DB access, migration, export or backup; real payments or shipping; credentials rotation; force-push or history rewrite; a seller app version change; opening G0 |
+| NOT authorized | Merging any LATER round. This answer names round 23. A future round asks again |
+
+**The run the merge rested on, and why it took three attempts.**
+[49889156771](https://github.com/fullstackfull/lavkoo/actions/runs/49889156771) on `cdb194dc`. Attempt 1 completed **44
+`success`, 2 `skipped`, 19 `failure`** — and seventeen of those nineteen were a **Docker Hub outage on GitHub's
+runners**, not this change: each has an 80-line log, three `docker pull` attempts and `failed to authorize: failed to
+fetch oauth token: unexpected status from POST request to https://auth.docker.io/token`, then `Could not open input
+file: scripts/ci/language-files-unchanged.php` because the test step never started. Probed from this session's own
+container at the time, `auth.docker.io` answered with HTTP 200 and a real token, so Docker Hub was up and the runners
+could not authorize against it. Two `rerun-failed-jobs` calls later — attempt 2 at **56/2/7** as the outage cleared
+mid-attempt, attempt 3 at **61 `success`, 2 `skipped`, 2 `failure`** — the only reds left were the two deployment jobs
+this entry names, which is the condition above. The seventeen were reported to the owner as a comment on the pull
+request ([issuecomment-7784772938](https://github.com/fullstackfull/lavkoo/pull/232#issuecomment-7784772938)) with the
+verbatim log and the job ids, rather than left to read as this round's reds.
+
+**`main`'s own run on `1684e835` is [49930026615](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615),
+which was queued when this entry was written and has NOT been read.** It is named rather than described.
+
 ## 1. Money and finance
 
 ### The eight numbered financial decisions

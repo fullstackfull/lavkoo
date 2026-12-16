@@ -1,6 +1,6 @@
 # Lavkoo GCC — Current Project Status & Handoff Index
 
-**Last update:** 2026-12-15. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 21 are merged into `main`** and round 22 is HELD, unmerged, on the owner's word of 2026-12-15. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
+**Last update:** 2026-12-17. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 23 are merged into `main`**; the hold on round 22 of 2026-12-15 was lifted by the owner and both it and round 23 have since merged. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
 
 ## What is true today
 
@@ -9,7 +9,11 @@
 newest round in [EXECUTION_STATE.md](./EXECUTION_STATE.md). A section called "what is true today" is the one place in this programme where
 going quietly stale is indistinguishable from lying, so it is checked rather than remembered.*
 
-- **Eight rounds are merged into `main`, and `main` is `d6ab662b`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
+- **Ten rounds are merged into `main`, and `main` is `1684e835`.** Round 22
+  ([231](https://github.com/fullstackfull/lavkoo/pull/231), merged 2026-12-16T05:59:52Z as `07699b5a`, 23 commits over twelve passes)
+  and round 23 ([232](https://github.com/fullstackfull/lavkoo/pull/232), merged 2026-12-16T23:17:58Z as
+  `1684e835`, 12 commits, +3,279/-204 over 55 files) are the two newest, each a true merge commit whose tree is byte for byte the
+  branch's -- `git diff --name-only <branch> <merge>` is empty for both. Before them: round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
   2026-12-06), round 15 ([221](https://github.com/fullstackfull/lavkoo/pull/221)), round 16
   ([225](https://github.com/fullstackfull/lavkoo/pull/225)), round 17 ([226](https://github.com/fullstackfull/lavkoo/pull/226), round 18
   ([227](https://github.com/fullstackfull/lavkoo/pull/227), merged as a true merge commit whose tree is byte for byte the branch's) and round 19
@@ -207,6 +211,21 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   `Strict-mode staff scope and platform tests, MariaDB 11.4.2`, where the two coupon-ownership classes ride by name.
   The run's overall conclusion reads `failure` because of the overlay alone. **No tracker row was raised to MET on
   it**: that is citation work, which needs each job read log by log, and the round is held.
+  **THE HOLD ENDED, and the three paragraphs above are the record of a state that is over.** On 2026-12-15 the owner
+  answered the held round with "Merge round 22", and pull request 231 was merged at 2026-12-16T05:59:52Z as
+  `07699b5a`. `main`'s own run on that head,
+  [49730974276](https://github.com/fullstackfull/lavkoo/actions/runs/49730974276), completed **60 jobs successful, 5
+  skipped and no failure of any kind**. It is NOT a first -- `main`'s run on `1a47e320` reported the same 60/5/0 after
+  round 20's merge, and several earlier runs on `main` passed too -- and it is clean
+  because the four deployment jobs and the Saudi-baseline job only run on a pull request and are SKIPPED on a push, so
+  the overlay red that stands on every branch neither passes nor fails there. The owner then asked for round 23
+  ("ابدأ التنفيذ الفعلي للجولة 23") and, at the end of it, answered the merge question with "ادمج عند الأخضر" -- merge
+  when green. Round 23 merged at 2026-12-16T23:17:58Z as `1684e835`, on run
+  [49889156771](https://github.com/fullstackfull/lavkoo/actions/runs/49889156771) attempt 3: **61 jobs successful, 2
+  deliberately skipped, 2 failures**, and the two failures are the two deployment-overlay jobs that are red by design
+  on every pull request. `main`'s own run on `1684e835`,
+  [49930026615](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615), was queued when this line was
+  written and has not been read; it is named here so the next session reads it rather than assuming it.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,
@@ -222,8 +241,8 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a
   deployment`. A deployment, production data, a key change, a migration on production, a real payment or a change of a live financial or
   legal rule needs the owner's separate approval (charter section 4), and **G0 is open**.
-- **The tracker counts 1,583 MET, 114 CODED and 78 MISSING of 1,775 criteria across 359 requirements** — in code 1,697 of 1,775 (96%),
-  proven 1,583 of 1,775 (89%). Printed by `count.php`; the axis-by-axis table is in
+- **The tracker counts 1,588 MET, 109 CODED and 78 MISSING of 1,775 criteria across 359 requirements** — in code 1,697 of 1,775 (96%),
+  proven 1,588 of 1,775 (89%). Printed by `count.php`; the axis-by-axis table is in
   [EXECUTIVE_ASSESSMENT.md](./EXECUTIVE_ASSESSMENT.md), refreshed by one command (`tools/refresh_executive_assessment.php`).
 - **Every one of the 78 MISSING criteria is gated on something a branch cannot do**, measured row by row rather than estimated: an owner
   decision, a legal reading, a run on a device or in a store, the structure-only Saudi schema that is not in this repository, or a module

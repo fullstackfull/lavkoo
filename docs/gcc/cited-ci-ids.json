@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-14 04:04 UTC",
-    "asked_of_github": 8,
-    "ids_cited": 335,
+    "measured": "2026-12-16 23:31 UTC",
+    "asked_of_github": 4,
+    "ids_cited": 339,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2267,6 +2267,11 @@
                 }
             ]
         },
+        "49889156771": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": []
+        },
         "131221083251": {
             "conclusion": "failure",
             "kind": "job",
@@ -3949,7 +3954,21 @@
                 "axis-i-marketing-policies-and-operations.md",
                 "axis-j-flutter-customer-app.md",
                 "axis-k-flutter-seller-app.md",
-                "axis-l-gcc-20-super-admin.md"
+                "axis-l-gcc-20-super-admin.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "49889156771": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "cdb194dc",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-i-marketing-policies-and-operations.md",
+                "axis-m-security-tests-and-deployment.md"
             ]
         },
         "131221083251": {
@@ -6141,6 +6160,40 @@
             "run": "49193607120",
             "cited_in": [
                 "axis-k-flutter-seller-app.md"
+            ]
+        },
+        "153855254434": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49889156771",
+            "cited_in": [
+                "axis-i-marketing-policies-and-operations.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "153855256976": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49889156771",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md"
+            ]
+        },
+        "153855257449": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49889156771",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md"
             ]
         }
     }

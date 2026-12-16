@@ -69,10 +69,17 @@ const HEADLINE_LIMIT = 150;
  * Everything NOT in this table and not matched by a class above is unread, not actionable. The list says so rather than implying either.
  *
  * **Seven left it on 2026-12-16, in the round that read it**: `i:432`, `i:587`, `m:25` and `m:1342` first, then `m:405`, `m:947` and
- * `m:1385`. Their guards are written, so what they wait on is a run and no longer code, and the classifier picks that up from the round-23
- * note each row now carries -- which is why the "a CI run reading a test already written" class grew from one criterion to eight across
- * those two commits. None is MET yet, so the guard's own rule would have kept them here; they are gone because the table's question is
- * "what could a session close by writing code", and for these seven the answer is now nothing.
+ * `m:1385`. Their guards are written, so none of them is work a session could close by writing code, which is the table's whole question.
+ *
+ * **2026-12-17, AND THE ROUND-23 NOTE WAS WRONG ABOUT FOUR OF THE SEVEN.** Each of those rows then said "the mark waits on a run", so the
+ * classifier filed all seven under "a CI run reading a test already written" and that class grew from one criterion to eight. The run came
+ * -- 49889156771, job 153855254434, green -- and reading the seven rows one by one showed the sentence was true of four of them only.
+ * `i:432`, `m:25`, `m:405` and `m:1342` are now MET on it. `i:587` names three places and one of them is pull request 38's body, which is
+ * not in the tree, so NO run can ever read it; `m:947` says in its own words that no CI step rejects a template with empty boxes, and
+ * `m:1385` that the charter names no branch, so the commits it covers cannot be identified from history -- three things a run cannot
+ * settle, filed as "waiting on a run" because the row said so. The rows were corrected, and the class is back to 0. The lesson is about
+ * this tool and not about those rows: it reads what a criterion SAYS it waits on, which is exactly as reliable as the sentence, and a
+ * sentence written in the hope of a run reads the same as one written after reading what the run could prove.
  *
  * **THE TABLE IS EMPTY, and that is a finding and not an oversight.** Of the criteria whose own text names no blocker of the kinds above,
  * a reading on 2026-12-16 found none left that a session could close by writing code. What remains unmatched is unread, which the list

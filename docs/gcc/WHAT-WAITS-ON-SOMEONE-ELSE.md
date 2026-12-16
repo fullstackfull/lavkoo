@@ -7,21 +7,21 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-**192 criteria are not MET.**
+**187 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 8 |
+| a CI run reading a test already written | 0 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 21 |
-| a decision that is the owner's | 73 |
+| a decision that is the owner's | 74 |
 | a human reviewer (legal, accounting, translation) | 8 |
 | a device, an app store or a signed build | 2 |
 | a staging or pilot environment | 5 |
 | one of the two app repositories | 18 |
 | a switch that ships off, or a migration not run | 19 |
-| nothing of the kinds above | 32 |
-| **total** | **192** |
+| nothing of the kinds above | 34 |
+| **total** | **187** |
 
 ## Of those, closable by code — 0
 
@@ -37,17 +37,6 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 
 - names a criterion now MET: `a:777` `b:211` `b:358` `b:399` `c:349` `d:354` `d:377` `e:325` `e:327` `e:328` `e:370` `e:371` `e:372` `e:412` `g:297` `i:258` `i:282` `i:354` `i:408` `m:1298` `m:1407` `m:488` `m:615` `m:685` `m:709` `m:857` `m:878` `m:927` `m:993` `m:994`
 - names no criterion line: `d:458` `d:459` `d:460` `d:606` `e:352` `m:447` `m:683`
-
-## a CI run reading a test already written — 8
-
-- `axis-a-six-country-base-and-customer-identity.md:445` — The sitemap, robots and SEO redirects answer per market
-- `axis-i-marketing-policies-and-operations.md:432` — Every channel
-- `axis-i-marketing-policies-and-operations.md:587` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
-- `axis-m-security-tests-and-deployment.md:25` — Each document names the tree it describes; none claims an open PR runs in production
-- `axis-m-security-tests-and-deployment.md:405` — The behaviour changes the release does make are listed for the owner
-- `axis-m-security-tests-and-deployment.md:947` — A feature is classified BEFORE it is designed
-- `axis-m-security-tests-and-deployment.md:1342` — Later batches list what could not be verified
-- `axis-m-security-tests-and-deployment.md:1385` — Each owner approval precedes the work it enables
 
 ## the source of an add-on this repository does not hold — 6
 
@@ -82,7 +71,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1012` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1150` — No migration has run on a real database
 
-## a decision that is the owner's — 73
+## a decision that is the owner's — 74
 
 - `axis-a-six-country-base-and-customer-identity.md:300` — Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order
 - `axis-a-six-country-base-and-customer-identity.md:574` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
@@ -126,6 +115,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-i-marketing-policies-and-operations.md:434` — The open questions of the channels (consent model, Firebase project, seller topic, coupon limits) are written for the owner
 - `axis-i-marketing-policies-and-operations.md:453` — The Saudi baseline pages exist as SA version 1 with their dates
 - `axis-i-marketing-policies-and-operations.md:586` — No customer-visible string or API field says a country is legally compliant; refusals and alerts say not open for checkout or not approved
+- `axis-i-marketing-policies-and-operations.md:587` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
 - `axis-i-marketing-policies-and-operations.md:634` — The marketplace order materializer follows the owner's rule, refused or deliberately exempt, pinned by a test
 - `axis-i-marketing-policies-and-operations.md:854` — The axis-J legal audit exists, with file evidence
 - `axis-i-marketing-policies-and-operations.md:856` — The audit's findings are carried into requirements that can be checked
@@ -225,7 +215,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:756` — Channel orders land in the right country's inventory and follow the sale rule
 - `axis-m-security-tests-and-deployment.md:1013` — All of it is audited for SIX markets, not one
 
-## nothing of the kinds above — 32
+## nothing of the kinds above — 34
 
 - `axis-a-six-country-base-and-customer-identity.md:232` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
 - `axis-b-catalogue-and-products.md:50` — Every price writer (admin, seller v2/v3, bulk price job, automation, import) changes only the row it names
@@ -255,7 +245,9 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:489` — Saudi behaviour is proven on a structure-only copy of the real Saudi schema
 - `axis-m-security-tests-and-deployment.md:710` — Seller app GCC context passes its CI; a device run confirms caches and chooser
 - `axis-m-security-tests-and-deployment.md:880` — Wallet, loyalty, order and payment totals reconcile to the ledger with zero unexplained difference
+- `axis-m-security-tests-and-deployment.md:947` — A feature is classified BEFORE it is designed
 - `axis-m-security-tests-and-deployment.md:961` — A change reaches the server by the overlay path, not by hand
 - `axis-m-security-tests-and-deployment.md:1088` — Each finding names a file, a line and VERIFIED or INFERRED
 - `axis-m-security-tests-and-deployment.md:1191` — Test axes exist for the classes
+- `axis-m-security-tests-and-deployment.md:1385` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1387` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
