@@ -12,7 +12,7 @@ trait  PdfGenerator
         $mpdf = new \Mpdf\Mpdf(['default_font' => 'FreeSerif', 'mode' => 'utf-8', 'format' => [190, 250], 'autoLangToFont' => true]);
         $mpdf->autoScriptToLang = true;
         $mpdf->autoLangToFont = true;
-        if ($pdfType = 'invoice') {
+        if ($pdfType === 'invoice') {
             $footerHtml = self::footerHtml($requestFrom);
             $mpdf->SetHTMLFooter($footerHtml);
         }
@@ -27,7 +27,7 @@ trait  PdfGenerator
         $mpdf = new \Mpdf\Mpdf(['default_font' => 'FreeSerif', 'mode' => 'utf-8', 'format' => [190, 250], 'autoLangToFont' => true]);
         $mpdf->autoScriptToLang = true;
         $mpdf->autoLangToFont = true;
-        if ($pdfType = 'invoice') {
+        if ($pdfType === 'invoice') {
             $footerHtml = self::footerHtml($requestFrom);
             $mpdf->SetHTMLFooter($footerHtml);
         }

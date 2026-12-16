@@ -33,14 +33,30 @@ class RefundTransactionService
             + ($payout === null ? [] : app(RefundPayout::class)->recordOn(table: 'refund_transactions', payout: $payout));
     }
 
-    public function getPDFData(string $companyPhone, string $companyEmail, string $companyName, string $companyWebLogo, object $refundTransactions): array
-    {
-        $totalAmount = 0;
+    /**
+     * The figures the refund summary prints, named as its own document reads them.
+     *
+     * It used to answer `total_amount` and no period at all, while the document read `duration`, `total_expense`, `free_delivery` and
+     * `coupon_discount` -- it is an unadapted copy of the EXPENSE summary, and those three money rows are an expense report's and have no
+     * refund counterpart. The keys are the document's now, and `EveryDocumentIsPrintedFromItsOwnFiguresTest` holds every document of the
+     * panel to that: a figure a template prints must be a figure something hands it.
+     */
+    public function getPDFData(
+        string $companyPhone,
+        string $companyEmail,
+        string $companyName,
+        string $companyWebLogo,
+        string $duration,
+        object $refundTransactions,
+    ): array {
+        $totalRefund = 0;
         foreach ($refundTransactions as $transaction) {
-            $totalAmount += $transaction['amount'];
+            $totalRefund += $transaction['amount'];
         }
+
         return [
-            'total_amount' => $totalAmount,
+            'total_refund' => $totalRefund,
+            'duration' => $duration,
             'company_phone' => $companyPhone,
             'company_email' => $companyEmail,
             'company_name' => $companyName,
