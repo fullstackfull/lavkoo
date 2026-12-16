@@ -8,8 +8,8 @@ repository, without asking for approval per feature or per technical decision. F
 production deploy, production data, real balance migration, activating a country before G0 closes, weakening a security
 or financial control. A pending owner decision stops its own task, never the project.
 
-**`main` of record: `d6ab662b`** — round 21, pull request [230](https://github.com/fullstackfull/lavkoo/pull/230), merged
-2026-12-15. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
+**`main` of record: `07699b5a`** — round 22, pull request [231](https://github.com/fullstackfull/lavkoo/pull/231), merged
+2026-12-16. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
 `tests/Unit/Ci/TheHubAndStatusDescribeTodayTest` reads it and goes red unless `docs/gcc/README.md`'s opening and the "What is true
 today" section of `docs/gcc/STATUS.md` name the same head: the commit that records a merge is therefore the commit that updates all
 three. A head that WAS `main` belongs in the round section that was true when it was written, never here.
@@ -17242,3 +17242,42 @@ leaves behind.
 **If the round is ever resumed rather than merged**, the first row with a real test gap is `axis-i:111`, whose
 rendered browser page `PushTopicNamesTest` reaches by text scan only. `axis-i:681` is NOT one, and the correction in
 the twelfth pass above says why.
+
+## Round 22 is on `main` — merged on the owner's "Merge round 22" (2026-12-16)
+
+The hold of 2026-12-15 was answered. Asked whether to leave round 22 held or merge it, the owner answered **"Merge
+round 22"**, and it is merged.
+
+**The merge commit.** `07699b5a6f98c1b9b2c8d34a5ba0d7929374abd0`, a TRUE merge commit with two parents --
+`d6ab662b8f709c93a2834729b406fd2e09ba1914` (the previous `main`) and `1f05b27726a6993a29e43d0846009dd7a803ed9c` (round
+22's head). Its tree is `7d23e1c1be25ea471013dfed3e78e0014ea0a56b`, byte for byte the branch's own tree, checked by
+comparing `git rev-parse origin/main^{tree}` with `git rev-parse 1f05b277^{tree}`. `git rev-list --count
+origin/main..1f05b277` is **0**: no commit of the round sits outside `main`. Pull request
+[231](https://github.com/fullstackfull/lavkoo/pull/231) reads `state closed, merged true, merged_at
+2026-12-16T05:59:52Z`, and the ref was read back from GitHub rather than inferred from the push.
+
+**The run it rested on, read job by job.**
+[49679238590](https://github.com/fullstackfull/lavkoo/actions/runs/49679238590) on `1f05b277` -- the merge-candidate
+head itself, never an older one: **62 jobs `success`, 2 deliberate `skipped`, 1 `failure`**, all 65 listed by name
+before the merge. The failure is `Deployment overlay (artifact, deploys nothing)`, which failed 15 seconds after it
+started and which section 0 row 12 of the register records as unable to go green on any pull request and not a CI
+defect. The two skips (`The six release stage packages ...` and `The storefront-flag ALTER on ${{ matrix.engine }}
+...`) were skipped at dispatch by their own conditions at 00:00:26Z, before anything ran, so neither is a job that
+failed and was reported as skipped. Both Storefront engines are green, MySQL 8 at 01:47:38Z and MariaDB 11.4.2 at
+01:31:44Z, which is where this round's sixteen new coupon data sets run.
+
+**Taking 231 out of draft** was done immediately before the merge, because GitHub will not merge a draft at all, and
+for no other purpose. Auto-merge was never enabled, on this pull request or any other: the merge was one deliberate
+call naming one head, with `sha` pinned to `1f05b277` so it would have been refused had the head moved.
+
+**What the merge does NOT do.** It moves no criterion and raises no tracker row to MET. The citation work this round's
+green run would support was left undone while the round was held and is still undone: that needs each job read log by
+log, and it is a round's work, not a merge's. Nothing is deployed, the pilot server still runs `698aa1e` of
+2026-11-06, and **G0 is open**.
+
+**What the owner now holds.** Three register questions this round added or sharpened -- `CouponService::getCouponData`
+stamping no `storefront_country` and no `status`, the write-side NULL `customer_id` repair with its two options, and
+the three-decimal coupon form -- and three findings recorded deliberately without being widened into, each wanting a
+card of its own: `FrontendBlogService::getCheckLocale()`'s unguarded `foreach (getWebConfig('language') as ...)`, the
+unverifiable `coupons` defaults, and `BuildsSixStorefrontCheckoutWorld`'s comment about a shipping method of 25.
+Development is not resumed by this answer: "Merge round 22" ends round 22 and starts nothing.

@@ -1,6 +1,6 @@
 # Lavkoo GCC — Current Project Status & Handoff Index
 
-**Last update:** 2026-12-15. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 21 are merged into `main`** and round 22 is HELD, unmerged, on the owner's word of 2026-12-15. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
+**Last update:** 2026-12-15. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 22 are merged into `main`**, round 22 on the owner's "Merge round 22" of 2026-12-16, as `07699b5a`. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
 
 ## What is true today
 
@@ -9,7 +9,7 @@
 newest round in [EXECUTION_STATE.md](./EXECUTION_STATE.md). A section called "what is true today" is the one place in this programme where
 going quietly stale is indistinguishable from lying, so it is checked rather than remembered.*
 
-- **Eight rounds are merged into `main`, and `main` is `d6ab662b`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
+- **Nine rounds are merged into `main`, and `main` is `07699b5a`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
   2026-12-06), round 15 ([221](https://github.com/fullstackfull/lavkoo/pull/221)), round 16
   ([225](https://github.com/fullstackfull/lavkoo/pull/225)), round 17 ([226](https://github.com/fullstackfull/lavkoo/pull/226), round 18
   ([227](https://github.com/fullstackfull/lavkoo/pull/227), merged as a true merge commit whose tree is byte for byte the branch's) and round 19
@@ -17,7 +17,9 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
   commit whose tree is byte for byte the branch's) and round 21
   ([230](https://github.com/fullstackfull/lavkoo/pull/230), 2026-12-15, twenty-six commits over thirteen passes, merged as a
-  true merge commit whose tree is byte for byte the branch's, as `d6ab662b`). **Round 21 is the first merge of this programme
+  true merge commit whose tree is byte for byte the branch's, as `d6ab662b`) and round 22
+  ([231](https://github.com/fullstackfull/lavkoo/pull/231), 2026-12-16, twenty-three commits over twelve passes,
+  merged as a true merge commit whose tree is byte for byte the branch's, as `07699b5a`). **Round 21 is the first merge of this programme
   that rested on an answer rather than an inference:** the charter forbids a session merging into `main` without the owner's
   approval, the question was carried in every handoff of the round, and on 2026-12-15 the owner answered "Merge when green".
   It is written into [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md) as section 0a, with what it does NOT authorize
@@ -207,6 +209,11 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   `Strict-mode staff scope and platform tests, MariaDB 11.4.2`, where the two coupon-ownership classes ride by name.
   The run's overall conclusion reads `failure` because of the overlay alone. **No tracker row was raised to MET on
   it**: that is citation work, which needs each job read log by log, and the round is held.
+  **The hold was answered on 2026-12-16: the owner said "Merge round 22", and it is merged** -- a true merge
+  commit `07699b5a6f98c1b9b2c8d34a5ba0d7929374abd0`, parents `d6ab662b` (the previous `main`) and
+  `1f05b277` (the round's head), tree identical to the branch's, on CI run 49679238590 read job by job: 62 jobs
+  success, 2 deliberate skips, and the deployment overlay. Recorded as section 0c of
+  [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md).
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,

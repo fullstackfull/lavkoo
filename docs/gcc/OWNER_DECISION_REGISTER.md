@@ -59,7 +59,7 @@ without it. Before this entry the register held no pre-approval of any kind — 
 
 | | |
 |---|---|
-| Authorized | Merging PR [230](https://github.com/fullstackfull/lavkoo/pull/230) — round 21, 26 commits, head `c101383f` — into `main` as a true merge commit, once its CI run is green. **Done 2026-12-15T08:08:24Z**: `main` is `d6ab662b`, a merge commit with two parents (`1a47e320`, `c101383f`) whose tree is `b5e4ca15`, byte for byte `c101383f`'s |
+| Authorized | Merging PR [230](https://github.com/fullstackfull/lavkoo/pull/230) — round 21, 26 commits, head `c101383f` — into `main` as a true merge commit, once its CI run is green. **Done 2026-12-15T08:08:24Z**: `main` became `d6ab662b`, a merge commit with two parents (`1a47e320`, `c101383f`) whose tree is `b5e4ca15`, byte for byte `c101383f`'s |
 | "Green" means | Every job `success` or a deliberate `skipped`, EXCEPT `Deployment overlay (artifact, deploys nothing)`, which section 0 row 12 of this register records as unable to go green on ANY pull request and not a CI defect. No other red is tolerated |
 | NOT authorized | Any production deploy or release; advancing `PILOT_BASELINE`; any production DB access, migration, export or backup; real payments or shipping; credentials rotation; force-push or history rewrite; a seller app version change; opening G0 |
 | NOT authorized | Merging any LATER round. This answer names round 21. A future round asks again |
@@ -106,6 +106,34 @@ base read back as `d6ab662b8f709c93a2834729b406fd2e09ba1914` and head as `66bdb7
 that round 22 has no merge approval. **That is the whole of what this section authorizes**, so a later session must not
 read it as leave to open a second pull request for the round, to mark 231 ready for review, to enable auto-merge on it,
 or to merge it; each of those asks the owner again.
+
+## 0c. ANSWERED — round 22 is merged into `main` (2026-12-16), as `07699b5a`
+
+**The owner answered, in this session, on 2026-12-16: "Merge round 22."** It answers the question section 0b left open
+and the hold of 2026-12-15 ("Hold round 22 here") left standing: *"Round 22 is finished and unmerged — leave it held,
+or do you want it merged?"*
+
+This is the approval `AUTONOMOUS_DEVELOPMENT_CHARTER.md` line 45 requires, which forbids a session merging into `main`
+without it. Section 0a's "Merge when green" was spent on round 21 and names round 21 only; section 0b authorized one
+draft pull request and reserved three further decisions — marking 231 ready for review, enabling auto-merge, and
+merging. **This answer settles two of those three. Auto-merge was never enabled and is not authorized here**; the merge
+was done by hand after the run was read.
+
+**What it authorizes, and nothing wider:**
+
+| | |
+|---|---|
+| Authorized | Merging PR [231](https://github.com/fullstackfull/lavkoo/pull/231) — round 22, 23 commits, head `1f05b277` — into `main` as a true merge commit. **Done 2026-12-16T05:59:52Z**: `main` became `07699b5a6f98c1b9b2c8d34a5ba0d7929374abd0`, a merge commit with two parents, `d6ab662b` (the previous `main`) and `1f05b277` (the round's head), whose tree `7d23e1c1` is byte for byte the branch's |
+| Authorized | Taking pull request 231 out of draft, which GitHub requires before a draft can be merged at all. Done immediately before the merge and for no other purpose |
+| The run it rested on | [49679238590](https://github.com/fullstackfull/lavkoo/actions/runs/49679238590) on `1f05b277`, the merge-candidate head and no older one, read job by job: **62 jobs `success`, 2 deliberate `skipped`, 1 `failure`** — `Deployment overlay (artifact, deploys nothing)`, which section 0 row 12 records as unable to go green on ANY pull request and not a CI defect. No other red |
+| NOT authorized | Any production deploy or release; advancing `PILOT_BASELINE`; any production DB access, migration, export or backup; real payments or shipping; credentials rotation; force-push or history rewrite; a seller app version change; opening G0 |
+| NOT authorized | Enabling auto-merge, on this or any pull request. The answer was carried out as one deliberate merge of one named head |
+| NOT authorized | Merging any LATER round, or resuming development. This answer names round 22 and ends it. Round 23 does not exist, and starting one asks the owner again |
+
+**What the merge does not change.** No criterion moved, no tracker row was raised to MET, and nothing was deployed: a
+merge moves code onto `main` and proves nothing on its own, which is why the citation work the round's green run would
+support was deliberately left undone while the round was held and is still undone now. The pilot server still runs
+`698aa1e` of 2026-11-06 and **G0 is open**.
 
 ## 1. Money and finance
 
