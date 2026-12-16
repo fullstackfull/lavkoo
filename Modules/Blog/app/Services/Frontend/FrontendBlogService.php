@@ -14,7 +14,7 @@ class FrontendBlogService
     public function getCheckLocale(object|array $request): void
     {
         if ($request->has('locale') && !empty($request['locale'])) {
-            foreach (getWebConfig('language') as $language) {
+            foreach (webConfigList(name: 'language') as $language) {
                 if ($request['locale'] == getLanguageCode($language['code'])) {
                     session()->put('local', $language['code']);
                     App::setLocale(getLanguageCode(country_code: $language['code']));

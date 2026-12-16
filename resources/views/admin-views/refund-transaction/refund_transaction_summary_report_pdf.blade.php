@@ -357,23 +357,9 @@
                 <tbody>
                 <tr>
                     <td class="text-center">1</td>
-                    <td>{{translate('total_expense_amount')}}</td>
+                    <td>{{translate('total_refund_amount')}}</td>
                     <td class="text-right">
-                        {{ \App\Utils\BackEndHelper::set_symbol(\App\Utils\BackEndHelper::usd_to_currency($data['total_expense'])) }}
-                    </td>
-                </tr>
-                <tr>
-                    <td class="text-center">2</td>
-                    <td>{{translate('free_Delivery_Amount')}}</td>
-                    <td class="text-right" style="padding: 3px 0;">
-                        {{ \App\Utils\BackEndHelper::set_symbol(\App\Utils\BackEndHelper::usd_to_currency($data['free_delivery'])) }}
-                    </td>
-                </tr>
-                <tr>
-                    <td class="text-center">3</td>
-                    <td>{{translate('coupon_Discount_Amount')}}</td>
-                    <td class="text-right" style="padding: 3px 0;">
-                        {{ \App\Utils\BackEndHelper::set_symbol(\App\Utils\BackEndHelper::usd_to_currency($data['coupon_discount'])) }}
+                        {{ \App\Utils\BackEndHelper::set_symbol(\App\Utils\BackEndHelper::usd_to_currency($data['total_refund'])) }}
                     </td>
                 </tr>
                 </tbody>

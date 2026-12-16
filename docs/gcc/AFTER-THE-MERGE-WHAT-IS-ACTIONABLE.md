@@ -126,3 +126,36 @@ So "complete the missing features" has a measured answer rather than a longer li
 written.** What remains is the owner's answers (above all LF-1 and the financial decisions, which would convert work
 that is already built and dormant), a native Arabic reader, one device run, production access, and reviewers. That is
 not a round of coding, and no amount of session time converts it.
+
+---
+
+## Corrected 2026-12-16, after rounds 18 to 23: the conclusion above was wrong, and five rounds of code proved it
+
+The section above closes with **"the implementable ones are written"** and **"That is not a round of coding, and no amount of session
+time converts it."** Both are false, and what refuted them is not an argument but the work that followed. Between that sentence and
+today the programme shipped rounds 18, 19, 20, 21 and 22 into `main`, every one of them code: order panels that wrote any string a
+POST carried into `payment_status`; a flat per-product tax charged as a percentage since the first commit; nine app list routes that
+answered a 500 to any paging parameter that was not a positive number; `current_stock` written by six paths, four of which flipped its
+sign; an admin PDF route that answered 500 on every request because `if ($pdfType = 'invoice')` is an assignment; the app's own
+`/api/v1/config` endpoint, which answered 500 on a fresh install at five sites in one method. None of those needed a decision from
+anybody.
+
+**Why the reading was wrong, so the mistake is not repeated.** The method was to read what each unmet CRITERION said it was waiting
+on, and the criteria were right: those rows really do wait on the owner, a reader, a device, staging or production. The error was
+concluding from that that *the codebase* holds no more code work. A criterion is a claim about a requirement of this programme; a
+defect in a route nobody had driven is in neither column. Every round since has found its work by reading CODE -- censuses over posted
+figures, over refusals one side makes alone, over duplicated pairs, over fixtures against production's schema -- and not by reading the
+tracker. **The tracker says what is left to PROVE. It does not say what is left to FIX.**
+
+**The figures.** This file was written against MET 1,540 / CODED 130 / MISSING 89 of 1,759 and its re-measurement against 89 MISSING.
+Today `count.php` prints **MET 1,583 / CODED 114 / MISSING 78 of 1,775 criteria across 359 requirements**, 96% in code and 89% proven.
+`STATUS.md` carries the current figures and is the one to read; `EXECUTIVE_ASSESSMENT.md` is regenerated from the counter and cannot
+disagree with it.
+
+**What replaces this file for the blocked question.** [WHAT-WAITS-ON-SOMEONE-ELSE.md](./WHAT-WAITS-ON-SOMEONE-ELSE.md) is generated
+from the tracker on every run and classifies all 192 unmet criteria by what their own text says they wait on, so it cannot go stale the
+way this file did twice. The owner's questions themselves stay in
+[OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md).
+
+This section corrects this file rather than deleting it: the reading it records was made honestly and the record of how it went wrong
+is worth more than a tidy document.

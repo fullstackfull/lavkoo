@@ -19,15 +19,21 @@ use PHPUnit\Framework\TestCase;
  * start written next year, in one of these same files, that reaches for the setting the short way. It reads text, so it
  * proves nothing about what the code DOES -- the behaviour test is what does that -- and the two are deliberately a pair.
  *
- * THIS IS NARROWER THAN THE CLASS IT COMES FROM, said here rather than implied. Eight other reads index a setting the same
- * way and are still unguarded: `LoginController:67`, `RestAPI/v1/ConfigController:62`, `:153` and `:154`,
- * `Web/UserProfileController:414`, `:417` and `:764`, and `RecaptchaTrait:14`. Three of those LOOK guarded and are not,
- * because the `??` binds after a cast or a comparison and so guards the result rather than the index -- measured, not
- * assumed: `(boolean) $null['k'] ?? 0` and `$null['k'] == 1 ?? 0` both warn, while `$null['k'] ?? 0` and
- * `$a ? $a['k'] : 0` do not. They are recorded as a finding in this round's handoff and are NOT asserted here, because the
- * settings they read -- recaptcha, and the three payment-method switches -- are, as far as a repository that does not carry
- * the platform dump can tell, rows the dump creates, which is a different risk from a row only an upload creates. An
- * assertion over all of them would be a test that fails on arrival.
+ * IT IS NO LONGER NARROWER THAN THE CLASS IT COMES FROM. It used to say so: eight other reads indexed a setting the same way
+ * and were left, because asserting over all of them would have been a test that failed on arrival, and because the settings
+ * they read -- recaptcha, and the three payment-method switches -- looked like rows the platform dump creates, a different
+ * risk from a row only an upload creates. Round 23 closed every one of them, so the assertion now passes on arrival and
+ * {@see test_no_read_of_a_setting_anywhere_indexes_it_without_a_guard} holds the whole application to the rule instead of
+ * these two files. What became of the eight: `LoginController:67` had already stopped indexing before this round;
+ * `RestAPI/v1/ConfigController` had three, and its `colors` read a fourth that this list never named, all four guarded now
+ * and each driven by a case of `ConfigAnswersWithoutItsLoginSettingsTest`; `Web/UserProfileController`'s three are guarded,
+ * with the tracking page of the three driven by `PagesAnswerWithoutTheirPaymentSettingsTest`; and `RecaptchaTrait` is gone,
+ * being a dead copy of `RecaptchaService`, which carried the guard all along. A ninth the list never saw, in the storefront
+ * partial that offers the ways to pay, is guarded too.
+ *
+ * WHICH FORMS COUNT AS A GUARD, measured rather than assumed, because three of those eight LOOKED guarded and were not: the
+ * `??` binds after a cast or a comparison and so guards the result rather than the index. `(boolean) $null['k'] ?? 0` and
+ * `$null['k'] == 1 ?? 0` both warn; `$null['k'] ?? 0`, `($null['k'] ?? 0)` and `$a ? $a['k'] : 0` do not.
  */
 class EveryPaymentStartReadsItsBrandingThroughAHelperTest extends TestCase
 {
@@ -39,6 +45,9 @@ class EveryPaymentStartReadsItsBrandingThroughAHelperTest extends TestCase
 
     /** Both halves of the branding a gateway is handed: a start that stopped sending either would also stop crashing. */
     private const BRANDING = ['business_name', 'business_logo'];
+
+    /** Everything that can run and read a setting: the application, the modules, and both view trees. */
+    private const SCANNED_TREES = ['app', 'Modules', 'resources/views', 'resources/themes'];
 
     public function test_no_payment_start_indexes_a_setting_it_has_not_checked(): void
     {
@@ -80,6 +89,71 @@ class EveryPaymentStartReadsItsBrandingThroughAHelperTest extends TestCase
                 $this->assertStringContainsString("'" . $key . "' =>", $source, "{$file} no longer sends {$key} to a gateway, so this scan guards nothing.");
             }
         }
+    }
+
+    /**
+     * Every index of a setting in the application, not only the payment starts.
+     *
+     * The shape is the one the two scans above look for, applied to every file that can run: a `getWebConfig()` or
+     * `getLoginConfig()` call followed by `[`. A line counts as guarded when the index itself is the left operand of a `??`,
+     * or when the same line tests the value before indexing it -- the two forms measured in this class's docblock. A cast or
+     * a comparison between the index and the `??` does not count, because that is the mistake this guard exists to catch.
+     */
+    public function test_no_read_of_a_setting_anywhere_indexes_it_without_a_guard(): void
+    {
+        $bare = [];
+        foreach (self::SCANNED_TREES as $tree) {
+            foreach ($this->phpFilesUnder($tree) as $file) {
+                foreach (explode("\n", (string) file_get_contents($file)) as $index => $line) {
+                    if (preg_match('/get(?:WebConfig|LoginConfig)\s*\([^)]*\)\s*\[/', $line) !== 1) {
+                        continue;
+                    }
+                    if (preg_match('/\)\s*\[[^\]]*\]\s*\?\?/', $line) === 1) {
+                        continue;
+                    }
+                    if (preg_match('/get(?:WebConfig|LoginConfig)\s*\([^)]*\)\s*\?/', $line) === 1) {
+                        continue;
+                    }
+                    $bare[] = $this->repositoryPathOf($file) . ':' . ($index + 1) . ' ' . trim($line);
+                }
+            }
+        }
+        sort($bare);
+
+        $this->assertSame([], $bare, "A setting is indexed with nothing in front of it. getWebConfig() and getLoginConfig() both answer null for a row that is not there, and indexing null is a 500 under this application's error handler. Write the index as the left operand of ?? -- `getWebConfig(name: 'x')['k'] ?? 0`, with the parentheses INSIDE any cast:\n" . implode("\n", $bare));
+    }
+
+    /** Anti-vacuity for the scan above: the trees it walks exist and hold the guarded reads it is meant to be reading. */
+    public function test_the_trees_scanned_hold_the_reads_this_guard_is_about(): void
+    {
+        $guarded = 0;
+        foreach (self::SCANNED_TREES as $tree) {
+            $this->assertDirectoryExists(dirname(__DIR__, 3) . '/' . $tree, "{$tree} is not in the tree, so the scan above walks nothing.");
+            foreach ($this->phpFilesUnder($tree) as $file) {
+                $guarded += preg_match_all('/get(?:WebConfig|LoginConfig)\s*\([^)]*\)\s*\[/', (string) file_get_contents($file));
+            }
+        }
+
+        $this->assertGreaterThanOrEqual(10, $guarded, 'The trees hold almost no indexed setting read at all, so a scan that finds none unguarded proves nothing.');
+    }
+
+    /** @return array<int, string> absolute paths */
+    private function phpFilesUnder(string $tree): array
+    {
+        $files = [];
+        $walk = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 3) . '/' . $tree));
+        foreach ($walk as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                $files[] = $file->getPathname();
+            }
+        }
+
+        return $files;
+    }
+
+    private function repositoryPathOf(string $absolute): string
+    {
+        return str_replace(dirname(__DIR__, 3) . '/', '', $absolute);
     }
 
     private function sourceOf(string $file): string

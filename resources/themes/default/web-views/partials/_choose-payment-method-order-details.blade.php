@@ -114,7 +114,7 @@
                                     </div>
                                 </div>
                             @endif
-                            @if(getWebConfig(name: 'digital_payment')['status'])
+                            @if(getWebConfig(name: 'digital_payment')['status'] ?? false)
                                 <div class="bg-white border rounded p-3 mb-20">
                                     <h5 class="fs-14 mb-0 text-nowrap fw-semibold text-dark">
                                         {{ translate('Pay_via_online') }}

@@ -42,7 +42,7 @@ return new class extends Migration
             // everywhere. NOT NULL, because a NULL is never equal to another NULL in MySQL or MariaDB, so the unique key below would not
             // stop two different remote ids being recorded for one local id -- `products.storefront_country` spells it the same way.
             $table->char('market', 2)->default('');
-            // category, brand or product_type.
+            // brand or product_type. A `category` kind was removed in round 23: ChannelTaxonomyMap says why nothing could read it.
             $table->string('kind', 16);
             $table->string('local_id', 64);
             $table->string('remote_id', 191);

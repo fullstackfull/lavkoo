@@ -410,10 +410,10 @@ class UserProfileController extends Controller
                 'refund_day_limit' => getWebConfig(name: 'refund_day_limit'),
                 'current_date' => Carbon::now(),
                 'paymentGatewayList' => $paymentGatewayList,
-                'cashOnDeliveryStatus' => getWebConfig(name: 'cash_on_delivery')['status'],
+                'cashOnDeliveryStatus' => getWebConfig(name: 'cash_on_delivery')['status'] ?? 0,
                 'isPhysicalProduct' => $isPhysicalProduct,
                 'offlinePaymentStatus' => $offlinePaymentStatus,
-                'digitalPayment' => getWebConfig(name: 'digital_payment')['status'],
+                'digitalPayment' => getWebConfig(name: 'digital_payment')['status'] ?? 0,
                 'walletStatus' => getWebConfig(name: 'wallet_status'),
                 'offlinePaymentMethods' => $offlinePaymentMethods,
                 'availablePaymentMethod' => $availablePaymentMethod,
@@ -770,7 +770,7 @@ class UserProfileController extends Controller
         $paymentGatewayList = payment_gateways();
         $availablePaymentMethod = [];
         $walletStatus = getWebConfig(name: 'wallet_status');
-        $digitalPayment = getWebConfig(name: 'digital_payment')['status'];
+        $digitalPayment = getWebConfig(name: 'digital_payment')['status'] ?? 0;
         $orderEditPaymentHistory = OrderEditHistory::where('order_id', $request['order_id'])->get();
 
         $orderExist = null;

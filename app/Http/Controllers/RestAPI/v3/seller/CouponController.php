@@ -113,7 +113,9 @@ class CouponController extends Controller
         $coupon->status = 1;
         $coupon->coupon_bearer = 'seller';
         $coupon->seller_id = $seller->id;
-        $coupon->customer_id = $request->customer_id;
+        // Its own update() writes this only inside the two type branches below; a `first_order` coupon stored NULL here, where the admin
+        // panel stores 0 for the same type. See CouponService::customerOfACouponOfType().
+        $coupon->customer_id = in_array($request->coupon_type, ['discount_on_purchase', 'free_delivery'], true) ? $request->customer_id : 0;
         $coupon->limit = $request->limit;
         $coupon->min_purchase = Convert::usd($request->min_purchase);
 

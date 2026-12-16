@@ -5,6 +5,7 @@ namespace Tests\Feature\Address;
 use App\Models\Order;
 use App\Models\ShippingAddress;
 use App\Services\Address\AddressSnapshot;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStorefrontOrderPages;
@@ -82,6 +83,59 @@ class StorefrontOrderPagesTest extends StorefrontTestCase
         $english = $this->{$render}($order);
         $this->assertStringContainsString('Riyadh', $english);
         $this->assertStringNotContainsString('منطقة الرياض', $english);
+    }
+
+    /**
+     * The shop's language list, with the direction each entry DECLARES -- which is the website's rule, and the reason the direction is
+     * never derived from the language code. No `local` is put in the session on purpose: see the case below.
+     */
+    private function theShopPresents(string $defaultCode): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'language'], ['value' => json_encode([
+            ['id' => 1, 'name' => 'English', 'code' => 'en', 'status' => 1, 'default' => $defaultCode === 'en', 'direction' => 'ltr'],
+            ['id' => 2, 'name' => 'Arabic', 'code' => 'sa', 'status' => 1, 'default' => $defaultCode === 'sa', 'direction' => 'rtl'],
+        ])]);
+        Cache::flush();
+        session()->forget(['local', 'direction']);
+    }
+
+    /**
+     * The invoice is the fifth of the website's templates that open a page with a `dir`, and the only one a CUSTOMER is handed as a
+     * document rather than a page. `WebsiteDirectionTest` owns the census of those five and proves the maintenance page renders; this is
+     * where the invoice's own render is proved, beside the other things this class already reads off a rendered invoice.
+     *
+     * Its direction is read in the template's own `@php` block, and the ORDER OF TWO LINES decides whether that read means anything:
+     * `getDefaultLanguage()` is what fills `direction` for a visit that has chosen no language, and it returns early once `local` is set,
+     * so a read placed above it sees an empty session and the document comes out left to right whatever the shop's language is. The case
+     * therefore starts from a session holding neither value -- it is proving the template follows the language list and not that
+     * something else had already put a direction there -- and reads back BOTH of the invoice's statements of direction, the `dir`
+     * attribute and the `text-align` of the body, which are written from one variable on two adjacent lines: a document that disagrees
+     * with itself is laid out neither way.
+     */
+    public function test_the_invoice_is_laid_out_right_to_left_for_a_shop_whose_language_is_arabic(): void
+    {
+        $this->theShopPresents(defaultCode: 'sa');
+        $this->assertNull(session('direction'), 'this case proves the template follows the language list and nothing else');
+
+        $document = $this->renderInvoice($this->makeOrderKeeping($this->structuredCopy()));
+
+        $this->assertMatchesRegularExpression('/<html\b[^>]*\sdir="rtl"/', $document, 'the invoice did not open right to left');
+        $this->assertStringContainsString(
+            'text-align: right;',
+            $document,
+            'the invoice opened right to left and laid its own body out the other way',
+        );
+    }
+
+    /** The same document for a shop whose language is English, so the case above is about the list and not about one fixed answer. */
+    public function test_the_invoice_is_laid_out_left_to_right_for_a_shop_whose_language_is_english(): void
+    {
+        $this->theShopPresents(defaultCode: 'en');
+
+        $document = $this->renderInvoice($this->makeOrderKeeping($this->structuredCopy()));
+
+        $this->assertMatchesRegularExpression('/<html\b[^>]*\sdir="ltr"/', $document, 'the invoice did not open left to right');
+        $this->assertStringContainsString('text-align: left;', $document, 'the invoice body was laid out against its own direction');
     }
 
     #[DataProvider('pages')]

@@ -416,7 +416,7 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
         return (int) DB::table('channel_taxonomy_mappings')->insertGetId([
             'channel' => 'trendyol',
             'market' => $market,
-            'kind' => 'category',
+            'kind' => 'product_type',
             'local_id' => '41',
             'remote_id' => '1234',
             'created_at' => now(),

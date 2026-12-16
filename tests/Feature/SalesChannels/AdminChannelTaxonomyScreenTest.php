@@ -117,11 +117,11 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
 
         $this->assertSame(
             self::THEIR_CATEGORY,
-            app(ChannelTaxonomyMap::class)->categoryFor(channel: 'trendyol', market: 'KW', localCategoryId: self::OUR_CATEGORY),
+            app(ChannelTaxonomyMap::class)->productTypeFor(channel: 'trendyol', market: 'KW', localCategoryId: self::OUR_CATEGORY),
             'the screen wrote a row the reader cannot find, which is the one thing a mapping screen must not do',
         );
         $this->assertNull(
-            app(ChannelTaxonomyMap::class)->categoryFor(channel: 'trendyol', market: 'SA', localCategoryId: self::OUR_CATEGORY),
+            app(ChannelTaxonomyMap::class)->productTypeFor(channel: 'trendyol', market: 'SA', localCategoryId: self::OUR_CATEGORY),
             'a mapping recorded for Kuwait is not an answer for Saudi Arabia: a channel uses different ids in different countries, which '
             . 'is what these criteria are about',
         );
@@ -139,9 +139,9 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
         $this->assertSame(
             [self::THEIR_CATEGORY, self::THEIR_CATEGORY, self::THEIR_CATEGORY],
             [
-                $map->categoryFor(channel: 'trendyol', market: 'SA', localCategoryId: self::OUR_CATEGORY),
-                $map->categoryFor(channel: 'trendyol', market: 'KW', localCategoryId: self::OUR_CATEGORY),
-                $map->categoryFor(channel: 'trendyol', market: null, localCategoryId: self::OUR_CATEGORY),
+                $map->productTypeFor(channel: 'trendyol', market: 'SA', localCategoryId: self::OUR_CATEGORY),
+                $map->productTypeFor(channel: 'trendyol', market: 'KW', localCategoryId: self::OUR_CATEGORY),
+                $map->productTypeFor(channel: 'trendyol', market: null, localCategoryId: self::OUR_CATEGORY),
             ],
             'a shop whose taxonomy is the same everywhere records one row per channel, and the blank market on the form is how it says so',
         );
@@ -215,14 +215,14 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
         // left it green.
         $this->assertSame(
             self::THEIR_CATEGORY,
-            app(ChannelTaxonomyMap::class)->categoryFor(channel: 'trendyol', market: 'KW', localCategoryId: self::OUR_CATEGORY),
+            app(ChannelTaxonomyMap::class)->productTypeFor(channel: 'trendyol', market: 'KW', localCategoryId: self::OUR_CATEGORY),
         );
 
         $this->post(route('admin.sales-channels.taxonomy.forget', $id))->assertRedirect();
 
         $this->assertSame(0, DB::table('channel_taxonomy_mappings')->count());
         $this->assertNull(
-            app(ChannelTaxonomyMap::class)->categoryFor(channel: 'trendyol', market: 'KW', localCategoryId: self::OUR_CATEGORY),
+            app(ChannelTaxonomyMap::class)->productTypeFor(channel: 'trendyol', market: 'KW', localCategoryId: self::OUR_CATEGORY),
             'the reader answers each question once per process, so a forgotten mapping has to clear what was answered or a listing goes '
             . 'on using an id nobody has recorded',
         );
@@ -271,7 +271,7 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
     {
         return $overrides + [
             'channel' => 'trendyol',
-            'kind' => ChannelTaxonomyMap::CATEGORY,
+            'kind' => ChannelTaxonomyMap::PRODUCT_TYPE,
             'market' => 'KW',
             'local_id' => self::OUR_CATEGORY,
             'remote_id' => self::THEIR_CATEGORY,

@@ -60,16 +60,24 @@ class RefundTransactionController extends BaseController
         $companyName = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_name'])->value;
         $companyWebLogo = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_web_logo'])->value;
         $refundTransactions = $this->getRefundTransactionData($request);
-        $PDFData = $this->refundTransactionService->getPDFData(
+        $dateType = $request['date_type'] ?? 'this_year';
+        $duration = $dateType === 'custom_date'
+            ? 'From ' . $request['from'] . ' To ' . $request['to']
+            : str_replace('_', ' ', $dateType);
+        // `compact('data')`, with a string, as both expense summaries do it: `compact()` takes an array of NAMES, and this line used to
+        // hand it the array of DATA, which returns an empty array and one warning per value -- so the document was handed nothing at all.
+        // The file was named with `data('Y')`, a function PHP does not have, and arguments are evaluated before the call, so this route
+        // was `Call to undefined function data()` on every request and the handover below was never reached.
+        $data = $this->refundTransactionService->getPDFData(
             companyPhone: $companyPhone,
             companyEmail: $companyEmail,
             companyName: $companyName,
             companyWebLogo: $companyWebLogo,
+            duration: $duration,
             refundTransactions: $refundTransactions,
         );
-        $mpdfView = PdfView::make('admin-views.refund-transaction.refund_transaction_summary_report_pdf', compact($PDFData)
-        );
-        $this->generatePdf(view: $mpdfView, filePrefix: 'refund_transaction_summary_report_', filePostfix: data('Y'));
+        $mpdfView = PdfView::make('admin-views.refund-transaction.refund_transaction_summary_report_pdf', compact('data'));
+        $this->generatePdf(view: $mpdfView, filePrefix: 'refund_transaction_summary_report_', filePostfix: date('Y'));
     }
 
     protected function getRefundTransactionData($request): Collection|LengthAwarePaginator

@@ -304,7 +304,7 @@ class StaffRealViewsTest extends TestCase
     {
         Route::get('admin/zz-channel-taxonomy-probe', fn () => view('admin-views.sales-channels.taxonomy', [
             'rows' => collect([(object) [
-                'id' => 1, 'channel' => 'trendyol', 'market' => 'KW', 'kind' => \App\Services\SalesChannels\Listings\ChannelTaxonomyMap::CATEGORY,
+                'id' => 1, 'channel' => 'trendyol', 'market' => 'KW', 'kind' => \App\Services\SalesChannels\Listings\ChannelTaxonomyMap::PRODUCT_TYPE,
                 'local_id' => '41', 'remote_id' => '1234', 'remote_label' => 'Cilt bakimi',
             ], (object) [
                 'id' => 2, 'channel' => 'amazon', 'market' => '', 'kind' => \App\Services\SalesChannels\Listings\ChannelTaxonomyMap::PRODUCT_TYPE,

@@ -26,8 +26,6 @@ use App\Utils\CartManager;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
 use Exception;
-use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -61,29 +59,10 @@ class Helpers
         return $user;
     }
 
-    public static function default_lang()
+    /** The same question getDefaultLanguage() answers, and it was the same twenty-six lines, minus the guard against a language list with no row. */
+    public static function default_lang(): string
     {
-        if (RequestArea::isApi()) {
-            $lang = App::getLocale();
-        } elseif (session()->has('local')) {
-            $lang = session('local');
-        } else {
-            $data = getWebConfig(name: 'language');
-            $code = 'en';
-            $direction = 'ltr';
-            foreach ($data as $ln) {
-                if (array_key_exists('default', $ln) && $ln['default']) {
-                    $code = $ln['code'];
-                    if (array_key_exists('direction', $ln)) {
-                        $direction = $ln['direction'];
-                    }
-                }
-            }
-            session()->put('local', $code);
-            Session::put('direction', $direction);
-            $lang = $code;
-        }
-        return $lang;
+        return getDefaultLanguage();
     }
 
     public static function get_settings($object, $type)
@@ -603,8 +582,7 @@ class Helpers
 
     public static function get_language_name($key)
     {
-        $values = getWebConfig(name: 'language');
-        foreach ($values as $value) {
+        foreach (webConfigList(name: 'language') as $value) {
             if ($value['code'] == $key) {
                 $key = $value['name'];
             }

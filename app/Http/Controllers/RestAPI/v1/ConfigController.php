@@ -35,7 +35,7 @@ class ConfigController extends Controller
     public function configuration(): JsonResponse
     {
         $socialLoginConfig = [];
-        foreach (getWebConfig(name: 'social_login') as $social) {
+        foreach (webConfigList(name: 'social_login') as $social) {
             $config = [
                 'login_medium' => $social['login_medium'],
                 'status' => (boolean)$social['status']
@@ -43,7 +43,7 @@ class ConfigController extends Controller
             $socialLoginConfig[] = $config;
         }
 
-        foreach (getWebConfig(name: 'apple_login') as $social) {
+        foreach (webConfigList(name: 'apple_login') as $social) {
             $config = [
                 'login_medium' => $social['login_medium'],
                 'status' => (boolean)$social['status']
@@ -52,7 +52,7 @@ class ConfigController extends Controller
         }
 
         $languageArray = [];
-        foreach (getWebConfig(name: 'pnc_language') as $language) {
+        foreach (webConfigList(name: 'pnc_language') as $language) {
             $languageArray[] = [
                 'code' => $language,
                 'name' => Helpers::get_language_name($language)
@@ -60,7 +60,7 @@ class ConfigController extends Controller
         }
 
         $offlinePayment = null;
-        $offlinePaymentStatus = getWebConfig(name: 'offline_payment')['status'] == 1 ?? 0;
+        $offlinePaymentStatus = (getWebConfig(name: 'offline_payment')['status'] ?? 0) == 1;
         if ($offlinePaymentStatus) {
             $offlinePayment = [
                 'name' => 'offline_payment',
@@ -76,7 +76,7 @@ class ConfigController extends Controller
         $companyShopBanner = getWebConfig(name: 'shop_banner');
 
         $loginOptions = getLoginConfig(key: 'login_options');
-        $socialMediaLoginOptions = getLoginConfig(key: 'social_media_for_login');
+        $socialMediaLoginOptions = loginConfigList(key: 'social_media_for_login');
 
         foreach ($socialMediaLoginOptions as $socialMediaLoginKey => $socialMediaLogin) {
             $socialMediaLoginOptions[$socialMediaLoginKey] = (int)$socialMediaLogin;
@@ -145,14 +145,14 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
 ] : null,
 ],
 
-            'primary_color' => $systemColors['primary'],
-            'secondary_color' => $systemColors['secondary'],
+            'primary_color' => $systemColors['primary'] ?? '',
+            'secondary_color' => $systemColors['secondary'] ?? '',
             'primary_color_light' => $systemColors['primary_light'] ?? '',
             'brand_setting' => (string)getWebConfig(name: 'product_brand'),
             'digital_product_setting' => (string)getWebConfig(name: 'digital_product'),
             'system_default_currency' => (int)getWebConfig(name: 'system_default_currency'),
-            'digital_payment' => (boolean)getWebConfig(name: 'digital_payment')['status'] ?? 0,
-            'cash_on_delivery' => (boolean)getWebConfig(name: 'cash_on_delivery')['status'] ?? 0,
+            'digital_payment' => (boolean)(getWebConfig(name: 'digital_payment')['status'] ?? 0),
+            'cash_on_delivery' => (boolean)(getWebConfig(name: 'cash_on_delivery')['status'] ?? 0),
             'seller_registration' => (string)getWebConfig(name: 'seller_registration') ?? 0,
             'pos_active' => (string)getWebConfig(name: 'seller_pos') ?? 0,
             'company_name' => getWebConfig(name: 'company_name') ?? '',

@@ -637,10 +637,10 @@ class CustomerController extends Controller
         $mpdf = new \Mpdf\Mpdf(['default_font' => 'FreeSerif', 'mode' => 'utf-8', 'format' => [190, 250], 'autoLangToFont' => true]);
         $mpdf->autoScriptToLang = true;
         $mpdf->autoLangToFont = true;
-        if ($pdfType = 'invoice') {
-            $footerHtml = $this->footerHtml(requestFrom: 'web');
-            $mpdf->SetHTMLFooter($footerHtml);
-        }
+        // Unconditional, as SellerInvoiceService does it: this method prints nothing but invoices, and the condition that stood here
+        // asked about a `$pdfType` the method has no parameter for, so it created the variable rather than reading one. Written as a
+        // comparison it would be an undefined-variable warning and no footer on any customer's invoice.
+        $mpdf->SetHTMLFooter($this->footerHtml(requestFrom: 'web'));
         // The variables are named, not compact()ed: an arrow function captures only what its body
         // mentions by name, and compact() names them in strings, so the template was handed nothing
         // and this route answered with "compact(): Undefined variable $order" instead of an invoice.

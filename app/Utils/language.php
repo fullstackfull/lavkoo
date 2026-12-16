@@ -161,13 +161,9 @@ if (!function_exists('getDefaultLanguage')) {
         } elseif (session()->has('local')) {
             $lang = session('local');
         } else {
-            $data = getWebConfig('language');
             $code = 'en';
             $direction = 'ltr';
-            // Guard: when the `language` business setting is missing (fresh or partially configured
-            // install) getWebConfig() returns null, and foreach(null) fatals — which would break
-            // every translate() call, i.e. the whole UI. Fall back to the defaults set above.
-            foreach ((is_iterable($data) ? $data : []) as $ln) {
+            foreach (webConfigList(name: 'language') as $ln) {
                 if (array_key_exists('default', $ln) && $ln['default']) {
                     $code = $ln['code'];
                     if (array_key_exists('direction', $ln)) {
@@ -186,8 +182,7 @@ if (!function_exists('getDefaultLanguage')) {
 if (!function_exists('getLanguageName')) {
     function getLanguageName(string $key): string
     {
-        $values = getWebConfig('language');
-        foreach ($values as $value) {
+        foreach (webConfigList(name: 'language') as $value) {
             if ($value['code'] == $key) {
                 $key = $value['name'];
             }

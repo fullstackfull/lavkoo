@@ -1,0 +1,323 @@
+<?php
+
+/**
+ * Builds `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md`: of every criterion in the tracker that is not MET, which ones a session can still close
+ * by writing code, and which ones wait on somebody or something outside this repository -- a finance or product decision of the owner's, a
+ * human reviewer, a device or an app store, a staging environment, production data, a switch that ships off, or source an add-on holds.
+ *
+ * The owner asked for this list in the round-23 instruction, point 8: "اعزل المتطلبات التي تنتظر قرارات مالية أو مراجعات بشرية أو أجهزة أو
+ * Staging في قائمة واضحة ومختصرة" -- isolate what waits on financial decisions, human reviews, devices or staging, in a clear, short list.
+ *
+ * Why generated and not written: a hand-written list of 190-odd rows is stale the day after it is written, and the project has been through
+ * that twice already -- `AFTER-THE-MERGE-WHAT-IS-ACTIONABLE.md` was written against 130 CODED / 89 MISSING and three merges later described
+ * a world that no longer existed. This reads the criteria where they are, every time it runs, and classifies each by WHAT ITS OWN TEXT
+ * SAYS it waits on. A reader who doubts a verdict can open the line and read the sentence the pattern matched.
+ *
+ * The classes are tried IN ORDER and the first match wins, because a criterion often names two blockers and the list must say the one that
+ * has to move first. A dormant switch is behind an owner decision (turning it on is the owner's), so `owner decision` is tried before
+ * `dormant switch`; absent add-on source is tried before either, because no decision reaches code that is not here.
+ *
+ * Three limits, stated rather than left to be assumed:
+ *  - It reads the criterion's own sentence, so a criterion that states no blocker lands in `nothing of the kinds above`, which is the
+ *    honest answer and not a claim that it is actionable. Those are listed in full so the next session reads them rather than re-deriving
+ *    which they are.
+ *  - A row whose text is STALE is classified by the stale text. Correcting the text is the fix, not teaching this tool the exception.
+ *  - It counts CRITERIA, not requirements. One requirement can hold several, so these figures do not add up to a requirement count.
+ *
+ * Read-only on everything except the list itself. `tests/Unit/Ci/TheBlockedListIsWhatItsToolProducesTest` runs it in `--check` mode.
+ *
+ * Usage: php docs/gcc/tools/build_blocked_list.php [--check|--closable-by-code]
+ *   --check             write nothing, exit 1 when the committed list is not what this would write
+ *   --closable-by-code  print the CLOSABLE_BY_CODE table as JSON, for the guard to read exactly
+ *   --emptied-on        print the day a reading emptied that table, or nothing while it still has entries
+ */
+
+const REPOSITORY_ROOT = __DIR__ . '/../../..';
+
+const LIST_PATH = REPOSITORY_ROOT . '/docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md';
+
+/**
+ * What a criterion can be waiting on, tried in this order. Each pattern is matched against the criterion's whole line.
+ *
+ * Every phrase here was taken off a criterion that names that blocker in those words; none is a guess about how one might be phrased.
+ */
+const CLASSES = [
+    'a CI run reading a test already written' => '/(?:mark|row|flip|criterion) (?:stays |is |remains )?[A-Z]*\\s*(?:only )?(?:until|waits on) a run|until a run reads this test|the mark waits on a run|a flip follows a run and not an argument/i',
+    'the source of an add-on this repository does not hold' => '/NOT IN THIS REPOSITORY|is not in this repository|the auction module is not|add-on in a checkout|Modules\\\\Auction/i',
+    'production data, or a schema only the deployed install has' => '/disposable copy|real database|production (database|data|schema)|backfill|the platform dump|needs the production schema|installation\/backup/i',
+    'a decision that is the owner\'s' => '/owner\'s (decision|call|question|authoris|authoriz|acceptance|separate|word)|OWNER-RESERVED|open (financial |owner )?decision|the owner must|the owner has not ruled|owner decision|owner acceptance|Q-\d+|waits on a decision|is the owner\'s|D18|finance decision|blocked on finance|feature decision|money (rule|decision)s? reserved|reserved to the owner/i',
+    'a human reviewer (legal, accounting, translation)' => '/legal review|lawyer|accountant|auditor|human review|native[- ](?:\w+[- ])?(?:reader|speaker)|professional translat|finance review/i',
+    'a device, an app store or a signed build' => '/physical device|handset|on a real (device|phone)|App Store|Play Store|store review|signed build|release build|on a device or an emulator/i',
+    'a staging or pilot environment' => '/staging|pilot (server|environment)|rehears/i',
+    'one of the two app repositories' => '/lavkooapp|Flutter|the (customer|seller) app repositor/i',
+    'a switch that ships off, or a migration not run' => '/ships (off|empty|EMPTY|dormant)|SHIPS OFF|switch (is |ships )?off|dormant|not (yet )?migrated|unapplied migration|until its migrations run|off by default/i',
+];
+
+const UNCLASSIFIED = 'nothing of the kinds above';
+
+/** How much of a criterion's headline the list prints, so it stays readable at a glance. */
+const HEADLINE_LIMIT = 150;
+
+/**
+ * The criteria whose own text names NO blocker of the kinds above and which a reading showed to be CLOSABLE BY CODE, with what each needs.
+ *
+ * This is the one hand-held table in the tool, and it is here rather than in prose because the honest answer to "which of the unclassified
+ * ones are actionable" cannot be read off a pattern: it took opening each criterion, reading what it claims, and checking the tree for the
+ * thing it says is missing. Each entry below was read that way on 2026-12-16 against this branch. A criterion leaves this table when it is
+ * MET, which the guard enforces: an entry naming a criterion that is no longer CODED or MISSING fails.
+ *
+ * Everything NOT in this table and not matched by a class above is unread, not actionable. The list says so rather than implying either.
+ *
+ * **Seven left it on 2026-12-16, in the round that read it**: `i:432`, `i:587`, `m:25` and `m:1342` first, then `m:405`, `m:947` and
+ * `m:1385`. Their guards are written, so what they wait on is a run and no longer code, and the classifier picks that up from the round-23
+ * note each row now carries -- which is why the "a CI run reading a test already written" class grew from one criterion to eight across
+ * those two commits. None is MET yet, so the guard's own rule would have kept them here; they are gone because the table's question is
+ * "what could a session close by writing code", and for these seven the answer is now nothing.
+ *
+ * **THE TABLE IS EMPTY, and that is a finding and not an oversight.** Of the criteria whose own text names no blocker of the kinds above,
+ * a reading on 2026-12-16 found none left that a session could close by writing code. What remains unmatched is unread, which the list
+ * below says in those words. The next session's work is therefore either reading those rows or waiting on a run, not picking an entry off
+ * this table -- and the day a reading finds one, it goes here with what it needs.
+ */
+const CLOSABLE_BY_CODE = [
+];
+
+/**
+ * The day a reading found NOTHING left in the table above, declared rather than left to be inferred from an empty array.
+ *
+ * `tests/Unit/Ci/TheBlockedListIsWhatItsToolProducesTest` requires this to be set when the table is empty and to be empty when it is not.
+ * That is its own message's instruction -- "if every one of them really is closed, say so in the tool rather than emptying the table" --
+ * and it is the difference that matters: a table emptied by accident, or by an id drifting, still fails, while one emptied by a reading
+ * passes with a date a reader can check against the round that did the reading.
+ */
+const NOTHING_LEFT_TO_CLOSE_BY_CODE = '2026-12-16';
+
+/**
+ * Every criterion of the tracker that is not MET, as `axis-file.md:line` => the criterion's whole line.
+ *
+ * @return array<string, string>
+ */
+function unmetCriteria(): array
+{
+    $criteria = [];
+
+    foreach (glob(REPOSITORY_ROOT . '/docs/gcc/tracker/axis-*.md') as $file) {
+        foreach (file($file) as $index => $line) {
+            if (preg_match('/^\s*- \[(CODED|MISSING)\]/', $line)) {
+                $criteria[basename($file) . ':' . ($index + 1)] = $line;
+            }
+        }
+    }
+
+    return $criteria;
+}
+
+/** Which class a criterion's own words put it in. */
+function classOf(string $criterion): string
+{
+    foreach (CLASSES as $name => $pattern) {
+        if (preg_match($pattern, $criterion)) {
+            return $name;
+        }
+    }
+
+    return UNCLASSIFIED;
+}
+
+/**
+ * The short name a criterion carries after its state marker, for a reader who does not want to open the file.
+ *
+ * The evidence a criterion carries is a parenthetical that closes at the end of its line, so the headline is everything before the `(` that
+ * opens it, found by balancing back from the end. Cutting at the FIRST `(` instead would lose most of a headline that carries a
+ * parenthetical of its own -- `Every channel (e-mail, SMS, OTP, WhatsApp, push, in-app) has its account, templates, ...` came out as
+ * `Every channel`, which named nothing.
+ */
+function headlineOf(string $criterion): string
+{
+    if (!preg_match('/^\s*- \[(?:CODED|MISSING)\]\s*(.*)$/', $criterion, $matches)) {
+        return '';
+    }
+
+    $headline = rtrim($matches[1]);
+
+    if (str_ends_with($headline, ')')) {
+        $depth = 0;
+
+        for ($at = strlen($headline) - 1; $at >= 0; $at--) {
+            $depth += match ($headline[$at]) { ')' => 1, '(' => -1, default => 0 };
+
+            if ($depth === 0) {
+                $headline = substr($headline, 0, $at);
+                break;
+            }
+        }
+    } else {
+        $headline = strstr($headline, '(', before_needle: true) ?: $headline;
+    }
+
+    $headline = trim(preg_replace('/\s+/', ' ', $headline));
+
+    // The list is meant to be read at a glance, and a few criteria state their whole case in the headline. Cut at a word, not mid-word.
+    return strlen($headline) <= HEADLINE_LIMIT ? $headline : rtrim(substr($headline, 0, strrpos(substr($headline, 0, HEADLINE_LIMIT + 1), ' ') ?: HEADLINE_LIMIT), ' .,;:') . ' ...';
+}
+
+function buildList(): string
+{
+    $byClass = array_fill_keys([...array_keys(CLASSES), UNCLASSIFIED], []);
+
+    foreach (unmetCriteria() as $where => $criterion) {
+        $byClass[classOf($criterion)][$where] = headlineOf($criterion);
+    }
+
+    $total = array_sum(array_map('count', $byClass));
+
+    $out = "# What waits on someone else\n\n";
+    $out .= "Generated by `php docs/gcc/tools/build_blocked_list.php`. Do not edit this file by hand: a guard test fails when it is not\n";
+    $out .= "what that tool produces. To change a verdict, correct the criterion it is read from, or the tool's patterns.\n\n";
+    $out .= "Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by what **its own text** says it waits on. The\n";
+    $out .= "classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to\n";
+    $out .= "move first. These are CRITERIA, not requirements: one requirement can hold several.\n\n";
+    $out .= sprintf("**%d criteria are not MET.**\n\n", $total);
+
+    $out .= "| what it waits on | criteria |\n|---|---|\n";
+
+    foreach ($byClass as $name => $members) {
+        $out .= sprintf("| %s | %d |\n", $name, count($members));
+    }
+
+    $out .= sprintf("| **total** | **%d** |\n", $total);
+
+    $out .= closableSection($byClass[UNCLASSIFIED]);
+    $out .= registerHealth();
+
+    foreach ($byClass as $name => $members) {
+        if ($members === []) {
+            continue;
+        }
+
+        $out .= sprintf("\n## %s — %d\n\n", $name, count($members));
+
+        foreach ($members as $where => $headline) {
+            $out .= sprintf("- `%s` — %s\n", $where, $headline);
+        }
+    }
+
+    return $out;
+}
+
+/**
+ * The part of the list a session acts on: of the criteria that name no blocker, the ones a reading found closable by code.
+ *
+ * @param array<string, string> $unclassified the members of the unclassified class, as `axis-file.md:line` => headline
+ */
+function closableSection(array $unclassified): string
+{
+    $out = sprintf("\n## Of those, closable by code — %d\n\n", count(CLOSABLE_BY_CODE));
+    $out .= "Read one by one rather than matched by a pattern. The rest of `nothing of the kinds above` is UNREAD, which is not the same\n";
+    $out .= "as actionable.\n\n";
+
+    foreach (CLOSABLE_BY_CODE as $id => $needs) {
+        [$letter, $line] = explode(':', $id);
+        $where = axisFileOf($letter) . ':' . $line;
+        $out .= sprintf("- `%s` — %s\n  - needs: %s\n", $where, $unclassified[$where] ?? '(no longer unclassified)', $needs);
+    }
+
+    return $out;
+}
+
+/** The axis file a one-letter axis names. */
+function axisFileOf(string $letter): string
+{
+    foreach (glob(REPOSITORY_ROOT . '/docs/gcc/tracker/axis-*.md') as $file) {
+        if (str_starts_with(basename($file), "axis-{$letter}-")) {
+            return basename($file);
+        }
+    }
+
+    return "axis-{$letter}-?.md";
+}
+
+/**
+ * Whether the owner's own register still points at open work.
+ *
+ * `OWNER_DECISION_REGISTER.md` cites criteria as `<axis letter>:<line>`, and a line number moves whenever a criterion is inserted above it.
+ * So the register can come to name a criterion that is MET, or no criterion at all, while reading as though the decision still unblocks it.
+ * That is measured here rather than asserted, because the register is the document the owner reads to answer these questions.
+ */
+function registerHealth(): string
+{
+    $state = [];
+
+    foreach (glob(REPOSITORY_ROOT . '/docs/gcc/tracker/axis-*.md') as $file) {
+        preg_match('/axis-([a-m])-/', basename($file), $matches);
+
+        foreach (file($file) as $index => $line) {
+            if (preg_match('/^\s*- \[(MET|CODED|MISSING)\]/', $line, $found)) {
+                $state[$matches[1] . ':' . ($index + 1)] = $found[1];
+            }
+        }
+    }
+
+    preg_match_all('/`([a-m]):(\d{1,4})`/', (string) file_get_contents(REPOSITORY_ROOT . '/docs/gcc/OWNER_DECISION_REGISTER.md'), $hits);
+
+    $cited = array_values(array_unique(array_map(static fn (string $a, string $b): string => "{$a}:{$b}", $hits[1], $hits[2])));
+    sort($cited);
+
+    $open = $met = $neither = [];
+
+    foreach ($cited as $id) {
+        match (true) {
+            !isset($state[$id]) => $neither[] = $id,
+            $state[$id] === 'MET' => $met[] = $id,
+            default => $open[] = $id,
+        };
+    }
+
+    $out = "\n## The owner's register, measured against the tracker\n\n";
+    $out .= sprintf(
+        "`OWNER_DECISION_REGISTER.md` cites **%d** criterion ids. **%d** name a criterion that is still open, **%d** name one that is now\n"
+        . "MET, and **%d** name no criterion line at all. The last two groups are not wrong decisions -- the questions may well still be\n"
+        . "open -- but an id that no longer lands on open work cannot be used to see what answering it would unblock.\n\n",
+        count($cited),
+        count($open),
+        count($met),
+        count($neither),
+    );
+
+    if ($met !== []) {
+        $out .= sprintf("- names a criterion now MET: %s\n", implode(' ', array_map(static fn (string $i): string => "`{$i}`", $met)));
+    }
+
+    if ($neither !== []) {
+        $out .= sprintf("- names no criterion line: %s\n", implode(' ', array_map(static fn (string $i): string => "`{$i}`", $neither)));
+    }
+
+    return $out;
+}
+
+if (in_array('--emptied-on', $argv, true)) {
+    // Printed as declared, NOT derived from whether the table is empty: the guard's job is to make the two agree, and a flag computed
+    // from the table could never disagree with it.
+    echo NOTHING_LEFT_TO_CLOSE_BY_CODE, "\n";
+
+    exit(0);
+}
+
+if (in_array('--closable-by-code', $argv, true)) {
+    // For the guard, which must read this table exactly rather than parse it out of this file's source.
+    echo json_encode(CLOSABLE_BY_CODE, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
+
+    exit(0);
+}
+
+$list = buildList();
+
+if (in_array('--check', $argv, true)) {
+    $committed = is_file(LIST_PATH) ? file_get_contents(LIST_PATH) : '';
+
+    exit($committed === $list ? 0 : 1);
+}
+
+file_put_contents(LIST_PATH, $list);
+
+printf("wrote %s (%d lines)\n", 'docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md', substr_count($list, "\n"));

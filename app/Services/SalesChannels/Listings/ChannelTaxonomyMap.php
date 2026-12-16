@@ -13,12 +13,22 @@ use Illuminate\Support\Facades\Schema;
  * for every listing and two operators can type two different product types for one kind of product. A channel also uses DIFFERENT ids in
  * different countries, which no lookup by name can express. This reads the answer an operator recorded once.
  *
- * Three kinds, one shape: `(channel, market, kind, local_id) -> remote_id`.
+ * Two kinds, one shape: `(channel, market, kind, local_id) -> remote_id`.
  *
- *  - **category**: our category's id -> the channel's category id in that market;
  *  - **brand**: our brand's id -> the channel's brand id in that market;
- *  - **product_type**: our category's id -> the channel's product type for products of that category. A product type has no local row,
- *    because it is the channel's own vocabulary; the category is what an operator can reasonably map it from.
+ *  - **product_type**: our category's id -> what the channel calls the products of that category, which is Trendyol's and noon's CATEGORY
+ *    and Amazon's product type. It has no local row of its own, because it is the channel's vocabulary; our category is what an operator
+ *    can reasonably map it from.
+ *
+ * **There were three, and a `category` kind was removed in round 23 because nothing could ever read it.** It mapped our category's id to
+ * the channel's own category id, which sounds like a third thing and is not: `channel_listing_drafts` carries ONE field for this, and that
+ * migration's own comment says what it holds -- "The channel's own product type (Amazon's productType, Trendyol's category)". No connector
+ * sends a category beside a product type either: Trendyol's `listingRequirements` says "`$productType` is a Trendyol category id, which is
+ * what a category is to this pipeline", noon's says "`$productType` is a noon category code", and Amazon sends `productType` and no browse
+ * node. So an operator could record a `category` row, the screen said it was saved, and `categoryFor()` had no caller in `app/` or
+ * `Modules/` at all -- the row reached no channel and nothing on the screen said so. Nothing is lost by its going: the Trendyol or noon
+ * category an operator wants to record is recorded as `product_type`, which is the field the draft carries and the connector reads.
+ * `tests/Unit/Architecture/EveryTaxonomyKindTheScreenOffersReachesAChannelTest` keeps a third slot from appearing the same way.
  *
  * **A market's own row wins, and the every-market row is the fallback**, so a shop whose taxonomy is the same everywhere records one row
  * per channel instead of six, and a shop where Kuwait differs records only Kuwait.
@@ -46,13 +56,11 @@ final class ChannelTaxonomyMap
      */
     public const EVERY_MARKET = '';
 
-    public const CATEGORY = 'category';
-
     public const BRAND = 'brand';
 
     public const PRODUCT_TYPE = 'product_type';
 
-    public const KINDS = [self::CATEGORY, self::BRAND, self::PRODUCT_TYPE];
+    public const KINDS = [self::BRAND, self::PRODUCT_TYPE];
 
     /** @var array<string, string|null> answered once per process per key: a draft asks the same question for every line it checks */
     private array $answers = [];
@@ -63,12 +71,6 @@ final class ChannelTaxonomyMap
     {
         return $this->usable ??= (bool) config('gcc.sales_channels.taxonomy_mapping.enabled', false)
             && Schema::hasTable(self::TABLE);
-    }
-
-    /** The channel's own category id for one of ours, or null when nobody has mapped it. */
-    public function categoryFor(string $channel, ?string $market, int|string|null $localCategoryId): ?string
-    {
-        return $this->remoteIdFor(channel: $channel, market: $market, kind: self::CATEGORY, localId: $localCategoryId);
     }
 
     /** The channel's own brand id for one of ours, or null when nobody has mapped it — in which case the connector's lookup by name runs as before. */
