@@ -77,13 +77,35 @@ class TheBlockedListIsWhatItsToolProducesTest extends TestCase
         }
     }
 
-    /** A table with nothing in it would pass the case above vacuously. */
-    public function test_the_list_offers_some_work(): void
+    /**
+     * A table with nothing in it would pass the case above vacuously, so an empty one has to be DECLARED empty.
+     *
+     * This case used to require the table to hold something, and on 2026-12-16 a reading emptied it honestly: of the criteria whose own
+     * text names no blocker, none was left that a session could close by writing code. Its own failure message said what to do then --
+     * "say so in the tool rather than emptying the table" -- so the tool now carries `NOTHING_LEFT_TO_CLOSE_BY_CODE`, the day of that
+     * reading, and this requires the declaration and the table to agree. A table emptied by accident, or by an id drifting out of the
+     * axis file, still fails here; one emptied by a reading passes with a date a reader can check.
+     */
+    public function test_an_empty_table_is_declared_and_not_an_accident(): void
     {
-        $this->assertNotEmpty(
-            $this->closableByCode(),
-            'CLOSABLE_BY_CODE is empty, so the case above proves nothing. If every one of them really is closed, say so in the tool rather '
-            . 'than emptying the table',
+        $table = $this->closableByCode();
+        $emptiedOn = $this->emptiedOn();
+
+        if ($table === []) {
+            $this->assertMatchesRegularExpression(
+                '/^\d{4}-\d{2}-\d{2}$/',
+                $emptiedOn,
+                'CLOSABLE_BY_CODE is empty and nothing says a reading emptied it, so the case above proves nothing. Set '
+                . 'NOTHING_LEFT_TO_CLOSE_BY_CODE in ' . self::TOOL . " to the day of the reading, or put the entry back.",
+            );
+
+            return;
+        }
+
+        $this->assertSame(
+            '',
+            $emptiedOn,
+            'the tool declares the day a reading emptied CLOSABLE_BY_CODE and the table has entries in it, so one of the two is stale.',
         );
     }
 
@@ -130,6 +152,22 @@ class TheBlockedListIsWhatItsToolProducesTest extends TestCase
      *
      * @return array<string, string>
      */
+    /** The day a reading emptied the table, as the tool declares it; empty while the table still has entries. */
+    private function emptiedOn(): string
+    {
+        $command = sprintf(
+            '%s %s --emptied-on 2>&1',
+            escapeshellarg(PHP_BINARY),
+            escapeshellarg($this->repositoryRoot() . '/' . self::TOOL),
+        );
+
+        exec($command, $output, $status);
+
+        $this->assertSame(0, $status, 'the tool would not print its declaration: ' . implode("\n", $output));
+
+        return trim(implode("\n", $output));
+    }
+
     private function closableByCode(): array
     {
         $command = sprintf(

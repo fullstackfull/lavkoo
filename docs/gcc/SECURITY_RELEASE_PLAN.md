@@ -166,7 +166,9 @@ none of them writes** unless it says so. A refusal that a test expects is the fi
 
 **Before the stage.** Nothing beyond section 4's steps. Read the diff of PR 85 (the three files).
 
-**What people notice, what employees must be told.** Nothing.
+**What people will notice.** Nothing.
+
+**What employees must be told.** Nothing.
 
 **Smoke tests (read-only).** Each of the three removed routes (the list is the diff of PR 85) answers 404 instead of running. Ask for a password-reset code for a test seller account with a person's agreement and read `storage/logs/laravel.log` afterwards: no line may carry the code, the phone number or the message text.
 

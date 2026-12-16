@@ -29,6 +29,7 @@
  * Usage: php docs/gcc/tools/build_blocked_list.php [--check|--closable-by-code]
  *   --check             write nothing, exit 1 when the committed list is not what this would write
  *   --closable-by-code  print the CLOSABLE_BY_CODE table as JSON, for the guard to read exactly
+ *   --emptied-on        print the day a reading emptied that table, or nothing while it still has entries
  */
 
 const REPOSITORY_ROOT = __DIR__ . '/../../..';
@@ -67,17 +68,29 @@ const HEADLINE_LIMIT = 150;
  *
  * Everything NOT in this table and not matched by a class above is unread, not actionable. The list says so rather than implying either.
  *
- * **Four left it on 2026-12-16, in the round that read it**: `i:432`, `i:587`, `m:25` and `m:1342`. Their guards are written, so what they
- * wait on is a run and no longer code, and the classifier picks that up from the round-23 note each row now carries -- which is why the
- * "a CI run reading a test already written" class went from one criterion to five in the same commit. They are not MET yet, so the guard's
- * own rule would have kept them here; they are gone because the table's question is "what could a session close by writing code", and for
- * these four the answer is now nothing.
+ * **Seven left it on 2026-12-16, in the round that read it**: `i:432`, `i:587`, `m:25` and `m:1342` first, then `m:405`, `m:947` and
+ * `m:1385`. Their guards are written, so what they wait on is a run and no longer code, and the classifier picks that up from the round-23
+ * note each row now carries -- which is why the "a CI run reading a test already written" class grew from one criterion to eight across
+ * those two commits. None is MET yet, so the guard's own rule would have kept them here; they are gone because the table's question is
+ * "what could a session close by writing code", and for these seven the answer is now nothing.
+ *
+ * **THE TABLE IS EMPTY, and that is a finding and not an oversight.** Of the criteria whose own text names no blocker of the kinds above,
+ * a reading on 2026-12-16 found none left that a session could close by writing code. What remains unmatched is unread, which the list
+ * below says in those words. The next session's work is therefore either reading those rows or waiting on a run, not picking an entry off
+ * this table -- and the day a reading finds one, it goes here with what it needs.
  */
 const CLOSABLE_BY_CODE = [
-    'm:405' => "a guard pinning the release guide's behaviour-changes list and each stage's own notice line",
-    'm:947' => 'a pull-request template asking for the reuse class, and a guard that it names the six classes',
-    'm:1385' => 'a tool beside the others that compares each approval document with the first commit of the work it names',
 ];
+
+/**
+ * The day a reading found NOTHING left in the table above, declared rather than left to be inferred from an empty array.
+ *
+ * `tests/Unit/Ci/TheBlockedListIsWhatItsToolProducesTest` requires this to be set when the table is empty and to be empty when it is not.
+ * That is its own message's instruction -- "if every one of them really is closed, say so in the tool rather than emptying the table" --
+ * and it is the difference that matters: a table emptied by accident, or by an id drifting, still fails, while one emptied by a reading
+ * passes with a date a reader can check against the round that did the reading.
+ */
+const NOTHING_LEFT_TO_CLOSE_BY_CODE = '2026-12-16';
 
 /**
  * Every criterion of the tracker that is not MET, as `axis-file.md:line` => the criterion's whole line.
@@ -280,6 +293,14 @@ function registerHealth(): string
     }
 
     return $out;
+}
+
+if (in_array('--emptied-on', $argv, true)) {
+    // Printed as declared, NOT derived from whether the table is empty: the guard's job is to make the two agree, and a flag computed
+    // from the table could never disagree with it.
+    echo NOTHING_LEFT_TO_CLOSE_BY_CODE, "\n";
+
+    exit(0);
 }
 
 if (in_array('--closable-by-code', $argv, true)) {

@@ -40,6 +40,9 @@ class ReuseClassificationIsTheSixClassesTest extends TestCase
         'Unknown / Requires Verification',
     ];
 
+    /** The template a person filling in a pull request meets, which is the one place the class is ASKED for. */
+    private const PULL_REQUEST_TEMPLATE = '.github/PULL_REQUEST_TEMPLATE.md';
+
     /** The five report 04's own key defines, each of which has to be mapped onto one of the six. */
     private const REPORT_CLASSES = ['Preserve', 'Extend', 'Refactor', 'New', 'Dependent-On-PR'];
 
@@ -55,6 +58,57 @@ class ReuseClassificationIsTheSixClassesTest extends TestCase
         }
 
         $this->assertCount(6, self::CLASSES, 'the requirement names six classes; this list is what the cases above check');
+    }
+
+    /**
+     * axis-m:947: a feature is classified BEFORE it is designed, and the row's own measurement said what was missing -- "no test, CI step or
+     * pull request template on any of the 142 origin branches asks for a class before a design". The order HELD for what exists (report 04
+     * was committed at 2026-11-12 00:12 UTC, before the earliest commit that is not on `main`), and nothing kept it.
+     *
+     * A template cannot make a decision happen earlier; what it can do is make the class a question that has to be answered, and make the
+     * ANSWER say where the class was recorded and when. That second field is the whole of it: a class decided while writing the pull request
+     * is not a class that came first, and the template says so in as many words, so "decided here" is an answer a reader can act on rather
+     * than a box quietly ticked.
+     */
+    public function test_the_pull_request_template_asks_for_the_class_and_for_where_it_was_recorded(): void
+    {
+        $template = $this->theTemplate();
+
+        foreach (self::CLASSES as $class) {
+            $this->assertStringContainsString(
+                $class,
+                $template,
+                self::PULL_REQUEST_TEMPLATE . " does not offer the class '" . $class . "'. A template that offers five of the six makes the "
+                . 'missing one unaskable, and the sixth is the one that means the class is not yet a decision.',
+            );
+        }
+
+        $this->assertSame(
+            count(self::CLASSES),
+            substr_count($template, '- [ ] **'),
+            'Each of the six is offered as a box and nothing else is. A seventh box is a class the requirement does not have; a missing one '
+            . 'is a class that cannot be chosen.',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/[Ww]here the class was recorded/u',
+            $template,
+            'The template has to ask WHERE the class was recorded, not only which it is. Without that field the answer is a tick, and a tick '
+            . 'says nothing about whether the class came before the design -- which is the whole of this criterion.',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/and when|with its date/u',
+            $template,
+            'And when. The date is what places the class against the work, and it is the field M2-19 measured the order with.',
+        );
+
+        $this->assertLessThan(
+            strpos($template, '## What this changes'),
+            (int) strpos($template, '## Reuse class'),
+            'The class is asked for BEFORE what changed. A template that asks what was built and then asks which class it is has the order '
+            . 'of this requirement backwards on the page a person actually fills in.',
+        );
     }
 
     public function test_each_of_report_04s_five_classes_is_mapped_onto_one_of_the_six(): void
@@ -224,6 +278,14 @@ class ReuseClassificationIsTheSixClassesTest extends TestCase
         }
 
         return false;
+    }
+
+    private function theTemplate(): string
+    {
+        $path = $this->repositoryRoot() . '/' . self::PULL_REQUEST_TEMPLATE;
+        $this->assertFileExists($path, self::PULL_REQUEST_TEMPLATE . ' is the one place a pull request is asked for the class');
+
+        return (string) file_get_contents($path);
     }
 
     private function linesOfTheReport(int $from, int $to): string
