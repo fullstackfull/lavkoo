@@ -66,14 +66,16 @@ const HEADLINE_LIMIT = 150;
  * MET, which the guard enforces: an entry naming a criterion that is no longer CODED or MISSING fails.
  *
  * Everything NOT in this table and not matched by a class above is unread, not actionable. The list says so rather than implying either.
+ *
+ * **Four left it on 2026-12-16, in the round that read it**: `i:432`, `i:587`, `m:25` and `m:1342`. Their guards are written, so what they
+ * wait on is a run and no longer code, and the classifier picks that up from the round-23 note each row now carries -- which is why the
+ * "a CI run reading a test already written" class went from one criterion to five in the same commit. They are not MET yet, so the guard's
+ * own rule would have kept them here; they are gone because the table's question is "what could a session close by writing code", and for
+ * these four the answer is now nothing.
  */
 const CLOSABLE_BY_CODE = [
-    'i:432' => 'a CI guard reading the E06 evidence report for the sections and findings the criterion cites',
-    'i:587' => 'a CI guard reading the readiness disclaimer where it sits, in config/gcc.php and the 2026-11-15 handoff',
-    'm:25' => 'two added assertions in the document guard that already reads both cited documents',
     'm:405' => "a guard pinning the release guide's behaviour-changes list and each stage's own notice line",
     'm:947' => 'a pull-request template asking for the reuse class, and a guard that it names the six classes',
-    'm:1342' => 'a guard pinning the two passages the row cites, under the narrow reading of "later batches"',
     'm:1385' => 'a tool beside the others that compares each approval document with the first commit of the work it names',
 ];
 

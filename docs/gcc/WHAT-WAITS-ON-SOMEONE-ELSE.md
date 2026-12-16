@@ -11,7 +11,7 @@ move first. These are CRITERIA, not requirements: one requirement can hold sever
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 1 |
+| a CI run reading a test already written | 5 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 21 |
 | a decision that is the owner's | 73 |
@@ -20,26 +20,18 @@ move first. These are CRITERIA, not requirements: one requirement can hold sever
 | a staging or pilot environment | 5 |
 | one of the two app repositories | 18 |
 | a switch that ships off, or a migration not run | 19 |
-| nothing of the kinds above | 39 |
+| nothing of the kinds above | 35 |
 | **total** | **192** |
 
-## Of those, closable by code — 7
+## Of those, closable by code — 3
 
 Read one by one rather than matched by a pattern. The rest of `nothing of the kinds above` is UNREAD, which is not the same
 as actionable.
 
-- `axis-i-marketing-policies-and-operations.md:432` — Every channel (e-mail, SMS, OTP, WhatsApp, push, in-app) has its account, templates, languages, triggers, queue and audience described with file and ...
-  - needs: a CI guard reading the E06 evidence report for the sections and findings the criterion cites
-- `axis-i-marketing-policies-and-operations.md:587` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
-  - needs: a CI guard reading the readiness disclaimer where it sits, in config/gcc.php and the 2026-11-15 handoff
-- `axis-m-security-tests-and-deployment.md:25` — Each document names the tree it describes; none claims an open PR runs in production
-  - needs: two added assertions in the document guard that already reads both cited documents
 - `axis-m-security-tests-and-deployment.md:405` — The behaviour changes the release does make are listed for the owner
   - needs: a guard pinning the release guide's behaviour-changes list and each stage's own notice line
 - `axis-m-security-tests-and-deployment.md:947` — A feature is classified BEFORE it is designed
   - needs: a pull-request template asking for the reuse class, and a guard that it names the six classes
-- `axis-m-security-tests-and-deployment.md:1342` — Later batches list what could not be verified
-  - needs: a guard pinning the two passages the row cites, under the narrow reading of "later batches"
 - `axis-m-security-tests-and-deployment.md:1385` — Each owner approval precedes the work it enables
   - needs: a tool beside the others that compares each approval document with the first commit of the work it names
 
@@ -52,9 +44,13 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - names a criterion now MET: `a:777` `b:211` `b:358` `b:399` `c:349` `d:354` `d:377` `e:325` `e:327` `e:328` `e:370` `e:371` `e:372` `e:412` `g:297` `i:258` `i:282` `i:354` `i:408` `m:1298` `m:1407` `m:488` `m:615` `m:685` `m:709` `m:857` `m:878` `m:927` `m:993` `m:994`
 - names no criterion line: `d:458` `d:459` `d:460` `d:606` `e:352` `m:447` `m:683`
 
-## a CI run reading a test already written — 1
+## a CI run reading a test already written — 5
 
 - `axis-a-six-country-base-and-customer-identity.md:445` — The sitemap, robots and SEO redirects answer per market
+- `axis-i-marketing-policies-and-operations.md:432` — Every channel
+- `axis-i-marketing-policies-and-operations.md:587` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
+- `axis-m-security-tests-and-deployment.md:25` — Each document names the tree it describes; none claims an open PR runs in production
+- `axis-m-security-tests-and-deployment.md:1342` — Later batches list what could not be verified
 
 ## the source of an add-on this repository does not hold — 6
 
@@ -232,7 +228,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:756` — Channel orders land in the right country's inventory and follow the sale rule
 - `axis-m-security-tests-and-deployment.md:1013` — All of it is audited for SIX markets, not one
 
-## nothing of the kinds above — 39
+## nothing of the kinds above — 35
 
 - `axis-a-six-country-base-and-customer-identity.md:232` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
 - `axis-b-catalogue-and-products.md:50` — Every price writer (admin, seller v2/v3, bulk price job, automation, import) changes only the row it names
@@ -246,13 +242,10 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-i-marketing-policies-and-operations.md:179` — A marketing send is skipped for a customer with no consent for that store and channel
 - `axis-i-marketing-policies-and-operations.md:182` — Withdrawing consent stops the next send of the same schedule
 - `axis-i-marketing-policies-and-operations.md:185` — Every marketing e-mail carries a signed unsubscribe link that records the withdrawal
-- `axis-i-marketing-policies-and-operations.md:432` — Every channel (e-mail, SMS, OTP, WhatsApp, push, in-app) has its account, templates, languages, triggers, queue and audience described with file and ...
-- `axis-i-marketing-policies-and-operations.md:587` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
 - `axis-i-marketing-policies-and-operations.md:681` — Every change is permission-gated and audited (who, when, from, to, reason)
 - `axis-j-flutter-customer-app.md:391` — Cart, checkout, chooser, RTL and payment return are run on a device or emulator against the backend integration tree
 - `axis-k-flutter-seller-app.md:317` — The live seller_app_version_control values and the store versions are recorded with a date
 - `axis-m-security-tests-and-deployment.md:22` — The ledger gives the CI of each head per job and the time it was read
-- `axis-m-security-tests-and-deployment.md:25` — Each document names the tree it describes; none claims an open PR runs in production
 - `axis-m-security-tests-and-deployment.md:27` — The code, engine and APP_MODE the server runs are read before any change
 - `axis-m-security-tests-and-deployment.md:285` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
 - `axis-m-security-tests-and-deployment.md:308` — An outcome is recorded where merges are decided
@@ -270,6 +263,5 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:961` — A change reaches the server by the overlay path, not by hand
 - `axis-m-security-tests-and-deployment.md:1088` — Each finding names a file, a line and VERIFIED or INFERRED
 - `axis-m-security-tests-and-deployment.md:1191` — Test axes exist for the classes
-- `axis-m-security-tests-and-deployment.md:1342` — Later batches list what could not be verified
 - `axis-m-security-tests-and-deployment.md:1385` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1387` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
