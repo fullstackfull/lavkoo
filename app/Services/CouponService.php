@@ -9,6 +9,27 @@ use Brian2694\Toastr\Facades\Toastr;
 class CouponService
 {
     /**
+     * The types whose form asks WHOSE coupon it is. `customer_id` is `required_if:coupon_type,discount_on_purchase,free_delivery` in
+     * {@see \App\Http\Requests\Vendor\CouponRequest} and in the seller API, so for any other type the field is not asked for and
+     * not posted.
+     */
+    private const TYPES_THAT_NAME_A_CUSTOMER = ['discount_on_purchase', 'free_delivery'];
+
+    /**
+     * Whose coupon it is, or the platform's answer for "anyone".
+     *
+     * A `first_order` coupon's form asks for no customer, and this used to write the unposted field through: NULL where the admin panel's
+     * own two writers put 0 for the same type (getAddData, getUpdateData). The column is cast to `integer` and its migration comment reads
+     * `0 = all customer`, so 0 is the platform's existing answer and NULL is a third state nothing reads for. Adopting the answer already
+     * written beside it; what EXISTING NULL rows mean, and whether the three list reads should widen to accept them, is the owner's
+     * question in `docs/gcc/OWNER_DECISION_REGISTER.md` section 3 and is untouched here.
+     */
+    private static function customerOfACouponOfType(object|array $request): mixed
+    {
+        return in_array($request['coupon_type'], self::TYPES_THAT_NAME_A_CUSTOMER, true) ? $request['customer_id'] : 0;
+    }
+
+    /**
      * @return array
      * This array return column name and there value when add coupon
      */
@@ -23,7 +44,7 @@ class CouponService
             'expire_date' => $request['expire_date'],
             'coupon_bearer' => $addedBy == 'seller' ? 'seller' : $request['coupon_bearer'],
             'seller_id' => $addedBy == 'seller' ? auth('seller')->id() : null,
-            'customer_id' => $request['customer_id'],
+            'customer_id' => self::customerOfACouponOfType(request: $request),
             'limit' => $request['limit'],
             'min_purchase' => currencyConverter(amount: $request['min_purchase']),
             'discount_type' => $request['coupon_type'] == 'discount_on_purchase' ? $request['discount_type'] : 'amount',
@@ -34,6 +55,13 @@ class CouponService
         ];
     }
 
+    /**
+     * `'status' => 1` used to be the sixth key here and was dead: CouponRepository::add() goes through `create()`, which filters by
+     * `Coupon::$fillable`, and `status` is not in it. It read as stamping a new coupon live and did not, so a new coupon's status came
+     * from the column's own default either way. Removed rather than made to land: making it land would change what a new coupon's status
+     * IS on an installation whose default is not 1, and no migration in this repository creates the `coupons` table, so that default
+     * cannot be read here.
+     */
     public function getAddData(object $request): array
     {
         $data = [
@@ -42,7 +70,6 @@ class CouponService
             'code' => $request['code'],
             'start_date' => $request['start_date'],
             'expire_date' => $request['expire_date'],
-            'status' => 1,
             'min_purchase' => currencyConverter(amount: $request['min_purchase']),
         ];
 
@@ -67,6 +94,15 @@ class CouponService
         return $data + CouponCountry::attributesOfNewCoupon(requestedCountry: $request['storefront_country']);
     }
 
+    /**
+     * Whether a coupon is live is not one of the things an edit says.
+     *
+     * This method used to carry `'status' => 1`, and unlike its twin in getAddData() that key LANDED: CouponRepository::update() is a
+     * query-builder update, which `$fillable` does not filter. Neither edit form carries a status field and the update reads the row by
+     * id with no status clause, so an administrator who opened a paused coupon and pressed Update silently published it again -- while a
+     * vendor doing the same left it paused, because getCouponData() has no status key at all. Publishing has its own action on all four
+     * surfaces (`updateStatus`), which is where it belongs.
+     */
     public function getUpdateData(object $request): array
     {
         $data = [
@@ -75,7 +111,6 @@ class CouponService
             'code' => $request['code'],
             'start_date' => $request['start_date'],
             'expire_date' => $request['expire_date'],
-            'status' => 1,
             'min_purchase' => currencyConverter(amount: $request['min_purchase']),
         ];
         if ($request['coupon_type'] == 'discount_on_purchase' || $request['coupon_type'] == 'free_delivery') {

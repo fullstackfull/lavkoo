@@ -6,8 +6,11 @@ use App\Http\Middleware\MaintenanceModeMiddleware;
 use App\Http\Middleware\ModulePermissionMiddleware;
 use App\Http\Middleware\ScopeMoneyToMarket;
 use App\Models\Admin;
+use App\Models\Coupon;
 use App\Models\Seller;
 use App\Services\Coupon\CouponFigures;
+use App\Services\CouponService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -201,6 +204,118 @@ class EveryCouponWriterJudgesItsFiguresTest extends TestCase
 
         $this->appStores($delivery, code: 'FREEDELIVERY')->assertOk();
         $this->assertSame(1, DB::table('coupons')->where('code', 'FREEDELIVERY')->count(), 'a free-delivery coupon was refused by a discount rule');
+        $this->assertSame(
+            'free_delivery',
+            DB::table('coupons')->where('code', 'FREEDELIVERY')->value('coupon_type'),
+            'the row this case is named for is not of the type it names: the form builder discarded the override again',
+        );
+    }
+
+    /**
+     * Pressing Update on a paused coupon does not publish it, on any of the three screens that edit one.
+     *
+     * `CouponService::getUpdateData` carried `'status' => 1`, and unlike the identical key in `getAddData` -- which `create()` drops,
+     * since `status` is not in `Coupon::$fillable` -- that one LANDED: `CouponRepository::update()` is a query-builder update, which
+     * `$fillable` does not filter. Neither edit form carries a status field. So the admin screen republished a paused coupon silently,
+     * its vendor twin did not (`getCouponData` has no status key), and the seller API's update did not either (it names the columns it
+     * sets). One screen of three, and nothing pinned any of them.
+     *
+     * The vendor panel answers a refusal and a success with the same redirect, so the edit is read as having happened from the row.
+     */
+    public function test_no_edit_screen_publishes_a_coupon_that_was_paused(): void
+    {
+        $allowed = ['discount_type' => 'percentage', 'discount' => 99, 'min_purchase' => 10, 'max_discount' => 50];
+        $this->pause(self::PLATFORM_COUPON);
+        $this->pause(self::VENDORS_COUPON);
+
+        $this->adminEdits(self::PLATFORM_COUPON, $allowed)->assertOk()->assertJsonPath('status', 1);
+        $this->assertSame(0, $this->statusOf(self::PLATFORM_COUPON), 'the admin screen published a coupon the shop had paused');
+
+        $this->vendorEdits(self::VENDORS_COUPON, $allowed)->assertRedirect();
+        $this->assertSame(0, $this->statusOf(self::VENDORS_COUPON), 'the vendor panel published a coupon the shop had paused');
+        $this->assertSame('99', $this->figuresOf(self::VENDORS_COUPON)['discount'], 'the vendor edit did not happen, so the status it left alone proves nothing');
+
+        $this->appEdits(self::VENDORS_COUPON, $allowed)->assertOk();
+        $this->assertSame(0, $this->statusOf(self::VENDORS_COUPON), 'the seller app published a coupon the shop had paused');
+    }
+
+    /**
+     * A coupon of a type whose form asks for no customer stores 0, on all four screens that write one.
+     *
+     * `customer_id` is `required_if:coupon_type,discount_on_purchase,free_delivery`, so a `first_order` coupon posts none. The admin
+     * panel's two writers put 0 for that type; the vendor panel's one writer and the seller API's store wrote the unposted field
+     * through, which is NULL. The column is cast to `integer` and its migration comment reads `0 = all customer`.
+     *
+     * An absent field and an explicitly null one are the same value here (`$request['customer_id']` is null for both, and
+     * ConvertEmptyStringsToNull makes an empty box null as well), so the forms below post it as null rather than omitting it, which the
+     * builder's defaults would otherwise fill in.
+     *
+     * What existing NULL rows MEAN, and whether the three list reads should widen to accept them, is the owner's open question and is not
+     * touched: both pins of that reading insert NULL through the fixture rather than through a writer, so they are unaffected by this.
+     */
+    public function test_a_first_order_coupon_names_no_customer_on_any_of_the_four_screens_that_write_one(): void
+    {
+        $firstOrder = [
+            'coupon_type' => 'first_order', 'customer_id' => null,
+            'discount_type' => 'amount', 'discount' => 10, 'min_purchase' => 100, 'max_discount' => 10,
+        ];
+
+        $this->vendorAdds($firstOrder, code: 'VENDORFIRST')->assertRedirect();
+        $this->adminAdds($firstOrder, code: 'ADMINFIRST')->assertOk()->assertJsonPath('status', 1);
+        $this->appStores($firstOrder, code: 'APPFIRST')->assertOk();
+        $this->vendorEdits(self::VENDORS_COUPON, $firstOrder)->assertRedirect();
+
+        foreach (['VENDORFIRST', 'ADMINFIRST', 'APPFIRST', self::VENDORS_COUPON] as $code) {
+            $this->assertSame(1, DB::table('coupons')->where('code', $code)->count(), "{$code} was not written at all");
+            $this->assertSame(
+                0,
+                $this->customerOf($code),
+                "{$code} is a first-order coupon whose customer is not the platform's 0",
+            );
+        }
+    }
+
+    /**
+     * The add path cannot write a status, and that is why removing its `'status' => 1` changed nothing.
+     *
+     * `CouponRepository::add()` goes through `create()`, which filters by `Coupon::$fillable`; `status` is not in it, so the key was
+     * dropped before it reached the table. There is no behavioural case for that removal -- a fixture's own column default hides it, and
+     * no migration in this repository creates `coupons` -- so what is pinned instead is the pair of facts the removal rests on. Either
+     * putting the key back or adding `status` to `$fillable` reddens this.
+     */
+    public function test_the_add_path_can_write_no_status_at_all(): void
+    {
+        $this->assertNotContains(
+            'status',
+            (new Coupon())->getFillable(),
+            'status is mass-assignable now, so an array key named status WOULD reach the table and the add path must say what it means',
+        );
+        $this->assertArrayNotHasKey(
+            'status',
+            (new CouponService())->getAddData(request: new Request($this->adminsForm(
+                ['discount_type' => 'percentage', 'discount' => 99, 'min_purchase' => 10, 'max_discount' => 50],
+                'FILLABLEPIN',
+            ))),
+            'the add path names a status again, which create() drops, so the screen and the table disagree in silence',
+        );
+    }
+
+    private function pause(string $code): void
+    {
+        DB::table('coupons')->where('code', $code)->update(['status' => 0]);
+    }
+
+    private function statusOf(string $code): int
+    {
+        return (int) DB::table('coupons')->where('code', $code)->value('status');
+    }
+
+    /** The stored customer as the column holds it, so that NULL and 0 are told apart rather than both read as zero. */
+    private function customerOf(string $code): ?int
+    {
+        $stored = DB::table('coupons')->where('code', $code)->value('customer_id');
+
+        return $stored === null ? null : (int) $stored;
     }
 
     private function assertRefusedByThePanel(TestResponse $response): void
@@ -266,10 +381,13 @@ class EveryCouponWriterJudgesItsFiguresTest extends TestCase
      */
     private function vendorsForm(array $figures, string $code): array
     {
-        return [
+        // `$figures` FIRST: PHP's `+` keeps the left operand's value for a key both hold, so with the defaults on the left a caller's
+        // override was discarded. That is how `test_a_free_delivery_coupon_is_judged_by_neither_rule` stored a `discount_on_purchase`
+        // coupon -- measured, round 23 -- and how the difference between the types stayed invisible to this class.
+        return $figures + [
             'coupon_type' => 'discount_on_purchase', 'customer_id' => 0, 'limit' => 5, 'code' => $code, 'title' => 'A coupon',
             'start_date' => now()->toDateString(), 'expire_date' => now()->addDays(30)->toDateString(),
-        ] + $figures;
+        ];
     }
 
     /**
