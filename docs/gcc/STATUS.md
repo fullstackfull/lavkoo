@@ -1,6 +1,6 @@
 # Lavkoo GCC — Current Project Status & Handoff Index
 
-**Last update:** 2026-12-15. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 21 are merged into `main`** and round 22 is open. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
+**Last update:** 2026-12-15. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 21 are merged into `main`** and round 22 is HELD, unmerged, on the owner's word of 2026-12-15. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
 
 ## What is true today
 
@@ -193,6 +193,20 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   `d6ab662b8f709c93a2834729b406fd2e09ba1914`, auto-merge off, its head following the branch as later passes push -- and with
   it section 0b's authorization is spent. Marking it ready for review, enabling auto-merge and merging it are three separate
   decisions and none of them has been made.
+  **The round is now HELD, on the owner's word of 2026-12-15: "Hold round 22 here".** Asked at the end of the
+  twelfth pass whether to take the one writable item left in axis-i or stop, the owner stopped it. So the round ends
+  at twelve passes and head `1d12a02fdef9e9b47bfa0f2ac51033e21e4b0b2d`, and a session picking this branch up does
+  NOT start a thirteenth. **The hold is not a merge approval**, not permission to mark 231 ready for review, and not
+  permission to enable auto-merge: what the round waits on now is the owner's decision, and nothing in "hold"
+  creates one. The run on the held head:
+  **[49662615789](https://github.com/fullstackfull/lavkoo/actions/runs/49662615789)** completed at
+  2026-12-15T23:51:59Z: **62 jobs successful, 2 deliberately skipped, 1 failure**, and the one failure is
+  `Deployment overlay (artifact, deploys nothing)`. The four jobs that carry this round's new coupon cases all
+  passed, on real engines rather than only on the local SQLite net -- `Storefront tests, MySQL 8` and `Storefront
+  tests, MariaDB 11.4.2`, where `StorefrontCouponRedemptionTest` runs; `Fulfillment + security tests, MySQL 8`; and
+  `Strict-mode staff scope and platform tests, MariaDB 11.4.2`, where the two coupon-ownership classes ride by name.
+  The run's overall conclusion reads `failure` because of the overlay alone. **No tracker row was raised to MET on
+  it**: that is citation work, which needs each job read log by log, and the round is held.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,

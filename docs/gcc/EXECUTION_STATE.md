@@ -17203,3 +17203,42 @@ Tests: 16696, Assertions: 168690, PHPUnit Deprecations: 1, Skipped: 354.
 XML configuration validates against a deprecated schema" notice every run in this repository reports, and the
 354 skips are the suite's standing figure for tests that declare an engine or a switch this SQLite run did not
 have.
+
+## Round 22 is HELD at `1d12a02f` -- the owner's word, and it is not a merge approval (2026-12-15)
+
+Asked at the end of the twelfth pass whether to take the one writable item left in axis-i or stop the round, the owner
+answered **"Hold round 22 here"**. So the round ends at twelve passes and this head. **No thirteenth pass.** A session
+that picks this branch up does NOT start one: the next thing the round waits on is a decision, not a commit.
+
+**What "hold" is and is not.** It is an instruction to stop adding work to round 22. It is **not** a merge approval,
+not permission to mark pull request 231 ready for review, and not permission to enable auto-merge. Register section
+0a's "Merge when green" was spent on round 21; section 0b authorized ONE draft pull request and was spent opening 231.
+Round 22 therefore still has **no merge approval of any kind**, and nothing in this answer creates one.
+
+**What is held.** Branch `claude/r22-seven-keys-the-widest-family-left` at `1d12a02fdef9e9b47bfa0f2ac51033e21e4b0b2d`,
+read back from GitHub and equal to the local head: **22 commits, 168 files, +4,999 / -478** on top of `main` at
+`d6ab662b8f709c93a2834729b406fd2e09ba1914`, which has not moved. The working tree is clean, `resources/lang` is
+untouched by every commit of the round, and the four committed `graphify-out/` files are unchanged with 3,225
+communities still named.
+
+**The run on the held head.** **[49662615789](https://github.com/fullstackfull/lavkoo/actions/runs/49662615789)**
+completed at 2026-12-15T23:51:59Z: **62 jobs successful, 2 deliberately skipped, 1 failure**, and the one failure is
+`Deployment overlay (artifact, deploys nothing)`. The four jobs that carry this round's new coupon cases all passed,
+on real engines rather than only on the local SQLite net -- `Storefront tests, MySQL 8` and `Storefront tests, MariaDB
+11.4.2`, where `StorefrontCouponRedemptionTest` runs; `Fulfillment + security tests, MySQL 8`; and `Strict-mode staff
+scope and platform tests, MariaDB 11.4.2`, where the two coupon-ownership classes ride by name. The run's overall
+conclusion reads `failure` because of the overlay alone. **No tracker row was raised to MET on it**: that is citation
+work, which needs each job read log by log, and the round is held.
+
+**What the round leaves for the owner, in one place.** The merge decision itself; the three register questions this
+round added or sharpened (`CouponService::getCouponData`'s missing `storefront_country` and `status`, the write-side
+NULL `customer_id` repair with its two options, and the three-decimal coupon-form rounding); and three findings
+recorded deliberately without being widened into, each wanting a card of its own --
+`FrontendBlogService::getCheckLocale()`'s unguarded `foreach (getWebConfig('language') as ...)`, reachable through any
+`?locale=`; the unverifiable `coupons` defaults, which no migration in this repository creates; and
+`BuildsSixStorefrontCheckoutWorld`'s comment about "a shipping method of 25", which does not describe the cart it
+leaves behind.
+
+**If the round is ever resumed rather than merged**, the first row with a real test gap is `axis-i:111`, whose
+rendered browser page `PushTopicNamesTest` reaches by text scan only. `axis-i:681` is NOT one, and the correction in
+the twelfth pass above says why.
