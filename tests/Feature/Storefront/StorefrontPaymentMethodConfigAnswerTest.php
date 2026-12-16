@@ -182,12 +182,22 @@ class StorefrontPaymentMethodConfigAnswerTest extends ApiAddressTestCase
         $this->assertSame($this->configOf('KW'), $inKuwait);
     }
 
+    /**
+     * The three flags are read from `getWebConfig()` in the controller, which is where a storefront's switch-off is known, and the
+     * controller consults no storefront of its own.
+     *
+     * The spellings below gained `?? 0` in round 23: on an installation with no `digital_payment`, `cash_on_delivery` or
+     * `offline_payment` row, indexing a null 500d the first call the customer app makes, and `offline_payment`'s own line read
+     * `getWebConfig(name: 'offline_payment')['status'] == 1 ?? 0`, where `??` binds after `==` and so guarded the comparison rather
+     * than the index. Guarding the index changes nothing this case is about: the reader is still `getWebConfig()`, the key is still
+     * answered from it, and no storefront is asked. The needles track the source because that is what this pin is for.
+     */
     public function test_the_controller_is_not_what_knows_about_storefronts(): void
     {
         $source = (string) file_get_contents(base_path('app/Http/Controllers/RestAPI/v1/ConfigController.php'));
 
         $this->assertStringContainsString("getWebConfig(name: 'offline_payment')['status']", $source);
-        $this->assertStringContainsString("'digital_payment' => (boolean)getWebConfig(name: 'digital_payment')['status']", $source);
-        $this->assertStringContainsString("'cash_on_delivery' => (boolean)getWebConfig(name: 'cash_on_delivery')['status']", $source);
+        $this->assertStringContainsString("'digital_payment' => (boolean)(getWebConfig(name: 'digital_payment')['status'] ?? 0)", $source);
+        $this->assertStringContainsString("'cash_on_delivery' => (boolean)(getWebConfig(name: 'cash_on_delivery')['status'] ?? 0)", $source);
     }
 }
