@@ -233,7 +233,11 @@ class EveryCouponWriterJudgesItsFiguresTest extends TestCase
 
         $this->vendorEdits(self::VENDORS_COUPON, $allowed)->assertRedirect();
         $this->assertSame(0, $this->statusOf(self::VENDORS_COUPON), 'the vendor panel published a coupon the shop had paused');
-        $this->assertSame('99', $this->figuresOf(self::VENDORS_COUPON)['discount'], 'the vendor edit did not happen, so the status it left alone proves nothing');
+        $this->assertSame(
+            99.0,
+            (float) $this->figuresOf(self::VENDORS_COUPON)['discount'],
+            'the vendor edit did not happen, so the status it left alone proves nothing',
+        );
 
         $this->appEdits(self::VENDORS_COUPON, $allowed)->assertOk();
         $this->assertSame(0, $this->statusOf(self::VENDORS_COUPON), 'the seller app published a coupon the shop had paused');
