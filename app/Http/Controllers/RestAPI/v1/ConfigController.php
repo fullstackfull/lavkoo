@@ -35,7 +35,7 @@ class ConfigController extends Controller
     public function configuration(): JsonResponse
     {
         $socialLoginConfig = [];
-        foreach (getWebConfig(name: 'social_login') as $social) {
+        foreach (webConfigList(name: 'social_login') as $social) {
             $config = [
                 'login_medium' => $social['login_medium'],
                 'status' => (boolean)$social['status']
@@ -43,7 +43,7 @@ class ConfigController extends Controller
             $socialLoginConfig[] = $config;
         }
 
-        foreach (getWebConfig(name: 'apple_login') as $social) {
+        foreach (webConfigList(name: 'apple_login') as $social) {
             $config = [
                 'login_medium' => $social['login_medium'],
                 'status' => (boolean)$social['status']
@@ -52,7 +52,7 @@ class ConfigController extends Controller
         }
 
         $languageArray = [];
-        foreach (getWebConfig(name: 'pnc_language') as $language) {
+        foreach (webConfigList(name: 'pnc_language') as $language) {
             $languageArray[] = [
                 'code' => $language,
                 'name' => Helpers::get_language_name($language)
@@ -60,7 +60,7 @@ class ConfigController extends Controller
         }
 
         $offlinePayment = null;
-        $offlinePaymentStatus = getWebConfig(name: 'offline_payment')['status'] == 1 ?? 0;
+        $offlinePaymentStatus = (getWebConfig(name: 'offline_payment')['status'] ?? 0) == 1;
         if ($offlinePaymentStatus) {
             $offlinePayment = [
                 'name' => 'offline_payment',

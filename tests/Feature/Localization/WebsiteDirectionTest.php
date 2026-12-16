@@ -164,12 +164,16 @@ class WebsiteDirectionTest extends ApiAddressTestCase
      * Every file that puts the visitor's language into the session. The direction belongs with it, because `getDefaultLanguage()` fills
      * both only on the branch where the session holds NO language: once `local` is set, it returns early and never looks at the direction
      * again. So a writer that sets the language and leaves the direction behind leaves it behind for the rest of the visit.
+     *
+     * `app/Utils/Helpers.php` was the fifth entry until round 23. `Helpers::default_lang()` was `getDefaultLanguage()` twice over -- the
+     * same twenty-six lines, minus the guard against a language list with no row -- and it now delegates, so the file writes the session
+     * language no longer and this census is the shorter by one. Its entry read `Helpers::language_code()`, a method that was in no version
+     * of the file this census has seen; what it was counting was `default_lang()`.
      */
     private const WRITERS_OF_THE_SESSION_LANGUAGE = [
         'Modules/Blog/app/Services/Frontend/FrontendBlogService.php' => 'the blog page, from its ?locale= parameter',
         'app/Http/Controllers/Seller/PreferencesController.php' => 'the seller panel top-bar EN / ar switch',
         'app/Http/Controllers/SharedController.php' => 'the website language switch, POST /change-language',
-        'app/Utils/Helpers.php' => 'Helpers::language_code(), the default language of the list',
         'app/Utils/language.php' => 'getDefaultLanguage(), the default language of the list',
     ];
 

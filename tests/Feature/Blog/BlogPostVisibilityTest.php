@@ -154,6 +154,29 @@ class BlogPostVisibilityTest extends TestCase
             ->assertSee('Live Title');
     }
 
+    /**
+     * The two blog routes a visitor reaches with ?locale= in the address. `FrontendBlogService::getCheckLocale()` walks the `language`
+     * business setting to find the code that was asked for, and this world has no `language` row -- a fresh or partially configured
+     * install, which is exactly the state `getDefaultLanguage()` was guarded against. `getWebConfig()` answers null for a setting with no
+     * row, `foreach (null)` raises E_WARNING, and Laravel's error handler turns that into an ErrorException, so the page a guest asked for
+     * is a 500 rather than the post. Nothing about the request is privileged: the parameter is in the URL.
+     */
+    public function test_a_live_post_is_shown_to_a_guest_who_names_a_language_in_the_address(): void
+    {
+        $this->insertPost(slug: 'live-post', status: self::ACTIVE, isPublished: 1, liveTitle: 'Live Title');
+
+        $this->get('/blog/live-post?locale=en')
+            ->assertOk()
+            ->assertSee('Live Title');
+    }
+
+    public function test_the_blog_list_is_shown_to_a_guest_who_names_a_language_in_the_address(): void
+    {
+        $this->insertPost(slug: 'live-post', status: self::ACTIVE, isPublished: 1, liveTitle: 'Live Title');
+
+        $this->get('/blog?locale=en')->assertOk();
+    }
+
     public function test_a_draft_copy_is_never_shown_on_the_public_page_even_with_the_source_parameter(): void
     {
         $this->insertPost(slug: 'live-post', status: self::ACTIVE, isPublished: 1, liveTitle: 'Live Title', draftTitle: 'Secret Draft Title');

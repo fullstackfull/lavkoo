@@ -62,6 +62,27 @@ if (!function_exists('getWebConfig')) {
     }
 }
 
+if (!function_exists('webConfigList')) {
+    /**
+     * A business setting read as a list.
+     *
+     * getWebConfig() answers null for a setting whose row is not there -- a fresh or partially configured install -- and `foreach (null)`
+     * raises E_WARNING, which the framework's error handler turns into an ErrorException: a 500 on whatever page or answer asked. That
+     * state is not hypothetical. getDefaultLanguage() has carried a guard against it since the same shape broke every translate() call,
+     * and the reads that walk a setting without one have answered 500 to a guest ever since. One named reader instead of a ternary at
+     * each site, so a missing row is a shorter list and never an error.
+     *
+     * `array` is the only list shape getWebConfig() produces: shapeWebConfigValue() decodes JSON associatively, and anything it cannot
+     * decode comes back as the raw string, which is no list.
+     */
+    function webConfigList(string $name): array
+    {
+        $value = getWebConfig(name: $name);
+
+        return is_array($value) ? $value : [];
+    }
+}
+
 if (!function_exists('getInHouseShopConfig')) {
     function getInHouseShopConfig($key = null): string|object|array|null
     {

@@ -103,9 +103,11 @@ trait BuildsApiConfigWorld
     /**
      * The three payment settings the answer reports, each as a row with a status.
      *
-     * `ConfigController::configuration` reads `getWebConfig('offline_payment')['status']` with no guard, so a store whose row is absent is a
-     * 500 on the answer the app starts from -- which is a fact about an installation rather than about any contract, since the installer
-     * writes all three. It lives here rather than in one suite because every suite that drives this route needs it for the same reason.
+     * `ConfigController::configuration` used to read `getWebConfig('offline_payment')['status']` with no guard, so a store whose row was
+     * absent was a 500 on the answer the app starts from. The read is guarded now and the absence is covered by
+     * {@see \Tests\Feature\CustomerApi\ConfigAnswersWithoutItsLoginSettingsTest}; these rows stay because the committed SHAPE is the
+     * shape of a configured store, and a suite that records it needs all three present. It lives here rather than in one suite because
+     * every suite that drives this route needs it for the same reason.
      */
     protected function theThreeWaysToPayTheAnswerReports(): void
     {

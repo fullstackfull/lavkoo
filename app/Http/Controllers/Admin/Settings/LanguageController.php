@@ -31,7 +31,7 @@ class LanguageController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $languageList = getWebConfig(name: 'language');
+        $languageList = webConfigList(name: 'language');
         if (request()->has('search') && !empty(request()->input('search'))) {
             $searchTerm = strtolower(request()->input('search'));
             $languageList = array_filter($languageList, function ($language) use ($searchTerm) {
