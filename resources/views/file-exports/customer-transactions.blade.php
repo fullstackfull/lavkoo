@@ -5,7 +5,7 @@
                 <th style="font-size:18px">{{translate($data['type'].'_'.'Transactions')}}</th>
             </tr>
             <tr>
-                <th>{{translate('search_Criteria').' '.'-'}}</th>
+                <th>{{translate('Search_Criteria').' '.'-'}}</th>
                 <th></th>
                 <th>
 

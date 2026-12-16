@@ -421,7 +421,7 @@ $(".action-input-no-index-event").on("click", function () {
             if (!checkedMethod) {
                 e.preventDefault();
                 const msg = (document.getElementById('auction-entry-i18n')?.dataset?.selectPaymentMethod)
-                    || 'Please select a payment method.';
+                    || 'Please select a payment method';
                 if (typeof toastr !== 'undefined') toastr.error(msg);
                 return;
             }

@@ -78,7 +78,7 @@
                                     <td>{{ $pair->destination_country }}</td>
                                     <td>
                                         <span class="badge {{ $pair->is_open ? 'badge-soft-success' : 'badge-soft-danger' }}">
-                                            {{ $pair->is_open ? translate('open') : translate('closed') }}
+                                            {{ $pair->is_open ? translate('open') : translate('Closed') }}
                                         </span>
                                     </td>
                                     <td>{{ $pair->recorded_at }}</td>

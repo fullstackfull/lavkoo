@@ -67,7 +67,7 @@
                         </div>
                         <div class="col-md-8">
                             <div class="form-group">
-                                <label for="identify_number" class="mb-2">{{ translate('identify_Number') }}</label>
+                                <label for="identify_number" class="mb-2">{{ translate('Identify_Number') }}</label>
                                 <input type="number" name="identify_number" value="{{ old('identify_number') }}" class="form-control"
                                        placeholder="{{ translate('ex').':'.'9876123123' }}" id="identify_number">
                             </div>

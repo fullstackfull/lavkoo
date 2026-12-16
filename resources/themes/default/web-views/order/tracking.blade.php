@@ -48,14 +48,14 @@
                         </div>
                         <div class="d-flex flex-column gap-2">
                             <div class="d-flex gap-2 align-items-center">
-                                <p class="text-capitalize m-0 fs-14 opacity-70">{{ translate('Order status') }} :</p>
+                                <p class="text-capitalize m-0 fs-14 opacity-70">{{ translate('Order_Status') }} :</p>
                                 <span
                                     class="fs-12 px-2 py-1 lh-1 rounded bg-primary bg-opacity-10 text-primary border border-base">
                                 {{ translate($orderDetails['order_status']) }}
                             </span>
                             </div>
                             <div class="d-flex gap-2 align-items-center">
-                                <p class="text-capitalize m-0 fs-14 opacity-70">{{ translate('Payment status') }} :</p>
+                                <p class="text-capitalize m-0 fs-14 opacity-70">{{ translate('payment_status') }} :</p>
                                 @if($orderDetails['payment_status']=="paid")
                                     <span class="fs-12 text-success">{{ translate('paid') }}</span>
                                 @else
@@ -96,10 +96,10 @@
                         <div class="{{ $showOnlyPaymentInfo ? 'col-md-6' : 'col-md-12' }}">
                             <div class="h-100 bg-light rounded-10 p-3 p-sm-4">
                                 <div class="d-flex flex-column gap-2 h-100">
-                                    <h6 class="fs-14 text-capitalize fw-semibold">{{ translate('Payment_info') }}</h6>
+                                    <h6 class="fs-14 text-capitalize fw-semibold">{{ translate('Payment_Info') }}</h6>
                                     <div class="d-flex flex-column gap-2 bg-white rounded py-3 px-3 h-100">
                                         <div class="fs-12 d-flex gap-2">
-                                            <span class="text-muted">{{ translate('Payment_status') }} :</span>
+                                            <span class="text-muted">{{ translate('payment_status') }} :</span>
                                             @if($orderDetails->edited_status == 1 && $orderDetails->edit_due_amount > 0 && $orderDetails?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" && $orderDetails?->latestEditHistory?->order_due_payment_status == "unpaid")
                                                 <span
                                                     class="text-success fw-semibold">{{ translate('Partially_Paid') }}</span>
@@ -114,7 +114,7 @@
                                                 class="text-dark fw-semibold">{{ webCurrencyConverter(amount: $orderDetails['init_order_amount']) }}</span>
                                         </div>
                                         <div class="fs-12 d-flex gap-2">
-                                            <span class="text-muted">{{ translate('Payment_method') }} :</span>
+                                            <span class="text-muted">{{ translate('Payment_Method') }} :</span>
                                             <span
                                                 class="text-dark fw-semibold">{{ translate($orderDetails['payment_method']) }}</span>
                                         </div>
@@ -130,16 +130,16 @@
                                         <h6 class="fs-14 text-capitalize fw-semibold">{{ translate('Another Payment Info') }}</h6>
                                         <div class="d-flex flex-column gap-2 bg-white rounded py-3 px-3 fs-12">
                                             <div class="d-flex gap-2">
-                                                <span class="text-muted">{{ translate('Payment status') }} :</span>
+                                                <span class="text-muted">{{ translate('payment_status') }} :</span>
                                                 <span
                                                     class="text-success fw-semibold">{{translate($orderDetails?->latestEditHistory?->order_due_payment_status) }}</span>
                                             </div>
                                             <div class="d-flex gap-2">
-                                                <span class="text-muted">{{ translate('Due_amount') }} :</span>
+                                                <span class="text-muted">{{ translate('Due_Amount') }} :</span>
                                                 <span class="text-dark fw-semibold"> {{ webCurrencyConverter($orderDetails?->latestEditHistory?->order_due_amount) }}</span>
                                             </div>
                                             <div class="d-flex gap-2">
-                                                <span class="text-muted">{{ translate('Payment method') }} :</span>
+                                                <span class="text-muted">{{ translate('Payment_Method') }} :</span>
                                                 <span class="text-dark fw-semibold">{{translate( $orderDetails?->latestEditHistory?->order_due_payment_method) }} ({{ webCurrencyConverter($orderDetails?->latestEditHistory?->order_due_amount) }})</span>
                                             </div>
                                         </div>

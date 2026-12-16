@@ -26,7 +26,7 @@
                 <ul class="nav nav-pills mb-20 d-flex align-items-center justify-content-center gap-1">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" type="button" data-bs-target="#description_overview">
-                            {{ translate('Overview') }}
+                            {{ translate('overview') }}
                         </button>
                     </li>
                     @if($hasVideo)

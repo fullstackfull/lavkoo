@@ -71,7 +71,7 @@ class InvoiceRequest extends FormRequest
             'provider_code' => translate('company_code'),
             'party_name' => translate('Company_Name'),
             'invoice_number' => translate('invoice_number'),
-            'invoice_date' => translate('invoice_date'),
+            'invoice_date' => translate('Invoice_Date'),
             'period_start' => translate('period_start'),
             'period_end' => translate('period_end'),
             'currency' => translate('Currency'),

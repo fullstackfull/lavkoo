@@ -91,7 +91,7 @@
         <div class="p-15px card border-0 shadow-sm rounded">
             <div class="text-center mb-15">
                 <h4 class="fs-16 mb-1 text-danger fw-semibold">
-                    {{ translate('Amount Pay By Admin') }}
+                    {{ translate('Amount_pay_by_Admin') }}
                 </h4>
                 <h4 class="fs-16 mb-1 title-clr fw-semibold">
                     {{ webCurrencyConverter(amount: $deliveredBreakdown->vendorReceivable) }}

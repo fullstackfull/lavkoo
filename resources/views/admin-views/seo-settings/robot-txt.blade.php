@@ -19,7 +19,7 @@
                         class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
                         <i class="fi fi-sr-lightbulb-on text-warning"></i>
                         <span>
-                            {{ translate('The_robots.txt_editor_lets_you_tell_search_engines_which_parts_of_your_website_they_should_or_should_not_crawl.') }}
+                            {{ translate('the_robots.txt_editor_lets_you_tell_search_engines_which_parts_of_your_website_they_should_or_should_not_crawl.') }}
                             {{ translate('please_note') }}:
                         <span class="fw-semibold">{{ translate('This_feature_is_disabled_for_demo.') }}</span>
                     </span>

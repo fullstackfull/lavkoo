@@ -30,7 +30,7 @@
                         <div>
                             <div class="text-center mb-3">
                                 <h4 class="fs-18 fw-bold text-center mb-2">
-                                    {{ translate('Choose_Payment_Method') }}
+                                    {{ translate('choose_Payment_Method') }}
                                 </h4>
                                 <h6 class="text-muted mb-2">{{ translate('Due Bill') }}</h6>
                                 <h3 class="fs-22">{{ webCurrencyConverter(amount: $order?->edit_due_amount ?? 0 ) }}</h3>

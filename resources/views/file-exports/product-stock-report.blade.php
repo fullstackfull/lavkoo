@@ -16,7 +16,7 @@
                     <br>
                     {{translate('category')}} - {{ucwords($data['category'] != 'all' ? $data['category']['defaultName'] : translate($data['category'] ?? 'all' ))}}
                     <br>
-                    {{translate('stock_Sort_By')}} - {{translate($data['sort'] == 'ASC' ? 'low_to_high' : 'high_to_low')}}
+                    {{translate('stock_Sort_By')}} - {{translate($data['sort'] == 'ASC' ? 'Low_to_High' : 'High_to_Low')}}
                     <br>
                 </th>
             </tr>

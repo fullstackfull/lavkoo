@@ -28,7 +28,7 @@
             <th></th>
             <th> {{translate('already_Withdrawn').' '.'-'.' '. setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['delivery_man']?->wallet?->total_withdraw ?? 0)) }}</th>
         @else
-            <th>{{translate('search_Criteria').' '.'-'}}</th>
+            <th>{{translate('Search_Criteria').' '.'-'}}</th>
             <th></th>
             <th>  {{translate('search_Bar_Content').' '.'-'.' '.!empty($data['search']) ? $data['search'] : 'N/A'}}</th>
         @endif

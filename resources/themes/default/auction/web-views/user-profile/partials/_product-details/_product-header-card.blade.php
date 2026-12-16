@@ -29,7 +29,7 @@
                     @if($isInactiveMode)
                         @if(!empty($auctionProduct['item_condition']))
                             <div class="d-flex align-items-center gap-10px">
-                                <div class="minmax-xs-100px fs-14 title-semidark">{{ translate('Item condition') }}</div>
+                                <div class="minmax-xs-100px fs-14 title-semidark">{{ translate('Item_Condition') }}</div>
                                 <span>:</span>
                                 <div class="info-option2">
                                     <h4 class="fs-14 m-0 title-clr fw-semibold">{{ $auctionProduct['item_condition'] }}</h4>
@@ -60,7 +60,7 @@
                         @if($mode === 'claimed')
                             @if(!empty($auctionProduct['item_condition']))
                                 <div class="d-flex align-items-center gap-10px">
-                                    <div class="minmax-xs-100px fs-14 title-semidark">{{ translate('Item condition') }}</div>
+                                    <div class="minmax-xs-100px fs-14 title-semidark">{{ translate('Item_Condition') }}</div>
                                     <span>:</span>
                                     <div class="info-option2">
                                         <h4 class="fs-14 m-0 title-clr fw-semibold text-capitalize">{{ str_replace('_', ' ', $auctionProduct['item_condition']) }}</h4>
@@ -80,7 +80,7 @@
                         @if($auctionProduct?->shipping_fee)
                             <div class="d-flex align-items-center gap-10px">
                                 <div class="minmax-xs-100px fs-14 title-semidark">
-                                    {{ translate('Shipping Fee') }}
+                                    {{ translate('shipping_Fee') }}
                                 </div>
                                 <span>:</span>
                                 <div class="info-option2">

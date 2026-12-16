@@ -61,7 +61,7 @@
                     </div>
 
                     <div class="mb-5">
-                        <h1 class="display-4">{{ translate('Reset_your_password').'?' }}</h1>
+                        <h1 class="display-4">{{ translate('reset_your_password').'?' }}</h1>
                         <h1 class="h4 text-gray-900 mb-4">
                             {{ translate('Give_new_password_to_reset_vendor_password') }}
                         </h1>

@@ -70,7 +70,7 @@
                         <div class="p-3 p-sm-4 overflow-auto max-h-290px">
                             <div class="bg-light p-3 rounded mb-4">
                                 <label for="" class="form-label d-flex gap-1 align-items-center mb-2">
-                                    {{ translate('Transaction_Type') }}
+                                    {{ translate('transaction_type') }}
                                 </label>
                                 <div class="bg-white p-3 rounded d-flex justify-content-between align-items-center flex-wrap gap-2">
                                     <div class="flex-grow-1 d-flex align-items-center gap-2">
@@ -98,7 +98,7 @@
                                                 <option value="today" {{ $selectedDuration === 'today' ? 'selected' : '' }}>{{ translate('Today') }}</option>
                                                 <option value="month" {{ $selectedDuration === 'month' ? 'selected' : '' }}>{{ translate('This_Month') }}</option>
                                                 <option value="year" {{ $selectedDuration === 'year' ? 'selected' : '' }}>{{ translate('This_Year') }}</option>
-                                                <option value="custom" {{ $selectedDuration === 'custom' ? 'selected' : '' }}>{{ translate('Custom_Date') }}</option>
+                                                <option value="custom" {{ $selectedDuration === 'custom' ? 'selected' : '' }}>{{ translate('Custom_date') }}</option>
                                             </select>
                                         </div>
                                     </div>

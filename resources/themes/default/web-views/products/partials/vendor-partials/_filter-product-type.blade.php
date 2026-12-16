@@ -1,6 +1,6 @@
 @if($web_config['digital_product_setting'])
     <div class="">
-        <h6 class="font-semibold fs-13 mb-2">{{ translate('Product_Type') }}</h6>
+        <h6 class="font-semibold fs-13 mb-2">{{ translate('product_Type') }}</h6>
         <label class="w-100 opacity-75 text-nowrap for-sorting d-block mb-0 ps-0" for="sorting">
             <select class="form-control product-list-filter-input" name="product_type">
                 <option value="" {{ !request('product_type') ? 'selected' : '' }}>{{ translate('All') }}</option>

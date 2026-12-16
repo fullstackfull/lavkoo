@@ -8,8 +8,8 @@ repository, without asking for approval per feature or per technical decision. F
 production deploy, production data, real balance migration, activating a country before G0 closes, weakening a security
 or financial control. A pending owner decision stops its own task, never the project.
 
-**`main` of record: `1a47e320`** — round 20, pull request [229](https://github.com/fullstackfull/lavkoo/pull/229), merged
-2026-12-13. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
+**`main` of record: `d6ab662b`** — round 21, pull request [230](https://github.com/fullstackfull/lavkoo/pull/230), merged
+2026-12-15. This one line is where this programme states what `main` IS, so that a merge has a single place to be written down.
 `tests/Unit/Ci/TheHubAndStatusDescribeTodayTest` reads it and goes red unless `docs/gcc/README.md`'s opening and the "What is true
 today" section of `docs/gcc/STATUS.md` name the same head: the commit that records a merge is therefore the commit that updates all
 three. A head that WAS `main` belongs in the round section that was true when it was written, never here.
@@ -16279,3 +16279,966 @@ the old English text as a substring, the keys as quoted literals, AND the touche
 - The rewriter reported `files changed: 9`, `sites rewritten: 13`, `keys placed: 5 of 5`, both refusal lists empty.
 
 **Nothing under `resources/lang` was touched**, by the change or by any run, checked before and after each.
+
+## Round 22, first pass — the record names the head it merged (round 21's merge, pull request 230)
+
+**Round 21 is on `main`.** Merge commit **`d6ab662b8f709c93a2834729b406fd2e09ba1914`**, parents `1a47e320` (the previous `main`)
+and `c101383f` (the branch), read back from GitHub rather than taken from the merge call's own reply. GitHub records pull request
+[230](https://github.com/fullstackfull/lavkoo/pull/230) as merged at 2026-12-15T08:08:24Z with that commit. Twenty-six commits over
+thirteen passes.
+
+**The check that makes it a true merge rather than a hopeful one:** `git diff --stat c101383f origin/main` after the merge was
+**empty**, and both trees read `b5e4ca157ae23ac8ea03a82ab4725df16b1e40e2`. The tree `main` received is byte for byte the tree CI
+measured, so the run below is evidence about `main` and not only about a branch that once resembled it.
+
+**This is the first merge of this programme that rested on an answer and not on an inference.** `AUTONOMOUS_DEVELOPMENT_CHARTER.md`
+line 45 forbids a session merging into `main` without the owner's approval, and the question -- *"Do you want round 21 merged into
+`main` once CI is green, or kept as a draft?"* -- was put from the eighth pass onward and carried in every handoff of the round. The
+owner answered on 2026-12-15, in their own words: **"Merge when green."** It is written into
+[OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md) as section 0a, with what it authorizes and, at the same length, what it
+does not: no production deploy or release, no advancing of `PILOT_BASELINE`, no production database access, no real payments, no
+credentials rotation, no force-push, no seller app version change, G0 still open, and **no later round** -- that answer names round 21
+and a future round asks again. The register's own standing rule, that an answer there answers its own question and is never an
+approval to merge, is left intact for every other entry; section 0a says in its own text that it is the one exception, because the
+question it answers WAS the merge question.
+
+**What it was merged on.** Run [49479538077](https://github.com/fullstackfull/lavkoo/actions/runs/49479538077) on `c101383f`, read at
+completion 2026-12-15T08:07:16Z: **62 jobs `success`, 2 deliberate skips, 1 failure**. The failure is `Deployment overlay (artifact,
+deploys nothing)`, OWNER_DECISION_REGISTER section 0 row 12, which cannot go green on any pull request until a pilot deployment moves
+`PILOT_BASELINE`; it already carried its one explanatory comment on the pull request, posted 2026-12-15T01:58:54Z, and was not
+re-reported. The two skips are conditionals that did not fire, not silent passes: `The six release stage packages build, apply and
+roll back on a copy of the baseline`, and `The storefront-flag ALTER on ${{ matrix.engine }}`, whose unresolved matrix expression in
+its own name is the sign its matrix was empty. The last job to finish was `Fulfillment + security tests, MySQL 8`, 06:54:47Z to
+08:07:00Z, green.
+
+**What could not be read, and is written down rather than assumed.** Branch protection on `main` --
+`gh api repos/fullstackfull/lavkoo/branches/main/protection` -- is `403 Resource not accessible by integration` through this session's
+proxy, the same limitation row 12 of the register records for `actions/variables`. So what `main` requires of a merge is not knowable
+from here; what IS knowable is that the merge was accepted, that it has two parents, and that its tree is the branch's. Rounds 17 and
+20 merged the same way under the same unreadable protection.
+
+**The round in one line.** The census of keys translated in some locales and asked for in a spelling only some hold went **311 -> 44
+keys, 109 -> 86 call sites, 83 -> 68 files** over thirteen passes, each pass measured before and after and each rewrite proved by a
+tooth test that puts the old spelling back and watches the guard refuse it. **Sixteen of the 44 that remain are held on purpose and
+are not work:** fifteen whose sibling spelling would change the English a reader sees, and `LIVE`, which a project rule names by its
+own spelling. The fifteen are the round's own open question, tabulated in
+`tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php` with each one's English before and after, and **"Merge
+when green" did not answer them**: one decision by whoever owns the wording clears all fifteen at once.
+
+---
+
+## Round 22, second pass — the census was asking the wrong question twice, and fifteen free corrections were hiding behind it
+
+**The card asked for seven keys and the measurement found two defects in the instrument.** Card #323 was written off the previous
+pass's own report: *"the widest family left is 7 keys at own 1/7 -> 5/7, 17 sites in 12 files"*. Measuring those seven first, before
+touching anything, is the habit this programme keeps; this time the measurement did not agree with the report, and following the
+disagreement was the pass.
+
+**Defect one: a sibling no English file holds was skipped, though the key asked for was not.** The tenth pass taught
+`spellingsThatCostAReaderTheirOwnLanguage()` that a key `en` has no row for is shown `ucfirst()` of the key itself, because that is
+what `translate()` manufactures — and it applied that lesson on one side only. The asked spelling got
+`theTextTranslateInventsFor()`; the sibling kept `?? null` and `continue`. So whenever `en` happened to hold a row for the spelling
+the code asks for and none for the better one, the better one was invisible, however many translators had written it. **Three real
+keys sat in that blind spot**, each of them a key no locale reads in its own language today and four locales read under the sibling:
+`Digital_Product_variations_are_required`, `Minimum_Order_Amount`, `to_save_the_changes`. All three turn out to be wording rows, so
+the fix moved no work — but it was reporting 44 where the truth was 47, and a census that undercounts is the one failure mode a
+ceiling cannot catch.
+
+**Defect two: the best sibling was chosen by locale count and nothing else.** Where a key had several translated siblings, the one
+reaching the most locales won, even when it cost the English reader a capital and a rival reaching fewer cost nothing at all.
+`identify_Number` is the measured case and it is exact: `identify_number` reaches `sa`, `bd`, `in`, `ks` and reads *"Identify
+number"*; `Identify_Number` reaches `sa`, `ae`, `ks` and reads *"Identify Number"* — which is the label's own text, byte for byte.
+The twelfth pass read the four-locale proposal, saw the English change, and held the row back as the owner's wording question. It was
+right to hold what it was shown. It was shown the wrong sibling, and the row then sat in that question for two passes with a free
+correction beside it.
+
+**Both fixes land as one new fact the census now states about every row: `leaves_the_english_alone`.** Every pass from the eighth
+onward has split the census by hand into *"this one costs an English reader nothing"* and *"this one is wording"*, re-deriving the
+split each time from `resources/lang/en/*.php`. The census now carries the answer in the row. That is the finding of this pass, more
+than the keys: the hand-split was the slow step and the place a mistake could not be seen.
+
+**Fifteen keys, 36 call sites, 29 files, every one of them byte-identical English.** Three from the 1/7 -> 5/7 family the card named
+(`android`, `Category_name\t`, `identify_Number` — the last two reachable only because of the two fixes), and twelve the new flag
+reported as free the moment the census could see them: `Campaigns`, `Items_total`, `Platform`, `Reset_your_password`, `closed`,
+`icon_field_is_required`, `just_now`, `pos`, `product_Image`, `search_Criteria`, `url`, and the robots.txt sentence. Each pair was
+checked against `resources/lang/en/*.php` directly, not taken from the census: `pos` -> `POS` is 'POS' both ways, `url` -> `URL` is
+'URL' both ways, `search_Criteria` -> `Search_Criteria` is 'Search Criteria' both ways, and so on for all fifteen. **The only
+reader-visible change in the whole rewrite** is that `ks`, for the key carrying a stray tab, moves from `'اسم القسم'` to the
+`'اسم الفئة'` its four sibling spellings already use — a locale's own file disagreeing with itself, settled toward its own majority.
+
+**The three-part scan came back clean, as it must before a rewrite is allowed to stand.** The old English text as a substring across
+every corrected pair at once: no other caller depends on it. The keys as quoted literals under `tests/` and `Modules/*/tests`: 168
+hits, read one by one, **every one a database column, order type, permission name, theme name, HTTP response field or status value,
+and not one a translation key** — zero `translate()` calls in tests naming any of the fifteen. The touched files by path and by
+basename: route paths and route names only, no fixture naming a view.
+
+**The census, measured before and after every step:** 44 keys / 86 sites / 68 files as the previous pass left it; **47 keys / 90 sites**
+once the two defects were fixed and it could see what it had been skipping; **33 keys / 55 sites / 47 files** after the fifteen
+rewrites. (The middle figure's file count is left out because it was never measured: the three keys the fix uncovered were read from
+the comparison itself, and reconstructing the tree they were counted in would mean reverting fifteen rewrites to count files nobody
+needs.) The ceiling `SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE` falls **44 -> 33**; the floor
+`SPELLINGS_THE_CENSUS_MUST_STILL_FIND` stays at **25**, untouched, because a floor that moves with the ceiling proves nothing. The
+held list drops from fifteen rows to **fourteen** — `identify_Number` leaves it, as a row that was never a wording question — and its
+test is renamed to the number it checks.
+
+**What is left is one decision, not a backlog.** All 33 remaining rows now answer `leaves_the_english_alone` **false**. Fifteen of
+them are pinned by name with their reason (`LIVE`, which `.claude/rules/status.md` names by its own spelling, and the fourteen whose
+sibling changes the English); the other 18 are the same kind of row and are unpinned only because no pass has put them to the owner
+yet. **There is nothing a session may correct on its own judgement left in this census.** The next card is to tabulate all 33 for the
+owner in one table — now a mechanical job, because the flag says which kind each row is — so that one answer about wording closes the
+family that opened at 311 keys.
+
+**The guard's own teeth.** `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php` goes from 19 tests / 231
+assertions to **21 tests / 251 assertions**: one synthetic test proving a sibling no English file holds is judged by the text
+`translate()` invents for it and therefore IS reported, one proving a byte-identical sibling beats one reaching more locales, and
+fifteen new rows in `SPELLINGS_THE_CENSUS_LEARNT_TO_PREFER` which the ceiling test asserts are never asked for again. That last part
+was proved by reverting one call site — `Identify_Number` back to `identify_Number` in
+`resources/views/admin-views/employee/add-new.blade.php` — and watching the guard refuse it by name: *"'identify_Number' is being
+asked for again where 'Identify_Number' is the spelling translators wrote for more readers; this call was corrected once already"*.
+The call site was then restored and all 29 touched files checked byte-identical against a checksum taken before the revert.
+
+**Round 22 has no merge approval.** The owner's *"Merge when green"* of 2026-12-15 names round 21, and
+[OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md) section 0a says so in its own text. This round asks again when it is ready.
+
+---
+
+## Round 22, third pass — the wording question is a table the owner can answer, and the table is checked against the census
+
+**The previous pass left 33 rows and no way for the owner to see them.** Fifteen were pinned by name in two constants of
+`tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`, with their reasons in a docblock; the other
+eighteen were in **no document at all**. So a reader of `OWNER_DECISION_REGISTER.md` could not see the size of the decision
+they were being asked for, and the only complete statement of it was in a test file. That is the gap this pass closes.
+
+**Section 2a of [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md).** All 33 rows, in four groups by what moving each
+one does to the English: **12** where a trailing full stop or exclamation mark is gained or lost, **19** where a capital
+changes inside the label (one of them also gaining an ellipsis), **1** where a trailing colon is lost, and **1** — `LIVE` —
+that `.claude/rules/status.md` names by the shouted word. Each row carries the key as the code asks for it, the sibling
+translators wrote, **the English today and the English if it moved**, the call sites, and how many of the seven locales read
+their own language now and would then. Three ways to answer are written out, any of them complete: move them all; move only
+the twelve where a full stop moves; leave them. A per-row answer is also fine, because the rows are independent. The question
+is also row 13 of section 0's ranked list, so it is visible without reading to section 2a.
+
+**The table is the census, not a snapshot of it — and three new tests say so.** A table written once goes stale the first
+time a pass moves a row, and a stale table of a decision is worse than no table: it invites an answer about rows that are
+already corrected. So the table is checked BOTH ways against the live census, plus its own stated size:
+
+- `test_every_spelling_the_census_still_reports_is_tabulated_where_the_owner_reads_it` — nothing the census reports may be
+  missing from section 2a. Proved by deleting the `LIVE` row from the table and watching the test name it:
+  *"the census reports 33 spellings and section 2a … tabulates 32; these … appear in no table the owner reads: LIVE"*.
+- `test_the_owners_wording_table_names_no_spelling_the_census_has_stopped_reporting` — nothing in the table may have stopped
+  being reported. Proved by planting a row for `a_row_already_corrected` and watching the test name it:
+  *"section 2a … still asks the owner to decide the wording of spellings this census no longer reports, so the table is
+  describing work that is already done"*.
+- `test_the_owners_wording_question_states_the_size_the_census_measures` — the sentence **"33 keys, 55 call sites, 47
+  files."** is parsed out of the prose and compared against what the census measures, in that order. The file count is the
+  distinct files behind the reported keys, taken from `keysTheSourceAsksFor()` and not from the prose.
+
+Both planted changes were reverted and the register checked **byte-identical** against a checksum taken before them.
+
+**A mistake worth recording, because it nearly cost the section.** Reverting the first planted change was done with
+`git checkout -- docs/gcc/OWNER_DECISION_REGISTER.md`, which restores the file from the INDEX — and section 2a was still
+uncommitted, so the whole section went with the planted row. It was rebuilt from the generated table and the two measured
+corrections re-applied. The rule this programme already had for source files — *restore a tooth by reversing the exact edit,
+never by `git checkout`* — applies to documents too, and it applies with more force while the document is uncommitted.
+
+**What the guard costs.** `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php` goes from 21 tests /
+251 assertions to **24 tests / 261 assertions**. The census runs three more times, which is the price of the table never
+lying about what is open.
+
+**Nothing was corrected in this pass, and that is the point.** All 33 rows are left exactly as they are. The ceiling stays at
+33 and the floor at 25. **Round 22 still has no merge approval:** *"Merge when green"* named round 21.
+
+## Round 22, fourth pass — the owner answered "Move them all", and a census this programme ran for fifteen passes reads zero
+
+**The answer.** Asked in section 2a of `docs/gcc/OWNER_DECISION_REGISTER.md` whether to move all 33 remaining spellings, only
+the twelve where a full stop moves, or none, the owner answered on 2026-12-15, in their own words: **"Move them all."**
+
+All 33 were moved. **47 files, 55 call sites**, every one repointed from the spelling some locales never translated to the
+sibling more translators wrote, and the English a reader sees changed exactly as that table's *English if moved* column says.
+One to four locales a row now read their own language where they read a humanised English key. The census that opened at
+**311 keys over 109 call sites in 83 files** on 2026-12-13 measures, after this pass, **keys 0, call sites 0, files 0**.
+
+**The pass's own finding: the census is blind to what PHP concatenates after the call.** It compares the English of the key
+`translate()` is handed, in isolation, so a sibling whose English carries punctuation the code already appends looks like a
+wording change when it is free. Three of the 33 were that:
+
+| row | rendered before | rendered after | what it really was |
+|---|---|---|---|
+| `Digital_Product_variations_are_required` | `translate($key) . '!'` | `translate('..._required!')` | byte-identical English, own 0/7 -> 4/7 |
+| `discount_can_not_be_more_or_equal_to_the_price` | `translate($key) . '!'` | `translate('Discount_..._price!')` | byte-identical English, own 0/7 -> 4/7 |
+| `write_a_short_description_of_the_blog.` | `translate($key).' '` | `translate('..._blog').'. '` | byte-identical English, own 1/7 -> 5/7 |
+
+A naive key swap would have rendered `the price!!` and turned **four assertions of
+`Tests\Feature\Catalog\BothV3ProductFormsRefuseTheSameTaxAndDiscountTest`** red, whose `DISCOUNT_REFUSAL` is the rendered
+sentence. The rewrite dropped the `. '!'` with the key, and moved the blog sentence's full stop into the concatenation. So
+three rows held as wording for fifteen passes were corrections that cost the English nothing the whole time — and the census
+could not have said so, because it never reads the expression around the call.
+
+**Two source literals moved with them.** `tests/Unit/Architecture/TheTwoProductFormsRefusalsHaveOneOwnerTest` pins the two
+product forms' shared refusals as the source text they are written in, so its `SHARED` and `EACH_FORMS_OWN` entries were
+updated to the new call. That test is the reason the concatenation was read at all: it is a pin on text, not on behaviour.
+
+**What the guard looks like at zero.** `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest.php`:
+
+- the ceiling `SPELLINGS_THAT_COST_A_READER_THEIR_LANGUAGE` is **retired**, and the clause now asserts `assertSame([], $costly)`.
+  A ceiling is a figure a pass may sit under, and nothing sits under zero.
+- the floor `SPELLINGS_THE_CENSUS_MUST_STILL_FIND = 25` is **retired with it**, deliberately and with the reason written in
+  the clause's docblock: it existed because a scan that has stopped reading the tree also answers zero. That job is now held
+  where it cannot be mistaken for backlog — `test_the_census_reads_every_locale_this_platform_ships` fails if a locale comes
+  back with under a thousand words, and `test_the_census_reads_the_words_this_application_really_asks_for` fails if the tree
+  yields under ten thousand keys or stops asking for a named one. Both pre-date this pass and neither moved.
+- the two held lists and their two "is it STILL reported" tests are **retired into one record**,
+  `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THEM_ALL`, 33 rows, merged into the clause's by-name `assertArrayNotHasKey` loop.
+  The reason is recorded rather than deleted: those tests asserted a decision not to move, and the decision was made.
+- a new test asks the SOURCE, not the census: `test_no_call_asks_again_for_a_spelling_the_owner_answered` asserts that none
+  of the 33 is asked for anywhere in the tree and that every sibling is. The clause only sees a row while it still costs a
+  reader their own language, which depends on what the language files hold; this one fails whatever the language files say.
+- `test_the_owners_answer_is_recorded_row_for_row_where_the_owner_reads_it` compares section 2a's rows against that constant
+  **both ways and on both columns**, and `test_the_owners_answer_states_the_size_it_moved` parses **"33 keys, 55 call sites,
+  47 files."** out of the prose and checks the key count against the constant and the call-site count against the sum of the
+  table's own per-row column. The file count is the one figure nothing can re-derive — the 33 spellings are gone from the
+  tree — and it stands on this commit.
+- the census report now prints **`free` or `wording`** against each row, from the `leaves_the_english_alone` flag, so a
+  future reader of a reported row is told which kind of question it is instead of inferring it.
+
+**The tooth, proved by reversing the edit and not by `git checkout`.** `translate('Digital_Product_variations_are_required!')`
+at `app/Http/Requests/ProductAddRequest.php:191` was put back to `translate('Digital_Product_variations_are_required') . '!'`
+— the concatenation with it, so the rendered English was identical and only the key moved. **Two tests failed by name:**
+
+    'Digital_Product_variations_are_required' is being asked for again where 'Digital_Product_variations_are_required!' is
+    the spelling translators wrote for more readers; this call was corrected once already
+
+    'Digital_Product_variations_are_required' is asked for again. The owner answered on 2026-12-15 that all 33 of these
+    calls move to the spelling translators wrote, and this one belongs at 'Digital_Product_variations_are_required!'
+
+The edit was then reversed and `md5sum -c` confirmed the file **byte-identical**.
+
+**Section 2a is now the record of an answer, not a question.** Its heading says ANSWERED, the four tables are kept exactly as
+the owner read them, and a block at the top states what changed and what did not: the 33 call families, `.claude/rules/status.md`'s
+`bg-warning` badge now reading `Live` where the rule names the shouted word `LIVE` — the one row where a rule in the
+repository reads differently afterwards, and the one the owner was shown as a group of its own — and **no locale's own text**,
+because `resources/lang` is untouched by every commit of this round. Row 13 of the ranked table in section 0 reads ANSWERED.
+
+**Test counts.** The guard goes **24 tests / 261 assertions -> 22 tests / 341 assertions**: three tests retired, two written,
+and the source-level pin carries 66 assertions of its own.
+
+**Head this pass leaves, read back from GitHub.** `git push -u origin claude/r22-seven-keys-the-widest-family-left` moved the
+branch `62b1b1c41b0c6e8e6cb269d790b57c76470bae82..78422104073a392dd0cbea3e1d92cc944cfa6605`, and
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/claude/r22-seven-keys-the-widest-family-left --jq '.object.sha'` reads
+**`78422104073a392dd0cbea3e1d92cc944cfa6605`** — equal to the local head. GitHub reports the commit as **55 files, +476/-297**.
+`main` was re-read in the same breath and is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`: **round 22 is pushed, not merged,
+and has no merge approval.** The four revision-based gates were run twice, once on the first commit and again on the amended
+head, and answered the same both times: leak-guard exit 0, arabic-review-guard exit 0, language-files-unchanged exit 0,
+documentation-only `false`.
+
+## Round 22, fifth pass — two of the census's three clauses never looked a key up the way `translate()` does (card #327)
+
+Card #327 asked for one thing first: add `resources/themes` to `NoWordIsAskedForInASpellingNoTranslatorWroteTest::DIRECTORIES_THAT_ASK_FOR_WORDS`
+and **read what each of the three clauses reports**, not only the sibling clause the card had measured. Reading all three is what
+this pass is, and the answer stopped the directory being added at all.
+
+**What the three clauses report when `resources/themes` is merged in.** Measured by running the guard's own private methods over that
+directory through a reflection harness, with the four scanned directories' result merged:
+
+| Clause | As the clause was written | Judging the key `translate()` looks up |
+|---|---:|---:|
+| one — a case no file holds while another case is held | 9 | **6** |
+| two — punctuation or spacing nobody wrote, same words | 405 | **10** |
+| three — a sibling gives more locales their own language | 89 | 89 (unchanged: it always used the lookup) |
+
+**395 of clause two's 405 were phantoms, and the reason is a line of code.** `getOrPutTranslateMessageValueByKey()` turns every space
+into an underscore *before* its two `array_key_exists` calls, so `translate('Won Auction')` resolves the held key `Won_Auction`
+perfectly. `theKeyTranslateLooksUp()` exists in this very file for exactly that reason, and its docblock records the mistake being
+made once already — a measurement of 473 keys whose three widest rows were resolved all along. **That fix landed in clause three and in
+neither of the other two.** Both compared the LITERAL the call passes against the language files. On the four directories the census
+reads it cost nothing, because their PHP asks in `snake_case` and a key with no space is its own lookup; `resources/themes` asks in
+English phrases — `'Shipping Fee'`, `'Yes, Remove'`, `'Product Type'` — and there the blindness is the whole measurement.
+
+**The lookup also finds a row the literal HIDES, and there was one in the four directories already read.**
+`app/Http/Requests/ProductUpdateRequest.php:103` asked `translate('category  is required!')` — a **doubled space**, so the lookup is
+`category__is_required!`, which **no language file holds**. Its twin `app/Http/Requests/ProductAddRequest.php:111` asks
+`translate('category_is_required!')`, which all seven locales hold and which `bd`, `in`, `ks` and `sa` hold in their own language. So a
+seller ADDING a product was refused in their own language and the same seller EDITING one was shown the manufactured English
+'Category  is required!', doubled space and all, for the same rule. `resources/lang/en/messages.php:6682` even holds
+`"category  is required!" => "Category is required!"`, which reads like a translation of the spaced literal and has never once been
+looked up, because the lookup has underscores.
+
+Comparing the literal hid it twice over: it found `Category__is_required!` as a sibling (held by four locales, every one of them in
+ENGLISH, so the move would have gained nothing) and judged the English of a string the application never resolves.
+
+**What changed.**
+
+| Change | Where |
+|---|---|
+| Both clauses now judge `theKeyTranslateLooksUp($key)` and report the literal | `keysWhoseSpellingNobodyWrote()` |
+| The edit form asks for the spelling translators wrote | `ProductUpdateRequest.php:103` |
+| A key written with spaces that the files hold underscored is proved NOT reported | `test_a_key_written_with_spaces_is_judged_by_the_underscored_key_translate_resolves` |
+| A doubled space whose lookup no file holds is proved reported | `test_the_census_reports_a_key_whose_doubled_space_makes_a_lookup_no_file_holds` |
+| Both forms' one spelling of the category refusal is pinned in the source | `test_the_two_product_forms_ask_for_one_spelling_of_the_category_refusal` |
+
+The guard goes **22 tests / 341 assertions -> 25 tests / 352 assertions**, 0 failures, and `resources/lang` is untouched by the run.
+
+**The tooth, proved by reversing the edit.** Putting `translate('category  is required!')` back failed **three tests by name** — both
+clauses and the source pin:
+
+    1 key(s) are asked for in a case no language file holds, while the same key in another case is translated
+    1 key(s) differ from a translated key only by punctuation or spacing, and that key's English says the same words
+    app/Http/Requests/ProductUpdateRequest.php no longer asks for the category refusal by the spelling all seven locales hold
+
+The edit was then reversed and the file is byte-identical to the one the pass started from.
+
+**`resources/themes` is still NOT in the constant.** Fixing the instrument was the precondition, not the family: the directory now
+reports 6 + 10 + 89 real rows instead of 9 + 405 + 89, and each of the three needs a deliberate ceiling with its figures written beside
+it. That is the next pass, and card #327 stays open for it. The two dead `resources/lang` entries under the spaced literal were left
+where they are: this round does not write to `resources/lang`, and a key nothing looks up harms no reader.
+
+**The net.** `tests/Unit/Localization tests/Feature/Localization tests/Fixtures/LanguageFileGuard tests/Unit/Ci tests/Unit/Architecture tests/Feature/Catalog` -- the two touched files' own directories plus every directory whose tests name `ProductUpdateRequest`: **2,200 tests, 83,421 assertions, 0 failures, 152 skipped, exit 0**, in 6m 22s, with `resources/lang` clean afterwards. The only notice is the repository-wide `phpunit.xml` schema deprecation. A four-part scan over the change found nothing else to move: no test anywhere asserts the rendered category sentence, the key appears as a quoted literal only in the two forms and this guard, and the manufactured English with its doubled space appears only in `resources/lang` rows nothing looks up.
+
+## Round 22, sixth pass — the census had never read `resources/themes`, the whole customer-facing storefront (card #327)
+
+**What was wrong.** `DIRECTORIES_THAT_ASK_FOR_WORDS` named four directories: `app`, `resources/views`, `Modules`, `tests`. It had
+never named `resources/themes`, which is the entire customer-facing storefront and asks for **1,617 translation keys of its own**. So
+every spelling clause of the census, and every family this round corrected, was measured over a tree with the shop front missing. The
+pass that found this added the directory and measured what the three clauses then report: **103 rows naming 92 distinct keys**.
+
+**What the pass corrected, and why none of it was a new decision.** 45 rows over **94 call sites in 49 files**:
+
+| group | rows | why a session could take it |
+|---|---|---|
+| `SPELLINGS_THE_THEME_COPY_NEVER_RECEIVED` | 16 | the key is already in a family constant of an earlier pass of this round -- the decision was taken, recorded and pinned then, and the theme copy beside `resources/views` had simply never been carried across. Left alone, the storefront invoice would read `Order Id`, `Shipping fee` and `Due amount` where the admin and vendor invoices read `Order ID`, `Shipping Fee` and `Due Amount`, for one order |
+| `SPELLINGS_THE_THEMES_DIRECTORY_FREED` | 29 | the sibling renders **byte-identical English**, so only the key moved. `'Shipping Fee'` at twelve call sites goes from 1/7 locales reading their own language to 5/7 with the label unchanged |
+
+**Three of the sixteen were found only after the pass had been measured, and the error was the pass's own.** The already-decided list
+was matched against the key as the source SPELLS it, not against the key `translate()` LOOKS UP -- the same blindness the fifth pass had
+just taken out of the census's own two clauses, repeated one layer up in the planning script. `translate('Due amount')` and
+`translate('Due_amount')` both resolve to `Due_amount`, so the spaced literal fell past the family constants, was classified afresh, and
+came out as a question to put to the owner. It was not one: the answer was already in the tree.
+
+| asked for as | same lookup as | destination, already shipped | sites |
+|---|---|---|---|
+| `Due amount` | `Due_amount` (2/7 family) | `Due_Amount` | 1 |
+| `Order status` | `Order_status` (3/7 family) | `Order_Status` | 1 |
+| `Shipping address` | `Shipping_address` (3/7 family) | `shipping_Address` | 2 |
+
+Leaving them would have split one label inside a single page: `web-views/order/tracking.blade.php` asks for `Due_Amount` at line 138 and
+asked for `Order status` at line 51, so one tracking page would have read 'Due Amount' over 'Order status'. Two of the four call sites
+carry `text-capitalize`, so the browser was already rendering the capital the key now asks for. All three were measured first: each
+reads the same to an English reader by `readsTheSameToAnEnglishReader`, each gains one to three locales, and each destination is the one
+an earlier pass of this round already shipped for the same lookup.
+
+**What the pass did NOT take.** **56 rows naming 47 distinct keys, over 75 call sites in 37 files**, every one of them a row where the
+sibling's English differs from the English on the screen by the strict `leaves_the_english_alone` test. They are written out as
+**section 2b of `docs/gcc/OWNER_DECISION_REGISTER.md`**, row for row with the English before and after, the call-site count and the
+locale count now and then -- the same shape as 2a, which the owner answered with "Move them all". **Nothing in 2b may move without an
+answer.** The three clause assertions no longer read `assertSame([], ...)`: each now compares against the exact named list it is allowed
+to report, so a row joining or leaving the owner's question fails by name, and
+`test_the_storefronts_wording_question_is_tabulated_row_for_row_where_the_owner_reads_it` checks the three tables against the three
+constants in both directions.
+
+**A blind spot the fourth scan found, filed as its own card.** `keysTheSourceAsksFor()` reads a key only where it is a plain quoted
+literal in the call. Measured over the five directories: **1,677 call sites** whose first argument is not a plain literal, about **75**
+of them handing `translate()` quoted literals inside a ternary -- a known constant string in a position the regex cannot read. One of
+them asked for a spelling this pass had moved everywhere else:
+`resources/views/admin-views/customer/customer-view.blade.php:387` was
+`translate($address['is_billing'] == 0 ? 'Shipping Address' : 'Billing Address')`, so the pin test asserted "nothing asks for it any
+more" while that call did. The shipping arm was corrected by hand to `shipping_Address` (7/7 held either way, own language 4/7 -> 5/7,
+English byte-identical); the billing arm was left, because its only better-covered sibling `billing_address` reaches 5/7 but reads
+'billing address'. That one call is **not pinned** and cannot be until the collectors are taught to read a conditional, which is
+**card #328**, with the measurement recorded on it.
+
+**Two repairs to the guard's own prose.** The docblock the fifth pass's insertion had orphaned -- the record of section 2a, left sitting
+above the themes test while `test_the_owners_answer_is_recorded_row_for_row_where_the_owner_reads_it` had none -- was moved back above
+the method it describes. The register's note that "five keys appear in two tables" was corrected to name that four of the five appear
+in all three, which is what makes 4 + 8 + 44 rows into 47 distinct keys.
+
+**The guard.** 27 tests, 489 assertions, 0 failures, `resources/lang` clean. The tooth was proved twice by reversing the edit and never
+by `git checkout`: putting `translate('Order_Status')` back to `translate('Order status')` in `web-views/order/tracking.blade.php` failed
+the sibling clause and the themes pin test by name, and `md5sum -c` confirmed the file byte-identical after the reversal.
+
+**Head this pass leaves, read back from GitHub.** `git push -u origin claude/r22-seven-keys-the-widest-family-left` moved the
+branch `d8897fea17ac08d4ef32c70f469324c10cda9779..76f0d33778d363f189d7383adbe3091ca9009028`, and
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/claude/r22-seven-keys-the-widest-family-left --jq '.object.sha'` reads
+**`76f0d33778d363f189d7383adbe3091ca9009028`** — equal to the local head. GitHub reports the commit as **53 files,
++597/-115**. `main` was re-read in the same breath and is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`: **round 22 is
+pushed, not merged, and has no merge approval.** The four gates on that head: leak-guard exit 0, arabic-review-guard exit 0,
+language-files-unchanged exit 0, documentation-only `false`.
+
+**The net, and the one red it found.** `vendor/bin/phpunit tests/Unit/Localization tests/Feature/Localization
+tests/Fixtures/LanguageFileGuard tests/Unit/Ci tests/Unit/Architecture tests/Feature/Storefront tests/Feature/Address`
+answered **8,540 tests, 122,335 assertions, 1 failure, 155 skipped** in about 32 minutes. The failure was
+`Tests\Unit\Ci\MigrationRegisterIsCompleteTest::test_the_register_is_what_its_tool_produces`, and it is this pass's own:
+`php docs/gcc/tools/build_migration_register.php`, which the failure message names, rewrote exactly one line of
+`docs/gcc/MIGRATION_REGISTER.md` — the `storefront` column of
+`2026_12_31_100000_add_storefront_to_payment_routing_rules.php`, **`307 test files` -> `308 test files`** — because the
+register counts test files that mention a column name as a word and the guard file now carries `storefront` in its
+section-2b prose. The same family as cards #95 and #276, and the reason a commit that adds a test file regenerates the
+register in the same breath. The regenerated register, the handoff and register row 14 are the follow-up commit on top of
+`76f0d337`.
+
+## Round 22, seventh pass — the owner answered "Move them all" a second time, and the storefront's census reads zero (card #329)
+
+**The owner's word.** Asked which way section 2b's 47 storefront spellings should go, the owner answered **"Move them all"** on
+2026-12-15 — the same answer, in the same words, as section 2a's 33. The answer is recorded as section 2b of
+`docs/gcc/OWNER_DECISION_REGISTER.md`, rewritten from the question into the answer with all 47 data rows kept, and register row 14
+is marked `ANSWERED 2026-12-15 — "Move them all", a second time.` **The authorization covers these 47 keys and nothing else:**
+round 22 still has no merge approval, and G0 stays open.
+
+**Measured before anything was touched.** `measure47.php` read all 47 against the live language files: 47 distinct keys, **no key
+proposes two destinations**, and **all 47 change the English** — none is a free correction. Three read the same to an English
+reader by `readsTheSameToAnEnglishReader` as well (`Paid by Wallet `, `Sub total `, `Variant :`, each losing a trailing space or a
+spaced colon). One row's held-locale count **falls**: `Starts At` -> `starts_at`, 5/7 -> 4/7. `startsat.php` read the actual texts
+to see who that costs, and the answer is nobody: `bd` holds `Starts_At` with the **English string** `'Starts At'`, so its reader
+goes 'Starts At' -> 'Starts at' — a capital, not their language — while `sa` and `ae` go English -> Arabic. `Sub_total` and
+`Variant_:` are held by **no** locale today and by all seven after, five of them in their own language. `Log_In` -> `Log_in.` gives
+`sa`, `bd` and `in` their own language, leaves `ae` English -> English, and gives `ks` the same Arabic with a full stop.
+**No reader loses their own language on any of the 47.**
+
+**What moved.** `sites47.php` censused the call sites first and `repoint47.py` then matched every key's count exactly:
+**47 keys, 75 call sites, 37 files, every one under `resources/themes`** — `git diff --stat` reads `37 files changed, 75
+insertions(+), 75 deletions(-)`, one line per site. Three more were corrected by hand, each for a reason the mechanical pass
+cannot see:
+
+| file | what it was | why by hand |
+|---|---|---|
+| `resources/views/admin-views/customer/customer-view.blade.php:387` | `translate($address['is_billing'] == 0 ? 'shipping_Address' : 'Billing Address')` | the ternary arm `keysPhpAsksFor` cannot read (card #328); the billing arm now asks for `Billing_address` |
+| `resources/assets/front-end/auction/js/auction-common.js:424` | `|| 'Please select a payment method.';` | a hardcoded JS fallback for the same sentence; left alone it would have shown the full stop the key no longer carries |
+| `_commission-withdraw-panel.understanding.md` | three mentions of `Amount Pay By Admin` | a theme document describing the header's English; it now records that the spelling was one of the 47 the owner moved |
+
+**The guard.** The three clause lists — `SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER` (4 rows),
+`SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER` (8) and `SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER` (44) — are all
+**emptied**, and each docblock now records that the owner answered and points at the new constant, keeping the note that an empty
+list is where the next family gets written "because a count says how much is left and not what".
+`SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_STOREFRONT_TOO` holds the 47 as a pin, `$corrected` in clause three merges **12**
+constants, and two new tests were added: `test_no_call_asks_again_for_a_spelling_the_owner_answered_for_the_storefront` (94
+assertions, both directions per key) and `test_the_storefronts_answer_states_the_size_it_moved`, which reads the size sentence and
+every row's site count out of the register. The 2b cross-check was converted from the question's shape to the answer's.
+**29 tests, 623 assertions, 0 failures.** All three census clauses now report **zero**: the tree asks for 14,090 distinct keys,
+down from 14,131, and not one of them is in a spelling no translator wrote. `resources/lang` is untouched — 0 dirty files.
+
+**The tooth, proved by reversing the edit and never by `git checkout`.** Planting `translate('Variant :')` back at
+`web-views/users-profile/account-restock-requests.blade.php:89` failed exactly two tests by name — the punctuation clause and the
+new pin test, whose message read *"'Variant :' is asked for again. The owner answered on 2026-12-15 that all 47 of the storefront's
+wording rows move to the spelling translators wrote, and this one belongs at 'variant'"*. Reversing the edit put the file back
+byte-identical (`md5sum -c` OK) and the guard back to 29/623.
+
+**The four-part scan, and the four hardcoded strings it found that are not findings.** Parts 2, 3 and 4 turned up two real
+findings, both fixed above, and every other hit fell in an expected class: `resources/lang/**` (the language files still hold the
+old key's own translation, untouched by design), gitignored `storage/framework/views/*.php`, the guard's own pin constant,
+`tests/Fixtures/SaudiGolden/order_list.json`'s `"delivery_man_review": null` (an API column name), `public/json/admin/lang/*.json`
+(the admin-JS translation system, separate and out of scope) and `app/Traits/UpdateClass.php:1499` (`"Sign Up"` quoted inside an
+English FAQ sentence). Part 3 named eight test files that mention a touched file; all eight are unaffected, and the one that
+matters is `StorefrontMoneyAndSeoTest`, which lists `resources/themes/default/auction/layouts/partials/_header.blade.php` — a file
+this pass did change — but renders **only lines 10-27 of it**, the `@php($currency_model` to `@endif` region, while this pass's
+edits are at 208, 333, 336 and 377. Part 1 read the old English as a substring: 86 hits, **0 findings** — 23 PHP constants
+(`self::APPLY`, `APPLY_ROUTE`), 14 vendored `intl-tel-input` bundles, 6 docblocks, 4 longer keys matched by their prefix
+(`Total Loyalty Point`, `JPG, JPEG, PNG Image size : Max 2 MB (1:1)`), and **4 hardcoded theme strings**, recorded here and not
+fixed: `_acution-checkout.blade.php` is included by nothing at all (the live copy is `_claim-checkout.blade.php`, registered in
+`resources/themes/default/file_names.php` as `frontend_auction_claim_checkout`), `_script-assets.blade.php:474` is a demo
+ApexCharts title over placeholder dates `1/11/2000`, and `_auction-pending-product.blade.php:65` is a live but inert `href="#"`
+dropdown holding 32 untranslated strings. All four are hardcoded English that no reader ever saw translated, so they are a
+`.claude/rules/translate.md` gap and not a census key; wrapping them would mint new keys with no text in seven locales, which is a
+family of its own and not this pass's.
+
+**The migration register did not move.** `php docs/gcc/tools/build_migration_register.php` was re-run after the guard's prose
+changed again and rewrote nothing: the `storefront` word count that moved in the sixth pass stayed at 308.
+
+**Head this pass leaves, read back from GitHub.** `git push -u origin claude/r22-seven-keys-the-widest-family-left` moved the
+branch `b369de0f7cf0ed8223eb984488aaef5e18886111..b7e6cbefe31c4ed53982441895bfbc237c9f32c8`, and
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/claude/r22-seven-keys-the-widest-family-left --jq '.object.sha'` reads
+**`b7e6cbefe31c4ed53982441895bfbc237c9f32c8`** — equal to the local head. GitHub reports the commit as **44 files,
++396/-275**, of which 40 are neither documents nor tests, at +83/-80: one line for each of the 75 call sites, plus the three
+corrected by hand. `main` was re-read in the same breath and is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`: **round 22 is
+pushed, not merged, and has no merge approval.** The four gates on that head, each run after the commit because three of them
+are revision-based: leak-guard exit 0 (*"nothing that looks like a secret or personal data was added"*), arabic-review-guard
+exit 0 (*"every Arabic line this change adds is on the reader's list"*), language-files-unchanged exit 0 (*"the run left
+resources/lang exactly as it was"*), documentation-only `false`. This handoff is the follow-up commit on top of it. **The net was still running when that commit was written**, and its
+result is recorded in the pass after this sentence, not claimed here.
+
+## Round 22, the net's result — 19,493 tests green on the pushed head (card #329)
+
+The 15-directory net named by `php docs/gcc/tools/which_tests_name.php` on this pass's 44 changed files finished after
+**01:21:27** against `b7e6cbefe31c4ed53982441895bfbc237c9f32c8` with the working tree clean:
+
+```
+Tests: 19493, Assertions: 164406, PHPUnit Deprecations: 8, Skipped: 227.
+```
+
+PHPUnit's own one-line verdict above it reads `OK, but there were issues!` — its wording when a run has deprecations or skips
+and **no failures and no errors**. The log holds no `FAILURES`, no `ERRORS`, no numbered failure block and no
+`Failed asserting` line; it prints a `Tests:` line, so it ran the suite rather than exiting green on nothing. The command was,
+verbatim:
+
+```
+./vendor/bin/phpunit tests/Feature/Address tests/Feature/Catalog tests/Feature/Coupon tests/Feature/Fulfillment \
+  tests/Feature/Localization tests/Feature/Payments tests/Feature/Pos tests/Feature/Security tests/Feature/Storefront \
+  tests/Feature/Wallet tests/Unit/Architecture tests/Unit/Ci tests/Unit/Fulfillment tests/Unit/Localization \
+  tests/Unit/Storefront
+```
+
+**What the 8 deprecations and 227 skips are, and what is not claimed about them.** The run did not pass
+`--display-deprecations`, so the eight are counted and not enumerated here; that is the honest limit of this record. What can
+be said is that the full repository suite was recorded at `PHPUnit Deprecations: 9` in `MERGE-TO-MAIN-GATE.md` and at `9`
+again in the round-13 handoff, both long before this round, so the eight in a fifteen-directory subset sit inside a count that
+predates the pass; and that this pass adds no PHP a deprecation could come from — 75 blade string literals, one ternary arm,
+one JavaScript string, six markdown lines, and one test file that is green on its own at 29 tests and 623 assertions. Anyone
+wanting the eight by name should re-run the command above with `--display-deprecations`; it costs eighty-one minutes.
+
+**So the seventh pass is verified, and still not merged.** Four gates exit 0 on the pushed head, the guard is green on its own,
+the net is green across 19,493 tests and 164,406 assertions, and `main` remains
+`d6ab662b8f709c93a2834729b406fd2e09ba1914`. **Round 22 has no merge approval** — the owner's "Merge when green" of 2026-12-15
+was given for round 21 (PR 230) and is recorded as section 0a of the decision register for that round alone. Nothing here asks
+for the round to be merged; it records that the branch is ready to be asked about.
+
+## Round 22, eighth pass — the census learns to read a key out of a conditional (card #328)
+
+**What was blind, and for how long.** `NoWordIsAskedForInASpellingNoTranslatorWroteTest` read a `translate()` key only where
+the call handed over a plain quoted literal: `keysPhpAsksFor` required the token after `(` to be a
+`T_CONSTANT_ENCAPSED_STRING` followed by `)` or `,`, and `keysABladeTemplateAsksFor` was two regexes of the same shape. A key
+written inside a conditional is a known constant string in a position neither could read, so
+`translate($sort == 'ASC' ? 'low_to_high' : 'high_to_low')` was read as nothing at all. **Six passes of this census, and every
+pin test of every family they corrected, were blind to those calls.** The proof that it mattered was found by the sixth pass's
+own scan: `resources/views/admin-views/customer/customer-view.blade.php:387` was asking for `'Shipping Address'`, one of the
+spellings that pass had just moved, while `test_no_call_asks_again_for_a_spelling_the_themes_directory_was_hiding` asserted
+nothing asked for it any more. It was corrected by hand and could not be pinned, because the census could not report it.
+
+**What was built.** One reader, `theLiteralKeysTheCallHandsOver()`, used by both collectors, which are now
+`theTranslateCallsPhpMakes()` and `theTranslateCallsABladeTemplateMakes()`. It reads the call's first argument as a token slice
+and returns the literals it can evaluate to, or null. A literal is readable; a parenthesised one is readable; a ternary is
+readable when both arms are, to any depth. A ternary's CONDITION is never read -- it decides which arm is taken and is not
+itself a key, so `translate($status === 'paid' ? 'is_paid' : 'is_not_paid')` yields two keys and not three. `?:` and `??` yield
+their left operand where it is truthy or set, so they are readable only where that operand is a literal too, which it never is
+in this tree: both are reported as unreadable. A Blade template cannot be tokenised whole -- everything outside `<?php` is one
+`T_INLINE_HTML` token, so a call inside `{{ }}` would not be seen at all -- so each call is found as text and the tail from it
+is tokenised as PHP, which is enough because the reader stops at the call's own closing bracket. The plain literal is still
+read by the pattern this census always used, so the tokeniser is paid for only where that pattern finds nothing: the guard went
+from 21.5 to 32.1 seconds.
+
+**Measured before anything moved, and the measurement that mattered most.** The five directories make **35,998** `translate()`
+calls: **34,364** hand over one literal, **73** hand over literals inside a conditional, and **1,561** build the key at
+runtime. **The new reader loses nothing the old collectors read** -- the two key multisets were compared file by file over all
+6,623 files and the old collector's keys are a subset at every one of them, 0 files of drift. Reading the 73 added **52
+distinct keys** to the census, 14,090 to 14,142.
+
+**Six findings, one free and five the owner's.** The free one is `Pending_Products` → `pending_Products` at
+`resources/views/vendor-views/product/list.blade.php:3`, a three-armed ternary titling the page: all seven locales hold both
+spellings, the English of both is byte-identical `Pending Products`, and `ae` moves from the English it holds under the asked
+spelling to its own language under the sibling. Corrected in this pass and pinned in
+`SPELLINGS_THE_CONDITIONAL_ARMS_FREED`. The five that change the English are **section 2c of
+`docs/gcc/OWNER_DECISION_REGISTER.md`**, with register row 15: `high_to_low` → `High_to_Low` and `low_to_high` →
+`Low_to_High` (a report heading's sort order, 0/7 held to 5/7 reading their own language, one capital on the last word),
+`approved_products` → `approved_Products` (4/7 to 5/7, a capital the English does not have), and the two
+`Delivery_man_payment_...!` spellings of one ternary in `RestAPI/v3/seller/DeliverymanWithdrawController.php`. **Section 2c
+says plainly that those last two gain nobody their own language**: neither spelling is held anywhere, the destination is held
+by `en` alone in English, and the only change is the exclamation mark. Hiding a row whose gain is nil would be choosing for the
+owner; listing it with its gain written as nil is not.
+
+**The blind spot is now counted, not skipped.** `callsWhoseKeyNoCensusCanRead()` returns every call whose key is built at
+runtime, by file and line, and `CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1550` is a ceiling on it -- positions, not calls, because
+eleven lines hand over two such keys each. A Blade comment is now replaced by its own newlines rather than by nothing, so a
+reported line is the line a reader opening the file will find the call on; before that, a multi-line comment moved every line
+after it up. Three new tests pin the reader itself on synthetic sources -- a two-armed ternary, a nested one, a literal in the
+condition, a Blade template's -- and six shapes that must stay unreadable, so a later pass cannot quietly widen the reader into
+inventing a key.
+
+**The teeth, each proved by reversing the edit and never by `git checkout`.** Putting `'Billing_address'` back to
+`'Billing Address'` in the customer-view ternary failed two tests by name --
+`test_no_call_asks_again_for_a_spelling_the_owner_answered_for_the_storefront` and the sibling clause's `$corrected` loop --
+**which is the pin the sixth pass could not have**; `md5sum -c` confirmed the reversal byte-identical. Putting
+`'pending_Products'` back failed `test_no_call_asks_again_for_a_spelling_the_conditional_arms_freed` by name. Changing one
+destination in section 2c's table failed the new cross-check in the direction that catches a table drifting from the code.
+
+**The guard is 35 tests, 656 assertions, 0 failures.** `resources/lang` is untouched -- 0 dirty files, checked after every run.
+
+## Round 22, the eighth pass's net -- 15,335 tests green on the pushed head (card #328)
+
+Run on `644cd11cdf5b1f38898cdd5c202829cf8e0b3284`, verbatim:
+
+```
+./vendor/bin/phpunit tests/Feature/Catalog tests/Feature/Coupon tests/Feature/Localization \
+  tests/Feature/Pos tests/Feature/Security tests/Feature/Storefront tests/Feature/Wallet \
+  tests/Unit/Architecture tests/Unit/Ci tests/Unit/Localization tests/Unit/Storefront
+```
+
+```
+Time: 01:05:18.283, Memory: 4.76 GB
+
+OK, but there were issues!
+Tests: 15335, Assertions: 145026, PHPUnit Deprecations: 1, Skipped: 174.
+```
+
+`OK, but there were issues!` is PHPUnit's wording for a run that saw deprecations or skips and **no failures**. The log holds no
+`FAILURES`, no `ERRORS`, no numbered failure block and no `Failed asserting` line -- checked by grep, count 0. The single
+deprecation is the repository-wide XML-schema notice (`Your XML configuration validates against a deprecated schema`) that every
+run of this checkout reports; it is the same one the guard's own run reports alone.
+
+The eleven directories are the ones the net tool named for this pass's five changed files. The whole-suite figure for this round
+is the seventh pass's 19,493-test net, recorded above.
+
+## Round 22, ninth pass -- the blog page took a language and left its direction behind (card #325, axis-i:384)
+
+Card #325 asks for the tests the 10 CODED axis-i rows say nobody wrote. All ten were read in full first, and they are not ten
+pieces of one job: **330** and **855** are not test gaps and say so themselves (330's two halves are both driven and it is CODED
+because owner question Q-04 is unmade; 855 is documents on a branch, and no test living in a repository can assert which branch a
+file is on), **634** waits on an owner rule to follow, and **657** and **658** are the customer app's. **384** was taken because
+its tail named a reachable state nothing drove: *"an audit probe on that head (Arabic the default, a session holding no
+direction) rendered it as `dir=""` ... a case no test exercises"*.
+
+Driving it found the writer behind it. `getDefaultLanguage()` fills `local` and `direction` together only on the branch where the
+session holds NO language -- once `local` is set it returns early and never looks at the direction again -- so whoever sets the
+language has to set the direction with it. A census over `app/` and `Modules/` finds six files that write `session('local')`:
+five must write the direction, one is exempt with its reason (`MessageLanguage::write` binds one message's language and puts the
+visitor's back; a message has no page to lay out). Four of the five did. `FrontendBlogService::getCheckLocale`, which `GET /blog`
+and `GET /blog/{slug}` call for their `?locale=` parameter, wrote the direction only inside
+`if (array_key_exists('direction', $language))`, where `POST /change-language` has always written
+`$selectedLanguage['direction'] ?? 'ltr'`. So **a visitor reading Arabic who opens `/blog?locale=bn` keeps `rtl` in the session
+while the language becomes Bengali**, and a fresh session doing the same gets no direction at all.
+
+The page is then left to its template, and **two of the five templates of the website that open a page had nothing to fall back
+on**: `maintenance-mode.blade.php` wrote `dir="{{ session('direction') }}"` where the shop, auction and blog layouts write
+`?? 'ltr'`, and `invoice.blade.php` read `Session::get('direction')` on the line BEFORE the `getDefaultLanguage()` call that
+fills it.
+
+All three fixed. Six new tests in `WebsiteDirectionTest` and the existing scan tightened, so `session('direction')` with nothing
+after it is no longer an accepted `dir` expression. No new test file, so none of the four CI split guards needed a declaration.
+
+Three teeth, each reversed by reversing the edit. The first taught something: **with the templates fixed, reverting the blog
+service alone turns only ONE test red**, because the end-to-end page test stays green on the template fallback. That is why the
+fallback got a test of its own, driving a session that holds a language and no direction through `withSession`.
+
+**The 11-directory net on `0fc34fca47cefe8612380361aa005798183100c0`:**
+
+```
+Time: 01:11:21.426, Memory: 5.26 GB
+
+OK, but there were issues!
+Tests: 16626, Assertions: 152609, PHPUnit Deprecations: 1, Skipped: 175.
+```
+
+No `FAILURES`, no `ERRORS`, no numbered failure block, no `Failed asserting` -- grep count 0. The one deprecation is the
+repository-wide XML-schema notice. Four gates exit 0; `resources/lang` dirty count 0 throughout.
+
+**Recorded and not widened into:** `getCheckLocale` runs `foreach (getWebConfig('language') as ...)` with no `is_iterable`
+guard, which is the fatal `getDefaultLanguage()` carries a guard against, reachable on a fresh or partly configured install
+through any `?locale=`. It wants its own card, a reproducer first.
+
+## Round 22, tenth pass -- the owner's third "Move them all", and the census's three clause lists reach empty (card #330)
+
+Section 2c of `OWNER_DECISION_REGISTER.md` put five translation keys to the owner as a wording question with three
+answers written out: move all five, move only the three that gain a reader their own language, or leave all five where
+they were. The second was the recommendation. **The owner answered "Move them all"** -- the same answer given to 2a's 33
+rows and to 2b's 47 -- and this pass carries it out at 8 call sites in 4 files and does nothing else.
+
+| Asked for as | Moved to | Sites | own language, now -> then |
+|---|---|---|---|
+| `high_to_low` | `High_to_Low` | 2 | 0/7 -> 5/7 |
+| `low_to_high` | `Low_to_High` | 2 | 0/7 -> 5/7 |
+| `approved_products` | `approved_Products` | 2 | 4/7 -> 5/7 |
+| `Delivery_man_payment_has_been_approved_successfully!` | the same without the `!` | 1 | 0/7 -> 0/7 |
+| `Delivery_man_payment_request_has_been_Denied_successfully!` | the same without the `!` | 1 | 0/7 -> 0/7 |
+
+**Every figure in that table was re-derived by hand before it was published**, from `resources/lang/*/[^.bak]*.php`,
+rather than carried over from the section that claimed it. Every one matched.
+
+The two `Delivery_man_payment_...!` rows are one ternary in
+`app/Http/Controllers/RestAPI/v3/seller/DeliverymanWithdrawController.php`, the sentence the seller app is answered with
+when a courier's payment is approved or denied. Neither spelling is in any language file, the destination without the
+exclamation mark is held by `en` alone and in English, and **moving them gained nobody their own language**. They were
+put to the owner with that written down as nil and with the recommendation that they were the least worth moving of the
+five. The owner moved them with the other three.
+
+**Deliberately left alone:** the `high_to_low` and `low_to_high` at
+`resources/themes/default/auction/web-views/partials/_product-list-header.blade.php:88-89`, which are an `<option value>`
+and a `request('sort_by')` comparison and not translation keys at all. Moving them would break the sort parameter of the
+auction product list. The register names them in its own "deliberately not touched" row so a later pass cannot read them
+as rows this answer missed.
+
+**The guard's three clause lists are now empty.** `SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER`,
+`SPELLINGS_THE_PUNCTUATION_CLAUSE_PUTS_TO_THE_OWNER` and `SPELLINGS_THE_SIBLING_CLAUSE_PUTS_TO_THE_OWNER` are all `[]`:
+every row any of the three ever reported has been answered. `reportOfCostlySpellings` was rewritten to say so in those
+words, so a session that sees the census report a key from here on is looking at a NEW question rather than a backlog
+item. A fourteenth constant, `SPELLINGS_THE_OWNER_ANSWERED_BY_MOVING_THE_CONDITIONALS_TOO`, holds the five rows, and
+three tests hold them: one fails if an old spelling is asked for again AND if a destination stops being asked for, one
+checks the register's table against that list in both directions, and one checks the size sentence against the table's
+own rows. All five of these calls sit inside a conditional -- the position no census could read before card #328 -- so
+this is the first pin of the family that can see its own rows.
+
+**Three teeth, each reversed by reversing the edit and confirmed byte-identical with `md5sum -c`:**
+
+| Tooth | What was put back | What went red, by name |
+|---|---|---|
+| 1 | `High_to_Low` to `high_to_low` at one call site | `test_no_call_asks_again_for_a_spelling_the_owner_answered_for_the_conditionals`, and three census tests with it |
+| 2 | `approved_Products` to `Approved_Products` in section 2c's table | `test_the_conditionals_answer_is_recorded_row_for_row_where_the_owner_reads_it` |
+| 3 | the size sentence raised from 8 call sites to 9 | `test_the_conditionals_answer_states_the_size_it_moved`: *"section 2c says 9 call sites and its own rows add up to 8"* |
+
+**Checks before the commit.** The guard alone: `Tests: 36, Assertions: 671`, no failures. `tests/Unit/Ci`, run because
+the register changed: `Tests: 512, Assertions: 77474`, no failures -- the rewrite breaks no document guard and the
+pinned claim count still holds at 15. `git status --porcelain resources/lang` empty at every check of the pass.
+
+**Committed `ea0f0e6ee8563eed49b1769c59591b240305b77b`** (6 files, +148/-113). The four revision-based gates, run after
+the commit: `leak-guard` exit 0, `arabic-review-guard` exit 0, `language-files-unchanged` exit 0 (*"the run left
+resources/lang exactly as it was"*), `documentation-only-change` exit 0. Pushed `033b6ac3..ea0f0e6e`, and the branch ref
+read back from GitHub equals the local head. `main` re-read after the push: still
+`d6ab662b8f709c93a2834729b406fd2e09ba1914`.
+
+**The net.** `php docs/gcc/tools/which_tests_name.php` named sixteen directories for the six changed files, and they ran
+on the pushed head: `Tests: 16436, Assertions: 167676, PHPUnit Deprecations: 1, Skipped: 199.` after `Time: 01:01:01.003, Memory: 5.13 GB`,
+**no failures and no errors** -- the failure-marker grep (`FAILURES|ERRORS|^[0-9]+\) |Failed asserting|Errors:|Failures:`)
+counts 0 over the whole log. The lone deprecation is this checkout's pre-existing XML-schema notice, which every run of
+this repository reports.
+
+**The owner also answered the pull-request question.** Asked whether round 22 should be held on the branch or get a pull
+request prepared when the round was ready, the owner answered **"Prepare PR when ready"**, recorded as section 0b of the
+register. It authorizes opening ONE DRAFT pull request and nothing else. **Round 22 still has no merge approval**:
+section 0a's "Merge when green" was spent on round 21 and says in its own words that a future round asks again.
+
+**The draft pull request was then opened, and section 0b is spent.** `gh pr` porcelain is refused in this session, so it
+was opened over REST: `gh api -X POST repos/fullstackfull/lavkoo/pulls -f head='claude/r22-seven-keys-the-widest-family-left'
+-f base='main' -F draft=true`. GitHub answered **[231](https://github.com/fullstackfull/lavkoo/pull/231)**, and reading the
+pull request back gives `draft: true`, `auto_merge: null`, `state: open`, base `main` at
+`d6ab662b8f709c93a2834729b406fd2e09ba1914`, head `66bdb77c9842c0b85888160bdcfd90e25070aa5d` -- equal to the local head and
+to the branch ref read from GitHub -- with 17 commits, 163 files, +4,167 / -473. `mergeable_state` reads `unstable`, which
+is CI not having finished rather than a conflict. The session subscribed to the pull request's activity. The body's own
+first paragraph states that it is a draft, that round 22 has no merge approval, and that marking it ready for review,
+enabling auto-merge and merging are three further decisions, none of them made. Nothing else about round 22 was
+authorized by the answer, and the authorization does not extend to a second pull request for the same round.
+
+## Round 22, eleventh pass -- the four coupon routes axis-i:259 calls undriven, and the fifth claim that was stale (card #332)
+
+**What the row asked for.** `axis-i:259` ("A seller or vendor edits, switches and views only their own coupons; a platform
+coupon is not theirs") has been CODED since round 13, and round 13 settled that **every CI clause it ever carried is
+closed**: what still holds it is the owner's ruling on what *"views only their own"* MEANS, because both lists and the
+panel quick view also show the admin's coupons addressed to every vendor. No test can supply a ruling; a test can only
+pin whichever answer is given. That hold has not moved and does not move here. What the row ALSO carries is a list of
+the limits of its evidence, and one sentence of that list names five routes: *"creating a coupon (panel add, app store),
+the panel export and the app's check-coupon and customers routes have no test"*. This pass read that sentence route by
+route.
+
+**One of the five claims was stale.** `customers` HAS a test, and has had one since the customers-served-only work of
+round 18: `tests/Feature/Security/SellerCustomerLookupsStayWithTheShopTest` drives `GET api/v3/seller/coupon/customers`
+with `gcc.seller.customers_served_only` off (every customer, which is today's answer), with it on (only the customers
+this shop has served), and from another shop's token. The clause is **struck** rather than closed -- the work was done
+elsewhere and the row was never told.
+
+**The other four are closed, as six cases appended to the two classes the row already names.** Appending rather than
+adding a file is deliberate: a new test file must be declared in `CiEveryTestDirectoryRunsOnARealEngineTest`,
+`TheChunkedGateCoversEveryTestDirectoryTest`, `CiTheSqliteSuiteSplitRunsEveryTestTest` and
+`CiSalesChannelSplitCoversEveryTestTest` or it runs in no CI job, and both of these classes are declared already --
+`tests/Feature/Security` rides `Fulfillment + security tests` on both engines, and these two files ride
+`Strict-mode staff scope and platform tests, MariaDB 11.4.2` BY NAME.
+
+| The route | The case | What it pins |
+|---|---|---|
+| `POST api/v3/seller/coupon/store` | `SellerAppCouponOwnershipTest::test_the_coupon_a_vendor_creates_is_its_own_whatever_the_request_claims` | A body claiming the OTHER vendor's `seller_id`, `added_by: admin` and `coupon_bearer: inhouse` stores as vendor 5, `'seller'`, `'seller'`: `store` takes the shop from `$request->seller`, which the bearer token resolved, and writes both other fields as literals |
+| the same, read back through the list | `::test_the_coupon_a_vendor_creates_is_listed_to_it_and_to_no_other_vendor` | The new code is in this vendor's list and in no other vendor's -- the store joined to the list, which no case held before |
+| `POST api/v3/seller/coupon/check-coupon` | `::test_check_coupon_answers_only_for_the_codes_this_vendor_may_offer` | All nine kinds of the shared world and a code nobody wrote: 200 for MINE, ALLVENDORS, ADMINFORME and REPOINTED, 202 for THEIRS, PLATFORM, ALLHOUSE, ORPHANED, OWNHOUSE and NOSUCHCODE. Another shop's code is refused WORD FOR WORD as a code that does not exist, so the route tells a vendor nothing about what exists elsewhere on the platform |
+| `POST vendor/coupon/add` | `VendorPanelCouponOwnershipTest::test_the_coupon_a_vendor_adds_is_its_own_whatever_the_form_posts` | The same claim of the panel, whose `CouponService::getCouponData(addedBy: 'seller')` takes the id from `auth('seller')->id()` and writes `'seller'` as both author and bearer |
+| `GET vendor/coupon/export` | `::test_the_export_sheet_is_handed_exactly_what_the_list_shows` | The rows are read off `CouponListExport`'s own view -- `$export->view()->getData()['data']['coupon']`, the idiom the admin side of this already uses -- and are exactly the six codes the list page shows |
+
+**Two readings of the code worth keeping.** check-coupon's lookup asks for `coupon_bearer = 'seller'` and nothing else
+about ownership; the ownership question is asked AFTERWARDS, of the row that came back
+(`$coupon->seller_id == '0' || $coupon->seller_id == $seller->id`). So the nine kinds divide three ways rather than two:
+a coupon the platform BEARS (`PLATFORM`, `ALLHOUSE`, `OWNHOUSE`) is not found at all, and another vendor's, the admin's
+for the platform and the one the admin took from a vendor are found and then refused. And `ORPHANED` carries NULL in
+`seller_id`: PHP 8 does not read `null` as equal to the string `'0'`, so it falls THROUGH the first half of that line
+rather than passing it. Both are now pinned by a case rather than by a comment.
+
+**No application file changed, and the teeth say why that is the right answer.** Every bound this pass drives was
+already in the code; what was missing was a case that fails when one is taken out. Six mutations were measured, each
+reversed to a byte-identical file (`md5sum -c` on all three application files after every one):
+
+| The mutation | Cases it kills |
+|---|---|
+| `store` takes the posted `seller_id` (`$request->seller_id ?? $seller->id`) | 1 |
+| `store` writes `seller_id = 0`, addressing the new coupon to every vendor | 2 |
+| `store` takes the posted `coupon_bearer` | 1 |
+| check-coupon drops the ownership half of its own line | 1 |
+| `getCouponData` takes the posted `seller_id` | 1 |
+| `exportList` drops its `vendorId` filter | 1 |
+
+Both classes green together before the teeth and after them: `Tests: 93, Assertions: 401, PHPUnit Deprecations: 1.` --
+no failures. (The two classes hold 36 test METHODS; the data providers expand them to 93 cases.)
+
+**An observation recorded and not widened into.** `CouponService::getCouponData` never calls
+`CouponCountry::attributesOfNewCoupon`, while the admin's `getAddData` does, so a vendor-added coupon gets no
+`storefront_country`; and the panel's `getCouponData` writes no `status` where v3's `store` writes `1`. The `coupons`
+table is created by no migration in this repository -- `installation/backup/database.sql` is not in the tree -- so what
+the column defaults to **cannot be verified from here**. It is stated as unverifiable rather than guessed, and it wants
+a card of its own.
+
+**What the row still says.** It stays CODED. The hold is the owner's ruling, unchanged, carried in
+`OWNER_DECISION_REGISTER.md` section 2 with REPOINTED beside it because one answer settles both. What is left of the
+evidence's limits is two things rather than five: only the shop owner's token is built -- neither a seller staff token
+nor an API key -- and the shared world's tables are inferred from the models and migrations rather than taken from the
+installation dump.
+
+**The commit, the gates and the push.** `c65ff809b7e87aa430d3845358a60cc900d396f8`, 3 files, +134 / -1. The four
+revision-based gates ran AFTER the commit, on that head, and all four are at exit 0: leak-guard ("nothing that looks
+like a secret or personal data was added"), arabic-review-guard ("every Arabic line this change adds is on the reader's
+list"), language-files-unchanged ("the run left `resources/lang` exactly as it was") and documentation-only-change
+(exit 0, printing `false`). Pushed `18d32026..c65ff809`; the branch ref read back from GitHub equals the local head, and
+`main` is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`.
+
+**The net, on the pushed head.** `php docs/gcc/tools/which_tests_name.php`, handed the two test files and the tracker
+row, named thirteen directories -- `tests/Feature/Cart`, `Catalog`, `Concurrency`, `Currency`, `Loyalty`, `Reports`,
+`SalesChannels`, `Security`, `Storefront`, `Wallet`, `tests/Unit/Architecture`, `Ci` and `Localization` -- and all
+thirteen ran together on `c65ff809`:
+
+```
+Tests: 16680, Assertions: 168510, PHPUnit Deprecations: 1, Skipped: 354.
+```
+
+**0 failures and 0 errors**, in 1 h 20 min 16 s over 16,680 tests. `OK, but there were issues!` is PHPUnit's wording for
+a run with skips and no failures, and the one deprecation is the repository-wide "Your XML configuration validates
+against a deprecated schema" notice every run in this repository reports. The 354 skips are the suite's standing figure
+for tests that declare an engine or a switch this SQLite run did not have.
+
+## Round 22, twelfth pass -- the three coupon types axis-i:283 says nobody redeems in dinars (card #333)
+
+**What the row asked for.** `axis-i:283` is I1-12's storefront-coupon family, and its third criterion (I1-12.3) is
+that a coupon created for the Kuwaiti storefront is stored, shown and redeemed in dinars with no Saudi conversion. The
+admin halves have been pinned since round 20 and the redemption half since round 21, but the row carried one sentence
+of its own limits: *"Only an amount coupon (discount_on_purchase) is redeemed; a percentage coupon with its cap, a
+free-delivery coupon and a first-order coupon are not (I1-12.2)."* That was read type by type, and all three are closed
+here, as six cases -- sixteen data sets -- appended to `tests/Feature/Storefront/StorefrontCouponRedemptionTest`, the
+class the row already names. Appending rather than adding a file is the same deliberate choice as the pass before: a
+new test file must be declared in four CI guards or it runs in no job, and this file is declared already.
+
+**The cap is the one figure of a percentage coupon a currency can be wrong about.** `coupons.discount` holds a figure of
+per cent for such a coupon and `coupons.max_discount` holds an AMOUNT, and `CouponDiscount::of()` returns
+`$share > $maximumDiscount ? $maximumDiscount : $share` with nothing rounded. The case already on the row --
+`test_the_discount_of_a_percentage_coupon_is_the_share_of_its_own_storefronts_rows` -- lifts the cap out of the way on
+purpose (`max_discount: 1000`) so that what it measures is the eligible total, which is exactly why nothing had measured
+the cap.
+
+| The case | What it pins |
+|---|---|
+| `::test_the_cap_of_a_percentage_coupon_is_the_money_of_its_own_storefront` | A tenth of the 30.000-dinar cart is 3.000 and the cap is 1.005, so the answer is **1.005**: not 3.000 (the share, had the cap not bitten), not 0.268 (1.005 divided by the riyal's rate) and not 3.769 (multiplied by it). The Saudi coupon in the same case is capped at 5.00 of a share of 10.00, which keeps the dinar figure from being read as a cap that fails to bite anywhere |
+| `::test_a_cap_above_the_share_leaves_the_share_in_its_own_money` | The same cap one step the other way -- 3.005 against a share of 3.000, 10.05 against 10.00 -- gives the share back, which is what makes the case above a measurement of the cap rather than of some other refusal |
+| `::test_a_checkout_writes_the_capped_discount_of_its_own_storefront_onto_the_order` | The ORDER carries the capped figure. The apply route answers from `OrderManager::getTotalCouponAmount()`; what is written onto the order comes from `getGroupWiseCouponArray()`, which is handed the already-capped amount and shares it over the group. A cap that reached the customer and not the order would be a discount quoted and not given |
+
+**The two markets price a parcel from DIFFERENT TABLES, and that was measured rather than read.** A free-delivery
+coupon's discount is not read from the coupon at all: `getTotalCouponAmount()` adds `CartManager::get_shipping_cost()`
+for each cart group the coupon covers, so the currency question is about the cart rather than about `coupons.discount`.
+`CouponBehaviourPinsTest` pins the type's behaviour -- it waives the shipping, it is refused when there is none to
+waive, it ignores its minimum purchase -- on the default storefront alone, where there is no second currency for it to
+be wrong about. Off ONE stored `shipping_types` row of `order_wise`,
+`ShippingType::where('seller_id', 0)->first()->shipping_type` answers **`order_wise` inside the Saudi storefront** and
+**`product_wise` inside the Kuwaiti one**, because `StorefrontCurrency::shippingTypeInForce()` forces `product_wise` for
+a market that trades in its own currency and owns no shipping methods -- H1-14's design, measured here by a probe and
+not assumed. So Saudi Arabia waives the 25 its cart's shipping method quotes and Kuwait waives the 2.505 typed on the
+Kuwaiti product, while that same platform-money 25 sits unread in the dinar cart. Neither 9.394 (2.505 at the riyal's
+rate) nor 0.668 (divided by it) nor the 7.77 typed on the Saudi product is the dinar answer either.
+`::test_a_free_delivery_coupon_waives_the_parcel_in_the_money_of_its_own_storefront` pins both markets through the apply
+route, and `::test_a_checkout_writes_the_waived_parcel_of_its_own_storefront_onto_the_order` through the order, which
+also still records what the parcel cost beside what the coupon took off it.
+
+**The first order is the type whose rule is about the customer rather than the cart.** It skips the per-customer limit
+and asks `customerHasOrderedBefore()` instead, so each storefront's case needs a customer with no order at all.
+`::test_a_first_order_coupon_is_redeemed_in_the_money_of_its_own_storefront` is answered the amount stored for that
+market, 1.505 dinars and 10.00 riyals. `CouponCapAndBudgetTest` already applies a Kuwaiti first-order coupon, but to
+count a redemption per store: it sets no currency model, so the platform it runs on converts nothing and a conversion
+could not have shown there.
+
+**No application file changed, and the four teeth say why that is the right answer.** Every bound this pass drives was
+already in the code; what was missing was a case that fails when one is taken out. Each break was applied and reversed
+on its own, with `md5sum -c` OK on all three application files after the final state:
+
+| The mutation | Cases it kills |
+|---|---|
+| `CouponDiscount::of()` returns `$share`, so no cap bites | **6**: both cap cases (2) and the cap checkout (4) |
+| `shippingTypeInForce()` returns `$stored`, H1-14's override off | **4**: the KUWAITI legs of the two parcel cases, and no Saudi leg -- which puts the override itself under measurement |
+| `getGroupWiseCouponArray()` adds `0` instead of the parcel | **4**: the waived-parcel checkout alone, all four data sets |
+| the apply route's discount branch drops `first_order` | **2**: the first-order case alone |
+
+The whole class green before the teeth and after them: `Tests: 58, Assertions: 576, PHPUnit Deprecations: 1.` -- no
+failures, 42 cases before this pass and 16 after it.
+
+**A fixture finding recorded in the helper's docblock and not widened into.** `BuildsSixStorefrontCheckoutWorld`'s own
+comment, *"a shipping method of 25"*, does not describe the cart it leaves behind. The world sets neither the
+`shipping_method` setting nor a `shipping_types` row; a missing setting falls through both branches of
+`CartManager::updateProductShippingCost()`, and a type that is not `order_wise` **deletes** the group's cart-shipping
+row and charges each line `products.shipping_cost` instead, which is 0 for every product of that world. The first
+version of these cases was refused `Not_applicable_for_current_shipping_cost` on BOTH storefronts with `cart_shippings`
+emptied -- Saudi Arabia included, where `CouponBehaviourPinsTest` waives a parcel of 25 every day. The two rows are
+written by the cases rather than by the shared world because every other case of this class asserts an order total that
+a parcel would move. It wants a card of its own.
+
+**What the row still says.** It stays CODED, on its unchanged reason: the vendor and seller coupon tools are still not
+given the storefront's money, which is work in `docs/gcc/GCC-05-STOREFRONT-CURRENCY.md` rather than a test gap.
+
+**A correction to card #325's own list, made by reading rather than by writing.** The card classifies `axis-i:681`
+("every change is permission-gated and audited (who, when, from, to, reason)") as *actionable, not yet taken*. Read in
+full, it is not. The row's own text records **"THE FIRST THREE ARE CLOSED, 2026-12-02, round 12"**, and the five cases
+that closed them are in the tree under the names the row gives:
+`AdminStorefrontLifecycleScreenTest::test_an_admin_without_a_storefront_permission_cannot_pause_a_storefront`,
+`::..._cannot_resume_a_storefront`, `::test_the_role_that_holds_the_permission_pauses_and_resumes_the_same_storefront`,
+`::test_a_change_records_when_it_was_made_on_the_record_and_on_the_audit_line` and
+`::test_every_step_records_what_it_moved_from_and_to_with_its_reason_and_its_person`, in a class of 22 methods. What
+keeps 681 CODED is its FOURTH item, and that one is already the owner's and already registered:
+`GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE` in section 3 of `OWNER_DECISION_REGISTER.md`, the console state gate that
+ships OFF and stays OFF, with `CONSOLE_IDENTITY_AND_THE_AS_FLAG.md` as its examination. No test can move that row, so
+the next row of the card with a real test gap is `axis-i:111`, where one of the four uncovered items -- the rendered
+browser page, which `PushTopicNamesTest` reaches by text scan only -- is writable from here. Nothing was changed by this
+read; the card's list is what needs correcting.
+
+**The commit, the gates and the push.** `63d885af5b08cdd36b00850aaf10e29f3880738c`, 2 files, +225 / -3. The two
+document-guard directories ran green BEFORE the commit (`tests/Unit/Ci tests/Unit/Localization`:
+`Tests: 571, Assertions: 78248, PHPUnit Deprecations: 1.`, no failures, 1 min 35 s), and the four revision-based gates
+ran AFTER it, on that head, all four at exit 0: leak-guard ("nothing that looks like a secret or personal data was
+added"), arabic-review-guard ("every Arabic line this change adds is on the reader's list"),
+language-files-unchanged ("the run left `resources/lang` exactly as it was") and documentation-only-change (exit 0,
+printing `false`). Pushed `4853ae50..63d885af`; the branch ref read back from GitHub equals the local head, and `main`
+is still `d6ab662b8f709c93a2834729b406fd2e09ba1914`. Round 22 now stands at 21 commits, 167 files, +4,745 / -478.
+
+**The net, on the pushed head.** `php docs/gcc/tools/which_tests_name.php`, handed the test file and the tracker row,
+named the same thirteen directories as the pass before -- `tests/Feature/Cart`, `Catalog`, `Concurrency`, `Currency`,
+`Loyalty`, `Reports`, `SalesChannels`, `Security`, `Storefront`, `Wallet`, `tests/Unit/Architecture`, `Ci` and
+`Localization` -- and all thirteen ran together on `63d885af`:
+
+```
+Tests: 16696, Assertions: 168690, PHPUnit Deprecations: 1, Skipped: 354.
+```
+
+**0 failures and 0 errors**, in 1 h 18 min 51 s over 16,696 tests. The one deprecation is the repository-wide "Your
+XML configuration validates against a deprecated schema" notice every run in this repository reports, and the
+354 skips are the suite's standing figure for tests that declare an engine or a switch this SQLite run did not
+have.
+
+## Round 22 is HELD at `1d12a02f` -- the owner's word, and it is not a merge approval (2026-12-15)
+
+Asked at the end of the twelfth pass whether to take the one writable item left in axis-i or stop the round, the owner
+answered **"Hold round 22 here"**. So the round ends at twelve passes and this head. **No thirteenth pass.** A session
+that picks this branch up does NOT start one: the next thing the round waits on is a decision, not a commit.
+
+**What "hold" is and is not.** It is an instruction to stop adding work to round 22. It is **not** a merge approval,
+not permission to mark pull request 231 ready for review, and not permission to enable auto-merge. Register section
+0a's "Merge when green" was spent on round 21; section 0b authorized ONE draft pull request and was spent opening 231.
+Round 22 therefore still has **no merge approval of any kind**, and nothing in this answer creates one.
+
+**What is held.** Branch `claude/r22-seven-keys-the-widest-family-left` at `1d12a02fdef9e9b47bfa0f2ac51033e21e4b0b2d`,
+read back from GitHub and equal to the local head: **22 commits, 168 files, +4,999 / -478** on top of `main` at
+`d6ab662b8f709c93a2834729b406fd2e09ba1914`, which has not moved. The working tree is clean, `resources/lang` is
+untouched by every commit of the round, and the four committed `graphify-out/` files are unchanged with 3,225
+communities still named.
+
+**The run on the held head.** **[49662615789](https://github.com/fullstackfull/lavkoo/actions/runs/49662615789)**
+completed at 2026-12-15T23:51:59Z: **62 jobs successful, 2 deliberately skipped, 1 failure**, and the one failure is
+`Deployment overlay (artifact, deploys nothing)`. The four jobs that carry this round's new coupon cases all passed,
+on real engines rather than only on the local SQLite net -- `Storefront tests, MySQL 8` and `Storefront tests, MariaDB
+11.4.2`, where `StorefrontCouponRedemptionTest` runs; `Fulfillment + security tests, MySQL 8`; and `Strict-mode staff
+scope and platform tests, MariaDB 11.4.2`, where the two coupon-ownership classes ride by name. The run's overall
+conclusion reads `failure` because of the overlay alone. **No tracker row was raised to MET on it**: that is citation
+work, which needs each job read log by log, and the round is held.
+
+**What the round leaves for the owner, in one place.** The merge decision itself; the three register questions this
+round added or sharpened (`CouponService::getCouponData`'s missing `storefront_country` and `status`, the write-side
+NULL `customer_id` repair with its two options, and the three-decimal coupon-form rounding); and three findings
+recorded deliberately without being widened into, each wanting a card of its own --
+`FrontendBlogService::getCheckLocale()`'s unguarded `foreach (getWebConfig('language') as ...)`, reachable through any
+`?locale=`; the unverifiable `coupons` defaults, which no migration in this repository creates; and
+`BuildsSixStorefrontCheckoutWorld`'s comment about "a shipping method of 25", which does not describe the cart it
+leaves behind.
+
+**If the round is ever resumed rather than merged**, the first row with a real test gap is `axis-i:111`, whose
+rendered browser page `PushTopicNamesTest` reaches by text scan only. `axis-i:681` is NOT one, and the correction in
+the twelfth pass above says why.

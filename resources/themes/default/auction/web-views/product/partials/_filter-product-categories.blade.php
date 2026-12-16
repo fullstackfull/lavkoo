@@ -18,7 +18,7 @@
                 </div>
             @endif
         @empty
-            <p class="fs-12 title-clr text-center py-10">{{ translate('No_categories_found') }}</p>
+            <p class="fs-12 title-clr text-center py-10">{{ translate('no_categories_found') }}</p>
         @endforelse
     </div>
 </div>

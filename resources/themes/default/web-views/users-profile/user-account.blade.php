@@ -123,7 +123,7 @@
                                                     </span>
                                                 @else
                                                     <span class="position-absolute inset-inline-end-10px cursor-pointer" data-toggle="tooltip" data-placement="top"
-                                                          title="{{ translate('Email_not_verified.') }} {{ translate('Please_verify_through_the_user_app.') }}">
+                                                          title="{{ translate('Email_not_verified.') }} {{ translate('Please_verify_through_the_user_app') }}">
                                                             <img width="16"
                                                                  src="{{theme_asset('public/assets/front-end/img/icons/verified-error.svg')}}"
                                                                  class="dark-support" alt="">

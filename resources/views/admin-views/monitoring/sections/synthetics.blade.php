@@ -200,7 +200,7 @@
                 <thead>
                 <tr>
                     <th>{{ translate('journey') }}</th>
-                    <th>{{ translate('url') }}</th>
+                    <th>{{ translate('URL') }}</th>
                     <th>{{ translate('key') }}</th>
                     <th class="k-table__num">{{ translate('expected_status') }}</th>
                     <th>{{ translate('expected_text') }}</th>

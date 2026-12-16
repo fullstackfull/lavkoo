@@ -22,16 +22,16 @@
                     <div class="d-flex gap-2 align-items-center mb-2">
                         <i class="fi fi-sr-info text-warning"></i>
                         <span>
-                            {{ translate('on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios.') }}
-                            {{ translate('please_provide_correct_app_identifiers_and_store_links_for_proper_redirection.') }}
+                            {{ translate('on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios') }}
+                            {{ translate('please_provide_correct_app_identifiers_and_store_links_for_proper_redirection') }}
                         </span>
                     </div>
                     <ul class="m-0 ps-20 d-flex flex-column gap-1 text-body">
                         <li>
-                            {{ translate('if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store.') }}
+                            {{ translate('if_the_app_is_not_installed_users_will_be_redirected_to_the_respective_app_store') }}
                         </li>
                         <li>
-                            {{ translate('this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms.') }}
+                            {{ translate('this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms') }}
                         </li>
                     </ul>
                 </div>
@@ -63,7 +63,7 @@
                                         <div class="d-flex align-items-center gap-2 mb-2">
                                             <label class="form-label mb-0 text-capitalize"
                                                    for="">{{ translate('android_package_name_for') }}
-                                                ({{ translate('android') }})
+                                                ({{ translate('Android') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
                                                       aria-label="{{ translate('enter_your_android_app_package_name_to_identify_and_open_the_correct_app_via_deep_links') }}"

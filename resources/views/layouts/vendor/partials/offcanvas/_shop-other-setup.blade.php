@@ -30,7 +30,7 @@
                 <div class="collapse mt-3 show" id="shopOtherSetupSettings_01">
                     <div class="card card-body">
                         <p class="fs-12">
-                            {{ translate('configure_minimum_order_amount_free_delivery_threshold_and_product_reorder_level_to_optimize_order_flow_and_stock_management.') }}
+                            {{ translate('configure_minimum_order_amount_free_delivery_threshold_and_product_reorder_level_to_optimize_order_flow_and_stock_management') }}
                         </p>
                     </div>
                 </div>

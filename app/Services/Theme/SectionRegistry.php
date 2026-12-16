@@ -730,7 +730,7 @@ class SectionRegistry
             ],
             // The products this visitor looked at, from their own events and nobody else's.
             'recently_viewed' => [
-                'preview' => 'rail', 'label' => 'recently_viewed', 'pages' => ['home'],
+                'preview' => 'rail', 'label' => 'Recently_Viewed', 'pages' => ['home'],
                 'hint' => 'the_products_this_visitor_looked_at_shown_back_to_them',
                 'schema' => [
                     'eyebrow'     => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],

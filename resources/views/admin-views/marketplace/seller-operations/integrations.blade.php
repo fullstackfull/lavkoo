@@ -107,7 +107,7 @@
                             <tr>
                                 <th>{{ translate('seller') }}</th>
                                 <th>{{ translate('name') }}</th>
-                                <th>{{ translate('url') }}</th>
+                                <th>{{ translate('URL') }}</th>
                                 <th>{{ translate('events') }}</th>
                                 <th>{{ translate('health') }}</th>
                                 <th></th>

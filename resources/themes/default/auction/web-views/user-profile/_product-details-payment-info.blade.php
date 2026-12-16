@@ -23,7 +23,7 @@
             <div class="d-flex align-items-center gap-2 justify-content-between w-100 border-bottom py-12px">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="minmax-xs-100px fs-14 title-semidark">
-                        {{ translate('Product Type') }}
+                        {{ translate('product_Type') }}
                     </div>
                     <span>:</span>
                 </div>
@@ -39,7 +39,7 @@
             <div class="d-flex align-items-center gap-2 justify-content-between w-100 border-bottom py-12px">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="minmax-xs-100px fs-14 title-semidark">
-                        {{ translate('Item condition') }}
+                        {{ translate('Item_Condition') }}
                     </div>
                     <span>:</span>
                 </div>

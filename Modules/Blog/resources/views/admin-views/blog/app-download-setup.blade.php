@@ -136,7 +136,7 @@
                                         </div>
                                         <div class="upload-file">
                                             <input type="file" name="icon" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats() }}" value="" {{$downloadAppIcon ? '' :  'required'}}
-                                            data-required-msg="{{ translate('icon_field_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}"
+                                            data-required-msg="{{ translate('Icon_field_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}"
                                             >
                                             <label class="upload-file__wrapper w-325">
                                                 <div class="upload-file-textbox text-center">

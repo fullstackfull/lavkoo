@@ -35,7 +35,7 @@ Four sub-states:
 | State | UI |
 |---|---|
 | `APPROVED` | Single card: optional **Approve_Note** (green badge with `$wr->transaction_note`) + "Payment_Received_from_Admin" amount (`$wr->amount`) + divider + `Withdraw_info` block (via `_withdraw-info-fields` partial, `statusClass = text-success`). |
-| `PENDING` | "Amount Pay By Admin" with `$deliveredBreakdown->vendorReceivable` + divider + `Withdraw_info` header with an **edit pencil** button that opens offcanvas `#auction-customer-withdraw-offcanvas`. Fields partial included with empty `statusClass`. |
+| `PENDING` | "Amount_pay_by_Admin" with `$deliveredBreakdown->vendorReceivable` + divider + `Withdraw_info` header with an **edit pencil** button that opens offcanvas `#auction-customer-withdraw-offcanvas`. Fields partial included with empty `statusClass`. |
 | `REJECTED` | Like PENDING but shows a red **Denied_Note** badge at top (with `$wr->transaction_note`), and fields partial uses `statusClass = text-danger`. Edit pencil still present so the customer can resubmit. |
 | _no request yet_ | Green "Amount_pay_by_Admin" + `$deliveredBreakdown->vendorReceivable` + primary **Request_Withdraw** button opening the same offcanvas. |
 
@@ -62,6 +62,9 @@ Four sub-states:
 - Uses Bootstrap **5** attributes (`data-bs-toggle`, `data-bs-target`) — consistent with the default theme (vendor theme would use BS4).
 - The amount displayed in PENDING/REJECTED non-COD states is `$deliveredBreakdown->vendorReceivable` (the computed payable), but in APPROVED it switches to `$wr->amount` (the actual paid amount, which may differ if admin adjusted).
 - In COD PENDING, the amount uses `$auctionProduct?->admin_commission` rather than `$deliveredBreakdown->commissionAmount`. Subtle inconsistency worth flagging if the two ever diverge.
-- Translation keys mix snake_case (`Commission_Paid`, `Amount_pay_by_Admin`) with sentence form (`Amount to pay Admin`, `Amount Pay By Admin`) — keys are inconsistent across branches.
-- `text-danger` is used for the "Amount Pay By Admin" header in the PENDING (non-COD) branch — visually it reads as an alert even though pending is a neutral waiting state; may be intentional to signal "still owed".
+- Translation keys mix snake_case (`Commission_Paid`, `Amount_pay_by_Admin`) with sentence form (`Amount to pay Admin`) — the
+  `Amount Pay By Admin` spelling this note used to list beside them was one of the 47 the owner moved on 2026-12-15; all three
+  non-COD states now ask for `Amount_pay_by_Admin`, so what is left are two different sentences for two different states and not
+  two spellings of one.
+- `text-danger` is used for the "Amount_pay_by_Admin" header in the PENDING (non-COD) branch — visually it reads as an alert even though pending is a neutral waiting state; may be intentional to signal "still owed".
 - The edit pencil button is shown in both PENDING and REJECTED non-COD states, allowing the customer to revise their withdraw details before / after admin decision.

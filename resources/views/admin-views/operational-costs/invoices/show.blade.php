@@ -71,7 +71,7 @@
                         <dd class="col-sm-8"><x-k.badge :tone="CostTones::invoice($invoice->status)">{{ CostLabels::of('invoice_status', $invoice->status) }}</x-k.badge></dd>
                         <dt class="col-sm-4">{{ translate('Company_Name') }}</dt>
                         <dd class="col-sm-8">{{ $invoice->party_name }} <span class="text-muted" dir="ltr">· {{ $invoice->provider_code }} · {{ CostLabels::of('party_type', $invoice->party_type) }}</span></dd>
-                        <dt class="col-sm-4">{{ translate('invoice_date') }}</dt>
+                        <dt class="col-sm-4">{{ translate('Invoice_Date') }}</dt>
                         <dd class="col-sm-8 k-num">{{ $invoice->invoice_date->toDateString() }}</dd>
                         <dt class="col-sm-4">{{ translate('period') }}</dt>
                         <dd class="col-sm-8 k-num">@if ($invoice->period_start && $invoice->period_end){{ $invoice->period_start->toDateString() }} → {{ $invoice->period_end->toDateString() }}@else—@endif</dd>

@@ -3,8 +3,8 @@
     use App\Services\Address\AddressSnapshotLines;
     use Illuminate\Support\Facades\Session;
     $currencyCode = getCurrencyCode(type: 'web');
-    $direction = Session::get('direction');
     $lang = getDefaultLanguage();
+    $direction = Session::get('direction') ?? 'ltr';
 @endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{$direction}}"
       style="text-align: {{$direction === "rtl" ? 'right' : 'left'}};"
@@ -489,7 +489,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
         <tbody>
         <tr>
             <td class="text-left p-2">
-                <h1 class="fs-20 mb-2">{{ translate('INVOICE') }}</h1>
+                <h1 class="fs-20 mb-2">{{ translate('Invoice') }}</h1>
             </td>
             <td class="text-right p-2">
                 @if(isset($invoiceSettings['invoice_logo_status']) && $invoiceSettings['invoice_logo_status'] == 1)
@@ -547,7 +547,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                 <table>
                     <tbody>
                     <tr>
-                        <td class="px-2 pt-1 pb-1">{{ translate('Order_Id') }}</td>
+                        <td class="px-2 pt-1 pb-1">{{ translate('Order_ID') }}</td>
                         <td class="px-2 pt-1 pb-1">: <span class="text-dark">#{{ $order->id }}</span></td>
                     </tr>
                     <tr>
@@ -602,7 +602,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                 <tbody>
                                 <tr>
                                     <td class="px-2" colspan="3">
-                                        <h5>{{ translate('Payment_info') }}</h5>
+                                        <h5>{{ translate('Payment_Info') }}</h5>
                                     </td>
                                 </tr>
                                 <tr>
@@ -656,7 +656,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="px-2 pt-1 pb-1">{{ translate('Due_amount') }}</td>
+                                        <td class="px-2 pt-1 pb-1">{{ translate('Due_Amount') }}</td>
                                         <td class="pt-1 pb-1">:</td>
                                         <td class="px-2 pt-1 pb-1"><span
                                                 class="text-dark">{{ webCurrencyConverter(amount: $order?->latestEditHistory?->order_due_amount) }}</span>
@@ -734,7 +734,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                 @if($shipping)
                                     <tr>
                                         <td class="px-2" colspan="3">
-                                            <h5>{{ translate('Shipping_address') }} <span class="fw-normal">({{ translate($shipping['address_type'] ?? '') }})</span>
+                                            <h5>{{ translate('shipping_Address') }} <span class="fw-normal">({{ translate($shipping['address_type'] ?? '') }})</span>
                                             </h5>
                                         </td>
                                     </tr>
@@ -910,7 +910,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                     </tr>
                                     @if($order->order_type == 'default_type' && $order?->is_shipping_free != 1)
                                         <tr>
-                                            <td class="px-2 pt-1 pb-1 text-left">{{ translate('Shipping_fee') }}</td>
+                                            <td class="px-2 pt-1 pb-1 text-left">{{ translate('shipping_Fee') }}</td>
                                             <td class="px-2 pt-1 pb-1 text-right">
                                                 <span class="text-dark">{{ webCurrencyConverter(amount: $orderTotalPriceSummary['shippingTotal']) }}</span>
                                             </td>

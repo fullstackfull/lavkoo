@@ -396,7 +396,7 @@
                     <div class="card-body d-flex flex-column gap-4">
                         <h4 class="d-flex gap-2 fs-14 font-weight-bold mb-0">
                             <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/shop-info.png') }}" alt="">
-                            {{ translate('order_&_shipping_info') }}
+                            {{ translate('order_&_Shipping_Info') }}
                         </h4>
                         <div>
                             <label

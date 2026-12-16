@@ -55,7 +55,7 @@
                                 value="customer"
                                 {{ $appType === 'customer' ? 'selected' : '' }}
                             >
-                                {{ translate('Customer_App') }}
+                                {{ translate('customer_app') }}
                             </option>
 
                           <!--   <option
@@ -80,7 +80,7 @@
                     {{-- Platform --}}
                     <div class="col-md-6">
                         <label class="form-label">
-                            {{ translate('Platform') }}
+                            {{ translate('platform') }}
                         </label>
 
                         <select

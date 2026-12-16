@@ -253,7 +253,7 @@
                             </h5>
                             @if (Route::has('admin.theme.builder.index'))
                                 <a href="{{ route('admin.theme.builder.index') }}" class="k-btn k-btn--secondary k-btn--sm">
-                                    {{ translate('open_theme_builder') }}
+                                    {{ translate('Open_Theme_Builder') }}
                                 </a>
                             @endif
                         </div>

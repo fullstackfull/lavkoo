@@ -654,7 +654,7 @@ class WebController extends Controller
             if ($request->ajax()) {
                 return response()->json([
                     'status' => 0,
-                    'message' => $response['message'][0] ?? translate('something_went_wrong!'),
+                    'message' => $response['message'][0] ?? translate('something_went_wrong.'),
                 ]);
             }
             foreach ($response['message'] as $message) {

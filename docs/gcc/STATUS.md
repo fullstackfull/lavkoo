@@ -1,6 +1,6 @@
 # Lavkoo GCC — Current Project Status & Handoff Index
 
-**Last update:** 2026-12-15. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 20 are merged into `main`** and round 21 is open. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
+**Last update:** 2026-12-15. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`, now `claude/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 21 are merged into `main`** and round 22 is HELD, unmerged, on the owner's word of 2026-12-15. This line went five rounds stale before 2026-12-14 because the guard reads the section below and the hub's opening, not this header; it is written out here so the next reader knows which lines are checked and which are not. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
 
 ## What is true today
 
@@ -9,14 +9,20 @@
 newest round in [EXECUTION_STATE.md](./EXECUTION_STATE.md). A section called "what is true today" is the one place in this programme where
 going quietly stale is indistinguishable from lying, so it is checked rather than remembered.*
 
-- **Seven rounds are merged into `main`, and `main` is `1a47e320`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
+- **Eight rounds are merged into `main`, and `main` is `d6ab662b`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
   2026-12-06), round 15 ([221](https://github.com/fullstackfull/lavkoo/pull/221)), round 16
   ([225](https://github.com/fullstackfull/lavkoo/pull/225)), round 17 ([226](https://github.com/fullstackfull/lavkoo/pull/226), round 18
   ([227](https://github.com/fullstackfull/lavkoo/pull/227), merged as a true merge commit whose tree is byte for byte the branch's) and round 19
   ([228](https://github.com/fullstackfull/lavkoo/pull/228), 2026-12-13) and round 20
   ([229](https://github.com/fullstackfull/lavkoo/pull/229), 2026-12-14, 104 commits over twenty-four passes, merged as a true merge
-  commit whose tree is byte for byte the branch's). Round 21 is open on `claude/r21-the-record-names-the-head-it-merged` at
-  twenty-six commits over thirteen passes: the record of round 20's merge, the reader's list after it, and four passes that
+  commit whose tree is byte for byte the branch's) and round 21
+  ([230](https://github.com/fullstackfull/lavkoo/pull/230), 2026-12-15, twenty-six commits over thirteen passes, merged as a
+  true merge commit whose tree is byte for byte the branch's, as `d6ab662b`). **Round 21 is the first merge of this programme
+  that rested on an answer rather than an inference:** the charter forbids a session merging into `main` without the owner's
+  approval, the question was carried in every handoff of the round, and on 2026-12-15 the owner answered "Merge when green".
+  It is written into [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md) as section 0a, with what it does NOT authorize
+  at the same length -- no deploy, no `PILOT_BASELINE`, no production database, no payments, G0 still open, and no later
+  round. What round 21 did: the record of round 20's merge, the reader's list after it, and four passes that
   took the inline fixture census from 316 divergences to 69 -- the json group, the foreign-key group, the four width groups
   and the boolean family -- after which what remains is owner item 13's question and not a session's increment. The sixth
   pass also corrected four runs of this round that were recorded as MariaDB and had run on SQLite (`phpunit.xml` pins the
@@ -59,9 +65,8 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   takes a full stop off four help sentences, puts an exclamation mark on a product-form refusal, turns `Write something`
   into `Write Something...`, and changes a capital inside `Error Logs`, `Social Media Links`, `Go to Apple configuration`
   and `Identify Number`. The clause that reports them is not at fault -- it tolerates a trailing stop and internal case by
-  design -- so they are pinned in `SPELLINGS_WHOSE_SIBLING_CHANGES_THE_ENGLISH_A_READER_SEES` with each change tabulated,
-  under a test that fails if one moves quietly. **Owner question: who decides this wording?** Until it is answered these
-  ten stay asked for as they are.
+  design -- so they were pinned by name with each change tabulated, under a test that failed if one moved quietly.
+  **Owner question: who decides this wording?** It was answered on 2026-12-15, and these ten moved with the rest.
   A thirteenth pass split the next family the same way: own 0/7 -> 3/7 was 10 keys, and FIVE moved -- `description_is_required`,
   `Invalid_withdraw_request`, `condition`, `Appearance` and `subscription_Date`, 13 call sites in 9 files -- while five are
   held as the same wording question, among them `tax_rate_is_required!`, which LOSES an exclamation mark where the twelfth
@@ -70,10 +75,138 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   commit, which is what that register's own failure message asks for. The scan that found it was over the touched FILES by
   name: the key sits inside a longer census key, so scanning for it as a quoted literal missed it, and a rewrite's scan now
   has three parts, not two.
-  The backlog stands at 44 keys over 86 call sites in 68 files, of which SIXTEEN -- fifteen whose sibling would change the
-  English a reader sees, plus `LIVE` -- are rows this programme has decided not to move. **Owner question, now covering
-  fifteen rows: who decides this wording?** The actionable remainder is 28 keys in seven families, the widest of them 7 keys
-  at own 1/7 -> 5/7 over 17 call sites in 12 files.
+  **The backlog now stands at 33 keys over 55 call sites in 47 files, and not one of them is work a session may take.**
+  Round 22's second pass went looking for the seven keys the previous pass named as the widest family left and found two
+  defects in the census itself instead: a sibling spelling that `resources/lang/en` holds no row for was skipped entirely,
+  though the key asked for was already judged by the text `translate()` invents for it, which hid three keys; and the best
+  sibling was picked by how many locales translate it and nothing else, so a sibling costing an English reader a capital could
+  beat one costing nothing, which is why `identify_Number` sat in the wording question for two passes with a free correction
+  beside it. Both are fixed, and the census now states `leaves_the_english_alone` for every row -- the split that every pass
+  from the eighth onward had re-derived by hand from the English files. Fifteen keys over 36 call sites in 29 files were
+  corrected on the strength of it, each pair checked against `resources/lang/en/*.php` directly.
+  **Every one of the 33 rows that remain answers that flag false**, so what is left is one wording decision and not a backlog:
+  fifteen pinned by name with their reason (the fourteen whose sibling changes the English, plus `LIVE`, which a project rule
+  names by its own spelling) and 18 were in no document at all. **All 33 are now tabulated for the owner as section 2a of
+  [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md)** -- key, sibling, the English today and the English if it
+  moved, call sites, and locales gained -- in four groups by what moving each one costs: 12 where a full stop moves, 19
+  where a capital changes, one colon, and `LIVE`. Three ways to answer are written out, any of them complete, and the table
+  is checked against the live census in BOTH directions plus its own stated size, so it cannot go stale behind a later pass.
+  **The owner answered on 2026-12-15: "Move them all."** All 33 were repointed in the fourth pass -- 47 files, 55 call sites
+  -- and the English a reader sees moved exactly as that table says, one to four locales a row gaining their own language.
+  **The census that opened at 311 keys over 109 call sites now measures zero**, and the guard asserts an empty list where it
+  carried a ceiling for ten passes; the ceiling and its floor are retired with the reason written beside them, and all 33
+  rows are pinned by name so a revert fails by name. Three of the 33 turned out to change no English at all: the census
+  compares the key handed to `translate()` and is blind to what PHP concatenates onto the result, so two refusals rendered
+  as `translate($key) . '!'` and one blog sentence rendered as `translate($key).' '` were wording changes only on paper --
+  moving the key and the concatenation together leaves the sentence byte-identical. A naive swap would have rendered
+  `the price!!` and turned four assertions of `BothV3ProductFormsRefuseTheSameTaxAndDiscountTest` red. Section 2a is kept as
+  the record of the answer, and `.claude/rules/status.md`'s `bg-warning` badge now reads `Live` where the rule names the
+  shouted word -- the one row where a rule in the repository reads differently afterwards, and the one the owner was shown
+  as a group of its own. No locale's own text moved: `resources/lang` is untouched by every commit of this round.
+  **A fifth pass then read all three clauses against a fifth directory, and found two of them blind.** Card #327 measured that
+  `resources/themes` asks for 1,617 keys the census has never read; merging it in reported 9 and 405 rows from the case and
+  punctuation clauses, and only 6 and 10 of those are real. `translate()` turns every space in a key into an underscore before it
+  looks the key up, so `translate('Won Auction')` resolves the held `Won_Auction` perfectly -- and those two clauses compared the
+  literal, never the lookup. The guard has a method for exactly that, written after the same mistake cost a 473-key measurement
+  once before, and it had been wired into one clause out of three. Invisible on four `snake_case` directories; the whole
+  measurement on a directory whose keys are English phrases. Using the lookup also found a row the literal HID in the four
+  directories already read: `ProductUpdateRequest` asked `translate('category  is required!')`, whose doubled space makes the
+  lookup `category__is_required!` -- held by nobody -- while its twin `ProductAddRequest` asks `translate('category_is_required!')`,
+  which all seven locales hold and four hold in their own language. So a seller adding a product was refused in Arabic and the same
+  seller editing one was shown the manufactured 'Category  is required!'. Both are fixed and pinned.
+  **A sixth pass then corrected the storefront itself.** With `resources/themes` in the census and the lookup used throughout, the three
+  clauses report 103 rows naming 92 keys. **45 of them were corrected in that pass, over 94 call sites in 49 files**: sixteen are
+  corrections this round had already made and recorded in `resources/views`, whose theme copy beside them had never been carried across,
+  and twenty-nine render byte-identical English, so only the key moved. Three of the sixteen were nearly asked as a question by mistake:
+  the already-decided list was matched against the key as the source spells it rather than the key `translate()` looks up, and
+  `translate('Due amount')` and `translate('Due_amount')` are the same lookup -- so one tracking page would have read 'Due Amount' over
+  'Order status'. **The other 47 keys change the English a reader sees and are the owner's**, written out row for row as **section 2b of
+  [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md)** with the English before and after, the call sites and the locale counts.
+  Nothing in 2b moves without an answer, and the three clauses now assert those exact lists by name rather than an empty one. The pass's
+  fourth scan also measured a blind spot the census has always had: **1,677 calls hand `translate()` a key that is not a plain quoted
+  literal**, about 75 of them handing over known literals inside a ternary, and one of those was still asking for a spelling this pass had
+  moved everywhere else. That one call was corrected; the family is card #328.
+  **A seventh pass carried out the owner's answer.** Asked which way section 2b's 47 should go, the owner answered **"Move them all"**
+  a second time, on 2026-12-15. All 47 were repointed -- **75 call sites in 37 files, every one under `resources/themes`** -- plus three
+  by hand: the ternary arm at `customer-view.blade.php:387` that no collector can read, a hardcoded JS fallback in
+  `auction-common.js` that would otherwise have shown a full stop the key no longer carries, and a theme document describing the old
+  header English. Measured before the move: no key proposes two destinations, all 47 change the English, and **no reader loses their own
+  language** -- the one row whose locale count falls, `Starts At` -> `starts_at`, falls because `bd` holds that key with the English
+  string in it. **The spelling census now reports zero on all three clauses**, over all five directories including the whole
+  customer-facing storefront: the tree asks for 14,090 distinct keys and not one is in a spelling no translator wrote. Section 2b is
+  rewritten from the question into the answer, with its 47 rows kept and register row 14 marked answered, and the 47 are pinned by name
+  so a revert fails by name. `resources/lang` is untouched.
+  The 15-directory net the change's own files name ran green on the pushed head: **19,493 tests, 164,406 assertions,
+  0 failures, 0 errors**, with the four gates at exit 0 before it.
+  **An eighth pass closed the blind spot that had hidden those calls.** The census read a `translate()` key only where the call
+  handed over a plain quoted literal, so a key written inside a conditional -- `translate($sort == 'ASC' ? 'low_to_high' :
+  'high_to_low')` -- was read by nothing, and every pin test of every family these passes corrected was blind to it. Both
+  collectors now read a conditional whose arms are all literals, to any depth, while a key genuinely built at runtime is
+  **counted and reported** rather than skipped: of the 35,998 calls these directories make, 34,364 hand over one literal, 73 a
+  conditional of literals, and 1,561 are built at runtime. Reading the 73 added 52 keys to the census and produced six findings:
+  one free, corrected in the pass, and **five that change the English, which are section 2c of the decision register** -- the
+  third time this wording question has been put, and the first with two rows whose gain is written down as nil.
+  The eleven directories the net tool named for that pass ran green on the pushed head: **15,335 tests, 145,026
+  assertions, 0 failures, 0 errors**, with the four gates at exit 0.
+  **A ninth pass fixed a runtime defect that the tests a tracker row asked for had found.** The blog page's `?locale=` switch
+  wrote the visitor's language and left the text direction behind it: `getDefaultLanguage()` fills `local` and `direction`
+  together only on the branch where the session holds neither, so once the blog had set `local` nothing looked at the direction
+  again -- the previous language's direction stayed for the rest of the visit, and a fresh session kept none at all. The fix
+  writes it in the same breath, two templates that printed `session('direction')` raw now print one that cannot be empty, and a
+  new census asserts that **every writer of the session language writes its direction with it**, with the one deliberate
+  exception named and its reason written down. The eleven directories the net tool named ran green on the pushed head:
+  **16,626 tests, 152,609 assertions, 0 failures, 0 errors**.
+  **A tenth pass carried out the owner's third "Move them all"**, the five keys the eighth pass had uncovered, at 8 call sites
+  in 4 files -- and with it **the census's three clause lists reach empty**: every row the case, the punctuation and the
+  sibling clause ever reported has now been answered, so a key the census reports from here on is a new question rather than a
+  backlog item. Two of the five were put to the owner with their gain written down as nil and the recommendation that they were
+  the least worth moving of the five; the owner moved them with the other three. The sixteen directories the net tool named ran
+  green on the pushed head: **16,436 tests, 167,676 assertions, 0 failures, 0 errors**, with the four gates at exit 0.
+  **An eleventh pass drove the four coupon routes `axis-i:259` lists as driven by nothing** -- the seller app's
+  `store` and `check-coupon`, the vendor panel's `add` and its `export` -- as six cases appended to the two ownership
+  classes the row already names, so no new test file and no CI declaration moved. A fifth claim of the same sentence
+  was STRUCK rather than closed: the app's `customers` route has had a test since round 18's customers-served-only
+  work. **No application file changed**, because every bound was already in the code; what was missing was a case that
+  fails when one is taken out, and six mutations were measured, each killing its own case by name and each reversed to
+  a byte-identical file. The row stays CODED: its hold is the owner's ruling on what *"views only their own"* means,
+  which no test can supply. The thirteen directories the net tool named ran green on the pushed head: **16,680 tests,
+  168,510 assertions, 0 failures, 354 skips**, with the four gates at exit 0.
+  **A twelfth pass redeemed the three coupon types `axis-i:283` says nobody redeems in dinars** -- a percentage
+  coupon's CAP, a free-delivery coupon's parcel and a first-order coupon's amount -- as six cases, sixteen data sets,
+  appended to the redemption class the row already names, so again no new test file and no CI declaration moved. The
+  cap is the one figure of a percentage coupon a currency can be wrong about, and the case already on the row lifts it
+  out of the way on purpose. **The two markets price a parcel from different tables**, by the design of H1-14,
+  measured off one stored `order_wise` row: the type in force reads `order_wise` inside the Saudi storefront and
+  `product_wise` inside the Kuwaiti one, so Saudi Arabia waives the 25 its cart's shipping method quotes and Kuwait
+  waives the 2.505 typed on the Kuwaiti product, with that platform-money 25 sitting unread in the dinar cart. **No
+  application file changed** here either; four mutations were measured, each killing its own cases by name -- the
+  H1-14 one killing the KUWAITI legs and no Saudi leg -- and each reversed to a byte-identical file. The row stays
+  CODED on its unchanged reason: the vendor and seller coupon tools are still not given the storefront's money. The
+  thirteen directories the net tool named ran green on the pushed head: **16,696 tests, 168,690 assertions,
+  0 failures, 354 skips**, with the four gates at exit 0.
+  Round 22 is open on `claude/r22-seven-keys-the-widest-family-left`. **"Merge when green" answered the merge question for
+  round 21 and nothing else** -- not the wording question, and not this round. Asked at the end of the tenth pass whether round
+  22 should be held on the branch or have a pull request prepared when it was ready, the owner answered **"Prepare PR when
+  ready"** (register section 0b). That authorizes opening ONE DRAFT pull request and nothing else: **round 22 still has no
+  merge approval of any kind.** That one pull request is open --
+  [231](https://github.com/fullstackfull/lavkoo/pull/231), draft, base `main` at
+  `d6ab662b8f709c93a2834729b406fd2e09ba1914`, auto-merge off, its head following the branch as later passes push -- and with
+  it section 0b's authorization is spent. Marking it ready for review, enabling auto-merge and merging it are three separate
+  decisions and none of them has been made.
+  **The round is now HELD, on the owner's word of 2026-12-15: "Hold round 22 here".** Asked at the end of the
+  twelfth pass whether to take the one writable item left in axis-i or stop, the owner stopped it. So the round ends
+  at twelve passes and head `1d12a02fdef9e9b47bfa0f2ac51033e21e4b0b2d`, and a session picking this branch up does
+  NOT start a thirteenth. **The hold is not a merge approval**, not permission to mark 231 ready for review, and not
+  permission to enable auto-merge: what the round waits on now is the owner's decision, and nothing in "hold"
+  creates one. The run on the held head:
+  **[49662615789](https://github.com/fullstackfull/lavkoo/actions/runs/49662615789)** completed at
+  2026-12-15T23:51:59Z: **62 jobs successful, 2 deliberately skipped, 1 failure**, and the one failure is
+  `Deployment overlay (artifact, deploys nothing)`. The four jobs that carry this round's new coupon cases all
+  passed, on real engines rather than only on the local SQLite net -- `Storefront tests, MySQL 8` and `Storefront
+  tests, MariaDB 11.4.2`, where `StorefrontCouponRedemptionTest` runs; `Fulfillment + security tests, MySQL 8`; and
+  `Strict-mode staff scope and platform tests, MariaDB 11.4.2`, where the two coupon-ownership classes ride by name.
+  The run's overall conclusion reads `failure` because of the overlay alone. **No tracker row was raised to MET on
+  it**: that is citation work, which needs each job read log by log, and the round is held.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,

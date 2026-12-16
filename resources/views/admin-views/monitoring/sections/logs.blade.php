@@ -36,7 +36,7 @@
             return translate('no_data');
         }
         return match (true) {
-            $minutes < 1 => translate('just_now'),
+            $minutes < 1 => translate('Just_now'),
             $minutes < 90 => round($minutes) . 'm ' . translate('ago'),
             $minutes < 2880 => round($minutes / 60) . 'h ' . translate('ago'),
             default => round($minutes / 1440) . 'd ' . translate('ago'),

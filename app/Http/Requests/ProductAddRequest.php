@@ -188,7 +188,7 @@ class ProductAddRequest extends Request
 
                         if ($digitalProductVariationCount == 0) {
                             $validator->errors()->add(
-                                'variation_error', translate('Digital_Product_variations_are_required') . '!'
+                                'variation_error', translate('Digital_Product_variations_are_required!')
                             );
                         }
 

@@ -61,7 +61,7 @@
                                          checkbox that is off sends nothing at all. --}}
                                     <div class="d-flex align-items-center justify-content-between gap-2 mb-20">
                                         <label class="form-label mb-0 text-capitalize" for="for_android-force-update">
-                                            {{ translate('force_customers_to_update') }} ({{ translate('android') }})
+                                            {{ translate('force_customers_to_update') }} ({{ translate('Android') }})
                                         </label>
                                         <input type="hidden" name="for_android[status]" value="0">
                                         <label class="switcher" for="for_android-force-update">
@@ -73,7 +73,7 @@
                                     </div>
                                     <div class="form-group">
                                         <div class="d-flex align-items-center gap-2 mb-2">
-                                            <label class="form-label mb-0 text-capitalize" for="">{{ translate('minimum_user_app_version_for_force_update') }} ({{ translate('android') }})
+                                            <label class="form-label mb-0 text-capitalize" for="">{{ translate('minimum_user_app_version_for_force_update') }} ({{ translate('Android') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
                                                       aria-label="{{ translate('define_the_minimum_Android_app_version_for_best_user_experience') .' '. translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app.') }}"
@@ -196,7 +196,7 @@
                                 <div class="bg-section rounded p-12 p-sm-20">
                                     <div class="form-group">
                                         <div class="d-flex align-items-center gap-2 mb-2">
-                                            <label class="form-label mb-0 text-capitalize" for="">{{ translate('minimum_Vendor_app_version') }} ({{ translate('android') }})
+                                            <label class="form-label mb-0 text-capitalize" for="">{{ translate('minimum_Vendor_app_version') }} ({{ translate('Android') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
                                                       aria-label="{{translate('define_the_minimum_Android_app_version_for_best_user_experience').'.'.translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app').'.'}}"
@@ -213,7 +213,7 @@
 
                                     <div class="">
                                         <div class="d-flex align-items-center gap-2 mb-2">
-                                            <label class="form-label mb-0 text-capitalize" for="">{{ translate('download_URL_For_Vendor_App') }}({{ translate('android') }})
+                                            <label class="form-label mb-0 text-capitalize" for="">{{ translate('download_URL_For_Vendor_App') }}({{ translate('Android') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
                                                       aria-label="{{ translate('add_the_Android_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app').'.' }}"
@@ -301,7 +301,7 @@
                                 <div class="bg-section rounded p-12 p-sm-20">
                                     <div class="form-group">
                                         <div class="d-flex align-items-center gap-2 mb-2">
-                                            <label class="form-label mb-0" for="">{{ translate('minimum_Deliveryman_App_Version') }} ({{ translate('android') }})
+                                            <label class="form-label mb-0" for="">{{ translate('minimum_Deliveryman_App_Version') }} ({{ translate('Android') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
                                                       aria-label="{{ translate('define_the_minimum_Android_app_version_for_best_user_experience').'.'.translate('if_a_user_still_do_not_have_it,_they_will_be_requested_a_force_app_update_when_they_opens_the_app').'.' }}"
@@ -317,7 +317,7 @@
                                     </div>
                                     <div class="">
                                         <div class="d-flex align-items-center gap-2 mb-2">
-                                            <label class="form-label mb-0" for="">{{ translate('download_URL_For_Deliveryman_App') }} ({{ translate('android') }})
+                                            <label class="form-label mb-0" for="">{{ translate('download_URL_For_Deliveryman_App') }} ({{ translate('Android') }})
                                                 <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                       data-bs-placement="right"
                                                       aria-label="{{translate('add_the_Android_app_download_URL_that_will_redirect_users_when_they_agree_to_update_the_app').'.' }}"

@@ -24,7 +24,7 @@
         </div>
         <div class="d-flex align-items-center gap-2 justify-content-between w-100">
             <div class="d-flex align-items-center justify-content-between">
-                <div class="minmax-xl-130px fs-14 title-semidark">{{ translate('Shipping Fee') }}</div>
+                <div class="minmax-xl-130px fs-14 title-semidark">{{ translate('shipping_Fee') }}</div>
                 <span class="title-semidark">:</span>
             </div>
             <div class="info-option2">

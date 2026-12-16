@@ -15,7 +15,7 @@
                        placeholder="{{ translate('checkout_page') }}">
             </div>
             <div class="col-md-4">
-                <label class="form-label fs-12 mb-1" for="journey-url">{{ translate('url') }}</label>
+                <label class="form-label fs-12 mb-1" for="journey-url">{{ translate('URL') }}</label>
                 <input id="journey-url" name="url" type="url" class="form-control form-control-sm" required
                        placeholder="https://">
             </div>
@@ -41,7 +41,7 @@
             <div class="k-table-wrap mt-3">
                 <table class="k-table k-table--compact">
                     <thead><tr>
-                        <th>{{ translate('name') }}</th><th>{{ translate('url') }}</th>
+                        <th>{{ translate('name') }}</th><th>{{ translate('URL') }}</th>
                         <th>{{ translate('expects') }}</th><th></th>
                     </tr></thead>
                     <tbody>

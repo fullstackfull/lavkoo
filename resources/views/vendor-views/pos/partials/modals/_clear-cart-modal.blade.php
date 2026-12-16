@@ -11,7 +11,7 @@
                     <img width="64" height="64" src="{{ dynamicAsset(path: 'public/assets/back-end/img/modal/clear-cart.png') }}" alt="">
                 </div>
                 <h3>{{ translate('Are_you_sure_you_want_to_clear_your_cart') }} ?</h3>
-                <p class="mb-30">{{ translate('This_action_will_permanently_remove_all_items_from_your_current_cart.') }}</p>
+                <p class="mb-30">{{ translate('This_action_will_permanently_remove_all_items_from_your_current_cart') }}</p>
                 <form action="{{ route('vendor.pos.clear-cart-ids') }}" method="GET">
                     @csrf
                     <div class="d-flex justify-content-center gap-3 pb-0">

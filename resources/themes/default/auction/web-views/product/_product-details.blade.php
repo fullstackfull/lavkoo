@@ -37,7 +37,7 @@
                                 <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill"
                                         data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home"
                                         aria-selected="true">
-                                    {{ translate('Overview') }}
+                                    {{ translate('overview') }}
                                 </button>
                             </li>
 
@@ -298,7 +298,7 @@
                                     </div>
                                     <div class="d-flex align-items-center gap-2 justify-content-between w-100">
                                         <div class="d-flex align-items-center justify-content-between">
-                                            <div class="minmax-sm-120px fs-14 title-semidark">{{ translate('Tax Rate') }}</div>
+                                            <div class="minmax-sm-120px fs-14 title-semidark">{{ translate('tax_rate') }}</div>
                                             <span class="title-semidark">:</span>
                                         </div>
                                         <h4 class="fs-14 m-0 title-clr fw-semibold">

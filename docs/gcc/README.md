@@ -1,7 +1,7 @@
 # Lavkoo GCC — Canonical Project Hub
 
 > Formerly discussed as **PharmacyKSA GCC**. Current canonical product name: **Lavkoo**.
-> Updated: 2026-12-14. Status: **rounds 14 to 20 are merged into `main` (`1a47e320`), round 21 is open on its own branch, `main`'s red on the previous head was one assertion that round 20 carries the fix for, and nothing is deployed or verified in production — the pilot server runs `698aa1e` of 2026-11-06, and G0 is open** (see [STATUS.md](./STATUS.md), section "What is true today", for the figures, the red and what the open gate means). The discovery-only wording of 2026-11-12 further down is historical.
+> Updated: 2026-12-15. Status: **rounds 14 to 21 are merged into `main` (`d6ab662b`), round 22 is open on its own branch, round 21 was merged on the owner's own answer of 2026-12-15 ("Merge when green", recorded as section 0a of [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md)) after a CI run read job by job on the head that merged, and nothing is deployed or verified in production — the pilot server runs `698aa1e` of 2026-11-06, and G0 is open** (see [STATUS.md](./STATUS.md), section "What is true today", for the figures, the red and what the open gate means). The discovery-only wording of 2026-11-12 further down is historical.
 
 ## Repositories (current)
 

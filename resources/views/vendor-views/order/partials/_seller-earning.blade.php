@@ -12,7 +12,7 @@
 
         <div class="d-grid gap-2 fs-12">
             <div class="d-flex justify-content-between">
-                <span>{{ translate('Items_total') }}</span>
+                <span>{{ translate('items_total') }}</span>
                 <span class="fw-semibold">{{ orderMoney(order: $order, amount: $sellerEarning['items']['price']) }}</span>
             </div>
 

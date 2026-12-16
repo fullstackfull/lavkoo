@@ -65,7 +65,7 @@
                 @php($sla = $list->slaFor($order))
                 @php($isCod = ($order->payment_method ?? '') === 'cash_on_delivery')
                 <x-sc.tr :href="route('seller.orders.show', $order->id)" :id="$order->id">
-                    <x-sc.td :sub="$order->order_type === 'POS' ? translate('pos') : translate('marketplace')">
+                    <x-sc.td :sub="$order->order_type === 'POS' ? translate('POS') : translate('marketplace')">
                         <span class="sc-code" style="color:var(--color-accent)">#{{ $order->id }}</span>
                     </x-sc.td>
                     <x-sc.td drop="sm" class="sc-muted sc-ts">{{ \App\Services\SellerCenter\Moment::stamp($order->created_at) }}</x-sc.td>
@@ -78,7 +78,7 @@
                         <x-sc.badge :status="$isCod ? 'cod' : 'card'" :label="$isCod ? translate('cod') : translate('card')" />
                     </x-sc.td>
                     <x-sc.td drop="md" class="sc-muted">
-                        {{ $order->order_type === 'POS' ? translate('pos') : translate('seller_fulfilled') }}
+                        {{ $order->order_type === 'POS' ? translate('POS') : translate('seller_fulfilled') }}
                     </x-sc.td>
                     <x-sc.td drop="xl" :sub="$order->deliveryMan->f_name ?? null">
                         {{ $order->shipping_type ? translate($order->shipping_type) : '—' }}

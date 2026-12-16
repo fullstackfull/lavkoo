@@ -69,7 +69,7 @@ class AdminMenuNamesRulesAndLegalApartTest extends AdminStorefrontScreenTestCase
         $page = $this->get(route('admin.settings.policies.index'))->assertOk()->getContent();
 
         $this->assertStringContainsString(e(translate('operating_rules')), (string) $page);
-        $this->assertStringNotContainsString(e(translate('platform_policies')), (string) $page, 'the screen still calls itself policies');
+        $this->assertStringNotContainsString(e(translate('Platform_Policies')), (string) $page, 'the screen still calls itself policies');
         $this->assertStringContainsString(
             e(translate('these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages_and_in_each_storefronts_legal_texts')),
             (string) $page,

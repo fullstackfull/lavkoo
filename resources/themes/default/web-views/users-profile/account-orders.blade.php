@@ -255,7 +255,7 @@
                                      src="{{theme_asset(path: "public/assets/front-end/img/icons/checked-circle.png")}}"
                                      alt="">
                             </div>
-                            <h6 class="mb-3 fs-18 fw-semibold">{{translate('Thank You For Your Purchase!')}}</h6>
+                            <h6 class="mb-3 fs-18 fw-semibold">{{translate('Thank_you_for_your_purchase!')}}</h6>
                             <p class="fs-14 title-semidark mb-30">
                                 {{ translate('We have received your order and will ship it shortly.') }}
                                 {{ translate('Your Order ID' . ($isPlural ? 's' : '')) }}

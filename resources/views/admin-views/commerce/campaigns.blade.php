@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Campaigns'))
+@section('title', translate('campaigns'))
 
 @section('content')
     <div class="content container-fluid">
@@ -68,9 +68,9 @@
                                             <td class="text-center">{{ $campaign->priority }}</td>
                                             <td class="text-center">
                                                 @if ($campaign->isLive())
-                                                    <span class="badge bg-warning">{{ translate('LIVE') }}</span>
+                                                    <span class="badge bg-warning">{{ translate('live') }}</span>
                                                 @elseif ($campaign->status === 'scheduled')
-                                                    <span class="badge bg-primary">{{ translate('UPCOMING') }}</span>
+                                                    <span class="badge bg-primary">{{ translate('Upcoming') }}</span>
                                                 @else
                                                     <span class="badge badge-soft-secondary">{{ translate($campaign->status) }}</span>
                                                 @endif

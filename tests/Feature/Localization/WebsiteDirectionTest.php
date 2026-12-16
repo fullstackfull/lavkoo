@@ -33,7 +33,7 @@ use Tests\Feature\Address\ApiAddressTestCase;
 class WebsiteDirectionTest extends ApiAddressTestCase
 {
     /** What the first line of each template of the website may say about the direction: the session value, or the variable of that session value. */
-    private const ACCEPTED_DIR_EXPRESSIONS = ["session()->get('direction') ?? 'ltr'", "session('direction')", '$direction'];
+    private const ACCEPTED_DIR_EXPRESSIONS = ["session()->get('direction') ?? 'ltr'", '$direction'];
 
     protected function setUp(): void
     {
@@ -141,13 +141,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
 
     public function test_every_template_of_the_website_that_opens_a_page_takes_its_direction_from_the_session(): void
     {
-        $templates = [];
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('themes'), FilesystemIterator::SKIP_DOTS)) as $file) {
-            if ($file->isFile() && str_ends_with($file->getFilename(), '.blade.php') && str_contains((string) file_get_contents($file->getPathname()), '<html')) {
-                $templates[substr($file->getPathname(), strlen(base_path()) + 1)] = (string) file_get_contents($file->getPathname());
-            }
-        }
-        ksort($templates);
+        $templates = $this->templatesOfTheWebsiteThatOpenAPage();
 
         $this->assertSame([
             'resources/themes/default/auction/layouts/auction-app.blade.php',
@@ -161,8 +155,175 @@ class WebsiteDirectionTest extends ApiAddressTestCase
             $this->assertSame(1, preg_match('/<html\b[^\n]*?\sdir="\{\{\s*(?<expression>.+?)\s*\}\}"/', $source, $match), "{$file} has no dir written from the session");
             $this->assertContains($match['expression'], self::ACCEPTED_DIR_EXPRESSIONS, "{$file} decides its direction by something else than the session value");
             if ($match['expression'] === '$direction') {
-                $this->assertStringContainsString("\$direction = Session::get('direction');", $source, "{$file} takes its direction from something else than the session value");
+                $this->assertStringContainsString("\$direction = Session::get('direction') ?? 'ltr';", $source, "{$file} takes its direction from something else than the session value");
             }
         }
+    }
+
+    /**
+     * Every file that puts the visitor's language into the session. The direction belongs with it, because `getDefaultLanguage()` fills
+     * both only on the branch where the session holds NO language: once `local` is set, it returns early and never looks at the direction
+     * again. So a writer that sets the language and leaves the direction behind leaves it behind for the rest of the visit.
+     */
+    private const WRITERS_OF_THE_SESSION_LANGUAGE = [
+        'Modules/Blog/app/Services/Frontend/FrontendBlogService.php' => 'the blog page, from its ?locale= parameter',
+        'app/Http/Controllers/Seller/PreferencesController.php' => 'the seller panel top-bar EN / ar switch',
+        'app/Http/Controllers/SharedController.php' => 'the website language switch, POST /change-language',
+        'app/Utils/Helpers.php' => 'Helpers::language_code(), the default language of the list',
+        'app/Utils/language.php' => 'getDefaultLanguage(), the default language of the list',
+    ];
+
+    /**
+     * The one writer that deliberately does not touch the direction, with its reason. A notification is not a page: `MessageLanguage::write`
+     * binds `session('local')` for the length of one message so `translate()` writes it in the recipient's language, and puts back what was
+     * there before -- after a failure as well. Writing a direction there would hand the visitor who happened to trigger the message the
+     * recipient's reading direction.
+     */
+    private const WRITERS_THAT_DELIBERATELY_LEAVE_THE_DIRECTION_ALONE = [
+        'app/Services/Notification/MessageLanguage.php' => 'binds one message\'s language and puts the visitor\'s back; a message has no page to lay out',
+    ];
+
+    /** The blog page is reachable, and its ?locale= parameter is matched against getLanguageCode() of each entry's code. */
+    private function openTheBlogToVisitors(): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'blog_feature_active_status'], ['value' => 1]);
+        Cache::flush();
+    }
+
+    public function test_the_blog_language_switch_leaves_a_direction_behind_it_as_the_website_switch_does(): void
+    {
+        $this->setLanguageList(['en' => ['direction' => 'ltr'], 'sa' => ['direction' => 'rtl'], 'bd' => []]);
+        $this->openTheBlogToVisitors();
+
+        $this->postJson('/change-language', ['language_code' => 'sa'])->assertOk();
+        $this->assertSame('rtl', session('direction'), 'the website switch did not put Arabic right-to-left');
+
+        $this->get('/blog?locale=' . getLanguageCode('bd'));
+
+        $this->assertSame('bd', session('local'), 'the blog page did not take the language its locale parameter named');
+        $this->assertSame(
+            'ltr',
+            session('direction'),
+            'the blog page took the language of an entry that names no direction and left the previous language\'s direction in the session'
+        );
+    }
+
+    /**
+     * End to end, and held up by two independent things: the blog page now writing a direction, and the maintenance template now having
+     * something to fall back on. Either alone keeps this green, which is why each has a test of its own beside this one.
+     */
+    public function test_a_page_after_the_blog_language_switch_still_opens_with_a_direction(): void
+    {
+        $this->setLanguageList(['en' => ['direction' => 'ltr'], 'bd' => []]);
+        $this->openTheBlogToVisitors();
+
+        $this->get('/blog?locale=' . getLanguageCode('bd'));
+
+        $this->assertSame('bd', session('local'), 'the blog page did not take the language its locale parameter named');
+        $this->assertSame('ltr', $this->directionOfThePage(), 'a page opened after the blog switch has no direction of its own');
+    }
+
+    /**
+     * The state the audit probe of 2026-11-29 found and no test exercised: a session that holds a language and no direction.
+     * `getDefaultLanguage()` returns early on the branch where `local` is set, so nothing fills the direction for the rest of the visit,
+     * and the page is left to its template. Two of the five templates had nothing to fall back on and rendered `dir=""`.
+     */
+    public function test_a_page_opens_left_to_right_for_a_session_that_holds_a_language_and_no_direction(): void
+    {
+        $this->setLanguageList(['en' => ['direction' => 'ltr'], 'sa' => ['direction' => 'rtl', 'default' => true]]);
+
+        $this->withSession(['local' => 'sa']);
+
+        $this->assertSame('sa', getDefaultLanguage(), 'the language of the session was not the one read back');
+        $this->assertNull(session('direction'), 'this case needs a session that holds a language and no direction');
+        $this->assertSame('ltr', $this->directionOfThePage(), 'the page rendered a dir that is not a direction');
+    }
+
+    public function test_the_blog_language_switch_takes_the_direction_of_an_entry_that_names_one(): void
+    {
+        $this->setLanguageList(['en' => ['direction' => 'ltr'], 'sa' => ['direction' => 'rtl']]);
+        $this->openTheBlogToVisitors();
+
+        $this->get('/blog?locale=' . getLanguageCode('sa'));
+
+        $this->assertSame('sa', session('local'));
+        $this->assertSame('rtl', session('direction'));
+        $this->assertSame('rtl', $this->directionOfThePage());
+    }
+
+    public function test_every_writer_of_the_session_language_writes_its_direction_in_the_same_breath(): void
+    {
+        $writers = [];
+        foreach ([...array_keys(self::WRITERS_OF_THE_SESSION_LANGUAGE), ...array_keys(self::WRITERS_THAT_DELIBERATELY_LEAVE_THE_DIRECTION_ALONE)] as $file) {
+            $this->assertFileExists(base_path($file), "a writer this census names is not in the tree: {$file}");
+        }
+
+        foreach (['app', 'Modules'] as $directory) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path($directory), FilesystemIterator::SKIP_DOTS)) as $file) {
+                if (!$file->isFile() || !str_ends_with($file->getFilename(), '.php')) {
+                    continue;
+                }
+                $source = (string) file_get_contents($file->getPathname());
+                if (preg_match('/(?:->|::)put\(\s*(?<quote>[\'"])local\g{quote}\s*,/', $source) === 1) {
+                    $writers[] = substr($file->getPathname(), strlen(base_path()) + 1);
+                }
+            }
+        }
+        sort($writers);
+
+        $census = array_values(array_unique([...array_keys(self::WRITERS_OF_THE_SESSION_LANGUAGE), ...array_keys(self::WRITERS_THAT_DELIBERATELY_LEAVE_THE_DIRECTION_ALONE)]));
+        sort($census);
+
+        $this->assertSame(
+            $census,
+            $writers,
+            'a file writes the visitor\'s language into the session and this census does not know it'
+        );
+
+        foreach (array_keys(self::WRITERS_OF_THE_SESSION_LANGUAGE) as $file) {
+            $this->assertSame(
+                1,
+                preg_match('/(?:->|::)put\(\s*(?<quote>[\'"])direction\g{quote}\s*,/', (string) file_get_contents(base_path($file))),
+                "{$file} writes the visitor's language into the session and never writes the direction of it"
+            );
+        }
+    }
+
+    public function test_no_template_of_the_website_opens_a_page_whose_direction_can_be_nothing_at_all(): void
+    {
+        foreach ($this->templatesOfTheWebsiteThatOpenAPage() as $file => $source) {
+            $this->assertSame(1, preg_match('/<html\b[^\n]*?\sdir="\{\{\s*(?<expression>.+?)\s*\}\}"/', $source, $match), "{$file} has no dir at all");
+
+            $expression = $match['expression'];
+            if (str_starts_with($expression, '$')) {
+                $this->assertSame(
+                    1,
+                    preg_match('/\\' . $expression . '\s*=\s*Session::get\(\s*\'direction\'\s*\)\s*\?\?\s*\'ltr\';/', $source),
+                    "{$file} writes its dir from {$expression}, which is the session value with nothing to fall back on"
+                );
+                $this->assertSame(
+                    1,
+                    preg_match('/\$lang\s*=\s*getDefaultLanguage\(\);(?:.*\n)*?\s*\\' . $expression . '\s*=\s*Session::get/', $source),
+                    "{$file} reads the session direction before getDefaultLanguage(), which is what puts one there"
+                );
+                continue;
+            }
+
+            $this->assertStringContainsString("?? 'ltr'", $expression, "{$file} opens with a dir that is empty whenever the session holds no direction");
+        }
+    }
+
+    /** @return array<string, string> the source of each template of the website that opens a page, by repository-relative path */
+    private function templatesOfTheWebsiteThatOpenAPage(): array
+    {
+        $templates = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('themes'), FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->isFile() && str_ends_with($file->getFilename(), '.blade.php') && str_contains((string) file_get_contents($file->getPathname()), '<html')) {
+                $templates[substr($file->getPathname(), strlen(base_path()) + 1)] = (string) file_get_contents($file->getPathname());
+            }
+        }
+        ksort($templates);
+
+        return $templates;
     }
 }

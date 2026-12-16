@@ -88,7 +88,7 @@
                                 1 => translate('poor'),
                                 2 => translate('average'),
                                 3 => translate('good'),
-                                4 => translate('very_good'),
+                                4 => translate('very_Good'),
                                 default => translate('excellent'),
                             };
                         ?>

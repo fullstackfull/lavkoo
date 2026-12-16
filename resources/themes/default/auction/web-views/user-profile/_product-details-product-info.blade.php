@@ -1,6 +1,6 @@
 <div class="p-15px card border-0 shadow-sm rounded">
     <div class="fs-14 fw-semibold title-clr">
-        {{ translate('Product Info') }}
+        {{ translate('product_Info') }}
     </div>
     <div>
 
@@ -24,7 +24,7 @@
             <div class="d-flex align-items-center gap-2 justify-content-between w-100 border-bottom py-12px">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="minmax-xs-100px fs-14 title-semidark d-flex align-items-center gap-1">
-                        {{ translate('Item condition') }}
+                        {{ translate('Item_Condition') }}
                         <span class="mx-1" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ translate('Indicates_the_physical_condition_of_this_item,_e.g.,_new,_used,_or_refurbished.') }}">
                             <i class="fi fi-sr-info text-light-gray fs-12"></i>
                         </span>

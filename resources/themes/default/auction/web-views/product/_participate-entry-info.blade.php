@@ -52,7 +52,7 @@
                     {{ translate('Go Back')}}
                 </a>
                 <h1 class="modal-title fs-18 fw-semibold title-clr text-center pe-4">
-                    {{ translate('Choose Payment Method') }}
+                    {{ translate('choose_Payment_Method') }}
                 </h1>
                 <div></div>
                 <button type="button" class="position-absolute top-0 inset-inline-end-0 m-2 btn p-0 text-light-gray bg-secondary rounded-circle d-center w-35px h-35px min-w-35px" data-bs-dismiss="modal" aria-label="Close">
@@ -143,7 +143,7 @@
                                     <input type="radio" id="auction_pay_offline" name="payment_method"
                                            class="form-check-input form-check-input_theme" value="offline_payment">
                                     <label for="auction_pay_offline" class="fw-bold fs-14 title-clr mb-0">
-                                        {{ translate('Pay Offline') }}
+                                        {{ translate('Pay_offline') }}
                                     </label>
                                 </span>
                                 <div data-toggle="tooltip" title="{{ translate('for_offline_payment_options,_please_follow_the_steps_below') }}">
@@ -169,7 +169,7 @@
                     @if(isset($digital_payment) && $digital_payment['status'] == 1 && count($payment_gateways_list) > 0)
                         <div class="border rounded p-3">
                             <div class="d-flex flex-column gap-xxl-4 gap-3">
-                                <h6 class="fw-bold fs-14 title-clr mb-0">{{ translate('Pay Via Online') }}</h6>
+                                <h6 class="fw-bold fs-14 title-clr mb-0">{{ translate('Pay_via_online') }}</h6>
                                 @foreach($payment_gateways_list as $payment_gateway)
                                     @php
                                         $additionalData = $payment_gateway['additional_data'] != null ? json_decode($payment_gateway['additional_data']) : [];
@@ -245,4 +245,4 @@
 <span id="auction-entry-i18n" class="d-none"
       data-processing="{{ translate('Processing') }}"
       data-default-error="{{ translate('Something went wrong. Please try again.') }}"
-      data-select-payment-method="{{ translate('Please select a payment method.') }}"></span>
+      data-select-payment-method="{{ translate('please_select_a_payment_method') }}"></span>
