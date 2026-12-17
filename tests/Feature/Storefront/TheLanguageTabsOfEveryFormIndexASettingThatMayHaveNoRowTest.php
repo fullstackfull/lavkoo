@@ -18,9 +18,10 @@ use Tests\TestCase;
  * out of the `pnc_language` business setting. Thirty-one sites read it; twenty-eight then index `[0]` or walk the answer.
  *
  * `getWebConfig()` answers NULL for a row an installation has not saved yet, and `pnc_language` is written only by the Languages
- * screen, so a shop that has never opened that screen has no row. `$languages[0]` on null raises E_WARNING "Trying to access array
- * offset on value of type null", which the framework's error handler turns into an ErrorException: a 500 on the first form an
- * administrator opens, and on every one of the twenty-eight.
+ * screen, so a shop that has never opened that screen has no row. `$languages[0]` on null raises E_WARNING -- "Trying to access
+ * array offset on value of type null" on PHP 8.2, shortened to "on null" in 8.3, and this repository is tested on both -- which
+ * the framework's error handler turns into an ErrorException: a 500 on the first form an administrator opens, and on every one
+ * of the twenty-eight.
  *
  * Three shapes were written, and none of them is a guard:
  *   - `?? null` at twenty-two sites, which READS as one and is a no-op: the accessor already answers null.
@@ -108,7 +109,7 @@ final class TheLanguageTabsOfEveryFormIndexASettingThatMayHaveNoRowTest extends 
         });
 
         $this->assertSame(E_WARNING, $number);
-        $this->assertStringContainsString('array offset on null', $message);
+        $this->assertMatchesRegularExpression('/^Trying to access array offset on (value of type )?null$/', $message);
     }
 
     public function test_the_fallback_twenty_two_of_them_wrote_changes_nothing(): void
