@@ -87,12 +87,14 @@ class TheBlogAdminWritesSayWhenThereIsNoSuchPostTest extends TestCase
         $this->buildBlogSchema();
 
         // `Blog::boot()`'s `saved` hook writes here whenever `image` or `draft_image` is dirty, which clearing a draft makes it.
+        // Production's shape, from `database/migrations/2024_05_30_101603_create_storages_table.php`: only `key` may be empty,
+        // and `data_id` is a string of 100, not an integer.
         Schema::create('storages', function (Blueprint $table): void {
             $table->id();
-            $table->string('data_type')->nullable();
-            $table->unsignedBigInteger('data_id')->nullable();
+            $table->string('data_type');
+            $table->string('data_id', 100)->index();
             $table->string('key')->nullable();
-            $table->string('value')->nullable();
+            $table->string('value')->index();
             $table->timestamps();
         });
 
