@@ -70,6 +70,30 @@ class VendorReviewOwnershipTest extends VendorPanelTestCase
         $this->assertSame(0, $this->statusOf(self::OWN_REVIEW));
     }
 
+    /**
+     * A switch has two states, and a third is not a request this application answers.
+     *
+     * `updateStatus(string|int $id, string|int $status)` handed the segment straight to `reviewRepo->update(data: ['status' => $status])`
+     * with nothing asking what it was, as its coupon counterparts on both panels did. `reviews.status` is a numeric column, so a word is
+     * an `Incorrect integer value` on MySQL in strict mode and a stored string on SQLite. The route now names the two values a switch
+     * has, which is the same refusal here, on the vendor's coupon switch, and on the admin's.
+     */
+    #[DataProvider('whatIsNotAStatus')]
+    public function test_the_switch_refuses_a_status_that_is_not_one_of_the_two(string $status): void
+    {
+        $this->signInAs(self::SELLER);
+
+        $this->getJson('/vendor/reviews/update-status/' . self::OWN_REVIEW . '/' . $status)->assertNotFound();
+
+        $this->assertSame(0, $this->statusOf(self::OWN_REVIEW));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function whatIsNotAStatus(): array
+    {
+        return ['a word' => ['banana'], 'a third state' => ['2'], 'a negative' => ['-1'], 'a number with a tail' => ['0abc']];
+    }
+
     public function test_a_seller_cannot_reply_to_another_sellers_review(): void
     {
         $response = $this->signInAs(self::SELLER)->post('/vendor/reviews/add-review-reply', ['review_id' => self::OTHER_SELLERS_REVIEW, 'reply_text' => 'Spam from another seller']);

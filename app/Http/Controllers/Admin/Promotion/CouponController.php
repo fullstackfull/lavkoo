@@ -177,13 +177,16 @@ class CouponController extends BaseController
      * says of itself -- and a number with no row flipped nothing; both were answered `coupon_status_updated`. The screen itself is a GET form, so
      * its refusal is a toast and the way back; the `ajax()` arm, which no view in the tree reaches, answers 404 as the vendor twin does.
      *
-     * The value written is unchanged: `$request->get('status', 0)` reads the query the form sends and not the route's own `{status}` segment, which
-     * nothing here reads. For every click the two agree -- the list builds the action with the new status in the path and submits a checkbox that
-     * carries 1 only when the coupon is being turned on -- so a hand-typed URL that says 1 writing 0 is a separate defect, filed and not fixed here.
+     * The value written is the route's own `{status}` segment, taken as a parameter the way the vendor twin takes it. It was `$request->get('status',
+     * 0)`, and `Request::get()` reads attributes, then query, then body -- Laravel writes route parameters into none of the three -- so the segment
+     * was never read and `coupon/status/7/1` with no query disabled coupon 7 while its own URL said enable. (`$request['id']` read the id only
+     * because `Request::__get` falls back to `route($key)`.) The screen hid it: the list builds the action with the new status in the path AND
+     * submits a checkbox carrying 1 only when the coupon is being turned on, so for a real click the two always agreed. The route now bounds the
+     * segment to `0|1`, as both vendor switches now do, so anything else is a router 404 before this runs and no unbounded value reaches the column.
      */
-    public function updateStatus(Request $request): JsonResponse|RedirectResponse
+    public function updateStatus(Request $request, string|int $id, string|int $status): JsonResponse|RedirectResponse
     {
-        if (!$this->couponRepo->getFirstWhere(params: ['id' => $request['id'], 'added_by' => 'admin'])) {
+        if (!$this->couponRepo->getFirstWhere(params: ['id' => $id, 'added_by' => 'admin'])) {
             if ($request->ajax()) {
                 return response()->json([
                     'status' => 0,
@@ -194,7 +197,7 @@ class CouponController extends BaseController
             return back();
         }
 
-        $this->couponRepo->update(id: $request['id'], data: ['status' => $request->get('status', 0)]);
+        $this->couponRepo->update(id: $id, data: ['status' => $status]);
         if ($request->ajax()) {
             return response()->json([
                 'status' => 1,

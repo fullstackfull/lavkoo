@@ -229,7 +229,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
             Route::group(['prefix' => 'reviews', 'as' => 'reviews.'], function () {
                 Route::controller(ReviewController::class)->group(function () {
                     Route::get(Review::INDEX[URI], 'index')->name('index');
-                    Route::get(Review::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->name('update-status');
+                    Route::get(Review::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('update-status');
                     Route::get(Review::EXPORT[URI], 'exportList')->name('export');
                     Route::post(Review::REVIEW_REPLY[URI], 'addReviewReply')->name('add-review-reply');
                 });
@@ -241,7 +241,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::post(Coupon::ADD[URI], 'add')->name('add');
                     Route::get(Coupon::UPDATE[URI] . '/{id}', 'getUpdateView')->name('update');
                     Route::post(Coupon::UPDATE[URI] . '/{id}', 'update');
-                    Route::get(Coupon::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->name('update-status');
+                    Route::get(Coupon::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('update-status');
                     Route::delete(Coupon::DELETE[URI] . '/{id}', 'delete')->name('delete');
                     Route::get(Coupon::QUICK_VIEW[URI], 'getQuickView')->name('quick-view');
                     Route::get(Coupon::EXPORT[URI], 'exportList')->name('export');

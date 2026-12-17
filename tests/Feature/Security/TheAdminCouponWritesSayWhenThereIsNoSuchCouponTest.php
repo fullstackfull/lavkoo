@@ -39,10 +39,12 @@ use Tests\TestCase;
  * 422. The switch is a plain GET form, so its own refusal is a toast and a redirect back; the `$request->ajax()` arm no view in the tree reaches
  * answers 404, as the vendor twin does.
  *
- * Measured and deliberately left alone: the switch's route declares `status/{id}/{status}` and the controller never reads that parameter -- it takes
- * the value from `$request->get('status', 0)`, which reads the query and not the route. The list builds the action with the new status in the path AND
- * submits a checkbox named `status` that carries 1 only when the coupon is being turned on, so the two always agree for every click; a hand-typed URL
- * that says 1 writes 0. That is a separate defect of a separate kind and is filed, not fixed here.
+ * The switch's route declares `status/{id}/{status}` and the controller did not read that parameter: it took the value from `$request->get('status',
+ * 0)`, which reads attributes, then query, then body, and Laravel writes route parameters into none of the three. The list builds the action with the
+ * new status in the path AND submits a checkbox named `status` carrying 1 only when the coupon is being turned on, so for every real click the two
+ * agreed and the screen hid it; a hand-typed `coupon/status/7/1` wrote 0. The method now takes `{id}` and `{status}` as parameters, the shape the
+ * vendor twin has always had, and the route bounds the segment to `0|1` -- as both vendor switches now do, those three being the only write routes in
+ * the tree that carry a `{status}` -- so a word, a third state or a negative is a router 404 before any controller runs.
  */
 class TheAdminCouponWritesSayWhenThereIsNoSuchCouponTest extends TestCase
 {
@@ -100,7 +102,8 @@ class TheAdminCouponWritesSayWhenThereIsNoSuchCouponTest extends TestCase
 
     /**
      * The request the switch of the list sends: a GET form whose action carries the new status in the path and whose checkbox carries it again,
-     * as `status=1`, only when the coupon is being turned on.
+     * as `status=1`, only when the coupon is being turned on. The query is what the controller used to read and now ignores; it is still sent
+     * here, because that is what a browser sends and the screen has to keep working.
      */
     private function switchTo(int $couponId, int $status): TestResponse
     {
@@ -253,5 +256,63 @@ class TheAdminCouponWritesSayWhenThereIsNoSuchCouponTest extends TestCase
 
         $this->assertSame(expected: ['error'], actual: $this->toastTypes());
         $this->assertSame(expected: $before, actual: $this->storedCoupons());
+    }
+
+    // ---- the status the route names ----
+
+    /**
+     * The switch writes the status its own URL says, with nothing in the query.
+     *
+     * `$request->get('status', 0)` reads Symfony's attributes, then the query, then the body, and Laravel puts route parameters in none
+     * of the three -- `Router::substituteBindings` sets only a route RESOLVER on the request (Router.php:795). `$request['id']` resolved
+     * because `Request::__get` falls back to `$this->route($key)` (Request.php:839); `get()` has no such fallback. So the `{status}` the
+     * route declares was never read, and `GET admin/coupon/status/{id}/1` with no query DISABLED the coupon -- the opposite of what its
+     * own URL says, and the opposite of what the vendor twin does with the same URL.
+     */
+    #[DataProvider('theTwoStatesASwitchHas')]
+    public function test_the_switch_writes_the_status_its_own_route_names(int $status): void
+    {
+        $couponId = $this->couponId('PLATFORM');
+        DB::table('coupons')->where('id', $couponId)->update(['status' => $status === 1 ? 0 : 1]);
+
+        $this->from(route('admin.coupon.add'))->get(route('admin.coupon.status', [$couponId, $status]))
+            ->assertRedirect(route('admin.coupon.add'));
+
+        $this->assertSame(expected: ['success'], actual: $this->toastTypes());
+        $this->assertSame(
+            expected: $status,
+            actual: (int) DB::table('coupons')->where('id', $couponId)->value('status'),
+        );
+    }
+
+    /** @return array<string, array{int}> */
+    public static function theTwoStatesASwitchHas(): array
+    {
+        return ['turned off' => [0], 'turned on' => [1]];
+    }
+
+    /**
+     * A switch has two states, and a third is not a request this application answers.
+     *
+     * Both panels handed the value straight to `couponRepo->update(data: ['status' => ...])` with nothing asking what it was. Every test
+     * fixture declares the column numeric -- boolean in five and integer in three -- so a word is an `Incorrect integer value` on MySQL
+     * in strict mode and a stored string on SQLite. The route itself now names the two values, so the refusal is the router's and is the
+     * same on both panels and on the vendor's review switch, which had the same open write.
+     */
+    #[DataProvider('whatIsNotAStatus')]
+    public function test_the_switch_refuses_a_status_that_is_not_one_of_the_two(string $status): void
+    {
+        $couponId = $this->couponId('PLATFORM');
+        $before = $this->storedCoupons();
+
+        $this->from(route('admin.coupon.add'))->get('/admin/coupon/status/' . $couponId . '/' . $status)->assertNotFound();
+
+        $this->assertSame(expected: $before, actual: $this->storedCoupons());
+    }
+
+    /** @return array<string, array{string}> */
+    public static function whatIsNotAStatus(): array
+    {
+        return ['a word' => ['banana'], 'a third state' => ['2'], 'a negative' => ['-1'], 'nothing at all' => ['0abc']];
     }
 }

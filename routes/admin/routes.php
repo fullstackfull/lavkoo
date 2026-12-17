@@ -1052,7 +1052,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('quick-view-details', 'quickView')->name('quick-view-details');
             Route::get('update/{id}', 'getUpdateView')->name('update');
             Route::post('update/{id}', 'update');
-            Route::get('status/{id}/{status}', 'updateStatus')->name('status');
+            Route::get('status/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('status');
             Route::post('bulk-status', 'bulkStatus')->name('bulk-status');
             Route::post('ajax-get-vendor', 'getVendorList')->name('ajax-get-vendor');
             Route::delete('delete/{id}', 'delete')->name('delete');
