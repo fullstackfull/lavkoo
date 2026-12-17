@@ -71,9 +71,27 @@ class DeliveryManController extends Controller
         return view('admin-views.delivery-man.index', compact('telephoneCodes'));
     }
 
+    /**
+     * Turn one in-house delivery man on or off, or refuse if this screen has no such man.
+     *
+     * The toggle took the id straight to `DeliveryManRepository::update()`, which reads `->find($id)->update(...)`: an
+     * id no row matches was a fatal on null, and an id belonging to a SELLER's delivery man was flipped from the
+     * platform operator's screen. Neither is reachable by clicking -- `index()` lists `['seller_id' => 0]` and
+     * `admin-views.delivery-man.list` is the only caller of this route -- but a crafted POST reaches both, and the
+     * screen is the operator's, so the clause its own list and its own `update()` already read by belongs here too.
+     *
+     * `Vendor\DeliveryMan\DeliveryManController::updateStatus` answers `response()->json([], 404)` for a man that is
+     * not its seller's; this is the same refusal with the sentence the admin's JSON already carries for the happy
+     * path. `delivery_man_not_found` resolves in all seven locales, so no new word enters the application.
+     */
     public function updateStatus(Request $request): JsonResponse
     {
-        $this->deliveryManRepo->update(id: $request['id'], data: ['is_active' => $request->get('status', 0)]);
+        $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $request['id'], 'seller_id' => 0]);
+        if (!$deliveryMan) {
+            return response()->json(['message' => translate('delivery_man_not_found')], 404);
+        }
+
+        $this->deliveryManRepo->update(id: $deliveryMan['id'], data: ['is_active' => $request->get('status', 0)]);
         return response()->json(['message' => translate("status_updated_successfully")], 200);
     }
 
@@ -103,9 +121,23 @@ class DeliveryManController extends Controller
         );
     }
 
-    public function getUpdateView($id): View
+    /**
+     * The edit form of one in-house delivery man, or a refusal if there is no such man on this screen.
+     *
+     * The row was handed to the view whatever the lookup answered, null included, and `admin-views.delivery-man.edit`
+     * reads `$deliveryMan['id']` on its first line to build the form's action, so a stale link or a hand-edited
+     * address bar was a 500 on a GET. The read was also unscoped where the POST it submits to is not: `update()`
+     * below reads `['id' => $id, 'seller_id' => 0]`, so the form could render a seller's man and then be refused on
+     * save. Same clause, same screen, same family as 49fb9186 and card #300.
+     */
+    public function getUpdateView($id): View|RedirectResponse
     {
-        $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $id]);
+        $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $id, 'seller_id' => 0]);
+        if (!$deliveryMan) {
+            ToastMagic::error(translate('delivery_man_not_found') . '!');
+            return redirect()->route('admin.delivery-man.list');
+        }
+
         $telephoneCodes = TELEPHONE_CODES;
         return view('admin-views.delivery-man.edit', compact('deliveryMan', 'telephoneCodes'));
     }
@@ -122,6 +154,13 @@ class DeliveryManController extends Controller
     public function update(DeliveryManUpdateRequest $request, $id, DeliveryManService $deliveryManService): JsonResponse
     {
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $id, 'seller_id' => 0]);
+        // The clause above is this screen's, and nothing acted on its answer: `$deliveryMan['id']` below and
+        // `$deliveryMan['image']` further down are both read on null, so an id outside it was a 500 rather than the
+        // refusal the vendor's twin has carried since its own ownership fix. Fail closed, in that twin's words.
+        if (!$deliveryMan) {
+            return response()->json(['errors' => translate('delivery_man_not_found')], 404);
+        }
+
         $deliveryManExists = $this->deliveryManRepo->getFirstWhere(params: ['phone' => $request['phone'], 'country_code' => $request['country_code']]);
 
         if (isset($deliveryManExists) && $deliveryManExists['id'] != $deliveryMan['id']) {
@@ -138,9 +177,27 @@ class DeliveryManController extends Controller
     }
 
 
+    /**
+     * Remove one in-house delivery man, or refuse if this screen has no such man.
+     *
+     * `DeliveryManService::deleteImages(object $deliveryMan)` does not take null, so an id no row matches was a
+     * TypeError -- a 500 raised in the line before the delete it was asked for. The read was unscoped as well, so a
+     * crafted POST deleted a SELLER's delivery man, together with their uploaded identity images, from the platform
+     * operator's screen; `admin-views.delivery-man.list`, the only caller of this route, is built with
+     * `['seller_id' => 0]`, so the clause takes away nothing an operator can reach by clicking.
+     *
+     * Both halves are what `Vendor\DeliveryMan\DeliveryManController::delete` already does, in the same key. The
+     * service's signature stays non-nullable on purpose: a null man is the caller's mistake, and the type is what
+     * caught it.
+     */
     public function delete(Request $request, DeliveryManService $deliveryManService): RedirectResponse
     {
-        $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $request['id']]);
+        $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $request['id'], 'seller_id' => 0]);
+        if (!$deliveryMan) {
+            ToastMagic::error(translate('delivery_man_not_found') . '!');
+            return back();
+        }
+
         $deliveryManService->deleteImages(deliveryMan: $deliveryMan);
         $deliveryMan->delete();
         ToastMagic::success(translate('Delivery_man_removed'));
