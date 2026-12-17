@@ -259,6 +259,8 @@ class OrderEditController extends BaseController
         return response()->json([
             'status' => $result['status'],
             'message' => $result['message'],
+            // `.submit-button-text` is relabelled from this answer by both panels' order-edit script, which are copies of one file; only the admin's handler sent the word.
+            'submit_button_text' => translate("Update_to_cart"),
             'product_list_view' => view("vendor-views.order.partials.offcanvas._edit-order-products-list", [
                 'order' => $order,
                 'orderProductsSession' => $orderSession,

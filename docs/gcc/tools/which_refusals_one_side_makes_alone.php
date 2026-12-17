@@ -82,15 +82,19 @@ function methodsOf(string $file): array
 }
 
 /**
- * The words this method can answer with: every `translate('...')` key in its body, which is how a refusal is written here.
+ * The words this method can answer with: every `translate('...')` or `translate("...")` key in its body, which is how a refusal is written here.
+ *
+ * Both quote styles, because the tree uses both: reading only the single-quoted ones made `Deliveryman/DeliveryManController::updateStatus`,
+ * whose one sentence is `translate("status_updated_successfully")`, read as a method that says nothing at all. Measured when the second style
+ * was added: two rows, not the flood across every pair that this note used to predict.
  *
  * @return list<string>
  */
 function wordsOf(string $body): array
 {
-    preg_match_all("/translate\(\s*'([^']+)'/", $body, $matches);
+    preg_match_all('/translate\(\s*([\'"])([^\'"]+)\1/', $body, $matches);
 
-    return array_values(array_unique($matches[1]));
+    return array_values(array_unique($matches[2]));
 }
 
 /**

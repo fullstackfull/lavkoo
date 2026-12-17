@@ -102,12 +102,27 @@ class OrderEditController extends BaseController
         // TODO: Implement index() method.
     }
 
+    /**
+     * The order an edit works on. The seller's twin, `sellerOwnedOrderOrFail`, refuses an order that is not theirs or is not there at all with a
+     * 404; the admin may work on any order, but an `order_id` that names none is the same refusal. Every one of these seven handlers hands what
+     * it read to `OrderEditService` and `generateEditOrderSummary`, whose own `$order` is typed `object|array`, so a null was a TypeError and a
+     * 500 on all seven -- and the product search read `$order['seller_is']` off it before that.
+     *
+     * @param array<int, string> $relations
+     */
+    private function orderOrFail(int|string|null $orderId, array $relations = [])
+    {
+        $order = $this->orderRepo->getFirstWhere(params: ['id' => $orderId], relations: $relations);
+        abort_if(!$order, 404);
+
+        return $order;
+    }
     public function getSearchEditOrderProductsView(Request $request): JsonResponse
     {
         $orderId = $request['order_id'] ?? null;
         $searchValue = $request['searchValue'] ?? null;
 
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']]);
+        $order = $this->orderOrFail($request['order_id']);
 
         $filters = [
             'added_by' => $order['seller_is'] == 'admin' ? 'in_house' : $order['seller_is'],
@@ -142,7 +157,7 @@ class OrderEditController extends BaseController
     public function getEditOrderProductModalView(Request $request): JsonResponse
     {
         $productSubtotal = $cartItems['productSubtotal'] ?? 0;
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']]);
+        $order = $this->orderOrFail($request['order_id']);
         $product = $this->productRepo->getFirstWhereWithCount(
             params: ['id' => $request['product_id']],
             withCount: ['reviews'],
@@ -177,7 +192,7 @@ class OrderEditController extends BaseController
     public function checkProductVariantPrice(Request $request): JsonResponse
     {
         $variantRequest = $request->all();
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']]);
+        $order = $this->orderOrFail($request['order_id']);
         $product = $this->productRepo->getFirstWhereWithCount(
             params: ['id' => $request['product_id']],
             withCount: ['reviews'],
@@ -231,7 +246,7 @@ class OrderEditController extends BaseController
 
     public function addEditOrderProduct(Request $request): JsonResponse
     {
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']]);
+        $order = $this->orderOrFail($request['order_id']);
         $color = $this->colorRepo->getFirstWhere(params: ['code' => $request['color']]);
         $result = $this->orderEditService->addOrUpdateProductInOrderSession(request: $request, order: $order, color: $color);
 
@@ -256,7 +271,7 @@ class OrderEditController extends BaseController
 
     public function removeEditOrderProduct(Request $request): JsonResponse
     {
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']]);
+        $order = $this->orderOrFail($request['order_id']);
         $result = $this->orderEditService->removeProductInOrderSession(request: $request, order: $order);
 
         $orderSession = $this->orderEditService->getOrderEditSession(order: $order);
@@ -279,7 +294,7 @@ class OrderEditController extends BaseController
 
     public function updateEditOrderProductList(Request $request): JsonResponse
     {
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']], relations:['details']);
+        $order = $this->orderOrFail($request['order_id'], relations: ['details']);
         $result = $this->orderEditService->updateProductListInOrderSession(request: $request, order: $order);
 
         $orderSession = $this->orderEditService->getOrderEditSession(order: $order);
@@ -303,7 +318,7 @@ class OrderEditController extends BaseController
 
     public function generateEditOrderByProductList(Request $request): JsonResponse
     {
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']], relations: [
+        $order = $this->orderOrFail($request['order_id'], relations: [
             'details.productAllStatus', 'verificationImages', 'shipping', 'seller.shop', 'offlinePayments', 'deliveryMan'
         ]);
 

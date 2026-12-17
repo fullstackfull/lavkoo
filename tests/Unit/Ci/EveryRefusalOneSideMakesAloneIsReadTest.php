@@ -46,10 +46,12 @@ use Tests\TestCase;
  *     census reads that action as refusing nothing where its twin refuses inline.
  *   - a refusal that is `abort_if`. `Vendor/Coupon/CouponController::getUpdateView` answers `abort_if(!$coupon, 404)`: the same refusal
  *     the admin's twin spells out, with no sentence in it to read.
- *   - a key in DOUBLE quotes. `wordsOf()` matches `translate('...')` only, so `Admin/Deliveryman/DeliveryManController::updateStatus`,
- *     whose one sentence is `translate("status_updated_successfully")`, reads as a method that says nothing at all. Measured while
- *     reading the nine new pairs; widening the match would add rows across every pair at once, so it is a card of its own and not a
- *     change smuggled into this one.
+ *
+ * A seventh entry stood in that list until batch 13: a key in DOUBLE quotes, which `wordsOf()` did not match, so
+ * `Admin/Deliveryman/DeliveryManController::updateStatus`, whose success sentence is `translate("status_updated_successfully")`, read as a
+ * method that said nothing at all. The note here predicted that widening the match would add rows across every pair at once. Measured on a
+ * copy of the tool before it was changed: TWO rows in the whole default run, this one and the order edit's `Update_to_cart`, which batch 13
+ * closed by sending the same key from the seller's handler. The match now reads both quote styles.
  *
  * ## The nine pairs this register could not see until 2026-12-17
  *
@@ -193,7 +195,9 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
         "Deliveryman/DeliveryManController.php::add\tright only: this_phone_number_is_already_taken" =>
             'Both sides refuse a telephone number another rider already has, and the admin\'s refusal is not in the method. `App\Http\Requests\Admin\DeliveryManAddRequest` rules `phone` as `required|max:20|min:4|unique:delivery_men` with the message `The_phone_number_already_been_taken`, so `Admin/Deliveryman/DeliveryManController::add` has the stricter check of the two -- it also bounds the length -- and the census cannot see any of it.',
         "Deliveryman/DeliveryManController.php::updateStatus\tleft only: delivery_man_not_found" =>
-            'Both sides refuse a rider the screen has no row for, and only one of them says so. `Admin/Deliveryman/DeliveryManController::updateStatus` answers `delivery_man_not_found` with a 404; `Vendor/DeliveryMan/DeliveryManController::updateStatus` answers `response()->json([], 404)`, an empty body, so the census reads a refusal on one side alone. The admin screen is also the one whose other sentence, `translate("status_updated_successfully")`, is in double quotes and therefore invisible here -- the blind spot this register names above.',
+            'Both sides refuse a rider the screen has no row for, and only one of them says so. `Admin/Deliveryman/DeliveryManController::updateStatus` answers `delivery_man_not_found` with a 404; `Vendor/DeliveryMan/DeliveryManController::updateStatus` answers `response()->json([], 404)`, an empty body, so the census reads a refusal on one side alone. Neither panel is the poorer for it: `public/assets/back-end/js/admin/deliveryman.js` and its vendor copy bind `.deliveryman_status_form` with the same handler, which has no `error` callback at all, so the sentence the admin answers is read by nobody.',
+        "Deliveryman/DeliveryManController.php::updateStatus\tleft only: status_updated_successfully" =>
+            'The success sentence of the same pair, and the one this register could not see until batch 13 widened `wordsOf()` to double-quoted keys. `Admin/Deliveryman/DeliveryManController::updateStatus` answers `translate("status_updated_successfully")` with a 200; the vendor\'s twin answers `response()->json([], 200)`. Both panels\' switch shows `$(\'#deliveryman-status-message\').data(\'text\')`, a word the page already carries, so neither reads the body it is sent and the admin\'s sentence goes nowhere.',
         "Deliveryman/DeliveryManController.php::delete\tleft only: Delivery_man_removed" =>
             'The success sentence of `Admin/Deliveryman/DeliveryManController::delete`, spelled with an underscore and a capital.',
         "Deliveryman/DeliveryManController.php::delete\tright only: delivery-man_removed" =>

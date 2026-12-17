@@ -273,6 +273,17 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const OPEN = [
+        "v2/v3\tOrderController.php::order_detail_status\tright only: Customer_account_has_been_deleted" =>
+            'Both versions refuse a status change on an order whose customer account is gone, and v2 refuses MORE than that. '
+            . '`RestAPI/v3/seller/OrderController::order_detail_status:515` asks `!$order->is_guest && empty($order->customer)`; '
+            . '`RestAPI/v2/seller/OrderController::order_detail_status:242` asks `empty($order->customer)` alone. `Order::customer()` is '
+            . '`belongsTo(User::class, \'customer_id\')` and a guest order carries a guest id in that column with `is_guest` set, so the '
+            . 'relation is null for every guest order and the legacy app cannot move one out of pending at all. Card #363. The two keys are '
+            . 'this row only because v3 spells the sentence as `translate("Customer_account_has_been_deleted") . \' \' . '
+            . 'translate("you_cant_update_status")` where v2 spells the whole sentence as one key, and both are in double quotes, which this '
+            . 'census could not read until batch 13.',
+        "v2/v3\tOrderController.php::order_detail_status\tright only: you_cant_update_status" =>
+            'The second half of the same sentence, and the same card: `RestAPI/v3/seller/OrderController::order_detail_status` joins two keys where its v2 twin carries one.',
     ];
 
     public function test_both_runs_answer_in_the_shape_this_register_reads(): void

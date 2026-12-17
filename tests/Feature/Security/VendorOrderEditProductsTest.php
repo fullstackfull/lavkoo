@@ -28,6 +28,7 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
     use RecordsWhatAnOrderEditWrites;
 
     private const ORDER = 100001;
+    private const NO_SUCH_ORDER = 999999;
     private const SESSION_KEY = 'SELLER_SESSION_FOR_EDIT_ORDER_100001';
     private const HELD_LINE_KEY = '20-single-variant';
     private const OWN_LINE_KEY = '10-single-variant';
@@ -683,6 +684,70 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
         $this->assertSame(0, (int) DB::table('orders')->where('id', self::ORDER)->value('edited_status'));
     }
 
+    // ---- an order that is not there ----
+
+    /** @return iterable<string, array{0: string, 1: array<string, mixed>, 2: string}> every route of the order edit, with a payload it takes and the verb it answers */
+    public static function everyRouteOfTheOrderEdit(): iterable
+    {
+        yield 'the product search' => ['search-for-edit-order-product', [], 'getJson'];
+        yield 'the modal of a product' => ['edit-order-product-modal-view', ['product_id' => self::OWN_PRODUCT], 'postJson'];
+        yield 'the price of a product' => ['edit-order-product-variant-price', ['product_id' => self::OWN_PRODUCT], 'postJson'];
+        yield 'an add' => ['edit-order-product-add', ['product_id' => self::OWN_PRODUCT, 'quantity' => 2, 'variant' => ''], 'postJson'];
+        yield 'a removal' => ['edit-order-product-remove', ['product_id' => self::OWN_PRODUCT, 'variant' => ''], 'postJson'];
+        yield 'a quantity update' => ['edit-order-product-list-update', ['products' => [self::OWN_LINE_KEY => ['qty' => 2]]], 'postJson'];
+        yield 'the saved edit' => ['edit-order-generate', [], 'postJson'];
+    }
+
+    /**
+     * The seller's seven handlers take the order through `sellerOwnedOrderOrFail`, which is a 404 for an order that is not the seller's or is not
+     * there at all.
+     *
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('everyRouteOfTheOrderEdit')]
+    public function test_every_route_of_the_sellers_order_edit_is_not_found_for_an_order_that_is_not_there(string $route, array $payload, string $verb): void
+    {
+        $response = $this->driveTheOrderEdit(panel: 'vendor', route: $route, payload: $payload, verb: $verb, orderId: self::NO_SUCH_ORDER);
+
+        $response->assertNotFound();
+        $this->assertTheOrderHoldsWhatItHeld();
+    }
+
+    /**
+     * The admin's seven read the same order with `getFirstWhere` and never ask whether it is there, then hand what they read to parameters typed
+     * `object|array`.
+     *
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('everyRouteOfTheOrderEdit')]
+    public function test_every_route_of_the_admins_order_edit_is_not_found_for_an_order_that_is_not_there(string $route, array $payload, string $verb): void
+    {
+        $response = $this->driveTheOrderEdit(panel: 'admin', route: $route, payload: $payload, verb: $verb, orderId: self::NO_SUCH_ORDER);
+
+        $response->assertNotFound();
+        $this->assertTheOrderHoldsWhatItHeld();
+    }
+
+    /** @param array<string, mixed> $payload */
+    #[DataProvider('everyRouteOfTheOrderEdit')]
+    public function test_every_route_of_the_admins_order_edit_still_answers_for_the_order_it_names(string $route, array $payload, string $verb): void
+    {
+        $this->driveTheOrderEdit(panel: 'admin', route: $route, payload: $payload, verb: $verb, orderId: self::ORDER)->assertOk();
+    }
+
+    /**
+     * Both panels' order-edit script relabels `.submit-button-text` from the add's answer, and the two scripts are copies of one file; only the
+     * admin's handler sent the word.
+     */
+    public function test_the_add_tells_both_panels_what_their_submit_button_should_say(): void
+    {
+        $theWord = ['submit_button_text' => translate('Update_to_cart')];
+        $add = ['product_id' => self::OWN_PRODUCT, 'quantity' => 2, 'variant' => ''];
+
+        $this->driveTheOrderEdit(panel: 'admin', route: 'edit-order-product-add', payload: $add, verb: 'postJson', orderId: self::ORDER)->assertOk()->assertJson($theWord);
+        $this->driveTheOrderEdit(panel: 'vendor', route: 'edit-order-product-add', payload: $add, verb: 'postJson', orderId: self::ORDER)->assertOk()->assertJson($theWord);
+    }
+
     // ---- a save that fails halfway ----
 
     /** @param Closure(Closure): mixed $failsALateWrite */
@@ -768,6 +833,22 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
         $saved->assertOk()->assertJson(['status' => 'error', 'message' => translate($reason)]);
         $this->assertTheOrderHoldsWhatItHeld();
         $this->assertSame($editsBefore, DB::table('order_edit_histories')->count(), 'an edit was recorded');
+    }
+
+    /**
+     * One of the order edit's routes, on the panel named, for the order named.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function driveTheOrderEdit(string $panel, string $route, array $payload, string $verb, int $orderId): TestResponse
+    {
+        $caller = $panel === 'admin' ? $this->actingAs(Admin::findOrFail(1), 'admin') : $this->signInAs(self::SELLER);
+        $url = '/' . $panel . '/orders/' . $route;
+        $parameters = ['order_id' => $orderId] + $payload;
+
+        return $verb === 'getJson'
+            ? $caller->getJson($url . '?' . http_build_query($parameters))
+            : $caller->postJson($url, $parameters);
     }
 
     private function saveTheEditAsAnAdmin(): TestResponse
