@@ -4,6 +4,7 @@ namespace Tests\Feature\Payments;
 
 use App\Events\AddFundToWalletEvent;
 use App\Exceptions\PaymentConversionNotSettledException;
+use App\Http\Controllers\Customer\PaymentController;
 use App\Services\Payments\WalletTopUpRegister;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Utils\Convert;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionMethod;
 use SplFileInfo;
 use Tests\Support\BuildsWalletTopUpWorld;
 use Tests\TestCase;
@@ -27,9 +29,10 @@ use Tests\TestCase;
  * what a stored unit is worth and what happens to balances already written at the old one, so it is the owner's decision.
  *
  * Until it is taken, the money paths refuse rather than guess. This file is the proof of that, in three parts: an inventory,
- * so a new money path cannot reach the conversion without naming the guard; the refusal itself, with nothing written and the
- * payment still creditable afterwards; and the configurations that pass through untouched -- which are every configuration
- * this platform runs in, so no live figure moves.
+ * so a new money path cannot reach the conversion without naming the guard -- and, for the one listed caller that reads the
+ * figure unguarded on purpose, an assertion that it still runs after the guard rather than before it; the refusal itself, with
+ * nothing written and the payment still creditable afterwards; and the configurations that pass through untouched -- which are
+ * every configuration this platform runs in, so no live figure moves.
  */
 class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
 {
@@ -50,7 +53,7 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
         'app/Utils/Convert.php' => 'the facade: the unguarded reading, which is the one a catalogue bound uses',
         'app/Utils/ProductManager.php' => "the catalogue's price-range filter on the website: a bound, which moves no money",
         'app/Http/Controllers/RestAPI/v3/seller/ProductController.php' => 'the same filter in the seller API',
-        'app/Http/Controllers/Customer/PaymentController.php' => 'the top-up start, and the minimum and maximum checks downstream of it',
+        'app/Http/Controllers/Customer/PaymentController.php' => 'the top-up start, and the minimum and maximum checks downstream of it -- the word downstream is asserted, not assumed: test_the_add_fund_bound_check_is_downstream_of_the_guard',
     ];
 
     /** The paths that MOVE money with the figure. Each must ask for it through the guard. */
@@ -97,6 +100,39 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
                 "{$file} moves money ({$what}) and must not take the figure unguarded",
             );
         }
+    }
+
+    /**
+     * The add-fund minimum and maximum check takes its figure through `Convert::usdPaymentModule` directly, and the inventory above
+     * excuses it as the checks "downstream of" the top-up start. That word is the whole of its soundness: under `multi_currency` the
+     * guard earlier in the same method has already thrown for a figure the two readings disagree about, so the bound check is reached
+     * only where the direct call answers the same digits -- a dollar payment, a dollar default currency, or `single_currency`, where
+     * the two readings are one identity.
+     *
+     * Move the bound check above the guard and that excuse becomes false while every other case in this file stays green: the refusal
+     * cases still refuse, the inventory still lists the same files, and a customer's top-up would be judged against a minimum read at
+     * `default_rate` times the figure the minimum is stated in. So the ORDER is asserted here rather than described in a comment.
+     */
+    public function test_the_add_fund_bound_check_is_downstream_of_the_guard(): void
+    {
+        $method = new ReflectionMethod(PaymentController::class, 'customer_add_to_fund_request');
+        $body = implode("\n", array_slice(
+            (array) file((string) $method->getFileName(), FILE_IGNORE_NEW_LINES),
+            $method->getStartLine() - 1,
+            $method->getEndLine() - $method->getStartLine() + 1,
+        ));
+
+        $guard = strpos($this->withoutComments($body), 'storedUnitsWhereMoneyMoves');
+        $bound = strpos($this->withoutComments($body), 'Convert::usdPaymentModule');
+
+        $this->assertIsInt($guard, 'the top-up start no longer asks for its figure through the guard, so nothing refuses before the bound check');
+        $this->assertIsInt($bound, 'the minimum and maximum check no longer reads what the payment is worth; if it moved, move this case with it');
+        $this->assertLessThan(
+            $bound,
+            $guard,
+            'the add-fund minimum and maximum check now runs BEFORE the guard, so it judges a top-up against a figure nobody has '
+            . 'decided. Either put it back after the guard, or hand it the guarded figure.',
+        );
     }
 
     public function test_a_riyal_top_up_is_refused_rather_than_credited_at_a_figure_nobody_decided(): void
@@ -243,6 +279,32 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
         sort($found);
 
         return $found;
+    }
+
+    /**
+     * The same code with its comments taken out, so that a name WRITTEN ABOUT is not read as a call.
+     *
+     * The validator above the guard explains in a comment why `amount` is `numeric` and names both
+     * `Convert::usdPaymentModule` and `WhatAPaymentIsWorth::storedUnitsFor` while doing so. A plain `strpos` over the body
+     * finds that sentence first and reports the bound check as running before the guard, which it does not: measured here,
+     * the comment put the match at offset 608 and the real call at 3,567. `token_get_all()` is a lexer and does not parse,
+     * so it tokenises a method body lifted out of its class without complaint.
+     */
+    private function withoutComments(string $code): string
+    {
+        $kept = '';
+        foreach (token_get_all('<?php ' . $code) as $token) {
+            if (is_array($token)) {
+                if ($token[0] === T_COMMENT || $token[0] === T_DOC_COMMENT) {
+                    continue;
+                }
+                $kept .= $token[1];
+                continue;
+            }
+            $kept .= $token;
+        }
+
+        return $kept;
     }
 
     private function balance(): float

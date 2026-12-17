@@ -55,7 +55,7 @@ when it is not paid.
 **VERIFIED.** **259** requirements wait on an owner decision and **268** on a review. **54** are partially done and **1** are untouched.
 **55** are launch-ready.
 
-**VERIFIED.** The evidence cited by a MET or CODED criterion was read after the merge for **1,199** of them, on a draft head for **107**, and
+**VERIFIED.** The evidence cited by a MET or CODED criterion was read after the merge for **1,200** of them, on a draft head for **106**, and
 names neither for **391**. **339** distinct test files are cited.
 
 <!-- /figures -->
