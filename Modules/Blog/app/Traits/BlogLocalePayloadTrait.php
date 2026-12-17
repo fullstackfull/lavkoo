@@ -52,4 +52,32 @@ trait BlogLocalePayloadTrait
 
         return $values[$englishKey === false ? 'en' : $englishKey] ?? null;
     }
+
+    /**
+     * What to call a locale in a refusal, or 'english' when the setting cannot name it.
+     *
+     * All four requests carried this method byte for byte -- md5 a3d53fd4268612555e2b06fd162b5ac1 on every copy -- and
+     * it belongs here beside the readers that feed it: `messages()` calls it once per locale `localesToValidate()`
+     * answers. `webConfigList()` rather than the accessor is the whole point of the method: the setting is null when its
+     * `business_settings` row is not there and a raw string when the row is not JSON, and this is read while the request
+     * is already refusing, so `foreach (null)` here is a 500 in place of "the title is required".
+     *
+     * `$code` carries no type because it does not always arrive as one. `messages()` passes the keys of the posted `lang`
+     * map, and a payload whose `lang` is a plain list has integer keys, so a `string` hint would turn the malformed
+     * payload this trait exists to answer back into the TypeError it exists to prevent.
+     *
+     * The global `getLanguageName()` in `app/Utils/language.php` is NOT this method: it falls back to the raw code where
+     * this falls back to 'english', so swapping it in would change the wording of every refusal in a locale the setting
+     * does not name.
+     */
+    public function getLanguageName($code): mixed
+    {
+        $name = 'english';
+        foreach (webConfigList(name: 'language') as $language) {
+            if ($language['code'] == $code) {
+                $name = $language['name'];
+            }
+        }
+        return $name;
+    }
 }

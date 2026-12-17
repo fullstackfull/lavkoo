@@ -92,17 +92,6 @@ class BlogAddRequest extends FormRequest
         ];
     }
 
-    public function getLanguageName($code): mixed
-    {
-        $name = 'english';
-        foreach (webConfigList(name: 'language') as $language) {
-            if ($language['code'] == $code) {
-                $name = $language['name'];
-            }
-        }
-        return $name;
-    }
-
     /**
      * Handle a passed validation attempt.
      */

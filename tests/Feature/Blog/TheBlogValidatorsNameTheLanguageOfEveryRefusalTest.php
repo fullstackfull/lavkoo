@@ -10,15 +10,20 @@ use Modules\Blog\app\Http\Requests\BlogAddRequest;
 use Modules\Blog\app\Http\Requests\BlogCategoryAddRequest;
 use Modules\Blog\app\Http\Requests\BlogCategoryUpdateRequest;
 use Modules\Blog\app\Http\Requests\BlogUpdateRequest;
+use Modules\Blog\app\Traits\BlogLocalePayloadTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
+use ReflectionMethod;
 use Tests\TestCase;
 
 /**
  * THE FOUR BLOG VALIDATORS THAT NAME A LANGUAGE IN EVERY REFUSAL THEY MAKE.
  *
- * Each of the four carries the same nine-line `getLanguageName()`, and each walked `getWebConfig('language')` with nothing
- * asking what that is. The setting is null when its `business_settings` row is not there, and `shapeWebConfigValue()` hands
+ * Each of the four carried the same nine-line `getLanguageName()` -- byte for byte, md5
+ * a3d53fd4268612555e2b06fd162b5ac1 on every copy -- and each walked `getWebConfig('language')` with nothing
+ * asking what that is. The four copies are now one, in `BlogLocalePayloadTrait`, and this file follows the declaration
+ * rather than counting reads per class: a guard that counts in four files is a guard that goes red when the four become
+ * one, which is the opposite of what it is for. The setting is null when its `business_settings` row is not there, and `shapeWebConfigValue()` hands
  * back the RAW STRING for a row it cannot decode, so a malformed one reaches the same loop as a word. `foreach (null)` and
  * `foreach ('english')` both raise, and this application's handler turns either into an ErrorException.
  *
@@ -73,10 +78,10 @@ class TheBlogValidatorsNameTheLanguageOfEveryRefusalTest extends TestCase
     {
         $bare = [];
 
-        foreach (self::REQUESTS as $class) {
-            foreach (self::linesOf($class) as $number => $line) {
+        foreach (self::everyFileThatCouldRead() as $label => $lines) {
+            foreach ($lines as $number => $line) {
                 if (preg_match("/getWebConfig\(\s*(name:\s*)?'language'\s*\)/", $line)) {
-                    $bare[] = self::shortName($class) . ':' . $number . '  ' . trim($line);
+                    $bare[] = $label . ':' . $number . '  ' . trim($line);
                 }
             }
         }
@@ -90,22 +95,55 @@ class TheBlogValidatorsNameTheLanguageOfEveryRefusalTest extends TestCase
         );
     }
 
-    public function test_every_copy_still_reads_the_language_setting(): void
+    public function test_the_language_name_is_declared_once_for_all_four(): void
     {
+        // `getDeclaringClass()` is no use here: PHP flattens a trait's methods onto the class that uses them, so it
+        // answers the request itself whether the body lives in the request or in the trait. The FILE is what moves.
+        $theTrait = (string) (new ReflectionClass(BlogLocalePayloadTrait::class))->getFileName();
+
+        $declaring = [];
         foreach (self::REQUESTS as $class) {
-            $reads = 0;
-
-            foreach (self::linesOf($class) as $line) {
-                $reads += preg_match_all("/(getWebConfig|webConfigList)\(\s*(name:\s*)?'language'\s*\)/", $line);
-            }
-
-            $this->assertSame(
-                1,
-                $reads,
-                self::shortName($class) . ' no longer reads the language setting once. A read that is RENAMED rather than'
-                . ' guarded is not a guarded read, it is no read at all, so the count is what makes one a failure.',
-            );
+            $declaring[self::shortName($class)] = (string) (new ReflectionMethod($class, 'getLanguageName'))->getFileName();
         }
+
+        $this->assertSame(
+            array_fill_keys(array_map(static fn (string $class) => self::shortName($class), self::REQUESTS), $theTrait),
+            $declaring,
+            'the four requests no longer answer `getLanguageName()` out of one declaration. Four byte-identical copies is'
+            . ' what this file was written over: each had to be found and guarded separately, and a fifth request would'
+            . ' have needed a fifth.',
+        );
+
+        $ownCopies = [];
+        foreach (self::REQUESTS as $class) {
+            foreach (self::linesOf($class) as $number => $line) {
+                if (str_contains($line, 'function getLanguageName')) {
+                    $ownCopies[] = self::shortName($class) . ':' . $number;
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $ownCopies,
+            "these declare a copy of their own again, beside the trait's:\n  " . implode("\n  ", $ownCopies),
+        );
+    }
+
+    public function test_the_one_declaration_still_reads_the_language_setting(): void
+    {
+        $reads = 0;
+
+        foreach (self::linesOfFile(self::whereTheLanguageNameIsDeclared()) as $line) {
+            $reads += preg_match_all("/(getWebConfig|webConfigList)\(\s*(name:\s*)?'language'\s*\)/", $line);
+        }
+
+        $this->assertSame(
+            1,
+            $reads,
+            'the one `getLanguageName()` no longer reads the language setting once. A read that is RENAMED rather than'
+            . ' guarded is not a guarded read, it is no read at all, so the count is what makes one a failure.',
+        );
     }
 
     // ---- what each copy answers, in the three states its row can be in ---------------------------------------------
@@ -211,12 +249,42 @@ class TheBlogValidatorsNameTheLanguageOfEveryRefusalTest extends TestCase
     /** @return array<int, string> the file's lines, numbered from one */
     private static function linesOf(string $class): array
     {
-        $file = (new ReflectionClass($class))->getFileName();
+        return self::linesOfFile((string) (new ReflectionClass($class))->getFileName());
+    }
 
+    private static function linesOfFile(string $file): array
+    {
         return array_combine(
-            range(1, count($lines = file((string) $file))),
+            range(1, count($lines = file($file))),
             $lines,
         );
+    }
+
+    /** The file that declares `getLanguageName()`, wherever the four now inherit it from. */
+    private static function whereTheLanguageNameIsDeclared(): string
+    {
+        return (string) (new ReflectionMethod(BlogAddRequest::class, 'getLanguageName'))->getFileName();
+    }
+
+    /**
+     * Every file that could hold the unguarded read, keyed by what to call it in a failure.
+     *
+     * The four request files AND whatever file the method they share is declared in, because moving the read is not
+     * guarding it and this census has to follow it wherever it goes.
+     *
+     * @return array<string, array<int, string>>
+     */
+    private static function everyFileThatCouldRead(): array
+    {
+        $files = [];
+        foreach (self::REQUESTS as $class) {
+            $files[self::shortName($class)] = self::linesOf($class);
+        }
+
+        $declaration = self::whereTheLanguageNameIsDeclared();
+        $files[basename($declaration, '.php')] = self::linesOfFile($declaration);
+
+        return $files;
     }
 
     private static function shortName(string $class): string
