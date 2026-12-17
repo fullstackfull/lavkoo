@@ -4,6 +4,13 @@ Measured 2026-12-04 against `origin/gcc/r13-integration` = `efc3b23e`, `origin/m
 `origin/gcc/r13-tracker` = `de8dcb62`, by the GitHub REST API and `git`. Nothing was merged, pushed to
 another branch, closed or reopened to produce it; every figure below is a read.
 
+**Read this as of its date.** Every figure here is of 2026-12-04 and the heading of section 1 is of that day too. A count of
+2026-12-17 gives **zero** open pull requests across the three repositories -- `fullstackfull/lavkoo` 232 ever / 88 merged / 144
+closed unmerged / 0 open, `lavkooapp` 35 / 7 / 28 / 0, `lavkooappseller` 29 / 18 / 11 / 0 -- recorded in
+`docs/gcc/pull-request-landscape.json`. The one pull request section 1 counts was
+[#171](https://github.com/fullstackfull/lavkoo/pull/171), closed unmerged on 2026-12-06. Nothing else below changes: this is a
+record of a reading, and the figures of a reading do not get rewritten.
+
 **Why this was measured.** 41 of the 134 CODED acceptance criteria cite a pull request as the place their
 evidence lives -- "PR 164 (draft, base main, head 7509c94c)" and 54 others like it -- and a triage of those
 criteria has to know whether that evidence is reachable. It is not reachable the way the citations say, and
@@ -26,7 +33,7 @@ It is the round-13 integration branch itself.
 **So `docs/gcc/MERGE_ORDER.md` describes a world that is gone.** It was generated on 2026-11-18 from "88
 pull requests, 3828 pairs, 126 of which conflict textually", lists 98 pull request numbers, orders them by
 the depth of their base, and names 27 root conflicts for the owner to settle in order. Sixteen days later
-there is one open pull request, which has no pair to conflict with. The same is true of the open-pull-request
+one open pull request was left, with no pair to conflict with. The same is true of the open-pull-request
 columns of `PR_LEDGER.md`, `INTEGRATION_PR_STATE.md`, `MERGE_ORDER_BRANCHES.md` and `OWNER_PR_GUIDE.md`.
 Those documents are not wrong about the past and are kept; what is wrong is reading them as the present,
 which is what a reader arriving at the tracker's citations does.

@@ -1,0 +1,213 @@
+<?php
+
+namespace Tests\Unit\Ci;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The number of OPEN pull requests is a figure that changes with every merge, and no document may state it in the present tense.
+ *
+ * Nine criteria of the tracker carried a bolded sentence saying that one pull request was open across the three repositories, with the
+ * figures of 2026-12-04. By 2026-12-17 the figure was zero: the pull request that reading counted was lavkoo #171, closed unmerged on
+ * 2026-12-06, and rounds 24 and 25 opened none. Thirteen days, nine rows, and nothing could notice -- the claim was not wrong when it was
+ * written, it was written in a tense that cannot stay true.
+ *
+ * So the figure is recorded rather than narrated. `docs/gcc/tools/collect_pull_request_landscape.php` counts it with `gh api` and writes
+ * `docs/gcc/pull-request-landscape.json`; this guard reads that record and every Markdown document under `docs/`, in every CI job, and
+ * holds three rules:
+ *
+ * 1. The record is internally consistent: three repositories and no others, `ever` equal to merged + closed-unmerged + open, the totals
+ *    equal to the sum of the rows, as many open numbers listed as the open count, and a measurement date.
+ * 2. No document states the open count with a present-tense verb -- "there is one open pull request", "there are no open pull requests",
+ *    whatever the figure. A document may state the count as many times as it likes, as of a date.
+ * 3. A document that cites the record by path says the date the record was measured, so a reader can tell how old the figure it
+ *    quotes is. Re-collecting the record on a new date therefore forces every document that cites it to be re-read, which is the
+ *    whole point: a figure nobody has to update is a figure that goes stale.
+ *
+ * ## Why the rule is the tense and not the figure
+ *
+ * "No document may name a count" would delete the record of what was measured on 2026-12-04 and 2026-11-18, which this programme keeps on
+ * purpose -- `MERGE_ORDER.md` and the pull-request-landscape audit are readings, and a reading is not rewritten. What makes a reading safe
+ * is that it says when it was taken. The present tense is the one form that cannot be dated, so it is the one form this guard forbids.
+ *
+ * This file and the collector beside it both quote the forbidden sentence, to say what it was; the rule is over `.md` documents, which is
+ * where a reader meets a claim as a claim.
+ */
+class AnOpenPullRequestCountIsStatedAsOfADateTest extends TestCase
+{
+    private const RECORD = 'docs/gcc/pull-request-landscape.json';
+
+    private const TOOL = 'docs/gcc/tools/collect_pull_request_landscape.php';
+
+    private const DOCUMENTS = 'docs';
+
+    /** The repositories the record is about, and the only ones. */
+    private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
+
+    /**
+     * A present-tense statement of the open count, in any wording. Matched case-insensitively over each document.
+     *
+     * `there is|are` is the copula that cannot carry a date. "Sixteen days later one open pull request was left" is the same figure in a
+     * tense a reader can place, and passes.
+     */
+    private const PRESENT_TENSE = '/there\s+(?:is|are)\s+(?:currently\s+|now\s+|still\s+)?'
+        . '(?:no|zero|one|two|three|four|five|[0-9]+)\s+open\s+pull\s+requests?/i';
+
+    private function repositoryRoot(): string
+    {
+        return dirname(__DIR__, 3);
+    }
+
+    /** @return array<string, mixed> */
+    private function record(): array
+    {
+        $path = $this->repositoryRoot() . '/' . self::RECORD;
+
+        $this->assertFileExists($path, self::RECORD . ' is missing. Rebuild it with: php ' . self::TOOL . ' > ' . self::RECORD);
+
+        $record = json_decode((string) file_get_contents($path), true);
+
+        $this->assertIsArray($record, self::RECORD . ' is not readable JSON.');
+
+        return $record;
+    }
+
+    /** @return array<string, string> path => contents */
+    private function documents(): array
+    {
+        $documents = [];
+        $root = $this->repositoryRoot() . '/' . self::DOCUMENTS;
+
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+
+        foreach ($files as $file) {
+            if ($file->isFile() && strtolower($file->getExtension()) === 'md') {
+                $documents[substr($file->getPathname(), strlen($this->repositoryRoot()) + 1)] = (string) file_get_contents(
+                    $file->getPathname(),
+                );
+            }
+        }
+
+        ksort($documents);
+
+        return $documents;
+    }
+
+    public function test_the_record_counts_the_three_repositories_and_adds_up(): void
+    {
+        $record = $this->record();
+
+        $this->assertMatchesRegularExpression(
+            '/^\d{4}-\d{2}-\d{2}$/',
+            (string) ($record['measured'] ?? ''),
+            self::RECORD . ' must say the date it was measured, because that date is what makes the figure safe to state.',
+        );
+        $this->assertSame([], $record['counted_short'] ?? null, self::RECORD . ' reports a repository counted short; raise PAGES in '
+            . self::TOOL . ' and collect it again.');
+        $this->assertSame(
+            self::REPOSITORIES,
+            array_keys((array) ($record['repositories'] ?? [])),
+            self::RECORD . ' must count exactly the three repositories of this programme.',
+        );
+
+        $totals = ['ever' => 0, 'merged' => 0, 'closed_unmerged' => 0, 'open' => 0];
+
+        foreach ((array) $record['repositories'] as $repository => $counts) {
+            $this->assertSame(
+                (int) $counts['ever'],
+                (int) $counts['merged'] + (int) $counts['closed_unmerged'] + (int) $counts['open'],
+                $repository . ": every pull request ever opened is merged, closed unmerged or open, and these figures do not add up.",
+            );
+            $this->assertCount(
+                (int) $counts['open'],
+                (array) $counts['open_numbers'],
+                $repository . ': the open count and the list of open pull request numbers disagree.',
+            );
+
+            foreach (array_keys($totals) as $key) {
+                $totals[$key] += (int) $counts[$key];
+            }
+        }
+
+        $this->assertSame($totals, array_map('intval', (array) $record['totals']), self::RECORD . "'s totals are not the sum of its rows.");
+    }
+
+    public function test_no_document_states_the_open_count_in_the_present_tense(): void
+    {
+        $offenders = [];
+
+        foreach ($this->documents() as $path => $contents) {
+            foreach (explode("\n", $contents) as $number => $line) {
+                if (preg_match(self::PRESENT_TENSE, $line) === 1) {
+                    $offenders[] = $path . ':' . ($number + 1) . ' -- ' . trim(substr($line, 0, 160));
+                }
+            }
+        }
+
+        $this->assertSame([], $offenders, "A document states how many pull requests are open, in a tense that cannot be dated and so "
+            . "cannot stay true. Nine tracker rows did this for thirteen days. Say it as of a date instead -- \"a count of "
+            . "<date> gives N open\" -- and cite " . self::RECORD . ":\n" . implode("\n", $offenders));
+    }
+
+    /**
+     * A present-tense claim can also span the line break a Markdown paragraph is wrapped at, which is how prose in this repository is
+     * written, so the same rule is applied to each document with its line breaks flattened.
+     */
+    public function test_the_present_tense_rule_reads_across_a_wrapped_line(): void
+    {
+        $offenders = [];
+
+        foreach ($this->documents() as $path => $contents) {
+            $flattened = preg_replace('/\s+/', ' ', $contents) ?? '';
+
+            if (preg_match(self::PRESENT_TENSE, $flattened, $found) === 1) {
+                $offenders[] = $path . ' -- ' . $found[0];
+            }
+        }
+
+        $this->assertSame([], $offenders, "A document states the open pull request count in the present tense across a wrapped line:\n"
+            . implode("\n", $offenders));
+    }
+
+    public function test_a_document_that_cites_the_record_says_the_date_the_record_was_measured(): void
+    {
+        $record = $this->record();
+        $measured = (string) $record['measured'];
+        $citing = [];
+        $undated = [];
+
+        foreach ($this->documents() as $path => $contents) {
+            if (!str_contains($contents, self::RECORD)) {
+                continue;
+            }
+
+            $citing[] = $path;
+
+            if (!str_contains($contents, $measured)) {
+                $undated[] = $path;
+            }
+        }
+
+        $this->assertNotSame([], $citing, 'Nothing cites ' . self::RECORD . '. The record exists so that the prose can point at it; if no '
+            . 'document does, the figure is back to being narrated.');
+        $this->assertSame([], $undated, "A document cites the pull-request record without saying when the record was measured, so a "
+            . "reader cannot tell how old the figure it quotes is. The record says " . $measured . "; re-read each of these against it "
+            . "and date what it states:\n" . implode("\n", $undated));
+    }
+
+    public function test_the_tool_that_writes_the_record_is_in_the_tree_and_runs_by_hand(): void
+    {
+        $tool = $this->repositoryRoot() . '/' . self::TOOL;
+
+        $this->assertFileExists($tool, self::RECORD . ' must be reproducible, and ' . self::TOOL . ' is what reproduces it.');
+
+        $source = (string) file_get_contents($tool);
+
+        $this->assertStringContainsString('gh api', $source, self::TOOL . ' must read the figure from GitHub, not from a document.');
+        $this->assertStringContainsString(
+            self::RECORD,
+            $source,
+            self::TOOL . ' must name the file it writes, so a reader of either finds the other.',
+        );
+    }
+}
