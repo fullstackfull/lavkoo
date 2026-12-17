@@ -2,18 +2,32 @@
 
 namespace Tests\Feature\Security;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The vendor panel's review pages reach a review by the id in the URL or the form. The `reviews.view` permission only says that a seller may
  * work on reviews, so each handler must answer only for a review of the seller's own product: another seller's review, and the review of an
  * in-house product whose user_id happens to equal the seller's id, are not found, and nothing changes.
+ *
+ * The reply carried two further rules that the panel showed and the route never applied. Both are closed here:
+ *
+ *   - `vendor_review_reply_status` is the operator's switch for whether a seller may answer a review at all. Both vendor screens that offer
+ *     the reply -- the review list and the product's own page -- hide the button behind `@if($vendorReviewReplyStatus)`, and the customer
+ *     app is handed the same flag by the configuration answer. Nothing on the SERVER read it, so a seller could post the form while the
+ *     operator had the switch off, and the answer then reached the website and the app, which render `review->reply` whatever the switch
+ *     says. `getWebConfig()` answers null for a setting with no row and both screens read that as off, so the switch is off until an
+ *     operator turns it on; this file turns it ON in setUp, because every reply test but the two below is about a panel that allows them.
+ *   - the reply text was required by nothing. The admin's twin refuses an empty one; the seller's took it, and `updateOrInsert()` writes
+ *     the null OVER a reply already filed -- so a second, empty submit erased the answer the seller had written.
  */
 class VendorReviewOwnershipTest extends VendorPanelTestCase
 {
     private const OWN_REVIEW = 100;
     private const OTHER_SELLERS_REVIEW = 200;
     private const IN_HOUSE_REVIEW = 300;
+    private const NO_SUCH_REVIEW = 987654;
 
     protected function setUp(): void
     {
@@ -25,6 +39,8 @@ class VendorReviewOwnershipTest extends VendorPanelTestCase
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
+
+        $this->operatorAllowsSellerReplies(allowed: true);
     }
 
     public function test_a_seller_cannot_show_or_hide_another_sellers_review(): void
@@ -70,6 +86,15 @@ class VendorReviewOwnershipTest extends VendorPanelTestCase
         $this->assertSame(0, DB::table('review_replies')->count());
     }
 
+    public function test_a_seller_cannot_reply_to_a_review_that_is_not_there(): void
+    {
+        $response = $this->signInAs(self::SELLER)->post('/vendor/reviews/add-review-reply', ['review_id' => self::NO_SUCH_REVIEW, 'reply_text' => 'Answering nothing']);
+
+        $response->assertRedirect();
+        $this->assertSame(0, DB::table('review_replies')->count());
+        $this->assertContains('error', $this->toastTypes());
+    }
+
     public function test_a_seller_can_still_reply_to_their_own_review_and_a_second_reply_replaces_the_first(): void
     {
         $this->signInAs(self::SELLER);
@@ -83,6 +108,72 @@ class VendorReviewOwnershipTest extends VendorPanelTestCase
             ['review_id' => self::OWN_REVIEW, 'added_by' => 'seller', 'added_by_id' => self::SELLER, 'reply_text' => 'Thank you very much'],
             ['review_id' => (int) $replies[0]->review_id, 'added_by' => $replies[0]->added_by, 'added_by_id' => (int) $replies[0]->added_by_id, 'reply_text' => $replies[0]->reply_text],
         );
+    }
+
+    /**
+     * The operator's switch, which until now only hid a button.
+     */
+    #[DataProvider('repliesTheOperatorHasNotAllowed')]
+    public function test_a_seller_cannot_reply_while_the_operator_has_not_allowed_it(?string $storedSetting): void
+    {
+        $this->operatorAllowsSellerReplies(allowed: false, storedValue: $storedSetting);
+
+        $response = $this->signInAs(self::SELLER)->post('/vendor/reviews/add-review-reply', ['review_id' => self::OWN_REVIEW, 'reply_text' => 'Posted past a hidden button']);
+
+        $response->assertRedirect();
+        $this->assertSame(0, DB::table('review_replies')->count());
+        $this->assertContains('error', $this->toastTypes());
+    }
+
+    /** `null` is a setting with no row at all, which is the state of an install whose operator has never opened the seller settings. */
+    public static function repliesTheOperatorHasNotAllowed(): array
+    {
+        return [
+            'switched off' => ['0'],
+            'no row at all' => [null],
+        ];
+    }
+
+    #[DataProvider('repliesWithNothingWrittenInThem')]
+    public function test_a_seller_cannot_file_a_reply_with_nothing_written_in_it(array $form): void
+    {
+        $response = $this->signInAs(self::SELLER)->post('/vendor/reviews/add-review-reply', ['review_id' => self::OWN_REVIEW] + $form);
+
+        $response->assertRedirect();
+        $this->assertSame(0, DB::table('review_replies')->count());
+        $this->assertContains('error', $this->toastTypes());
+    }
+
+    public static function repliesWithNothingWrittenInThem(): array
+    {
+        return [
+            'no reply_text field' => [[]],
+            'an empty box' => [['reply_text' => '']],
+            'spaces only' => [['reply_text' => '   ']],
+        ];
+    }
+
+    /** The harm of the missing check: `updateOrInsert()` writes the empty value over the row, so the second submit erased the first answer. */
+    public function test_an_empty_submit_does_not_erase_the_reply_already_filed(): void
+    {
+        $this->signInAs(self::SELLER);
+        $this->post('/vendor/reviews/add-review-reply', ['review_id' => self::OWN_REVIEW, 'reply_text' => 'We have sent a replacement'])->assertRedirect();
+
+        $this->post('/vendor/reviews/add-review-reply', ['review_id' => self::OWN_REVIEW, 'reply_text' => ''])->assertRedirect();
+
+        $this->assertSame('We have sent a replacement', DB::table('review_replies')->where('review_id', self::OWN_REVIEW)->value('reply_text'));
+    }
+
+    private function operatorAllowsSellerReplies(bool $allowed, ?string $storedValue = null): void
+    {
+        DB::table('business_settings')->where('type', 'vendor_review_reply_status')->delete();
+
+        $value = $allowed ? '1' : $storedValue;
+        if ($value !== null) {
+            DB::table('business_settings')->insert(['type' => 'vendor_review_reply_status', 'value' => $value, 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE);
     }
 
     private function statusOf(int $reviewId): int

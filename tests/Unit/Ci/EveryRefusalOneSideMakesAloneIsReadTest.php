@@ -207,7 +207,9 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
         "Product/ReviewController.php::updateStatus\tleft only: review_status_updated." =>
             'The success sentence of `Admin/Product/ReviewController::updateStatus`, full stop and all, answered as JSON or as a toast depending on the request.',
         "Product/ReviewController.php::updateStatus\tright only: review_status_updated_successfully." =>
-            'The same sentence with `_successfully` in it, in `Vendor/ReviewController::updateStatus`. Both keep the full stop inside the key. The difference that matters in this method is the vendor\'s `review_not_found`, filed below.',
+            'The same sentence with `_successfully` in it, in `Vendor/ReviewController::updateStatus`. Both keep the full stop inside the key, and since batch 12 both refuse a review that is not there with `review_not_found`, so the wording is all that is left between them. The ADMIN\'s spelling is the one with text, in all seven locales, and the vendor\'s has it in none; repointing either is a wording decision for the owner.',
+        "Product/ReviewController.php::addReviewReply\tright only: access_Denied" =>
+            'Not a missing check: a setting that exists on one side only. `vendor_review_reply_status` is the operator\'s switch for whether a SELLER may answer a review, written on the seller-settings screen and read by `Vendor/ReviewController::addReviewReply` since batch 12 -- until then only the two vendor views and the app\'s configuration answer read it, so a posted form went past a hidden button. There is no such switch over the operator\'s own reply, so `Admin/Product/ReviewController::addReviewReply` has nothing to refuse for. Both sides now refuse a review that is not there (`review_not_found`) and an empty reply (`reply_text_is_required`), which is why those three rows left the open list.',
     ];
 
     /**
@@ -219,12 +221,6 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
     private const OPEN = [
         "Order/OrderController.php::updatePaymentStatus\tright only: when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid" =>
             '`Admin/Order/OrderController::updatePaymentStatus` is the only surface that can put a paid order back to unpaid, and whether it should be able to is an owner\'s question, not a session\'s -- `Vendor/Order/OrderController::updatePaymentStatus` refuses it, and so do the seller app and both API versions. Card #283. The question is written out for the owner, with the four-surface table measured and what each answer costs, as section 12 of `docs/gcc/OPEN-FINANCIAL-DECISIONS.md`; the recording half needed no decision and is done (`App\\Services\\Fulfillment\\OrderPaymentStatusByHand`, driven by `Tests\\Feature\\Security\\AnOrderUnPaidByHandRecordsItselfTest`).',
-        "Product/ReviewController.php::updateStatus\tright only: review_not_found" =>
-            'A check the admin screen never got. `Admin/Product/ReviewController::updateStatus` calls `reviewRepo->update(id: $request[\'id\'], ...)`, and `ReviewRepository::update` is `find($id)->update($data)`, so a review id with no row is a fatal. `Vendor/ReviewController::updateStatus` reads the review through `getOwnReview()` and answers `review_not_found` with a 404. Card #358.',
-        "Product/ReviewController.php::addReviewReply\tright only: review_not_found" =>
-            'The same check missing on the reply. `Admin/Product/ReviewController::addReviewReply` writes with `reviewReplyRepo->updateOrInsert(params: [\'review_id\' => $request[\'review_id\'], ...])` and never asks whether that review exists, so a POST naming none writes a reply row keyed to nothing. `Vendor/ReviewController::addReviewReply` refuses first. Card #358.',
-        "Product/ReviewController.php::addReviewReply\tleft only: reply_text_is_required" =>
-            'The one row of this pair that runs the other way: `Admin/Product/ReviewController::addReviewReply` refuses an empty reply with `required_without_all:attachments`, and `Vendor/ReviewController::addReviewReply` has no validator of any kind, so a seller can post a reply with no text and no attachment. Card #358.',
     ];
 
     public function test_the_census_runs_and_answers_in_the_shape_this_register_reads(): void
