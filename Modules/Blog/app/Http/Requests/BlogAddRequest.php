@@ -93,7 +93,7 @@ class BlogAddRequest extends FormRequest
     public function getLanguageName($code): mixed
     {
         $name = 'english';
-        foreach (getWebConfig('language') as $language) {
+        foreach (webConfigList(name: 'language') as $language) {
             if ($language['code'] == $code) {
                 $name = $language['name'];
             }
