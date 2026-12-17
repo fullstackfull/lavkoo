@@ -48,6 +48,12 @@ class AnOrdersStatusIsOneOfTheEightTest extends TestCase
 
     private const SELLERS_ORDER = 202;
 
+    /** A guest order of the same shop: `customer_id` holds a guest id and `is_guest` says so, so it has no users row and never had one. */
+    private const GUEST_ORDER = 203;
+
+    /** A customer order of the same shop whose account really was deleted: `is_guest` is 0 and the users row is gone. */
+    private const ORDER_OF_A_DELETED_CUSTOMER = 204;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -57,6 +63,8 @@ class AnOrdersStatusIsOneOfTheEightTest extends TestCase
 
         $this->makeOrder(self::ADMINS_ORDER, ['order_status' => 'confirmed', 'payment_status' => 'unpaid']);
         $this->makeOrder(self::SELLERS_ORDER, $this->undeliveredVendorOrder());
+        $this->makeOrder(self::GUEST_ORDER, $this->undeliveredVendorOrder() + ['customer_id' => 9001, 'is_guest' => 1, 'customer_type' => 'guest']);
+        $this->makeOrder(self::ORDER_OF_A_DELETED_CUSTOMER, $this->undeliveredVendorOrder() + ['customer_id' => 9002, 'is_guest' => 0]);
     }
 
     protected function tearDown(): void
@@ -180,6 +188,46 @@ class AnOrdersStatusIsOneOfTheEightTest extends TestCase
             $this->assertNotSame(403, $response->getStatusCode(), $surface . ' accepts a word of the eight');
             $this->assertNotSame('confirmed', $this->statusOf(self::SELLERS_ORDER), $surface . ' moved the status');
         }
+    }
+
+    /**
+     * Both versions refuse a status change on an order whose customer account is gone, and the older one refused a great deal more than
+     * that. `RestAPI/v2/seller/OrderController::order_detail_status` asked `empty($order->customer)` alone, and `Order::customer()` is
+     * `belongsTo(User::class, 'customer_id')`: a guest order carries a guest id in that column, so the relation is null for every guest
+     * order and the legacy app answered "customer account has been deleted" to a seller trying to move one. v3 has always asked
+     * `!$order->is_guest && empty($order->customer)`.
+     */
+    public function test_the_older_seller_app_still_moves_a_guest_order(): void
+    {
+        $this->deliverThroughSellerApiV2(self::GUEST_ORDER, 'processing');
+
+        $this->assertSame('processing', $this->statusOf(self::GUEST_ORDER), 'a guest order has no customer account to have been deleted');
+    }
+
+    public function test_the_seller_app_moves_a_guest_order_too(): void
+    {
+        $this->deliverThroughSellerApiV3OrderDetailStatus(self::GUEST_ORDER, 'processing');
+
+        $this->assertSame('processing', $this->statusOf(self::GUEST_ORDER));
+    }
+
+    /** @return iterable<string, array{0: string}> the two endpoints that read the order's customer before they move it */
+    public static function theTwoSellerStatusEndpoints(): iterable
+    {
+        yield 'the seller app' => ['v3'];
+        yield 'the older seller app' => ['v2'];
+    }
+
+    #[DataProvider('theTwoSellerStatusEndpoints')]
+    public function test_both_seller_apps_still_refuse_an_order_whose_customer_account_is_gone(string $version): void
+    {
+        $response = $version === 'v3'
+            ? $this->deliverThroughSellerApiV3OrderDetailStatus(self::ORDER_OF_A_DELETED_CUSTOMER, 'processing')
+            : $this->deliverThroughSellerApiV2(self::ORDER_OF_A_DELETED_CUSTOMER, 'processing');
+
+        $this->assertSame(202, $response->getStatusCode());
+        $this->assertSame(0, $response->getData(true)['success']);
+        $this->assertSame('confirmed', $this->statusOf(self::ORDER_OF_A_DELETED_CUSTOMER));
     }
 
     public function test_the_vendor_panel_still_writes_a_real_status(): void

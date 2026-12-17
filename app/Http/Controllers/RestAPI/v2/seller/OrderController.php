@@ -239,7 +239,11 @@ class OrderController extends Controller
         if (!$order) {
             return response()->json(['success' => 0, 'message' => translate('Order_not_found')], 404);
         }
-        if (empty($order->customer)) {
+        // `Order::customer()` is `belongsTo(User::class, 'customer_id')` and a guest order carries a guest id in that column, so the relation
+        // is null for every guest order as well as for a customer whose account was deleted. Asking `empty($order->customer)` alone told a
+        // seller that the account of a buyer who never had one had been deleted, and no guest order could be moved out of pending at all.
+        // v3's `order_detail_status` has always asked both halves.
+        if (!$order->is_guest && empty($order->customer)) {
             return response()->json(['success' => 0, 'message' => translate("Customer account has been deleted. you can't update status!")], 202);
         }
 

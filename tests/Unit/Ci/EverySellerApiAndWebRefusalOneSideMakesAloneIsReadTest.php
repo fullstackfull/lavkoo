@@ -258,6 +258,18 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
             . '`RestAPI/v3/seller/ChatController::send_message` takes `App\Http\Requests\API\v3\SellerSendMessageRequest`, whose rules declare '
             . '`\'message\' => \'required_without_all:file,media\'` and whose `messages()` answers `translate(\'type_something\') . \'!\'`. v3 is '
             . 'deliberately wider: an attachment with no text is a legitimate chat message, and v2 refuses one.',
+        "v2/v3\tOrderController.php::order_detail_status\tright only: Customer_account_has_been_deleted" =>
+            'Both versions refuse a status change on an order whose customer account is gone, and v3 spells the sentence as two keys. '
+            . '`RestAPI/v3/seller/OrderController::order_detail_status:515` answers `translate("Customer_account_has_been_deleted") . \' \' '
+            . '. translate("you_cant_update_status")`; `RestAPI/v2/seller/OrderController::order_detail_status:242` answers one key that is '
+            . 'the whole sentence. Both are in double quotes, which this census could not read until batch 13. Reading the row found that v2 '
+            . 'also asked half the question -- `empty($order->customer)` where v3 asks `!$order->is_guest && empty($order->customer)` -- and '
+            . '`Order::customer()` is `belongsTo(User::class, \'customer_id\')`, so the relation is null for a GUEST order too and the legacy '
+            . 'app refused every one of them as a deleted account. That half is closed and driven in '
+            . '{@see \\Tests\\Feature\\Fulfillment\\AnOrdersStatusIsOneOfTheEightTest}; the wording is all that is left between them.',
+        "v2/v3\tOrderController.php::order_detail_status\tright only: you_cant_update_status" =>
+            'The second half of that sentence: `RestAPI/v3/seller/OrderController::order_detail_status` joins two keys where its v2 twin '
+            . 'carries one. Neither spelling is held by any locale, which is the spelling census\'s business and not this register\'s.',
         "web/v1\tCartController.php::addToCart\tright only: Product ID is required!" =>
             'The refusal lives one layer down on the website\'s side. `RestAPI/v1/CartController::addToCart:151-156` validates `id` and `quantity` at the '
             . 'controller and names the field, then calls `CartManager::add_to_cart()` anyway. `Web/CartController::addToCart:182` hands the request '
@@ -273,17 +285,6 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const OPEN = [
-        "v2/v3\tOrderController.php::order_detail_status\tright only: Customer_account_has_been_deleted" =>
-            'Both versions refuse a status change on an order whose customer account is gone, and v2 refuses MORE than that. '
-            . '`RestAPI/v3/seller/OrderController::order_detail_status:515` asks `!$order->is_guest && empty($order->customer)`; '
-            . '`RestAPI/v2/seller/OrderController::order_detail_status:242` asks `empty($order->customer)` alone. `Order::customer()` is '
-            . '`belongsTo(User::class, \'customer_id\')` and a guest order carries a guest id in that column with `is_guest` set, so the '
-            . 'relation is null for every guest order and the legacy app cannot move one out of pending at all. Card #363. The two keys are '
-            . 'this row only because v3 spells the sentence as `translate("Customer_account_has_been_deleted") . \' \' . '
-            . 'translate("you_cant_update_status")` where v2 spells the whole sentence as one key, and both are in double quotes, which this '
-            . 'census could not read until batch 13.',
-        "v2/v3\tOrderController.php::order_detail_status\tright only: you_cant_update_status" =>
-            'The second half of the same sentence, and the same card: `RestAPI/v3/seller/OrderController::order_detail_status` joins two keys where its v2 twin carries one.',
     ];
 
     public function test_both_runs_answer_in_the_shape_this_register_reads(): void
