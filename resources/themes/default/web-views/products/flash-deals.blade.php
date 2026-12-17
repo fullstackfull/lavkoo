@@ -3,11 +3,11 @@
 @section('title', translate('flash_Deal_Products'))
 
 @push('css_or_js')
-    <meta property="og:image" content="{{ $web_config['web_logo']['path'] }}"/>
+    <meta property="og:image" content="{{ $web_config['web_logo']['path'] ?? '' }}"/>
     <meta property="og:title" content="Deals of {{ $web_config['company_name'] }} "/>
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:description" content="{{ $web_config['meta_description'] }}">
-    <meta property="twitter:card" content="{{ $web_config['web_logo']['path'] }}"/>
+    <meta property="twitter:card" content="{{ $web_config['web_logo']['path'] ?? '' }}"/>
     <meta property="twitter:title" content="Deals of {{ $web_config['company_name'] }}"/>
     <meta property="twitter:url" content="{{url()->current()}}">
     <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
@@ -26,7 +26,7 @@
             @csrf
 
             <input hidden name="offer_type" value="{{ request()->is('flash-deals*') ? 'flash-deals' : request('offer_type') }}">
-            <input hidden name="flash_deals_id" value="{{ $web_config['flash_deals']['id'] }}">
+            <input hidden name="flash_deals_id" value="{{ $web_config['flash_deals']['id'] ?? 0 }}">
 
             @include('web-views.products.partials._product-list-header', [
                     'pageTitleContent' => $pageTitleContent,
@@ -104,7 +104,7 @@
           data-publishing-house-id="{{ request('publishing_house_id') }}"
           data-author-id="{{ request('author_id') }}"
           data-offer="{{ request('offer_type') ?? '' }}"
-          data-flash-deals-id="{{ $web_config['flash_deals']['id'] }}"
+          data-flash-deals-id="{{ $web_config['flash_deals']['id'] ?? 0 }}"
     ></span>
 @endsection
 

@@ -54,9 +54,9 @@
         <meta name="twitter:image" content="{{ $web_config['default_meta_content']?->meta_image_full_url['path'] }}"/>
         <meta name="twitter:card" content="{{ $web_config['default_meta_content']?->meta_image_full_url['path'] }}"/>
     @else
-        <meta property="og:image" content="{{$web_config['web_logo']['path']}}"/>
-        <meta name="twitter:image" content="{{$web_config['web_logo']['path']}}"/>
-        <meta name="twitter:card" content="{{$web_config['web_logo']['path']}}"/>
+        <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta name="twitter:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
+        <meta name="twitter:card" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
     @endif
 
     @if(isset($robotsMetaContentData) && $robotsMetaContentData?->canonicals_url)
