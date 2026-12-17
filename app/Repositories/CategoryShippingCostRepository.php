@@ -43,7 +43,9 @@ class CategoryShippingCostRepository implements CategoryShippingCostRepositoryIn
 
     public function update(string $id, array $data): bool
     {
-        return $this->categoryShippingCost->find($id)->update($data);
+        $categoryShippingCost = $this->categoryShippingCost->find($id);
+
+        return $categoryShippingCost ? $categoryShippingCost->update($data) : false;
     }
 
     public function updateOrInsert(array $params, array $data): bool

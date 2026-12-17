@@ -47,7 +47,9 @@ class ErrorLogsRepository implements ErrorLogsRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->errorLog->find($id)->update($data);
+        $errorLog = $this->errorLog->find($id);
+
+        return $errorLog ? $errorLog->update($data) : false;
     }
 
     public function delete(array $params): bool

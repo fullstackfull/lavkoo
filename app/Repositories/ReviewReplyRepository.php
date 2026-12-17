@@ -84,7 +84,9 @@ class ReviewReplyRepository implements ReviewReplyRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->reviewReply->find($id)->update($data);
+        $reviewReply = $this->reviewReply->find($id);
+
+        return $reviewReply ? $reviewReply->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool

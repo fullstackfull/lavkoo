@@ -55,7 +55,9 @@ class FlashDealProductRepository implements FlashDealProductRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->flashDealProduct->find($id)->update($data);
+        $flashDealProduct = $this->flashDealProduct->find($id);
+
+        return $flashDealProduct ? $flashDealProduct->update($data) : false;
     }
 
     public function delete(array $params): bool

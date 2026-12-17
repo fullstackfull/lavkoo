@@ -84,7 +84,9 @@ class DigitalProductPublishingHouseRepository implements DigitalProductPublishin
 
     public function update(string $id, array $data): bool
     {
-        return $this->digitalProductPublishingHouse->find($id)->update($data);
+        $digitalProductPublishingHouse = $this->digitalProductPublishingHouse->find($id);
+
+        return $digitalProductPublishingHouse ? $digitalProductPublishingHouse->update($data) : false;
     }
 
     public function updateOrCreate(array $params, array $value): mixed

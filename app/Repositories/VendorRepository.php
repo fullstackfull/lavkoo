@@ -101,7 +101,9 @@ class VendorRepository implements VendorRepositoryInterface
     }
     public function update(string $id, array $data): bool
     {
-        return $this->vendor->find($id)->update($data);
+        $vendor = $this->vendor->find($id);
+
+        return $vendor ? $vendor->update($data) : false;
     }
 
     public function delete(array $params): bool

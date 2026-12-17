@@ -56,7 +56,9 @@ class SupportTicketConvRepository implements SupportTicketConvRepositoryInterfac
 
     public function update(string $id, array $data): bool
     {
-        return $this->supportTicketConv->find($id)->update($data);
+        $supportTicketConv = $this->supportTicketConv->find($id);
+
+        return $supportTicketConv ? $supportTicketConv->update($data) : false;
     }
 
     public function delete(array $params): bool

@@ -210,7 +210,9 @@ class ReviewRepository implements ReviewRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->review->find($id)->update($data);
+        $review = $this->review->find($id);
+
+        return $review ? $review->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool

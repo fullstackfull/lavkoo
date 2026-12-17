@@ -59,7 +59,9 @@ class NotificationRepository implements NotificationRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->notification->find($id)->update($data);
+        $notification = $this->notification->find($id);
+
+        return $notification ? $notification->update($data) : false;
     }
 
     public function delete(array $params): bool

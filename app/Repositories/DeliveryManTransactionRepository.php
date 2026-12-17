@@ -59,7 +59,9 @@ class DeliveryManTransactionRepository implements DeliveryManTransactionReposito
 
     public function update(string $id, array $data): bool
     {
-        return $this->deliveryManTransaction->find($id)->update($data);
+        $deliveryManTransaction = $this->deliveryManTransaction->find($id);
+
+        return $deliveryManTransaction ? $deliveryManTransaction->update($data) : false;
     }
 
     public function delete(array $params): bool

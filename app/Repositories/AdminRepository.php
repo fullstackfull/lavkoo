@@ -54,7 +54,9 @@ class AdminRepository implements AdminRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->admin->find($id)->update($data);
+        $admin = $this->admin->find($id);
+
+        return $admin ? $admin->update($data) : false;
     }
 
     public function delete(array $params): bool

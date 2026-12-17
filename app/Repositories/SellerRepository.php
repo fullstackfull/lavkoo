@@ -53,7 +53,9 @@ class SellerRepository implements SellerRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->seller->find($id)->update($data);
+        $seller = $this->seller->find($id);
+
+        return $seller ? $seller->update($data) : false;
     }
 
     public function delete(array $params): bool

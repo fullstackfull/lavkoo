@@ -53,7 +53,9 @@ class CustomerWalletRepository implements CustomerWalletRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->customerWallet->find($id)->update($data);
+        $customerWallet = $this->customerWallet->find($id);
+
+        return $customerWallet ? $customerWallet->update($data) : false;
     }
 
     public function delete(array $params): bool

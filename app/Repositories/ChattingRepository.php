@@ -151,7 +151,9 @@ class ChattingRepository implements ChattingRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->chatting->find($id)->update($data);
+        $chatting = $this->chatting->find($id);
+
+        return $chatting ? $chatting->update($data) : false;
     }
 
     public function delete(array $params): bool

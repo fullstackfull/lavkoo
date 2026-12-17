@@ -51,7 +51,9 @@ class ShippingMethodRepository implements ShippingMethodRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->shippingMethod->find($id)->update($data);
+        $shippingMethod = $this->shippingMethod->find($id);
+
+        return $shippingMethod ? $shippingMethod->update($data) : false;
     }
 
     public function delete(array $params): bool

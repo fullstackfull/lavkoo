@@ -103,7 +103,9 @@ class RefundRequestRepository implements RefundRequestRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->refundRequest->find($id)->update($data);
+        $refundRequest = $this->refundRequest->find($id);
+
+        return $refundRequest ? $refundRequest->update($data) : false;
     }
 
     public function delete(array $params): bool

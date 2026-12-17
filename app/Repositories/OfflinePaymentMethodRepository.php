@@ -57,7 +57,9 @@ class OfflinePaymentMethodRepository implements OfflinePaymentMethodRepositoryIn
 
     public function update(string $id, array $data): bool
     {
-        return $this->offlinePaymentMethod->find($id)->update($data);
+        $offlinePaymentMethod = $this->offlinePaymentMethod->find($id);
+
+        return $offlinePaymentMethod ? $offlinePaymentMethod->update($data) : false;
     }
 
     public function delete(array $params): bool

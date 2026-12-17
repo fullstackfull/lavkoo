@@ -163,7 +163,9 @@ class CustomerRepository implements CustomerRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->user->find($id)->update($data);
+        $user = $this->user->find($id);
+
+        return $user ? $user->update($data) : false;
     }
 
     public function updateWhere(array $params, array $data): bool
