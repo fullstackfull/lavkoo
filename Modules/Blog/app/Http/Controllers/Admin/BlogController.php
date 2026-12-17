@@ -230,13 +230,15 @@ class BlogController extends Controller
             : $this->preparePublishedData($request, $blog, $storage);
         $blog->update($data);
         $this->updateBlogTranslation(request: $request, id: $blog->id);
-        if (($request->is_draft && !$blog) || (!$request->is_draft && $blog)) {
-            if ($request->has('meta_title') || $request->has('meta_description')) {
-                $this->blogSeo->updateOrInsert(
-                    params: ['blog_id' => $blog->id],
-                    data: $this->getBlogSeoData(request: $request, blog: $blog)
-                );
-            }
+        // The outer arm this guard used to carry, `($request->is_draft && !$blog) || (!$request->is_draft && $blog)`,
+        // read as a rule and worked as none: `$blog` is always truthy here, the refusal above sees to that, so it
+        // reduced to `!$request->is_draft` and a draft's meta title and description went nowhere. `addBlog()` writes
+        // the row for draft and published alike, and `clearDraft()` deletes a draft's, so a draft is meant to have one.
+        if ($request->has('meta_title') || $request->has('meta_description')) {
+            $this->blogSeo->updateOrInsert(
+                params: ['blog_id' => $blog->id],
+                data: $this->getBlogSeoData(request: $request, blog: $blog)
+            );
         }
 
         return response()->json([
