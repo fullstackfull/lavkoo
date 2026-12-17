@@ -25,18 +25,18 @@ use Tests\TestCase;
  *
  *  - **Laxer** -- the fixture allows NULL where production does not. A test can write a row the live database refuses,
  *    so whatever the test then proves is proved of data that cannot exist. This is the `order_details_id` case, and it
- *    is 702 of the 948 below.
+ *    is 693 of the 937 below.
  *  - **Stricter** -- the fixture refuses NULL where production allows it. A test cannot build a row production has, so
- *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 246.
+ *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 244.
  *
  * On SQLite a NOT NULL is enforced, so both directions bite in the half of the suite that runs there as well as on
  * MySQL and MariaDB -- unlike a decimal's precision, which SQLite does not implement at all.
  *
  * ## Why a census and not an inventory
  *
- * 948 divergences over 200 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
- * naming each with its reason, as the shared type guard does, would be 948 entries nobody reads, and closing them is
- * 200 files of work that cannot be one increment. So this is a ratchet, in the shape its inline sibling already uses:
+ * 937 divergences over 195 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
+ * naming each with its reason, as the shared type guard does, would be 937 entries nobody reads, and closing them is
+ * 195 files of work that cannot be one increment. So this is a ratchet, in the shape its inline sibling already uses:
  * a count that rises fails, a file that appears fails, and a file that is cleaned must have its row lowered or
  * deleted. The backlog can only shrink, and today's state cannot grow quietly while it does.
  *
@@ -65,11 +65,11 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
     private const PRODUCTION_COLUMNS_AT_LEAST = 1800;       // 1,914 today
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 942;
+    private const DIVERGENCES_TODAY = 937;
 
-    /** How the 942 split by direction, so the docblock's two numbers are checked and not just written. */
-    private const LAXER_TODAY = 696;
-    private const STRICTER_TODAY = 246;
+    /** How the 937 split by direction, so the docblock's two numbers are checked and not just written. */
+    private const LAXER_TODAY = 693;
+    private const STRICTER_TODAY = 244;
 
     /**
      * What each file disagrees with production about by, measured 2026-12-09, largest first.
@@ -148,7 +148,10 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Security/SellerApiPayoutOwnershipTest.php'                                     => 6,
         'tests/Feature/Storefront/StorefrontByIdReadsTest.php'                                        => 6,
         'tests/Support/BuildsPanelAddressSchema.php'                                                  => 6,
-        'tests/Feature/Blog/BlogPostVisibilityTest.php'                                               => 5,
+        // BlogPostVisibilityTest held 5 until 2026-12-17: `blog_categories.name`, `blogs.readable_id`,
+        // `blog_translations.locale`, `.key` and `.is_draft`, the same five ae8d685b corrected in the copy next to it.
+        // Both copies are gone -- one declaration serves them, in Tests\Support\BuildsBlogSchema, with production's own
+        // nullability off Modules/Blog/database/migrations.
         'tests/Feature/Concurrency/RestockBudgetConcurrencyTest.php'                                  => 5,
         'tests/Feature/Fulfillment/ADigitalLineWithNoFileIsNotDeliveredTest.php'                      => 5,
         'tests/Feature/Reports/EarningReportFiguresPerDateFilterTest.php'                             => 5,
