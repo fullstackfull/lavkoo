@@ -67,10 +67,7 @@ class FrontendBlogController extends Controller
             'blogList' => $blogList,
             'recentBlogList' => $recentBlogList,
             'blogCategoryList' => $blogCategoryList,
-            'blogPlatform' => strpos(url()->current(), '/app') ? 'app' : 'web',
-            'blogListRoute' => strpos(url()->current(), '/app') ? 'app.blog.index' : 'frontend.blog.index',
-            'popularBlogListRoute' => strpos(url()->current(), '/app') ? 'app.blog.popular-blog' : 'frontend.blog.popular-blog',
-            'blogDetailsRoute' => strpos(url()->current(), '/app') ? 'app.blog.details' : 'frontend.blog.details',
+            ...$this->frontendBlogService->platformViewData(),
         ]);
     }
 
@@ -135,10 +132,7 @@ class FrontendBlogController extends Controller
             'popularBlogList' => $popularBlogList,
             'blogCategoryList' => $blogCategoryList,
             'recentBlogList' => $recentBlogList,
-            'blogPlatform' => strpos(url()->current(), '/app') ? 'app' : 'web',
-            'blogListRoute' => strpos(url()->current(), '/app') ? 'app.blog.index' : 'frontend.blog.index',
-            'popularBlogListRoute' => strpos(url()->current(), '/app') ? 'app.blog.popular-blog' : 'frontend.blog.popular-blog',
-            'blogDetailsRoute' => strpos(url()->current(), '/app') ? 'app.blog.details' : 'frontend.blog.details',
+            ...$this->frontendBlogService->platformViewData(),
         ]);
     }
 }
