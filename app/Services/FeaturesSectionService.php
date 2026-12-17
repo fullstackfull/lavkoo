@@ -32,27 +32,26 @@ class FeaturesSectionService
         return $bottomSectionData;
     }
 
-    public function getDeleteData(object $request, object $data): array
+    public function getDeleteData(object $request, object|null $data): array
     {
         $newArray = [];
-        foreach(json_decode($data->value) as $item) {
-            if($request->title != $item->title && $request->subtitle != $item->subtitle){
+        foreach (settingRowList($data) as $item) {
+            if ($request->title != ($item['title'] ?? null) && $request->subtitle != ($item['subtitle'] ?? null)) {
                 $newArray[] = $item;
-            }else{
-                $this->delete(filePath: "/banner/" . ($item?->icon?->image_name ?? $item?->icon));
+            } else {
+                $icon = $item['icon'] ?? null;
+                $this->delete(filePath: "/banner/" . (is_array($icon) ? ($icon['image_name'] ?? '') : $icon));
             }
         }
         return $newArray;
     }
 
-    public function getReliabilityUpdateData(object $request, object $data): array
+    public function getReliabilityUpdateData(object $request, object|null $data): array
     {
         $items = [];
         $storage = config('filesystems.disks.default', 'public');
 
-        $decodedData = json_decode($data['value'], true);
-
-        foreach ($decodedData as $key => $itemData) {
+        foreach (settingRowList($data) as $key => $itemData) {
             $index = $key + 1;
 
             $itemKey = 'item_' . $index;

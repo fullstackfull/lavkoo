@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\File;
 class LanguageService
 {
 
-    public function getAddData(object $request, object $language): array
+    public function getAddData(object $request, object|null $language): array
     {
         $languageArray = [];
         $codes = [];
-        foreach (json_decode($language['value'], true) as $key => $data) {
+        foreach (settingRowList($language) as $data) {
             if ($data['code'] != $request['code']) {
                 if (!array_key_exists('default', $data)) {
                     $default = array('default' => $data['code'] == 'en');
@@ -69,9 +69,8 @@ class LanguageService
         } catch (Exception $e) {
         }
 
-        $languageValue = json_decode($language['value'], true);
-        $languageCount = count($languageValue);
-        $id = $languageValue[$languageCount - 1]['id'] + 1;
+        $existingIds = array_column(settingRowList($language), 'id');
+        $id = ($existingIds ? (int) end($existingIds) : 0) + 1;
 
         $languageArray[] = [
             'id' => $id,
@@ -88,10 +87,10 @@ class LanguageService
         ];
     }
 
-    public function getStatusData(object $request, object $language): array
+    public function getStatusData(object $request, object|null $language): array
     {
         $languageArray = [];
-        foreach (json_decode($language['value'], true) as $data) {
+        foreach (settingRowList($language) as $data) {
             if ($data['code'] == $request['code']) {
                 $lang = [
                     'id' => $data['id'],
@@ -117,10 +116,10 @@ class LanguageService
         return $languageArray;
     }
 
-    public function getDefaultData(object $request, object $language): array
+    public function getDefaultData(object $request, object|null $language): array
     {
         $languageArray = [];
-        foreach (json_decode($language['value'], true) as $data) {
+        foreach (settingRowList($language) as $data) {
             if ($data['code'] == $request['code']) {
                 $lang = [
                     'id' => $data['id'],
@@ -146,10 +145,10 @@ class LanguageService
     }
 
 
-    public function getUpdateData(object $request, object $language): array
+    public function getUpdateData(object $request, object|null $language): array
     {
         $languageArray = [];
-        foreach (json_decode($language['value'], true) as $data) {
+        foreach (settingRowList($language) as $data) {
             if ($data['code'] == $request['code']) {
                 $lang = [
                     'id' => $data['id'],
@@ -176,24 +175,24 @@ class LanguageService
     }
 
     /** Only a language the store lists can be deleted, and never the base language `en`: the request names a directory of resources/lang. */
-    public function canBeDeleted(object $language, string $code): bool
+    public function canBeDeleted(object|null $language, string $code): bool
     {
-        $listedCodes = array_column((array)json_decode((string)$language['value'], true), 'code');
+        $listedCodes = array_column(settingRowList($language), 'code');
 
         return $code !== 'en' && in_array($code, $listedCodes, true);
     }
 
-    public function getLangDelete(object $language, string $code): array
+    public function getLangDelete(object|null $language, string $code): array
     {
         $del_default = false;
-        foreach (json_decode($language['value'], true) as $data) {
+        foreach (settingRowList($language) as $data) {
             if ($data['code'] == $code && array_key_exists('default', $data) && $data['default']) {
                 $del_default = true;
             }
         }
 
         $languageArray = [];
-        foreach (json_decode($language['value'], true) as $data) {
+        foreach (settingRowList($language) as $data) {
             if ($data['code'] != $code) {
                 $lang_data = [
                     'id' => $data['id'],

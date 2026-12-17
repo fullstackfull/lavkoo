@@ -102,6 +102,32 @@ if (!function_exists('loginConfigList')) {
     }
 }
 
+if (!function_exists('settingRowList')) {
+    /**
+     * A business setting ROW read as a list, for the screens that are handed the row itself rather than the accessor's answer.
+     *
+     * {@see webConfigList()} serves every reader that goes through getWebConfig(). The screens that REWRITE a list setting
+     * cannot use it: they take the row from the repository, build the new list out of the old one and write it back, so each
+     * decodes `value` for itself. Every one of them walked that decode with nothing asking what it gave, and `getFirstWhere()`
+     * answers null for a row an install has not saved yet, so one screen answered 500 twice over -- once for the row that is
+     * not there, once for a `value` that is not JSON. A row holding `''` or a word decodes to null or to a string, and
+     * neither is a list.
+     *
+     * What the MEMBERS hold is left to the caller on purpose: `language`, `social_login` and `company_reliability` keep a row
+     * each, `pnc_language` keeps bare language codes, and a reader that filtered on the members would empty that one.
+     */
+    function settingRowList(object|array|null $row, string $key = 'value'): array
+    {
+        if (is_object($row) && !$row instanceof ArrayAccess) {
+            $row = get_object_vars($row);
+        }
+
+        $decoded = json_decode((string) ($row[$key] ?? ''), true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+}
+
 if (!function_exists('getInHouseShopConfig')) {
     function getInHouseShopConfig($key = null): string|object|array|null
     {
@@ -146,24 +172,32 @@ if (!function_exists('clearWebConfigCacheKeys')) {
             $config = storageLink($folderName, $value['image_name'], $value['storage']);
         }
 
-        if ($name == 'company_reliability') {
-            $result = [];
-            foreach ($config as $key => $configValue) {
-                $value = isset($configValue['image']) && is_array($configValue['image']) ? $configValue['image'] : (['image_name' => '', 'storage' => 'public']);
-                $configValue['image_full_url'] = storageLink('company-reliability', $value['image_name'], $value['storage']);
-                $result[] = $configValue;
-            }
-            return $result;
-        }
+        // The two settings whose value is a list of cards, each card carrying its own image. They were two identical
+        // branches until round 24, each walking `$config` with nothing asking what json_decode had given it -- and a row
+        // holding '' is what every install has, because the installer writes one. The raise was INSIDE this accessor, so the
+        // `?? []` and `!= null` the home page, the product page, the order summary and the app's configuration answer each
+        // wrote around their own call never ran.
+        $cardFolders = [
+            'company_reliability' => 'company-reliability',
+            'auction_commitments' => 'auction-commitments',
+        ];
 
-        if ($name == 'auction_commitments') {
-            $result = [];
-            foreach ($config as $key => $configValue) {
-                $value = isset($configValue['image']) && is_array($configValue['image']) ? $configValue['image'] : (['image_name' => '', 'storage' => 'public']);
-                $configValue['image_full_url'] = storageLink('auction-commitments', $value['image_name'], $value['storage']);
-                $result[] = $configValue;
+        if (isset($cardFolders[$name])) {
+            $cards = [];
+
+            foreach ((is_array($config) ? $config : []) as $card) {
+                if (!is_array($card)) {
+                    continue;
+                }
+
+                $image = isset($card['image']) && is_array($card['image'])
+                    ? $card['image']
+                    : ['image_name' => '', 'storage' => 'public'];
+                $card['image_full_url'] = storageLink($cardFolders[$name], $image['image_name'], $image['storage']);
+                $cards[] = $card;
             }
-            return $result;
+
+            return $cards;
         }
 
         if (is_null($config)) {

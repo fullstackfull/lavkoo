@@ -67,7 +67,7 @@
                             <div class="topbar-text dropdown disable-autohide {{ $direction === 'rtl' ? 'ml-3' : 'm-1' }} text-capitalize">
                                 <a class="topbar-link d-flex align-items-center" href="javascript:" data-toggle="dropdown">
                                     @if(!empty($lang))
-                                        @foreach(json_decode($lang['value'] ?? '[]', true) as $data)
+                                        @foreach(settingRowList($lang) as $data)
                                             @php
                                                 $langFlagCode = $data['code'];
                                                 if (\Illuminate\Support\Str::contains($data['code'], '-')) {
@@ -84,7 +84,7 @@
                                 </a>
                                 <ul class="dropdown-menu position-absolute">
                                     @if(!empty($lang))
-                                        @foreach(json_decode($lang['value'] ?? '[]', true) as $data)
+                                        @foreach(settingRowList($lang) as $data)
                                             @php
                                                 $langFlagCode = $data['code'];
                                                 if (\Illuminate\Support\Str::contains($data['code'], '-')) {
@@ -162,7 +162,7 @@
                         class="topbar-text dropdown disable-autohide {{$direction === "rtl" ? 'ml-3' : 'm-1'}} text-capitalize">
                         <a class="topbar-link dropdown-toggle title-color d-flex align-items-center" href="#"
                            data-toggle="dropdown">
-                            @foreach(json_decode($lang['value'],true) as $data)
+                            @foreach(settingRowList($lang) as $data)
                                 @if($data['code']==$local)
                                     <img class="{{$direction === "rtl" ? 'ml-2' : 'mr-2'}}" width="20"
                                          src="{{dynamicAsset(path: 'public/assets/front-end').'/img/flags/'.$data['code']}}.png"
@@ -172,7 +172,7 @@
                             @endforeach
                         </a>
                         <ul class="dropdown-menu">
-                            @foreach(json_decode($lang['value'],true) as $key =>$data)
+                            @foreach(settingRowList($lang) as $data)
                                 @if($data['status']==1)
                                     <li class="change-language" data-action="{{route('change-language')}}"
                                         data-language-code="{{$data['code']}}">

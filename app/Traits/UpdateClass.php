@@ -456,7 +456,7 @@ trait UpdateClass
                 $appleLogin = BusinessSetting::where(['type' => 'apple_login'])->first();
                 if ($socialLogin) {
                     $socialLoginUpdate = [];
-                    foreach (json_decode($socialLogin?->value, true) as $socialLoginService) {
+                    foreach (settingRowList($socialLogin) as $socialLoginService) {
                         $socialMediaForLogin[$socialLoginService['login_medium']] = (int)$socialLoginService['status'];
                         $socialLoginService['status'] = 1;
                         $socialLoginUpdate[] = $socialLoginService;
@@ -466,7 +466,7 @@ trait UpdateClass
 
                 if ($appleLogin) {
                     $appleLoginUpdate = [];
-                    foreach (json_decode($appleLogin?->value, true) as $appleLoginService) {
+                    foreach (settingRowList($appleLogin) as $appleLoginService) {
                         $socialMediaForLogin[$appleLoginService['login_medium']] = (int)$appleLoginService['status'];
                         $appleLoginService['status'] = 1;
                         $appleLoginUpdate[] = $appleLoginService;

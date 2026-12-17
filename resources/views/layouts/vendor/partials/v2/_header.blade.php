@@ -5,7 +5,7 @@
     $v2Direction = Session::get('direction');
     $v2Local = session()->has('local') ? session('local') : 'en';
     $v2LangRow = \App\Models\BusinessSetting::where('type', 'language')->first();
-    $v2Languages = $v2LangRow ? json_decode($v2LangRow['value'] ?? '[]', true) : [];
+    $v2Languages = settingRowList($v2LangRow);
     $v2LogoPath = getWebConfig(name: 'company_web_logo');
     $v2FaviconMini = getWebConfig(name: 'company_fav_icon');
 
