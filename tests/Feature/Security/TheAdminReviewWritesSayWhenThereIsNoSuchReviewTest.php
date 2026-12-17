@@ -36,10 +36,11 @@ use Tests\TestCase;
  * The vendor twin (Vendor\ReviewController) reads the row first -- `getOwnReview()`, which is `getFirstWhereHas()` over the seller's own products --
  * and refuses with `review_not_found`, which has text in all seven locales. That is the word and the shape this fix takes.
  *
- * The switch's refusal is 200 with `status` 0 rather than the vendor's 404, because that is what this screen can show: its form is a
- * `.no-reload-form`, and both handlers of that class (public/assets/new/back-end/js/custom.js, public/assets/backend/admin/js/custom.js) have a
- * `success` callback and no `error` one, so a non-2xx answer shows the operator nothing at all. The vendor's form carries no JS handler in the tree,
- * so the browser navigates to its answer and the 404 is read there.
+ * The switch's refusal is 200 with `status` 0 rather than the vendor's 404, because that is the contract the panel's `.no-reload-form` forms share:
+ * when they were written, both shipped handlers of that class (public/assets/new/back-end/js/custom.js, public/assets/backend/admin/js/custom.js) had
+ * a `success` callback and nothing else, so a non-2xx answer showed the operator nothing at all -- and `status` 0 was painted the same green as a
+ * success. The 200 stays; the handler now reads `status` and has an `error` branch, and `tests/Unit/Ci/EveryPanelFormHandlerReadsTheAnswerItShowsTest`
+ * keeps it that way. The vendor's form carries no JS handler in the tree, so the browser navigates to its answer and the 404 is read there.
  *
  * `$request->ajax()` is the `X-Requested-With` header, which is what jQuery sends and what a plain form submit does not, so both branches are driven.
  *

@@ -82,8 +82,9 @@ class EmergencyContactController extends BaseController
 
     /**
      * The screen's switch. `updateWhere()` runs the UPDATE and answers a hard-coded `true`, so whether the row was there has to be
-     * asked before it; the answer is 200 and not a 404 because the form is a `.no-reload-form`, whose handler shows nothing at all
-     * for any other status.
+     * asked before it. The answer is 200 and not a 404 because that is the contract the panel's `.no-reload-form` forms share: their
+     * shared handler was written with a `success` callback and nothing else, so a non-2xx answer showed nothing at all. `fail` is how
+     * it is told a 200 is a refusal, and the handler now reads it.
      */
     public function updateStatus(Request $request): JsonResponse
     {

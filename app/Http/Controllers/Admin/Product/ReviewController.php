@@ -195,8 +195,9 @@ class ReviewController extends BaseController
 
 
     /**
-     * The screen's publish switch. The refusal is 200 with `status` 0 and not the vendor twin's 404, because the form is a `.no-reload-form`
-     * whose handler has a `success` callback and no `error` one: a non-2xx answer shows the operator nothing at all.
+     * The screen's publish switch. The refusal is 200 with `status` 0 and not the vendor twin's 404, because that is the contract the panel's
+     * `.no-reload-form` forms share: their shared handler was written with a `success` callback and nothing else, so a non-2xx answer showed
+     * the operator nothing at all. A falsy `status` is how it is told a 200 is a refusal, and the handler now reads it.
      */
     public function updateStatus(Request $request): RedirectResponse|JsonResponse
     {

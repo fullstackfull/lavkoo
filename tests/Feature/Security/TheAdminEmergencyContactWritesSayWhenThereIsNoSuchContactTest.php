@@ -45,11 +45,12 @@ use Tests\TestCase;
  * `access_Denied` is the word, which has text in all seven locales. The twin's own `emergency_contact_delete_failed` and `contact_status_change_failed`
  * have text in none of the seven, so they are not borrowed here.
  *
- * The refusal of the switch is 200 with `fail` 1 and not a 404, because that is what the screen can show: the form is a `.no-reload-form`, whose
- * handler in public/assets/backend/admin/js/custom.js has a `success` callback and no `error` one, so a non-2xx answer shows the operator nothing at
- * all. It is shown as a green toast rather than a red one, which is the most that handler can do with it; the one in this screen's own
- * public/assets/back-end/js/admin/emergency-contact.js reads `fail` and would colour it, but it binds `.contact_status_form`, a class no admin view
- * in the tree carries -- only the vendor's list does. That dead binding is filed, not fixed here.
+ * The refusal of the switch is 200 with `fail` 1 and not a 404, because that is the contract all 33 of the panel's `.no-reload-form` forms share:
+ * when they were written, their shared handler had a `success` callback and nothing else, so a non-2xx answer showed the operator nothing at all.
+ * The 200 stays, and the handler is the half that changed. It now reads `fail`, so this refusal is a warning toast where it used to be a green
+ * success, and a 4xx says something; `tests/Unit/Ci/EveryPanelFormHandlerReadsTheAnswerItShowsTest` keeps it reading the answer. The handler that
+ * had always read `fail` -- `.contact_status_form`, in this screen's own public/assets/back-end/js/admin/emergency-contact.js -- was bound to a
+ * class no admin view carries, which is why the key reached nothing; it is gone, and the vendor's own copy of it, which its list does carry, stays.
  *
  * Measured and left alone: the admin's success sentence asks for `emergency_contact_updated_successfully`, which has text in none of the seven
  * locales, while the vendor's `emergency_contact_update_successfully` has it in all seven -- so an Arabic operator reads the humanised English key.
