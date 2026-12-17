@@ -1,6 +1,8 @@
 # Axis D: Orders, checkout and payments
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). The figures of this axis are NOT typed here: `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` prints them from these cards, row `D`, and the counts that used to stand in this line had already drifted from the cards below it (it said 44 missing against the 23 the script counted on 2026-11-25). A number nobody can recompute is a number nobody can check.
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 37. Acceptance criteria: 184 (MET 164, CODED 16, MISSING 4, BLOCKED 0). In code 97.8% (180 of 184), proven by a passing test 89.1% (164 of 184).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) D1, D2.
 

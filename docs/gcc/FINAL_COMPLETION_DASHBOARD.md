@@ -7,7 +7,7 @@ The owner asked for this page in the final completion directive, point 6, under 
 Every figure below is counted off a file in this repository and names the file beside it. **Code completion and launch readiness are
 two different states** and are two different sections here, which is that directive's point 2.
 
-**Counted on 2026-12-17.** The heads, the CI and the pull-request counts were read at 2026-12-17T21:10Z.
+**Counted on 2026-12-17.** The heads, the CI and the pull-request counts were read at 2026-12-17T22:40Z.
 
 ---
 
@@ -55,9 +55,9 @@ could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (18), and the criteria whose text names no blocker of any kind (33), which are UNREAD and not the same as actionable | **51** |
+| **A — remaining development** | work in one of our own three repositories (17), and the criteria whose text names no blocker of any kind (33), which are UNREAD and not the same as actionable | **50** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (19) | **19** |
-| **C — owner decisions** | a decision that is the owner's (75), a human reviewer in law, accounting or translation (8) | **83** |
+| **C — owner decisions** | a decision that is the owner's (76), a human reviewer in law, accounting or translation (8) | **84** |
 | **D — launch and operations** | production data or the deployed schema (21), a staging or pilot host (5), a device or an app store (2), the source of an add-on this repository does not hold (6) | **34** |
 | | **total** | **187** |
 
@@ -69,9 +69,9 @@ and that re-audit is a task on the board, not a figure on this page.
 
 | repository | what it holds | `main` | working branch | open PRs | CI |
 |---|---|---|---|---:|---|
-| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `3533e6a3` | 0 | run 50153976545 on 3533e6a3, dispatched 2026-12-17T20:47Z, in progress at the read: 38 success, 22 running, 5 skipped, 0 failed |
-| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `5389391d` (round 19, pull request 35, 2026-12-09T01:20:09Z) | `gcc/r19-customer-scan-refuses` at `8b2ade0` | 0 | no run dispatched since the merge; this container has no flutter or dart binary, so only this repository's own CI can verify a Dart change |
-| [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `f6c402b5` (round 19, pull request 29, 2026-12-09T01:20:19Z) | `gcc/r19-seller-scan-refuses` at `e0eb951` | 0 | run 48203974931 on main (f6c402b5) concluded success, so test/app_version_gate_test.dart passes on main and the three comments in ci.yml calling that run red are stale |
+| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `e65fa308` | 0 | run 50153976545 on 3533e6a3: 58 success, 2 running, 5 skipped, 0 failed at the read. Run 50168262897 on e65fa308, the head this page is generated from, is queued behind it. |
+| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `5389391d` (round 19, pull request 35, 2026-12-09T01:20:09Z) | `claude/adoring-davinci-xtmecg` at `24422d69` | 0 | run 50168171344 on 24422d69 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all six jobs green (formatting of the changed files, storefront-header with every named step, analyze-whole-project "no finding added", the secret scan, and the whole suite in both settings of the flag — storefronts off +1345 ~130, on +1419 ~56, 0 failed). All four cases of test/release_version_test.dart are named and passing inside the "Test storefront" step (710 passed, 33 skipped). This container has no flutter or dart binary, so this repository’s own CI is the only verification a Dart change gets. |
+| [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `f6c402b5` (round 19, pull request 29, 2026-12-09T01:20:19Z) | `claude/adoring-davinci-xtmecg` at `fa520736` | 0 | run 50167059414 on fa520736 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all five jobs green (analyze-and-test, "No analyzer finding added", "No secret or personal data added", "The whole suite with storefronts on", build-android), the full flutter test ending 2214 passed, 2 skipped, 0 failed, and all seven cases of test/app_version_gate_test.dart named and passing. Run 48203974931 on main (f6c402b5) concluded success, so the three comments in ci.yml that called the full run red for that file were stale, and this change corrects them. |
 
 `main` of record, as `docs/gcc/EXECUTION_STATE.md` states it: **`1684e835 — round 23, pull request [232](https://github.com/fullstackfull/lavkoo/pull/232), merged`**
 
@@ -114,6 +114,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 - The balance authority (E-01): which of a market account or the customer row is the authority for a WRITE. One answer unblocks 6 MISSING criteria and the 8 wallet-currency cells.
 - The 23 P0 security rows of 222: each closed by a named change, or accepted in DEFERRED_RISKS.md with a date and a reason.
 - The 33 remaining Arabic wordings and the five sentences of board cards 360 and 361: wording is the reader's call, not a branch's.
+- The live app-version floor and the store numbers. The 2026-11-23 decision is CARRIED OUT in code -- the customer ships 16.2.1+49 and the seller 16.2.2+7, both clearing the 14.1 the backend seeds -- but three things are still only the owner’s: the live `user_app_version_control` and `seller_app_version_control` of production (reading them is a production read), the store build numbers, and whether to publish either build. Nothing is submitted to a store from here.
 - The invoice series format and the moment a number is assigned (D1-03): a legal and fiscal shape, which code refuses to invent.
 - The canonical Saudi URL form (B-18): whether the Saudi root stays at / or redirects to /sa.
 - Whether the auction add-on is in scope for the six markets, or its source joins this repository (B-01, E-12).
@@ -121,16 +122,16 @@ One list, with the effect of each, rather than a question at the end of each tas
 
 ## 8. The next five actions
 
-1. The seller app ships 2.0.1 against the floor of 14.1 the backend seeds, so a new seller cannot reach login. Raise the shipped version under the owner's decision of 2026-11-23 (DECISIONS.md), correct the regression test's constant, and prove login is reachable without weakening the gate. No store submission.
-2. The customer app reports 16.2.1 while shipping 3.0.6+48, so its gate passes on a number that is not the build's. Make the reported version the shipped one and keep it above the floor.
-3. Re-audit the 33 criteria the blocked list files as unread. Six of them describe open pull requests and their merge order, and all three repositories now have none.
-4. Close the code half of the criteria whose blocker note names an owner decision for one clause and plain code for another: G-16's Odoo scope, I1-15's campaign-to-coupon join, A1-13's two engineering surfaces.
-5. The 222-row security triage still reads OPEN end to end while the closure map exists. Carry the map into the triage's own rows and guard it.
+1. Re-audit the 33 criteria the blocked list files as unread. Six of them describe open pull requests and their merge order, and all three repositories now have none.
+2. Close the code half of the criteria whose blocker note names an owner decision for one clause and plain code for another: G-16's Odoo scope, I1-15's campaign-to-coupon join, A1-13's two engineering surfaces.
+3. The 222-row security triage still reads OPEN end to end while the closure map exists. Carry the map into the triage’s own rows and guard it.
+4. E-V1's open multi_currency half is a financial defect, which the owner's execution plan puts first of nine. Measure what is actually open there before taking anything below it.
+5. Read backend run 50168262897 (e65fa308) to a conclusion; run 50153976545 on 3533e6a3 was 58 success / 2 running / 5 skipped / 0 failed at the last read.
 
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 51 criteria, of which 33 are unread rather than known to be
+met today. What is left, in the terms of section 3: list A is 50 criteria, of which 33 are unread rather than known to be
 actionable, and list B is 19. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

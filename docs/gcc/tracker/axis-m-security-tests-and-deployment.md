@@ -1,6 +1,8 @@
 # Axis M: Security, tests and deployment
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). **The figures of this axis -- requirements, criteria, met, coded, missing and the two percentages -- are printed by `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` from the criteria below and are deliberately not typed here. The line that used to carry them said 106 met and 87 missing of 311; the script, reading the same criteria two days later, said 124 and 70 -- eighteen criteria of understatement, which misleads the owner exactly as badly as an overstatement would.**
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 63. Acceptance criteria: 316 (MET 257, CODED 35, MISSING 24, BLOCKED 0). In code 92.4% (292 of 316), proven by a passing test 81.3% (257 of 316).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) M1, M2, M3.
 

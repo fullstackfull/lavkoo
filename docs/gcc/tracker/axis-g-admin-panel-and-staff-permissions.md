@@ -1,6 +1,8 @@
 # Axis G: Admin panel and staff permissions
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). **The figures of this axis -- requirements, criteria, met, coded, missing and the two percentages -- are printed by `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` from the criteria below and are deliberately not typed here. The line that used to carry them said 102 criteria, 59 met and 30 missing; the script, reading the same criteria two days later, said 103, 73 and 17 -- fourteen criteria of understatement, which misleads the owner exactly as badly as an overstatement would.**
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 20. Acceptance criteria: 103 (MET 97, CODED 1, MISSING 5, BLOCKED 0). In code 95.1% (98 of 103), proven by a passing test 94.2% (97 of 103).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) G.
 

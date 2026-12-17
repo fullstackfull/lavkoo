@@ -1,6 +1,8 @@
 # Axis F: Themes and brand
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)), as of 2026-11-23. Requirements: 16. Acceptance criteria: 77 (MET 70, CODED 4, MISSING 3) as re-counted 2026-11-30. Code completion 71%, proven by a passing test 91%, release readiness 4%.
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 16. Acceptance criteria: 78 (MET 75, CODED 1, MISSING 2, BLOCKED 0). In code 97.4% (76 of 78), proven by a passing test 96.2% (75 of 78).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) F.
 

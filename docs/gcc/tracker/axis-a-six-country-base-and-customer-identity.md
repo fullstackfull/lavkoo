@@ -1,6 +1,8 @@
 # Axis A: Six-country base and customer identity
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)), as of 2026-11-23. Requirements: 37. Acceptance criteria: 173 (MET 93, CODED 25, MISSING 55). Code completion 68%, proven by a passing test 54%, release readiness 9%.
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 37. Acceptance criteria: 173 (MET 161, CODED 8, MISSING 4, BLOCKED 0). In code 97.7% (169 of 173), proven by a passing test 93.1% (161 of 173).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) A1, A2.
 

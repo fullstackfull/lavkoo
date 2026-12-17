@@ -1,6 +1,8 @@
 # Axis H: Shipping and integrations
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)), as of 2026-11-23. Requirements: 34. Acceptance criteria: 157 (MET 79, CODED 13, MISSING 65). Code completion 59%, proven by a passing test 50%, release readiness 16%.
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 34. Acceptance criteria: 157 (MET 146, CODED 7, MISSING 4, BLOCKED 0). In code 97.5% (153 of 157), proven by a passing test 93% (146 of 157).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) H1, H2.
 

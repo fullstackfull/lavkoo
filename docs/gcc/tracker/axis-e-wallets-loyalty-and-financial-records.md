@@ -1,6 +1,8 @@
 # Axis E: Wallets, loyalty and financial records
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). The figures of this axis are NOT typed here: `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` prints them from these cards, row `E`, and the counts that used to stand in this line had already drifted from the cards below it (it said 39 missing against the 17 the script counted on 2026-11-25). A number nobody can recompute is a number nobody can check.
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 18. Acceptance criteria: 97 (MET 78, CODED 9, MISSING 10, BLOCKED 0). In code 89.7% (87 of 97), proven by a passing test 80.4% (78 of 97).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) E.
 

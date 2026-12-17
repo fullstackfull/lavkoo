@@ -59,8 +59,14 @@ class NoCriterionLeavesAStaleNoRunClaimStandingTest extends TestCase
      *
      * @var array<string, string>
      */
+    /**
+     * The key is `file:line`, which is how a claim is named everywhere in this guard -- and it MOVES whenever anything above that
+     * line changes. It was `:194` until 2026-12-17, when the axis headers became generated and gained two lines each; the entry
+     * is the same claim, re-keyed. If this case fails with 'there is no claim there any more', look for the claim's sentence
+     * (`storefront_payment_methods_test.dart`) and re-key rather than deleting: the reason below has not stopped being true.
+     */
     private const ANSWERED_BY_ANOTHER_REPOSITORYS_CI = [
-        'axis-j-flutter-customer-app.md:194' => 'The criterion is proved by `storefront_payment_methods_test.dart` and four Flutter '
+        'axis-j-flutter-customer-app.md:196' => 'The criterion is proved by `storefront_payment_methods_test.dart` and four Flutter '
             . 'classes beside it on `lavkooapp` `wt/klj-app` `a8e5023`, so it names no PHP test class at all and a run of this '
             . 'repository reads none of it. The run that answers it is the customer app\'s own.',
     ];

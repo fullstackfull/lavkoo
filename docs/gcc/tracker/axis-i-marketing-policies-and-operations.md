@@ -1,6 +1,8 @@
 # Axis I: Marketing, policies and operations
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)), as of 2026-11-23. Requirements: 37. Acceptance criteria: 185 (MET 87, CODED 46, MISSING 52). Code completion 72%, proven by a passing test 47%, release readiness 3%.
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 37. Acceptance criteria: 186 (MET 161, CODED 23, MISSING 2, BLOCKED 0). In code 98.9% (184 of 186), proven by a passing test 86.6% (161 of 186).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) I1, I2.
 

@@ -1,6 +1,8 @@
 # Axis L: GCC-20 Super Admin
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)), as of 2026-11-29. Requirements: 18. Acceptance criteria: 94 (MET 70, CODED 15, MISSING 9). Code completion 90%, proven by a passing test 74%, release readiness 7%.
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 18. Acceptance criteria: 94 (MET 87, CODED 0, MISSING 7, BLOCKED 0). In code 92.6% (87 of 94), proven by a passing test 92.6% (87 of 94).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) L.
 

@@ -1,6 +1,6 @@
 {
   "as_of": "2026-12-17",
-  "read_at": "2026-12-17T21:10Z",
+  "read_at": "2026-12-17T22:40Z",
   "repositories": [
     {
       "name": "fullstackfull/lavkoo",
@@ -8,42 +8,43 @@
       "main": "1684e835",
       "main_merged": "round 23, pull request 232, 2026-12-16T23:17:58Z",
       "working_branch": "claude/r23-citations-and-the-blocked-list-grouping",
-      "working_head": "3533e6a3",
+      "working_head": "e65fa308",
       "open_pull_requests": 0,
-      "ci": "run 50153976545 on 3533e6a3, dispatched 2026-12-17T20:47Z, in progress at the read: 38 success, 22 running, 5 skipped, 0 failed"
+      "ci": "run 50153976545 on 3533e6a3: 58 success, 2 running, 5 skipped, 0 failed at the read. Run 50168262897 on e65fa308, the head this page is generated from, is queued behind it."
     },
     {
       "name": "fullstackfull/lavkooapp",
       "role": "customer Flutter app",
       "main": "5389391d",
       "main_merged": "round 19, pull request 35, 2026-12-09T01:20:09Z",
-      "working_branch": "gcc/r19-customer-scan-refuses",
-      "working_head": "8b2ade0",
+      "working_branch": "claude/adoring-davinci-xtmecg",
+      "working_head": "24422d69",
       "open_pull_requests": 0,
-      "ci": "no run dispatched since the merge; this container has no flutter or dart binary, so only this repository's own CI can verify a Dart change"
+      "ci": "run 50168171344 on 24422d69 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all six jobs green (formatting of the changed files, storefront-header with every named step, analyze-whole-project \"no finding added\", the secret scan, and the whole suite in both settings of the flag — storefronts off +1345 ~130, on +1419 ~56, 0 failed). All four cases of test/release_version_test.dart are named and passing inside the \"Test storefront\" step (710 passed, 33 skipped). This container has no flutter or dart binary, so this repository’s own CI is the only verification a Dart change gets."
     },
     {
       "name": "fullstackfull/lavkooappseller",
       "role": "seller Flutter app, and GCC-20 super admin",
       "main": "f6c402b5",
       "main_merged": "round 19, pull request 29, 2026-12-09T01:20:19Z",
-      "working_branch": "gcc/r19-seller-scan-refuses",
-      "working_head": "e0eb951",
+      "working_branch": "claude/adoring-davinci-xtmecg",
+      "working_head": "fa520736",
       "open_pull_requests": 0,
-      "ci": "run 48203974931 on main (f6c402b5) concluded success, so test/app_version_gate_test.dart passes on main and the three comments in ci.yml calling that run red are stale"
+      "ci": "run 50167059414 on fa520736 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all five jobs green (analyze-and-test, \"No analyzer finding added\", \"No secret or personal data added\", \"The whole suite with storefronts on\", build-android), the full flutter test ending 2214 passed, 2 skipped, 0 failed, and all seven cases of test/app_version_gate_test.dart named and passing. Run 48203974931 on main (f6c402b5) concluded success, so the three comments in ci.yml that called the full run red for that file were stale, and this change corrects them."
     }
   ],
   "next_actions": [
-    "The seller app ships 2.0.1 against the floor of 14.1 the backend seeds, so a new seller cannot reach login. Raise the shipped version under the owner's decision of 2026-11-23 (DECISIONS.md), correct the regression test's constant, and prove login is reachable without weakening the gate. No store submission.",
-    "The customer app reports 16.2.1 while shipping 3.0.6+48, so its gate passes on a number that is not the build's. Make the reported version the shipped one and keep it above the floor.",
     "Re-audit the 33 criteria the blocked list files as unread. Six of them describe open pull requests and their merge order, and all three repositories now have none.",
     "Close the code half of the criteria whose blocker note names an owner decision for one clause and plain code for another: G-16's Odoo scope, I1-15's campaign-to-coupon join, A1-13's two engineering surfaces.",
-    "The 222-row security triage still reads OPEN end to end while the closure map exists. Carry the map into the triage's own rows and guard it."
+    "The 222-row security triage still reads OPEN end to end while the closure map exists. Carry the map into the triage’s own rows and guard it.",
+    "E-V1's open multi_currency half is a financial defect, which the owner's execution plan puts first of nine. Measure what is actually open there before taking anything below it.",
+    "Read backend run 50168262897 (e65fa308) to a conclusion; run 50153976545 on 3533e6a3 was 58 success / 2 running / 5 skipped / 0 failed at the last read."
   ],
   "owner_decisions_pending": [
     "The balance authority (E-01): which of a market account or the customer row is the authority for a WRITE. One answer unblocks 6 MISSING criteria and the 8 wallet-currency cells.",
     "The 23 P0 security rows of 222: each closed by a named change, or accepted in DEFERRED_RISKS.md with a date and a reason.",
     "The 33 remaining Arabic wordings and the five sentences of board cards 360 and 361: wording is the reader's call, not a branch's.",
+    "The live app-version floor and the store numbers. The 2026-11-23 decision is CARRIED OUT in code -- the customer ships 16.2.1+49 and the seller 16.2.2+7, both clearing the 14.1 the backend seeds -- but three things are still only the owner’s: the live `user_app_version_control` and `seller_app_version_control` of production (reading them is a production read), the store build numbers, and whether to publish either build. Nothing is submitted to a store from here.",
     "The invoice series format and the moment a number is assigned (D1-03): a legal and fiscal shape, which code refuses to invent.",
     "The canonical Saudi URL form (B-18): whether the Saudi root stays at / or redirects to /sa.",
     "Whether the auction add-on is in scope for the six markets, or its source joins this repository (B-01, E-12).",

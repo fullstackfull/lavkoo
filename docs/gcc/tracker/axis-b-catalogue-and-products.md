@@ -1,6 +1,8 @@
 # Axis B: Catalogue and products
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)), as of 2026-11-23; the criteria counts below are re-counted 2026-11-30. Requirements: 18. Acceptance criteria: 91 (MET 76, CODED 8, MISSING 7) as of 2026-11-30. Code completion 84%, proven by a passing test 84%, release readiness 0%.
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)). Requirements: 18. Acceptance criteria: 91 (MET 85, CODED 3, MISSING 3, BLOCKED 0). In code 96.7% (88 of 91), proven by a passing test 93.4% (85 of 91).
+
+These figures are counted off this file by `docs/gcc/tools/build_axis_headers.php`, which reads nothing else; launch readiness is a different state and is counted in [`FINAL_COMPLETION_DASHBOARD.md`](../FINAL_COMPLETION_DASHBOARD.md).
 
 Independent verification: done for unit(s) B.
 

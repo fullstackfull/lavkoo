@@ -59,7 +59,12 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * the real-engine jobs `.github/workflows/ci.yml` names the directories in: 153855254434 for `tests/Unit/Ci`, and 153855257449
      * with 153855256976 for `tests/Feature/Storefront`. They are what five criteria were raised to MET on.
      */
-    private const IDS_COLLECTED = 339;
+    /**
+     * 341 on 2026-12-17: the two runs that prove the app-version decision was carried out, both recorded `success` --
+     * lavkooappseller 50167059414 on fa520736 (16.2.2+7) and lavkooapp 50168171344 on 24422d69 (16.2.1+49). Each was read per
+     * job and per step before it was cited, and each is the only run of its repository on that head.
+     */
+    private const IDS_COLLECTED = 341;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 
