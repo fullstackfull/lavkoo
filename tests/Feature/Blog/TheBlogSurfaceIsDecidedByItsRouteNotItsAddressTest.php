@@ -82,7 +82,7 @@ class TheBlogSurfaceIsDecidedByItsRouteNotItsAddressTest extends TestCase
         });
         Schema::create('blog_categories', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->nullable();
+            $table->string('name');
             $table->tinyInteger('status')->default(1);
             $table->integer('priority')->default(0);
             $table->integer('click_count')->default(0);
@@ -91,7 +91,7 @@ class TheBlogSurfaceIsDecidedByItsRouteNotItsAddressTest extends TestCase
         Schema::create('blogs', function (Blueprint $table) {
             $table->id();
             $table->mediumText('slug');
-            $table->string('readable_id')->nullable();
+            $table->string('readable_id');
             $table->unsignedBigInteger('category_id')->nullable();
             $table->string('writer')->nullable();
             $table->string('title');
@@ -112,10 +112,10 @@ class TheBlogSurfaceIsDecidedByItsRouteNotItsAddressTest extends TestCase
             $table->id();
             $table->string('translation_type');
             $table->unsignedBigInteger('translation_id');
-            $table->string('key');
+            $table->string('locale');
+            $table->string('key')->nullable();
             $table->text('value')->nullable();
-            $table->string('locale', 10)->nullable();
-            $table->tinyInteger('is_draft')->default(0);
+            $table->tinyInteger('is_draft')->default(0)->nullable();
             $table->timestamps();
         });
         Schema::create('blog_seos', function (Blueprint $table) {
