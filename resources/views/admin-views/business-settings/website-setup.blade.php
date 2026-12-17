@@ -204,7 +204,7 @@
                                                                        accept="{{ getFileUploadFormats(skip: '.svg') }}" data-required-msg="{{ translate('website_favicon_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}">
                                                                 <label
                                                                     class="upload-file__wrapper">
-                                                                    <div class="upload-file-textbox text-center {{ $businessSetting['fav_icon']['path'] ? 'd-none' : '' }}">
+                                                                    <div class="upload-file-textbox text-center {{ ($businessSetting['fav_icon']['path'] ?? '') ? 'd-none' : '' }}">
                                                                         <img width="34" height="34" class="svg img-fluid" src="{{ getStorageImages(path: $businessSetting['fav_icon'] , type: 'backend-placeholder') }}" alt="image upload">
                                                                         <h6 class="mt-1 fw-medium lh-base text-center text-capitalize">
                                                                             <span class="text-info">{{ translate('Click_to_upload') }}</span>
