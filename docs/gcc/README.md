@@ -1,7 +1,7 @@
 # Lavkoo GCC — Canonical Project Hub
 
 > Formerly discussed as **PharmacyKSA GCC**. Current canonical product name: **Lavkoo**.
-> Updated: 2026-12-17. Status: **rounds 14 to 23 are merged into `main`, which is `1684e835`; round 23 was merged on the owner's own answer of 2026-12-16 ("ادمج عند الأخضر" — merge when green, recorded as section 0d of [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md)) after a CI run read job by job on the head that merged, and nothing is deployed or verified in production — the pilot server runs `698aa1e` of 2026-11-06, and G0 is open** (see [STATUS.md](./STATUS.md), section "What is true today", for the figures, the reds and what the open gate means). The discovery-only wording of 2026-11-12 further down is historical.
+> Updated: 2026-12-17. Status: **rounds 14 to 23 are merged into `main`, which is `1684e835`; round 23 was merged on the owner's own answer of 2026-12-16 ("ادمج عند الأخضر" — merge when green, recorded as section 0d of [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md)) after a CI run read job by job on the head that merged, and nothing is deployed or verified in production — the pilot server runs `698aa1e` of 2026-11-06, and G0 is open** (see [STATUS.md](./STATUS.md), section "What is true today", for the figures, the reds and what the open gate means). The discovery-only wording of 2026-11-12 further down is historical; the instruction in force is [AUTONOMOUS_DEVELOPMENT_CHARTER.md](./AUTONOMOUS_DEVELOPMENT_CHARTER.md), which grants coding in isolated branches and withholds merge, release and production.
 
 ## Repositories (current)
 
@@ -43,4 +43,4 @@ Approved default first-launch storefront: **Saudi Arabia**. Countries planned fr
 
 ## New scope: GCC-20 Super Admin Mobile
 
-The existing **seller Flutter app** will additionally support a secure, separately authenticated **platform Super Admin** mode with cross-country oversight and scoped per-country management. It must not turn seller accounts into platform admins. See [GCC-20-SUPER-ADMIN-MOBILE.md](./GCC-20-SUPER-ADMIN-MOBILE.md). Discovery only; no application-code changes approved.
+The existing **seller Flutter app** will additionally support a secure, separately authenticated **platform Super Admin** mode with cross-country oversight and scoped per-country management. It must not turn seller accounts into platform admins. See [GCC-20-SUPER-ADMIN-MOBILE.md](./GCC-20-SUPER-ADMIN-MOBILE.md). Isolated-branch implementation is covered by [the owner's charter](./AUTONOMOUS_DEVELOPMENT_CHARTER.md): its section 3 item 2 names GCC-20 among the code a session may write in a feature branch, and that section ends "implementing a feature in an isolated branch does not imply that it may be merged or released", so **merge and release stay unapproved**. (Historical, 2026-11-12; superseded by that charter: "Discovery only; no application-code changes approved.")

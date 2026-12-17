@@ -14,13 +14,13 @@ move first. These are CRITERIA, not requirements: one requirement can hold sever
 | a CI run reading a test already written | 0 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 21 |
-| a decision that is the owner's | 74 |
+| a decision that is the owner's | 75 |
 | a human reviewer (legal, accounting, translation) | 8 |
 | a device, an app store or a signed build | 2 |
 | a staging or pilot environment | 5 |
 | one of the two app repositories | 18 |
 | a switch that ships off, or a migration not run | 19 |
-| nothing of the kinds above | 34 |
+| nothing of the kinds above | 33 |
 | **total** | **187** |
 
 ## Of those, closable by code — 0
@@ -71,7 +71,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1012` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1150` — No migration has run on a real database
 
-## a decision that is the owner's — 74
+## a decision that is the owner's — 75
 
 - `axis-a-six-country-base-and-customer-identity.md:300` — Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order
 - `axis-a-six-country-base-and-customer-identity.md:574` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
@@ -146,6 +146,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:944` — Every existing feature carries a class
 - `axis-m-security-tests-and-deployment.md:1170` — A tested merge order covers the security set and the GCC chain together
 - `axis-m-security-tests-and-deployment.md:1257` — One register shows today's open questions with status and answer, and which entries the drafts close
+- `axis-m-security-tests-and-deployment.md:1387` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
 - `axis-m-security-tests-and-deployment.md:1410` — A per-head CI table is published on GitHub and every head has a run
 
 ## a human reviewer (legal, accounting, translation) — 8
@@ -215,7 +216,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:756` — Channel orders land in the right country's inventory and follow the sale rule
 - `axis-m-security-tests-and-deployment.md:1013` — All of it is audited for SIX markets, not one
 
-## nothing of the kinds above — 34
+## nothing of the kinds above — 33
 
 - `axis-a-six-country-base-and-customer-identity.md:232` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
 - `axis-b-catalogue-and-products.md:50` — Every price writer (admin, seller v2/v3, bulk price job, automation, import) changes only the row it names
@@ -250,4 +251,3 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1088` — Each finding names a file, a line and VERIFIED or INFERRED
 - `axis-m-security-tests-and-deployment.md:1191` — Test axes exist for the classes
 - `axis-m-security-tests-and-deployment.md:1385` — Each owner approval precedes the work it enables
-- `axis-m-security-tests-and-deployment.md:1387` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
