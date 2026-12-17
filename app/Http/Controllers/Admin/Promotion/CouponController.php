@@ -101,7 +101,10 @@ class CouponController extends BaseController
     {
         $sellers = $this->vendorRepo->getListWhere(filters: ['status' => 'approved'], relations: ['shop'], dataLimit: 'all');
         $customers = $this->customerRepo->getListWhereNotIn([0]);
-        $coupon = $this->couponRepo->getFirstWhere(['id' => $id]);
+
+        // Under the filter the rest of this screen reads: the list, the export, the quick view and the bulk switch have always asked `added_by` =
+        // 'admin', and without it here the edit form opened a vendor's coupon by its number and filled the fields of a row the save then rewrote.
+        $coupon = $this->couponRepo->getFirstWhere(params: ['id' => $id, 'added_by' => 'admin']);
         if (!$coupon) {
             ToastMagic::error(translate('invalid_coupon'));
             return redirect()->route('admin.coupon.add');
@@ -120,6 +123,18 @@ class CouponController extends BaseController
     public function update(CouponUpdateRequest $request, string|int $id, CouponService $couponService): JsonResponse
     {
        try{
+           // Whose coupon this is, before a figure is looked at or a row is touched. The write below is `where('id', $id)->update($data)`, which
+           // rewrote a vendor's coupon from this screen by its number alone and matched nothing at all for a number with no row -- and answered
+           // `coupon_updated_successfully` in both cases. The refusal is 200 with `status` 0, as the two below it are, because that is the only
+           // shape the form can show: promotion-management/coupon.js prints `response.message` on success and "Something went wrong!" on any
+           // status but 200 and 422.
+           if (!$this->couponRepo->getFirstWhere(params: ['id' => $id, 'added_by' => 'admin'])) {
+               return response()->json([
+                   'status' => 0,
+                   'message' => translate('invalid_coupon')
+               ]);
+           }
+
            // The same two questions as the add screen above, and the same one was missing here.
            $refusal = CouponFigures::refusalFor(
                discountType: $request['discount_type'],
@@ -155,8 +170,30 @@ class CouponController extends BaseController
 
     }
 
+    /**
+     * The switch of the coupon list, which writes the one column.
+     *
+     * It wrote by number alone, so a number belonging to a vendor flipped that vendor's coupon from this screen -- against what bulkStatus() below
+     * says of itself -- and a number with no row flipped nothing; both were answered `coupon_status_updated`. The screen itself is a GET form, so
+     * its refusal is a toast and the way back; the `ajax()` arm, which no view in the tree reaches, answers 404 as the vendor twin does.
+     *
+     * The value written is unchanged: `$request->get('status', 0)` reads the query the form sends and not the route's own `{status}` segment, which
+     * nothing here reads. For every click the two agree -- the list builds the action with the new status in the path and submits a checkbox that
+     * carries 1 only when the coupon is being turned on -- so a hand-typed URL that says 1 writing 0 is a separate defect, filed and not fixed here.
+     */
     public function updateStatus(Request $request): JsonResponse|RedirectResponse
     {
+        if (!$this->couponRepo->getFirstWhere(params: ['id' => $request['id'], 'added_by' => 'admin'])) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'status' => 0,
+                    'message' => translate('invalid_coupon')
+                ], 404);
+            }
+            ToastMagic::error(translate('invalid_coupon'));
+            return back();
+        }
+
         $this->couponRepo->update(id: $request['id'], data: ['status' => $request->get('status', 0)]);
         if ($request->ajax()) {
             return response()->json([
@@ -215,8 +252,17 @@ class CouponController extends BaseController
         ]);
     }
 
+    /**
+     * The one single-coupon write that already asked whose coupon it was. What it did not do was say when nothing matched: a vendor's coupon and a
+     * number with no row behind it were both answered `Coupon_deleted_successfully`, with the list coming back unchanged.
+     */
     public function delete(string|int $id): RedirectResponse
     {
+        if (!$this->couponRepo->getFirstWhere(params: ['id' => $id, 'added_by' => 'admin'])) {
+            ToastMagic::error(translate('invalid_coupon'));
+            return redirect()->back();
+        }
+
         $this->couponRepo->delete(params: ['id' => $id, 'added_by' => 'admin']);
         ToastMagic::success(translate('Coupon_deleted_successfully'));
         return redirect()->back();
