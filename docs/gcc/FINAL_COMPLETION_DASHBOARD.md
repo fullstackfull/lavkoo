@@ -16,7 +16,7 @@ two different states** and are two different sections here, which is that direct
 | figure | value | what it is counted from |
 |---|---|---|
 | **Code completion** | **95.6%** (1,697 of 1,775 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
-| **Proven by a passing test** | **89.5%** (1,588 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
+| **Proven by a passing test** | **89.5%** (1,589 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
 Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging
@@ -39,8 +39,8 @@ allowed to open a market, and that is the state this page reports.
 | **J** | Flutter customer app | 20 | 98 | 93 | 2 | 3 | 96.9% | 94.9% |
 | **K** | Flutter seller app | 23 | 104 | 92 | 4 | 8 | 92.3% | 88.5% |
 | **L** | GCC-20 super admin | 18 | 94 | 87 | 0 | 7 | 92.6% | 92.6% |
-| **M** | Security, tests and deployment | 63 | 316 | 257 | 35 | 24 | 92.4% | 81.3% |
-| | **total** | **359** | **1,775** | **1,588** | **109** | **78** | **95.6%** | **89.5%** |
+| **M** | Security, tests and deployment | 63 | 316 | 258 | 34 | 24 | 92.4% | 81.6% |
+| | **total** | **359** | **1,775** | **1,589** | **108** | **78** | **95.6%** | **89.5%** |
 
 The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 87 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
 the balance-authority decision of section 7.
@@ -48,18 +48,18 @@ A requirement count is not a criterion count: one requirement holds several crit
 
 ## 3. The four lists the directive asks for
 
-Of the 1,775 criteria, 1,588 are MET and **187 are not**. Those 187 are classified by what their own text says
+Of the 1,775 criteria, 1,589 are MET and **186 are not**. Those 186 are classified by what their own text says
 blocks them, in `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md`, which `build_blocked_list.php` generates and a guard test pins. This page
 reads that classification rather than making a second one, because two tools judging the same lines would disagree and then neither
 could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (17), and the criteria whose text names no blocker of any kind (16), which are UNREAD and not the same as actionable | **33** |
+| **A — remaining development** | work in one of our own three repositories (16), and the criteria whose text names no blocker of any kind (16), which are UNREAD and not the same as actionable | **32** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (19) | **19** |
 | **C — owner decisions** | a decision that is the owner's (81), a human reviewer in law, accounting or translation (11) | **92** |
 | **D — launch and operations** | production data or the deployed schema (27), a staging or pilot host (5), a device or an app store (5), the source of an add-on this repository does not hold (6) | **43** |
-| | **total** | **187** |
+| | **total** | **186** |
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
@@ -69,7 +69,7 @@ and that re-audit is a task on the board, not a figure on this page.
 
 | repository | what it holds | `main` | working branch | open PRs | CI |
 |---|---|---|---|---:|---|
-| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `e65fa308` | 0 | run 50153976545 on 3533e6a3: 58 success, 2 running, 5 skipped, 0 failed at the read. Run 50168262897 on e65fa308, the head this page is generated from, is queued behind it. |
+| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `b012085f` | 0 | run 50153976545 on 3533e6a3 CONCLUDED SUCCESS. Run 50175046553 on b012085f, the head this page is generated from, was pending at the read. Two older dispatches sit behind it: 50168262897 on e65fa308, queued and now two commits stale, and 50173176371 on 8014cda6, which ended `cancelled` the moment 50175046553 was dispatched -- a new dispatch cancels the backend run in flight, so a run has to be read to a conclusion before the next push is dispatched. |
 | [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `5389391d` (round 19, pull request 35, 2026-12-09T01:20:09Z) | `claude/adoring-davinci-xtmecg` at `24422d69` | 0 | run 50168171344 on 24422d69 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all six jobs green (formatting of the changed files, storefront-header with every named step, analyze-whole-project "no finding added", the secret scan, and the whole suite in both settings of the flag — storefronts off +1345 ~130, on +1419 ~56, 0 failed). All four cases of test/release_version_test.dart are named and passing inside the "Test storefront" step (710 passed, 33 skipped). This container has no flutter or dart binary, so this repository’s own CI is the only verification a Dart change gets. |
 | [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `f6c402b5` (round 19, pull request 29, 2026-12-09T01:20:19Z) | `claude/adoring-davinci-xtmecg` at `fa520736` | 0 | run 50167059414 on fa520736 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all five jobs green (analyze-and-test, "No analyzer finding added", "No secret or personal data added", "The whole suite with storefronts on", build-android), the full flutter test ending 2214 passed, 2 skipped, 0 failed, and all seven cases of test/app_version_gate_test.dart named and passing. Run 48203974931 on main (f6c402b5) concluded success, so the three comments in ci.yml that called the full run red for that file were stale, and this change corrects them. |
 
@@ -126,12 +126,12 @@ One list, with the effect of each, rather than a question at the end of each tas
 2. Close the code half of the criteria whose blocker note names an owner decision for one clause and plain code for another: G-16's Odoo scope, I1-15's campaign-to-coupon join, A1-13's two engineering surfaces.
 3. The 222-row security triage still reads OPEN end to end while the closure map exists. Carry the map into the triage’s own rows and guard it.
 4. E-V1's open multi_currency half is a financial defect, which the owner's execution plan puts first of nine. Measure what is actually open there before taking anything below it.
-5. Read backend run 50168262897 (e65fa308) to a conclusion; run 50153976545 on 3533e6a3 was 58 success / 2 running / 5 skipped / 0 failed at the last read.
+5. Read backend run 50175046553 (b012085f) to a conclusion before dispatching the next one, because a new dispatch cancels the run in flight; 50153976545 on 3533e6a3 concluded success and 50173176371 on 8014cda6 was cancelled that way.
 
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 33 criteria, of which 16 are unread rather than known to be
+met today. What is left, in the terms of section 3: list A is 32 criteria, of which 16 are unread rather than known to be
 actionable, and list B is 19. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-17 22:26 UTC",
-    "asked_of_github": 1,
-    "ids_cited": 341,
+    "measured": "2026-12-17 22:59 UTC",
+    "asked_of_github": 9,
+    "ids_cited": 350,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2270,7 +2270,18 @@
         "49889156771": {
             "conclusion": "failure",
             "kind": "run",
-            "failed": []
+            "failed": [
+                {
+                    "id": "153855248367",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "153855248894",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                }
+            ]
         },
         "131221083251": {
             "conclusion": "failure",
@@ -3979,7 +3990,10 @@
             "conclusion": "success",
             "head_sha": "fa520736",
             "cited_in": [
-                "axis-k-flutter-seller-app.md"
+                "axis-b-catalogue-and-products.md",
+                "axis-k-flutter-seller-app.md",
+                "axis-l-gcc-20-super-admin.md",
+                "axis-m-security-tests-and-deployment.md"
             ]
         },
         "50168171344": {
@@ -3991,6 +4005,17 @@
             "head_sha": "24422d69",
             "cited_in": [
                 "axis-j-flutter-customer-app.md"
+            ]
+        },
+        "50175941898": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkooapp",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "df0e5e5e",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
             ]
         },
         "131221083251": {
@@ -6118,6 +6143,42 @@
                 "axis-m-security-tests-and-deployment.md"
             ]
         },
+        "151334303878": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151334304029": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.2, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151334395496": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
         "151334395546": {
             "kind": "job",
             "repository": "fullstackfull/lavkoo",
@@ -6140,6 +6201,17 @@
                 "axis-i-marketing-policies-and-operations.md"
             ]
         },
+        "151334396017": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Staff scope tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
         "151334396059": {
             "kind": "job",
             "repository": "fullstackfull/lavkoo",
@@ -6148,7 +6220,8 @@
             "conclusion": "success",
             "run": "49193607120",
             "cited_in": [
-                "axis-k-flutter-seller-app.md"
+                "axis-k-flutter-seller-app.md",
+                "axis-m-security-tests-and-deployment.md"
             ]
         },
         "151334396110": {
@@ -6170,6 +6243,7 @@
             "conclusion": "success",
             "run": "49193607120",
             "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
                 "axis-k-flutter-seller-app.md"
             ]
         },
@@ -6181,7 +6255,30 @@
             "conclusion": "success",
             "run": "49193607120",
             "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
                 "axis-k-flutter-seller-app.md"
+            ]
+        },
+        "151334396267": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Staff scope tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
+        "151334396268": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment, security and customer tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
             ]
         },
         "153855254434": {
@@ -6216,6 +6313,31 @@
             "run": "49889156771",
             "cited_in": [
                 "axis-a-six-country-base-and-customer-identity.md"
+            ]
+        },
+        "154704958690": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkooappseller",
+            "name": "analyze-and-test",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50167059414",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md",
+                "axis-k-flutter-seller-app.md",
+                "axis-l-gcc-20-super-admin.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "154735963971": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkooapp",
+            "name": "storefront-header",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50175941898",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
             ]
         }
     }

@@ -24,8 +24,27 @@ use PHPUnit\Framework\TestCase;
  * cites a CI id or says in words that a run has since read it, and fails only when nothing after it does and the record shows every
  * class the line names ran green in the recorded run.
  *
- * A line that names no test class at all is not measured by the record and is registered by name instead: there is one, and it is the
- * customer app's own Flutter CI, which a run of this repository cannot speak to.
+ * A line that names no test class at all is not measured by the record and is registered by name instead: there are two, and both are
+ * the customer app's own Flutter CI, which a run of this repository cannot speak to.
+ *
+ * ## 2026-12-17: the phrase list was half the family, and the half it missed is where a false sentence stood for eight days
+ *
+ * `axis-m:1388` said the two Dart charter cases "have had **no CI run**: GitHub has refused this account since 2026-12-09". Both app
+ * repositories ran green that same day, so the sentence was false -- and this guard did not see it, because the claim was spelled
+ * `have had no CI run` and every phrase in CLAIMS was a form of "no CI run HAS READ". Reading all 32 occurrences of the bare words
+ * `no CI run` in the tracker gave 15 more claim shapes, and they are now listed above: the group went 15 claims to 30, of which five
+ * were stale against the record (`axis-a:227`, `axis-g:212`, `axis-m:121`, `axis-m:830`, `axis-m:1388`) and two named no class at all.
+ *
+ * **The bare phrase was tried first and rejected, and the reason is worth keeping.** Matching `no CI run` outright found 53 claims,
+ * and among them `axis-m:333`'s "the criterion still stays CODED on the OTHER clause, which no CI run can close". That is the OPPOSITE
+ * of a claim awaiting a run: it says a run is not the kind of thing that could answer it (the seeder has to run on a staging host).
+ * Flagging it would have pushed a reader to cite a run against a sentence that correctly says no run applies, which is how a guard
+ * teaches people to write around it. So the list holds the shapes that assert a run HAS NOT YET HAPPENED, and not the shapes that say
+ * a run is beside the point.
+ *
+ * Two of the five stale ones also carried a second false sentence that had nothing to do with CI, found only because the claim brought
+ * a reader to the line: `axis-m:121` said `AppModeTest exists only on the hotfix tree` (it is in this tree and green in the record's
+ * run) and that pull requests 44, 45, 57 and 60 need a combined tree (they are closed, and the combined tree is `main`).
  */
 class NoCriterionLeavesAStaleNoRunClaimStandingTest extends TestCase
 {
@@ -42,6 +61,21 @@ class NoCriterionLeavesAStaleNoRunClaimStandingTest extends TestCase
         'No CI run has read',
         'no CI job has read',
         'No CI job has read',
+        'no CI run has yet read',
+        'no CI run of this head exists to cite',
+        'no CI run of this head can be cited',
+        'no CI run of this branch has been read',
+        'no CI run of this branch has not been read',
+        'no CI run on this worktree',
+        'no CI run cites this file yet',
+        'no CI run of it has been read',
+        'no CI run of either is in the data pack',
+        'no CI run has read either file yet',
+        'no CI run of either app has yet caught',
+        'no CI run has been read with',
+        'have had **no CI run**',
+        'has had no CI run',
+        'and no CI run.',
     ];
 
     /**
@@ -69,15 +103,24 @@ class NoCriterionLeavesAStaleNoRunClaimStandingTest extends TestCase
         'axis-j-flutter-customer-app.md:196' => 'The criterion is proved by `storefront_payment_methods_test.dart` and four Flutter '
             . 'classes beside it on `lavkooapp` `wt/klj-app` `a8e5023`, so it names no PHP test class at all and a run of this '
             . 'repository reads none of it. The run that answers it is the customer app\'s own.',
+        'axis-j-flutter-customer-app.md:267' => 'The claim is PAST TENSE -- the criterion "had rested on a diff of two files with no '
+            . 'test and no CI run" before it was driven -- and what answers it is `temporary_token_is_sent_once_and_only_when_given_test'
+            . '.dart` in its own named CI step on `lavkooapp` `gcc/r3-customer-app` `fe93cdb`, in both settings of the storefronts flag. '
+            . 'That is a Dart file in another repository, so it names no PHP class and no run of this repository reads it or the step.',
     ];
 
     /**
-     * 15 on 2026-12-14. The pass that wrote this guard found FORTY claims: fourteen already answered later on their own line, which
-     * stay and are counted here; twenty-six left standing against a run that had read every class they name, which were corrected in
-     * place -- their sentence is now in the past tense with the run named, so it is no longer a claim and this count does not hold it;
-     * and the one below, which no run of this repository can answer.
+     * 30 on 2026-12-17, from 15 on 2026-12-14. The pass that wrote this guard found FORTY claims of the shapes it then knew: fourteen
+     * already answered later on their own line, which stay and are counted here; twenty-six left standing against a run that had read
+     * every class they name, which were corrected in place -- their sentence is now in the past tense with the run named, so it is no
+     * longer a claim and that count did not hold it; and one that no run of this repository can answer.
+     *
+     * The 15 added on 2026-12-17 are the claims the fifteen new phrase shapes above reach. They are not new sentences: they were in the
+     * tracker all along, in spellings the list did not carry. Five were stale and are answered on their own lines now, two are in the
+     * register, and the rest were already answered where they stand. A new claim is fine -- it is how this tracker records an unread
+     * head -- but it has to be counted here, so the next refresh of the record is asked about it.
      */
-    private const CLAIMS_IN_THE_TRACKER = 15;
+    private const CLAIMS_IN_THE_TRACKER = 30;
 
     private function repositoryRoot(): string
     {

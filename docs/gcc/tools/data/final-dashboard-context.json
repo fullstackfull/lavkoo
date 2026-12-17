@@ -8,9 +8,9 @@
       "main": "1684e835",
       "main_merged": "round 23, pull request 232, 2026-12-16T23:17:58Z",
       "working_branch": "claude/r23-citations-and-the-blocked-list-grouping",
-      "working_head": "e65fa308",
+      "working_head": "b012085f",
       "open_pull_requests": 0,
-      "ci": "run 50153976545 on 3533e6a3: 58 success, 2 running, 5 skipped, 0 failed at the read. Run 50168262897 on e65fa308, the head this page is generated from, is queued behind it."
+      "ci": "run 50153976545 on 3533e6a3 CONCLUDED SUCCESS. Run 50175046553 on b012085f, the head this page is generated from, was pending at the read. Two older dispatches sit behind it: 50168262897 on e65fa308, queued and now two commits stale, and 50173176371 on 8014cda6, which ended `cancelled` the moment 50175046553 was dispatched -- a new dispatch cancels the backend run in flight, so a run has to be read to a conclusion before the next push is dispatched."
     },
     {
       "name": "fullstackfull/lavkooapp",
@@ -38,7 +38,7 @@
     "Close the code half of the criteria whose blocker note names an owner decision for one clause and plain code for another: G-16's Odoo scope, I1-15's campaign-to-coupon join, A1-13's two engineering surfaces.",
     "The 222-row security triage still reads OPEN end to end while the closure map exists. Carry the map into the triage’s own rows and guard it.",
     "E-V1's open multi_currency half is a financial defect, which the owner's execution plan puts first of nine. Measure what is actually open there before taking anything below it.",
-    "Read backend run 50168262897 (e65fa308) to a conclusion; run 50153976545 on 3533e6a3 was 58 success / 2 running / 5 skipped / 0 failed at the last read."
+    "Read backend run 50175046553 (b012085f) to a conclusion before dispatching the next one, because a new dispatch cancels the run in flight; 50153976545 on 3533e6a3 concluded success and 50173176371 on 8014cda6 was cancelled that way."
   ],
   "owner_decisions_pending": [
     "The balance authority (E-01): which of a market account or the customer row is the authority for a WRITE. One answer unblocks 6 MISSING criteria and the 8 wallet-currency cells.",

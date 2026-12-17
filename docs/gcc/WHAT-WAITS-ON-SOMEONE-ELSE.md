@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-**187 criteria are not MET.**
+**186 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
@@ -18,10 +18,10 @@ move first. These are CRITERIA, not requirements: one requirement can hold sever
 | a human reviewer (legal, accounting, translation) | 11 |
 | a device, an app store or a signed build | 5 |
 | a staging or pilot environment | 5 |
-| one of the two app repositories | 17 |
+| one of the two app repositories | 16 |
 | a switch that ships off, or a migration not run | 19 |
 | nothing of the kinds above | 16 |
-| **total** | **187** |
+| **total** | **186** |
 
 ## Of those, closable by code — 0
 
@@ -191,7 +191,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:860` — Migrations are rehearsed on a structure-only snapshot of the real Saudi schema and fail closed when it differs
 - `axis-m-security-tests-and-deployment.md:927` — The existing database stays compatible: new code runs against the pilot server's real schema
 
-## one of the two app repositories — 17
+## one of the two app repositories — 16
 
 - `axis-b-catalogue-and-products.md:214` — The seller app lets a seller choose a market and sends it with product requests that reach api/v3
 - `axis-d-orders-checkout-and-payments.md:382` — The customer app disables checkout and payment on a browse-only storefront and shows the server's refusal
@@ -207,7 +207,6 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
 - `axis-m-security-tests-and-deployment.md:1171` — PR pair conflicts are mapped
 - `axis-m-security-tests-and-deployment.md:1303` — The lost verifiers finished and the checker is in the repository
-- `axis-m-security-tests-and-deployment.md:1388` — All three CLAUDE.md files point to the charter first
 - `axis-m-security-tests-and-deployment.md:1407` — CI state of all 99 open heads was read per head with sha7 on 2026-11-18
 - `axis-m-security-tests-and-deployment.md:1408` — Read, not re-run; the two re-runs are recorded
 

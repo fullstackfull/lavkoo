@@ -63,8 +63,15 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * 341 on 2026-12-17: the two runs that prove the app-version decision was carried out, both recorded `success` --
      * lavkooappseller 50167059414 on fa520736 (16.2.2+7) and lavkooapp 50168171344 on 24422d69 (16.2.1+49). Each was read per
      * job and per step before it was cited, and each is the only run of its repository on that head.
+     *
+     * 350 on 2026-12-17: nine added, none removed, by the pass that answered eleven "no CI run" claims with runs that had already
+     * happened. Six are jobs of backend run 49193607120, the branch's first completed green run -- 151334303878, 151334304029,
+     * 151334395496, 151334396017, 151334396267 and 151334396268 -- cited one per class by the criteria whose stale claim they answer.
+     * Two are the jobs whose expanded-reporter logs were read case by case: lavkooappseller 154704958690, which printed 2,216 distinct
+     * case names over 137 files, and lavkooapp 154735963971, which printed the charter step's two. The ninth is lavkooapp run
+     * 50175941898 itself, green on df0e5e5e. All nine are recorded `success`.
      */
-    private const IDS_COLLECTED = 341;
+    private const IDS_COLLECTED = 350;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 
