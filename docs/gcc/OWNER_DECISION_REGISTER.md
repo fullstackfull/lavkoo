@@ -167,7 +167,10 @@ request ([issuecomment-7784772938](https://github.com/fullstackfull/lavkoo/pull/
 verbatim log and the job ids, rather than left to read as this round's reds.
 
 **`main`'s own run on `1684e835` is [49930026615](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615),
-which was queued when this entry was written and has NOT been read.** It is named rather than described.
+and it concluded `success`** at 2026-12-17T00:48:15Z: 60 jobs successful, 5 skipped, 0 failures. The five skipped are
+the pull-request-only jobs, the two deployment-overlay jobs among them, so this run neither confirms nor clears the two
+reds the approval above was read against -- those jobs did not run. It says that every job a merge to `main` does run is
+green on the merged tree.
 
 ## 1. Money and finance
 

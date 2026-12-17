@@ -224,8 +224,10 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   [49889156771](https://github.com/fullstackfull/lavkoo/actions/runs/49889156771) attempt 3: **61 jobs successful, 2
   deliberately skipped, 2 failures**, and the two failures are the two deployment-overlay jobs that are red by design
   on every pull request. `main`'s own run on `1684e835`,
-  [49930026615](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615), was queued when this line was
-  written and has not been read; it is named here so the next session reads it rather than assuming it.
+  [49930026615](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615), concluded **success** at
+  2026-12-17T00:48:15Z: 60 jobs successful, 5 skipped, 0 failures. The five skipped are the jobs CI runs only for a
+  pull request, the two deployment-overlay ones included, so this run does not clear the round's two reds -- those
+  jobs never started on it.
   Each merge followed a CI run read job by job on the head that was merged, never on an older one. **The run `main` took on the previous head
   `47b612a9` ([49093163088](https://github.com/fullstackfull/lavkoo/actions/runs/49093163088)) was red**, on seven required jobs and
   in every one of them the same single assertion,

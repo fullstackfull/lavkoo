@@ -17308,8 +17308,14 @@ attempt 3. Pull request [232](https://github.com/fullstackfull/lavkoo/pull/232) 
 **`1684e83551e238898bcc3666676e0773af9a07b6`**, parents `07699b5a` (the previous `main`) and `cdb194dc` (the branch). 12 commits,
 55 files, +3,279/-204. `git diff --name-only cdb194dc 1684e835` is **empty**: a true merge commit, not a squash. The session
 unsubscribed from the pull request's activity after the merge. **`main`'s own run on `1684e835` is
-[49930026615](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615), which was QUEUED when this was written and has
-NOT been read.** It is named here rather than described, because a run nobody has read is not evidence of anything.
+[49930026615](https://github.com/fullstackfull/lavkoo/actions/runs/49930026615), and it has now been read: it concluded
+`success`** at 2026-12-17T00:48:15Z -- **60 jobs successful, 5 skipped, 0 failures**, counted from the jobs API rather than
+taken from the run's own conclusion field. The five skipped are the five jobs `.github/workflows/ci.yml` runs only for a pull
+request, so a `push` to `main` never starts them: `Deployment overlay (artifact, deploys nothing)`, `What this change asks of a
+deployment`, `Saudi baseline expectations unchanged`, the six-release-stage rehearsal and the storefront-flag ALTER measurement.
+**So this run does not clear the two reds the round carried, and must not be read as doing so:** the two overlay jobs are among
+the five that did not run. What it does say is that every job a merge to `main` runs is green on the merged tree. The overlay
+still cannot delete `app/Traits/RecaptchaTrait.php` from a server that holds it, which is a deployment's work and not a merge's.
 
 **What this pass itself did, and the thing it found.** Run 49889156771's green jobs were cited into the tracker and five criteria
 were raised CODED -> MET on them: `i:432`, `m:25`, `m:405` and `m:1342` on job 153855254434 (`Strict-mode tests, MariaDB 11.4.2
