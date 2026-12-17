@@ -30,8 +30,13 @@
  *     php docs/gcc/tools/which_refusals_one_side_makes_alone.php
  *     LEFT=app/Http/Controllers/RestAPI/v2/seller RIGHT=app/Http/Controllers/RestAPI/v3/seller php docs/gcc/tools/which_refusals_one_side_makes_alone.php
  *
- * A pair is a file of the same relative path in both trees; an action is a function of the same name in both files. It is a suggestion
- * and never a gate: it exits 0 whatever it finds.
+ * A pair is a file of the same relative path in both trees, or -- when there is no such file -- one of the same CLASS NAME, provided
+ * that name is unique in both trees. The second rule was added after the first was measured: the two trees do not file the same class at
+ * the same depth, so `Admin/Deliveryman/DeliveryManController.php` and `Vendor/DeliveryMan/DeliveryManController.php` (one capital M
+ * apart) were not a pair, nor were eight others, and the sixteen differing actions behind them had never been printed by this tool.
+ * Two were a check one side never got. A class name that is not unique in either tree is left unpaired rather than guessed.
+ *
+ * An action is a function of the same name in both files. It is a suggestion and never a gate: it exits 0 whatever it finds.
  */
 
 $left = getenv('LEFT') ?: 'app/Http/Controllers/Admin';
@@ -88,6 +93,35 @@ function wordsOf(string $body): array
     return array_values(array_unique($matches[1]));
 }
 
+/**
+ * Where a tree files each of its classes, by file name, for the names it holds exactly once.
+ *
+ * A name the tree holds twice is left out rather than guessed: `Admin/ReportController.php` and `Admin/Report/ReportController.php` are
+ * two different classes, and pairing either of them against one file of the other tree would be an invention. Nothing is lost by that
+ * today -- the vendor tree holds no name twice -- but it is what keeps the rule honest the day one of them does.
+ *
+ * @return array<string, string>
+ */
+function classesOf(string $root): array
+{
+    $found = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+        if ($file->isFile() && $file->getExtension() === 'php') {
+            $found[$file->getBasename()][] = $file->getPathname();
+        }
+    }
+
+    return array_map(
+        static fn (array $paths): string => $paths[0],
+        array_filter($found, static fn (array $paths): bool => count($paths) === 1)
+    );
+}
+
+$leftClasses = classesOf($left);
+$rightClasses = classesOf($right);
+
+$pairedByPath = 0;
+$pairedByClass = 0;
 $pairs = 0;
 $differing = 0;
 
@@ -98,8 +132,17 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($left, Fil
 
     $relative = substr($file->getPathname(), strlen($left) + 1);
     $twin = $right . '/' . $relative;
-    if (!is_file($twin)) {
-        continue;
+
+    if (is_file($twin)) {
+        $pairedByPath++;
+    } else {
+        $name = $file->getBasename();
+        if (!isset($leftClasses[$name], $rightClasses[$name])) {
+            continue;
+        }
+
+        $twin = $rightClasses[$name];
+        $pairedByClass++;
     }
 
     $pairs++;
@@ -125,5 +168,5 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($left, Fil
     }
 }
 
-echo "\n{$pairs} files of the same path in {$left} and {$right}; {$differing} actions whose words differ\n";
+echo "\n{$pairs} files paired between {$left} and {$right} ({$pairedByPath} by path, {$pairedByClass} by class name); {$differing} actions whose words differ\n";
 echo "A difference is a role, a wording, or a check one side never got. Read each and say which.\n";

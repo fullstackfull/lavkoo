@@ -224,8 +224,79 @@ class TheDuplicateAndAsymmetryNetsStillAnswerTest extends TestCase
         ]);
 
         $this->assertSame(0, $answer['status'], $answer['output']);
-        $this->assertStringContainsString('1 files of the same path', $answer['output']);
+        $this->assertStringContainsString('1 files paired between', $answer['output']);
+        $this->assertStringContainsString('(1 by path, 0 by class name)', $answer['output']);
         $this->assertStringContainsString('0 actions whose words differ', $answer['output']);
+    }
+
+    public function test_the_asymmetry_net_pairs_by_class_name_where_the_two_trees_file_it_at_different_depths(): void
+    {
+        $this->write('left/Deliveryman/ThingController.php', <<<'PHP'
+        <?php
+
+        class ThingController
+        {
+            public function updateStatus($request)
+            {
+                $this->things->update(id: $request['id'], data: ['is_active' => $request['status']]);
+
+                return response()->json(['message' => translate('status_was_saved')]);
+            }
+        }
+        PHP);
+        $this->write('right/DeliveryMan/ThingController.php', <<<'PHP'
+        <?php
+
+        class ThingController
+        {
+            public function updateStatus($request, $id)
+            {
+                $thing = $this->things->getFirstWhere(params: ['id' => $id, 'seller_id' => auth('seller')->id()]);
+                if (!$thing) {
+                    return response()->json(['message' => translate('thing_not_found')], 404);
+                }
+
+                return response()->json([]);
+            }
+        }
+        PHP);
+
+        $answer = $this->askTheNet(self::SIDES, '', [
+            'LEFT' => $this->sandbox . '/left',
+            'RIGHT' => $this->sandbox . '/right',
+        ]);
+
+        $this->assertSame(0, $answer['status'], $answer['output']);
+        $this->assertStringContainsString('(0 by path, 1 by class name)', $answer['output']);
+        $this->assertStringContainsString('ThingController.php::updateStatus', $answer['output']);
+        $this->assertStringContainsString('right only: thing_not_found', $answer['output']);
+    }
+
+    public function test_a_class_name_a_tree_files_twice_is_left_unpaired_rather_than_guessed(): void
+    {
+        $body = <<<'PHP'
+        <?php
+
+        class ReportController
+        {
+            public function index()
+            {
+                return response()->json(['message' => translate('here_is_the_report')]);
+            }
+        }
+        PHP;
+        $this->write('left/Report/ReportController.php', $body);
+        $this->write('left/ReportController.php', $body);
+        $this->write('right/Reports/ReportController.php', $body);
+
+        $answer = $this->askTheNet(self::SIDES, '', [
+            'LEFT' => $this->sandbox . '/left',
+            'RIGHT' => $this->sandbox . '/right',
+        ]);
+
+        $this->assertSame(0, $answer['status'], $answer['output']);
+        $this->assertStringContainsString('0 files paired between', $answer['output']);
+        $this->assertStringContainsString('(0 by path, 0 by class name)', $answer['output']);
     }
 
     public function test_the_asymmetry_net_still_reads_the_two_panels(): void
@@ -233,6 +304,10 @@ class TheDuplicateAndAsymmetryNetsStillAnswerTest extends TestCase
         $answer = $this->askTheNet(self::SIDES);
 
         $this->assertSame(0, $answer['status'], $answer['output']);
-        $this->assertMatchesRegularExpression('/^[1-9][0-9]* files of the same path/m', $answer['output']);
+        $this->assertMatchesRegularExpression('/^[1-9][0-9]* files paired between/m', $answer['output']);
+
+        // The second pairing rule carries nine of the live pairs. A zero here is the rule having silently stopped working, which
+        // is the hazard this whole file exists for: an empty answer reads as "there is nothing here".
+        $this->assertMatchesRegularExpression('/\([1-9][0-9]* by path, [1-9][0-9]* by class name\)/', $answer['output']);
     }
 }
