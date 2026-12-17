@@ -44,13 +44,18 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
     /**
      * The tally over all 27 ids the map covers, counted from its own table on 2026-12-17.
      *
-     * Its section 4 counts the 23 explicit ids only and reports OPEN as 2, because `SEC-E16-01` was fixed the day the map was
-     * written and its row reads FIXED-TEST-NOT-YET-RUN rather than OPEN. Both readings are true of different sets, which is why
-     * this constant names the whole 27 and ::test_the_maps_own_count_table_agrees_with_its_own_rows checks section 4 separately.
+     * Its section 4 counts the 23 explicit ids only; the other 4 are the conditional P0s, which it counts in a sentence beneath the
+     * table. So CLOSED-WITH-TEST and NOT-RECOVERABLE agree between the two readings and OPEN does not: 2 explicit and 2 conditional.
+     * ::test_the_maps_own_count_table_agrees_with_its_own_rows checks section 4 against the rows separately, on the CLOSED ids, which
+     * is the state a reader is most likely to be told about and least likely to re-derive.
+     *
+     * LATER THE SAME DAY: `SEC-E16-01` went FIXED-TEST-NOT-YET-RUN to CLOSED-WITH-TEST, so CLOSED went 6 to 7 and the fifth state is
+     * gone from both documents. The customer app's CI executed its guard on run 50182388820, job 154758401387, four cases named -- the
+     * step was added for exactly this, because the whole-suite jobs report with `--reporter failures-only` and never name a passing
+     * case, so a criterion that needs its cases named needs a step of its own.
      */
     private const STATES_OVER_THE_TWENTY_SEVEN = [
-        'CLOSED-WITH-TEST' => 6,
-        'FIXED-TEST-NOT-YET-RUN' => 1,
+        'CLOSED-WITH-TEST' => 7,
         'NOT-RECOVERABLE' => 16,
         'OPEN' => 4,
     ];
