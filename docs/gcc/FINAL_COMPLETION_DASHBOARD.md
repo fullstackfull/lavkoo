@@ -55,10 +55,10 @@ could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (17), and the criteria whose text names no blocker of any kind (33), which are UNREAD and not the same as actionable | **50** |
+| **A — remaining development** | work in one of our own three repositories (17), and the criteria whose text names no blocker of any kind (16), which are UNREAD and not the same as actionable | **33** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (19) | **19** |
-| **C — owner decisions** | a decision that is the owner's (76), a human reviewer in law, accounting or translation (8) | **84** |
-| **D — launch and operations** | production data or the deployed schema (21), a staging or pilot host (5), a device or an app store (2), the source of an add-on this repository does not hold (6) | **34** |
+| **C — owner decisions** | a decision that is the owner's (81), a human reviewer in law, accounting or translation (11) | **92** |
+| **D — launch and operations** | production data or the deployed schema (27), a staging or pilot host (5), a device or an app store (5), the source of an add-on this repository does not hold (6) | **43** |
 | | **total** | **187** |
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
@@ -131,7 +131,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 50 criteria, of which 33 are unread rather than known to be
+met today. What is left, in the terms of section 3: list A is 33 criteria, of which 16 are unread rather than known to be
 actionable, and list B is 19. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

@@ -40,14 +40,32 @@ const LIST_PATH = REPOSITORY_ROOT . '/docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md';
  * What a criterion can be waiting on, tried in this order. Each pattern is matched against the criterion's whole line.
  *
  * Every phrase here was taken off a criterion that names that blocker in those words; none is a guess about how one might be phrased.
+ *
+ * **2026-12-17: the unread group was 33, and 16 of them were unread only because no pattern carried their words.** Opening all 33 showed
+ * every one already carries a dated measurement -- they are not criteria nobody has read, they are criteria whose blocker sentence this
+ * tool could not parse. Sixteen phrases were taken off those sentences and added above, and the group fell 33 -> 17 with exactly 16 rows
+ * moving: production 21 -> 26, the owner's 76 -> 81, human reviewer 8 -> 11, device 2 -> 5, and the other five classes unchanged. Then
+ * correcting `k:319`'s stale text (below) moved one more row out of the group by itself, so the published figures are 16 unread and 27
+ * production. The 16 that remain (a:234, b:52, g:341, h:484, i:137, i:181, i:184, i:187, i:683, m:24, m:287, m:949, m:963, m:1090,
+ * m:1193, m:1387) name no blocker of these kinds in any words, which is now a read answer rather than an unread one.
+ *
+ * **Two of the sixteen phrases had to be narrowed, and the reason is the limit above.** A first draft used `the owner decides`, which
+ * caught `d:145` on "whatever the owner decides about one wallet versus a wallet per market" -- an aside saying a decision does NOT
+ * govern that row -- so it was narrowed to `the owner decides to accept`, the words m:452 actually uses. A first draft used `no device
+ * run`, which caught `i:660` inside a superseded preamble its own row then strikes out, so it was narrowed to `no device run)`, which
+ * matches only where the phrase closes the evidence. Both rows kept the class they had. A pattern that reads a hypothetical or a struck
+ * preamble as a blocker is worse than no pattern: it moves a row and gives a reader a reason that is not the row's.
+ *
+ * Two rows were corrected rather than classified, per the stale-text rule above: `m:712` said the seller job was red on the gate test,
+ * which run 50167059414 on `fa520736` disproves, and `k:319` named a 2026-11-12 audit's UNKNOWN where the seeded row is now recorded.
  */
 const CLASSES = [
     'a CI run reading a test already written' => '/(?:mark|row|flip|criterion) (?:stays |is |remains )?[A-Z]*\\s*(?:only )?(?:until|waits on) a run|until a run reads this test|the mark waits on a run|a flip follows a run and not an argument/i',
     'the source of an add-on this repository does not hold' => '/NOT IN THIS REPOSITORY|is not in this repository|the auction module is not|add-on in a checkout|Modules\\\\Auction/i',
-    'production data, or a schema only the deployed install has' => '/disposable copy|real database|production (database|data|schema)|backfill|the platform dump|needs the production schema|installation\/backup/i',
-    'a decision that is the owner\'s' => '/owner\'s (decision|call|question|authoris|authoriz|acceptance|separate|word)|OWNER-RESERVED|open (financial |owner )?decision|the owner must|the owner has not ruled|owner decision|owner acceptance|Q-\d+|waits on a decision|is the owner\'s|D18|finance decision|blocked on finance|feature decision|money (rule|decision)s? reserved|reserved to the owner/i',
-    'a human reviewer (legal, accounting, translation)' => '/legal review|lawyer|accountant|auditor|human review|native[- ](?:\w+[- ])?(?:reader|speaker)|professional translat|finance review/i',
-    'a device, an app store or a signed build' => '/physical device|handset|on a real (device|phone)|App Store|Play Store|store review|signed build|release build|on a device or an emulator/i',
+    'production data, or a schema only the deployed install has' => '/disposable copy|real database|production (database|data|schema)|backfill|the platform dump|needs the production schema|installation\/backup|reading of production|what production runs|typed at a shell on the server|isolated copy|restored copy|read the live server/i',
+    'a decision that is the owner\'s' => '/owner\'s (decision|call|question|authoris|authoriz|acceptance|separate|word)|OWNER-RESERVED|open (financial |owner )?decision|the owner must|the owner has not ruled|owner decision|owner acceptance|Q-\d+|waits on a decision|is the owner\'s|D18|finance decision|blocked on finance|feature decision|money (rule|decision)s? reserved|reserved to the owner|accepted by the owner|the owner decides to accept|a decision, not a|main (is )?unprotected|no review was requested|no CODEOWNERS/i',
+    'a human reviewer (legal, accounting, translation)' => '/legal review|lawyer|accountant|auditor|human review|native[- ](?:\w+[- ])?(?:reader|speaker)|professional translat|finance review|read by someone|the annex produced|the authors of stages|the absence of a vendor document/i',
+    'a device, an app store or a signed build' => '/physical device|handset|on a real (device|phone)|App Store|Play Store|store review|signed build|release build|on a device or (an )?emulator|no device run\)|a device run confirms/i',
     'a staging or pilot environment' => '/staging|pilot (server|environment)|rehears/i',
     'one of the two app repositories' => '/lavkooapp|Flutter|the (customer|seller) app repositor/i',
     'a switch that ships off, or a migration not run' => '/ships (off|empty|EMPTY|dormant)|SHIPS OFF|switch (is |ships )?off|dormant|not (yet )?migrated|unapplied migration|until its migrations run|off by default/i',
