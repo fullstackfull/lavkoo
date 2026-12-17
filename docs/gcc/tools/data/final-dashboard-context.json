@@ -1,0 +1,52 @@
+{
+  "as_of": "2026-12-17",
+  "read_at": "2026-12-17T21:10Z",
+  "repositories": [
+    {
+      "name": "fullstackfull/lavkoo",
+      "role": "backend, admin, website, the planning documents",
+      "main": "1684e835",
+      "main_merged": "round 23, pull request 232, 2026-12-16T23:17:58Z",
+      "working_branch": "claude/r23-citations-and-the-blocked-list-grouping",
+      "working_head": "3533e6a3",
+      "open_pull_requests": 0,
+      "ci": "run 50153976545 on 3533e6a3, dispatched 2026-12-17T20:47Z, in progress at the read: 38 success, 22 running, 5 skipped, 0 failed"
+    },
+    {
+      "name": "fullstackfull/lavkooapp",
+      "role": "customer Flutter app",
+      "main": "5389391d",
+      "main_merged": "round 19, pull request 35, 2026-12-09T01:20:09Z",
+      "working_branch": "gcc/r19-customer-scan-refuses",
+      "working_head": "8b2ade0",
+      "open_pull_requests": 0,
+      "ci": "no run dispatched since the merge; this container has no flutter or dart binary, so only this repository's own CI can verify a Dart change"
+    },
+    {
+      "name": "fullstackfull/lavkooappseller",
+      "role": "seller Flutter app, and GCC-20 super admin",
+      "main": "f6c402b5",
+      "main_merged": "round 19, pull request 29, 2026-12-09T01:20:19Z",
+      "working_branch": "gcc/r19-seller-scan-refuses",
+      "working_head": "e0eb951",
+      "open_pull_requests": 0,
+      "ci": "run 48203974931 on main (f6c402b5) concluded success, so test/app_version_gate_test.dart passes on main and the three comments in ci.yml calling that run red are stale"
+    }
+  ],
+  "next_actions": [
+    "The seller app ships 2.0.1 against the floor of 14.1 the backend seeds, so a new seller cannot reach login. Raise the shipped version under the owner's decision of 2026-11-23 (DECISIONS.md), correct the regression test's constant, and prove login is reachable without weakening the gate. No store submission.",
+    "The customer app reports 16.2.1 while shipping 3.0.6+48, so its gate passes on a number that is not the build's. Make the reported version the shipped one and keep it above the floor.",
+    "Re-audit the 33 criteria the blocked list files as unread. Six of them describe open pull requests and their merge order, and all three repositories now have none.",
+    "Close the code half of the criteria whose blocker note names an owner decision for one clause and plain code for another: G-16's Odoo scope, I1-15's campaign-to-coupon join, A1-13's two engineering surfaces.",
+    "The 222-row security triage still reads OPEN end to end while the closure map exists. Carry the map into the triage's own rows and guard it."
+  ],
+  "owner_decisions_pending": [
+    "The balance authority (E-01): which of a market account or the customer row is the authority for a WRITE. One answer unblocks 6 MISSING criteria and the 8 wallet-currency cells.",
+    "The 23 P0 security rows of 222: each closed by a named change, or accepted in DEFERRED_RISKS.md with a date and a reason.",
+    "The 33 remaining Arabic wordings and the five sentences of board cards 360 and 361: wording is the reader's call, not a branch's.",
+    "The invoice series format and the moment a number is assigned (D1-03): a legal and fiscal shape, which code refuses to invent.",
+    "The canonical Saudi URL form (B-18): whether the Saudi root stays at / or redirects to /sa.",
+    "Whether the auction add-on is in scope for the six markets, or its source joins this repository (B-01, E-12).",
+    "A staging host, production ancestry, the characterization baseline, an external error sink: the four launch gates of G0 that no code closes."
+  ]
+}
