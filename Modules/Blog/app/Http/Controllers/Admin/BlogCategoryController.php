@@ -38,12 +38,20 @@ class BlogCategoryController extends Controller
 
     public function update(BlogCategoryUpdateRequest $request): JsonResponse
     {
+        // A builder update over an id no row matches changes nothing and raises nothing, so this screen used to answer
+        // `category_updated_successfully` for a row that had been deleted in another tab -- and then wrote the translations
+        // for it anyway. `getCategoryInfo()` beside this one has always answered 404 for the same id.
+        if (!$this->blogCategory->where('id', $request['id'])->exists()) {
+            return $this->categoryIsNotThere();
+        }
+
         $this->blogCategory->where('id', $request['id'])
             ->update($this->blogCategoryService->getUpdateData(request: $request));
         $this->updateBlogCategoryTranslation(request: $request, id: $request['id']);
         $result = $this->renderBlogCategoryList();
 
         return response()->json([
+            'status' => 1,
             'message' => translate('category_updated_successfully'),
             'html' => $result['html'],
             'count' => $result['count'],
@@ -63,10 +71,15 @@ class BlogCategoryController extends Controller
 
     public function updateStatus(Request $request): JsonResponse
     {
+        if (!$this->blogCategory->where('id', $request['category_id'])->exists()) {
+            return $this->categoryIsNotThere();
+        }
+
         $this->blogCategory->where('id', $request['category_id'])->update(['status' => ($request['status'] ?? 0)]);
         $result = $this->renderBlogCategoryList();
 
         return response()->json([
+            'status' => 1,
             'message' => translate('Status_updated_successfully'),
             'html' => $result['html'],
             'count' => $result['count'],
@@ -75,13 +88,26 @@ class BlogCategoryController extends Controller
 
     public function deleteCategory(Request $request): JsonResponse
     {
+        if (!$this->blogCategory->where('id', $request['category_id'])->exists()) {
+            return $this->categoryIsNotThere();
+        }
+
         $this->blogCategory->where('id',$request['category_id'])->delete();
         $result = $this->renderBlogCategoryList();
 
         return response()->json([
+            'status' => 1,
             'message' => translate('Category_deleted_successfully.'),
             'html' => $result['html'],
             'count' => $result['count'],
+        ]);
+    }
+
+    private function categoryIsNotThere(): JsonResponse
+    {
+        return response()->json([
+            'status' => 0,
+            'message' => translate('category_not_found'),
         ]);
     }
 

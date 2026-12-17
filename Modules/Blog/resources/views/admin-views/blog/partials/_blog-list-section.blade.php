@@ -37,7 +37,8 @@
                 <td>{{ $blog->is_published ? date('d M, y', strtotime($blog->publish_date)) : 'N/A' }}</td>
                 <td>
                     <div class="d-flex justify-content-center">
-                        <form action="{{ route('admin.blog.blog-status-update', $blog->id) }}" class="single-blog-status-form"
+                        <form action="{{ route('admin.blog.blog-status-update', $blog->id) }}"
+                              class="single-blog-status-form no-reload-form"
                               method="post" id="blog-list-status{{$blog->id}}-form"
                               data-id="blog-list-status-form">
                             @csrf

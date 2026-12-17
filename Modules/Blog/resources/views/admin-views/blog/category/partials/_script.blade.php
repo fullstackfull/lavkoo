@@ -70,6 +70,8 @@
                         }
                     } else if (response.error) {
                         toastMagic.error(response.error);
+                    } else if (response.status === 0) {
+                        toastMagic.error(response.message);
                     } else {
                         toastMagic.success(response.message);
                         $('#categories-table').html(response.html);
@@ -175,6 +177,12 @@
                         },
                         success: function (response) {
                             $('#deleteModal').modal('hide');
+
+                            if (response.status === 0) {
+                                toastMagic.error(response.message);
+                                return;
+                            }
+
                             toastMagic.success(response.message);
                             $('#categories-table').html(response.html);
                             blogCategoryStatusFormFunctionality();
@@ -298,7 +306,21 @@
                 method: 'GET',
                 data: $(this).serialize(),
                 success: function (response) {
+                    if (response.status === 0) {
+                        toastMagic.error(response.message);
+                        return;
+                    }
                     toastMagic.success(response.message);
+                },
+                error: function (response) {
+                    if (response.status === 422) {
+                        let errors = response.responseJSON.errors;
+                        Object.keys(errors).forEach(function (key) {
+                            toastMagic.error(errors[key][0]);
+                        });
+                    } else {
+                        toastMagic.error(response.responseJSON.message || 'Something went wrong!');
+                    }
                 },
             });
         });

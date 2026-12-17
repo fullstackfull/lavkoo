@@ -191,11 +191,19 @@ class BlogController extends Controller
         ] : []);
     }
 
-    public function getUpdateView(Request $request): View
+    public function getUpdateView(Request $request): View|RedirectResponse
     {
+        $blog = $this->blog->withoutGlobalScopes()->where('id', $request['id'])->with('translations', 'seoInfo')->first();
+
+        // `admin-views.blog.edit` reads `$blog['slug']` into `route('frontend.blog.details', ...)` on its first line and
+        // `$blog->publish_date->format('Y-m-d')` further down, so a stale link rendered a 500 rather than the list.
+        if (!$blog) {
+            Toastr::error(translate('Blog_not_found'));
+            return redirect()->route('admin.blog.view');
+        }
+
         $languages = webConfigList(name: 'pnc_language');
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
-        $blog = $this->blog->withoutGlobalScopes()->where('id', $request['id'])->with('translations', 'seoInfo')->first();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
             ->orderBy('updated_at', 'desc')
@@ -260,8 +268,12 @@ class BlogController extends Controller
             if ($blog?->seoInfo?->image != '') {
                 $this->deleteFile('blog/meta/' . $blog?->seoInfo?->image);
             }
+
+            // The seo row first, and only if there is one: the relation answers null for a post that has none -- which the
+            // line above already allows for -- and `->delete()` on null was a fatal AFTER the post had been removed, so the
+            // operator saw a 500 for an action that had half happened. In this order a failure leaves the post, not an orphan.
+            $blog->seoInfo?->delete();
             $blog->delete();
-            $blog->seoInfo->delete();
         }
 
         return response()->json([
@@ -347,18 +359,32 @@ class BlogController extends Controller
     public function updateBlogStatus(Request $request, $id): JsonResponse
     {
         $blog = $this->blog->find($id);
+
+        // `find()` answers null for an id no row matches, and `->update()` on that is a fatal -- the switch is a POST with the
+        // id in the path, so a stale list is enough. `update()` above refuses with this word and `delete()` below flashes it.
+        if (!$blog) {
+            return response()->json(['status' => 0, 'message' => translate('Blog_not_found')]);
+        }
         $blog->update(['status' => $request->status ?? 0]);
 
         return response()->json([
+            'status' => 1,
             'message' => translate('status_update_successfully')
         ]);
     }
 
-    public function draftEdit($blogId): View
+    public function draftEdit($blogId): View|RedirectResponse
     {
+        $blog = $this->blog->withoutGlobalScopes()->where('id', $blogId)->with('translations')->first();
+
+        // The same dereference in `admin-views.blog.draft-edit`, and `draftPreview()` below has always had `abort_unless()`.
+        if (!$blog) {
+            Toastr::error(translate('Blog_not_found'));
+            return redirect()->route('admin.blog.view');
+        }
+
         $languages = webConfigList(name: 'pnc_language');
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
-        $blog = $this->blog->withoutGlobalScopes()->where('id', $blogId)->with('translations')->first();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
             ->orderBy('updated_at', 'desc')

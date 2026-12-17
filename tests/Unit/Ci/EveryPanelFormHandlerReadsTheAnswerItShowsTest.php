@@ -7,7 +7,7 @@ use Tests\TestCase;
 /**
  * A panel form submitted over AJAX whose handler shows the answer without reading it.
  *
- * `public/assets/backend/admin/js/custom.js` binds `.no-reload-form`, a class 33 forms across 32 admin views carry. Its success
+ * `public/assets/backend/admin/js/custom.js` binds `.no-reload-form`, a class 39 forms across 34 admin views carry. Its success
  * callback was one line -- `toastMagic.success(response.message)` -- so every answer the server gave was painted as a green success,
  * and with no `error` callback a non-2xx answer was painted as nothing at all.
  *
@@ -39,6 +39,10 @@ use Tests\TestCase;
  * So the binding is checked in both directions, per panel, which is the question that would have caught it. A class a panel's views carry
  * and none of its scripts bind is a screen whose form does nothing. A class a panel's scripts bind and none of its views carry is a
  * handler that has been orphaned -- which is what happened here, and is the only one of the two that is silent.
+ *
+ * The walk covers `Modules/<module>/resources/views` as well as the application's own. A module's admin views `@extends` the same
+ * `layouts.admin.app`, so they load the same `custom.js` and are the same screen to an operator; when this guard only read
+ * `resources/views`, the blog module's two status forms sat outside it carrying their own copy of the one-line handler.
  */
 class EveryPanelFormHandlerReadsTheAnswerItShowsTest extends TestCase
 {
@@ -215,12 +219,9 @@ class EveryPanelFormHandlerReadsTheAnswerItShowsTest extends TestCase
         }
 
         $sources = [self::LAYOUT_SCRIPTS[$panel]];
-        $directory = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($this->repositoryRoot() . "/resources/views/{$panel}-views", \FilesystemIterator::SKIP_DOTS),
-        );
-        foreach ($directory as $file) {
-            if (str_ends_with($file->getFilename(), '.blade.php')) {
-                $sources[] = ltrim(str_replace($this->repositoryRoot(), '', $file->getPathname()), '/');
+        foreach ($this->bladeFilesUnder(directories: $this->viewDirectories()) as $view) {
+            if ($this->panelOf(view: $view) === $panel) {
+                $sources[] = $view;
             }
         }
 
@@ -242,16 +243,9 @@ class EveryPanelFormHandlerReadsTheAnswerItShowsTest extends TestCase
     private function viewsCarrying(string $cssClass): array
     {
         $found = [];
-        $directory = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($this->repositoryRoot() . '/resources/views', \FilesystemIterator::SKIP_DOTS),
-        );
-
-        foreach ($directory as $file) {
-            if (!str_ends_with($file->getFilename(), '.blade.php')) {
-                continue;
-            }
-            if (str_contains((string) file_get_contents($file->getPathname()), $cssClass)) {
-                $found[] = ltrim(str_replace($this->repositoryRoot(), '', $file->getPathname()), '/');
+        foreach ($this->bladeFilesUnder(directories: $this->viewDirectories()) as $view) {
+            if (str_contains($this->read(path: $view), $cssClass)) {
+                $found[] = $view;
             }
         }
 
@@ -260,12 +254,49 @@ class EveryPanelFormHandlerReadsTheAnswerItShowsTest extends TestCase
         return $found;
     }
 
+    /**
+     * Every tree a panel renders from: the application's own, and each module's. A module's admin views extend
+     * `layouts.admin.app` like any other admin screen, so they load the same `custom.js` and belong to the same question.
+     *
+     * @return list<string>
+     */
+    private function viewDirectories(): array
+    {
+        $directories = [$this->repositoryRoot() . '/resources/views'];
+        foreach ((array) glob($this->repositoryRoot() . '/Modules/*/resources/views', GLOB_ONLYDIR) as $moduleViews) {
+            $directories[] = $moduleViews;
+        }
+
+        return $directories;
+    }
+
+    /** @param list<string> $directories @return list<string> */
+    private function bladeFilesUnder(array $directories): array
+    {
+        $found = [];
+        foreach ($directories as $directory) {
+            if (!is_dir($directory)) {
+                continue;
+            }
+            $files = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
+            );
+            foreach ($files as $file) {
+                if (str_ends_with($file->getFilename(), '.blade.php')) {
+                    $found[] = ltrim(str_replace($this->repositoryRoot(), '', $file->getPathname()), '/');
+                }
+            }
+        }
+
+        return $found;
+    }
+
     private function panelOf(string $view): ?string
     {
-        if (str_contains($view, 'resources/views/admin-views/') || str_contains($view, 'resources/views/layouts/admin/')) {
+        if (str_contains($view, '/admin-views/') || str_contains($view, 'resources/views/layouts/admin/')) {
             return 'admin';
         }
-        if (str_contains($view, 'resources/views/vendor-views/') || str_contains($view, 'resources/views/layouts/vendor/')) {
+        if (str_contains($view, '/vendor-views/') || str_contains($view, 'resources/views/layouts/vendor/')) {
             return 'vendor';
         }
 
