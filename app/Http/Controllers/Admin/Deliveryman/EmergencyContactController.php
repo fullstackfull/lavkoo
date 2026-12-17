@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\EmergencyContactRequest;
 use App\Services\EmergencyContactService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,30 +52,53 @@ class EmergencyContactController extends BaseController
 
     public function getUpdateView($id): JsonResponse
     {
-        $emergencyContact = $this->emergencyContactRepo->getFirstWhere(params: ['id' => $id]);
+        $emergencyContact = $this->getPlatformsEmergencyContact(id: $id);
+        abort_if(boolean: !$emergencyContact, code: 404);
         return response()->json(['view' => view('admin-views.delivery-man.partials._update-emergency-contact', compact('emergencyContact'))->render()]);
 
     }
 
     public function update(EmergencyContactRequest $request, $id): RedirectResponse
     {
-        $this->emergencyContactRepo->update(id: $id, data: $this->emergencyContactService->getEmergencyContactUpdateData(request: $request));
+        $emergencyContact = $this->getPlatformsEmergencyContact(id: $id);
+        if (!$emergencyContact) {
+            ToastMagic::error(translate('access_Denied'));
+            return back();
+        }
+        $this->emergencyContactRepo->update(id: $emergencyContact['id'], data: $this->emergencyContactService->getEmergencyContactUpdateData(request: $request));
         ToastMagic::success(translate('emergency_contact_updated_successfully'));
         return back();
     }
 
     public function delete(Request $request): RedirectResponse
     {
-        $this->emergencyContactRepo->delete(params: ['user_id' => 0, 'id' => $request['id']]);
+        if (!$this->emergencyContactRepo->delete(params: ['user_id' => 0, 'id' => $request['id']])) {
+            ToastMagic::error(translate('access_Denied'));
+            return back();
+        }
         ToastMagic::success(translate('emergency_contact_deleted_successfully'));
         return back();
     }
 
+    /**
+     * The screen's switch. `updateWhere()` runs the UPDATE and answers a hard-coded `true`, so whether the row was there has to be
+     * asked before it; the answer is 200 and not a 404 because the form is a `.no-reload-form`, whose handler shows nothing at all
+     * for any other status.
+     */
     public function updateStatus(Request $request): JsonResponse
     {
+        if (!$this->getPlatformsEmergencyContact(id: $request['id'])) {
+            return response()->json(['message' => translate('access_Denied'), 'fail' => 1]);
+        }
         $this->emergencyContactRepo->updateWhere(params: ['user_id' => 0, 'id' => $request['id']], data: ['status' => $request->get('status', 0)]);
         ToastMagic::success(translate('contact_status_changed_successfully'));
         return response()->json(['message' => translate('contact_status_changed_successfully')]);
+    }
+
+    /** `user_id` 0 is the platform's own contact, which is the only kind this screen lists, adds, and now reads and writes. */
+    private function getPlatformsEmergencyContact(string|int|null $id): ?Model
+    {
+        return $this->emergencyContactRepo->getFirstWhere(params: ['user_id' => 0, 'id' => $id]);
     }
 
 
