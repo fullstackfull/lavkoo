@@ -61,7 +61,7 @@
                                                                        accept="{{ getFileUploadFormats(skip: '.svg') }}" {{ !empty($businessSetting['web_logo']) ? '' : 'required' }} data-required-msg="{{ translate('website_header_logo_field_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}">
                                                                 <label
                                                                     class="upload-file__wrapper w-325">
-                                                                    <div class="upload-file-textbox text-center {{ $businessSetting['web_logo']['path'] ? 'd-none' : '' }}">
+                                                                    <div class="upload-file-textbox text-center {{ ($businessSetting['web_logo']['path'] ?? '') ? 'd-none' : '' }}">
                                                                         <img width="34" height="34" class="svg" src="{{ getStorageImages(path: $businessSetting['web_logo'] , type: 'backend-placeholder') ?? '' }}" alt="image upload">
                                                                         <h6 class="mt-1 fw-medium lh-base text-center">
                                                                             <span class="text-info text-capitalize">{{ translate('Click_to_upload') }}</span>
@@ -69,7 +69,7 @@
                                                                             {{ translate('or_drag_and_drop') }}
                                                                         </h6>
                                                                     </div>
-                                                                    <img class="upload-file-img" loading="lazy" src="{{ getStorageImages(path: $businessSetting['web_logo'] , type: 'backend-basic') }}" alt="" src="{{ $businessSetting['web_logo']['path'] ? getStorageImages(path:$businessSetting['web_logo'],type: 'backend-placeholder') ?? '' :  '' }}" data-default-src="{{ !empty($businessSetting['web_logo']) ? getStorageImages(path:$businessSetting['web_logo'],type: 'backend-placeholder') ?? '' :  '' }}">
+                                                                    <img class="upload-file-img" loading="lazy" src="{{ getStorageImages(path: $businessSetting['web_logo'] , type: 'backend-basic') }}" alt="" src="{{ ($businessSetting['web_logo']['path'] ?? '') ? getStorageImages(path:$businessSetting['web_logo'],type: 'backend-placeholder') ?? '' :  '' }}" data-default-src="{{ !empty($businessSetting['web_logo']) ? getStorageImages(path:$businessSetting['web_logo'],type: 'backend-placeholder') ?? '' :  '' }}">
                                                                 </label>
                                                                 <div class="overlay">
                                                                     <div class="d-flex gap-10 justify-content-center align-items-center h-100">
@@ -106,12 +106,12 @@
                                                                 </p>
                                                             </div>
                                                             <div class="upload-file">
-                                                                <input type="file" name="company_mobile_logo" class="upload-file__input single_file_input" value="{{ getStorageImages(path: $businessSetting['mob_logo'],type: 'backend-placeholder') ?? '' }}" {{ $businessSetting['mob_logo']['path'] ? '' : 'required' }}
+                                                                <input type="file" name="company_mobile_logo" class="upload-file__input single_file_input" value="{{ getStorageImages(path: $businessSetting['mob_logo'],type: 'backend-placeholder') ?? '' }}" {{ ($businessSetting['mob_logo']['path'] ?? '') ? '' : 'required' }}
                                                                 accept="{{ getFileUploadFormats(skip: '.svg') }}" data-required-msg="{{ translate('website_header_logo_mobile_view_field_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}">
 
                                                                 <label
                                                                     class="upload-file__wrapper">
-                                                                    <div class="upload-file-textbox text-center {{ $businessSetting['mob_logo']['path'] ? 'd-none' : '' }}">
+                                                                    <div class="upload-file-textbox text-center {{ ($businessSetting['mob_logo']['path'] ?? '') ? 'd-none' : '' }}">
                                                                         <img width="34" height="34" class="svg img-fluid" src="{{ getStorageImages(path: $businessSetting['mob_logo'] , type: 'backend-placeholder') }}" alt="image upload">
                                                                         <h6 class="mt-1 fw-medium lh-base text-center text-capitalize">
                                                                             <span class="text-info">{{ translate('Click_to_upload') }}</span>
@@ -158,7 +158,7 @@
                                                                        accept="{{ getFileUploadFormats(skip: '.svg') }}"  value="{{ getStorageImages(path:$businessSetting['footer_logo'],type: 'backend-placeholder') ?? '' }}" {{ !empty($businessSetting['footer_logo']) ? '' : 'required' }} data-max-size="{{ getFileUploadMaxSize() }}" data-required-msg="{{ translate('website_footer_logo_is_required') }}">
                                                                 <label
                                                                     class="upload-file__wrapper w-325">
-                                                                    <div class="upload-file-textbox text-center {{ $businessSetting['footer_logo']['path'] ? 'd-none' : '' }}">
+                                                                    <div class="upload-file-textbox text-center {{ ($businessSetting['footer_logo']['path'] ?? '') ? 'd-none' : '' }}">
                                                                         <img width="34" height="34" class="svg img-fluid" src="{{ getStorageImages(path:$businessSetting['footer_logo'],type: 'backend-placeholder') ?? '' }}" alt="image upload">
                                                                         <h6 class="mt-1 fw-medium lh-base text-center">
                                                                             <span class="text-info text-capitalize">{{ translate('Click_to_upload') }}</span>
