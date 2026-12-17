@@ -18,9 +18,9 @@
                               class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate"
                               method="post">
                             @csrf
-                            @php($language = getWebConfig(name:'pnc_language'))
+                            @php($language = webConfigList(name: 'pnc_language'))
                             @php($defaultLanguage = 'en')
-                            @php($defaultLanguage = $language[0])
+                            @php($defaultLanguage = $language[0] ?? getDefaultLanguage())
 
                             <div class="position-relative nav--tab-wrapper mb-4">
                                 <ul class="nav nav-pills nav--tab lang_tab" id="pills-tab" role="tablist">

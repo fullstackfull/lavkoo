@@ -195,9 +195,9 @@
                                 <div class="flex-grow-1">
                                     <div class="d-block flex-grow-1 w-max-md-100">
                                         <div class="d-flex flex-wrap justify-content-between align-items-center">
-                                            @php($languages = getWebConfig(name:'pnc_language'))
+                                            @php($languages = webConfigList(name: 'pnc_language'))
                                             @php($defaultLanguage = 'en')
-                                            @php($defaultLanguage = $languages[0])
+                                            @php($defaultLanguage = $languages[0] ?? getDefaultLanguage())
                                             <ul class="nav nav-tabs w-fit-content mb-2">
                                                 @php($isFirstLanguage=1)
                                                 @foreach($languages as $language)
@@ -1047,8 +1047,8 @@
         </div>
     </div>
     <?php
-    $languages = getWebConfig(name: 'pnc_language');
-    $defaultLanguage = $languages[0];
+    $languages = webConfigList(name: 'pnc_language');
+    $defaultLanguage = $languages[0] ?? getDefaultLanguage();
 
     $translate = [];
     if (count($product['translations'])) {

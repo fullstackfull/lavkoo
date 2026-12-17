@@ -32,7 +32,7 @@ class BlogCategoryService
 
     public function getCategoryLanguageData(object|array $category): array
     {
-        $languages = getWebConfig(name: 'pnc_language') ?? [];
+        $languages = webConfigList(name: 'pnc_language');
         $categoryLang = [];
         foreach ($languages as $language) {
             $value = '';

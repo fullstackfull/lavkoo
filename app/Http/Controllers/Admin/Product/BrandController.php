@@ -49,24 +49,24 @@ class BrandController extends BaseController
             relations: ['storage','seo'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        $language = getWebConfig(name: 'pnc_language') ?? [];
-        $defaultLanguage = $language[0];
+        $language = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $language[0] ?? getDefaultLanguage();
         return view('admin-views.brand.list', compact('brands', 'language', 'defaultLanguage'));
     }
 
 
     public function getAddView(): View
     {
-        $language = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $language[0];
+        $language = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $language[0] ?? getDefaultLanguage();
         return view('admin-views.brand.add-new', compact('language', 'defaultLanguage'));
     }
 
     public function getUpdateView(string|int $id): View|RedirectResponse
     {
         $brand = $this->brandRepo->getFirstWhere(params: ['id' => $id], relations: ['translations', 'storage', 'seo']);
-        $language = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $language[0];
+        $language = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $language[0] ?? getDefaultLanguage();
         return view('admin-views.brand.edit', compact('brand', 'language', 'defaultLanguage'));
     }
 

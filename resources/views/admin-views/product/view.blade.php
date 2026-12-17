@@ -209,9 +209,9 @@
                                 </div>
                                 <div class="flex-grow-1">
                                     <div class="d-block flex-grow-1 w-max-md-100">
-                                        @php($languages = getWebConfig(name: 'pnc_language'))
+                                        @php($languages = webConfigList(name: 'pnc_language'))
                                         @php($defaultLanguage = 'en')
-                                        @php($defaultLanguage = $languages[0])
+                                        @php($defaultLanguage = $languages[0] ?? getDefaultLanguage())
                                         <div class="row align-items-baseline g-2">
                                             <div class="col-xxl-8">
                                                 <div class="position-relative nav--tab-wrapper mb-2">
@@ -1001,8 +1001,8 @@
 
     </div>
     <?php
-        $languages = getWebConfig(name: 'pnc_language');
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
 
         $translate = [];
         if (count($product['translations'])) {

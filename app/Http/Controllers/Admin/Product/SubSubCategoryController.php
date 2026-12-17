@@ -63,8 +63,8 @@ class SubSubCategoryController extends BaseController
             filters: ['position' => 0],
             dataLimit: 'all');
 
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
 
         return view('admin-views.category.sub-sub-category-view', [
             'categories' => $categories,

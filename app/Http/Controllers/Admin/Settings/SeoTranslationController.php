@@ -151,8 +151,8 @@ class SeoTranslationController extends BaseController
 
     private function languageOptions(): array
     {
-        $languages = getWebConfig(name: 'pnc_language');
-        if (is_array($languages) && $languages !== []) {
+        $languages = webConfigList(name: 'pnc_language');
+        if ($languages !== []) {
             return array_values(array_filter(array_map(
                 fn ($l) => is_array($l) ? ($l['code'] ?? null) : (is_string($l) ? $l : null),
                 $languages

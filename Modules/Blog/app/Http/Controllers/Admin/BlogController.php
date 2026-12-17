@@ -59,8 +59,8 @@ class BlogController extends Controller
 
         $categories = $this->blogCategory->with('translations')->get();
         $searchValue = $request['searchValue'];
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
 
         $titleData = getWebConfig(name: 'blog_feature_title') ?? [];
         $subTitleData = getWebConfig(name: 'blog_feature_sub_title') ?? [];
@@ -103,8 +103,8 @@ class BlogController extends Controller
             ->with('translations')
             ->orderBy('updated_at', 'desc')
             ->paginate(PagedList::sizeOrTheShopsDefault());
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         return view('blog::admin-views.blog.create', compact('categories', 'languages', 'defaultLanguage'));
     }
 
@@ -193,8 +193,8 @@ class BlogController extends Controller
 
     public function getUpdateView(Request $request): View
     {
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $blog = $this->blog->withoutGlobalScopes()->where('id', $request['id'])->with('translations', 'seoInfo')->first();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
@@ -356,8 +356,8 @@ class BlogController extends Controller
 
     public function draftEdit($blogId): View
     {
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $blog = $this->blog->withoutGlobalScopes()->where('id', $blogId)->with('translations')->first();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')

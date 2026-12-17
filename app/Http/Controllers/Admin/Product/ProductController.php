@@ -190,8 +190,8 @@ class ProductController extends BaseController
             orderBy: ['name' => 'desc'],
             dataLimit: 'all',
         );
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
-        $defaultLanguage = $languages[0];
+        $languages = webConfigList(name: 'pnc_language');
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $digitalProductFileTypes = ['audio', 'video', 'document', 'software'];
         $digitalProductAuthors = $this->authorRepo->getListWhere(dataLimit: 'all');
         $publishingHouseList = $this->publishingHouseRepo->getListWhere(dataLimit: 'all');
@@ -345,7 +345,7 @@ class ProductController extends BaseController
         $brands = $this->brandRepo->getListWhere(dataLimit: 'all');
         $brandSetting = getWebConfig(name: 'product_brand');
         $digitalProductSetting = getWebConfig(name: 'digital_product');
-        $languages = getWebConfig(name: 'pnc_language') ?? null;
+        $languages = webConfigList(name: 'pnc_language');
         $colors = $this->colorRepo->getList(orderBy: ['name' => 'desc'], dataLimit: 'all');
         $attributes = $this->attributeRepo->getListOfferedIn(
             storefrontCountry: ProductCountry::countryOfForm(product: $product),
@@ -353,7 +353,7 @@ class ProductController extends BaseController
             orderBy: ['name' => 'desc'],
             dataLimit: 'all',
         );
-        $defaultLanguage = $languages[0];
+        $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $digitalProductFileTypes = ['audio', 'video', 'document', 'software'];
         $digitalProductAuthors = $this->authorRepo->getListWhere(dataLimit: 'all');
         $publishingHouseList = $this->publishingHouseRepo->getListWhere(dataLimit: 'all');
