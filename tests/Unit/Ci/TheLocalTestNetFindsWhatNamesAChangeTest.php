@@ -88,6 +88,15 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
     /** The other guard of that tree, which holds the same bare literal. */
     private const THE_INLINE_TABLE_CENSUS = 'tests/Unit/Architecture/InlineTablesDoNotDivergeFurtherFromProductionTest.php';
 
+    /** A class name SEVEN files of this repository declare, so the bare name cannot say which of the seven a test file is about. */
+    private const A_NAME_SEVEN_FILES_DECLARE = 'app/Http/Controllers/RestAPI/v2/seller/OrderController.php';
+
+    /** The tail of that path which tells the seven apart, and which the tests of this programme hold as a string. */
+    private const THE_PATH_THAT_TELLS_THEM_APART = 'RestAPI/v2/seller/OrderController';
+
+    /** A helper that is reached only THROUGH another helper, and whose own users are a twentieth of the suite. */
+    private const A_HELPER_REACHED_THROUGH_ANOTHER = 'tests/Support/BuildsFulfillmentSchema.php';
+
     private function repositoryRoot(): string
     {
         return dirname(__DIR__, 3);
@@ -142,6 +151,15 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
         exec($command, $output, $status);
 
         return ['output' => implode("\n", $output), 'status' => $status];
+    }
+
+    /** How many test files the suite holds, which is the number an answer must stay well under to be an answer at all. */
+    private function suiteSize(): int
+    {
+        $files = [];
+        exec(sprintf('cd %s && find tests -name %s', escapeshellarg($this->repositoryRoot()), escapeshellarg('*Test.php')), $files);
+
+        return count($files);
     }
 
     public function test_a_changed_class_is_answered_with_the_tests_that_name_it(): void
@@ -487,11 +505,129 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
 
         $this->assertNotEmpty($usersOfTheHelper, 'this case needs at least one test file that uses the helper trait');
 
+        // Without this the case passed on an answer that held EVERY test file, which contains the helper's users the way a haystack
+        // contains a needle. Measured on 2026-12-17: this input answered 1,560 rows, the whole suite, and the assertions below were true
+        // of it -- so the one guard over the expansion was green while the expansion had stopped discriminating altogether.
+        $this->assertLessThan(
+            intdiv($this->suiteSize(), 2),
+            count($this->reasonsIn($answer['output'])),
+            "the answer holds more than half the suite, so every assertion about which files it holds is true by inclusion:\n"
+                . substr($answer['output'], 0, 2000),
+        );
+
         foreach ($usersOfTheHelper as $file) {
             $this->assertStringContainsString(
                 (string) $file,
                 $answer['output'],
                 $file . " uses the helper that names the change and the net did not fold it in:\n" . $answer['output'],
+            );
+        }
+    }
+
+    /**
+     * One hop of helper evidence, and every further hop reported rather than followed.
+     *
+     * The argument for expanding a helper at all is one hop long: a trait that names a changed class is named in turn by the tests that
+     * `use` it, and those tests exercise the change through it. The loop that does the expanding was unbounded, for a different reason --
+     * one helper's expansion can name another, which put it back in the table after its own turn had passed and left an unrunnable file in
+     * the printed command -- and the sweep at the end of the loop already answers that. Following the chain further is sound and useless:
+     * it ends at `tests/TestCase.php`, which every test in this suite extends, so the answer becomes the suite.
+     *
+     * Measured on 2026-12-17 for this input, whose change is one seller API controller: unbounded 1,560 rows, three hops 438, two hops
+     * 206, one hop 113. The chain the tool printed for `tests/Feature/Accounting/AdminOdooScreensTest.php` was
+     * `tests/TestCase.php (BuildsAdminEmployees.php (BuildsFulfillmentSchema.php (GrantsSellerMarkets.php (OrderController))))` -- four
+     * hops from an order controller to an Odoo screen, and the first of them is a sentence in a docblock.
+     */
+    public function test_the_helper_chain_is_followed_one_hop_and_the_rest_is_reported(): void
+    {
+        $answer = $this->net(self::A_NAME_SEVEN_FILES_DECLARE);
+
+        $this->assertSame(0, $answer['status'], $answer['output']);
+
+        $this->assertLessThan(
+            intdiv($this->suiteSize(), 2),
+            count($this->reasonsIn($answer['output'])),
+            "the net answered a one-controller change with more than half the suite, which is not an answer:\n"
+                . substr($answer['output'], 0, 2000),
+        );
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/\.php \([^)]*\.php \(/',
+            $answer['output'],
+            "a row was selected through a helper that was itself selected through a helper, which is the closure that ends at the base "
+                . "class every test extends:\n" . substr($answer['output'], 0, 2000),
+        );
+
+        $this->assertStringContainsString(
+            'Not followed',
+            $answer['output'],
+            "the net stopped following a chain and said nothing, so a reader cannot follow it by hand:\n"
+                . substr($answer['output'], 0, 2000),
+        );
+
+        $this->assertStringContainsString(
+            self::A_HELPER_REACHED_THROUGH_ANOTHER,
+            $answer['output'],
+            self::A_HELPER_REACHED_THROUGH_ANOTHER . " is reached through another helper and the net neither followed it nor named it:\n"
+                . substr($answer['output'], 0, 2000),
+        );
+    }
+
+    /**
+     * A class name several files declare is ambiguous, and the net says so and looks up the path that tells them apart.
+     *
+     * `OrderController` is declared by seven files of this repository and `ProductController` by seven more, so a test file that holds the
+     * bare word may be about any of them -- and the net reported all 76 of them for a change to one. The tests of this programme name the
+     * one they mean by its path, in a string or in a namespace, which is the needle that answers precisely: measured on 2026-12-17,
+     * `RestAPI/v2/seller/OrderController` selects 12 test files and `RestAPI/v3/seller/ProductController` 26.
+     */
+    public function test_a_class_name_several_files_declare_is_also_looked_up_by_the_path_that_tells_them_apart(): void
+    {
+        $answer = $this->net(self::A_NAME_SEVEN_FILES_DECLARE);
+
+        $declarers = [];
+        exec(
+            sprintf(
+                'cd %s && grep -rlE --include=*.php %s app Modules 2>/dev/null',
+                escapeshellarg($this->repositoryRoot()),
+                escapeshellarg('^\s*(final\s+|abstract\s+|readonly\s+)*class\s+OrderController\b'),
+            ),
+            $declarers,
+        );
+
+        $this->assertGreaterThan(1, count($declarers), 'this case needs a class name that more than one file declares');
+
+        $this->assertStringContainsString(
+            'declared by ' . count($declarers) . ' files',
+            $answer['output'],
+            "the net looked a name up that several files declare and did not say which:\n" . substr($answer['output'], 0, 2000),
+        );
+
+        $this->assertContains(
+            self::THE_PATH_THAT_TELLS_THEM_APART,
+            $this->lookedUpIn($answer['output']),
+            "the path that tells the declarers apart was not looked up, so the answer cannot say which of them a test is about:\n"
+                . substr($answer['output'], 0, 2000),
+        );
+
+        $namers = [];
+        exec(
+            sprintf(
+                'cd %s && grep -rlE --include=*Test.php %s tests 2>/dev/null',
+                escapeshellarg($this->repositoryRoot()),
+                escapeshellarg(str_replace('/', '[\\/]', self::THE_PATH_THAT_TELLS_THEM_APART)),
+            ),
+            $namers,
+        );
+
+        $this->assertNotEmpty($namers, 'this case needs at least one test file that names the controller by its path');
+
+        foreach ($namers as $file) {
+            $this->assertStringContainsString(
+                (string) $file,
+                $answer['output'],
+                $file . " names the changed controller by the path that tells it from its six namesakes, and the net left it out:\n"
+                    . substr($answer['output'], 0, 2000),
             );
         }
     }
