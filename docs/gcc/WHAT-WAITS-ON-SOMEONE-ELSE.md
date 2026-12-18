@@ -7,11 +7,11 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-7 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+8 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
-6 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `j:426`. Each says so in
+7 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `d:238`, `e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `j:426`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
 **184 criteria are not MET.**

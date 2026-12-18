@@ -150,10 +150,24 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *    jobs 151334396071 (MySQL 8) and 151334396122 (MariaDB 11.4.2), and its "a draft on main" half is stale -- the verification service,
  *    its state object, the Paymob inquiry and both test files are on `origin/main`. The row stays CODED on its surviving reason, which is
  *    that the switch ships off.
- *  - `d:238` and `d:553` each carry a CODE half their own text names, behind the dormancy: `d:238` says 2 of the 6 money paths that
- *    return money are wired and four shapes answer null, and `d:553` says the gateway refund path still reads the one platform settings
- *    row. Neither is moved -- the switch really does ship off -- but both are remaining development inside a row the dashboard counts
- *    as verification, which is the thing a class name hides and a reading does not.
+ *  - `d:238` and `d:553` each looked, from the reading, like a CODE half behind the dormancy. ONE WAS, ONE WAS THIS PARAGRAPH'S OWN
+ *    ERROR, and both were taken the next day.
+ *    `d:238` was real: it said 2 of the 6 money paths that return money ask what was PAID rather than converting again at today's
+ *    rate. The two cancellations were among the four that did not, and they are one rule, so they were wired --
+ *    `WhenACancellationRefundsTheWallet::amountFor` asks `RefundPayout` for the share of the original payment and falls back to the
+ *    old conversion when it answers null. 4 of 6 now, driven by `ACancellationGivesBackTheOriginalPaymentTest`, whose teeth were
+ *    proved by reverting the service and watching three of its eight cases go red. The remaining two are the "return amount"
+ *    screens, which credit `edit_return_amount` raw with NO conversion of any kind -- there is no rate to take out of them, and
+ *    whether an order edit's return is a share of the original payment is the owner's question.
+ *    `d:553` was NOT real, and the mistake was mine: this paragraph said "the gateway refund path still reads the one platform
+ *    settings row", which the row itself had already struck out in its own words -- "**WHAT THE ROW STILL WAITS ON IS THEREFORE NOT
+ *    THE REFUND**". I read a sentence the card quotes as history and reported it as the card's finding. What the row actually waited
+ *    on was (a) a real engine and (b) settlement, and (a) is now retired too: run 49193607120's `Payment tests` jobs on MySQL 8 and
+ *    MariaDB 11.4.2 both ran `tests/Feature/MyFatoorah` green, and that run's head is byte-identical to `origin/main` over the test
+ *    and both production classes. It stays CODED on (b) alone.
+ *    The reading's own lesson stands and is now paid for twice: both rows are remaining development inside a row the dashboard
+ *    counts as verification, which is the thing a class name hides -- and a row's own corrections are part of its text, which is the
+ *    thing a reading hides when it quotes the oldest sentence it finds.
  *  - `e:415` named a record error that was this repository's to fix. It said a stated test count "is false for one of two counts". It was
  *    false for BOTH. Asking PHPUnit itself for the count of every `ClassName (N)` claim written anywhere under `docs/` found 25 stale
  *    counts in ten documents, every single one an UNDERCOUNT by between 1 and 115: no test was ever removed, the documents were written
@@ -165,6 +179,7 @@ const UNCLASSIFIED = 'nothing of the kinds above';
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
     'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
+    'd:238' => ['a switch that ships off, or a migration not run', 'the payout ships behind two switches, both off'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
     'g:297' => ["a decision that is the owner's", "WHAT IS LEFT IS NOT CODE: 'large refund' needs the owner's THRESHOLD"],
     'i:659' => [
@@ -188,6 +203,7 @@ const READ_RATHER_THAN_MATCHED = [
  * saying this, the entry fails rather than quietly standing.
  */
 const ALSO_WAITS_ON_AN_OWNER_DECISION = [
+    'd:238' => "whether an order edit's return is a share of the original payment is the owner's question and not a wiring decision",
     'e:28' => "neither of which a run touches: `writes_for` ships EMPTY, and listing a market needs the backfill rehearsed on a disposable copy of the real database, which is the owner's separate authorisation",
     'e:48' => "`writes_for` ships EMPTY, and listing a market needs the backfill rehearsal, which is the owner's separate authorisation. No CI job has read this head yet",
     'e:49' => "listing a market is the owner",
