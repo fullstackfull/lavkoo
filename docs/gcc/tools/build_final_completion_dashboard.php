@@ -376,9 +376,11 @@ $out[] = 'non-executable because an earlier report classified it so, and reading
 $out[] = 'a switch ships off or a migration has not run, and stay, so list B is ' . $listB . '. Four name an answer only the owner can give -- an';
 $out[] = 'architectural key (`a:211`), a report\'s layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large';
 $out[] = 'refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is';
-$out[] = 'the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, is the only one of the 19 with CODE';
-$out[] = 'left in it: the per-row decimal places are still read from the platform setting at print time, and it is now the one entry in the';
-$out[] = 'blocked list\'s `closable by code` table, which a reading had left empty since 2026-12-16.';
+$out[] = 'the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the';
+$out[] = 'per-row decimal places are "still read from the platform setting at print time", which "no run can close" -- and reading the CODE showed';
+$out[] = 'that sentence was false when it was written, and that the run the row itself cites had already run green on the three tests that';
+$out[] = 'disprove it. It was corrected and raised to MET, which is why the criteria not MET are ' . $notMet . ' and not 186. No criterion of list B';
+$out[] = 'turned out to have code left in it, and the blocked list\'s `closable by code` table is empty again.';
 
 if ($gone > 0) {
     $out[] = '';

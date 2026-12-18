@@ -16,7 +16,7 @@ two different states** and are two different sections here, which is that direct
 | figure | value | what it is counted from |
 |---|---|---|
 | **Code completion** | **95.6%** (1,697 of 1,775 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
-| **Proven by a passing test** | **89.5%** (1,589 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
+| **Proven by a passing test** | **89.6%** (1,590 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
 Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging
@@ -30,7 +30,7 @@ allowed to open a market, and that is the state this page reports.
 | **A** | Six-country base and customer identity | 37 | 173 | 161 | 8 | 4 | 97.7% | 93.1% |
 | **B** | Catalogue and products | 18 | 91 | 85 | 3 | 3 | 96.7% | 93.4% |
 | **C** | Inventory and fulfillment | 18 | 94 | 92 | 0 | 2 | 97.9% | 97.9% |
-| **D** | Orders, checkout and payments | 37 | 184 | 164 | 16 | 4 | 97.8% | 89.1% |
+| **D** | Orders, checkout and payments | 37 | 184 | 165 | 15 | 4 | 97.8% | 89.7% |
 | **E** | Wallets, loyalty and financial records | 18 | 97 | 78 | 9 | 10 | 89.7% | 80.4% |
 | **F** | Themes and brand | 16 | 78 | 75 | 1 | 2 | 97.4% | 96.2% |
 | **G** | Admin panel and staff permissions | 20 | 103 | 97 | 1 | 5 | 95.1% | 94.2% |
@@ -40,7 +40,7 @@ allowed to open a market, and that is the state this page reports.
 | **K** | Flutter seller app | 23 | 104 | 92 | 4 | 8 | 92.3% | 88.5% |
 | **L** | GCC-20 super admin | 18 | 94 | 87 | 0 | 7 | 92.6% | 92.6% |
 | **M** | Security, tests and deployment | 63 | 316 | 258 | 34 | 24 | 92.4% | 81.6% |
-| | **total** | **359** | **1,775** | **1,589** | **108** | **78** | **95.6%** | **89.5%** |
+| | **total** | **359** | **1,775** | **1,590** | **107** | **78** | **95.6%** | **89.6%** |
 
 The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 87 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
 the balance-authority decision of section 7.
@@ -48,20 +48,20 @@ A requirement count is not a criterion count: one requirement holds several crit
 
 ## 3. The four lists the directive asks for
 
-Of the 1,775 criteria, 1,589 are MET and **186 are not**. Those 186 are classified by what their own text says
+Of the 1,775 criteria, 1,590 are MET and **185 are not**. Those 185 are classified by what their own text says
 blocks them, in `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md`, which `build_blocked_list.php` generates and a guard test pins. This page
 reads that classification rather than making a second one, because two tools judging the same lines would disagree and then neither
 could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (7), and the criteria whose text names no blocker of any kind (17), which are UNREAD and not the same as actionable | **24** |
+| **A — remaining development** | work in one of our own three repositories (7), and the criteria whose text names no blocker of any kind (16), which are UNREAD and not the same as actionable | **23** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (12) | **12** |
 | **C — owner decisions** | a decision that is the owner's (85), a human reviewer in law, accounting or translation (12) | **97** |
 | **D — launch and operations** | production data or the deployed schema (28), a staging or pilot host (5), a device or an app store (5), the source of an add-on this repository does not hold (6) | **44** |
-| | **the four lists** | **177** |
+| | **the four lists** | **176** |
 | *in no list* | criteria whose SUBJECT no longer exists: the conflicts, merge order, stacked bases and read CI state of a set of open pull requests that is now empty in all three repositories (9). No work of any kind closes these | **9** |
-| | **total not MET** | **186** |
+| | **total not MET** | **185** |
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
@@ -72,16 +72,18 @@ non-executable because an earlier report classified it so, and reading all 19 mo
 a switch ships off or a migration has not run, and stay, so list B is 12. Four name an answer only the owner can give -- an
 architectural key (`a:211`), a report's layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large
 refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is
-the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, is the only one of the 19 with CODE
-left in it: the per-row decimal places are still read from the platform setting at print time, and it is now the one entry in the
-blocked list's `closable by code` table, which a reading had left empty since 2026-12-16.
+the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
+per-row decimal places are "still read from the platform setting at print time", which "no run can close" -- and reading the CODE showed
+that sentence was false when it was written, and that the run the row itself cites had already run green on the three tests that
+disprove it. It was corrected and raised to MET, which is why the criteria not MET are 185 and not 186. No criterion of list B
+turned out to have code left in it, and the blocked list's `closable by code` table is empty again.
 
 **Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch
 readiness, and these 9 criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs
 conflict and over which files, the order to merge them bottom-up, the bases of each stack, the CI state read per head. All three
 repositories now have zero open pull requests (`docs/gcc/pull-request-landscape.json`, measured 2026-12-17), so there is nothing for
 those answers to be about, and no code, decision, host or device would change that. Until this reading they were counted as remaining
-development, because their sentences name the three repositories: list A read 33 and is 24.
+development, because their sentences name the three repositories: list A read 32 and is 23.
 They are left in the tracker rather than struck, because what each recorded was true when it was written.
 
 ## 4. The three repositories
@@ -150,7 +152,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 24 criteria, of which 17 are unread rather than known to be
+met today. What is left, in the terms of section 3: list A is 23 criteria, of which 16 are unread rather than known to be
 actionable, and list B is 12. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

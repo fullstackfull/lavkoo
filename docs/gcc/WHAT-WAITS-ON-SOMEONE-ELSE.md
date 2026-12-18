@@ -7,11 +7,11 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-7 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+6 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
-**186 criteria are not MET.**
+**185 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
@@ -25,24 +25,22 @@ MET. Each carries that sentence as its evidence in the tool, and a guard holds i
 | a set of open pull requests that no longer exists | 9 |
 | one of the two app repositories | 7 |
 | a switch that ships off, or a migration not run | 12 |
-| nothing of the kinds above | 17 |
-| **total** | **186** |
+| nothing of the kinds above | 16 |
+| **total** | **185** |
 
-## Of those, closable by code — 1
+## Of those, closable by code — 0
 
 Read one by one rather than matched by a pattern. The rest of `nothing of the kinds above` is UNREAD, which is not the same
 as actionable.
 
-- `axis-d-orders-checkout-and-payments.md:143` — Orders, order lines and money rows store the currency code in force at placement
-  - needs: a print-time read of the per-row decimal places that asks the ORDER's own currency instead of the platform setting. The row states this itself -- "STAYS CODED on the FOURTH reason alone, which no run can close: the per-row decimal places are still read from the platform setting at print time" -- and names criterion 4 of its own card as where that is written. The currency rows already carry their precision, so this is a reader and a switch, not a schema change. Entered 2026-12-18 by the reading of list B.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **86** criterion ids. **13** name a criterion that is still open, **36** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **86** criterion ids. **12** name a criterion that is still open, **37** name one that is now
 MET, and **37** name no criterion line at all. The last two groups are not wrong decisions -- the questions may well still be
 open -- but an id that no longer lands on open work cannot be used to see what answering it would unblock.
 
-- names a criterion now MET: `a:209` `a:232` `a:574` `a:777` `b:27` `b:73` `d:75` `e:26` `e:327` `e:328` `e:372` `e:413` `f:142` `g:295` `g:296` `g:339` `g:340` `h:103` `h:363` `i:258` `i:408` `j:391` `j:425` `k:297` `k:317` `k:389` `k:449` `k:466` `l:250` `m:1012` `m:308` `m:488` `m:615` `m:709` `m:857` `m:879`
+- names a criterion now MET: `a:209` `a:232` `a:574` `a:777` `b:27` `b:73` `d:143` `d:75` `e:26` `e:327` `e:328` `e:372` `e:413` `f:142` `g:295` `g:296` `g:339` `g:340` `h:103` `h:363` `i:258` `i:408` `j:391` `j:425` `k:297` `k:317` `k:389` `k:449` `k:466` `l:250` `m:1012` `m:308` `m:488` `m:615` `m:709` `m:857` `m:879`
 - names no criterion line: `b:211` `b:358` `b:399` `c:349` `d:141` `d:354` `d:377` `d:458` `d:459` `d:460` `d:606` `e:325` `e:370` `e:371` `e:412` `e:46` `e:47` `g:252` `g:253` `h:187` `i:354` `j:107` `k:296` `k:316` `k:465` `l:327` `l:328` `m:1298` `m:330` `m:374` `m:447` `m:449` `m:683` `m:685` `m:878` `m:993` `m:994`
 
 ## the source of an add-on this repository does not hold — 6
@@ -241,11 +239,10 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-h-shipping-and-integrations.md:753` — Product type is chosen from the channel's own list, not typed per draft
 - `axis-m-security-tests-and-deployment.md:758` — Channel orders land in the right country's inventory and follow the sale rule
 
-## nothing of the kinds above — 17
+## nothing of the kinds above — 16
 
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
 - `axis-b-catalogue-and-products.md:52` — Every price writer (admin, seller v2/v3, bulk price job, automation, import) changes only the row it names
-- `axis-d-orders-checkout-and-payments.md:143` — Orders, order lines and money rows store the currency code in force at placement
 - `axis-g-admin-panel-and-staff-permissions.md:341` — Legacy gateway and SMS credentials are masked in the admin form and encrypted at rest
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
 - `axis-i-marketing-policies-and-operations.md:137` — An order with no storefront record is notified as the default Saudi storefront, exactly as today

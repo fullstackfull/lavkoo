@@ -105,18 +105,20 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * holds the table to that: the criterion must still be CODED or MISSING, the sentence must still be in it verbatim, and the pattern-only
  * class must still DIFFER from the one here -- an entry that has become unnecessary fails until it is removed.
  *
- * **The seven, read on 2026-12-18 when list B -- the 19 criteria the dashboard filed as verification rather than development -- was
+ * **The six, read on 2026-12-18 when list B -- the 19 criteria the dashboard filed as verification rather than development -- was
  * re-audited criterion by criterion.** Twelve of the 19 say in their own words that a switch ships off or a migration has not run, and
- * stay. These seven do not:
+ * stay. These six do not:
  *  - `a:211`, `d:145`, `d:241` and `g:297` each name an answer only the owner can give -- an architectural key, a report's layout, what a
  *    refund owes after a rate change, and what counts as a large refund plus who may be a second approver.
  *  - `m:757` needs a second market with a shelf in a real installation, which is the deployed install and not a switch.
  *  - `m:1015` needs a legal reading nobody has given, and says a dormant switch cannot stand in for one.
- *  - `d:143` is the only one of the 19 with CODE left in it, and it goes to `nothing of the kinds above` with an entry in the table below.
+ *
+ * `d:143` was the seventh, and it is not here: the reading that put it here found its standing reason refuted by the run the row itself
+ * cites, so the ROW was corrected and raised to MET instead. The table below records that in full. A criterion whose text is wrong is
+ * corrected; only a criterion whose text is right and whose first matching phrase is not its blocker belongs in this table.
  */
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
-    'd:143' => [UNCLASSIFIED, 'STAYS CODED on the FOURTH reason alone'],
     'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
     'g:297' => ["a decision that is the owner's", "WHAT IS LEFT IS NOT CODE: 'large refund' needs the owner's THRESHOLD"],
@@ -150,16 +152,22 @@ const HEADLINE_LIMIT = 150;
  * this tool and not about those rows: it reads what a criterion SAYS it waits on, which is exactly as reliable as the sentence, and a
  * sentence written in the hope of a run reads the same as one written after reading what the run could prove.
  *
+ * **2026-12-18: AN ENTRY WENT IN AND CAME OUT THE SAME DAY, and the reason is worth more than the entry was.** The reading of list B put
+ * `d:143` here, on the row's own words: "STAYS CODED on the FOURTH reason alone, which no run can close: the per-row decimal places are
+ * still read from the platform setting at print time". Reading the CODE rather than the row showed that sentence is FALSE.
+ * `StorefrontCurrency::orderSettingOf()` has answered an order's decimals from the currency since 2026-11-22 (`2e60a574`) -- three where
+ * ISO 4217 names three (KWD, BHD, OMR), and otherwise null, so the operator's own `decimal_point_settings` deliberately stands, because
+ * forcing two would drop the third decimal off a riyal shop set to three. Three tests of `OrderCurrencyOnEverySurfaceTest` prove it, one of
+ * them named for the dinar case, and ALL THREE RAN GREEN IN THE RUN THE ROW ITSELF CITES: jobs 147879738210 and 147879737974 of run
+ * 48179846798 on `05e728af`, the storefront shard on PHP 8.3 and 8.2. The row had been carrying a reason its own citation had already
+ * refuted, which is why reading the code is part of reading a row, and why an entry here is a claim about the tree and not about a sentence.
+ *
  * **THE TABLE IS EMPTY, and that is a finding and not an oversight.** Of the criteria whose own text names no blocker of the kinds above,
  * a reading on 2026-12-16 found none left that a session could close by writing code. What remains unmatched is unread, which the list
  * below says in those words. The next session's work is therefore either reading those rows or waiting on a run, not picking an entry off
  * this table -- and the day a reading finds one, it goes here with what it needs.
  */
 const CLOSABLE_BY_CODE = [
-    'd:143' => 'a print-time read of the per-row decimal places that asks the ORDER\'s own currency instead of the platform setting. The row '
-        . 'states this itself -- "STAYS CODED on the FOURTH reason alone, which no run can close: the per-row decimal places are still read '
-        . 'from the platform setting at print time" -- and names criterion 4 of its own card as where that is written. The currency rows '
-        . 'already carry their precision, so this is a reader and a switch, not a schema change. Entered 2026-12-18 by the reading of list B.',
 ];
 
 /**
@@ -170,7 +178,7 @@ const CLOSABLE_BY_CODE = [
  * and it is the difference that matters: a table emptied by accident, or by an id drifting, still fails, while one emptied by a reading
  * passes with a date a reader can check against the round that did the reading.
  */
-const NOTHING_LEFT_TO_CLOSE_BY_CODE = '';
+const NOTHING_LEFT_TO_CLOSE_BY_CODE = '2026-12-18';
 
 /**
  * Every criterion of the tracker that is not MET, as `axis-file.md:line` => the criterion's whole line.
