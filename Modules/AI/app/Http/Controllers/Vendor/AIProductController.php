@@ -16,9 +16,11 @@ use Modules\AI\app\Http\Requests\ProductVariationSetupAutoFillRequest;
 use Modules\AI\app\Response\ProductResponse;
 use Modules\AI\app\Services\AIContentGeneratorService;
 use Modules\AI\app\Services\AIUsageManagerService;
+use Modules\AI\app\Traits\AnswersACaughtException;
 
 class AIProductController extends Controller
 {
+    use AnswersACaughtException;
 
     protected AIContentGeneratorService $aiContentGeneratorService;
     protected ProductResponse $productResponse;
@@ -40,8 +42,7 @@ class AIProductController extends Controller
             $result = ['data' => $content, 'remaining_count' => $remainingCount];
             return $this->successResponse(data: $result, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
 
     }
@@ -54,8 +55,7 @@ class AIProductController extends Controller
             $result = ['data' => $content, 'remaining_count' => $remainingCount,];
             return $this->successResponse(data: $result, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
 
     }
@@ -69,8 +69,7 @@ class AIProductController extends Controller
             $data = ['data' => $data, 'remaining_count' => $remainingCount];
             return $this->successResponse(data: $data, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -83,8 +82,7 @@ class AIProductController extends Controller
             $data = ['data' => $data, 'remaining_count' => $remainingCount];
             return $this->successResponse(data: $data, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -97,8 +95,7 @@ class AIProductController extends Controller
             $data = ['data' => $response['data'], 'remaining_count' => $remainingCount];
             return $this->successResponse(data: $data, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -111,8 +108,7 @@ class AIProductController extends Controller
             $data = ['data' => $response, 'remaining_count' => $remainingCount];
             return $this->successResponse(data: $data, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -125,8 +121,7 @@ class AIProductController extends Controller
             $data = ['data' => $response, 'remaining_count' => $remainingCount];
             return $this->successResponse(data: $data, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -141,8 +136,7 @@ class AIProductController extends Controller
             $data = ['data' => $result, 'remaining_count' => $remainingCount];
             return $this->successResponse(data: $data, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 

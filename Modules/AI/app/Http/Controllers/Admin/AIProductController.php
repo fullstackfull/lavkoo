@@ -15,9 +15,11 @@ use Modules\AI\app\Http\Requests\ProductTitleAutoFillRequest;
 use Modules\AI\app\Http\Requests\ProductVariationSetupAutoFillRequest;
 use Modules\AI\app\Response\ProductResponse;
 use Modules\AI\app\Services\AIContentGeneratorService;
+use Modules\AI\app\Traits\AnswersACaughtException;
 
 class AIProductController extends Controller
 {
+    use AnswersACaughtException;
 
     protected AIContentGeneratorService $aiContentGeneratorService;
     protected ProductResponse $productResponse;
@@ -35,8 +37,7 @@ class AIProductController extends Controller
             $result = $this->aiContentGeneratorService->generateContent(contentType: "product_name", context: $request['name'], langCode: $request['langCode']);
             return $this->successResponse(data: $result, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -46,8 +47,7 @@ class AIProductController extends Controller
             $result = $this->aiContentGeneratorService->generateContent(contentType: "product_description", context: $request['name'], langCode: $request['langCode']);
             return $this->successResponse(data: $result, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -58,8 +58,7 @@ class AIProductController extends Controller
             $data = $this->productResponse->productGeneralSetupAutoFillFormat(result: $result);
             return $this->successResponse(data: $data, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
 
     }
@@ -71,8 +70,7 @@ class AIProductController extends Controller
             $data = $this->productResponse->productPriceAndOthersAutoFill(result: $result);
             return $this->successResponse(data: $data, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
 
     }
@@ -84,8 +82,7 @@ class AIProductController extends Controller
             $response = $this->productResponse->variationSetupAutoFill(result: $result);
             return $this->successResponse(data: $response['data'], status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -96,8 +93,7 @@ class AIProductController extends Controller
             $response = $this->productResponse->productSeoAutoFill(result: $result);
             return $this->successResponse(data: $response, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -108,8 +104,7 @@ class AIProductController extends Controller
             $response = $this->productResponse->generateTitleSuggestions(result: $result);
             return $this->successResponse(data: $response, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 
@@ -122,8 +117,7 @@ class AIProductController extends Controller
             $this->aiContentGeneratorService->deleteAiImage($imagePath['imageName'],'product');
             return $this->successResponse(data: $result, status: 200);
         } catch (Exception $e) {
-            $status = $e->getCode() > 0 ? $e->getCode() : 500;
-            return $this->errorResponse(message: $e->getMessage(), status: $status);
+            return $this->errorResponseFor($e);
         }
     }
 }

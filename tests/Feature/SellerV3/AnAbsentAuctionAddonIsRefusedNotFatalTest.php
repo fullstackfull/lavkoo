@@ -28,8 +28,10 @@ use Tests\TestCase;
  * before the provider call on the line after it -- so no AI provider is called before the failure, and none is called here.
  *
  * A class that cannot be loaded is a PHP `Error`, and all three controllers catch `Exception`, which is not its parent: the seller
- * app, the customer app and the vendor panel each answered 500. They also read the code off the exception they do catch
- * (`$e->getCode() > 0 ? $e->getCode() : 500`), so the ask throws with 404 and the caller is told the helper has nothing behind it.
+ * app, the customer app and the vendor panel each answered 500. They also take the status from the exception they do catch, so the
+ * ask throws with 404 and the caller is told the helper has nothing behind it. That status now comes from the one reader,
+ * `Modules\AI\app\Traits\AnswersACaughtException`; when this test was written each catch block worked it out for itself with
+ * `$e->getCode() > 0 ? $e->getCode() : 500`, which is a defect of its own and was closed in the commit after this one.
  *
  * What this does NOT claim: nothing here exercises the helper WITH the add-on present, because its code cannot be put in this
  * repository. The guard is `getCheckAddonPublishedStatus()`, which reads `Modules/Auction/Addon/info.php` through `file_exists` and
