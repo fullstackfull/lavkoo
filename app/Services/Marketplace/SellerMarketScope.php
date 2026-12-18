@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Seller;
 use App\Models\SellerStaff;
 use App\Services\Storefront\OrderStorefront;
+use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
@@ -386,9 +387,36 @@ final class SellerMarketScope
      */
     public function newProductAttributes(): array
     {
-        $market = $this->workingMarket() ?? $this->onlyMarketOfTheSignedInSeller();
+        $market = $this->marketOfANewRow();
 
         return $market === null || !Schema::hasColumn('products', StorefrontCatalog::COLUMN) ? [] : [StorefrontCatalog::COLUMN => $market];
+    }
+
+    /**
+     * The market a new row of this seller's belongs to, on either of the two surfaces they type on (K-04).
+     *
+     * The API narrows the request and {@see workingMarket()} is the market it was narrowed to; the vendor web panel carries no grant, so
+     * {@see onlyMarketOfTheSignedInSeller()} asks the shop instead. Null for a shop that holds no market -- every shop while the switch is
+     * off -- and null again for a shop that holds several through the panel, where there is no one market to choose.
+     */
+    public function marketOfANewRow(): ?string
+    {
+        return $this->workingMarket() ?? $this->onlyMarketOfTheSignedInSeller();
+    }
+
+    /**
+     * What a new seller coupon records of its storefront: the market the seller works in (i:285, GCC-05 slice 5).
+     *
+     * The seller's answer to the question the admin's form asks, written by the admin's own writer, so a seller's coupon records its
+     * storefront exactly as an operator's does: nothing while coupons are untracked, and NULL for the default storefront. Both seller
+     * tools recorded nothing at all, so a coupon a Kuwaiti shop typed in dinars landed on the default storefront's -- the market it was
+     * typed for would never offer it, and Saudi Arabia would offer it at a Saudi reading of a Kuwaiti figure.
+     *
+     * @return array<string, string|null>
+     */
+    public function newCouponAttributes(): array
+    {
+        return CouponCountry::attributesOfNewCoupon(requestedCountry: $this->marketOfANewRow());
     }
 
     /**

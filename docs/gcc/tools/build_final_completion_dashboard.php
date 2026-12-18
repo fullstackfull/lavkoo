@@ -446,7 +446,7 @@ $out[] = 'on every pull request, with the body passed through `env:` because a b
 $out[] = 'this repository\'s own CI. The row stays CODED because no machine can check the declared class is the RIGHT one.';
 
 $out[] = '';
-$out[] = '**Then the seven rows of `one of the two app repositories` were read the same way, which took list A from 11 to ' . $listA . '.** That';
+$out[] = '**Then the seven rows of `one of the two app repositories` were read the same way, which took list A from 11 to 5.** That';
 $out[] = 'class is the other half of list A, and it says only that the criterion\'s sentence names an app repository -- never that the work is';
 $out[] = 'in one. Six of the seven were not. Four are an answer only the owner can give: branch protection on the apps, which is a';
 $out[] = 'repository-admin action nobody here can take (`m:376`); two verifier passes a container restart lost, neither re-runnable from here';
@@ -458,6 +458,18 @@ $out[] = 'One needs a device: its last clause is that nothing has run on one (`d
 $out[] = 'vendor and seller coupon tools, which are still not given the storefront\'s money, and that work is in THIS repository. Each';
 $out[] = 'reclassification is anchored on a sentence quoted from the criterion itself and recorded in a tracker note, and each owner question';
 $out[] = 'went into the register, which is why the restatements family there is ten rows and not nine.';
+
+$out[] = '';
+$out[] = '**And the seventh was then written, the same day, which is what took list A from 5 to ' . $listA . '.** `i:285`\'s last clause --';
+$out[] = 'the vendor and seller coupon tools not being given the storefront\'s money -- was measured before it was believed: a shop granted';
+$out[] = 'Kuwait alone, typing a minimum purchase of 10.505 dinars and a discount of 1.505, had both figures stored divided by the RIYAL\'s';
+$out[] = 'rate of 3.75 and the coupon stamped as the default storefront\'s, on BOTH seller surfaces -- so the market it was typed for would';
+$out[] = 'never have offered it and Saudi Arabia would have offered it at a Saudi reading of a Kuwaiti figure. The fix is the admin\'s own two';
+$out[] = 'seams asked a different question: a third `money.market:seller-coupon` value on `ScopeMoneyToMarket`, which takes the market from';
+$out[] = 'the seller for a new coupon and from the coupon itself for an edit, and a `newCouponAttributes()` beside the product stamp';
+$out[] = '`SellerMarketScope` already had. Nine cases, both surfaces, with the dormancy of a shop that holds no market pinned and each half of';
+$out[] = 'the fix reverted on its own to see which cases it holds up. That row is now CODED waiting on a run rather than filed against an app';
+$out[] = 'repository, so what remains in list A is the four `nothing of the kinds above` rows alone.';
 
 if ($gone > 0) {
     $out[] = '';

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Coupon\CouponDiscount;
 use App\Services\Coupon\CouponFigures;
 use App\Services\Marketplace\CustomersASellerMayServe;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Utils\Convert;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
@@ -113,6 +114,9 @@ class CouponController extends Controller
         $coupon->status = 1;
         $coupon->coupon_bearer = 'seller';
         $coupon->seller_id = $seller->id;
+        // Which storefront offers it: the market this request was narrowed to (i:285). Nothing while coupons are untracked, so the
+        // insert is the one it always was. Only here -- update() leaves a coupon's country alone, as both panels' edits do.
+        $coupon->forceFill(app(SellerMarketScope::class)->newCouponAttributes());
         // Its own update() writes this only inside the two type branches below; a `first_order` coupon stored NULL here, where the admin
         // panel stores 0 for the same type. See CouponService::customerOfACouponOfType().
         $coupon->customer_id = in_array($request->coupon_type, ['discount_on_purchase', 'free_delivery'], true) ? $request->customer_id : 0;

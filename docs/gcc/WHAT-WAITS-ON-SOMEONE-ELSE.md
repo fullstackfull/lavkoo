@@ -18,7 +18,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 0 |
+| a CI run reading a test already written | 1 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 29 |
 | a decision that is the owner's | 95 |
@@ -26,7 +26,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | a device, an app store or a signed build | 7 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 9 |
-| one of the two app repositories | 1 |
+| one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 12 |
 | nothing of the kinds above | 4 |
 | **total** | **182** |
@@ -45,6 +45,10 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 
 - names a criterion now MET: `a:209` `a:232` `a:574` `a:777` `b:27` `b:73` `d:143` `d:75` `e:26` `e:327` `e:328` `e:372` `e:413` `f:142` `g:295` `g:296` `g:339` `g:340` `h:103` `h:363` `i:258` `i:408` `j:391` `j:425` `k:297` `k:317` `k:389` `k:449` `k:466` `l:250` `m:1012` `m:308` `m:488` `m:615` `m:709` `m:857` `m:879`
 - names no criterion line: `b:211` `b:358` `b:399` `c:349` `d:141` `d:354` `d:377` `d:458` `d:459` `d:460` `d:606` `e:325` `e:370` `e:371` `e:412` `e:46` `e:47` `g:252` `g:253` `h:187` `i:354` `j:107` `k:296` `k:316` `k:465` `l:327` `l:328` `m:1298` `m:330` `m:374` `m:447` `m:449` `m:683` `m:685` `m:878` `m:993` `m:994`
+
+## a CI run reading a test already written — 1
+
+- `axis-i-marketing-policies-and-operations.md:285` — A coupon created for the KW store is stored, shown and redeemed in KWD with no Saudi conversion
 
 ## the source of an add-on this repository does not hold — 6
 
@@ -231,10 +235,6 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1171` — PR pair conflicts are mapped
 - `axis-m-security-tests-and-deployment.md:1407` — CI state of all 99 open heads was read per head with sha7 on 2026-11-18
 - `axis-m-security-tests-and-deployment.md:1408` — Read, not re-run; the two re-runs are recorded
-
-## one of the two app repositories — 1
-
-- `axis-i-marketing-policies-and-operations.md:285` — A coupon created for the KW store is stored, shown and redeemed in KWD with no Saudi conversion
 
 ## a switch that ships off, or a migration not run — 12
 

@@ -12,6 +12,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\CouponRequest;
 use App\Http\Requests\Vendor\CouponUpdateRequest;
 use App\Services\CouponService;
+use App\Services\Marketplace\SellerMarketScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -73,12 +74,14 @@ class CouponController extends BaseController
      * @return RedirectResponse
      * @function add  is the adding request data to coupon table
      */
-    public function add(CouponRequest $request, CouponService $couponService): RedirectResponse
+    public function add(CouponRequest $request, CouponService $couponService, SellerMarketScope $sellerMarkets): RedirectResponse
     {
         if (!$couponService->checkConditions(request: $request)) {
             return redirect()->back();
         }
-        $this->couponRepo->add($couponService->getCouponData(request: $request, addedBy: 'seller'));
+        // Which storefront offers it, stamped on the way in exactly as the admin's own add does (i:285). Only the add: a coupon's
+        // country never changes, so `update()` below leaves it alone, as the admin's getUpdateData() leaves it alone.
+        $this->couponRepo->add($couponService->getCouponData(request: $request, addedBy: 'seller') + $sellerMarkets->newCouponAttributes());
         ToastMagic::success(translate('coupon_added_successfully'));
         return redirect()->back();
     }

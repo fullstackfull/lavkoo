@@ -55,8 +55,8 @@ could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (1), and the criteria whose text names no blocker of any kind (4), which are UNREAD and not the same as actionable | **5** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (12) | **12** |
+| **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (4), which are UNREAD and not the same as actionable | **4** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (1), and behind a switch that ships off or a migration not yet run (12) | **13** |
 | **C — owner decisions** | a decision that is the owner's (95), a human reviewer in law, accounting or translation (14) | **109** |
 | **D — launch and operations** | production data or the deployed schema (29), a staging or pilot host (5), a device or an app store (7), the source of an add-on this repository does not hold (6) | **47** |
 | | **the four lists** | **173** |
@@ -69,7 +69,7 @@ and that re-audit is a task on the board, not a figure on this page.
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
-a switch ships off or a migration has not run, and stay, so list B is 12. Four name an answer only the owner can give -- an
+a switch ships off or a migration has not run, and stay, so list B is 13. Four name an answer only the owner can give -- an
 architectural key (`a:211`), a report's layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large
 refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is
 the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
@@ -109,7 +109,7 @@ proved by reverting the service and watching three of eight cases go red. The la
 nothing at all, so there is no rate in them to take out. `d:553` was NOT real: this page said the gateway refund path still reads the one
 platform settings row, which that row had already struck out itself -- "what the row still waits on is therefore not the refund". It
 waited on a real engine and on settlement, and the engine half is retired too, by the same run 49193607120 whose `Payment tests` jobs run
-`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 12 with
+`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 13 with
 one row of list A inside it, and read this page as a thing that can be wrong about a row by quoting the oldest sentence the row holds.
 `e:415` named a record error this repository could fix: it said a stated test count "is false for one of two
 counts", and it was false for BOTH. Asking PHPUnit for the count of every `ClassName (N)` claim written under `docs/` found 25 stale
@@ -150,6 +150,17 @@ One needs a device: its last clause is that nothing has run on one (`d:382`). **
 vendor and seller coupon tools, which are still not given the storefront's money, and that work is in THIS repository. Each
 reclassification is anchored on a sentence quoted from the criterion itself and recorded in a tracker note, and each owner question
 went into the register, which is why the restatements family there is ten rows and not nine.
+
+**And the seventh was then written, the same day, which is what took list A from 5 to 4.** `i:285`'s last clause --
+the vendor and seller coupon tools not being given the storefront's money -- was measured before it was believed: a shop granted
+Kuwait alone, typing a minimum purchase of 10.505 dinars and a discount of 1.505, had both figures stored divided by the RIYAL's
+rate of 3.75 and the coupon stamped as the default storefront's, on BOTH seller surfaces -- so the market it was typed for would
+never have offered it and Saudi Arabia would have offered it at a Saudi reading of a Kuwaiti figure. The fix is the admin's own two
+seams asked a different question: a third `money.market:seller-coupon` value on `ScopeMoneyToMarket`, which takes the market from
+the seller for a new coupon and from the coupon itself for an edit, and a `newCouponAttributes()` beside the product stamp
+`SellerMarketScope` already had. Nine cases, both surfaces, with the dormancy of a shop that holds no market pinned and each half of
+the fix reverted on its own to see which cases it holds up. That row is now CODED waiting on a run rather than filed against an app
+repository, so what remains in list A is the four `nothing of the kinds above` rows alone.
 
 **Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch
 readiness, and these 9 criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs
@@ -225,7 +236,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 5 criteria, of which 4 are unread rather than known to be
-actionable, and list B is 12. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
+met today. What is left, in the terms of section 3: list A is 4 criteria, of which 4 are unread rather than known to be
+actionable, and list B is 13. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

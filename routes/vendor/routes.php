@@ -235,7 +235,9 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 });
             });
 
-            Route::group(['prefix' => 'coupon', 'as' => 'coupon.'], function () {
+            // A seller's coupon is typed, read and re-typed in the money of the market they work in, and offered by that market's
+            // storefront (i:285). Every route of this group works on the shop's own coupons, so every one of them is that market's.
+            Route::group(['prefix' => 'coupon', 'as' => 'coupon.', 'middleware' => 'money.market:seller-coupon'], function () {
                 Route::controller(CouponController::class)->group(function () {
                     Route::get(Coupon::INDEX[URI], 'index')->name('index');
                     Route::post(Coupon::ADD[URI], 'add')->name('add');
