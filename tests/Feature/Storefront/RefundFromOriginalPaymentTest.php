@@ -365,6 +365,74 @@ class RefundFromOriginalPaymentTest extends TestCase
         return $code;
     }
 
+    // ---- why there is no original payment to work from -----------------------------------------------------------------------------------
+
+    /**
+     * Each refusal is named, because the one reader of a null told its reader the wrong thing.
+     *
+     * `RefundOriginalPaymentPreviewCommand` printed "no paid gateway record and no recorded currency" for every null, and that is false of every shape
+     * but the first two here: a reference paid twice, a payment started for another market, a payment with no money on it -- each has a paid record
+     * sitting under the order's own reference, and each has a different remedy. The sentences come from the class that applies the rules, so a second
+     * reader cannot drift from them.
+     */
+    public function test_every_refusal_of_the_gateway_record_is_named_rather_than_collapsed_into_one_null(): void
+    {
+        $named = [];
+
+        $named['no amount'] = $this->computation()->refusalFor(order: $this->order(1, '0'));
+        DB::table('orders')->delete();
+
+        $named['no reference'] = $this->computation()->refusalFor(order: $this->order(1, '100.00'));
+        DB::table('orders')->delete();
+
+        $order = $this->order(1, '100.00', ['transaction_ref' => 'TX-N']);
+        $named['no paid payment'] = $this->computation()->refusalFor(order: $order);
+        $this->gatewayPaid('TX-N', '375.00', 'SAR', paid: false);
+        $named['a payment that was not paid'] = $this->computation()->refusalFor(order: $order);
+
+        $this->gatewayPaid('TX-N', '375.00', 'SAR');
+        $this->gatewayPaid('TX-N', '375.00', 'SAR');
+        $named['two paid payments'] = $this->computation()->refusalFor(order: $order);
+
+        DB::table('payment_requests')->delete();
+        $this->gatewayPaid('TX-N', '0', 'SAR');
+        $named['no money on the payment'] = $this->computation()->refusalFor(order: $order);
+
+        $this->assertSame([
+            'no amount' => RefundFromOriginalPayment::NO_ORDER_AMOUNT,
+            'no reference' => RefundFromOriginalPayment::NO_REFERENCE . '; ' . RefundFromOriginalPayment::NO_CURRENCY_OF_ITS_OWN,
+            'no paid payment' => RefundFromOriginalPayment::NO_PAID_PAYMENT . '; ' . RefundFromOriginalPayment::NO_CURRENCY_OF_ITS_OWN,
+            'a payment that was not paid' => RefundFromOriginalPayment::NO_PAID_PAYMENT . '; ' . RefundFromOriginalPayment::NO_CURRENCY_OF_ITS_OWN,
+            'two paid payments' => RefundFromOriginalPayment::TWO_PAID_PAYMENTS . '; ' . RefundFromOriginalPayment::NO_CURRENCY_OF_ITS_OWN,
+            'no money on the payment' => RefundFromOriginalPayment::NO_MONEY_ON_THE_PAYMENT . '; ' . RefundFromOriginalPayment::NO_CURRENCY_OF_ITS_OWN,
+        ], $named);
+    }
+
+    /** A database with no gateway ledger at all says that, rather than that no payment was recorded. */
+    public function test_a_database_with_no_gateway_ledger_says_which_it_is(): void
+    {
+        $order = $this->order(1, '100.00', ['transaction_ref' => 'TX-N']);
+        Schema::dropIfExists('payment_requests');
+
+        $this->assertSame(
+            RefundFromOriginalPayment::NO_GATEWAY_LEDGER . '; ' . RefundFromOriginalPayment::NO_CURRENCY_OF_ITS_OWN,
+            $this->computation()->refusalFor(order: $order),
+        );
+    }
+
+    /** Nothing is refused while a figure can be worked out, on either basis: the reader is for a null and answers null for anything else. */
+    public function test_an_order_a_figure_can_be_worked_out_for_is_refused_for_no_reason(): void
+    {
+        $gateway = $this->order(1, '26.67', ['transaction_ref' => 'TX-P']);
+        $this->gatewayPaid('TX-P', '100.00', 'SAR');
+        $ownRecord = $this->order(2, '26.67', ['currency_code' => 'SAR', 'currency_rate' => '3.75']);
+
+        $this->assertSame(
+            [null, null],
+            [$this->computation()->refusalFor(order: $gateway), $this->computation()->refusalFor(order: $ownRecord)],
+        );
+    }
+
     // ---- the preview ---------------------------------------------------------------------------------------------------------------------
 
     private function refundRequest(int $id, int $orderId, string $amount, string $status = 'pending'): void
@@ -419,7 +487,10 @@ class RefundFromOriginalPaymentTest extends TestCase
         [$exit, $output] = $this->preview(7);
 
         $this->assertSame(0, $exit);
-        $this->assertStringContainsString('No original payment is recorded for this order', $output);
+        $this->assertStringContainsString(
+            'No original payment can be worked out for this order: ' . RefundFromOriginalPayment::NO_REFERENCE . '; ' . RefundFromOriginalPayment::NO_CURRENCY_OF_ITS_OWN . '.',
+            $output,
+        );
         $this->assertStringContainsString('The conversion the platform makes today stays what decides: 37.500 SAR.', $output);
     }
 
