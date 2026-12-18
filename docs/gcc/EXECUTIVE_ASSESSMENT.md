@@ -133,8 +133,9 @@ exists, and that no session can supply it, is VERIFIED.
    commission rows — rows 1 to 4 of `COVERAGE_GAPS.md`, and with them axis M's M2-01, M2-16 and M2-V4.
 2. **Read access to the old repository** (`pharmacyksa98`, Q-30; VERIFIED unreadable from here). It settles nine of the nineteen rows of the reuse classification's
    unknown register ([`REUSE_CLASSIFICATION.md`](./REUSE_CLASSIFICATION.md)).
-3. **Repository settings** in three repositories: branch protection, required review, CODEOWNERS (VERIFIED unreadable: the proxy refuses the settings endpoints). `BRANCH_PROTECTION.md` says exactly what
-   to apply, and no session can apply or read it. It closes two axis-M criteria and DR-4.
+3. **Repository settings** in three repositories: branch protection, required review, CODEOWNERS (VERIFIED absent, 2026-12-18 -- not unreadable, which is what this item used to say: `repos/{owner}/{repo}/rules/branches/main` answers 0 rules and `repos/{owner}/{repo}/branches/main` answers `protected: false` with `required_status_checks.enforcement_level: off`
+   in all three, so there is no ruleset and no classic protection to read). `BRANCH_PROTECTION.md` says exactly what to apply, and no session may apply it; only `branches/main/protection`, which returns
+   the detail OF a rule and needs admin, stays closed to this session, and there is no rule for it to return. It closes two axis-M criteria and DR-4.
 4. **Three named people**: a finance owner, a security reviewer and a native Arabic reader (VERIFIED: this repository has one collaborator, its owner). The Arabic list is complete and nobody has read
    it; every Requested and Outcome cell of the review register is empty.
 5. **A staging environment** (VERIFIED absent). It does not exist, and the release runbook has never been rehearsed anywhere.
