@@ -788,7 +788,9 @@ class ReferralRewardCharacterizationTest extends TestCase
         Schema::create('order_details_rewards', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('order_details_id');
             $table->string('reward_type')->nullable();
+            $table->json('reward_details')->nullable();
             $table->decimal('reward_amount', 24, 6)->default(0);
             $table->boolean('reward_delivered')->default(0);
             $table->timestamps();

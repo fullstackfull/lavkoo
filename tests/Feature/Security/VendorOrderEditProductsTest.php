@@ -401,9 +401,6 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
 
     public function test_the_rewards_of_a_line_without_a_product_id_are_kept_and_the_others_are_shared_over_everything_the_order_holds(): void
     {
-        Schema::table('order_details_rewards', static function (Blueprint $table): void {
-            $table->json('reward_details')->nullable();
-        });
         DB::table('business_settings')->insert([
             ['type' => 'loyalty_point_status', 'value' => '1'], ['type' => 'loyalty_point_for_each_order', 'value' => '1'], ['type' => 'loyalty_point_item_purchase_point', 'value' => '10'],
         ]);

@@ -78,14 +78,14 @@ trait BuildsStorefrontRefundWorld
         });
         (require database_path('migrations/2026_12_03_100000_add_order_money_to_refund_tables.php'))->up();
 
+        // The reward table comes from its OWN migration, not from a sixth hand-written copy of it. The copy that stood here declared
+        // four of production's eight columns -- `order_id`, `reward_details` and `reward_delivered` were missing -- and the admin
+        // order-status route reads this table BY `order_id`, so every world built on this one answered that read a 500 on MySQL and
+        // MariaDB (run 50221813340, three jobs, `Unknown column 'order_id' in 'where clause'`). SQLite saw nothing: it reads a
+        // double-quoted identifier it cannot resolve as a string literal, so `"order_id" = 1` is simply false and the read answers
+        // null. `BuildsStorefrontCouponWorld` already requires this migration for this very table.
         Schema::dropIfExists('order_details_rewards');
-        Schema::create('order_details_rewards', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('order_details_id')->nullable();
-            $table->string('reward_type')->nullable();
-            $table->decimal('reward_amount', 40, 20)->default(0);
-            $table->timestamps();
-        });
+        (require database_path('migrations/2025_07_24_104352_create_order_details_rewards_table.php'))->up();
 
         if (!Schema::hasColumn('order_details', 'refund_request')) {
             Schema::table('order_details', fn (Blueprint $table) => $table->integer('refund_request')->default(0));

@@ -101,11 +101,14 @@ final class MoneyColumnPrecisionScanner
         $constants = $this->constantsIn($tokens);
         $declarations = [];
         $tableOfDepth = [];
+        $verbOfDepth = [];
         $methodOfDepth = [];
         $pendingTable = null;
+        $pendingVerb = null;
         $pendingTableIsUnread = false;
         $pendingMethod = null;
         $arrowTable = null;
+        $arrowVerb = null;
         $delegated = [];
         $depth = 0;
         $count = count($tokens);
@@ -115,6 +118,7 @@ final class MoneyColumnPrecisionScanner
 
             if ($token === ';') {
                 $arrowTable = null;
+                $arrowVerb = null;
                 continue;
             }
 
@@ -122,7 +126,9 @@ final class MoneyColumnPrecisionScanner
                 $depth++;
                 if ($pendingTable !== null || $pendingTableIsUnread) {
                     $tableOfDepth[$depth] = $pendingTable;
+                    $verbOfDepth[$depth] = $pendingVerb;
                     $pendingTable = null;
+                    $pendingVerb = null;
                     $pendingTableIsUnread = false;
                 }
                 if ($pendingMethod !== null) {
@@ -133,7 +139,7 @@ final class MoneyColumnPrecisionScanner
             }
 
             if ($token === '}') {
-                unset($tableOfDepth[$depth], $methodOfDepth[$depth]);
+                unset($tableOfDepth[$depth], $verbOfDepth[$depth], $methodOfDepth[$depth]);
                 $depth--;
                 continue;
             }
@@ -153,10 +159,12 @@ final class MoneyColumnPrecisionScanner
                 // An arrow function has no brace to hang the table on, so it holds until the statement ends.
                 if ($token[0] === T_FN) {
                     $arrowTable = $named['table'];
+                    $arrowVerb = $named['verb'];
                     continue;
                 }
 
                 $pendingTable = $named['table'];
+                $pendingVerb = $named['verb'];
                 $pendingTableIsUnread = $named['found'];
                 continue;
             }
@@ -181,6 +189,7 @@ final class MoneyColumnPrecisionScanner
                     'line' => $token[2],
                     'method' => $this->innermost(ofDepth: $methodOfDepth, depth: $depth),
                     'table' => $arrowTable ?? $this->innermost(ofDepth: $tableOfDepth, depth: $depth),
+                    'verb' => $arrowVerb ?? $this->innermost(ofDepth: $verbOfDepth, depth: $depth),
                     'nullable' => $this->chainSaysNullable(tokens: $tokens, index: $index),
                 ];
                 continue;
@@ -323,9 +332,12 @@ final class MoneyColumnPrecisionScanner
      * The table named by the argument before this closure: `create('users', function (Blueprint $table) ...)`.
      *
      * `found` says whether an argument was there at all, so that a table named by a variable is told apart from a
-     * closure that is nobody's second argument.
+     * closure that is nobody's second argument. `verb` is the method the closure is an argument to -- `create` or
+     * `table` on the facade, or a helper's own name -- which is how a declaration that BUILDS a table is told from one
+     * that adds a column to a table already built. The scanner reads both the same way on purpose, because a money
+     * precision is wrong wherever it is written; only a guard that counts a table's whole shape needs the difference.
      *
-     * @return array{table: ?string, found: bool}
+     * @return array{table: ?string, found: bool, verb: ?string}
      */
     private function tableNamedBefore(array $tokens, int $index, array $constants): array
     {
@@ -343,25 +355,49 @@ final class MoneyColumnPrecisionScanner
 
         $comma = $before;
         if ($comma === null || $tokens[$comma] !== ',') {
-            return ['table' => null, 'found' => false];
+            return ['table' => null, 'found' => false, 'verb' => null];
         }
 
         $argument = $this->previousMeaningful(tokens: $tokens, index: $comma - 1);
         if ($argument === null) {
-            return ['table' => null, 'found' => false];
+            return ['table' => null, 'found' => false, 'verb' => null];
         }
 
+        $verb = $this->verbOfTheCallNaming(tokens: $tokens, index: $argument);
         $token = $tokens[$argument];
 
         if (is_array($token) && $token[0] === T_CONSTANT_ENCAPSED_STRING) {
-            return ['table' => $this->valueOf(text: $token[1]), 'found' => true];
+            return ['table' => $this->valueOf(text: $token[1]), 'found' => true, 'verb' => $verb];
         }
 
         if (is_array($token) && $token[0] === T_STRING && isset($constants[$token[1]])) {
-            return ['table' => $constants[$token[1]], 'found' => true];
+            return ['table' => $constants[$token[1]], 'found' => true, 'verb' => $verb];
         }
 
-        return ['table' => null, 'found' => true];
+        return ['table' => null, 'found' => true, 'verb' => $verb];
+    }
+
+    /** The method the table-naming argument was passed to: `create`, `table`, or a helper's own name. */
+    private function verbOfTheCallNaming(array $tokens, int $index): ?string
+    {
+        $open = $this->previousMeaningful(tokens: $tokens, index: $index - 1);
+
+        // `Schema::create(table: 'users', callback: ...)`: step over this argument's own label as well.
+        if ($open !== null && $tokens[$open] === ':') {
+            $label = $this->previousMeaningful(tokens: $tokens, index: $open - 1);
+            $open = $label === null ? null : $this->previousMeaningful(tokens: $tokens, index: $label - 1);
+        }
+
+        if ($open === null || $tokens[$open] !== '(') {
+            return null;
+        }
+
+        $name = $this->previousMeaningful(tokens: $tokens, index: $open - 1);
+        if ($name === null || !is_array($tokens[$name]) || $tokens[$name][0] !== T_STRING) {
+            return null;
+        }
+
+        return $tokens[$name][1];
     }
 
     /** Whether this `decimal` token is a method call (`$table->decimal(`) rather than a word that happens to read the same. */

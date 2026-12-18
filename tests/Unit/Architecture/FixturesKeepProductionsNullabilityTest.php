@@ -25,7 +25,7 @@ use Tests\TestCase;
  *
  *  - **Laxer** -- the fixture allows NULL where production does not. A test can write a row the live database refuses,
  *    so whatever the test then proves is proved of data that cannot exist. This is the `order_details_id` case, and it
- *    is 693 of the 937 below.
+ *    is 692 of the 936 below, and was 693 of 937 until 2026-12-18.
  *  - **Stricter** -- the fixture refuses NULL where production allows it. A test cannot build a row production has, so
  *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 244.
  *
@@ -34,8 +34,8 @@ use Tests\TestCase;
  *
  * ## Why a census and not an inventory
  *
- * 937 divergences over 195 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
- * naming each with its reason, as the shared type guard does, would be 937 entries nobody reads, and closing them is
+ * 936 divergences over 195 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
+ * naming each with its reason, as the shared type guard does, would be 936 entries nobody reads, and closing them is
  * 195 files of work that cannot be one increment. So this is a ratchet, in the shape its inline sibling already uses:
  * a count that rises fails, a file that appears fails, and a file that is cleaned must have its row lowered or
  * deleted. The backlog can only shrink, and today's state cannot grow quietly while it does.
@@ -65,10 +65,10 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
     private const PRODUCTION_COLUMNS_AT_LEAST = 1800;       // 1,914 today
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 937;
+    private const DIVERGENCES_TODAY = 936;   // 937 until 2026-12-18, when one laxer row was closed by a fixture built from its migration
 
-    /** How the 937 split by direction, so the docblock's two numbers are checked and not just written. */
-    private const LAXER_TODAY = 693;
+    /** How the 936 split by direction, so the docblock's two numbers are checked and not just written. */
+    private const LAXER_TODAY = 692;
     private const STRICTER_TODAY = 244;
 
     /**
@@ -141,7 +141,9 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Security/SellerApiV2ProductListTest.php'                                       => 7,
         'tests/Feature/Storefront/StorefrontBannerTest.php'                                           => 7,
         'tests/Support/BuildsOrderCurrencySurfaces.php'                                               => 7,
-        'tests/Support/BuildsStorefrontRefundWorld.php'                                               => 7,
+        // 6 and not 7 since 2026-12-18: the world now builds `order_details_rewards` from its own migration rather than from a
+        // hand-written copy, and the copy was the one declaring `order_details_id` nullable where production does not.
+        'tests/Support/BuildsStorefrontRefundWorld.php'                                               => 6,
         'tests/Support/BuildsStorefrontSeoWorld.php'                                                  => 7,
         'tests/Feature/Address/StorefrontOrderCompletionTest.php'                                     => 6,
         'tests/Feature/Permissions/OrderActionPermissionCharacterizationTest.php'                     => 6,
