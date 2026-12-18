@@ -34,11 +34,10 @@
     }
   ],
   "next_actions": [
-    "Re-audit the 33 criteria the blocked list files as unread. Six of them describe open pull requests and their merge order, and all three repositories now have none.",
-    "Close the code half of the criteria whose blocker note names an owner decision for one clause and plain code for another: G-16's Odoo scope, I1-15's campaign-to-coupon join, A1-13's two engineering surfaces.",
-    "The 222-row security triage still reads OPEN end to end while the closure map exists. Carry the map into the triage’s own rows and guard it.",
-    "E-V1's open multi_currency half is a financial defect, which the owner's execution plan puts first of nine. Measure what is actually open there before taking anything below it.",
-    "Read backend run 50175046553 (b012085f) to a conclusion before dispatching the next one, because a new dispatch cancels the run in flight; 50153976545 on 3533e6a3 concluded success and 50173176371 on 8014cda6 was cancelled that way."
+    "CORRECTED 2026-12-17, after re-auditing the three criteria the previous action 2 called half-code. None of them has a code half left. I1-15's remaining clause carries a written prohibition against closing it as a test gap, because a table joining campaigns to coupons decides whose money a campaign spends. G-16's two clauses are a migration over stored live credentials (DR-1/DR-2) and the unanswered G1-13, whether a gateway belongs to a market. A1-13's surface (3) was already built in ProcessProviderEvent and its surface (4) was measured as needing no binding, leaving only I2-09.0 and I2-09.1. So the next action is not code: it is the one consolidated owner-decision report section 7 of the completion directive asks for.",
+    "Read backend runs 50168262897 (e65fa308) and 50175046553 (b012085f) to a conclusion before dispatching the next one, because a new dispatch cancels the backend run in flight. Then dispatch on the branch head.",
+    "Re-audit list B, the 19 criteria filed as verification rather than development, the same way lists A and C were re-audited. Those are the largest group left that is not the owner's, and a criterion filed as needing only a run is the cheapest kind to close.",
+    "Carry the open rows of board cards 360 and 361 into the owner-decision report rather than inventing a wording: five sentences across the two resolve in no locale, and what they should say is the reader's call."
   ],
   "owner_decisions_pending": [
     "The balance authority (E-01): which of a market account or the customer row is the authority for a WRITE. One answer unblocks 6 MISSING criteria and the 8 wallet-currency cells.",
@@ -48,6 +47,7 @@
     "The invoice series format and the moment a number is assigned (D1-03): a legal and fiscal shape, which code refuses to invent.",
     "The canonical Saudi URL form (B-18): whether the Saudi root stays at / or redirects to /sa.",
     "Whether the auction add-on is in scope for the six markets, or its source joins this repository (B-01, E-12).",
-    "A staging host, production ancestry, the characterization baseline, an external error sink: the four launch gates of G0 that no code closes."
+    "A staging host, production ancestry, the characterization baseline, an external error sink: the four launch gates of G0 that no code closes.",
+    "The five technical questions the 2026-12-17 re-audit found standing behind MISSING criteria, each now named with its code half measured and nothing left to build: I2-09.0 (whether a point-of-sale sale is a storefront sale) and I2-09.1 (whether a stopped storefront stops a marketplace dispatch), which are all that keeps A1-13 open; G1-13 (whether a payment gateway belongs to a market), which is half of G-16; DR-1/DR-2 (encrypting stored live credentials at rest, a migration over production secrets), which is the other half; and I1-15's campaign-to-coupon join, which decides whose money a campaign spends and whose own note forbids closing it as a test gap."
   ]
 }

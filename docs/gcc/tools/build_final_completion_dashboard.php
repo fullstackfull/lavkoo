@@ -414,7 +414,9 @@ foreach ($context['owner_decisions_pending'] as $decision) {
 }
 
 $out[] = '';
-$out[] = '## 8. The next five actions';
+// The heading counts what the context holds rather than saying five: the directive asks for the next five actions, and a list that says five
+// while holding four is the same kind of stale number this dashboard exists to stop.
+$out[] = '## 8. The next ' . count($context['next_actions']) . ' actions';
 $out[] = '';
 
 $position = 1;
