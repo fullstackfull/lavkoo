@@ -237,9 +237,15 @@ foreach ($ahead as $branch => $facts) {
 $readAt = gmdate('Y-m-d H:i') . ' UTC';
 $index = ROOT . '/docs/gcc/tools/tracker-generator/data/lavkoo-pulls.json';
 $storedPullRequests = is_file($index) ? json_decode((string) file_get_contents($index), true) : null;
-$openPullRequests = is_array($storedPullRequests)
-    ? sprintf('There are %d.', count(array_filter($storedPullRequests, static fn (array $pull): bool => $pull['state'] === 'open')))
-    : 'The stored index of pull requests is not here to count them.';
+$storedOpen = is_array($storedPullRequests)
+    ? count(array_filter($storedPullRequests, static fn (array $pull): bool => $pull['state'] === 'open'))
+    : null;
+$openPullRequests = match (true) {
+    $storedOpen === null => 'The stored index of pull requests is not here to count them.',
+    $storedOpen === 0 => 'The index holds none open.',
+    $storedOpen === 1 => 'The index holds one open.',
+    default => sprintf('The index holds %d open.', $storedOpen),
+};
 $table = sprintf(<<<'MARKDOWN'
 # LAVKOO GCC — the merge order of the branches still ahead of `main`
 
@@ -248,9 +254,11 @@ memory, nothing is checked out, and no branch or remote is written. Textual conf
 break a guard the other one wrote, and those are the audits' business.
 
 `MERGE_ORDER.md` ordered the open PULL REQUESTS, and this orders BRANCHES, which is the question that survives either way: a branch is
-ahead of `main` whether or not a pull request is open for it, and most of the branches below never had one. (The sentence that stood here
-said there were no open pull requests left. %s See `PR_LEDGER.md`, which counts them from the remote's own record rather than from a
-sentence.)
+ahead of `main` whether or not a pull request is open for it, and most of the branches below never had one. (How many are open is counted
+here and not written: a hand-written sentence about it has gone false twice, once saying none were left while 46 were, and once the other
+way about. %s That is the STORED index, `docs/gcc/tools/tracker-generator/data/lavkoo-pulls.json`, which is as old as the last run of
+`fetch_lavkoo_pulls.py` -- on 2026-12-18 it was ten days old and called 46 open that the remote had already closed. Run that fetcher's
+`--check` before reading the figure, and see `PR_LEDGER.md`, which counts from the same index.)
 
 - Base: `%s` at `%s`, read at **%s**.
 - **%d** branches are ahead of it; **%d** of those are already contained in another one and are not merges anybody has to do; **%d** remain.
