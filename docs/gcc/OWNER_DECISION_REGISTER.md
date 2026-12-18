@@ -628,6 +628,52 @@ five, and the owner moved them with the other three.
 does, and the commit that reverts one has to say who decided it and take the row out of the list. And never add an asked
 spelling to `resources/lang` to make it resolve: that would make the census silent without a translator having written
 anything.
+## 2d. OPEN — two sentences whose translated sibling says the same thing, found while closing round 24's last two batches (2026-12-18)
+
+**The question, in one line: may the admin panel's emergency-contact success and the seller app's review-status success ask for
+the spelling all seven locales already hold, at the cost of one English word each?**
+
+The same shape as 2a, 2b and 2c and far smaller: **2 keys, 2 call sites, 2 files.** Neither was moved on this track's own
+judgement, for the reason rows 13 to 15 were raised under — both moves change the English a reader sees, and the English is the
+owner's.
+
+| asked for | held | the sibling a translator wrote | held | what the reader sees today | what they would see | who gains their own language |
+|---|---:|---|---:|---|---|---|
+| `emergency_contact_updated_successfully` | 0/7 | `emergency_contact_update_successfully` | 7/7 | Emergency contact updated successfully | Emergency contact update successfully | `sa` `ae` `ks` in Arabic, `bd` in Bengali, `in` in Hindi |
+| `review_status_updated_successfully.` | 0/7 | `review_status_updated.` | 7/7 | Review status updated successfully. | review status updated. | `bd` in Bengali, `in` in Hindi, `sa` `ks` in Arabic |
+
+The call sites are `app/Http/Controllers/Admin/Deliveryman/EmergencyContactController.php:69` and
+`app/Http/Controllers/Vendor/ReviewController.php:141`. Each sibling is already asked for by that screen's own twin —
+`Vendor/DeliveryMan/EmergencyContactController.php:73` and `Admin/Product/ReviewController.php:218` — so answering yes also
+settles a pair that says two things for one event, and answering no leaves the pair as it is.
+
+**What each answer costs, measured rather than described.** Row 1 costs an English reader the past tense: `en` and `es` hold
+"Emergency contact update successfully" for the sibling, so the sentence an English operator reads loses its *-d*. Row 2 costs
+more: `ae`, `en` and `es` hold "review status updated." for the sibling, so an English reader loses the word *successfully* and
+the opening capital. Those are the two costs; nothing else in either sentence changes.
+
+**Why the keys resolve in no locale at all, and why that is not a bug to fix here.** `translate()` looks a key up with
+`array_key_exists` in the active locale's `messages.php` and `new-messages.php` only, and a key it does not find it WRITES into
+`new-messages.php` with `ucfirst(str_replace('_', ' ', removeSpecialCharacters($key)))` as the text. So on any installation where
+these two actions have been performed, the locale's own file now holds that ENGLISH sentence under the key — which is how an
+Arabic reader comes to have English filed under an Arabic key. Re-measured on this tree on 2026-12-18: **1,197 distinct keys the
+application asks for are held by no locale in any spelling**, over `app`, `resources/views`, `resources/themes`, `Modules` and
+`tests`, by a reader narrower than the census's own (single-quoted literals, spaces normalised to underscores as `translate()`
+normalises them). That agrees to within one key with the 1,198 this programme recorded in round 19, so the family has not grown.
+**Those 1,195 others need WORDING, which is the native reader's MISSING criterion and not a question**: a session may not give a
+key text to make a census resolve, and none has.
+
+**The three sentences that are NOT in the table above**, measured the same day and left out on purpose, because no held sibling
+says what they say: `emergency_contact_deleted_successfully` (0/7, asked for by both panels' `delete`; the nearest held key is
+`deleted_successfully` 7/7, which drops "emergency contact" from the sentence), `emergency_contact_delete_failed` (0/7) and
+`contact_status_change_failed` (0/7, in an arm only a cancelling model event reaches). `reply_text_is_required` (0/7, both review
+panels) is left out for the same reason: `this_field_is_required` is 7/7 but drops the field's name, `write_something` is 3/7 and
+all three of those hold the English, and `field_is_required` is 4/7 and holds no English at all. All four are among the 1,195.
+
+**What a session may not do with this.** Move either row before it is answered, and never add either key to `resources/lang` to
+make the census resolve it. `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest` fails by name if the call
+sites stop asking for the spelling this table says they ask for, or if a locale is given text for one of the two keys.
+
 ## 3. Security gates, and what may not be opened without you
 
 | Where | The question |

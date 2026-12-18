@@ -195,6 +195,26 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * @var array<string, string> the spelling asked for => the spelling translators wrote, which reads differently in English
      */
+    /**
+     * The two rows of section 2d, which the owner has NOT answered: a key no locale holds whose held sibling says the same thing.
+     *
+     * Neither is a census finding. The sibling clause declines both -- row 1 because the sibling costs an English reader the past
+     * tense (`en` and `es` hold "Emergency contact update successfully"), row 2 because it costs them the word *successfully* and
+     * the opening capital (`ae`, `en` and `es` hold "review status updated.") -- and that is the rule, not a gap in it. They are
+     * here because both were found while closing round 24's emergency-contact and review batches, and a key whose translated
+     * sibling says the same thing is a question worth asking even when the census is right to leave it alone.
+     *
+     * Both keys resolve in NO locale, so every reader of all seven is shown what `translate()` manufactures from the key. Measured
+     * 2026-12-18: 1,197 distinct keys the tree asks for are held by no locale, which agrees to within one with the 1,198 recorded in
+     * round 19 -- these two are the two of that family with a sibling that says the same thing, and the rest need WORDING.
+     *
+     * @var array<string, string> the spelling asked for => the spelling all seven locales hold, which section 2d puts to the owner
+     */
+    private const SPELLINGS_SECTION_2D_PUTS_TO_THE_OWNER = [
+        'emergency_contact_updated_successfully' => 'emergency_contact_update_successfully',
+        'review_status_updated_successfully.' => 'review_status_updated.',
+    ];
+
     private const SPELLINGS_THE_CASE_CLAUSE_PUTS_TO_THE_OWNER = [];
 
     /**
@@ -1153,6 +1173,96 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
                 . ' has been moved again or deleted; say in the commit what replaced it, because this row is the record of a decision the'
                 . ' owner made about the English a reader sees.');
         }
+    }
+
+    /**
+     * Section 2d still asks the question it was written to ask, and the tree still poses it.
+     *
+     * Three things have to hold together for an OPEN wording row to mean anything, and each fails this test by name: the call still
+     * asks for the spelling the table says it asks for, no locale has been given text for it (which would make the question moot and
+     * is the one thing a session may not do to close it), and the sibling the table offers is still held by every locale -- because
+     * the whole of the owner's choice is "all seven read their own language" against "English readers lose a word".
+     */
+    public function test_the_open_wording_question_still_describes_the_tree(): void
+    {
+        $asked = $this->keysTheSourceAsksFor();
+
+        foreach (self::SPELLINGS_SECTION_2D_PUTS_TO_THE_OWNER as $key => $sibling) {
+            $this->assertArrayHasKey($key, $asked, "nothing asks for '{$key}' any more, so section 2d of"
+                . ' docs/gcc/OWNER_DECISION_REGISTER.md asks the owner about a call that no longer exists. If it was moved, say in the'
+                . ' commit who decided the English and take the row out of section 2d and out of this list.');
+
+            $this->assertSame([], $this->localesHoldingTextFor(key: $key), "'{$key}' has been given text in a language file. A key is"
+                . ' never given text here to make this census resolve -- that is a translator\'s line, and writing one would answer the'
+                . ' owner\'s own question in section 2d on this track\'s judgement. If a translator wrote it, say so in the commit and'
+                . ' take the row out of section 2d.');
+
+            $this->assertCount(7, $this->localesHoldingTextFor(key: $sibling), "'{$sibling}' is no longer held by all seven locales,"
+                . " so section 2d offers the owner a destination that would leave some reader worse off than '{$key}' does. Re-measure"
+                . ' the row before it is answered.');
+        }
+    }
+
+    /** Section 2d tabulates exactly the rows this class puts to the owner, in both directions. */
+    public function test_the_open_wording_question_is_tabulated_where_the_owner_reads_it(): void
+    {
+        $recorded = $this->spellingsSection2dRecords();
+
+        $this->assertSame(self::SPELLINGS_SECTION_2D_PUTS_TO_THE_OWNER, $recorded, 'section 2d of'
+            . " docs/gcc/OWNER_DECISION_REGISTER.md does not tabulate the rows this class puts to the owner. It records:\n  "
+            . implode("\n  ", array_map(static fn (string $key, string $sibling): string => "'{$key}' -> '{$sibling}'",
+                array_keys($recorded), $recorded)));
+
+        $this->assertSame(1, preg_match('/\*\*(\d+) keys, (\d+) call sites, (\d+) files\.\*\*/',
+            $this->openWordingQuestion(), $size), 'section 2d no longer states its size in the shape "**N keys, N call sites, N'
+            . ' files.**", which is the first thing a reader of a wording decision needs');
+        $this->assertSame(count(self::SPELLINGS_SECTION_2D_PUTS_TO_THE_OWNER), (int) $size[1],
+            "section 2d says it holds {$size[1]} keys and this class puts " . count(self::SPELLINGS_SECTION_2D_PUTS_TO_THE_OWNER)
+            . ' to the owner');
+    }
+
+    /** @return array<string, string> the spelling asked for => the sibling section 2d offers */
+    private function spellingsSection2dRecords(): array
+    {
+        preg_match_all('/^\| `([^`]+)` \| \d+\/7 \| `([^`]+)` \|/m', $this->openWordingQuestion(), $rows);
+
+        return array_combine($rows[1], $rows[2]);
+    }
+
+    private function openWordingQuestion(): string
+    {
+        $register = (string) file_get_contents(base_path('docs/gcc/OWNER_DECISION_REGISTER.md'));
+
+        $this->assertNotSame('', $register, 'docs/gcc/OWNER_DECISION_REGISTER.md was not found, so this guard would pass on nothing');
+
+        $this->assertSame(1, preg_match('/\n## 2d\. .*?(?=\n## )/s', $register, $section),
+            'docs/gcc/OWNER_DECISION_REGISTER.md no longer holds a section 2d, which is where the owner is asked about the two keys no'
+            . ' locale holds whose translated sibling says the same thing; it is an OPEN question about this application\'s English, so'
+            . ' do not delete it to tidy the file');
+
+        return $section[0];
+    }
+
+    /**
+     * The locales that hold a NON-EMPTY text for a key, which is not the same as the locales whose file carries the key.
+     *
+     * `translate()` writes a key it cannot find into the active locale's `new-messages.php` with the humanised key as the text, so a
+     * file can carry a key and still be telling its reader English. An empty value is the other shape: a line a translator opened and
+     * never filled. Neither counts as held.
+     *
+     * @return list<string>
+     */
+    private function localesHoldingTextFor(string $key): array
+    {
+        $locales = [];
+        foreach (glob(base_path('resources/lang/*/*.php')) as $path) {
+            $words = include $path;
+            if (is_array($words) && trim((string) ($words[$key] ?? '')) !== '') {
+                $locales[] = basename(dirname($path));
+            }
+        }
+
+        return array_values(array_unique($locales));
     }
 
     /** @return array<string, string> the spelling that was asked for => the spelling section 2c records it as having moved to */
