@@ -3,6 +3,9 @@
 namespace App\Listeners;
 
 use App\Events\CustomerRegisteredViaReferralEvent;
+use App\Services\Marketing\MarketingConsent;
+use App\Services\Marketing\MarketingConsentGate;
+use App\Services\Marketing\MarketingMarket;
 use App\Services\Notification\NotificationTypeRegistry;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontMarketingStop;
@@ -18,8 +21,10 @@ class SendReferralRegistrationNotificationListener
      */
     private const TYPE = 'referral_code_used';
 
-    public function __construct(private readonly StorefrontMarketingStop $marketingStop)
-    {
+    public function __construct(
+        private readonly StorefrontMarketingStop $marketingStop,
+        private readonly MarketingConsentGate $consentGate,
+    ) {
     }
 
     /**
@@ -37,6 +42,20 @@ class SendReferralRegistrationNotificationListener
      * The skip happens BEFORE `registered_notify` is written, which is what `StorefrontMarketingStop` prescribes: the flag records that the
      * referrer WAS told, so setting it after a skip would record a message nobody received. No job re-sends it today; leaving the flag at 0
      * is the honest state and is what a re-send would have to read.
+     *
+     * AND THE REFERRER'S OWN CONSENT, which is a different question from the stop above and is asked second (i:181). The stop asks whether
+     * that STOREFRONT may market at all; this asks whether this PERSON agreed to be marketed to. This is the only per-customer marketing push
+     * there is -- the registry's other marketing push is the admin's topic broadcast, which has no recipient to ask about -- so until now the
+     * push channel asked nobody, while the e-mail and WhatsApp senders both asked.
+     *
+     * THE MARKET ASKED ABOUT HERE IS THE REFERRER'S OWN, not the registration's. A consent decision is filed under the market of the subject's
+     * own address ({@see MarketingMarket::forCustomer}), which is what the two gated senders ask under and what an unsubscribe link records
+     * against; asking under the registration's market instead would look a referrer up under a market they may hold no row in, so a recorded
+     * withdrawal would not be found. Asked about BY BOTH NAMES for the reason AbandonedCartService gives: one person may be a customer subject
+     * and an address subject, and a recorded no under either is a no.
+     *
+     * WHILE THE CONSENT FEATURE IS OFF -- which is as shipped -- `allowsPerson` returns true without reading anything, so this push is byte for
+     * byte the push it was before this paragraph existed.
      */
     public function handle(CustomerRegisteredViaReferralEvent $event): void
     {
@@ -50,6 +69,17 @@ class SendReferralRegistrationNotificationListener
 
         $referralCustomer = $event->referralCustomer;
         $referrer = $event->referredBy;
+
+        if (!$this->consentGate->allowsPerson(
+            customerId: (int) $referrer->id,
+            email: $referrer->email,
+            market: MarketingMarket::forCustomer(customerId: (int) $referrer->id),
+            channel: MarketingConsent::CHANNEL_PUSH,
+            purpose: MarketingConsent::PURPOSE_REFERRAL,
+        )) {
+            return;
+        }
+
         $fcmToken = $referrer?->cm_firebase_token ?? '';
 
         $postData = [

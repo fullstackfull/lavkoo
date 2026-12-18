@@ -236,7 +236,9 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 4 criteria, of which 4 are unread rather than known to be
-actionable, and list B is 13. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
+met today. What is left, in the terms of section 3: list A is 4 criteria, of which 4 name no single blocking reason
+the classes above can carry. Those are not UNREAD, which is what this sentence said until round 25-S: round 25-P read all seventeen of that class one
+at a time and the ones that remain were kept there deliberately, each because more than one thing stands between it and MET. List B is 13.
+A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

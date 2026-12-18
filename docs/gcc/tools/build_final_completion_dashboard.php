@@ -549,8 +549,10 @@ $out[] = '';
 $out[] = '## 9. What "development complete" would mean';
 $out[] = '';
 $out[] = 'The directive\'s point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not';
-$out[] = 'met today. What is left, in the terms of section 3: list A is ' . $listA . ' criteria, of which ' . ($waits['nothing of the kinds above'] ?? 0) . ' are unread rather than known to be';
-$out[] = 'actionable, and list B is ' . $listB . '. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and';
+$out[] = 'met today. What is left, in the terms of section 3: list A is ' . $listA . ' criteria, of which ' . ($waits['nothing of the kinds above'] ?? 0) . ' name no single blocking reason';
+$out[] = 'the classes above can carry. Those are not UNREAD, which is what this sentence said until round 25-S: round 25-P read all seventeen of that class one';
+$out[] = 'at a time and the ones that remain were kept there deliberately, each because more than one thing stands between it and MET. List B is ' . $listB . '.';
+$out[] = 'A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and';
 $out[] = 'lists C and D are each written down in full against their owner, and not before.';
 $out[] = '';
 

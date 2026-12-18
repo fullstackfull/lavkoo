@@ -132,6 +132,10 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
                 // The gate itself, and the selection that asks it for the abandoned-cart run.
                 'app/Services/Marketing/MarketingConsentGate.php',
                 'app/Services/Retention/AbandonedCartService.php',
+                // A SENDER, and the third one: the push that tells a referrer their code was used is marketing to one
+                // known person, so it asks the gate like the other two. It is the only per-customer marketing push
+                // there is -- the admin's topic broadcast has no recipient to look a decision up for (i:181).
+                'app/Listeners/SendReferralRegistrationNotificationListener.php',
                 // Names the class in a comment explaining that the gate also waits for the table.
                 'config/marketing.php',
             ],
