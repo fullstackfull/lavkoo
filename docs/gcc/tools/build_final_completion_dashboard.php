@@ -119,6 +119,86 @@ function countTheTracker(): array
 }
 
 /**
+ * Counts the cards by the state of their criteria, and their `(10) Next coding task` line with them.
+ *
+ * The directive asks for the real number of remaining programming work rather than the number of MISSING criteria, and the `(10)` line is
+ * where a reader looks for it. It does not answer: it was written once, per card, during Discovery, and the rounds that followed updated
+ * the criteria beneath it and not the line. So this counts both halves of each card and lets section 10 say how far apart they are. A
+ * `(10)` line counts as closed when it opens with Done, None, Nothing or Complete; everything else counts as open, which is deliberately
+ * the generous reading.
+ *
+ * @return array{fully_met: int, with_an_open_criterion: int, next_closed: int, next_open_on_a_met_card: int, next_open_on_an_open_card: int}
+ */
+function countTheCardsAndTheirNextTask(): array
+{
+    $tally = [
+        'fully_met' => 0,
+        'with_an_open_criterion' => 0,
+        'next_closed' => 0,
+        'next_open_on_a_met_card' => 0,
+        'next_open_on_an_open_card' => 0,
+    ];
+
+    $flush = static function (?array $card) use (&$tally): void {
+        if ($card === null) {
+            return;
+        }
+
+        $open = $card['open'] > 0;
+        $tally[$open ? 'with_an_open_criterion' : 'fully_met']++;
+
+        if ($card['next'] === null) {
+            $tally['next_closed']++;
+
+            return;
+        }
+
+        $head = strtolower(ltrim(preg_replace('/[`*_]/', '', $card['next'])));
+
+        foreach (['done', 'none', 'nothing', 'no code work', 'complete'] as $word) {
+            if (str_starts_with($head, $word)) {
+                $tally['next_closed']++;
+
+                return;
+            }
+        }
+
+        $tally[$open ? 'next_open_on_an_open_card' : 'next_open_on_a_met_card']++;
+    };
+
+    foreach (array_keys(AXIS_NAMES) as $letter) {
+        $card = null;
+
+        foreach (file(glob(TRACKER_DIRECTORY . '/axis-' . strtolower($letter) . '-*.md')[0], FILE_IGNORE_NEW_LINES) as $line) {
+            if (str_starts_with($line, '#### ')) {
+                $flush($card);
+                $card = ['open' => 0, 'next' => null];
+
+                continue;
+            }
+
+            if ($card === null) {
+                continue;
+            }
+
+            if (str_starts_with($line, '  - [CODED]') || str_starts_with($line, '  - [MISSING]')) {
+                $card['open']++;
+
+                continue;
+            }
+
+            if (str_starts_with(ltrim($line), '- **(10) Next coding task.**')) {
+                $card['next'] = trim(substr(ltrim($line), strlen('- **(10) Next coding task.**')));
+            }
+        }
+
+        $flush($card);
+    }
+
+    return $tally;
+}
+
+/**
  * Reads the blocked list's summary table: what each not-MET criterion waits on, and how many wait on it.
  *
  * @return array<string, int>
@@ -241,6 +321,7 @@ function thousands(int $number): string
 }
 
 $axes = countTheTracker();
+$cards = countTheCardsAndTheirNextTask();
 $waits = readWhatTheyWaitOn();
 $g0 = readTheG0Items();
 $markets = readTheMarkets();
@@ -569,6 +650,47 @@ $out[] = 'the classes above can carry. Those are not UNREAD, which is what this 
 $out[] = 'at a time and the ones that remain were kept there deliberately, each because more than one thing stands between it and MET. List B is ' . $listB . '.';
 $out[] = 'A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and';
 $out[] = 'lists C and D are each written down in full against their owner, and not before.';
+$out[] = '';
+$openNext = $cards['next_open_on_a_met_card'] + $cards['next_open_on_an_open_card'];
+
+$out[] = '## 10. Two measurements the figures above do not carry';
+$out[] = '';
+$out[] = '**The tracker\'s `(10) Next coding task` field is not the backlog, and ' . $cards['next_open_on_a_met_card']
+    . ' of its entries are stale. Measured 2026-12-18.**';
+$out[] = 'Each of the ' . $total['requirements'] . ' requirement cards carries a `(10) Next coding task` line, and the directive asks for the real number of';
+$out[] = 'remaining programming work rather than the number of MISSING criteria -- so that field is the obvious place to look, and it does not';
+$out[] = 'answer. ' . $cards['next_closed'] . ' of the ' . $total['requirements'] . ' read Done, None or Nothing. The other ' . $openNext . ' read as work. They are not ' . $openNext . ' open pieces of';
+$out[] = 'work: **' . $cards['next_open_on_a_met_card'] . ' of them sit on a card whose every criterion is already MET and proven**, which is the state ' . $cards['fully_met'] . ' of the ' . $total['requirements'];
+$out[] = 'cards are in. The field was written once, during Discovery, and was never refreshed as rounds 14 to 23 merged -- 79 of those ' . $cards['next_open_on_a_met_card'] . ' name a';
+$out[] = 'pull request number or a `gcc/` or `wt/` branch, 48 distinct pull request numbers between them, and all three repositories have zero';
+$out[] = 'open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining ' . $cards['next_open_on_an_open_card'];
+$out[] = 'open fields sit on the ' . $cards['with_an_open_criterion'] . ' cards that still hold a CODED or MISSING criterion, which is to say they belong to the ' . $notMet;
+$out[] = 'criteria of section 3 -- every one of which has now been read in its own words, with no application code this track may write in any of';
+$out[] = 'them. **So the honest count of remaining programming work is the one section 3 gives, not ' . $openNext . '.** The field is left as written, because';
+$out[] = 'what each entry recorded was true on the day it was written and the criteria beneath it are the half that has been maintained.';
+$out[] = '';
+$out[] = '**Both apps reach only endpoints this backend serves. Measured 2026-12-18.** The directive asks that the two apps\' core';
+$out[] = 'functionality be checked, and the one part of it that can be measured without a device is the contract. The apps compose **166 full';
+$out[] = 'API paths** between them -- 70 in `lavkooapp` and 96 in `lavkooappseller` -- read out of the `AppConstants` strings together with the';
+$out[] = 'call sites that interpolate them, with a commented-out call and a local cache key excluded by name. **Every one of the 166 resolves to';
+$out[] = 'a route this backend registers**, against `tests/Fixtures/routes-on-main.txt`, the 2,400-line route surface';
+$out[] = '`Tests\\Feature\\Storefront\\SaudiRouteSurfaceTest` holds this tree to. Nothing was found that the backend does not answer, in either';
+$out[] = 'app. The version halves of the same question are settled too: `app/Traits/UpdateClass.php` seeds all three app floors at `14.1`, the';
+$out[] = 'customer app declares `16.2.1` and the seller app `16.2.2`, and each app\'s own comparison returns "no update required" against that';
+$out[] = 'floor, which `test/release_version_test.dart` and `test/app_version_gate_test.dart` pin.';
+$out[] = '';
+$out[] = 'Separately, and this is the one gap the reading found: the Super Admin API serves **23 routes** under `api/platform-admin/v1`, and the';
+$out[] = 'seller app\'s `lib/features/platform_admin` shell calls **11** of them (`alerts`, `audit-logs`, `auth/login`, `auth/logout`, `auth/mfa`,';
+$out[] = '`health`, `markets`, `me`, `overview`, `sessions`, `sessions/{id}`). The other **twelve are served and called by nothing**:';
+$out[] = '`auth/step-up`, `configuration`, `devices`, `devices/{id}`, `exports/orders`, `inventory`, `logistics`, `orders`, `products`,';
+$out[] = '`reports`, `returns` and `sellers`. That is axis L\'s own position rather than a surprise -- 16 of its 18 cards are fully MET, all 7 of';
+$out[] = 'its not-MET criteria are on L-10, L-11 and L-15, and eight of its `(10)` fields name an app-side half as what is left: L-01, L-02,';
+$out[] = 'L-06, L-08, L-10, L-11, L-13 and L-16. Two more say it and are not counted among those eight, which is the clearest small example of';
+$out[] = 'why this field cannot be read mechanically: L-14 and L-17 both OPEN with the word "Done" and then name what is not done -- L-14\'s';
+$out[] = '"What remains of L-14 is the APP half: a report screen per market and the file hand-off", L-17\'s "What is left: a seller CI run on';
+$out[] = 'the app half". The counter above reads both as closed, because it reads the opening words, and the criteria beneath both cards are';
+$out[] = 'MET. What those two app halves actually wait on is an owner answer section 7 already carries: which reports a market should offer,';
+$out[] = 'whether a file may rest on a phone, whether a restricted viewer may export at all, and whether admin push is wanted (L-16).';
 $out[] = '';
 
 $document = implode("\n", $out) . "\n";

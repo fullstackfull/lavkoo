@@ -255,3 +255,41 @@ at a time and the ones that remain were kept there deliberately, each because mo
 A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 
+## 10. Two measurements the figures above do not carry
+
+**The tracker's `(10) Next coding task` field is not the backlog, and 214 of its entries are stale. Measured 2026-12-18.**
+Each of the 359 requirement cards carries a `(10) Next coding task` line, and the directive asks for the real number of
+remaining programming work rather than the number of MISSING criteria -- so that field is the obvious place to look, and it does not
+answer. 38 of the 359 read Done, None or Nothing. The other 321 read as work. They are not 321 open pieces of
+work: **214 of them sit on a card whose every criterion is already MET and proven**, which is the state 247 of the 359
+cards are in. The field was written once, during Discovery, and was never refreshed as rounds 14 to 23 merged -- 79 of those 214 name a
+pull request number or a `gcc/` or `wt/` branch, 48 distinct pull request numbers between them, and all three repositories have zero
+open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining 107
+open fields sit on the 112 cards that still hold a CODED or MISSING criterion, which is to say they belong to the 182
+criteria of section 3 -- every one of which has now been read in its own words, with no application code this track may write in any of
+them. **So the honest count of remaining programming work is the one section 3 gives, not 321.** The field is left as written, because
+what each entry recorded was true on the day it was written and the criteria beneath it are the half that has been maintained.
+
+**Both apps reach only endpoints this backend serves. Measured 2026-12-18.** The directive asks that the two apps' core
+functionality be checked, and the one part of it that can be measured without a device is the contract. The apps compose **166 full
+API paths** between them -- 70 in `lavkooapp` and 96 in `lavkooappseller` -- read out of the `AppConstants` strings together with the
+call sites that interpolate them, with a commented-out call and a local cache key excluded by name. **Every one of the 166 resolves to
+a route this backend registers**, against `tests/Fixtures/routes-on-main.txt`, the 2,400-line route surface
+`Tests\Feature\Storefront\SaudiRouteSurfaceTest` holds this tree to. Nothing was found that the backend does not answer, in either
+app. The version halves of the same question are settled too: `app/Traits/UpdateClass.php` seeds all three app floors at `14.1`, the
+customer app declares `16.2.1` and the seller app `16.2.2`, and each app's own comparison returns "no update required" against that
+floor, which `test/release_version_test.dart` and `test/app_version_gate_test.dart` pin.
+
+Separately, and this is the one gap the reading found: the Super Admin API serves **23 routes** under `api/platform-admin/v1`, and the
+seller app's `lib/features/platform_admin` shell calls **11** of them (`alerts`, `audit-logs`, `auth/login`, `auth/logout`, `auth/mfa`,
+`health`, `markets`, `me`, `overview`, `sessions`, `sessions/{id}`). The other **twelve are served and called by nothing**:
+`auth/step-up`, `configuration`, `devices`, `devices/{id}`, `exports/orders`, `inventory`, `logistics`, `orders`, `products`,
+`reports`, `returns` and `sellers`. That is axis L's own position rather than a surprise -- 16 of its 18 cards are fully MET, all 7 of
+its not-MET criteria are on L-10, L-11 and L-15, and eight of its `(10)` fields name an app-side half as what is left: L-01, L-02,
+L-06, L-08, L-10, L-11, L-13 and L-16. Two more say it and are not counted among those eight, which is the clearest small example of
+why this field cannot be read mechanically: L-14 and L-17 both OPEN with the word "Done" and then name what is not done -- L-14's
+"What remains of L-14 is the APP half: a report screen per market and the file hand-off", L-17's "What is left: a seller CI run on
+the app half". The counter above reads both as closed, because it reads the opening words, and the criteria beneath both cards are
+MET. What those two app halves actually wait on is an owner answer section 7 already carries: which reports a market should offer,
+whether a file may rest on a phone, whether a restricted viewer may export at all, and whether admin push is wanted (L-16).
+
