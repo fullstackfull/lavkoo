@@ -499,9 +499,9 @@ Mechanically bucketed from each row's own text, then checked by reading the rows
 | external evidence | 12 | a staging environment, a physical device, a provider's contract, production data |
 | this tree, no owner, no external | 49 | the only bucket this session can close by itself |
 
-**And the 49 are mostly not what the number suggests**, which is the useful finding. Reading them: `d:801` and `e:255` are owner-blocked
+**And the 49 are mostly not what the number suggests**, which is the useful finding. Reading them: `d:811` and `e:257` are owner-blocked
 in substance although their text names no owner -- both end in a deliberate, test-pinned design choice plus work living on a draft PR;
-`f:69` is blocked on an admin screen that does not exist; `m:309`'s honest closure needs a tool re-run against 134 remote refs that CI
+`f:71` is blocked on an admin screen that does not exist; `m:311`'s honest closure needs a tool re-run against 134 remote refs that CI
 cannot reach. Roughly twenty of the 49 are documentation-correspondence rows whose evidence is a document and whose closure needs a
 dated re-run or a named reader, not code. The rows this session could close were the three above, and they were found by the same signal
 every time: **a row whose text makes a claim about the tree, which is no longer true of the tree.**
@@ -4109,13 +4109,13 @@ stays green, and the device simply never hears a maintenance notice again. Both 
 seller app also asserts that the files touching a topic are exactly one — it had proved what `SellerPushTopics`
 ANSWERS and nothing about who asks it.
 
-**Two tracker rows were already proven and nobody had looked.** `m:350` pointed at a table on a docs branch while the
+**Two tracker rows were already proven and nobody had looked.** `m:352` pointed at a table on a docs branch while the
 register has been in `origin/main` for weeks, and the case that asserts its clause exactly — the five rows, the four
 non-empty cells, the status still Open — was written for the siblings on the same card. Nothing was built; the row was
 stale. That is worth saying plainly because it is the cheapest kind of progress available and it needs somebody to
 re-read a criterion against the tests that exist rather than against the note beside it.
 
-**`m:351` was the opposite: cheap to raise and wrong to raise cheaply.** Its clause is that the register SAYS no
+**`m:353` was the opposite: cheap to raise and wrong to raise cheaply.** Its clause is that the register SAYS no
 document may claim the system is secure while a risk is open, and a test asserted exactly that. But a register can say
 it while a document three directories away says the opposite, and then the register is the thing that is wrong. So the
 sentence is checked for truth too, over all 311 Markdown documents. There are none — the three matches are the refusal
@@ -17318,13 +17318,13 @@ the five that did not run. What it does say is that every job a merge to `main` 
 still cannot delete `app/Traits/RecaptchaTrait.php` from a server that holds it, which is a deployment's work and not a merge's.
 
 **What this pass itself did, and the thing it found.** Run 49889156771's green jobs were cited into the tracker and five criteria
-were raised CODED -> MET on them: `i:432`, `m:25`, `m:405` and `m:1342` on job 153855254434 (`Strict-mode tests, MariaDB 11.4.2
-(fulfillment, costs and the rest)`, the job `.github/workflows/ci.yml` names `tests/Unit/Ci` in), and `a:445` on jobs 153855257449
+were raised CODED -> MET on them: `i:434`, `m:27`, `m:407` and `m:1344` on job 153855254434 (`Strict-mode tests, MariaDB 11.4.2
+(fulfillment, costs and the rest)`, the job `.github/workflows/ci.yml` names `tests/Unit/Ci` in), and `a:447` on jobs 153855257449
 and 153855256976 (`Storefront tests` on MariaDB 11.4.2 and MySQL 8, where all six tests that row cites live). **Three of the eight
 rows that said they were waiting on a run were not waiting on a run at all**, which only reading them one by one showed:
-`i:587` names three places and one of them is pull request 38's body, which is not in the tree, so no test can ever be written for
-that half; `m:947` says in its own words that no CI step rejects a pull-request template with empty boxes and that GitHub does not
-require one; `m:1385` that the charter and the D-01B authorization name no branch of their own, so the commits they cover cannot
+`i:589` names three places and one of them is pull request 38's body, which is not in the tree, so no test can ever be written for
+that half; `m:949` says in its own words that no CI step rejects a pull-request template with empty boxes and that GitHub does not
+require one; `m:1387` that the charter and the D-01B authorization name no branch of their own, so the commits they cover cannot
 be identified from history. All three said "the mark waits on a run" because that is what the round-23 note had written on them,
 and `build_blocked_list.php` classifies a criterion by what its own text says. The three sentences were corrected, the tool's
 docblock now records the mistake, and its "a CI run reading a test already written" class is back to **0** of 187 — five left by

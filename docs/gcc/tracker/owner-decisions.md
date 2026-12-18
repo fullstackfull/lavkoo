@@ -147,7 +147,7 @@ None of these blocks other work; each is isolated and the project continues arou
 - **E-04:** What a restricted employee may see of customer wallet and loyalty reports and the wallet bonus tab (GCC-14c decision 15); which customer fields the seller app may receive.
 - **E-05:** Whether the ledger balance includes the add-fund bonus (PR 6); the refund reference format (RF-02); a writer-level idempotency key (IDEM-06/07, D6); how old rows are marked.
 - **E-06:** Who runs the read-only check, on which copy and when; the storage unit (E04-F02); whether any unexplained difference blocks go-live.
-- **E-07:** Approval to run any backfill on real data; the Saudi opening-balance rule; the cut-over date and rollback window; the storage unit of historical balances. **It is what blocks `j:424` (points earned into the market's own account), and nothing else does** — checked 2026-12-04: the per-market rate is built and proven, the shadow mirror already covers loyalty rows end to end (`MarketShadowWriteObserver`, `MarketShadowWrite::mirror`, `MarketShadowWriteTest`), and `answers_for` already switches reads per market. The one thing left is making an account the AUTHORITY for a market that has history, which needs the backfill rehearsed on a disposable copy and your approval: a market switched on without a filled account reads as a customer who holds nothing. There is no branch to write for this.
+- **E-07:** Approval to run any backfill on real data; the Saudi opening-balance rule; the cut-over date and rollback window; the storage unit of historical balances. **It is what blocks `j:426` (points earned into the market's own account), and nothing else does** — checked 2026-12-04: the per-market rate is built and proven, the shadow mirror already covers loyalty rows end to end (`MarketShadowWriteObserver`, `MarketShadowWrite::mirror`, `MarketShadowWriteTest`), and `answers_for` already switches reads per market. The one thing left is making an account the AUTHORITY for a market that has history, which needs the backfill rehearsed on a disposable copy and your approval: a market switched on without a filled account reads as a customer who holds nothing. There is no branch to write for this.
 - **E-08:** Anonymise, or refuse deletion while a balance exists; ledger retention period (legal).
 - **E-09:** D5: whether a lock timeout needs retries or a clean answer (today HTTP 500, no money lost); financial-owner review of PR 9 and PR 10.
 - **E-10:** D6: whether every writer refuses overdraft for every caller (PR 11 does it for order and due debits); a dedicated message when the wallet is off.
@@ -1077,7 +1077,7 @@ changed for this finding.**
 ## 2026-12-04 — round 13, fourth finding: MyFatoorah accepts a dinar payment to the nearest ten fils
 
 **Item 21. Whether the MyFatoorah amount comparison may be moved to the currency's own decimal places.** *(Written as item 20 in commit `88849d4d` and renumbered here: 20 was already the seller password reset's log finding, quoted by three places, and `OwnerDecisionsCanBeApprovedByNumberTest` caught the collision. A reference to "item 20" written on 2026-12-04 about MyFatoorah means this item.)* Found while
-widening the three-decimal gateway census for `d:802` from one directory to the whole gateway money surface. The
+widening the three-decimal gateway census for `d:812` from one directory to the whole gateway money surface. The
 earlier census read `app/Http/Controllers/Payment_Methods` alone and reported four gateways at seven sites; the wider
 one found two more, and this is the one that matters.
 
@@ -1135,7 +1135,7 @@ precisely the one whose amounts it compares to the nearest ten fils.
 was moved. Changing how a payment is accepted is a financial change, and `CLAUDE.md` reserves it. What exists is the
 measurement, the census entry that names the site and the line, and the guard that refuses the list.
 
-**Where this is recorded in the tracker.** `axis-d` `d:802` (the three-decimal criterion), beside the four gateways
+**Where this is recorded in the tracker.** `axis-d` `d:812` (the three-decimal criterion), beside the four gateways
 that still multiply an outbound amount by a hardcoded hundred.
 
 ---
@@ -1196,7 +1196,7 @@ evidence above prices at four fils uncollected per basket and five fils of toler
 
 ## 2026-12-04 — round 13, fifth finding: one criterion's wording contradicts another criterion you have already accepted
 
-**Item 22. Whether `i:652`'s last clause means "a request that starts a sale" or "any order, payment or top-up
+**Item 22. Whether `i:656`'s last clause means "a request that starts a sale" or "any order, payment or top-up
 request at all".** *(Written as item 21 and renumbered one up with it, for the same reason.)* This is a wording decision and nothing else. No code needs writing either way, which is why it is
 worth one word of yours: it is the only thing holding the row.
 
@@ -1236,12 +1236,12 @@ criterion.** No third possibility was found.
 **This was not decided here.** Editing a criterion's text so that it becomes true is the one move that would make the
 percentage meaningless, so the measurement is recorded on the card and the wording is left to you.
 
-**Where this is recorded in the tracker.** `axis-i` `i:652`, whose card now carries the measurement; and `axis-d`'s
+**Where this is recorded in the tracker.** `axis-i` `i:656`, whose card now carries the measurement; and `axis-d`'s
 placed-order criterion, which is the design it would be aligned with.
 ## 2026-12-05 — round 13: twenty-four columns whose production type nothing in this repository can know
 
 **Item 23. One read of production's schema catalogue — no row of data — would settle twenty-four column types the test
-fixtures currently disagree about.** *(Written as item 21 on branch `gcc/r13-the-seller-contract-sees-the-whole-shop` and renumbered to 23 when that branch was merged into `gcc/r14-integration`: 21 and 22 were taken by the MyFatoorah minor-unit question and `i:652`'s wording, both raised on other branches the same day. A reference to "item 21" written on 2026-12-05 about the schema catalogue means this item.)* Raised by the measurement
+fixtures currently disagree about.** *(Written as item 21 on branch `gcc/r13-the-seller-contract-sees-the-whole-shop` and renumbered to 23 when that branch was merged into `gcc/r14-integration`: 21 and 22 were taken by the MyFatoorah minor-unit question and `i:656`'s wording, both raised on other branches the same day. A reference to "item 21" written on 2026-12-05 about the schema catalogue means this item.)* Raised by the measurement
 `tests/Unit/Architecture/HarnessFixturesAgreeWhereProductionIsSilentTest` makes and keeps. Full list, grouped by what
 each disagreement would change: [`../OPEN-COLUMN-TYPES-NO-MIGRATION-DECLARES.md`](../OPEN-COLUMN-TYPES-NO-MIGRATION-DECLARES.md).
 

@@ -39,12 +39,28 @@ as actionable.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **130** criterion ids. **56** name a criterion that is still open, **37** name one that is now
-MET, and **37** name no criterion line at all. The last two groups are not wrong decisions -- the questions may well still be
-open -- but an id that no longer lands on open work cannot be used to see what answering it would unblock.
+`OWNER_DECISION_REGISTER.md` cites **118** criterion ids. **112** name a criterion that is still open, **4** name one that is now
+MET, and **2** name no criterion line at all.
 
-- names a criterion now MET: `a:209` `a:232` `a:574` `a:777` `b:27` `b:73` `d:143` `d:75` `e:26` `e:327` `e:328` `e:372` `e:413` `f:142` `g:295` `g:296` `g:339` `g:340` `h:103` `h:363` `i:258` `i:408` `j:391` `j:425` `k:297` `k:317` `k:389` `k:449` `k:466` `l:250` `m:1012` `m:308` `m:488` `m:615` `m:709` `m:857` `m:879`
-- names no criterion line: `b:211` `b:358` `b:399` `c:349` `d:141` `d:354` `d:377` `d:458` `d:459` `d:460` `d:606` `e:325` `e:370` `e:371` `e:412` `e:46` `e:47` `g:252` `g:253` `h:187` `i:354` `j:107` `k:296` `k:316` `k:465` `l:327` `l:328` `m:1298` `m:330` `m:374` `m:447` `m:449` `m:683` `m:685` `m:878` `m:993` `m:994`
+This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
+were "not wrong decisions -- the questions may well still be open". **That diagnosis was wrong, and was corrected on 2026-12-18.**
+The ids had not been answered; the CRITERIA HAD MOVED UNDER THEM. A citation here is a LINE in an axis card, and inserting a
+criterion above shifts every reference below it silently. Recovering each of the 603 references in `docs/gcc` from the commit that
+introduced it measured 253 still naming their criterion, 175 naming ANOTHER one and 150 naming none. The dangerous group was the
+first: the point-of-sale row cited `m:615`, which was that criterion when written and is now a MET criterion about legal texts three
+lines away, so a reader following the register's own pointer for an open decision read "answered".
+
+The live documents were repointed from that recovered intent and are now pinned in `docs/gcc/criterion-references.json`, which
+`docs/gcc/tools/build_criterion_reference_register.php` keeps in step and
+`tests/Unit/Ci/EveryCriterionReferenceNamesTheCriterionItWasWrittenForTest` fails on. What is left in the two groups is small and
+deliberate: `m:308`, `m:374` and `m:1298` are QUOTED by two rows as the examples of what a stale id pointed at, so repointing them
+would make the sentence say the correct id is the prose bullet; and `a:779`, `g:299` and `m:996` are rows whose CRITERION is met
+while the DECISION is not -- what a large refund is, whether deleting an account must weigh orders, the engine not yet measured.
+The 155 references in the dated records under `audits/` and the one handoff are left exactly as written: each says what was true on
+its date.
+
+- names a criterion now MET: `a:779` `g:299` `m:308` `m:996`
+- names no criterion line: `m:1298` `m:374`
 
 ## a CI run reading a test already written — 1
 

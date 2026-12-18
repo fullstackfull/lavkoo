@@ -592,8 +592,22 @@ function registerHealth(): string
     $out = "\n## The owner's register, measured against the tracker\n\n";
     $out .= sprintf(
         "`OWNER_DECISION_REGISTER.md` cites **%d** criterion ids. **%d** name a criterion that is still open, **%d** name one that is now\n"
-        . "MET, and **%d** name no criterion line at all. The last two groups are not wrong decisions -- the questions may well still be\n"
-        . "open -- but an id that no longer lands on open work cannot be used to see what answering it would unblock.\n\n",
+        . "MET, and **%d** name no criterion line at all.\n\n"
+        . "This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups\n"
+        . "were \"not wrong decisions -- the questions may well still be open\". **That diagnosis was wrong, and was corrected on 2026-12-18.**\n"
+        . "The ids had not been answered; the CRITERIA HAD MOVED UNDER THEM. A citation here is a LINE in an axis card, and inserting a\n"
+        . "criterion above shifts every reference below it silently. Recovering each of the 603 references in `docs/gcc` from the commit that\n"
+        . "introduced it measured 253 still naming their criterion, 175 naming ANOTHER one and 150 naming none. The dangerous group was the\n"
+        . "first: the point-of-sale row cited `m:615`, which was that criterion when written and is now a MET criterion about legal texts three\n"
+        . "lines away, so a reader following the register's own pointer for an open decision read \"answered\".\n\n"
+        . "The live documents were repointed from that recovered intent and are now pinned in `docs/gcc/criterion-references.json`, which\n"
+        . "`docs/gcc/tools/build_criterion_reference_register.php` keeps in step and\n"
+        . "`tests/Unit/Ci/EveryCriterionReferenceNamesTheCriterionItWasWrittenForTest` fails on. What is left in the two groups is small and\n"
+        . "deliberate: `m:308`, `m:374` and `m:1298` are QUOTED by two rows as the examples of what a stale id pointed at, so repointing them\n"
+        . "would make the sentence say the correct id is the prose bullet; and `a:779`, `g:299` and `m:996` are rows whose CRITERION is met\n"
+        . "while the DECISION is not -- what a large refund is, whether deleting an account must weigh orders, the engine not yet measured.\n"
+        . "The 155 references in the dated records under `audits/` and the one handoff are left exactly as written: each says what was true on\n"
+        . "its date.\n\n",
         count($cited),
         count($open),
         count($met),
