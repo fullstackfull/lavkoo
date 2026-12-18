@@ -14,7 +14,7 @@ MET. Each carries that sentence as its evidence in the tool, and a guard holds i
 8 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `d:238`, `e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `j:426`, `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**183 criteria are not MET.**
+**182 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
@@ -28,8 +28,8 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | a set of open pull requests that no longer exists | 9 |
 | one of the two app repositories | 7 |
 | a switch that ships off, or a migration not run | 12 |
-| nothing of the kinds above | 17 |
-| **total** | **183** |
+| nothing of the kinds above | 16 |
+| **total** | **182** |
 
 ## Of those, closable by code — 0
 
@@ -239,7 +239,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-h-shipping-and-integrations.md:753` — Product type is chosen from the channel's own list, not typed per draft
 - `axis-m-security-tests-and-deployment.md:758` — Channel orders land in the right country's inventory and follow the sale rule
 
-## nothing of the kinds above — 17
+## nothing of the kinds above — 16
 
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
 - `axis-b-catalogue-and-products.md:52` — Every price writer (admin, seller v2/v3, bulk price job, automation, import) changes only the row it names
@@ -248,7 +248,6 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-i-marketing-policies-and-operations.md:137` — An order with no storefront record is notified as the default Saudi storefront, exactly as today
 - `axis-i-marketing-policies-and-operations.md:181` — A marketing send is skipped for a customer with no consent for that store and channel
 - `axis-i-marketing-policies-and-operations.md:184` — Withdrawing consent stops the next send of the same schedule
-- `axis-i-marketing-policies-and-operations.md:187` — Every marketing e-mail carries a signed unsubscribe link that records the withdrawal
 - `axis-i-marketing-policies-and-operations.md:683` — Every change is permission-gated and audited (who, when, from, to, reason)
 - `axis-m-security-tests-and-deployment.md:24` — The ledger gives the CI of each head per job and the time it was read
 - `axis-m-security-tests-and-deployment.md:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
