@@ -76,8 +76,13 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * MariaDB 11.4.2) -- cited by axis-d:637, whose second reason was that its two gateway-verification tests had never been executed on
      * a real engine. They had: both jobs are recorded `success`, and the five ids that criterion now carries were each read per job
      * before the note was written. No conclusion of the 350 already held changed between the two collections.
+     *
+     * 353 on 2026-12-18: one added, none removed. Backend run 49930026615 is `main`'s own run of `1684e835`, recorded `success` -- 60
+     * jobs success and 5 skipped of 65, finished 2026-12-17 00:48Z -- and it is cited by axis-m:368 because that card said `main is red`
+     * on a test repaired long ago. It is the citation for the first precondition of the protection rule, that main must be green before
+     * a required check exists. No conclusion of the 352 already held changed.
      */
-    private const IDS_COLLECTED = 352;
+    private const IDS_COLLECTED = 353;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

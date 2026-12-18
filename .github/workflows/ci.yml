@@ -1233,3 +1233,59 @@ jobs:
         # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
         if: always()
         run: php scripts/ci/language-files-unchanged.php
+
+  # The ONE check branch protection requires. Everything above either passed, or was skipped because the change could not affect it, or
+  # this job is red. Three failures it exists against, each measured in this repository and not imagined:
+  #
+  #   - A RENAME. A required check names a job's DISPLAY name, and a required check that nothing reports stays pending for ever, which
+  #     blocks every merge. `Tests, SQLite (PHP 8.2)` stopped existing the day that job gained its `shard` axis and
+  #     `Strict-mode tests, MariaDB 11.4.2` the day that one gained `group`; both were still in the rule a person was told to apply, two
+  #     months later. One name that no rename or matrix can move cannot go stale that way.
+  #   - A SKIPPED MATRIX. On the check-runs endpoint of `1684e835`, `alter-time-measurement` was skipped by its `if:` and GitHub reported
+  #     ONE check run named `The storefront-flag ALTER on ${{ matrix.engine }} (measurement, migrates nothing)` -- the template, with the
+  #     placeholder unfilled. So on a documentation-only change, where the path filter above skips `tests-mysql`, not one of that job's
+  #     32 names exists, and a rule requiring them by name would block exactly the cheap pull requests the filter was added for.
+  #   - A CANCELLED job. GitHub reports a job killed by its own ceiling as cancelled, which names no test and is never a pass
+  #     (`tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest`). Only `success` and `skipped` pass here; `failure`, `cancelled` and
+  #     anything GitHub adds later do not.
+  #
+  # `if: always()` is what makes it report when a job it needs failed or was skipped. Without it this job would itself be skipped, and a
+  # skipped required check counts as satisfied -- the same hole one level up.
+  #
+  # `build-overlay` and `overlay-signal` are deliberately NOT needed here: the overlay job compares a head with the server baseline and is
+  # red by design for every branch that is not the baseline hotfix line, so it decides how a release is packaged and not whether a change
+  # is correct (docs/gcc/BRANCH_PROTECTION.md says the same). Every other job is needed, the long sales-channel ones included, which is
+  # what makes this check mean "everything". Taking a job out of this list is taking it out of the merge gate.
+  every-gate-passed:
+    name: Every test and gate passed or was skipped
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs:
+      - decide
+      - lint
+      - tests-sqlite
+      - tests-mysql
+      - tests-mysql-sales-channels
+      - tests-strict-mode
+      - tests-strict-mode-wallet
+      - tests-strict-mode-staff-scope
+      - tests-strict-mode-migrations
+      - tests-strict-mode-storefront
+      - saudi-baseline-expectations
+      - leak-guard
+      - arabic-review-guard
+      - reuse-class-declared
+      - release-stage-rehearsal
+      - alter-time-measurement
+    steps:
+      - name: How every job this change had to pass ended
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          printf '%s' "$RESULTS" | jq -r 'to_entries[] | "\(.value.result)\t\(.key)"' | sort
+          notPassed=$(printf '%s' "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key) (\(.value.result))"')
+          if [ -n "$notPassed" ]; then
+            echo "::error::Not every gate passed: $(printf '%s' "$notPassed" | tr '\n' ' ')"
+            exit 1
+          fi
