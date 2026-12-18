@@ -23,6 +23,11 @@ use PHPUnit\Framework\TestCase;
  * 3. A document that cites the record by path says the date the record was measured, so a reader can tell how old the figure it
  *    quotes is. Re-collecting the record on a new date therefore forces every document that cites it to be re-read, which is the
  *    whole point: a figure nobody has to update is a figure that goes stale.
+ * 4. The OTHER stored index of the same pull requests agrees with it. There are two: this record, and
+ *    `docs/gcc/tools/tracker-generator/data/lavkoo-pulls.json`, which `PR_LEDGER.md` and `MERGE_ORDER_BRANCHES.md` are generated from.
+ *    On 2026-12-17 they disagreed and nothing noticed: the record counted lavkoo's 232 pull requests with none open, while the ledger's
+ *    index -- last fetched on 2026-12-08 -- held 216 and called 46 of them open. Both generated documents then printed 46, one of them
+ *    telling the reader it counted "from the remote's own record". Two indexes of one fact is a thing to check, not a thing to trust.
  *
  * ## Why the rule is the tense and not the figure
  *
@@ -38,6 +43,15 @@ class AnOpenPullRequestCountIsStatedAsOfADateTest extends TestCase
     private const RECORD = 'docs/gcc/pull-request-landscape.json';
 
     private const TOOL = 'docs/gcc/tools/collect_pull_request_landscape.php';
+
+    /** The second stored index of the same pull requests: what `PR_LEDGER.md` and `MERGE_ORDER_BRANCHES.md` are generated from. */
+    private const LEDGER_INDEX = 'docs/gcc/tools/tracker-generator/data/lavkoo-pulls.json';
+
+    /** What refreshes that index from the remote, and whose `--check` says in one line when it has gone stale. */
+    private const LEDGER_FETCHER = 'docs/gcc/tools/tracker-generator/fetch_lavkoo_pulls.py';
+
+    /** The repository the ledger's index covers; the record covers three. */
+    private const LEDGER_REPOSITORY = 'fullstackfull/lavkoo';
 
     private const DOCUMENTS = 'docs';
 
@@ -244,5 +258,76 @@ class AnOpenPullRequestCountIsStatedAsOfADateTest extends TestCase
             $source,
             self::TOOL . ' must name the file it writes, so a reader of either finds the other.',
         );
+    }
+
+    /**
+     * The two stored indexes of lavkoo's pull requests are counts of one fact, so they agree or one of them is stale.
+     *
+     * This is the case that would have caught the drift of 2026-12-08 to 2026-12-18. `PR_LEDGER.md` said 46 were open and
+     * `MERGE_ORDER_BRANCHES.md` said it too, in a sentence its generator writes; both read {@see self::LEDGER_INDEX}, and that index had
+     * not been fetched for ten days. The landscape record was collected on 2026-12-17 and had it right. Nothing compared them.
+     *
+     * It counts the ledger's index into the record's own four classes rather than trusting a figure written anywhere: `ever` is its rows,
+     * `merged` the rows with a merge date, `open` the rows whose state is open, and `closed_unmerged` the rest.
+     */
+    public function test_the_two_stored_indexes_of_the_same_pull_requests_agree(): void
+    {
+        $index = $this->repositoryRoot() . '/' . self::LEDGER_INDEX;
+
+        $this->assertFileExists($index, self::LEDGER_INDEX . ' is missing, and ' . self::LEDGER_FETCHER . ' is what writes it.');
+
+        $rows = json_decode((string) file_get_contents($index), true);
+
+        $this->assertIsArray($rows, self::LEDGER_INDEX . ' is not readable JSON.');
+        $this->assertNotSame([], $rows, self::LEDGER_INDEX . ' holds no pull requests.');
+
+        $merged = 0;
+        $open = 0;
+
+        foreach ($rows as $pull) {
+            $merged += ($pull['merged_at'] ?? null) === null ? 0 : 1;
+            $open += ($pull['state'] ?? '') === 'open' ? 1 : 0;
+        }
+
+        $counted = [
+            'ever' => count($rows),
+            'merged' => $merged,
+            'open' => $open,
+            'closed_unmerged' => count($rows) - $merged - $open,
+        ];
+
+        $recorded = array_map('intval', (array) ($this->record()['repositories'][self::LEDGER_REPOSITORY] ?? []));
+
+        foreach ($counted as $class => $figure) {
+            $this->assertSame(
+                $recorded[$class] ?? -1,
+                $figure,
+                self::LEDGER_INDEX . " counts $figure pull requests as \"$class\" where " . self::RECORD . ' counts '
+                    . ($recorded[$class] ?? -1) . ", measured " . (string) $this->record()['measured'] . '. One of the two is stale, and '
+                    . 'PR_LEDGER.md and MERGE_ORDER_BRANCHES.md are generated from the first of them. Refresh whichever is older -- '
+                    . 'python3 ' . self::LEDGER_FETCHER . ' (its --check names what is missing), or php ' . self::TOOL . ' > '
+                    . self::RECORD . " -- then regenerate both documents. Do not edit either index by hand.",
+            );
+        }
+    }
+
+    /**
+     * And the fetcher behind that index is in the tree, reads the remote, and offers the `--check` the failure above tells a reader to run.
+     */
+    public function test_the_fetcher_behind_the_ledgers_index_is_in_the_tree_and_can_report_its_own_staleness(): void
+    {
+        $fetcher = $this->repositoryRoot() . '/' . self::LEDGER_FETCHER;
+
+        $this->assertFileExists($fetcher, self::LEDGER_INDEX . ' must be reproducible, and this is what reproduces it.');
+
+        $source = (string) file_get_contents($fetcher);
+
+        $this->assertStringContainsString(
+            "'gh', 'api'",
+            $source,
+            self::LEDGER_FETCHER . ' must read the pull requests from GitHub rather than from a document. It calls the CLI as an argument '
+                . 'list, not as a shell string, which is why this looks for the list and not for "gh api".',
+        );
+        $this->assertStringContainsString('--check', $source, self::LEDGER_FETCHER . ' must offer the --check this guard sends a reader to.');
     }
 }
