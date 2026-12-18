@@ -20,9 +20,15 @@ use Tests\TestCase;
  * property that makes it true is narrower and stronger than "countries are independent" -- it is that
  * EVERY writer of a price, a discount or a stock figure touches exactly one row.
  *
- * That property does not need a country column to be tested, and this branch is off `main`, which has
- * none. What is proved here is the row isolation itself; the country label is what a later branch
- * puts on the rows. Said plainly rather than left to look like more than it is.
+ * That property does not need a country column to be tested. What is proved here is the row isolation itself; the country label is
+ * what the column puts on the rows. Said plainly rather than left to look like more than it is.
+ *
+ * **The sentence 'this branch is off `main`, which has none' stood here until round 25-U and is false.** `products.storefront_country`
+ * has been on `main` since the round-14 merge (`2026_11_25_100000_add_storefront_country_to_products.php`), and a world holding copies
+ * of one product in two and three countries is `tests/Support/BuildsStorefrontCatalog::insertCatalogProduct(..., country:)`, which
+ * `StorefrontCatalogTest` uses to drive a repricing and assert both other markets' whole rows unchanged. The isolation this class
+ * proves structurally is therefore ALSO proved behaviourally there, through the model. What neither shows is a write driven through
+ * the admin form or a seller API route, which is what keeps axis-b:52's word 'every' unearned.
  *
  * TWO HALVES, because "every writer" cannot be shown by driving two of them:
  *
@@ -188,22 +194,31 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
         $writes = $this->priceAndStockWrites();
 
         /*
-         * ELEVEN statements write one of these four columns, and NINE of them name the row they change.
+         * TWENTY statements write one of these four columns, and EIGHTEEN of them name the row they change.
          *
-         * The figure has been 12, then 9, and is now 11. The last move is not the application changing: it is this scan learning to see
-         * two writes it had been blind to all along. Both pass a column list built EARLIER -- `$values['current_stock'] = $after;` and
-         * then `->update($values)` -- so the update statement itself names no column, and a scan reading one statement at a time read
-         * right past them. One was known and read by name in the case above; THE OTHER, `InventorySyncService`, had never been named
-         * anywhere. Both happen to name their row, so no price or stock was ever written unscoped -- but the census that said so was
-         * incomplete, and a third write in that shape, unscoped, would have passed without a word.
+         * The figure has been 12, then 9, then 11, and is now 20. Not one of those moves was the application changing: each was this
+         * scan learning to see writes it had been blind to all along, and this one is the largest. NINE arrived at once, every one of
+         * them on a surface axis-b:52 names by name as a price writer:
          *
-         * The nine that name their row: OrderManager, M5aznProductImporter, InventorySyncService, ProductProviderAssignmentService,
-         * BulkPriceOperation, ReturnLogisticsService, PurchaseOrderService, InventoryService and OrderEditManager. The two that do not
-         * are one statement in UpdateClass, written twice.
+         *   - EIGHT in seller API v2's product add and edit (`$product->unit_price = ...;` at lines 312 and 563, with `discount`,
+         *     `discount_type` and `current_stock` beside each), where the write is performed by a `$product->save()` twenty-three and
+         *     thirty-seven lines later whose own statement names no column. Neither half of that shape satisfied the old test -- the
+         *     assignment names a column but writes nothing, the save writes but names nothing -- so both were read as not existing.
+         *   - ONE in seller API v3's `updateProduct` (`Product::where('id', $id)->update($productArray);`), which the follower of
+         *     column lists built earlier SHOULD have caught and did not: its `$productArray += [...]` block is 1,460 characters and the
+         *     follower's class was capped at 800, so it reached no money column for that variable at all.
+         *
+         * All nine name their row -- the v2 eight through the model instance, the v3 one by `where('id', ...)` -- so no price or stock
+         * has ever been written unscoped. What was wrong is the census, not the application: it said "every statement in app/ and
+         * Modules/" and had never read the product writers of either seller API, which between them are how a seller changes a price.
+         *
+         * The eighteen that name their row: OrderManager, M5aznProductImporter, InventorySyncService, ProductProviderAssignmentService,
+         * BulkPriceOperation, ReturnLogisticsService, PurchaseOrderService, InventoryService, OrderEditManager, seller API v2's product
+         * controller (eight) and seller API v3's (one). The two that do not are one statement in UpdateClass, written twice.
          *
          * The figure is asserted so a write that appears without being read here cannot pass unnoticed.
          */
-        $this->assertCount(11, $writes, 'the number of price and stock writes moved; each new one wants reading');
+        $this->assertCount(20, $writes, 'the number of price and stock writes moved; each new one wants reading');
 
         $unscoped = array_values(array_filter($writes, static fn (array $w): bool => !$w['scoped']));
 
@@ -304,7 +319,12 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
         $variable = preg_quote($passed[1], '/');
 
         // Every assignment to that variable in this file, whole-array and per-key alike, with the assigned expression after it.
-        preg_match_all('/' . $variable . '\s*(?:\[[^\]]*\])?\s*(?:=|\+=|\[\]\s*=)[^;]{0,800};/s', $source, $assignments);
+        //
+        // `[^;]{0,800};` stood here and made the LARGEST product writer in the application invisible. The `$productArray += [...]` block
+        // of seller API v3's `updateProduct` is 1,460 characters, so the capped class could not reach its closing `;` and the follower
+        // found NO money-naming assignment for that variable at all -- not a partial reading, nothing. `[^;]*` is unbounded and still
+        // cannot cross a `;`, so it reaches any literal's end without the backtracking a bounded greedy class risks.
+        preg_match_all('/' . $variable . '\s*(?:\[[^\]]*\])?\s*(?:=|\+=|\[\]\s*=)[^;]*;/s', $source, $assignments);
 
         foreach ($assignments[0] as $assignment) {
             if ($this->namesAMoneyColumn($assignment)) {
@@ -313,6 +333,33 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
         }
 
         return false;
+    }
+
+    /**
+     * Does this statement write one of the four columns by ASSIGNING IT AS A PROPERTY, to be saved further down the same method?
+     *
+     * The third shape this scan has had to learn, and the one that hid the most. `$product->unit_price = ...;` writes nothing by itself:
+     * the write happens at a `$product->save()` twenty or thirty lines later, whose own statement names no column. A scan that asks of
+     * each statement "does it name a column AND perform a write" therefore sees neither half -- and that is how seller API v2's product
+     * add and edit, eight assignments of `unit_price`, `discount`, `discount_type` and `current_stock`, were read as not existing.
+     *
+     * The save has to be IN THE SAME METHOD, which is what the window below is for, and it is not a detail: the same file assigns
+     * `$product->current_stock` in a READ endpoint (`theShopsOwnCatalogue`, v3) purely to shape an answer, with no save anywhere in the
+     * method, and `Admin/Order/OrderEditController::getSearchEditOrderProductsView` does the same. A file-wide search for a save would
+     * count both as writes and report a figure nobody can act on.
+     */
+    private function assignedThenSavedInTheSameMethod(string $statement, string $source, int $offset): bool
+    {
+        if (preg_match('/^(\$[A-Za-z_][A-Za-z0-9_]*)->(' . implode('|', self::MONEY_AND_STOCK) . ')\s*=[^=]/', ltrim($statement), $assigned) !== 1) {
+            return false;
+        }
+
+        $afterTheStatement = substr($source, $offset + strlen($statement));
+        $nextMethod = preg_match('/\n\s*(?:public|private|protected|static)\s+function\s/', $afterTheStatement, $found, PREG_OFFSET_CAPTURE) === 1
+            ? $found[0][1]
+            : strlen($afterTheStatement);
+
+        return preg_match('/' . preg_quote($assigned[1], '/') . '->(?:save|update)\(/', substr($afterTheStatement, 0, $nextMethod)) === 1;
     }
 
     /**
@@ -339,11 +386,17 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
                 }
 
                 $source = (string) file_get_contents($file->getPathname());
-                preg_match_all("/(Product::|\\\$product->|\\\$products->|DB::table\('products'\))[^;]{0,400};/s", $source, $matches);
+                preg_match_all("/(Product::|\\\$product->|\\\$products->|DB::table\('products'\))[^;]{0,400};/s", $source, $matches, PREG_OFFSET_CAPTURE);
 
-                foreach ($matches[0] as $statement) {
-                    $touchesMoney = $this->namesAMoneyColumn($statement) || $this->namesAMoneyColumnThroughAVariable($statement, $source);
-                    $writes = str_contains($statement, '->update(') || str_contains($statement, '->forceFill(') || str_contains($statement, '->save()');
+                foreach ($matches[0] as [$statement, $offset]) {
+                    $assignedThenSaved = $this->assignedThenSavedInTheSameMethod($statement, $source, $offset);
+                    $touchesMoney = $this->namesAMoneyColumn($statement)
+                        || $this->namesAMoneyColumnThroughAVariable($statement, $source)
+                        || $assignedThenSaved;
+                    $writes = $assignedThenSaved
+                        || str_contains($statement, '->update(')
+                        || str_contains($statement, '->forceFill(')
+                        || str_contains($statement, '->save()');
 
                     if (!$touchesMoney || !$writes) {
                         continue;
