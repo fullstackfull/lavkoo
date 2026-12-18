@@ -190,6 +190,11 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *  - `m:946` matched `owner decision` inside the gloss "(owner decision) in place of a class", which describes what the Discovery-01
  *    matrix CONTAINS. What the row waits on is a classification sweep -- 'every' is not shown because 286 coverage gaps are counted
  *    against 252 classified rows -- and that is nobody's decision, so it is read into `nothing of the kinds above`.
+ *    **Its SENTENCE was repointed on 2026-12-18 (R25-T) and its class was not.** The sentence read here was "so 'every' is not shown, and
+ *    the file is on no other branch", and the second half of that is false: both cited documents are on `origin/main`. A reading has to
+ *    rest on a sentence that is true of the row today, or the next session inherits the false half as the reason, so it now rests on the
+ *    follow-up's figure being a dated one. The class is unchanged, the row is still CODED, and what moved is only which sentence of the
+ *    criterion the table points at.
  *  - `k:318` matched `owner's decision` inside "Corrected under the owner's decision of 2026-11-23", a decision that was GIVEN and
  *    acted on: the seller app ships 16.2.2+7 and pins the seeded floor. What is left is whether an operator has since moved
  *    production's `seller_app_version_control` off that 14.1, which is a production read, so it is read into that class instead.
@@ -269,7 +274,7 @@ const READ_RATHER_THAN_MATCHED = [
         "Setting protection is a repository-admin action and the owner's",
     ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
-    'm:946' => ['nothing of the kinds above', "so 'every' is not shown, and the file is on no other branch"],
+    'm:946' => ['nothing of the kinds above', "The follow-up's 231 open gaps are a figure in a dated report and not a live count"],
     'm:949' => [
         'a human reviewer (legal, accounting, translation)',
         "That reading is a reviewer's, which is where this row is now filed",
