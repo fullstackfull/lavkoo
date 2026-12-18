@@ -262,6 +262,20 @@ changed.
   markets cannot take the one gateway we have integrated. Nothing is broken; the policy is refusing a currency the
   account may not be able to settle.
 
+### Two money questions this register did not carry, found by reading the blocked list
+
+- **`d:238` and `d:241` — is an order edit's RETURN a share of the original payment?** Four of the six paths that give
+  money back now ask what the buyer actually paid rather than converting the stored figure at today's rate. The two that
+  do not are the admin's and the vendor's "return amount" screens, and they are different in kind: they credit
+  `edit_return_amount` RAW, with no conversion of any kind, so there is no rate in them to take out. Making them a share
+  of the original payment would CHANGE what an order edit refunds, which is a money rule and not a wiring decision.
+  **No recommendation:** today's behaviour is at least consistent, and which of the two an order edit is meant to be is a
+  business answer. `D1-10-REFUND-FROM-ORIGINAL-PAYMENT.md` holds the measurement.
+- **`i:140` — whose money is a rider's cash-in-hand figure?** `CashCollectEvent` carries no order: it carries a rider's
+  cash across many orders, so by construction the figure is the collecting operator's money and not one market's.
+  **The recommendation is today's behaviour**, which the card already pins with tests: leave it as the operator's,
+  because giving it another owner would be asserting that a rider's float belongs to a market.
+
 ---
 
 ## 2. Product and policy decisions that are not money
@@ -291,6 +305,31 @@ changed.
 | Item 13 | A `guest_id` that is not a number shares one cart between callers | A recommended: refuse a non-positive-integer id at the door. Cost: a released client that sends one stops working, and nobody here knows whether one does |
 | Item 18 | Two seller notifications the installer seeds and a vendor can switch on are never sent | A recommended: add both entries. It **starts** sending two messages nobody receives today |
 | `sent_at` | What `sent_at` on the abandoned-cart ledger means | Today a reminder the mail server refused carries a `sent_at` exactly like a delivered one, so every counter reading not-null as "sent" is counting ATTEMPTS. Separating them needs a second column or a status |
+| `i:332` `i:357` / Q-04 | Are a coupon's usage limit and "first order" counted per STORE, or per customer across countries — and are the eligible products per store? | Written out in full as Q-04 of `audits/2026-11-12-0115-discovery-01/11-open-decisions-for-owner.md`. The mechanism is built and both halves are reachable; no code can pick which counting the business means |
+| `a:734` / Q-15 | What the marketing consent model is per channel and per market, and whether a cart reminder may be sent before a consent is recorded | Q-15 of the same report, which says in its own words that it needs a legal reading. No consent record exists for any channel today and the WhatsApp channel has no footer to carry an unsubscribe link, so the answer settles a schema as well as a policy |
+| `i:455` `i:856` `i:858` `j:329` / Q-16 | Which legal-document versions are approved, by whom and from what date — and whether a checkout is REFUSED when a required text was not accepted | Q-16 of the same report. The store, the versioning and the acceptance record are built; the DATA is yours to write, and `gcc:storefront:saudi-legal-baseline` is the command that writes it once you have |
+| `i:113` `m:780` / Q-32, Q-44 | Which Firebase project each app sends through, and whether the one `lavkoo_seller` topic is retired for per-store topics | Q-32 and Q-44 of the same report. Not only a decision: a per-market topic SILENCES a market until its own app build subscribes to its own name, which is a release in another repository |
+| `l:231` / L-13 | What personal data an alert body and a platform-admin list may show | A notification is read on a lock screen by whoever holds the phone, so an entity id in an alert body needs this answered before the alert is built |
+| `k:206` `k:207` / Item 4 | Whether the seller app's VAT and tax surface is BOUND to the markets a token was granted, or RETIRED | `ATTENTION-SELLER-VAT-REPORT-IS-NOT-MARKET-SCOPED.md` holds both parts. Binding it narrows a figure a seller is shown today, across 58 routes, which is why it was not done under the delegation |
+| `k:391` | Whether a shop's staff get push tokens of their own, or only the account holder's device is registered | The criterion offers your acceptance as its own second branch. Today the shop's staff have no token of their own to store one in |
+| `i:588` | Whether the four tax-template help sentences that claim compliance OF THE BUSINESS may stand | Tolerated by name, and the naming is what stops them drifting: 13 data sets prove a reworded text, another key or an unlisted view is not tolerated, so the list can only shrink. **The decision is only part of this row** — the rest is coverage this repository can widen, and the card names it |
+| `m:1259` | The 59 ids of `OPEN_QUESTIONS.md` that read OPEN | Not a new question: that register is generated from the five lists where the questions live and reads 59 of 60 unanswered. It is here because the criterion asking for it cannot be MET while they are |
+
+---
+
+### Five criterion restatements, where the behaviour was chosen deliberately and the wording was not updated
+
+Each of these five is CODED or MISSING **on its own literal wording only**. In every case the platform's behaviour was
+chosen for a stated reason, the reason is in the card, and a recommendation is on record. What is needed is one word a
+row: restate the criterion, or rule that the behaviour changes.
+
+| criterion | what it asks for | what the platform does, and why | the recommendation |
+|---|---|---|---|
+| `f:47` | a publish in AE does not wake SA's apps | one FCM topic, kept on purpose: every customer app subscribes to `theme_updates_user_app` before login, so a per-market topic would SILENCE a market until its own build shipped. The wasted wake is measured harmless — the beacon carries no theme content and names the market it was for | restate it to I1-05's own wording, *"does not wake another market's apps, OR IS DOCUMENTED AS GLOBAL"*, which is the branch in force |
+| `d:424` | a return with a wrong HMAC runs the failure hook | the hook was taken OFF that path on purpose: the address is public and a payment id is guessable, so running it would be a side effect on somebody else's order. Nothing paid is marked paid, which is asserted | restate it, so that a request which cannot prove it is the gateway decides nothing. This is the one of the five where the alternative is a security regression rather than merely a different choice |
+| `m:1412` | a per-head CI table is published and every head has a run | all three tables are published and regenerated. The eight heads with no run belong to CLOSED pull requests based on branches other than `main`, so the clause read literally is satisfied only by pushing to closed pull requests' branches | read "every head" as every OPEN head, which is satisfied today |
+| `i:589` | configuration and PR bodies state that readiness is an engineering default | both places a run can read say it, and a case reads them. The third place the criterion names is pull request 38's BODY, which is in no tree, so no test can ever be written for it | confirm that body yourself, or narrow the criterion to the two places a run can reach |
+| `m:541` | the listed subsystems follow the scope, legal-entity included | a scope keyed by COUNTRY exists and selects exactly the rows an entity scope would, because `legal_entities.country` is UNIQUE. No scope keyed by entity exists | accept the equivalence, or say the words mean a column, in which case an entity column is the work |
 
 ---
 
@@ -611,6 +650,9 @@ anything.
 | The provider city codes for the five other markets | They come from the provider that will serve each market — a commercial step | `m:683` |
 | An operation noon does not publish | noon has no operation that enumerates an account's listings | `h:363` |
 | A second verifier pass a container restart lost | Neither half can be re-run from here | `m:1298` |
+| Read access to `pharmacyksa98`, where the legacy pull requests live (Q-30) | Nine of the nineteen UNKNOWN rows of the preserve/extend matrix are this one grant: five `Dependent-On-PR` rows and the PR-state item | `m:427` |
+| Whether the audit branch's documents reach `main` at all | No suite reads a second branch: CI checks out one tree and a unit test reads the working copy, so "and the audit branch says the same" can be read by nothing until they land | `m:1389` |
+| The ORDER in which the security set and the GCC chain are merged | A clean dry-run merge is not a merge, and merging into `main` is yours | `m:1172` |
 
 ### Four production reads, each one `select`, none of them attempted
 
@@ -635,7 +677,9 @@ shadow writer, read switch and per-market money and loyalty settings of GCC-15 (
 `gcc.staff.money_actions.scoped` · `gcc.staff.credentials.masked` · `gcc.staff.gateway_settings.scoped` ·
 `gcc.identity.guest_id.unguessable` · `gcc.account_deletion.refuse_while_balance_remains` ·
 `gcc.coupons.percentage_of_the_eligible_total` · the audit chain, step-up, market scope and console grant path of
-GCC-20 · the BNPL capability register, listing both providers and confirming neither.
+GCC-20 · the BNPL capability register, listing both providers and confirming neither ·
+`gcc.seller.customers_served_only`, which is the whole of what `a:780` waits on: a seller's customer lookups answer only the
+customers that shop has served, built and dormant, so the answer here is the switch and not a rewrite.
 
 Beside each sits a characterisation test of what the platform does **today**, so an answer can be applied to a
 measured starting point rather than to a guess.

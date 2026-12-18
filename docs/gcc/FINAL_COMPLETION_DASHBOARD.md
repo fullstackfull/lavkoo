@@ -7,7 +7,7 @@ The owner asked for this page in the final completion directive, point 6, under 
 Every figure below is counted off a file in this repository and names the file beside it. **Code completion and launch readiness are
 two different states** and are two different sections here, which is that directive's point 2.
 
-**Counted on 2026-12-18.** The heads, the CI and the pull-request counts were read at 2026-12-18T04:40Z.
+**Counted on 2026-12-18.** The heads, the CI and the pull-request counts were read at 2026-12-18T04:29Z.
 
 ---
 
@@ -16,7 +16,7 @@ two different states** and are two different sections here, which is that direct
 | figure | value | what it is counted from |
 |---|---|---|
 | **Code completion** | **95.7%** (1,698 of 1,775 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
-| **Proven by a passing test** | **89.6%** (1,591 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
+| **Proven by a passing test** | **89.7%** (1,592 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
 Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging
@@ -35,12 +35,12 @@ allowed to open a market, and that is the state this page reports.
 | **F** | Themes and brand | 16 | 78 | 75 | 1 | 2 | 97.4% | 96.2% |
 | **G** | Admin panel and staff permissions | 20 | 103 | 97 | 1 | 5 | 95.1% | 94.2% |
 | **H** | Shipping and integrations | 34 | 157 | 146 | 7 | 4 | 97.5% | 93.0% |
-| **I** | Marketing, policies and operations | 37 | 186 | 161 | 23 | 2 | 98.9% | 86.6% |
+| **I** | Marketing, policies and operations | 37 | 186 | 162 | 22 | 2 | 98.9% | 87.1% |
 | **J** | Flutter customer app | 20 | 98 | 93 | 2 | 3 | 96.9% | 94.9% |
 | **K** | Flutter seller app | 23 | 104 | 92 | 4 | 8 | 92.3% | 88.5% |
 | **L** | GCC-20 super admin | 18 | 94 | 87 | 0 | 7 | 92.6% | 92.6% |
 | **M** | Security, tests and deployment | 63 | 316 | 259 | 34 | 23 | 92.7% | 82.0% |
-| | **total** | **359** | **1,775** | **1,591** | **107** | **77** | **95.7%** | **89.6%** |
+| | **total** | **359** | **1,775** | **1,592** | **106** | **77** | **95.7%** | **89.7%** |
 
 The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 87 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
 the balance-authority decision of section 7.
@@ -48,20 +48,20 @@ A requirement count is not a criterion count: one requirement holds several crit
 
 ## 3. The four lists the directive asks for
 
-Of the 1,775 criteria, 1,591 are MET and **184 are not**. Those 184 are classified by what their own text says
+Of the 1,775 criteria, 1,592 are MET and **183 are not**. Those 183 are classified by what their own text says
 blocks them, in `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md`, which `build_blocked_list.php` generates and a guard test pins. This page
 reads that classification rather than making a second one, because two tools judging the same lines would disagree and then neither
 could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (7), and the criteria whose text names no blocker of any kind (16), which are UNREAD and not the same as actionable | **23** |
+| **A — remaining development** | work in one of our own three repositories (7), and the criteria whose text names no blocker of any kind (17), which are UNREAD and not the same as actionable | **24** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (12) | **12** |
-| **C — owner decisions** | a decision that is the owner's (85), a human reviewer in law, accounting or translation (12) | **97** |
-| **D — launch and operations** | production data or the deployed schema (26), a staging or pilot host (5), a device or an app store (6), the source of an add-on this repository does not hold (6) | **43** |
-| | **the four lists** | **175** |
+| **C — owner decisions** | a decision that is the owner's (82), a human reviewer in law, accounting or translation (12) | **94** |
+| **D — launch and operations** | production data or the deployed schema (27), a staging or pilot host (5), a device or an app store (6), the source of an add-on this repository does not hold (6) | **44** |
+| | **the four lists** | **174** |
 | *in no list* | criteria whose SUBJECT no longer exists: the conflicts, merge order, stacked bases and read CI state of a set of open pull requests that is now empty in all three repositories (9). No work of any kind closes these | **9** |
-| | **total not MET** | **184** |
+| | **total not MET** | **183** |
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
@@ -75,13 +75,13 @@ refund with who may be a second approver (`g:297`). One needs a second market wi
 the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
 per-row decimal places are "still read from the platform setting at print time", which "no run can close" -- and reading the CODE showed
 that sentence was false when it was written, and that the run the row itself cites had already run green on the three tests that
-disprove it. It was corrected and raised to MET, which is why the criteria not MET are 184 and not 186. No criterion of list B
+disprove it. It was corrected and raised to MET, which is why the criteria not MET are 183 and not 186. No criterion of list B
 turned out to have code left in it, and the blocked list's `closable by code` table is empty again.
 
 **List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it
 stayed CODED on "ten undecided scopes, which no run can decide", and the register it is read from had FOUR of those the day that was
 written, not ten, and has had none since the day after, when `8fcf0495` decided all four. It was raised to MET, which is why list D is
-43. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a
+44. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a
 FIXTURE was rendered, while its own verdict waits on a device run, and it is filed as a device now. Six (`e:28`, `e:48`, `e:49`,
 `e:375`, `e:438`, `j:426`) stay where they are and genuinely need a disposable copy of the real database -- and each ALSO waits first on
 the owner listing a market, or on E-01 or E-07, so the blocked list now names them for the one consolidated owner-decision report. The
@@ -123,14 +123,14 @@ readiness, and these 9 criteria are neither. Each asks for something ABOUT a set
 conflict and over which files, the order to merge them bottom-up, the bases of each stack, the CI state read per head. All three
 repositories now have zero open pull requests (`docs/gcc/pull-request-landscape.json`, measured 2026-12-17), so there is nothing for
 those answers to be about, and no code, decision, host or device would change that. Until this reading they were counted as remaining
-development, because their sentences name the three repositories: list A read 32 and is 23.
+development, because their sentences name the three repositories: list A read 33 and is 24.
 They are left in the tracker rather than struck, because what each recorded was true when it was written.
 
 ## 4. The three repositories
 
 | repository | what it holds | `main` | working branch | open PRs | CI |
 |---|---|---|---|---:|---|
-| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `106535fe` | 0 | Run 50175046553 on b012085f CONCLUDED SUCCESS, read per job at 04:40 UTC on 2026-12-18: 60 green, 5 skipped, 0 failed. It is the first run of this branch read to a conclusion, and it answers the previous reading's own next action. 50189377333 on b465effb was allocated no job at all for two hours and is now running -- 10 green, 19 in progress, 31 queued, 5 skipped, nothing failed. The branch head is SIX commits past that dispatch by design: a new dispatch cancels the backend run in flight (50173176371 on 8014cda6 ended `cancelled` the moment 50175046553 was dispatched), so a run is read to a conclusion before the next is sent, and the guards added since are proved locally until then -- tests/Unit/Ci is 628 tests and 98,217 assertions green in this container, and tests/Feature/Refund is 108 tests and 366 assertions green with the cancellation payout added. |
+| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `7bc402d1` | 0 | Run 50189377333 on b465effb CONCLUDED SUCCESS, read per job at 04:29 UTC on 2026-12-18: 60 green, 5 skipped, 0 failed, and no job with any other conclusion. That is the second run of this branch read to a conclusion, after 50175046553 on b012085f (60/5/0 as well), and it closed the previous reading’s own next action. Run 50221813340 was then dispatched on the branch head 7bc402d1 at 04:03:58Z and was still `queued` 25 minutes later, with no job allocated: the runner wait seen all day on this repository, not a failure. Nothing is claimed of the head on CI’s authority until it concludes -- what is claimed is the local measurement, named per batch: tests/Unit/Ci green in this container, and the whole local net’s second half 15,465 tests / 88,305 assertions / 41 skipped / 0 failed in 01:31:10, with `resources/lang` left exactly as it was afterwards. |
 | [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `5389391d` (round 19, pull request 35, 2026-12-09T01:20:09Z) | `claude/adoring-davinci-xtmecg` at `cf6860fc` | 0 | Run 50182388820 on cf6860fc CONCLUDED SUCCESS, read per job on 2026-12-18: all six jobs green (formatting of the changed files, analyze-whole-project, storefront-header, the secret scan, and the whole suite in both settings of the flag). It is the third green run of the day on this branch, after 50175941898 on df0e5e5e and 50168171344 on 24422d69, whose own read named every step: storefronts off +1345 ~130, on +1419 ~56, 0 failed, and all four cases of test/release_version_test.dart passing. This container has no flutter or dart binary, so this repository's own CI is the only verification a Dart change gets. |
 | [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `f6c402b5` (round 19, pull request 29, 2026-12-09T01:20:19Z) | `claude/adoring-davinci-xtmecg` at `fa520736` | 0 | run 50167059414 on fa520736 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all five jobs green (analyze-and-test, "No analyzer finding added", "No secret or personal data added", "The whole suite with storefronts on", build-android), the full flutter test ending 2214 passed, 2 skipped, 0 failed, and all seven cases of test/app_version_gate_test.dart named and passing. Run 48203974931 on main (f6c402b5) concluded success, so the three comments in ci.yml that called the full run red for that file were stale, and this change corrects them. |
 
@@ -184,15 +184,15 @@ One list, with the effect of each, rather than a question at the end of each tas
 
 ## 8. The next 4 actions
 
-1. CORRECTED 2026-12-17, after re-auditing the three criteria the previous action 2 called half-code. None of them has a code half left. I1-15's remaining clause carries a written prohibition against closing it as a test gap, because a table joining campaigns to coupons decides whose money a campaign spends. G-16's two clauses are a migration over stored live credentials (DR-1/DR-2) and the unanswered G1-13, whether a gateway belongs to a market. A1-13's surface (3) was already built in ProcessProviderEvent and its surface (4) was measured as needing no binding, leaving only I2-09.0 and I2-09.1. So the next action is not code: it is the one consolidated owner-decision report section 7 of the completion directive asks for.
-2. Dispatch the branch head once 50189377333 concludes, and not before. Run 50175046553 on b012085f CONCLUDED SUCCESS (60 green, 5 skipped, 0 failed), which closes the previous reading's action; 50189377333 on b465effb finally has runners and is 10 green with 50 to go. A new dispatch cancels the run in flight, so the head stays six commits past the newest dispatch until that one finishes. Nothing is claimed of those six commits on CI's authority meanwhile: what is claimed of them is the local measurement, named per batch.
-3. Read the 16 criteria of `nothing of the kinds above` one by one. It is the largest class left whose rows are not the owner's own decision, and it is the class a row lands in when no pattern recognised its blocker at all -- which is the same failure mode as `i:659`, whose quoted phrase turned out to describe a fixture rather than a blocker. Three readings in three days have each found at least one row standing on a reason already answered (`d:143`, `m:979`, and `m:998`'s guard half), so a class that was never pattern-matched in the first place is where the next one is.
+1. DELIVERED 2026-12-18. Section 7 of the completion directive asks for ONE consolidated owner-decision report, and the previous action 1 named it as the next thing to do. It exists: `docs/gcc/WHAT-EACH-OWNER-DECISION-UNBLOCKS.md` is generated from the blocked list and the register together, and maps the 90 criteria that hang off a decision -- 82 filed under the owner class, 8 filed elsewhere while waiting on one -- onto the 46 questions that answer them, every one of which is in `OWNER_DECISION_REGISTER.md` today. Getting there meant reading all 85 owner-class rows one at a time: the register grew 12 rows, two money questions it had never carried (whether an order edit’s return is a share of the original payment, and whose money a rider’s cash-in-hand is) and five criterion restatements where the behaviour was chosen deliberately and the wording was never updated; three rows turned out not to be the owner’s at all and were reclassified with their reading recorded beside the criterion. The next action on this axis is the owner’s, not a session’s. By criteria unblocked, the answers that move the most are the reserved-money rules of D18 (8), E-01’s authoritative balance (3) and whether a gateway or payout destination belongs to a market at all (2).
+2. Read run 50221813340 to a conclusion before dispatching anything else, and do not dispatch while it is in flight -- a new dispatch cancels the run in flight, which is how 50173176371 ended `cancelled`. It was dispatched on the branch head 7bc402d1 at 04:03:58Z and is still `queued`. Its predecessor 50189377333 on b465effb CONCLUDED SUCCESS (60 green, 5 skipped, 0 failed), so every commit up to b465effb is proved on CI and the commits after it are proved locally, per batch, until this run answers.
+3. Read the 17 criteria of `nothing of the kinds above` one by one. It is the largest class left whose rows are not the owner’s own decision, and it is the class a row lands in when no pattern recognised its blocker at all -- which is the same failure mode as `i:659`, whose quoted phrase turned out to describe a fixture rather than a blocker. It is 17 rather than 16 because today’s reading moved `m:946` into it: the owner pattern had matched the words ‘owner decision’ inside that criterion’s own description of a matrix row, and what the row actually waits on is a branch that no longer exists. Four readings in four days have each found at least one row standing on a reason already answered (`d:143`, `m:979`, `m:998`’s guard half, and now `k:318`’s answered decision), so a class that was never pattern-matched in the first place is where the next one is.
 4. Finish the money-path row the cancellation batch left at four of six. `d:238` now reads 4 of 6, and the two that remain are the "return amount" screens (`Admin/Order/OrderController.php:305`, `Vendor/Order/OrderController.php:282`). They are NOT a wiring job and the reason is measured rather than guessed: they credit `edit_return_amount` raw, with no conversion of any kind, so there is no refund-time rate in them to remove -- the question is whether an order edit's return is a share of the original payment at all, which is the owner's and belongs in the one consolidated decision report of action 1. The code half that IS left on this axis is `d:238`'s own remaining null shapes: three of the four, since the reference-width one is retired on any migrated installation.
 
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 23 criteria, of which 16 are unread rather than known to be
+met today. What is left, in the terms of section 3: list A is 24 criteria, of which 17 are unread rather than known to be
 actionable, and list B is 12. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

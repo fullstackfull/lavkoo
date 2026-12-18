@@ -175,6 +175,24 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *    stand, in three documents that say in their own words that they record a day. `EveryTestCountADocumentStatesIsThePhpunitCountTest`
  *    now re-measures all of it on every run, and pins that the counting is PHPUnit's own: the first census counted
  *    `public function test_` and was wrong, because a `#[DataProvider]` method is as many cases as the provider has rows.
+ *
+ * **2026-12-18, the fourth reading: the 85 of `a decision that is the owner's`, against the register the owner answers from.** The
+ * consolidated report the completion directive asks for has to hold EVERY criterion that hangs off a decision, so the question put to
+ * this class was not "is it blocked" but "where does the owner read it". Measured first: `OWNER_DECISION_REGISTER.md` names 7 of the
+ * 85 by id and 78 by no id at all. Named nowhere is NOT not-covered -- most of the 78 are answered by a question the register already
+ * asks and simply never cites -- so each was read against the PHRASE that put it in this class, printed with its context. Three rows
+ * turned out not to belong here, and each is a phrase matched inside a citation or inside an ANSWERED decision rather than inside a
+ * blocker:
+ *  - `i:436` is not blocked by anything. It asks that the four channel questions be WRITTEN for the owner, and all four are, in a
+ *    report that is on `origin/main` byte for byte. The card's blockers field says "The docs branch is not in main", which is true of
+ *    the handoffs and false of the report this criterion cites; `Q-04` in that citation is what the class matched. Raised CODED -> MET
+ *    behind `TheChannelsOpenQuestionsAreWrittenForTheOwnerTest`, so it leaves this list by being met rather than by being reclassified.
+ *  - `m:946` matched `owner decision` inside the gloss "(owner decision) in place of a class", which describes what the Discovery-01
+ *    matrix CONTAINS. What the row waits on is a classification sweep -- 'every' is not shown because 286 coverage gaps are counted
+ *    against 252 classified rows -- and that is nobody's decision, so it is read into `nothing of the kinds above`.
+ *  - `k:318` matched `owner's decision` inside "Corrected under the owner's decision of 2026-11-23", a decision that was GIVEN and
+ *    acted on: the seller app ships 16.2.2+7 and pins the seeded floor. What is left is whether an operator has since moved
+ *    production's `seller_app_version_control` off that 14.1, which is a production read, so it is read into that class instead.
  */
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
@@ -186,7 +204,12 @@ const READ_RATHER_THAN_MATCHED = [
         'a device, an app store or a signed build',
         'Closing clause 1 behaviourally needs the splash pumped or a device run, and neither has happened.',
     ],
+    'k:318' => [
+        'production data, or a schema only the deployed install has',
+        'That is a production read, which the charter reserves to the owner',
+    ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
+    'm:946' => ['nothing of the kinds above', "so 'every' is not shown, and the file is on no other branch"],
     'm:1015' => ['a human reviewer (legal, accounting, translation)', 'a legal reading nobody has given'],
 ];
 
@@ -210,6 +233,7 @@ const ALSO_WAITS_ON_AN_OWNER_DECISION = [
     'e:375' => "It is a financial decision with three costed options, not a coding task, and no session will choose it",
     'e:438' => "which is the owner's separate authorisation",
     'j:426' => "the thing to put to the owner is E-07, not a branch",
+    'k:318' => 'That is a production read, which the charter reserves to the owner',
 ];
 
 /** How much of a criterion's headline the list prints, so it stays readable at a glance. */
