@@ -82,7 +82,7 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * on a test repaired long ago. It is the citation for the first precondition of the protection rule, that main must be green before
      * a required check exists. No conclusion of the 352 already held changed.
      */
-    private const IDS_COLLECTED = 353;
+    private const IDS_COLLECTED = 354;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 
