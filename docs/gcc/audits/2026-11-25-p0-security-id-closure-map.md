@@ -103,7 +103,7 @@ Of the 23 explicit P0 ids:
 
 Of the 4 conditional P0 ids: OPEN 2 (SEC-E11-17, SEC-E15-01), NOT-RECOVERABLE 2 (SEC-E18-03, SEC-E22-05).
 
-The dominant fact is not the 6 closed but the **14 not recoverable**: for 14 of 23 explicit P0s the dossiers state no technical
+The dominant fact is not the 7 closed but the **14 not recoverable**: for 14 of 23 explicit P0s the dossiers state no technical
 fact, so no amount of reading this repository can say what they are. Those 14 cannot be closed, deferred or accepted on the
 evidence that exists; they need the annex or a fresh assessment.
 

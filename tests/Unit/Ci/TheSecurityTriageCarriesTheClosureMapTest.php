@@ -11,8 +11,8 @@ use PHPUnit\Framework\TestCase;
  * annex's classification gave and this document closes nothing. The closure map, written two weeks later, reconstructed a state for
  * 27 of those ids from the Discovery-01 dossiers -- 23 explicit P0s and 4 conditional ones -- and for three weeks the two documents
  * sat side by side with nobody carrying one into the other. A reader of the triage alone saw 222 OPEN rows and could not tell that
- * six of the P0s have a fix with a test behind it, or that 16 of them cannot be closed by anyone because the dossiers state no fact
- * for them.
+ * seven of the P0s have a fix with a test behind it, or that 16 of them cannot be closed by anyone because the dossiers state no
+ * fact for them.
  *
  * So the triage now has a column for the map's state, and this is what keeps the two honest:
  *
@@ -31,6 +31,12 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
     private const TRIAGE = 'docs/gcc/audits/2026-11-12-1240-discovery-02-followup/01-security-triage-public.md';
 
     private const MAP = 'docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md';
+
+    /** The tracker card whose M1-V1 criterion quotes the map's section-4 tally back to a reader who will not re-derive it. */
+    private const TRACKER = 'docs/gcc/tracker/axis-m-security-tests-and-deployment.md';
+
+    /** The four state words section 4 counts, in the spelling both documents use. */
+    private const STATE_WORDS = ['CLOSED-WITH-TEST', 'CODE-WITHOUT-TEST', 'OPEN', 'NOT-RECOVERABLE'];
 
     /** The ids the map covers: 23 explicit P0 in its section 2 and 4 conditional in its section 3. */
     private const IDS_THE_MAP_COVERS = 27;
@@ -211,5 +217,105 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
             $closedByItsSummary,
             'the closure map\'s count table names different CLOSED-WITH-TEST ids than its own rows do, so one of the two is stale',
         );
+    }
+
+    /**
+     * The tracker's M1-V1 criterion quotes section 4's tally, and for a day it quoted a stale one.
+     *
+     * `SEC-E16-01` was fixed with its guard unrun, so the criterion invented a fifth state for it -- "6 CLOSED-WITH-TEST, 0
+     * CODE-WITHOUT-TEST, 2 OPEN, 1 fixed this session with its guard not yet executed by CI, and 14 NOT-RECOVERABLE" -- and when the
+     * guard ran, the map's own table moved to 7 and the criterion did not. Both cases above read the map against itself and the
+     * triage; neither reads the sentence a session is most likely to believe, which is the one in the tracker.
+     */
+    public function test_the_trackers_statement_of_the_map_is_the_maps_own_count_table(): void
+    {
+        $line = $this->withoutWhatItUsedToSay($this->theTrackerLineThatQuotesTheMap());
+        $counts = $this->theMapsExplicitCounts();
+
+        foreach (self::STATE_WORDS as $state) {
+            preg_match_all('/(\d+)\s+' . preg_quote($state, '/') . '(?![A-Z-])/', $line, $quoted);
+
+            foreach ($quoted[1] as $figure) {
+                $this->assertSame(
+                    $counts[$state],
+                    (int) $figure,
+                    'the tracker criterion says ' . $figure . ' ' . $state . ' and section 4 of ' . self::MAP . ' says '
+                    . $counts[$state] . '. One of the two is stale, and the tracker is the one a session reads first.',
+                );
+            }
+        }
+    }
+
+    /** Section 4's table is the figure; its own prose beneath the table said "the 6 closed" for a day after the table said 7. */
+    public function test_the_maps_prose_does_not_contradict_its_own_count_table(): void
+    {
+        $map = (string) file_get_contents($this->repositoryRoot() . '/' . self::MAP);
+        $closed = $this->theMapsExplicitCounts()['CLOSED-WITH-TEST'];
+
+        preg_match_all('/the (\d+) closed/', $map, $prose);
+
+        $this->assertNotSame([], $prose[1], 'the map no longer says "the N closed" anywhere, so this case reads nothing');
+
+        foreach ($prose[1] as $figure) {
+            $this->assertSame(
+                $closed,
+                (int) $figure,
+                'the map\'s prose says "the ' . $figure . ' closed" where its own count table says ' . $closed,
+            );
+        }
+    }
+
+    /**
+     * A correction records the figure it replaced, and that record is not a claim.
+     *
+     * This guard went red the moment the criterion was corrected, on the "6 CLOSED-WITH-TEST" inside `used to read "..."` -- the
+     * sentence saying what the stale line said. Rewriting that would make the correction claim the opposite of what it corrected,
+     * which is the same trap `build_criterion_reference_register.php` carries a `DRIFT_IS_QUOTED` pattern for: a document that quotes
+     * a stale figure as the example of staleness must be read past, not read as stating it.
+     */
+    private function withoutWhatItUsedToSay(string $line): string
+    {
+        return (string) preg_replace('/used to read "[^"]*"/', 'used to read a figure this guard does not read', $line);
+    }
+
+    /** @return array<string, int> section 4's table: state => the count it states, over the 23 explicit P0 ids */
+    private function theMapsExplicitCounts(): array
+    {
+        $map = (string) file_get_contents($this->repositoryRoot() . '/' . self::MAP);
+        $counts = [];
+
+        foreach (self::STATE_WORDS as $state) {
+            $found = preg_match('/^\| ' . preg_quote($state, '/') . ' \| \*\*(\d+)\*\* \|/m', $map, $cell) === 1;
+
+            $this->assertTrue($found, self::MAP . ' section 4 no longer states a count for ' . $state);
+
+            $counts[$state] = (int) $cell[1];
+        }
+
+        $this->assertSame(
+            23,
+            array_sum($counts),
+            'section 4 of ' . self::MAP . ' says it counts the 23 explicit P0 ids and its four figures do not add up to 23',
+        );
+
+        return $counts;
+    }
+
+    /** The one criterion line of the tracker that cites the closure map by path, which is where its tally is quoted. */
+    private function theTrackerLineThatQuotesTheMap(): string
+    {
+        $lines = array_filter(
+            explode("\n", (string) file_get_contents($this->repositoryRoot() . '/' . self::TRACKER)),
+            static fn (string $line): bool => str_contains($line, '2026-11-25-p0-security-id-closure-map.md')
+                && str_starts_with(ltrim($line), '- ['),
+        );
+
+        $this->assertCount(
+            1,
+            $lines,
+            'the tracker no longer holds exactly one criterion line citing ' . self::MAP . ', so this guard reads the wrong line',
+        );
+
+        return (string) reset($lines);
     }
 }

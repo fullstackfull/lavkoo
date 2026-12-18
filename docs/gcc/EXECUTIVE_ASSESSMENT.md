@@ -56,7 +56,7 @@ when it is not paid.
 **57** are launch-ready.
 
 **VERIFIED.** The evidence cited by a MET or CODED criterion was read after the merge for **1,204** of them, on a draft head for **106**, and
-names neither for **388**. **340** distinct test files are cited.
+names neither for **388**. **341** distinct test files are cited.
 
 <!-- /figures -->
 

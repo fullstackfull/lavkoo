@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-18 11:15 UTC",
+    "measured": "2026-12-18 11:28 UTC",
     "asked_of_github": 1,
-    "ids_cited": 354,
+    "ids_cited": 355,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2270,18 +2270,7 @@
         "49889156771": {
             "conclusion": "failure",
             "kind": "run",
-            "failed": [
-                {
-                    "id": "153855248367",
-                    "name": "Deployment overlay (artifact, deploys nothing)",
-                    "conclusion": "failure"
-                },
-                {
-                    "id": "153855248894",
-                    "name": "What this change asks of a deployment",
-                    "conclusion": "failure"
-                }
-            ]
+            "failed": []
         },
         "131221083251": {
             "conclusion": "failure",
@@ -6386,6 +6375,17 @@
             "status": "completed",
             "conclusion": "success",
             "run": "50175941898",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "154758401387": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkooapp",
+            "name": "storefront-header",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50182388820",
             "cited_in": [
                 "axis-m-security-tests-and-deployment.md"
             ]
