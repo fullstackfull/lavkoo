@@ -390,11 +390,17 @@ $out[] = $listD . '. One row was in the class by a phrase that is not its blocke
 $out[] = 'FIXTURE was rendered, while its own verdict waits on a device run, and it is filed as a device now. Six (`e:28`, `e:48`, `e:49`,';
 $out[] = '`e:375`, `e:438`, `j:426`) stay where they are and genuinely need a disposable copy of the real database -- and each ALSO waits first on';
 $out[] = 'the owner listing a market, or on E-01 or E-07, so the blocked list now names them for the one consolidated owner-decision report. The';
-$out[] = 'other twenty are correctly filed, and two of them have a CODE half their own text names: `m:998` and `m:1152` say "there is neither a';
-$out[] = 'guard nor a record", and the guard is this repository\'s to write while only the administrator can supply the record. Measured on';
-$out[] = '2026-12-18: no workflow in either file runs a migration, all nine `DB_HOST` values are `127.0.0.1`, no workflow names a secret at all,';
-$out[] = '`scripts/deploy/deploy.php` says of itself that it "does not run migrations" and no file under `scripts/deploy/` mentions one, and no';
-$out[] = 'composer script runs one -- and nothing in the suite asserts any of it. That is the next code task, and it is on the board.';
+$out[] = 'other twenty are correctly filed, and two of them had a CODE half their own text named: `m:998` and `m:1152` say "there is neither a';
+$out[] = 'guard nor a record", and the guard was this repository\'s to write while only the administrator can supply the record. **That guard was';
+$out[] = 'written the same day.** `docs/gcc/migration-run-paths.json` and `tests/Unit/Ci/NothingRunsAMigrationButThePathsThisRegisterNamesTest`';
+$out[] = '(9 tests, 3,859 assertions) now re-measure on every run what had been read off the refs once: no workflow, deployment script or composer';
+$out[] = 'hook runs a migration, every database CI talks to is a service container on `127.0.0.1`, and no workflow names a secret at all. The part';
+$out[] = 'a reading of the workflows alone gets wrong is in the register: the application itself ships SEVEN paths that can run one -- the';
+$out[] = 'optimization screen posted with `optimize_type=migrate`, the software update that migrates after an uploaded zip is extracted over the';
+$out[] = 'tree, the add-on publish whose `migrate` sits in a silent `catch`, the trait those call, two installer paths on route files';
+$out[] = '`RouteServiceProvider` does not load, and `database:refresh`, whose refusal must stay in front of its wipe. So the criterion is a';
+$out[] = 'property of what an administrator does, not of what the code forbids. `m:998` went MISSING to CODED; neither row can be MET, because no';
+$out[] = 'test can supply the record of what ran on the live server.';
 
 if ($gone > 0) {
     $out[] = '';

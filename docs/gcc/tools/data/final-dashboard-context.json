@@ -1,6 +1,6 @@
 {
-    "as_of": "2026-12-17",
-    "read_at": "2026-12-17T22:40Z",
+    "as_of": "2026-12-18",
+    "read_at": "2026-12-18T01:07Z",
     "repositories": [
         {
             "name": "fullstackfull/lavkoo",
@@ -8,9 +8,9 @@
             "main": "1684e835",
             "main_merged": "round 23, pull request 232, 2026-12-16T23:17:58Z",
             "working_branch": "claude/r23-citations-and-the-blocked-list-grouping",
-            "working_head": "b012085f",
+            "working_head": "96bc210f",
             "open_pull_requests": 0,
-            "ci": "run 50153976545 on 3533e6a3 CONCLUDED SUCCESS. Run 50175046553 on b012085f, the head this page is generated from, was pending at the read. Two older dispatches sit behind it: 50168262897 on e65fa308, queued and now two commits stale, and 50173176371 on 8014cda6, which ended `cancelled` the moment 50175046553 was dispatched -- a new dispatch cancels the backend run in flight, so a run has to be read to a conclusion before the next push is dispatched."
+            "ci": "Run 50175046553 on b012085f stands at 52 green, 5 skipped and 8 still running with nothing failed, runners finally allocated; 50189377333 on b465effb has been `pending` with no job at all since 00:07. The last run to CONCLUDE is 50168262897 on e65fa308, SUCCESS. The branch head is two commits past the newest dispatch by design: a new dispatch cancels the backend run in flight (50173176371 on 8014cda6 ended `cancelled` the moment 50175046553 was dispatched), so a run is read to a conclusion before the next is sent, and the guards added on 96bc210f and after it are proved locally until then."
         },
         {
             "name": "fullstackfull/lavkooapp",
@@ -18,9 +18,9 @@
             "main": "5389391d",
             "main_merged": "round 19, pull request 35, 2026-12-09T01:20:09Z",
             "working_branch": "claude/adoring-davinci-xtmecg",
-            "working_head": "24422d69",
+            "working_head": "cf6860fc",
             "open_pull_requests": 0,
-            "ci": "run 50168171344 on 24422d69 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all six jobs green (formatting of the changed files, storefront-header with every named step, analyze-whole-project \"no finding added\", the secret scan, and the whole suite in both settings of the flag — storefronts off +1345 ~130, on +1419 ~56, 0 failed). All four cases of test/release_version_test.dart are named and passing inside the \"Test storefront\" step (710 passed, 33 skipped). This container has no flutter or dart binary, so this repository’s own CI is the only verification a Dart change gets."
+            "ci": "Run 50182388820 on cf6860fc CONCLUDED SUCCESS, read per job on 2026-12-18: all six jobs green (formatting of the changed files, analyze-whole-project, storefront-header, the secret scan, and the whole suite in both settings of the flag). It is the third green run of the day on this branch, after 50175941898 on df0e5e5e and 50168171344 on 24422d69, whose own read named every step: storefronts off +1345 ~130, on +1419 ~56, 0 failed, and all four cases of test/release_version_test.dart passing. This container has no flutter or dart binary, so this repository's own CI is the only verification a Dart change gets."
         },
         {
             "name": "fullstackfull/lavkooappseller",
@@ -35,9 +35,9 @@
     ],
     "next_actions": [
         "CORRECTED 2026-12-17, after re-auditing the three criteria the previous action 2 called half-code. None of them has a code half left. I1-15's remaining clause carries a written prohibition against closing it as a test gap, because a table joining campaigns to coupons decides whose money a campaign spends. G-16's two clauses are a migration over stored live credentials (DR-1/DR-2) and the unanswered G1-13, whether a gateway belongs to a market. A1-13's surface (3) was already built in ProcessProviderEvent and its surface (4) was measured as needing no binding, leaving only I2-09.0 and I2-09.1. So the next action is not code: it is the one consolidated owner-decision report section 7 of the completion directive asks for.",
-        "Read a run to a conclusion before dispatching another. As of 00:38 UTC on 2026-12-18 two dispatches are waiting with no job allocated at all: 50189377333 on `b465effb` has been `pending` since 00:07 and 50175046553 on `b012085f` `queued` since 22:39 the day before. The last run that concluded is 50168262897 on `e65fa308`, `success`, 59 green and 5 skipped. A dispatch while two are waiting buys nothing and can cancel the one in front of it, so the branch's own proof waits on GitHub's runners rather than on work here.",
-        "Write the guard `m:998` and `m:1152` name. Reading list D on 2026-12-18 found their own words saying what is missing -- \"there is neither a guard nor a record, which is what the criterion asks\" -- and the guard half is this repository's to write. Measured the same day: no workflow in either of the two files runs a migration, all nine `DB_HOST` values are `127.0.0.1` service containers, no workflow names a secret at all, `scripts/deploy/deploy.php` says of itself that it \"does not run migrations\" and no file under `scripts/deploy/` mentions one, and no composer script runs one. Nothing in the suite asserts any of that, so the repository's half of \"no migration is created and run on live data\" rests on a reading nobody repeats. A guard makes it mechanical and standing; the record of what was typed on the live server stays the administrator's, so the rows move to CODED, not MET.",
-        "Read the 12 criteria of `a switch that ships off, or a migration not run` the way lists B and D were read. Two readings in two days each found one row standing on a reason the code or a run had already answered -- `d:143` and `m:979`, both raised to MET -- and a class whose rows say \"ships off\" is where a switch that has since been given a screen, or a migration that has since been written, would hide. Board cards 360 and 361 (five sentences that resolve in no locale) still belong in the owner-decision report, not in a wording a session invents."
+        "Read a run to a conclusion before dispatching another. At 01:07 UTC on 2026-12-18 run 50175046553 on `b012085f` has allocated runners and stands at 52 green, 5 skipped and 8 still running with nothing failed, while 50189377333 on `b465effb` has been `pending` with no job allocated at all since 00:07. Two commits have landed since either head (`96bc210f` and the migration-path guard), so the branch's proof is behind its tree by design: the next dispatch goes on the head that carries the new guards, once 50175046553 concludes and the pending one is not left to be cancelled by it.",
+        "Read the 12 criteria of `a switch that ships off, or a migration not run` the way lists B and D were read. Two readings in two days each found one row standing on a reason the code or a run had already answered -- `d:143` and `m:979`, both raised to MET -- and a class whose rows say \"ships off\" is where a switch that has since been given a screen, or a migration that has since been written, would hide. Board cards 360 and 361 (five sentences that resolve in no locale) still belong in the owner-decision report, not in a wording a session invents.",
+        "Read the 16 criteria of `nothing of the kinds above` one by one. It is the largest class left whose rows are not the owner's own decision, and it is the class a row lands in when no pattern recognised its blocker at all -- which is the same failure mode as `i:659`, whose quoted phrase turned out to describe a fixture rather than a blocker. Three readings in three days have each found at least one row standing on a reason already answered (`d:143`, `m:979`, and `m:998`'s guard half), so a class that was never pattern-matched in the first place is where the next one is."
     ],
     "owner_decisions_pending": [
         "The balance authority (E-01): which of a market account or the customer row is the authority for a WRITE. One answer unblocks 6 MISSING criteria and the 8 wallet-currency cells.",

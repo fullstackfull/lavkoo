@@ -7,7 +7,7 @@ The owner asked for this page in the final completion directive, point 6, under 
 Every figure below is counted off a file in this repository and names the file beside it. **Code completion and launch readiness are
 two different states** and are two different sections here, which is that directive's point 2.
 
-**Counted on 2026-12-17.** The heads, the CI and the pull-request counts were read at 2026-12-17T22:40Z.
+**Counted on 2026-12-18.** The heads, the CI and the pull-request counts were read at 2026-12-18T01:07Z.
 
 ---
 
@@ -15,12 +15,12 @@ two different states** and are two different sections here, which is that direct
 
 | figure | value | what it is counted from |
 |---|---|---|
-| **Code completion** | **95.6%** (1,697 of 1,775 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
+| **Code completion** | **95.7%** (1,698 of 1,775 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
 | **Proven by a passing test** | **89.6%** (1,591 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
 Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging
-host, production access, a signed baseline, an error sink and a device. A programme can have 1,697 of 1,775 criteria in code and still not be
+host, production access, a signed baseline, an error sink and a device. A programme can have 1,698 of 1,775 criteria in code and still not be
 allowed to open a market, and that is the state this page reports.
 
 ## 2. The axes, A to M
@@ -39,8 +39,8 @@ allowed to open a market, and that is the state this page reports.
 | **J** | Flutter customer app | 20 | 98 | 93 | 2 | 3 | 96.9% | 94.9% |
 | **K** | Flutter seller app | 23 | 104 | 92 | 4 | 8 | 92.3% | 88.5% |
 | **L** | GCC-20 super admin | 18 | 94 | 87 | 0 | 7 | 92.6% | 92.6% |
-| **M** | Security, tests and deployment | 63 | 316 | 259 | 33 | 24 | 92.4% | 82.0% |
-| | **total** | **359** | **1,775** | **1,591** | **106** | **78** | **95.6%** | **89.6%** |
+| **M** | Security, tests and deployment | 63 | 316 | 259 | 34 | 23 | 92.7% | 82.0% |
+| | **total** | **359** | **1,775** | **1,591** | **107** | **77** | **95.7%** | **89.6%** |
 
 The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 87 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
 the balance-authority decision of section 7.
@@ -85,11 +85,17 @@ written, not ten, and has had none since the day after, when `8fcf0495` decided 
 FIXTURE was rendered, while its own verdict waits on a device run, and it is filed as a device now. Six (`e:28`, `e:48`, `e:49`,
 `e:375`, `e:438`, `j:426`) stay where they are and genuinely need a disposable copy of the real database -- and each ALSO waits first on
 the owner listing a market, or on E-01 or E-07, so the blocked list now names them for the one consolidated owner-decision report. The
-other twenty are correctly filed, and two of them have a CODE half their own text names: `m:998` and `m:1152` say "there is neither a
-guard nor a record", and the guard is this repository's to write while only the administrator can supply the record. Measured on
-2026-12-18: no workflow in either file runs a migration, all nine `DB_HOST` values are `127.0.0.1`, no workflow names a secret at all,
-`scripts/deploy/deploy.php` says of itself that it "does not run migrations" and no file under `scripts/deploy/` mentions one, and no
-composer script runs one -- and nothing in the suite asserts any of it. That is the next code task, and it is on the board.
+other twenty are correctly filed, and two of them had a CODE half their own text named: `m:998` and `m:1152` say "there is neither a
+guard nor a record", and the guard was this repository's to write while only the administrator can supply the record. **That guard was
+written the same day.** `docs/gcc/migration-run-paths.json` and `tests/Unit/Ci/NothingRunsAMigrationButThePathsThisRegisterNamesTest`
+(9 tests, 3,859 assertions) now re-measure on every run what had been read off the refs once: no workflow, deployment script or composer
+hook runs a migration, every database CI talks to is a service container on `127.0.0.1`, and no workflow names a secret at all. The part
+a reading of the workflows alone gets wrong is in the register: the application itself ships SEVEN paths that can run one -- the
+optimization screen posted with `optimize_type=migrate`, the software update that migrates after an uploaded zip is extracted over the
+tree, the add-on publish whose `migrate` sits in a silent `catch`, the trait those call, two installer paths on route files
+`RouteServiceProvider` does not load, and `database:refresh`, whose refusal must stay in front of its wipe. So the criterion is a
+property of what an administrator does, not of what the code forbids. `m:998` went MISSING to CODED; neither row can be MET, because no
+test can supply the record of what ran on the live server.
 
 **Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch
 readiness, and these 9 criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs
@@ -103,8 +109,8 @@ They are left in the tracker rather than struck, because what each recorded was 
 
 | repository | what it holds | `main` | working branch | open PRs | CI |
 |---|---|---|---|---:|---|
-| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `b012085f` | 0 | run 50153976545 on 3533e6a3 CONCLUDED SUCCESS. Run 50175046553 on b012085f, the head this page is generated from, was pending at the read. Two older dispatches sit behind it: 50168262897 on e65fa308, queued and now two commits stale, and 50173176371 on 8014cda6, which ended `cancelled` the moment 50175046553 was dispatched -- a new dispatch cancels the backend run in flight, so a run has to be read to a conclusion before the next push is dispatched. |
-| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `5389391d` (round 19, pull request 35, 2026-12-09T01:20:09Z) | `claude/adoring-davinci-xtmecg` at `24422d69` | 0 | run 50168171344 on 24422d69 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all six jobs green (formatting of the changed files, storefront-header with every named step, analyze-whole-project "no finding added", the secret scan, and the whole suite in both settings of the flag — storefronts off +1345 ~130, on +1419 ~56, 0 failed). All four cases of test/release_version_test.dart are named and passing inside the "Test storefront" step (710 passed, 33 skipped). This container has no flutter or dart binary, so this repository’s own CI is the only verification a Dart change gets. |
+| [`fullstackfull/lavkoo`](https://github.com/fullstackfull/lavkoo) | backend, admin, website, the planning documents | `1684e835` (round 23, pull request 232, 2026-12-16T23:17:58Z) | `claude/r23-citations-and-the-blocked-list-grouping` at `96bc210f` | 0 | Run 50175046553 on b012085f stands at 52 green, 5 skipped and 8 still running with nothing failed, runners finally allocated; 50189377333 on b465effb has been `pending` with no job at all since 00:07. The last run to CONCLUDE is 50168262897 on e65fa308, SUCCESS. The branch head is two commits past the newest dispatch by design: a new dispatch cancels the backend run in flight (50173176371 on 8014cda6 ended `cancelled` the moment 50175046553 was dispatched), so a run is read to a conclusion before the next is sent, and the guards added on 96bc210f and after it are proved locally until then. |
+| [`fullstackfull/lavkooapp`](https://github.com/fullstackfull/lavkooapp) | customer Flutter app | `5389391d` (round 19, pull request 35, 2026-12-09T01:20:09Z) | `claude/adoring-davinci-xtmecg` at `cf6860fc` | 0 | Run 50182388820 on cf6860fc CONCLUDED SUCCESS, read per job on 2026-12-18: all six jobs green (formatting of the changed files, analyze-whole-project, storefront-header, the secret scan, and the whole suite in both settings of the flag). It is the third green run of the day on this branch, after 50175941898 on df0e5e5e and 50168171344 on 24422d69, whose own read named every step: storefronts off +1345 ~130, on +1419 ~56, 0 failed, and all four cases of test/release_version_test.dart passing. This container has no flutter or dart binary, so this repository's own CI is the only verification a Dart change gets. |
 | [`fullstackfull/lavkooappseller`](https://github.com/fullstackfull/lavkooappseller) | seller Flutter app, and GCC-20 super admin | `f6c402b5` (round 19, pull request 29, 2026-12-09T01:20:19Z) | `claude/adoring-davinci-xtmecg` at `fa520736` | 0 | run 50167059414 on fa520736 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all five jobs green (analyze-and-test, "No analyzer finding added", "No secret or personal data added", "The whole suite with storefronts on", build-android), the full flutter test ending 2214 passed, 2 skipped, 0 failed, and all seven cases of test/app_version_gate_test.dart named and passing. Run 48203974931 on main (f6c402b5) concluded success, so the three comments in ci.yml that called the full run red for that file were stale, and this change corrects them. |
 
 `main` of record, as `docs/gcc/EXECUTION_STATE.md` states it: **`1684e835 — round 23, pull request [232](https://github.com/fullstackfull/lavkoo/pull/232), merged`**
@@ -158,9 +164,9 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 8. The next 4 actions
 
 1. CORRECTED 2026-12-17, after re-auditing the three criteria the previous action 2 called half-code. None of them has a code half left. I1-15's remaining clause carries a written prohibition against closing it as a test gap, because a table joining campaigns to coupons decides whose money a campaign spends. G-16's two clauses are a migration over stored live credentials (DR-1/DR-2) and the unanswered G1-13, whether a gateway belongs to a market. A1-13's surface (3) was already built in ProcessProviderEvent and its surface (4) was measured as needing no binding, leaving only I2-09.0 and I2-09.1. So the next action is not code: it is the one consolidated owner-decision report section 7 of the completion directive asks for.
-2. Read a run to a conclusion before dispatching another. As of 00:38 UTC on 2026-12-18 two dispatches are waiting with no job allocated at all: 50189377333 on `b465effb` has been `pending` since 00:07 and 50175046553 on `b012085f` `queued` since 22:39 the day before. The last run that concluded is 50168262897 on `e65fa308`, `success`, 59 green and 5 skipped. A dispatch while two are waiting buys nothing and can cancel the one in front of it, so the branch's own proof waits on GitHub's runners rather than on work here.
-3. Write the guard `m:998` and `m:1152` name. Reading list D on 2026-12-18 found their own words saying what is missing -- "there is neither a guard nor a record, which is what the criterion asks" -- and the guard half is this repository's to write. Measured the same day: no workflow in either of the two files runs a migration, all nine `DB_HOST` values are `127.0.0.1` service containers, no workflow names a secret at all, `scripts/deploy/deploy.php` says of itself that it "does not run migrations" and no file under `scripts/deploy/` mentions one, and no composer script runs one. Nothing in the suite asserts any of that, so the repository's half of "no migration is created and run on live data" rests on a reading nobody repeats. A guard makes it mechanical and standing; the record of what was typed on the live server stays the administrator's, so the rows move to CODED, not MET.
-4. Read the 12 criteria of `a switch that ships off, or a migration not run` the way lists B and D were read. Two readings in two days each found one row standing on a reason the code or a run had already answered -- `d:143` and `m:979`, both raised to MET -- and a class whose rows say "ships off" is where a switch that has since been given a screen, or a migration that has since been written, would hide. Board cards 360 and 361 (five sentences that resolve in no locale) still belong in the owner-decision report, not in a wording a session invents.
+2. Read a run to a conclusion before dispatching another. At 01:07 UTC on 2026-12-18 run 50175046553 on `b012085f` has allocated runners and stands at 52 green, 5 skipped and 8 still running with nothing failed, while 50189377333 on `b465effb` has been `pending` with no job allocated at all since 00:07. Two commits have landed since either head (`96bc210f` and the migration-path guard), so the branch's proof is behind its tree by design: the next dispatch goes on the head that carries the new guards, once 50175046553 concludes and the pending one is not left to be cancelled by it.
+3. Read the 12 criteria of `a switch that ships off, or a migration not run` the way lists B and D were read. Two readings in two days each found one row standing on a reason the code or a run had already answered -- `d:143` and `m:979`, both raised to MET -- and a class whose rows say "ships off" is where a switch that has since been given a screen, or a migration that has since been written, would hide. Board cards 360 and 361 (five sentences that resolve in no locale) still belong in the owner-decision report, not in a wording a session invents.
+4. Read the 16 criteria of `nothing of the kinds above` one by one. It is the largest class left whose rows are not the owner's own decision, and it is the class a row lands in when no pattern recognised its blocker at all -- which is the same failure mode as `i:659`, whose quoted phrase turned out to describe a fixture rather than a blocker. Three readings in three days have each found at least one row standing on a reason already answered (`d:143`, `m:979`, and `m:998`'s guard half), so a class that was never pattern-matched in the first place is where the next one is.
 
 ## 9. What "development complete" would mean
 

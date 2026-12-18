@@ -1,0 +1,61 @@
+{
+    "what_this_is": "Every path in this repository that can RUN a migration or wipe a database, with what triggers it. M2-V5's criteria 'No migration is created and run on live data' and 'No migration has run on a real database' asked for a guard and a record; the record of what an administrator typed on the live server can only come from the administrator, and this is the guard: the repository's own half, said mechanically rather than by a reading nobody repeats. `tests/Unit/Ci/NothingRunsAMigrationButThePathsThisRegisterNamesTest` fails the day a path is added, removed or moved and this file does not say so.",
+    "how": "`Artisan::call('migrate'|'migrate:*'|'db:wipe')` across app/, Modules/, database/, routes/, config/ and bootstrap/, plus any shell execution of `artisan migrate`. Advice strings and comments that merely name the command (`'php artisan migrate'` as a fix a report prints) are not execution and are not here: the scan reads the call, not the words. Measured 2026-12-18 on `96bc210f`: seven call sites, no shell execution of any migration anywhere (the one `shell_exec` in the tree runs `passport:install`).",
+    "measured": "2026-12-18",
+    "the_programmes_own_automation_runs_none": {
+        "continuous_integration": "Neither `.github/workflows/ci.yml` nor `ci-quick.yml` runs a migration; the two lines that mention one say the ALTER measurement job 'migrates nothing'. Every database either reads is a service container on the runner: all nine `DB_HOST` values are `127.0.0.1`, and no workflow passes a secret into any `DB_*` variable.",
+        "deployment": "`scripts/deploy/deploy.php` says of itself that it 'does not run migrations, clear caches or restart anything: those are separate, deliberate steps', and no file under `scripts/deploy/` names a migration at all.",
+        "composer": "No composer script runs a migration: the four hooks run package:discover, vendor:publish, a .env copy and key:generate."
+    },
+    "paths": [
+        {
+            "path": "app/Services/AddonService.php",
+            "command": "migrate",
+            "trigger": "getPublishData() when the add-on being published is the `Auction` folder",
+            "reached_from": "the admin add-on screen (Admin/Settings/AddonController::publish, routes/admin/routes.php)",
+            "note": "inside `try { } catch (\\Throwable $e) { }`, so a migration that fails here fails silently"
+        },
+        {
+            "path": "app/Http/Controllers/Admin/Settings/EnvironmentSettingsController.php",
+            "command": "migrate",
+            "trigger": "the optimization screen posted with optimize_type=migrate; answers 'Database_migrate_successfully'",
+            "reached_from": "the admin route group at routes/admin/routes.php:1268",
+            "note": "an administrator's button runs pending migrations against whatever database the application is configured for"
+        },
+        {
+            "path": "app/Http/Controllers/Admin/Settings/SoftwareUpdateController.php",
+            "command": "migrate --force",
+            "trigger": "the software-update flow, after an uploaded update.zip has been extracted over the application tree",
+            "reached_from": "the admin route group at routes/admin/routes.php:1283",
+            "note": "--force is what lets it run with APP_ENV=production, which is the platform's own upgrade step"
+        },
+        {
+            "path": "app/Traits/UpdateClass.php",
+            "command": "migrate --force",
+            "trigger": "the first statement of getProcessAllVersionsUpdates(), before the 13.0 to 14.1 data inserts",
+            "reached_from": "EnvironmentSettingsController (optimize_type=update), SoftwareUpdateController and UpdateController",
+            "note": "the shared body of the three update paths above, so one call site serves all of them"
+        },
+        {
+            "path": "app/Http/Controllers/InstallController.php",
+            "command": "db:wipe",
+            "trigger": "forceImportSQL(), which wipes and then imports installation/backup/database.sql",
+            "reached_from": "routes/install.php, which RouteServiceProvider does NOT load: mapInstallRoutes() is commented out",
+            "note": "unreachable over HTTP in this tree; it is the installer's own step and the dump it imports is not in the repository"
+        },
+        {
+            "path": "app/Http/Controllers/UpdateController.php",
+            "command": "migrate --force",
+            "trigger": "updateSoftware(), once the activation response reports active",
+            "reached_from": "routes/update.php, which RouteServiceProvider does NOT load: mapUpdateRoutes() is commented out",
+            "note": "unreachable over HTTP in this tree, for the same reason as the installer's"
+        },
+        {
+            "path": "app/Console/Commands/DatabaseRefresh.php",
+            "command": "db:wipe",
+            "trigger": "the console command database:refresh, for the demo platform's periodic reset",
+            "reached_from": "an operator with a shell, or a scheduler entry",
+            "note": "the only one that refuses: it returns with an error unless config('app.mode') === 'demo', and says why"
+        }
+    ]
+}

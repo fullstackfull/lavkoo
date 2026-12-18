@@ -128,9 +128,15 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * second: each waits first on the owner listing a market, or on E-01/E-07, and each says so in its own words. They are NOT moved, because
  * a disposable copy of the real database is genuinely among what they need and this table is for a phrase that is not a blocker, not for
  * a blocker that is one of two. The consolidated owner-decision report is where they have to appear, and `buildList()` names them for it.
- * The other twenty are correctly filed, and two of them -- `m:998` and `m:1152` -- have a CODE half their own text names: "there is
- * neither a guard nor a record, which is what the criterion asks". The guard is this repository's to write; the record is the
- * administrator's. That is the finding this reading was for.
+ * The other twenty are correctly filed, and two of them -- `m:998` and `m:1152` -- had a CODE half their own text named: "there is
+ * neither a guard nor a record, which is what the criterion asks". The guard was this repository's to write; the record is the
+ * administrator's. That is the finding this reading was for, and the guard was written the same day:
+ * `tests/Unit/Ci/NothingRunsAMigrationButThePathsThisRegisterNamesTest` over `docs/gcc/migration-run-paths.json` now re-measures on
+ * every run that no workflow, deployment script or composer hook runs a migration, that every database CI talks to is a service
+ * container on `127.0.0.1`, and that the SEVEN application paths which can run one are each named with what triggers it -- three
+ * behind the admin panel, one they call, two on route files `RouteServiceProvider` does not load, and `database:refresh`, whose
+ * refusal must stay in front of its wipe. `m:998` went MISSING to CODED on it. Both rows STAY in this table: what a guard cannot
+ * supply is the record of what an administrator typed on the live server, which is exactly the production dependency filed here.
  */
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
