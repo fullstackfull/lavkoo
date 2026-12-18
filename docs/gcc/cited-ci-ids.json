@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-18 11:28 UTC",
+    "measured": "2026-12-18 20:13 UTC",
     "asked_of_github": 1,
-    "ids_cited": 355,
+    "ids_cited": 356,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -4028,6 +4028,17 @@
             "head_sha": "cf6860fc",
             "cited_in": [
                 "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "50373357401": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkooappseller",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "60b3efb4",
+            "cited_in": [
+                "axis-k-flutter-seller-app.md"
             ]
         },
         "131221083251": {

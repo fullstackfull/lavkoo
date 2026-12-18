@@ -81,8 +81,18 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * jobs success and 5 skipped of 65, finished 2026-12-17 00:48Z -- and it is cited by axis-m:368 because that card said `main is red`
      * on a test repaired long ago. It is the citation for the first precondition of the protection rule, that main must be green before
      * a required check exists. No conclusion of the 352 already held changed.
+     *
+     * 354 and 355 on 2026-12-17, written down here late: lavkooapp run 50182388820 and its `storefront-header` job 154758401387,
+     * both `success`, both cited by axis-m. The pass that added each raised the constant and left this list alone, which is the one
+     * thing a reader of the list cannot catch -- the constant and the record agreed, so every case passed.
+     *
+     * 356 on 2026-12-18: one added, none removed. lavkooappseller run 50373357401 is that repository's own `main` run of `60b3efb4`,
+     * the commit the owner-approved app-version merge produced, recorded `success` -- all five jobs green, `build-android` among them,
+     * read per job before it was cited. It is cited by axis-k:318 and axis-k:413, where the proof of the version fix rested until now on
+     * the merged tree being byte for byte the tree an earlier branch run went green on. It no longer has to. No conclusion of the 355
+     * already held changed between the two collections.
      */
-    private const IDS_COLLECTED = 355;
+    private const IDS_COLLECTED = 356;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 
