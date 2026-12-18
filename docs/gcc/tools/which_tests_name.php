@@ -324,6 +324,23 @@ foreach (array_keys($hits) as $file) {
     }
 }
 
+/*
+ * The change's OWN test files, which until round 25-U were among this tool's needles and never in its answer.
+ *
+ * Measured that day on the one test file R25-U edited: `php docs/gcc/tools/which_tests_name.php
+ * tests/Feature/Catalogue/OnePriceWriteTouchesOneRowTest.php` printed twenty-five test files and not that one. A session that runs the
+ * printed command and nothing else therefore does not run the test it has just written, which is a net narrower than the change -- the
+ * defect this tool was written for -- in the one place nobody thought to look. It has cost nothing so far only because every round of
+ * this programme has run the edited file by hand as well, and two of them ran it only because another test happened to name its
+ * directory. `$allChanged` is already filtered by `is_file`, so a DELETED test file cannot reach this: phpunit is handed paths, and one
+ * that is gone makes it refuse the whole run rather than skip the file.
+ */
+foreach ($allChanged as $changedPath) {
+    if (str_starts_with($changedPath, 'tests/') && str_ends_with($changedPath, 'Test.php')) {
+        $hits[$changedPath]['the change itself'] = true;
+    }
+}
+
 ksort($hits);
 
 echo 'Changed: ' . implode(', ', $allChanged) . "\n";

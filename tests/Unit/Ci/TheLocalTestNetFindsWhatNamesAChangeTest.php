@@ -723,6 +723,63 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
             'the bare top-level `app` is a needle again, which selects 125 test files for any change under app/ because the word is also '
                 . 'a config key, a disk name and a role name here',
         );
+
+        /*
+         * And the fixture ITSELF stays out of the printed command. Round 25-U put the change's own test files into the answer, and the
+         * first thing that tried was a `tests/` prefix with no `Test.php` suffix -- which puts a changed SUPPORT file in the command,
+         * where phpunit answers `Class BuildsStorefrontAddressSchema cannot be found`, runs ZERO tests and exits 0. That is the defect
+         * of 2026-12-12 reintroduced from the other end, and dropping the suffix check left all seventeen cases green, so nothing held
+         * it. This does.
+         */
+        $this->assertStringNotContainsString(
+            self::A_FIXTURE_THE_CENSUSES_MEASURE,
+            $this->theFileListCommandIn($named['output']),
+            'a changed support file is in the command the net prints, and phpunit answers `cannot be found`, runs nothing and exits 0',
+        );
+    }
+
+    /** The command a session copies, as opposed to the table it reads: the first printed `phpunit` line that names test files. */
+    private function theFileListCommandIn(string $output): string
+    {
+        foreach (explode("\n", $output) as $line) {
+            if (str_contains($line, './vendor/bin/phpunit ') && str_contains($line, 'Test.php')) {
+                return $line;
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * The change's own test file is IN the answer, which until round 25-U it never was.
+     *
+     * Measured that day: the net for `tests/Feature/Catalogue/OnePriceWriteTouchesOneRowTest.php` printed twenty-five test files and
+     * not that one, so a session that ran the printed command and nothing else did not run the test it had just written. That is a net
+     * narrower than the change, which is the defect this tool exists for, in the one place nobody thought to look -- and the case above
+     * shows why it was missed: a change that is only a test file WAS answered, with the three guards whose generators read `tests`, and
+     * an answer that is not empty reads as an answer.
+     *
+     * Both halves are asserted: the file in the table with its reason, and the file inside the phpunit command, because the command is
+     * what a session copies and the table is only what it reads.
+     */
+    public function test_a_changed_test_file_is_in_the_command_the_net_prints(): void
+    {
+        $answer = $this->net(self::THE_NULLABILITY_CENSUS);
+
+        $this->assertContains(
+            'the change itself',
+            $this->reasonsIn($answer['output'])[self::THE_NULLABILITY_CENSUS] ?? [],
+            "the net does not put a changed test file in its own table:\n" . $answer['output'],
+        );
+
+        $printed = $this->theFileListCommandIn($answer['output']);
+
+        $this->assertNotSame('', $printed, "the net printed no file-list command at all:\n" . $answer['output']);
+        $this->assertStringContainsString(
+            self::THE_NULLABILITY_CENSUS,
+            $printed,
+            "the command the net prints leaves out the test file the change is:\n" . $printed,
+        );
     }
 
     public function test_the_net_warns_that_an_empty_run_still_exits_zero(): void
