@@ -382,6 +382,20 @@ $out[] = 'that sentence was false when it was written, and that the run the row 
 $out[] = 'disprove it. It was corrected and raised to MET, which is why the criteria not MET are ' . $notMet . ' and not 186. No criterion of list B';
 $out[] = 'turned out to have code left in it, and the blocked list\'s `closable by code` table is empty again.';
 
+$out[] = '';
+$out[] = '**List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it';
+$out[] = 'stayed CODED on "ten undecided scopes, which no run can decide", and the register it is read from had FOUR of those the day that was';
+$out[] = 'written, not ten, and has had none since the day after, when `8fcf0495` decided all four. It was raised to MET, which is why list D is';
+$out[] = $listD . '. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a';
+$out[] = 'FIXTURE was rendered, while its own verdict waits on a device run, and it is filed as a device now. Six (`e:28`, `e:48`, `e:49`,';
+$out[] = '`e:375`, `e:438`, `j:426`) stay where they are and genuinely need a disposable copy of the real database -- and each ALSO waits first on';
+$out[] = 'the owner listing a market, or on E-01 or E-07, so the blocked list now names them for the one consolidated owner-decision report. The';
+$out[] = 'other twenty are correctly filed, and two of them have a CODE half their own text names: `m:998` and `m:1152` say "there is neither a';
+$out[] = 'guard nor a record", and the guard is this repository\'s to write while only the administrator can supply the record. Measured on';
+$out[] = '2026-12-18: no workflow in either file runs a migration, all nine `DB_HOST` values are `127.0.0.1`, no workflow names a secret at all,';
+$out[] = '`scripts/deploy/deploy.php` says of itself that it "does not run migrations" and no file under `scripts/deploy/` mentions one, and no';
+$out[] = 'composer script runs one -- and nothing in the suite asserts any of it. That is the next code task, and it is on the board.';
+
 if ($gone > 0) {
     $out[] = '';
     $out[] = '**Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch';

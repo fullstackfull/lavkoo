@@ -1,53 +1,53 @@
 {
-  "as_of": "2026-12-17",
-  "read_at": "2026-12-17T22:40Z",
-  "repositories": [
-    {
-      "name": "fullstackfull/lavkoo",
-      "role": "backend, admin, website, the planning documents",
-      "main": "1684e835",
-      "main_merged": "round 23, pull request 232, 2026-12-16T23:17:58Z",
-      "working_branch": "claude/r23-citations-and-the-blocked-list-grouping",
-      "working_head": "b012085f",
-      "open_pull_requests": 0,
-      "ci": "run 50153976545 on 3533e6a3 CONCLUDED SUCCESS. Run 50175046553 on b012085f, the head this page is generated from, was pending at the read. Two older dispatches sit behind it: 50168262897 on e65fa308, queued and now two commits stale, and 50173176371 on 8014cda6, which ended `cancelled` the moment 50175046553 was dispatched -- a new dispatch cancels the backend run in flight, so a run has to be read to a conclusion before the next push is dispatched."
-    },
-    {
-      "name": "fullstackfull/lavkooapp",
-      "role": "customer Flutter app",
-      "main": "5389391d",
-      "main_merged": "round 19, pull request 35, 2026-12-09T01:20:09Z",
-      "working_branch": "claude/adoring-davinci-xtmecg",
-      "working_head": "24422d69",
-      "open_pull_requests": 0,
-      "ci": "run 50168171344 on 24422d69 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all six jobs green (formatting of the changed files, storefront-header with every named step, analyze-whole-project \"no finding added\", the secret scan, and the whole suite in both settings of the flag — storefronts off +1345 ~130, on +1419 ~56, 0 failed). All four cases of test/release_version_test.dart are named and passing inside the \"Test storefront\" step (710 passed, 33 skipped). This container has no flutter or dart binary, so this repository’s own CI is the only verification a Dart change gets."
-    },
-    {
-      "name": "fullstackfull/lavkooappseller",
-      "role": "seller Flutter app, and GCC-20 super admin",
-      "main": "f6c402b5",
-      "main_merged": "round 19, pull request 29, 2026-12-09T01:20:19Z",
-      "working_branch": "claude/adoring-davinci-xtmecg",
-      "working_head": "fa520736",
-      "open_pull_requests": 0,
-      "ci": "run 50167059414 on fa520736 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all five jobs green (analyze-and-test, \"No analyzer finding added\", \"No secret or personal data added\", \"The whole suite with storefronts on\", build-android), the full flutter test ending 2214 passed, 2 skipped, 0 failed, and all seven cases of test/app_version_gate_test.dart named and passing. Run 48203974931 on main (f6c402b5) concluded success, so the three comments in ci.yml that called the full run red for that file were stale, and this change corrects them."
-    }
-  ],
-  "next_actions": [
-    "CORRECTED 2026-12-17, after re-auditing the three criteria the previous action 2 called half-code. None of them has a code half left. I1-15's remaining clause carries a written prohibition against closing it as a test gap, because a table joining campaigns to coupons decides whose money a campaign spends. G-16's two clauses are a migration over stored live credentials (DR-1/DR-2) and the unanswered G1-13, whether a gateway belongs to a market. A1-13's surface (3) was already built in ProcessProviderEvent and its surface (4) was measured as needing no binding, leaving only I2-09.0 and I2-09.1. So the next action is not code: it is the one consolidated owner-decision report section 7 of the completion directive asks for.",
-    "Read backend run 50189377333 (b465effb) to a conclusion and cite what it proves, then dispatch on the branch head. Run 50168262897 (e65fa308) concluded success on 2026-12-17, 59 jobs green and 5 skipped; 50175046553 (b012085f) was still queued on a head two commits old when 50189377333 was dispatched over it, and a dispatch cancels the backend run in flight, so no run on a current head was lost.",
-    "Re-audit list D's 28 criteria filed as waiting on production data or the deployed schema, the way list B was read on 2026-12-18. That reading found one row of nineteen standing on a reason the run it cites had already refuted, and `d:143` went straight to MET for it. A row whose stated reason the code or a run has already answered is the cheapest kind of criterion there is to close, and nothing but opening each row finds one.",
-    "Carry the open rows of board cards 360 and 361 into the owner-decision report rather than inventing a wording: five sentences across the two resolve in no locale, and what they should say is the reader's call."
-  ],
-  "owner_decisions_pending": [
-    "The balance authority (E-01): which of a market account or the customer row is the authority for a WRITE. One answer unblocks 6 MISSING criteria and the 8 wallet-currency cells.",
-    "The 23 P0 security rows of 222: each closed by a named change, or accepted in DEFERRED_RISKS.md with a date and a reason.",
-    "The 33 remaining Arabic wordings and the five sentences of board cards 360 and 361: wording is the reader's call, not a branch's.",
-    "The live app-version floor and the store numbers. The 2026-11-23 decision is CARRIED OUT in code -- the customer ships 16.2.1+49 and the seller 16.2.2+7, both clearing the 14.1 the backend seeds -- but three things are still only the owner’s: the live `user_app_version_control` and `seller_app_version_control` of production (reading them is a production read), the store build numbers, and whether to publish either build. Nothing is submitted to a store from here.",
-    "The invoice series format and the moment a number is assigned (D1-03): a legal and fiscal shape, which code refuses to invent.",
-    "The canonical Saudi URL form (B-18): whether the Saudi root stays at / or redirects to /sa.",
-    "Whether the auction add-on is in scope for the six markets, or its source joins this repository (B-01, E-12).",
-    "A staging host, production ancestry, the characterization baseline, an external error sink: the four launch gates of G0 that no code closes.",
-    "The five technical questions the 2026-12-17 re-audit found standing behind MISSING criteria, each now named with its code half measured and nothing left to build: I2-09.0 (whether a point-of-sale sale is a storefront sale) and I2-09.1 (whether a stopped storefront stops a marketplace dispatch), which are all that keeps A1-13 open; G1-13 (whether a payment gateway belongs to a market), which is half of G-16; DR-1/DR-2 (encrypting stored live credentials at rest, a migration over production secrets), which is the other half; and I1-15's campaign-to-coupon join, which decides whose money a campaign spends and whose own note forbids closing it as a test gap."
-  ]
+    "as_of": "2026-12-17",
+    "read_at": "2026-12-17T22:40Z",
+    "repositories": [
+        {
+            "name": "fullstackfull/lavkoo",
+            "role": "backend, admin, website, the planning documents",
+            "main": "1684e835",
+            "main_merged": "round 23, pull request 232, 2026-12-16T23:17:58Z",
+            "working_branch": "claude/r23-citations-and-the-blocked-list-grouping",
+            "working_head": "b012085f",
+            "open_pull_requests": 0,
+            "ci": "run 50153976545 on 3533e6a3 CONCLUDED SUCCESS. Run 50175046553 on b012085f, the head this page is generated from, was pending at the read. Two older dispatches sit behind it: 50168262897 on e65fa308, queued and now two commits stale, and 50173176371 on 8014cda6, which ended `cancelled` the moment 50175046553 was dispatched -- a new dispatch cancels the backend run in flight, so a run has to be read to a conclusion before the next push is dispatched."
+        },
+        {
+            "name": "fullstackfull/lavkooapp",
+            "role": "customer Flutter app",
+            "main": "5389391d",
+            "main_merged": "round 19, pull request 35, 2026-12-09T01:20:09Z",
+            "working_branch": "claude/adoring-davinci-xtmecg",
+            "working_head": "24422d69",
+            "open_pull_requests": 0,
+            "ci": "run 50168171344 on 24422d69 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all six jobs green (formatting of the changed files, storefront-header with every named step, analyze-whole-project \"no finding added\", the secret scan, and the whole suite in both settings of the flag — storefronts off +1345 ~130, on +1419 ~56, 0 failed). All four cases of test/release_version_test.dart are named and passing inside the \"Test storefront\" step (710 passed, 33 skipped). This container has no flutter or dart binary, so this repository’s own CI is the only verification a Dart change gets."
+        },
+        {
+            "name": "fullstackfull/lavkooappseller",
+            "role": "seller Flutter app, and GCC-20 super admin",
+            "main": "f6c402b5",
+            "main_merged": "round 19, pull request 29, 2026-12-09T01:20:19Z",
+            "working_branch": "claude/adoring-davinci-xtmecg",
+            "working_head": "fa520736",
+            "open_pull_requests": 0,
+            "ci": "run 50167059414 on fa520736 CONCLUDED SUCCESS, read per job and per step on 2026-12-17: all five jobs green (analyze-and-test, \"No analyzer finding added\", \"No secret or personal data added\", \"The whole suite with storefronts on\", build-android), the full flutter test ending 2214 passed, 2 skipped, 0 failed, and all seven cases of test/app_version_gate_test.dart named and passing. Run 48203974931 on main (f6c402b5) concluded success, so the three comments in ci.yml that called the full run red for that file were stale, and this change corrects them."
+        }
+    ],
+    "next_actions": [
+        "CORRECTED 2026-12-17, after re-auditing the three criteria the previous action 2 called half-code. None of them has a code half left. I1-15's remaining clause carries a written prohibition against closing it as a test gap, because a table joining campaigns to coupons decides whose money a campaign spends. G-16's two clauses are a migration over stored live credentials (DR-1/DR-2) and the unanswered G1-13, whether a gateway belongs to a market. A1-13's surface (3) was already built in ProcessProviderEvent and its surface (4) was measured as needing no binding, leaving only I2-09.0 and I2-09.1. So the next action is not code: it is the one consolidated owner-decision report section 7 of the completion directive asks for.",
+        "Read a run to a conclusion before dispatching another. As of 00:38 UTC on 2026-12-18 two dispatches are waiting with no job allocated at all: 50189377333 on `b465effb` has been `pending` since 00:07 and 50175046553 on `b012085f` `queued` since 22:39 the day before. The last run that concluded is 50168262897 on `e65fa308`, `success`, 59 green and 5 skipped. A dispatch while two are waiting buys nothing and can cancel the one in front of it, so the branch's own proof waits on GitHub's runners rather than on work here.",
+        "Write the guard `m:998` and `m:1152` name. Reading list D on 2026-12-18 found their own words saying what is missing -- \"there is neither a guard nor a record, which is what the criterion asks\" -- and the guard half is this repository's to write. Measured the same day: no workflow in either of the two files runs a migration, all nine `DB_HOST` values are `127.0.0.1` service containers, no workflow names a secret at all, `scripts/deploy/deploy.php` says of itself that it \"does not run migrations\" and no file under `scripts/deploy/` mentions one, and no composer script runs one. Nothing in the suite asserts any of that, so the repository's half of \"no migration is created and run on live data\" rests on a reading nobody repeats. A guard makes it mechanical and standing; the record of what was typed on the live server stays the administrator's, so the rows move to CODED, not MET.",
+        "Read the 12 criteria of `a switch that ships off, or a migration not run` the way lists B and D were read. Two readings in two days each found one row standing on a reason the code or a run had already answered -- `d:143` and `m:979`, both raised to MET -- and a class whose rows say \"ships off\" is where a switch that has since been given a screen, or a migration that has since been written, would hide. Board cards 360 and 361 (five sentences that resolve in no locale) still belong in the owner-decision report, not in a wording a session invents."
+    ],
+    "owner_decisions_pending": [
+        "The balance authority (E-01): which of a market account or the customer row is the authority for a WRITE. One answer unblocks 6 MISSING criteria and the 8 wallet-currency cells.",
+        "The 23 P0 security rows of 222: each closed by a named change, or accepted in DEFERRED_RISKS.md with a date and a reason.",
+        "The 33 remaining Arabic wordings and the five sentences of board cards 360 and 361: wording is the reader's call, not a branch's.",
+        "The live app-version floor and the store numbers. The 2026-11-23 decision is CARRIED OUT in code -- the customer ships 16.2.1+49 and the seller 16.2.2+7, both clearing the 14.1 the backend seeds -- but three things are still only the owner’s: the live `user_app_version_control` and `seller_app_version_control` of production (reading them is a production read), the store build numbers, and whether to publish either build. Nothing is submitted to a store from here.",
+        "The invoice series format and the moment a number is assigned (D1-03): a legal and fiscal shape, which code refuses to invent.",
+        "The canonical Saudi URL form (B-18): whether the Saudi root stays at / or redirects to /sa.",
+        "Whether the auction add-on is in scope for the six markets, or its source joins this repository (B-01, E-12).",
+        "A staging host, production ancestry, the characterization baseline, an external error sink: the four launch gates of G0 that no code closes.",
+        "The five technical questions the 2026-12-17 re-audit found standing behind MISSING criteria, each now named with its code half measured and nothing left to build: I2-09.0 (whether a point-of-sale sale is a storefront sale) and I2-09.1 (whether a stopped storefront stops a marketplace dispatch), which are all that keeps A1-13 open; G1-13 (whether a payment gateway belongs to a market), which is half of G-16; DR-1/DR-2 (encrypting stored live credentials at rest, a migration over production secrets), which is the other half; and I1-15's campaign-to-coupon join, which decides whose money a campaign spends and whose own note forbids closing it as a test gap."
+    ]
 }

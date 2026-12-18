@@ -30,6 +30,7 @@
  *   --check             write nothing, exit 1 when the committed list is not what this would write
  *   --closable-by-code  print the CLOSABLE_BY_CODE table as JSON, for the guard to read exactly
  *   --read-rather-than-matched  print the READ_RATHER_THAN_MATCHED table as JSON, for the same reason
+ *   --also-waits-on-an-owner-decision  print the rows whose class is right and whose first dependency is a decision
  *   --emptied-on        print the day a reading emptied that table, or nothing while it still has entries
  */
 
@@ -116,14 +117,53 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * `d:143` was the seventh, and it is not here: the reading that put it here found its standing reason refuted by the run the row itself
  * cites, so the ROW was corrected and raised to MET instead. The table below records that in full. A criterion whose text is wrong is
  * corrected; only a criterion whose text is right and whose first matching phrase is not its blocker belongs in this table.
+ *
+ * **2026-12-18, the second reading: list D's 28 rows, one by one.** The 19 of list B had been read the same way the day before, so the
+ * rows filed as waiting on `production data, or a schema only the deployed install has` were read next. The reading found ONE row whose
+ * matched phrase is not a blocker at all: `i:659` matched `real database` inside a parenthetical that says how a FIXTURE was rendered
+ * (`rendered by tests/Feature/CustomerApi/AnswerShapesTest in this repository against a real database and engine`), while the row's own
+ * verdict says what it waits on -- the splash pumped or a device run -- so it is filed here as a device. It found ONE row standing on a
+ * reason already answered: `m:979`, raised to MET, whose "ten undecided scopes" were four when the sentence was written and have been zero
+ * since the day after. It found SIX rows (`e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `j:426`) whose production dependency is real but
+ * second: each waits first on the owner listing a market, or on E-01/E-07, and each says so in its own words. They are NOT moved, because
+ * a disposable copy of the real database is genuinely among what they need and this table is for a phrase that is not a blocker, not for
+ * a blocker that is one of two. The consolidated owner-decision report is where they have to appear, and `buildList()` names them for it.
+ * The other twenty are correctly filed, and two of them -- `m:998` and `m:1152` -- have a CODE half their own text names: "there is
+ * neither a guard nor a record, which is what the criterion asks". The guard is this repository's to write; the record is the
+ * administrator's. That is the finding this reading was for.
  */
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
     'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
     'g:297' => ["a decision that is the owner's", "WHAT IS LEFT IS NOT CODE: 'large refund' needs the owner's THRESHOLD"],
+    'i:659' => [
+        'a device, an app store or a signed build',
+        'Closing clause 1 behaviourally needs the splash pumped or a device run, and neither has happened.',
+    ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
     'm:1015' => ['a human reviewer (legal, accounting, translation)', 'a legal reading nobody has given'],
+];
+
+/**
+ * Rows whose class above is RIGHT and which wait first on a decision of the owner's all the same, as `axis:line` => the sentence of the
+ * criterion that says so.
+ *
+ * These are not corrections and nothing is reclassified by them. Six criteria of `production data, or a schema only the deployed install
+ * has` genuinely need a disposable copy of the real database -- the GCC-15 backfill is rehearsed on one -- and they ALSO need the owner
+ * to list a market, or to settle E-01 or E-07, before the rehearsal has a subject. `READ_RATHER_THAN_MATCHED` is for a phrase that is not
+ * a blocker; this is for a blocker that is one of two, and the difference matters because the class answers "what has to move first" while
+ * the consolidated owner-decision report has to hold EVERY criterion that hangs off a decision, wherever the list files it. The list names
+ * them so that report can pick them up, and `TheBlockedListIsWhatItsToolProducesTest` holds each to its own sentence: the day a row stops
+ * saying this, the entry fails rather than quietly standing.
+ */
+const ALSO_WAITS_ON_AN_OWNER_DECISION = [
+    'e:28' => "neither of which a run touches: `writes_for` ships EMPTY, and listing a market needs the backfill rehearsed on a disposable copy of the real database, which is the owner's separate authorisation",
+    'e:48' => "`writes_for` ships EMPTY, and listing a market needs the backfill rehearsal, which is the owner's separate authorisation. No CI job has read this head yet",
+    'e:49' => "listing a market is the owner",
+    'e:375' => "It is a financial decision with three costed options, not a coding task, and no session will choose it",
+    'e:438' => "which is the owner's separate authorisation",
+    'j:426' => "the thing to put to the owner is E-07, not a branch",
 ];
 
 /** How much of a criterion's headline the list prints, so it stays readable at a glance. */
@@ -276,6 +316,12 @@ function buildList(): string
         . "twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not\n"
         . "MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.\n\n",
         count(READ_RATHER_THAN_MATCHED),
+    );
+    $out .= sprintf(
+        "%d more are filed under a class that IS right and wait first on a decision of the owner's all the same -- %s. Each says so in\n"
+        . "its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.\n\n",
+        count(ALSO_WAITS_ON_AN_OWNER_DECISION),
+        implode(', ', array_map(static fn (string $id): string => '`' . $id . '`', array_keys(ALSO_WAITS_ON_AN_OWNER_DECISION))),
     );
     $out .= sprintf("**%d criteria are not MET.**\n\n", $total);
 
@@ -430,6 +476,30 @@ if (in_array('--read-rather-than-matched', $argv, true)) {
             'read' => $read,
             'sentence' => $sentence,
             'pattern_class' => $where === '' ? null : patternClassOf($criteria[$where]),
+        ];
+    }
+
+    echo json_encode($table, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
+
+    exit(0);
+}
+
+if (in_array('--also-waits-on-an-owner-decision', $argv, true)) {
+    // For the guard, with the class the row is ACTUALLY filed under, so an entry cannot sit on a row the owner class already holds: that
+    // would make the note redundant rather than true, and the guard says so.
+    $criteria = unmetCriteria();
+    $table = [];
+
+    foreach (ALSO_WAITS_ON_AN_OWNER_DECISION as $id => $sentence) {
+        $where = array_key_first(array_filter(
+            $criteria,
+            static fn (string $location): bool => shortIdOf($location) === $id,
+            ARRAY_FILTER_USE_KEY,
+        ) ?: ['' => '']);
+
+        $table[$id] = [
+            'sentence' => $sentence,
+            'class' => $where === '' ? null : classOf($where, $criteria[$where]),
         ];
     }
 

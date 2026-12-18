@@ -9,7 +9,7 @@ use Tests\Support\WalksTheDocsHub;
  * `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md` is the owner's short answer to "what is left that a session cannot do" -- every criterion of the
  * tracker that is not MET, filed by what its own text says it waits on. Asked for in the round-23 instruction, point 8.
  *
- * Four things can go wrong with such a list, and this guards each:
+ * Five things can go wrong with such a list, and this guards each:
  *
  *  - **It goes stale.** A criterion raised to MET, or a new one written, changes what the list should say and nothing would notice. So the
  *    list is GENERATED and this runs the generator in `--check` mode. The project has been bitten by exactly this twice:
@@ -22,6 +22,10 @@ use Tests\Support\WalksTheDocsHub;
  *    and not from the sentence that says why the row is not MET. Each entry carries that sentence, so each can go stale three ways: the
  *    criterion can be raised to MET, the sentence can be edited out of it, and the patterns can be taught the phrase, which makes the
  *    entry unnecessary. All three fail here.
+ *  - **Its note on what ALSO waits on a decision rots.** `ALSO_WAITS_ON_AN_OWNER_DECISION` names the criteria whose class is right and
+ *    which wait first on a decision all the same, so the consolidated owner-decision report can find them wherever the list files them.
+ *    Each carries the sentence that says so, and the entry is worth nothing once the row stops saying it or is moved into the owner class
+ *    itself, where the list already says it. Both fail here.
  *  - **Nobody reads it.** A register is only a register if a reader arriving at the hub gets to it, which is the rule
  *    {@see DeferredRiskRegisterIsReachableTest} states and applies to the deferred risks.
  *
@@ -171,6 +175,53 @@ class TheBlockedListIsWhatItsToolProducesTest extends TestCase
         }
     }
 
+    /**
+     * The fifth thing: a row noted as ALSO waiting on a decision stops saying so, or the list moves it into the owner class itself.
+     *
+     * The note exists so the consolidated owner-decision report can find the criteria that hang off a decision but are filed elsewhere,
+     * and it is only worth anything while each row still says, in its own words, that a decision comes first. Two ways it rots: the row is
+     * rewritten and the quoted sentence goes, or the row is reclassified into `a decision that is the owner's`, after which the note adds
+     * nothing because the list already says it.
+     */
+    public function test_every_row_that_also_waits_on_a_decision_still_says_so_in_its_own_words(): void
+    {
+        $states = $this->criterionStates();
+        $lines = $this->criterionLines();
+        $table = $this->alsoWaitsOnADecision();
+
+        $this->assertNotSame([], $table, 'the tool printed no such rows at all, so every case below would pass vacuously');
+
+        foreach ($table as $id => $entry) {
+            $this->assertArrayHasKey(
+                $id,
+                $states,
+                "`{$id}` is noted as also waiting on a decision and no criterion is at that line at all. The id has drifted: read the axis "
+                . 'file, find the criterion the note was written for, and correct the id in ' . self::TOOL,
+            );
+
+            $this->assertNotSame(
+                'MET',
+                $states[$id],
+                "`{$id}` is noted as also waiting on a decision and that criterion is now MET, so the blocked list does not carry it. "
+                . 'Remove the entry from ALSO_WAITS_ON_AN_OWNER_DECISION in ' . self::TOOL,
+            );
+
+            $this->assertStringContainsString(
+                $entry['sentence'],
+                $lines[$id],
+                "the note on `{$id}` quotes a sentence that criterion no longer carries, so the evidence that a decision comes first is "
+                . 'gone. Read the criterion again: either the quote needs correcting to what it now says, or the whole entry does',
+            );
+
+            $this->assertNotSame(
+                "a decision that is the owner's",
+                $entry['class'],
+                "`{$id}` is now filed under the owner class itself, so the note repeats what the list already says. Remove the entry from "
+                . 'ALSO_WAITS_ON_AN_OWNER_DECISION in ' . self::TOOL,
+            );
+        }
+    }
+
     public function test_the_list_is_reached_by_following_links_from_the_hub(): void
     {
         $reached = $this->documentsReachableFromTheHub();
@@ -262,6 +313,30 @@ class TheBlockedListIsWhatItsToolProducesTest extends TestCase
         $table = json_decode(implode("\n", $output), associative: true);
 
         $this->assertIsArray($table, 'the tool did not print its readings as JSON: ' . implode("\n", $output));
+
+        return $table;
+    }
+
+    /**
+     * The rows whose class is right and whose first dependency is a decision, asked of the tool, each with the class it is filed under.
+     *
+     * @return array<string, array{sentence: string, class: string|null}>
+     */
+    private function alsoWaitsOnADecision(): array
+    {
+        $command = sprintf(
+            '%s %s --also-waits-on-an-owner-decision 2>&1',
+            escapeshellarg(PHP_BINARY),
+            escapeshellarg($this->repositoryRoot() . '/' . self::TOOL),
+        );
+
+        exec($command, $output, $status);
+
+        $this->assertSame(0, $status, 'the tool would not print those rows: ' . implode("\n", $output));
+
+        $table = json_decode(implode("\n", $output), associative: true);
+
+        $this->assertIsArray($table, 'the tool did not print those rows as JSON: ' . implode("\n", $output));
 
         return $table;
     }

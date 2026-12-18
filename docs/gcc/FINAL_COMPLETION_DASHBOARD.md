@@ -16,7 +16,7 @@ two different states** and are two different sections here, which is that direct
 | figure | value | what it is counted from |
 |---|---|---|
 | **Code completion** | **95.6%** (1,697 of 1,775 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
-| **Proven by a passing test** | **89.6%** (1,590 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
+| **Proven by a passing test** | **89.6%** (1,591 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
 Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging
@@ -39,8 +39,8 @@ allowed to open a market, and that is the state this page reports.
 | **J** | Flutter customer app | 20 | 98 | 93 | 2 | 3 | 96.9% | 94.9% |
 | **K** | Flutter seller app | 23 | 104 | 92 | 4 | 8 | 92.3% | 88.5% |
 | **L** | GCC-20 super admin | 18 | 94 | 87 | 0 | 7 | 92.6% | 92.6% |
-| **M** | Security, tests and deployment | 63 | 316 | 258 | 34 | 24 | 92.4% | 81.6% |
-| | **total** | **359** | **1,775** | **1,590** | **107** | **78** | **95.6%** | **89.6%** |
+| **M** | Security, tests and deployment | 63 | 316 | 259 | 33 | 24 | 92.4% | 82.0% |
+| | **total** | **359** | **1,775** | **1,591** | **106** | **78** | **95.6%** | **89.6%** |
 
 The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 87 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
 the balance-authority decision of section 7.
@@ -48,7 +48,7 @@ A requirement count is not a criterion count: one requirement holds several crit
 
 ## 3. The four lists the directive asks for
 
-Of the 1,775 criteria, 1,590 are MET and **185 are not**. Those 185 are classified by what their own text says
+Of the 1,775 criteria, 1,591 are MET and **184 are not**. Those 184 are classified by what their own text says
 blocks them, in `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md`, which `build_blocked_list.php` generates and a guard test pins. This page
 reads that classification rather than making a second one, because two tools judging the same lines would disagree and then neither
 could be believed.
@@ -58,10 +58,10 @@ could be believed.
 | **A — remaining development** | work in one of our own three repositories (7), and the criteria whose text names no blocker of any kind (16), which are UNREAD and not the same as actionable | **23** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (12) | **12** |
 | **C — owner decisions** | a decision that is the owner's (85), a human reviewer in law, accounting or translation (12) | **97** |
-| **D — launch and operations** | production data or the deployed schema (28), a staging or pilot host (5), a device or an app store (5), the source of an add-on this repository does not hold (6) | **44** |
-| | **the four lists** | **176** |
+| **D — launch and operations** | production data or the deployed schema (26), a staging or pilot host (5), a device or an app store (6), the source of an add-on this repository does not hold (6) | **43** |
+| | **the four lists** | **175** |
 | *in no list* | criteria whose SUBJECT no longer exists: the conflicts, merge order, stacked bases and read CI state of a set of open pull requests that is now empty in all three repositories (9). No work of any kind closes these | **9** |
-| | **total not MET** | **185** |
+| | **total not MET** | **184** |
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
@@ -75,8 +75,21 @@ refund with who may be a second approver (`g:297`). One needs a second market wi
 the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
 per-row decimal places are "still read from the platform setting at print time", which "no run can close" -- and reading the CODE showed
 that sentence was false when it was written, and that the run the row itself cites had already run green on the three tests that
-disprove it. It was corrected and raised to MET, which is why the criteria not MET are 185 and not 186. No criterion of list B
+disprove it. It was corrected and raised to MET, which is why the criteria not MET are 184 and not 186. No criterion of list B
 turned out to have code left in it, and the blocked list's `closable by code` table is empty again.
+
+**List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it
+stayed CODED on "ten undecided scopes, which no run can decide", and the register it is read from had FOUR of those the day that was
+written, not ten, and has had none since the day after, when `8fcf0495` decided all four. It was raised to MET, which is why list D is
+43. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a
+FIXTURE was rendered, while its own verdict waits on a device run, and it is filed as a device now. Six (`e:28`, `e:48`, `e:49`,
+`e:375`, `e:438`, `j:426`) stay where they are and genuinely need a disposable copy of the real database -- and each ALSO waits first on
+the owner listing a market, or on E-01 or E-07, so the blocked list now names them for the one consolidated owner-decision report. The
+other twenty are correctly filed, and two of them have a CODE half their own text names: `m:998` and `m:1152` say "there is neither a
+guard nor a record", and the guard is this repository's to write while only the administrator can supply the record. Measured on
+2026-12-18: no workflow in either file runs a migration, all nine `DB_HOST` values are `127.0.0.1`, no workflow names a secret at all,
+`scripts/deploy/deploy.php` says of itself that it "does not run migrations" and no file under `scripts/deploy/` mentions one, and no
+composer script runs one -- and nothing in the suite asserts any of it. That is the next code task, and it is on the board.
 
 **Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch
 readiness, and these 9 criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs
@@ -145,9 +158,9 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 8. The next 4 actions
 
 1. CORRECTED 2026-12-17, after re-auditing the three criteria the previous action 2 called half-code. None of them has a code half left. I1-15's remaining clause carries a written prohibition against closing it as a test gap, because a table joining campaigns to coupons decides whose money a campaign spends. G-16's two clauses are a migration over stored live credentials (DR-1/DR-2) and the unanswered G1-13, whether a gateway belongs to a market. A1-13's surface (3) was already built in ProcessProviderEvent and its surface (4) was measured as needing no binding, leaving only I2-09.0 and I2-09.1. So the next action is not code: it is the one consolidated owner-decision report section 7 of the completion directive asks for.
-2. Read backend run 50189377333 (b465effb) to a conclusion and cite what it proves, then dispatch on the branch head. Run 50168262897 (e65fa308) concluded success on 2026-12-17, 59 jobs green and 5 skipped; 50175046553 (b012085f) was still queued on a head two commits old when 50189377333 was dispatched over it, and a dispatch cancels the backend run in flight, so no run on a current head was lost.
-3. Re-audit list D's 28 criteria filed as waiting on production data or the deployed schema, the way list B was read on 2026-12-18. That reading found one row of nineteen standing on a reason the run it cites had already refuted, and `d:143` went straight to MET for it. A row whose stated reason the code or a run has already answered is the cheapest kind of criterion there is to close, and nothing but opening each row finds one.
-4. Carry the open rows of board cards 360 and 361 into the owner-decision report rather than inventing a wording: five sentences across the two resolve in no locale, and what they should say is the reader's call.
+2. Read a run to a conclusion before dispatching another. As of 00:38 UTC on 2026-12-18 two dispatches are waiting with no job allocated at all: 50189377333 on `b465effb` has been `pending` since 00:07 and 50175046553 on `b012085f` `queued` since 22:39 the day before. The last run that concluded is 50168262897 on `e65fa308`, `success`, 59 green and 5 skipped. A dispatch while two are waiting buys nothing and can cancel the one in front of it, so the branch's own proof waits on GitHub's runners rather than on work here.
+3. Write the guard `m:998` and `m:1152` name. Reading list D on 2026-12-18 found their own words saying what is missing -- "there is neither a guard nor a record, which is what the criterion asks" -- and the guard half is this repository's to write. Measured the same day: no workflow in either of the two files runs a migration, all nine `DB_HOST` values are `127.0.0.1` service containers, no workflow names a secret at all, `scripts/deploy/deploy.php` says of itself that it "does not run migrations" and no file under `scripts/deploy/` mentions one, and no composer script runs one. Nothing in the suite asserts any of that, so the repository's half of "no migration is created and run on live data" rests on a reading nobody repeats. A guard makes it mechanical and standing; the record of what was typed on the live server stays the administrator's, so the rows move to CODED, not MET.
+4. Read the 12 criteria of `a switch that ships off, or a migration not run` the way lists B and D were read. Two readings in two days each found one row standing on a reason the code or a run had already answered -- `d:143` and `m:979`, both raised to MET -- and a class whose rows say "ships off" is where a switch that has since been given a screen, or a migration that has since been written, would hide. Board cards 360 and 361 (five sentences that resolve in no locale) still belong in the owner-decision report, not in a wording a session invents.
 
 ## 9. What "development complete" would mean
 

@@ -10,8 +10,8 @@
 |---|---:|---:|
 | requirements | 359 | 359 |
 | acceptance criteria | 1,775 | 1,753 |
-| MET | 1,590 | 867 |
-| CODED | 107 | 377 |
+| MET | 1,591 | 867 |
+| CODED | 106 | 377 |
 
 So it no longer reproduces the published files, byte for byte or otherwise: **it rolls the tracker back four weeks, and it does so silently.** The sentence that used to stand here said it reproduced them, which is how one session came to run it and have to restore 16 files.
 
