@@ -29,6 +29,7 @@
  * Usage: php docs/gcc/tools/build_blocked_list.php [--check|--closable-by-code]
  *   --check             write nothing, exit 1 when the committed list is not what this would write
  *   --closable-by-code  print the CLOSABLE_BY_CODE table as JSON, for the guard to read exactly
+ *   --read-rather-than-matched  print the READ_RATHER_THAN_MATCHED table as JSON, for the same reason
  *   --emptied-on        print the day a reading emptied that table, or nothing while it still has entries
  */
 
@@ -87,6 +88,42 @@ const CLASSES = [
 
 const UNCLASSIFIED = 'nothing of the kinds above';
 
+/**
+ * The criteria whose class was READ rather than matched, as `axis:line` => [the class, the sentence of the criterion that decides it].
+ *
+ * **Why a table and not more patterns, 2026-12-18.** The classes above are tried against a criterion's WHOLE line, and these lines run to
+ * twelve thousand characters because every round appends what it measured. The first phrase that matches is therefore often a phrase from
+ * a test description rather than from the sentence that says why the row is not MET -- `ChannelOrderLandsInItsMarketTest, 7 cases: dormant
+ * with the switch off` is a list of cases, not a blocker. Two mechanical rules were tried and MEASURED before this table was written:
+ * classifying from the text after the row's last verdict marker (`CODED and not MET`, `WHY NOT MET`, `WHAT REMAINS`, six more) moved three
+ * rows and not one of the seven below, because a verdict is not always written after a marker; and refusing a match that sits inside a
+ * negated mention (`it cannot be built dormant`, `no dormant switch makes it safe`) caught two of the seven and sent both to
+ * `nothing of the kinds above`, which says a legal question is remaining development. Neither rule is in the tool: a rule that moves rows
+ * nobody has read is worse than a table of rows somebody has.
+ *
+ * So each entry below is a reading, and carries the criterion's own sentence as its evidence. `TheBlockedListIsWhatItsToolProducesTest`
+ * holds the table to that: the criterion must still be CODED or MISSING, the sentence must still be in it verbatim, and the pattern-only
+ * class must still DIFFER from the one here -- an entry that has become unnecessary fails until it is removed.
+ *
+ * **The seven, read on 2026-12-18 when list B -- the 19 criteria the dashboard filed as verification rather than development -- was
+ * re-audited criterion by criterion.** Twelve of the 19 say in their own words that a switch ships off or a migration has not run, and
+ * stay. These seven do not:
+ *  - `a:211`, `d:145`, `d:241` and `g:297` each name an answer only the owner can give -- an architectural key, a report's layout, what a
+ *    refund owes after a rate change, and what counts as a large refund plus who may be a second approver.
+ *  - `m:757` needs a second market with a shelf in a real installation, which is the deployed install and not a switch.
+ *  - `m:1015` needs a legal reading nobody has given, and says a dormant switch cannot stand in for one.
+ *  - `d:143` is the only one of the 19 with CODE left in it, and it goes to `nothing of the kinds above` with an entry in the table below.
+ */
+const READ_RATHER_THAN_MATCHED = [
+    'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
+    'd:143' => [UNCLASSIFIED, 'STAYS CODED on the FOURTH reason alone'],
+    'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
+    'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
+    'g:297' => ["a decision that is the owner's", "WHAT IS LEFT IS NOT CODE: 'large refund' needs the owner's THRESHOLD"],
+    'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
+    'm:1015' => ['a human reviewer (legal, accounting, translation)', 'a legal reading nobody has given'],
+];
+
 /** How much of a criterion's headline the list prints, so it stays readable at a glance. */
 const HEADLINE_LIMIT = 150;
 
@@ -119,6 +156,10 @@ const HEADLINE_LIMIT = 150;
  * this table -- and the day a reading finds one, it goes here with what it needs.
  */
 const CLOSABLE_BY_CODE = [
+    'd:143' => 'a print-time read of the per-row decimal places that asks the ORDER\'s own currency instead of the platform setting. The row '
+        . 'states this itself -- "STAYS CODED on the FOURTH reason alone, which no run can close: the per-row decimal places are still read '
+        . 'from the platform setting at print time" -- and names criterion 4 of its own card as where that is written. The currency rows '
+        . 'already carry their precision, so this is a reader and a switch, not a schema change. Entered 2026-12-18 by the reading of list B.',
 ];
 
 /**
@@ -129,7 +170,7 @@ const CLOSABLE_BY_CODE = [
  * and it is the difference that matters: a table emptied by accident, or by an id drifting, still fails, while one emptied by a reading
  * passes with a date a reader can check against the round that did the reading.
  */
-const NOTHING_LEFT_TO_CLOSE_BY_CODE = '2026-12-16';
+const NOTHING_LEFT_TO_CLOSE_BY_CODE = '';
 
 /**
  * Every criterion of the tracker that is not MET, as `axis-file.md:line` => the criterion's whole line.
@@ -151,8 +192,14 @@ function unmetCriteria(): array
     return $criteria;
 }
 
-/** Which class a criterion's own words put it in. */
-function classOf(string $criterion): string
+/** Which class a criterion's own words put it in, the reading first where one was recorded. */
+function classOf(string $where, string $criterion): string
+{
+    return READ_RATHER_THAN_MATCHED[shortIdOf($where)][0] ?? patternClassOf($criterion);
+}
+
+/** Which class the patterns alone put a criterion in, which the guard compares against every reading above. */
+function patternClassOf(string $criterion): string
 {
     foreach (CLASSES as $name => $pattern) {
         if (preg_match($pattern, $criterion)) {
@@ -205,7 +252,7 @@ function buildList(): string
     $byClass = array_fill_keys([...array_keys(CLASSES), UNCLASSIFIED], []);
 
     foreach (unmetCriteria() as $where => $criterion) {
-        $byClass[classOf($criterion)][$where] = headlineOf($criterion);
+        $byClass[classOf($where, $criterion)][$where] = headlineOf($criterion);
     }
 
     $total = array_sum(array_map('count', $byClass));
@@ -216,6 +263,12 @@ function buildList(): string
     $out .= "Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by what **its own text** says it waits on. The\n";
     $out .= "classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to\n";
     $out .= "move first. These are CRITERIA, not requirements: one requirement can hold several.\n\n";
+    $out .= sprintf(
+        "%d of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a\n"
+        . "twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not\n"
+        . "MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.\n\n",
+        count(READ_RATHER_THAN_MATCHED),
+    );
     $out .= sprintf("**%d criteria are not MET.**\n\n", $total);
 
     $out .= "| what it waits on | criteria |\n|---|---|\n";
@@ -262,6 +315,16 @@ function closableSection(array $unclassified): string
     }
 
     return $out;
+}
+
+/** The `axis:line` a tracker location shortens to, which is how both hand-held tables below name a criterion. */
+function shortIdOf(string $where): string
+{
+    [$file, $line] = explode(':', $where);
+
+    preg_match('/^axis-([a-m])-/', $file, $matches);
+
+    return ($matches[1] ?? '?') . ':' . $line;
 }
 
 /** The axis file a one-letter axis names. */
@@ -338,6 +401,31 @@ if (in_array('--emptied-on', $argv, true)) {
     // Printed as declared, NOT derived from whether the table is empty: the guard's job is to make the two agree, and a flag computed
     // from the table could never disagree with it.
     echo NOTHING_LEFT_TO_CLOSE_BY_CODE, "\n";
+
+    exit(0);
+}
+
+if (in_array('--read-rather-than-matched', $argv, true)) {
+    // For the guard, for the same reason: a table read out of this file's source is not the table the tool applied. Each entry carries the
+    // class the PATTERNS alone would give, worked out here rather than in the guard, so that the two cannot hold different patterns.
+    $criteria = unmetCriteria();
+    $table = [];
+
+    foreach (READ_RATHER_THAN_MATCHED as $id => [$read, $sentence]) {
+        $where = array_key_first(array_filter(
+            $criteria,
+            static fn (string $location): bool => shortIdOf($location) === $id,
+            ARRAY_FILTER_USE_KEY,
+        ) ?: ['' => '']);
+
+        $table[$id] = [
+            'read' => $read,
+            'sentence' => $sentence,
+            'pattern_class' => $where === '' ? null : patternClassOf($criteria[$where]),
+        ];
+    }
+
+    echo json_encode($table, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
 
     exit(0);
 }

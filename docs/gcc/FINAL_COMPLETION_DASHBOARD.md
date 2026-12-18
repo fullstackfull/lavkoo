@@ -55,10 +55,10 @@ could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (7), and the criteria whose text names no blocker of any kind (16), which are UNREAD and not the same as actionable | **23** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (19) | **19** |
-| **C — owner decisions** | a decision that is the owner's (81), a human reviewer in law, accounting or translation (11) | **92** |
-| **D — launch and operations** | production data or the deployed schema (27), a staging or pilot host (5), a device or an app store (5), the source of an add-on this repository does not hold (6) | **43** |
+| **A — remaining development** | work in one of our own three repositories (7), and the criteria whose text names no blocker of any kind (17), which are UNREAD and not the same as actionable | **24** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (12) | **12** |
+| **C — owner decisions** | a decision that is the owner's (85), a human reviewer in law, accounting or translation (12) | **97** |
+| **D — launch and operations** | production data or the deployed schema (28), a staging or pilot host (5), a device or an app store (5), the source of an add-on this repository does not hold (6) | **44** |
 | | **the four lists** | **177** |
 | *in no list* | criteria whose SUBJECT no longer exists: the conflicts, merge order, stacked bases and read CI state of a set of open pull requests that is now empty in all three repositories (9). No work of any kind closes these | **9** |
 | | **total not MET** | **186** |
@@ -67,12 +67,21 @@ could be believed.
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
 and that re-audit is a task on the board, not a figure on this page.
 
+**List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
+non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
+a switch ships off or a migration has not run, and stay, so list B is 12. Four name an answer only the owner can give -- an
+architectural key (`a:211`), a report's layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large
+refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is
+the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, is the only one of the 19 with CODE
+left in it: the per-row decimal places are still read from the platform setting at print time, and it is now the one entry in the
+blocked list's `closable by code` table, which a reading had left empty since 2026-12-16.
+
 **Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch
 readiness, and these 9 criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs
 conflict and over which files, the order to merge them bottom-up, the bases of each stack, the CI state read per head. All three
 repositories now have zero open pull requests (`docs/gcc/pull-request-landscape.json`, measured 2026-12-17), so there is nothing for
 those answers to be about, and no code, decision, host or device would change that. Until this reading they were counted as remaining
-development, because their sentences name the three repositories: list A read 32 and is 23.
+development, because their sentences name the three repositories: list A read 33 and is 24.
 They are left in the tracker rather than struck, because what each recorded was true when it was written.
 
 ## 4. The three repositories
@@ -134,14 +143,14 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 8. The next 4 actions
 
 1. CORRECTED 2026-12-17, after re-auditing the three criteria the previous action 2 called half-code. None of them has a code half left. I1-15's remaining clause carries a written prohibition against closing it as a test gap, because a table joining campaigns to coupons decides whose money a campaign spends. G-16's two clauses are a migration over stored live credentials (DR-1/DR-2) and the unanswered G1-13, whether a gateway belongs to a market. A1-13's surface (3) was already built in ProcessProviderEvent and its surface (4) was measured as needing no binding, leaving only I2-09.0 and I2-09.1. So the next action is not code: it is the one consolidated owner-decision report section 7 of the completion directive asks for.
-2. Read backend runs 50168262897 (e65fa308) and 50175046553 (b012085f) to a conclusion before dispatching the next one, because a new dispatch cancels the backend run in flight. Then dispatch on the branch head.
-3. Re-audit list B, the 19 criteria filed as verification rather than development, the same way lists A and C were re-audited. Those are the largest group left that is not the owner's, and a criterion filed as needing only a run is the cheapest kind to close.
+2. Read backend run 50189377333 (b465effb) to a conclusion and cite what it proves, then dispatch on the branch head. Run 50168262897 (e65fa308) concluded success on 2026-12-17, 59 jobs green and 5 skipped; 50175046553 (b012085f) was still queued on a head two commits old when 50189377333 was dispatched over it, and a dispatch cancels the backend run in flight, so no run on a current head was lost.
+3. Close `d:143`, the one entry the reading of list B put in the blocked list's `closable by code` table: a print-time read of the per-row decimal places that asks the order's own currency instead of the platform setting. It is the only code left in the 19 criteria that list B held, the currency rows already carry their precision, and the row names criterion 4 of its own card as where that is written.
 4. Carry the open rows of board cards 360 and 361 into the owner-decision report rather than inventing a wording: five sentences across the two resolve in no locale, and what they should say is the reader's call.
 
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 23 criteria, of which 16 are unread rather than known to be
-actionable, and list B is 19. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
+met today. What is left, in the terms of section 3: list A is 24 criteria, of which 17 are unread rather than known to be
+actionable, and list B is 12. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

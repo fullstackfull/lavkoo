@@ -7,28 +7,34 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
+7 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
+MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
+
 **186 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
 | a CI run reading a test already written | 0 |
 | the source of an add-on this repository does not hold | 6 |
-| production data, or a schema only the deployed install has | 27 |
-| a decision that is the owner's | 81 |
-| a human reviewer (legal, accounting, translation) | 11 |
+| production data, or a schema only the deployed install has | 28 |
+| a decision that is the owner's | 85 |
+| a human reviewer (legal, accounting, translation) | 12 |
 | a device, an app store or a signed build | 5 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 9 |
 | one of the two app repositories | 7 |
-| a switch that ships off, or a migration not run | 19 |
-| nothing of the kinds above | 16 |
+| a switch that ships off, or a migration not run | 12 |
+| nothing of the kinds above | 17 |
 | **total** | **186** |
 
-## Of those, closable by code — 0
+## Of those, closable by code — 1
 
 Read one by one rather than matched by a pattern. The rest of `nothing of the kinds above` is UNREAD, which is not the same
 as actionable.
 
+- `axis-d-orders-checkout-and-payments.md:143` — Orders, order lines and money rows store the currency code in force at placement
+  - needs: a print-time read of the per-row decimal places that asks the ORDER's own currency instead of the platform setting. The row states this itself -- "STAYS CODED on the FOURTH reason alone, which no run can close: the per-row decimal places are still read from the platform setting at print time" -- and names criterion 4 of its own card as where that is written. The currency rows already carry their precision, so this is a reader and a switch, not a schema change. Entered 2026-12-18 by the reading of list B.
 
 ## The owner's register, measured against the tracker
 
@@ -48,7 +54,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-i-marketing-policies-and-operations.md:386` — Arabic shows right-to-left and English left-to-right on the website and in the customer app
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 
-## production data, or a schema only the deployed install has — 27
+## production data, or a schema only the deployed install has — 28
 
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
 - `axis-a-six-country-base-and-customer-identity.md:466` — A duplicate e-mail or phone cannot be stored: a unique key exists, or a duplicate report proves none
@@ -69,6 +75,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:430` — Production changes use no direct SQL: only by-path data migrations and read-only SQL
 - `axis-m-security-tests-and-deployment.md:491` — Saudi behaviour is proven on a structure-only copy of the real Saudi schema
 - `axis-m-security-tests-and-deployment.md:686` — Regions, cities and a provider city mapping exist for the five other countries (the Saudi path stays as today)
+- `axis-m-security-tests-and-deployment.md:757` — Stock pools, publications and the own-warehouse authority are per country; two countries' accounts publishing one SKU never exceed each stock
 - `axis-m-security-tests-and-deployment.md:881` — A backfill marks historical orders, payments, wallet and loyalty rows with the Saudi storefront in batches, journalled, repeatable, verified by ...
 - `axis-m-security-tests-and-deployment.md:882` — Wallet, loyalty, order and payment totals reconcile to the ledger with zero unexplained difference
 - `axis-m-security-tests-and-deployment.md:883` — Each step can be rolled back and recovered, and the ALTER does not lock a large products table on MariaDB 11.4.2 (down() and runbook; measured on ...
@@ -78,8 +85,9 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 81
+## a decision that is the owner's — 85
 
+- `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:302` — Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
 - `axis-a-six-country-base-and-customer-identity.md:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storefront and carry an unsubscribe link
@@ -90,7 +98,9 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-c-inventory-and-fulfillment.md:353` — The Saudi account keeps today's values as explicit per-account defaults and its provider output stays byte for byte the same -- half of it is done ...
 - `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
 - `axis-d-orders-checkout-and-payments.md:144` — The unit of the stored amounts is explicit and equals the order currency
+- `axis-d-orders-checkout-and-payments.md:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default (**A LIVE MONEY-LABEL DEFECT FOUND AND FIXED ...
 - `axis-d-orders-checkout-and-payments.md:146` — KWD, BHD and OMR amounts keep three decimals through order, wallet and commission -- the **commission** half is now done and the **order** and ...
+- `axis-d-orders-checkout-and-payments.md:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
 - `axis-d-orders-checkout-and-payments.md:360` — A guest order, cart or address cannot be reached by knowing or guessing the guest id
 - `axis-d-orders-checkout-and-payments.md:383` — Order creators outside the storefront (admin, vendor, seller-app POS, marketplace dispatch, sales-channel webhooks, auction claim) apply a documented ...
 - `axis-d-orders-checkout-and-payments.md:424` — A return with a wrong HMAC, or success not 'true', marks nothing paid and runs the failure hook
@@ -112,6 +122,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-f-themes-and-brand.md:47` — A publish in AE does not clear SA's cached theme and does not wake SA's apps
 - `axis-g-admin-panel-and-staff-permissions.md:254` — The same employee holds module permissions per country (role A in KW, role B in SA) and each request uses the one of the data it touches
 - `axis-g-admin-panel-and-staff-permissions.md:255` — An employee is scoped by legal entity as well as by country and a request outside the entity is refused
+- `axis-g-admin-panel-and-staff-permissions.md:297` — A critical admin action (role or module change, staff-scope grant, credential change, store switch, large refund) asks for step-up or a typed reason ...
 - `axis-g-admin-panel-and-staff-permissions.md:342` — A restricted employee reaches only the gateway, channel, provider and Odoo settings of their countries or companies
 - `axis-h-shipping-and-integrations.md:105` — An address in each of the other five countries is checked against that country's regions, cities, postal code and phone format
 - `axis-h-shipping-and-integrations.md:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment -- the DUTY half is done and proven ...
@@ -162,7 +173,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
 - `axis-m-security-tests-and-deployment.md:1412` — A per-head CI table is published on GitHub and every head has a run
 
-## a human reviewer (legal, accounting, translation) — 11
+## a human reviewer (legal, accounting, translation) — 12
 
 - `axis-a-six-country-base-and-customer-identity.md:737` — Registration and the account page show and store the choices in the website and the app
 - `axis-e-wallets-loyalty-and-financial-records.md:119` — Each row carries storefront, legal entity and currency
@@ -175,6 +186,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:311` — Every Arabic string a pull request of lavkoo adds is on a native-reader list (docs/gcc/ARABIC_TEXT_FOR_REVIEW.md, generated by ...
 - `axis-m-security-tests-and-deployment.md:451` — The mapping from SEC id to the thing that closed it exists
 - `axis-m-security-tests-and-deployment.md:453` — The restricted annex is read by someone
+- `axis-m-security-tests-and-deployment.md:1015` — All of it is audited for SIX markets, not one
 
 ## a device, an app store or a signed build — 5
 
@@ -214,32 +226,26 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
 - `axis-m-security-tests-and-deployment.md:1303` — The lost verifiers finished and the checker is in the repository
 
-## a switch that ships off, or a migration not run — 19
+## a switch that ships off, or a migration not run — 12
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
-- `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:430` — An operator can switch each market on and off separately (PR 111 (gcc/p1-storefront-lifecycle, 7e19d284) keeps a state for each storefront in ...
-- `axis-d-orders-checkout-and-payments.md:143` — Orders, order lines and money rows store the currency code in force at placement
-- `axis-d-orders-checkout-and-payments.md:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default (**A LIVE MONEY-LABEL DEFECT FOUND AND FIXED ...
 - `axis-d-orders-checkout-and-payments.md:238` — The refund flow uses it, so that a refund is not re-converted at the refund-time rate
-- `axis-d-orders-checkout-and-payments.md:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
 - `axis-d-orders-checkout-and-payments.md:553` — An attempt keeps its account after the account is edited or disabled; verification, settlement and refund use that account
 - `axis-d-orders-checkout-and-payments.md:637` — Paymob: a return is accepted only after the provider confirms it and amount, currency and reference match the stored payment
 - `axis-e-wallets-loyalty-and-financial-records.md:415` — A ledger chain and a settlement are keyed by seller, legal entity and currency
 - `axis-f-themes-and-brand.md:71` — Web and app can be published separately for one storefront
-- `axis-g-admin-panel-and-staff-permissions.md:297` — A critical admin action (role or module change, staff-scope grant, credential change, store switch, large refund) asks for step-up or a typed reason ...
 - `axis-g-admin-panel-and-staff-permissions.md:298` — Withdrawal and payout approvals, wallet adjustments and coupon changes are checked against the employee's country or entity
 - `axis-h-shipping-and-integrations.md:751` — The store's categories map to each channel's categories per
 - `axis-h-shipping-and-integrations.md:752` — The store's brands map to each channel's brand ids per
 - `axis-h-shipping-and-integrations.md:753` — Product type is chosen from the channel's own list, not typed per draft
-- `axis-m-security-tests-and-deployment.md:757` — Stock pools, publications and the own-warehouse authority are per country; two countries' accounts publishing one SKU never exceed each stock
 - `axis-m-security-tests-and-deployment.md:758` — Channel orders land in the right country's inventory and follow the sale rule
-- `axis-m-security-tests-and-deployment.md:1015` — All of it is audited for SIX markets, not one
 
-## nothing of the kinds above — 16
+## nothing of the kinds above — 17
 
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
 - `axis-b-catalogue-and-products.md:52` — Every price writer (admin, seller v2/v3, bulk price job, automation, import) changes only the row it names
+- `axis-d-orders-checkout-and-payments.md:143` — Orders, order lines and money rows store the currency code in force at placement
 - `axis-g-admin-panel-and-staff-permissions.md:341` — Legacy gateway and SMS credentials are masked in the admin form and encrypted at rest
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
 - `axis-i-marketing-policies-and-operations.md:137` — An order with no storefront record is notified as the default Saudi storefront, exactly as today

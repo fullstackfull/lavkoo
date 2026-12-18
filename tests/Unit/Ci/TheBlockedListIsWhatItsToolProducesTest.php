@@ -9,7 +9,7 @@ use Tests\Support\WalksTheDocsHub;
  * `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md` is the owner's short answer to "what is left that a session cannot do" -- every criterion of the
  * tracker that is not MET, filed by what its own text says it waits on. Asked for in the round-23 instruction, point 8.
  *
- * Three things can go wrong with such a list, and this guards each:
+ * Four things can go wrong with such a list, and this guards each:
  *
  *  - **It goes stale.** A criterion raised to MET, or a new one written, changes what the list should say and nothing would notice. So the
  *    list is GENERATED and this runs the generator in `--check` mode. The project has been bitten by exactly this twice:
@@ -17,6 +17,11 @@ use Tests\Support\WalksTheDocsHub;
  *    longer existed, and its own re-measurement went stale in turn.
  *  - **Its one hand-held table rots.** `CLOSABLE_BY_CODE` names the criteria a reading found actionable; if one is raised to MET the table
  *    would keep offering it as work. So every entry must still name a criterion that is CODED or MISSING.
+ *  - **Its other hand-held table rots differently.** `READ_RATHER_THAN_MATCHED` names the criteria whose class was READ rather than
+ *    matched, because the first phrase matching anywhere in a twelve-thousand-character line is often a phrase from a test description
+ *    and not from the sentence that says why the row is not MET. Each entry carries that sentence, so each can go stale three ways: the
+ *    criterion can be raised to MET, the sentence can be edited out of it, and the patterns can be taught the phrase, which makes the
+ *    entry unnecessary. All three fail here.
  *  - **Nobody reads it.** A register is only a register if a reader arriving at the hub gets to it, which is the rule
  *    {@see DeferredRiskRegisterIsReachableTest} states and applies to the deferred risks.
  *
@@ -109,6 +114,63 @@ class TheBlockedListIsWhatItsToolProducesTest extends TestCase
         );
     }
 
+    /**
+     * Every reading in `READ_RATHER_THAN_MATCHED` is still a reading, still true of the criterion, and still one the patterns do not make.
+     *
+     * The third of those is the one that keeps the table from growing without limit: the entries exist because the patterns get a row
+     * wrong, so an entry whose pattern class has come to agree with the reading is no longer doing anything and has to go. The tool works
+     * the pattern class out itself and prints it, so this guard and the tool cannot hold different patterns.
+     */
+    public function test_every_class_that_was_read_rather_than_matched_is_still_a_reading_the_patterns_do_not_make(): void
+    {
+        $states = $this->criterionStates();
+        $lines = $this->criterionLines();
+        $classes = $this->classesTheListHas();
+        $table = $this->readRatherThanMatched();
+
+        $this->assertNotSame([], $table, 'the tool printed no readings at all, so every case below would pass vacuously');
+
+        foreach ($table as $id => $entry) {
+            $this->assertArrayHasKey(
+                $id,
+                $states,
+                "a class was read for `{$id}` and no criterion is at that line at all. A criterion was inserted above it in its axis file "
+                . 'and the id has drifted. Read the axis file, find the criterion the reading was written for, and correct the id in '
+                . self::TOOL,
+            );
+
+            $this->assertNotSame(
+                'MET',
+                $states[$id],
+                "a class was read for `{$id}` and that criterion is now MET, so the blocked list does not carry it at all. Remove the entry "
+                . 'from READ_RATHER_THAN_MATCHED in ' . self::TOOL,
+            );
+
+            $this->assertStringContainsString(
+                $entry['sentence'],
+                $lines[$id],
+                "the reading for `{$id}` quotes a sentence that criterion no longer carries, so the evidence for filing it under "
+                . "\"{$entry['read']}\" is gone. Read the criterion again: either the quote needs correcting to what it now says, or the "
+                . 'whole entry does',
+            );
+
+            $this->assertContains(
+                $entry['read'],
+                $classes,
+                "the reading for `{$id}` files it under \"{$entry['read']}\", which is not a class the list has. The class names in "
+                . self::TOOL . ' must be spelled exactly as CLASSES and UNCLASSIFIED spell them',
+            );
+
+            $this->assertNotSame(
+                $entry['read'],
+                $entry['pattern_class'],
+                "the reading for `{$id}` files it under \"{$entry['read']}\" and the patterns now reach the same answer on their own, so "
+                . 'the entry does nothing. Remove it from READ_RATHER_THAN_MATCHED in ' . self::TOOL . ': the table exists for the rows the '
+                . 'patterns get wrong, and an entry that agrees with them only hides how many that is',
+            );
+        }
+    }
+
     public function test_the_list_is_reached_by_following_links_from_the_hub(): void
     {
         $reached = $this->documentsReachableFromTheHub();
@@ -141,6 +203,67 @@ class TheBlockedListIsWhatItsToolProducesTest extends TestCase
         }
 
         return $states;
+    }
+
+    /**
+     * Every criterion that is not MET, as `axis:line` => its whole line, for checking that a quoted sentence is still in it.
+     *
+     * @return array<string, string>
+     */
+    private function criterionLines(): array
+    {
+        $lines = [];
+
+        foreach (glob($this->repositoryRoot() . '/docs/gcc/tracker/axis-*.md') ?: [] as $file) {
+            preg_match('/axis-([a-m])-/', basename($file), $axis);
+
+            foreach (file($file) ?: [] as $index => $line) {
+                $lines[$axis[1] . ':' . ($index + 1)] = $line;
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The class names the generated list actually prints, read off its own summary table.
+     *
+     * Taken from the list rather than from the tool's source for one reason: a reading that names a class the list does not have would
+     * file a criterion into a heading nobody can find, and reading the list is the only way to notice that.
+     *
+     * @return list<string>
+     */
+    private function classesTheListHas(): array
+    {
+        $list = (string) file_get_contents($this->repositoryRoot() . '/docs/gcc/' . self::LIST);
+
+        preg_match_all('/^\| ([^|*]+) \| \d+ \|$/m', $list, $found);
+
+        return array_map(trim(...), $found[1]);
+    }
+
+    /**
+     * The readings, asked of the tool for the same reason as the table below, and carrying the class the patterns alone reach.
+     *
+     * @return array<string, array{read: string, sentence: string, pattern_class: string|null}>
+     */
+    private function readRatherThanMatched(): array
+    {
+        $command = sprintf(
+            '%s %s --read-rather-than-matched 2>&1',
+            escapeshellarg(PHP_BINARY),
+            escapeshellarg($this->repositoryRoot() . '/' . self::TOOL),
+        );
+
+        exec($command, $output, $status);
+
+        $this->assertSame(0, $status, 'the tool would not print its readings: ' . implode("\n", $output));
+
+        $table = json_decode(implode("\n", $output), associative: true);
+
+        $this->assertIsArray($table, 'the tool did not print its readings as JSON: ' . implode("\n", $output));
+
+        return $table;
     }
 
     /**

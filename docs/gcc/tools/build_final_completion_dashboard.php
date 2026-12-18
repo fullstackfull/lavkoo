@@ -370,6 +370,15 @@ $out[] = '';
 $out[] = '**Read list A before trusting it.** `nothing of the kinds above` means the criterion\'s sentence names no blocker, which is the honest';
 $out[] = 'answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,';
 $out[] = 'and that re-audit is a task on the board, not a figure on this page.';
+$out[] = '';
+$out[] = '**List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed';
+$out[] = 'non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that';
+$out[] = 'a switch ships off or a migration has not run, and stay, so list B is ' . $listB . '. Four name an answer only the owner can give -- an';
+$out[] = 'architectural key (`a:211`), a report\'s layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large';
+$out[] = 'refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is';
+$out[] = 'the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, is the only one of the 19 with CODE';
+$out[] = 'left in it: the per-row decimal places are still read from the platform setting at print time, and it is now the one entry in the';
+$out[] = 'blocked list\'s `closable by code` table, which a reading had left empty since 2026-12-16.';
 
 if ($gone > 0) {
     $out[] = '';
