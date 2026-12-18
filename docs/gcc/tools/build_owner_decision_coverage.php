@@ -86,7 +86,14 @@ const QUESTIONS = [
     'staff-push-tokens' => ['2', "Whether a shop's staff get push tokens of their own", "Whether a shop's staff get push tokens of their own"],
     'tolerated-claims' => ['2', 'Whether the four tax-template help sentences that claim compliance may stand', 'Whether the four tax-template help sentences'],
     'open-questions' => ['2', 'The 59 ids of `OPEN_QUESTIONS.md` that read OPEN', 'The 59 ids of `OPEN_QUESTIONS.md` that read OPEN'],
-    'restatements' => ['2', 'Five criterion restatements: restate the wording, or rule that the behaviour changes', 'Five criterion restatements, where the behaviour was chosen deliberately'],
+    'restatements' => ['2', 'Nine criterion restatements: restate the wording, or rule that the behaviour changes', 'Nine criterion restatements, where the behaviour was chosen deliberately'],
+    'gcc-17' => ['2', "GCC-17: who owns a promotion's market", "Who owns a promotion's market"],
+    'marketplace-listing-row' => ['2', 'Does an Amazon listing get a row per marketplace, or stay one row per account', 'Does an Amazon listing get a row per MARKETPLACE'],
+    'digital-stock-writer' => ['2', 'Does a global digital-stock write count as a price writer', 'Does a GLOBAL digital-stock write count as a price writer'],
+    'threat-model-packages' => ['2', "Whether report 10's proposed test packages B14 to B17 and A14 are approved", 'proposed test packages B14 to B17 and A14 are approved'],
+    'credentials-at-rest' => ['3', 'Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2)', 'casts `live_values` to `array`, not `encrypted:array`'],
+    'authorization-branches' => ['4', 'Which branch the charter and the D-01B authorization cover', 'Which branch the charter and the D-01B authorization cover'],
+    'hotfix-pull-request' => ['4', 'Whether a pull request is opened for the hotfix line, the only way its tip gets a run', 'A pull request for the hotfix line'],
     'gcc-20-levels' => ['3', "GCC-20's write levels: only level 1 can be granted", "**GCC-20's write levels.**"],
     'noon-listings' => ['4', 'An operation noon does not publish', 'An operation noon does not publish'],
     'legacy-repo-read' => ['4', 'Read access to `pharmacyksa98`, where the legacy pull requests live (Q-30)', 'Read access to `pharmacyksa98`'],
@@ -99,10 +106,12 @@ const QUESTIONS = [
 /** Where each criterion that hangs off a decision is answered, as `axis:line => the key of the question above`. */
 const ANSWERED_BY = [
     'a:211' => 'gcc-01',
+    'a:234' => 'gcc-17',
     'a:302' => 'pos-marketplace',
     'a:576' => 'phone-column',
     'a:734' => 'consent-model',
     'a:780' => 'seller-customer-search',
+    'b:52' => 'digital-stock-writer',
     'b:363' => 'd18',
     'b:404' => 'url-form',
     'c:350' => 'courier-currency',
@@ -140,12 +149,18 @@ const ANSWERED_BY = [
     'g:254' => 'roles-per-country',
     'g:255' => 'roles-per-country',
     'g:297' => 'audit-line',
+    'g:341' => 'credentials-at-rest',
+    'h:484' => 'marketplace-listing-row',
+    'i:137' => 'restatements',
+    'i:181' => 'gcc-01',
+    'i:184' => 'gcc-01',
     'g:342' => 'gateway-market',
     'h:105' => 'postal-pattern',
     'h:189' => 'tax-regime',
     'h:365' => 'noon-listings',
     'i:113' => 'push-topics',
     'i:140' => 'cash-in-hand',
+    'i:683' => 'restatements',
     'i:332' => 'coupon-limits',
     'i:357' => 'coupon-limits',
     'i:455' => 'legal-versions',
@@ -173,6 +188,8 @@ const ANSWERED_BY = [
     'l:331' => 'gcc-20-levels',
     'l:332' => 'gcc-20-levels',
     'l:333' => 'gcc-20-levels',
+    'm:24' => 'restatements',
+    'm:287' => 'hotfix-pull-request',
     'm:310' => 'branch-protection',
     'm:313' => 'branch-protection',
     'm:427' => 'legacy-repo-read',
@@ -180,12 +197,15 @@ const ANSWERED_BY = [
     'm:452' => 'security-annex',
     'm:541' => 'restatements',
     'm:618' => 'pos-marketplace',
+    'm:963' => 'restatements',
     'm:666' => 'return-no-line',
     'm:688' => 'tax-regime',
     'm:780' => 'push-topics',
     'm:930' => 'd18',
     'm:1172' => 'merge-order',
+    'm:1193' => 'threat-model-packages',
     'm:1259' => 'open-questions',
+    'm:1387' => 'authorization-branches',
     'm:1389' => 'audit-branch',
     'm:1412' => 'restatements',
 ];
@@ -193,12 +213,16 @@ const ANSWERED_BY = [
 /**
  * The rows where the decision is only PART of what the criterion waits on, as `axis:line => what the other part is`.
  *
- * Written down because the opposite reading is how work goes missing: a row filed under a decision reads as nothing to do, and three of
+ * Written down because the opposite reading is how work goes missing: a row filed under a decision reads as nothing to do, and most of
  * these have code or coverage in them that no answer from the owner would supply.
  */
 const THE_DECISION_IS_NOT_THE_WHOLE_OF_IT = [
+    'b:52' => 'a world holding two copies of one product in two markets, which no fixture builds, and three writers driven through their own routes',
     'd:238' => 'the payout it would use ships behind two switches, both off',
+    'g:341' => 'the cast change rewrites every stored live credential, which is a migration over production secrets and an act nobody here may perform',
     'i:588' => 'the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it',
+    'i:181' => 'the push channel has no per-customer recipient to ask about, and SMS has no marketing sender to gate',
+    'i:184' => 'the push broadcast has no consent-aware schedule, so one marketing path\'s next send a withdrawal does not reach',
     'k:318' => 'reading the live `seller_app_version_control`, and the store build numbers, are production reads',
 ];
 

@@ -193,24 +193,60 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *  - `k:318` matched `owner's decision` inside "Corrected under the owner's decision of 2026-11-23", a decision that was GIVEN and
  *    acted on: the seller app ships 16.2.2+7 and pins the seeded floor. What is left is whether an operator has since moved
  *    production's `seller_app_version_control` off that 14.1, which is a production read, so it is read into that class instead.
+ *  - `m:949` was unclassified while the template only ASKED for a reuse class and nothing enforced an answer, which was code work and is
+ *    now done (R25-P): a CI job refuses a pull request that leaves the question unanswered. What is left cannot be done by a machine --
+ *    whether the class DECLARED is the right one, and whether it truly came before the design -- so it is read into a human reviewer's.
  */
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
+    'a:234' => ["a decision that is the owner's", "giving either one is GCC-17's decision"],
     'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
     'd:238' => ['a switch that ships off, or a migration not run', 'the payout ships behind two switches, both off'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
     'g:297' => ["a decision that is the owner's", "WHAT IS LEFT IS NOT CODE: 'large refund' needs the owner's THRESHOLD"],
+    'g:341' => [
+        'production data, or a schema only the deployed install has',
+        "which is a migration over production secrets and therefore the owner's",
+    ],
+    'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
+    'i:137' => ["a decision that is the owner's", 'but it IS a difference and the words were covering it'],
     'i:659' => [
         'a device, an app store or a signed build',
         'Closing clause 1 behaviourally needs the splash pumped or a device run, and neither has happened.',
+    ],
+    'i:683' => [
+        "a decision that is the owner's",
+        'it is a WORDING question for the owner rather than a test or a defect',
     ],
     'k:318' => [
         'production data, or a schema only the deployed install has',
         'That is a production read, which the charter reserves to the owner',
     ],
+    'm:24' => [
+        "a decision that is the owner's",
+        'because the reading is a snapshot: it is true of the time it names and of no later moment',
+    ],
+    'm:287' => ["a decision that is the owner's", "which is a release decision and not this branch's"],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
     'm:946' => ['nothing of the kinds above', "so 'every' is not shown, and the file is on no other branch"],
+    'm:949' => [
+        'a human reviewer (legal, accounting, translation)',
+        "That reading is a reviewer's, which is where this row is now filed",
+    ],
+    'm:963' => [
+        "a decision that is the owner's",
+        'not that it is the only path by which one can',
+    ],
     'm:1015' => ['a human reviewer (legal, accounting, translation)', 'a legal reading nobody has given'],
+    'm:1090' => [
+        'a human reviewer (legal, accounting, translation)',
+        "closing it is a pass over those reports with the author's agreement",
+    ],
+    'm:1193' => ["a decision that is the owner's", "one waits on the owner's approval of B15"],
+    'm:1387' => [
+        "a decision that is the owner's",
+        'the charter and the D-01B authorization name no branch of their own',
+    ],
 ];
 
 /**
@@ -226,12 +262,16 @@ const READ_RATHER_THAN_MATCHED = [
  * saying this, the entry fails rather than quietly standing.
  */
 const ALSO_WAITS_ON_AN_OWNER_DECISION = [
+    'b:52' => "the owner's ruling in the same paragraph, which if answered one way makes the criterion unmeetable as worded",
     'd:238' => "whether an order edit's return is a share of the original payment is the owner's question and not a wiring decision",
     'e:28' => "neither of which a run touches: `writes_for` ships EMPTY, and listing a market needs the backfill rehearsed on a disposable copy of the real database, which is the owner's separate authorisation",
     'e:48' => "`writes_for` ships EMPTY, and listing a market needs the backfill rehearsal, which is the owner's separate authorisation. No CI job has read this head yet",
     'e:49' => "listing a market is the owner",
     'e:375' => "It is a financial decision with three costed options, not a coding task, and no session will choose it",
     'e:438' => "which is the owner's separate authorisation",
+    'g:341' => "which is a migration over production secrets and therefore the owner's",
+    'i:181' => "the scoping proved is the MARKET's, not the storefront's",
+    'i:184' => 'NOT PROVED: the storefront scoping, as everywhere',
     'j:426' => "the thing to put to the owner is E-07, not a branch",
     'k:318' => 'That is a production read, which the charter reserves to the owner',
 ];

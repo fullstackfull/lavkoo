@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**90 criteria hang off a decision: 82 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 46 questions, and every one of those is in the register today.**
+**103 criteria hang off a decision: 91 filed under the owner class and 12 filed elsewhere while waiting on one first. They are answered by 53 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -38,7 +38,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 2 |
 | 1 | Whose money is a rider's cash-in-hand figure | 1 |
-| 2 | Does a storefront need an identity distinct from its country | 1 |
+| 2 | Does a storefront need an identity distinct from its country | 3 |
 | 2 | The canonical phone column, or a suffix scan | 1 |
 | 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 1 |
 | 2 | PERM-05: the per-guest secret on every guest route | 1 |
@@ -57,7 +57,14 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Whether a shop's staff get push tokens of their own | 1 |
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | The 59 ids of `OPEN_QUESTIONS.md` that read OPEN | 1 |
-| 2 | Five criterion restatements: restate the wording, or rule that the behaviour changes | 5 |
+| 2 | Nine criterion restatements: restate the wording, or rule that the behaviour changes | 9 |
+| 2 | GCC-17: who owns a promotion's market | 1 |
+| 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
+| 2 | Does a global digital-stock write count as a price writer | 1 |
+| 2 | Whether report 10's proposed test packages B14 to B17 and A14 are approved | 1 |
+| 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 1 |
+| 4 | Which branch the charter and the D-01B authorization cover | 1 |
+| 4 | Whether a pull request is opened for the hotfix line, the only way its tip gets a run | 1 |
 | 3 | GCC-20's write levels: only level 1 can be granted | 6 |
 | 4 | An operation noon does not publish | 1 |
 | 4 | Read access to `pharmacyksa98`, where the legacy pull requests live (Q-30) | 1 |
@@ -65,7 +72,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served | 1 |
-| | **total** | **90** |
+| | **total** | **103** |
 
 ## Criteria this page maps to no question — 0
 
@@ -85,13 +92,17 @@ be removed rather than left standing as a question somebody still owes an answer
 
 _None._
 
-## Where the decision is only part of what the row waits on — 3
+## Where the decision is only part of what the row waits on — 7
 
 Read these before reading the rest as "nothing to do until an answer comes". A class name answers "what has to move FIRST", and on
 these rows something else has to move as well.
 
+- `b:52` — a world holding two copies of one product in two markets, which no fixture builds, and three writers driven through their own routes
 - `d:238` — the payout it would use ships behind two switches, both off
+- `g:341` — the cast change rewrites every stored live credential, which is a migration over production secrets and an act nobody here may perform
 - `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
+- `i:181` — the push channel has no per-customer recipient to ask about, and SMS has no marketing sender to gate
+- `i:184` — the push broadcast has no consent-aware schedule, so one marketing path's next send a withdrawal does not reach
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
 
 ## E-01: which balance is the authority, the customer row or the per-market account — 3
@@ -228,11 +239,13 @@ Register section 1.
 
 - `i:140` — Amounts shown in a push
 
-## Does a storefront need an identity distinct from its country — 1
+## Does a storefront need an identity distinct from its country — 3
 
 Register section 2.
 
 - `a:211` — A Storefront has an identity distinct from its Country
+- `i:181` — A marketing send is skipped for a customer with no consent for that store and channel
+- `i:184` — Withdrawing consent stops the next send of the same schedule
 
 ## The canonical phone column, or a suffix scan — 1
 
@@ -354,15 +367,61 @@ Register section 2.
 
 - `m:1259` — One register shows today's open questions with status and answer, and which entries the drafts close
 
-## Five criterion restatements: restate the wording, or rule that the behaviour changes — 5
+## Nine criterion restatements: restate the wording, or rule that the behaviour changes — 9
 
 Register section 2.
 
 - `d:424` — A return with a wrong HMAC, or success not 'true', marks nothing paid and runs the failure hook
 - `f:47` — A publish in AE does not clear SA's cached theme and does not wake SA's apps
+- `i:137` — An order with no storefront record is notified as the default Saudi storefront, exactly as today
+- `i:683` — Every change is permission-gated and audited
 - `i:589` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
+- `m:24` — The ledger gives the CI of each head per job and the time it was read
 - `m:541` — Promotions, storefront content, vendors, reviews, marketplace, integrations, costs, vendor panel and seller-AP ...
+- `m:963` — A change reaches the server by the overlay path, not by hand
 - `m:1412` — A per-head CI table is published on GitHub and every head has a run
+
+## GCC-17: who owns a promotion's market — 1
+
+Register section 2.
+
+- `a:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of th ...
+
+## Does an Amazon listing get a row per marketplace, or stay one row per account — 1
+
+Register section 2.
+
+- `h:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace o ...
+
+## Does a global digital-stock write count as a price writer — 1
+
+Register section 2.
+
+- `b:52` — Every price writer
+
+## Whether report 10's proposed test packages B14 to B17 and A14 are approved — 1
+
+Register section 2.
+
+- `m:1193` — Test axes exist for the classes
+
+## Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) — 1
+
+Register section 3.
+
+- `g:341` — Legacy gateway and SMS credentials are masked in the admin form and encrypted at rest
+
+## Which branch the charter and the D-01B authorization cover — 1
+
+Register section 4.
+
+- `m:1387` — Each owner approval precedes the work it enables
+
+## Whether a pull request is opened for the hotfix line, the only way its tip gets a run — 1
+
+Register section 4.
+
+- `m:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
 
 ## GCC-20's write levels: only level 1 can be granted — 6
 

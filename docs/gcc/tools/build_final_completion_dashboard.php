@@ -424,6 +424,27 @@ $out[] = 'added. Twelve were corrected in the seven documents that speak in the 
 $out[] = 'and `EveryTestCountADocumentStatesIsThePhpunitCountTest` (5 tests, 353 assertions) now re-measures all of it -- asking PHPUnit, not';
 $out[] = 'counting `public function test_`, because a `#[DataProvider]` method is as many cases as the provider has rows.';
 
+$out[] = '';
+$out[] = '**And list A itself was read one by one, 2026-12-18, which is why it is ' . $listA . ' and not ' . ($listA + 12) . '.** The 17 criteria the';
+$out[] = 'blocked list filed under `nothing of the kinds above` were counted here as REMAINING DEVELOPMENT, and that class says only that no';
+$out[] = 'pattern recognised the blocker -- never that there is work. Thirteen of the seventeen are not development. Nine are a question only';
+$out[] = 'the owner can answer: who owns a promotion\'s market (`a:234`), whether an Amazon listing gets a row per marketplace rather than one';
+$out[] = 'per account (`h:484`), whether report 10\'s test packages B14 to B17 and A14 are approved (`m:1193`), which branch each authorization';
+$out[] = 'covers (`m:1387`), whether a pull request is opened for the hotfix line so its tip can get a run at all (`m:287`), and four criterion';
+$out[] = 'restatements where the behaviour was chosen deliberately and the wording was never updated (`i:137`, `i:683`, `m:963`, `m:24`), which';
+$out[] = 'took that family in the register from five to nine. One needs the cast of `live_values` changed to `encrypted:array`, which rewrites';
+$out[] = 'every credential already stored (`g:341`). Two need a reading this track may not give: a class a machine cannot check is right';
+$out[] = '(`m:949`) and 118 rows of another account\'s report, which the collaboration rule says is not overwritten (`m:1090`). Each was filed';
+$out[] = 'with the criterion\'s own sentence as its evidence, and each owner question went into the register, so the consolidated report still';
+$out[] = 'maps every waiting criterion to a question somebody wrote down. **Of the four rows left in the class, three have real code in them**';
+$out[] = '-- a two-market product world no fixture builds (`b:52`), a push channel with no per-customer recipient and an SMS channel with no';
+$out[] = 'marketing sender (`i:181`, `i:184`) -- and all three are noted as ALSO waiting on an answer. The one piece of pure code the reading';
+$out[] = 'turned up was taken the same day: `m:949` stayed CODED on "no CI step rejects a pull request whose boxes are all empty", and now one';
+$out[] = 'does. `scripts/ci/pull-request-declares-its-reuse-class.php` reads the six reuse classes out of the template itself, requires exactly';
+$out[] = 'one ticked and requires the field that says where the class was recorded to carry an answer, and the `reuse-class-declared` job runs it';
+$out[] = 'on every pull request, with the body passed through `env:` because a body interpolated into a `run:` line is a script injection into';
+$out[] = 'this repository\'s own CI. The row stays CODED because no machine can check the declared class is the RIGHT one.';
+
 if ($gone > 0) {
     $out[] = '';
     $out[] = '**Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch';

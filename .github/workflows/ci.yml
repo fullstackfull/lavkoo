@@ -483,6 +483,27 @@ jobs:
       - name: Check the Arabic lines this change adds against docs/gcc/ARABIC_TEXT_FOR_REVIEW.md
         run: php scripts/ci/arabic-review-guard.php --base="${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}"
 
+  # Refuses a pull request that leaves its own template's reuse-class question unanswered (M2-V1, axis-m:949). The template ASKED from
+  # 2026-12-01 and nothing checked, so an empty one passed: this is the half that was missing. It reads the six classes out of the
+  # template, requires exactly one, and requires the "where the class was recorded, and when" field to carry an answer -- "Decided here"
+  # is one, silence is not. The body is untrusted text written by whoever opens the pull request, so it goes through `env:` and never
+  # through the shell text of the step.
+  reuse-class-declared:
+    name: The pull request says which reuse class it works on
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Read the class and where it was recorded out of this pull request's body
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: php scripts/ci/pull-request-declares-its-reuse-class.php
+
   # The six stage packages of the release plan, built, applied and taken back on a scratch copy of the baseline. Off unless a dispatch
   # asks for it, deliberately: every input is a frozen commit and every tool it runs is the copy its own release carries, so the answer
   # cannot differ between two heads of this repository, and running it per push would re-prove the same fact for several minutes each
