@@ -23,6 +23,7 @@ use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\RefundStatusService;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\CustomerTrait;
+use App\Utils\OrderManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -110,12 +111,11 @@ class RefundController extends BaseController
             return back();
         }
         $order = $refund->order;
-        $totalProductPrice = 0;
-        foreach ($order->details as $key => $orderDetails) {
-            $totalProductPrice += ($orderDetails->qty * $orderDetails->price) + $orderDetails->tax - $orderDetails->discount;
-        }
-        $subtotal = $refund->orderDetails->price * $refund->orderDetails->qty - $refund->orderDetails->discount + $refund->orderDetails->tax;
-        $couponDiscount = $order->discount_amount > 0 ? ($order->discount_amount * $subtotal) / $totalProductPrice : 0;
+        // The subtotal and the line's share of the coupon come from the one reader, as on the admin's own screen: the copy
+        // that stood here guarded the numerator, not the divisor, so a fully discounted order was a DivisionByZeroError.
+        $refundSummary = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $refund->orderDetails->id);
+        $subtotal = $refundSummary['sub_total'];
+        $couponDiscount = $refundSummary['coupon_discount'];
 
         $referralDiscount = $order?->refer_and_earn_discount ?? 0;
         $refundAmount = $subtotal - $couponDiscount - $referralDiscount;

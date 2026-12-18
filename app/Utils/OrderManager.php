@@ -3248,19 +3248,6 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         return $orderReferralDiscount > 0 ? ($rate * $orderReferralDiscount) / 100 : 0;
     }
 
-    public static function getRefundAmountFromOrderDetails($orderId, $orderDetailsId): int|float
-    {
-        $order = Order::where(['id' => $orderId])->with('details')->first();
-        $orderDetails = OrderDetail::where(['id' => $orderDetailsId])->first();
-        $totalProductPrice = 0;
-        foreach ($order->details as $key => $details) {
-            $totalProductPrice += ($details->qty * $details->price) + $details->tax - $details->discount;
-        }
-        $subtotal = ($orderDetails->price * $orderDetails->qty) - $orderDetails->discount + $orderDetails->tax;
-        $couponDiscount = ($orderDetails->discount_amount * $subtotal) / $totalProductPrice;
-        return $subtotal - $couponDiscount - OrderManager::getReferDiscountAmountForSingleOrderDetails($orderDetailsId);
-    }
-
     public static function storeInvoice($id): string
     {
         $order = Order::with('seller')->with('shipping')->where('id', $id)->first();
