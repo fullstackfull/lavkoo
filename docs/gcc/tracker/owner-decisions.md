@@ -386,8 +386,12 @@ standing delegation and is recorded as taken, not asked again.
   because a notification is read on a lock screen by whoever holds the phone. An entity id in an alert body needs
   this decision first. L-10 also needs alert thresholds for a real catalogue.
 - **L-18 — the acceptable latency budget**, plus a 200k-order seed, before its criterion can be measured at all.
-- **L-17 — the live `seller_app_version_control` minimum is still unrecorded.** `pubspec.yaml` is left at
-  `2.0.1+4`, unchanged: no seller app version change without verified release evidence.
+- **L-17 — the live `seller_app_version_control` minimum is still unrecorded.** The live value is still the
+  owner's to read, and that half is unchanged. What has changed, 2026-12-18: `pubspec.yaml` is no longer left at
+  `2.0.1+4`. The owner approved the version merge, `main` of `fullstackfull/lavkooappseller` is `60b3efb4` and
+  declares `16.2.2+7`, raised to clear the 14.1 the backend seeds rather than lowering that floor, under the
+  2026-11-23 decision. No build has been submitted to either store, so `verified release evidence` is still owed
+  before a release; what is no longer owed is evidence to put a number in `pubspec.yaml` that the owner has chosen.
 - **K-13 — a native Arabic read** of the 11 scanned strings and 2 server messages. The sheet now exists
   (`tool/list_new_strings.dart`); the read is the owner's gate and no code can substitute for it.
 - **The fixture precision gap, for information rather than decision.** 233 money-column declarations in
