@@ -18,7 +18,8 @@ move first. These are CRITERIA, not requirements: one requirement can hold sever
 | a human reviewer (legal, accounting, translation) | 11 |
 | a device, an app store or a signed build | 5 |
 | a staging or pilot environment | 5 |
-| one of the two app repositories | 16 |
+| a set of open pull requests that no longer exists | 9 |
+| one of the two app repositories | 7 |
 | a switch that ships off, or a migration not run | 19 |
 | nothing of the kinds above | 16 |
 | **total** | **186** |
@@ -191,24 +192,27 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:860` — Migrations are rehearsed on a structure-only snapshot of the real Saudi schema and fail closed when it differs
 - `axis-m-security-tests-and-deployment.md:927` — The existing database stays compatible: new code runs against the pilot server's real schema
 
-## one of the two app repositories — 16
+## a set of open pull requests that no longer exists — 9
 
-- `axis-b-catalogue-and-products.md:214` — The seller app lets a seller choose a market and sends it with product requests that reach api/v3
-- `axis-d-orders-checkout-and-payments.md:382` — The customer app disables checkout and payment on a browse-only storefront and shows the server's refusal
 - `axis-h-shipping-and-integrations.md:716` — Conflicts among open pull requests and the proposed merge order are listed
-- `axis-i-marketing-policies-and-operations.md:285` — A coupon created for the KW store is stored, shown and redeemed in KWD with no Saudi conversion
-- `axis-i-marketing-policies-and-operations.md:660` — The cart and checkout screens show the notice and disable Proceed, and no order, payment or wallet top-up request leaves the app
-- `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
 - `axis-m-security-tests-and-deployment.md:47` — Every stacked PR's base is recorded and merging bottom-up needs no conflict resolution
 - `axis-m-security-tests-and-deployment.md:48` — Every pair of open PRs that conflicts is listed with file and what to keep
 - `axis-m-security-tests-and-deployment.md:49` — Duplicated work is named so nothing is re-implemented
 - `axis-m-security-tests-and-deployment.md:50` — One order covers every PR of the three repositories and is a topological order of their bases
 - `axis-m-security-tests-and-deployment.md:52` — The legacy repository PRs #9-#16 and the customer-app PR #1 are mapped to what the current repositories contain
-- `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
 - `axis-m-security-tests-and-deployment.md:1171` — PR pair conflicts are mapped
-- `axis-m-security-tests-and-deployment.md:1303` — The lost verifiers finished and the checker is in the repository
 - `axis-m-security-tests-and-deployment.md:1407` — CI state of all 99 open heads was read per head with sha7 on 2026-11-18
 - `axis-m-security-tests-and-deployment.md:1408` — Read, not re-run; the two re-runs are recorded
+
+## one of the two app repositories — 7
+
+- `axis-b-catalogue-and-products.md:214` — The seller app lets a seller choose a market and sends it with product requests that reach api/v3
+- `axis-d-orders-checkout-and-payments.md:382` — The customer app disables checkout and payment on a browse-only storefront and shows the server's refusal
+- `axis-i-marketing-policies-and-operations.md:285` — A coupon created for the KW store is stored, shown and redeemed in KWD with no Saudi conversion
+- `axis-i-marketing-policies-and-operations.md:660` — The cart and checkout screens show the notice and disable Proceed, and no order, payment or wallet top-up request leaves the app
+- `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
+- `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
+- `axis-m-security-tests-and-deployment.md:1303` — The lost verifiers finished and the checker is in the repository
 
 ## a switch that ships off, or a migration not run — 19
 

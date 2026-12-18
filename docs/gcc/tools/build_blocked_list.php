@@ -56,6 +56,15 @@ const LIST_PATH = REPOSITORY_ROOT . '/docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md';
  * matches only where the phrase closes the evidence. Both rows kept the class they had. A pattern that reads a hypothetical or a struck
  * preamble as a blocker is worse than no pattern: it moves a row and gives a reader a reason that is not the row's.
  *
+ * **2026-12-17, a tenth class, and nine rows left remaining development because of it.** Nine criteria ask for something ABOUT a set of open
+ * pull requests -- which pairs conflict and over which files, the order to merge them bottom-up, the bases of each stack, the CI state read
+ * per head. All three repositories now have zero open pull requests (`docs/gcc/pull-request-landscape.json`, measured 2026-12-17), so those
+ * answers have no subject and no code, decision, host or device would give them one. They had been classed `one of the two app repositories`,
+ * because their sentences name the three repositories while asking about pull requests across them, which counted them as work left to do:
+ * that class fell 16 -> 7 and the new one holds the 9, with the totals unchanged at 186. The pattern is the phrase those rounds wrote on the
+ * rows themselves, so the tool still reads what each criterion says it waits on. `AnOpenPullRequestCountIsStatedAsOfADateTest` ties the class
+ * to the record: the day a pull request is opened, the class is wrong and that test says so.
+ *
  * Two rows were corrected rather than classified, per the stale-text rule above: `m:712` said the seller job was red on the gate test,
  * which run 50167059414 on `fa520736` disproves, and `k:319` named a 2026-11-12 audit's UNKNOWN where the seeded row is now recorded.
  */
@@ -67,6 +76,11 @@ const CLASSES = [
     'a human reviewer (legal, accounting, translation)' => '/legal review|lawyer|accountant|auditor|human review|native[- ](?:\w+[- ])?(?:reader|speaker)|professional translat|finance review|read by someone|the annex produced|the authors of stages|the absence of a vendor document/i',
     'a device, an app store or a signed build' => '/physical device|handset|on a real (device|phone)|App Store|Play Store|store review|signed build|release build|on a device or (an )?emulator|no device run\)|a device run confirms/i',
     'a staging or pilot environment' => '/staging|pilot (server|environment)|rehears/i',
+    // Tried BEFORE the app-repository class, which these rows matched only because their sentences name the three repositories while asking
+    // about pull requests ACROSS them. Nine criteria ask for the conflicts among open pull requests, their merge order, the bases of a stack
+    // or the CI state of 99 open heads; `docs/gcc/pull-request-landscape.json` counts zero open pull requests across all three repositories,
+    // and the rows themselves say so in these words. No work closes them, so filing them as remaining development overstated what is left.
+    'a set of open pull requests that no longer exists' => '/THE WORLD THIS DESCRIBES NO LONGER EXISTS/',
     'one of the two app repositories' => '/lavkooapp|Flutter|the (customer|seller) app repositor/i',
     'a switch that ships off, or a migration not run' => '/ships (off|empty|EMPTY|dormant)|SHIPS OFF|switch (is |ships )?off|dormant|not (yet )?migrated|unapplied migration|until its migrations run|off by default/i',
 ];

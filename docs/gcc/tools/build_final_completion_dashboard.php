@@ -356,11 +356,31 @@ $out[] = '| **C — owner decisions** | a decision that is the owner\'s (' . ($w
 $out[] = '| **D — launch and operations** | production data or the deployed schema (' . ($waits['production data, or a schema only the deployed install has'] ?? 0)
     . '), a staging or pilot host (' . ($waits['a staging or pilot environment'] ?? 0) . '), a device or an app store (' . ($waits['a device, an app store or a signed build'] ?? 0)
     . '), the source of an add-on this repository does not hold (' . ($waits['the source of an add-on this repository does not hold'] ?? 0) . ') | **' . $listD . '** |';
-$out[] = '| | **total** | **' . ($listA + $listB + $listC + $listD) . '** |';
+$gone = $waits['a set of open pull requests that no longer exists'] ?? 0;
+
+$out[] = '| | **the four lists** | **' . ($listA + $listB + $listC + $listD) . '** |';
+
+if ($gone > 0) {
+    $out[] = '| *in no list* | criteria whose SUBJECT no longer exists: the conflicts, merge order, stacked bases and read CI state of a set of open pull'
+        . ' requests that is now empty in all three repositories (' . $gone . '). No work of any kind closes these | **' . $gone . '** |';
+}
+
+$out[] = '| | **total not MET** | **' . ($listA + $listB + $listC + $listD + $gone) . '** |';
 $out[] = '';
 $out[] = '**Read list A before trusting it.** `nothing of the kinds above` means the criterion\'s sentence names no blocker, which is the honest';
 $out[] = 'answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,';
 $out[] = 'and that re-audit is a task on the board, not a figure on this page.';
+
+if ($gone > 0) {
+    $out[] = '';
+    $out[] = '**Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch';
+    $out[] = 'readiness, and these ' . $gone . ' criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs';
+    $out[] = 'conflict and over which files, the order to merge them bottom-up, the bases of each stack, the CI state read per head. All three';
+    $out[] = 'repositories now have zero open pull requests (`docs/gcc/pull-request-landscape.json`, measured 2026-12-17), so there is nothing for';
+    $out[] = 'those answers to be about, and no code, decision, host or device would change that. Until this reading they were counted as remaining';
+    $out[] = 'development, because their sentences name the three repositories: list A read ' . ($listA + $gone) . ' and is ' . $listA . '.';
+    $out[] = 'They are left in the tracker rather than struck, because what each recorded was true when it was written.';
+}
 $out[] = '';
 $out[] = '## 4. The three repositories';
 $out[] = '';

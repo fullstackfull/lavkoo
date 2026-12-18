@@ -55,15 +55,25 @@ could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (16), and the criteria whose text names no blocker of any kind (16), which are UNREAD and not the same as actionable | **32** |
+| **A — remaining development** | work in one of our own three repositories (7), and the criteria whose text names no blocker of any kind (16), which are UNREAD and not the same as actionable | **23** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (19) | **19** |
 | **C — owner decisions** | a decision that is the owner's (81), a human reviewer in law, accounting or translation (11) | **92** |
 | **D — launch and operations** | production data or the deployed schema (27), a staging or pilot host (5), a device or an app store (5), the source of an add-on this repository does not hold (6) | **43** |
-| | **total** | **186** |
+| | **the four lists** | **177** |
+| *in no list* | criteria whose SUBJECT no longer exists: the conflicts, merge order, stacked bases and read CI state of a set of open pull requests that is now empty in all three repositories (9). No work of any kind closes these | **9** |
+| | **total not MET** | **186** |
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
 and that re-audit is a task on the board, not a figure on this page.
+
+**Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch
+readiness, and these 9 criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs
+conflict and over which files, the order to merge them bottom-up, the bases of each stack, the CI state read per head. All three
+repositories now have zero open pull requests (`docs/gcc/pull-request-landscape.json`, measured 2026-12-17), so there is nothing for
+those answers to be about, and no code, decision, host or device would change that. Until this reading they were counted as remaining
+development, because their sentences name the three repositories: list A read 32 and is 23.
+They are left in the tracker rather than struck, because what each recorded was true when it was written.
 
 ## 4. The three repositories
 
@@ -131,7 +141,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 32 criteria, of which 16 are unread rather than known to be
+met today. What is left, in the terms of section 3: list A is 23 criteria, of which 16 are unread rather than known to be
 actionable, and list B is 19. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

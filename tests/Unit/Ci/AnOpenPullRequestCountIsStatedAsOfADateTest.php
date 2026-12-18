@@ -41,6 +41,11 @@ class AnOpenPullRequestCountIsStatedAsOfADateTest extends TestCase
 
     private const DOCUMENTS = 'docs';
 
+    private const BLOCKED_LIST = 'docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md';
+
+    /** The blocked list's class for a criterion whose subject is a set of open pull requests that is now empty. */
+    private const VANISHED_CLASS = 'a set of open pull requests that no longer exists';
+
     /** The repositories the record is about, and the only ones. */
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 
@@ -91,6 +96,36 @@ class AnOpenPullRequestCountIsStatedAsOfADateTest extends TestCase
         ksort($documents);
 
         return $documents;
+    }
+
+    /**
+     * The blocked list files nine criteria as describing a set of open pull requests that no longer exists, which takes them out of remaining
+     * development. That classification rests entirely on this record: the day a pull request is opened, the conflicts, merge order and stacked
+     * bases those criteria ask for have a subject again, and filing them as answerable-by-nothing is wrong.
+     *
+     * So the two are tied here rather than left to agree by luck. If this fails, do not edit the class out of the tool: re-read the nine rows,
+     * because something is open.
+     */
+    public function test_nothing_is_filed_as_describing_a_vanished_pull_request_world_while_one_is_open(): void
+    {
+        $blocked = $this->repositoryRoot() . '/' . self::BLOCKED_LIST;
+
+        $this->assertFileExists($blocked);
+
+        $open = (int) ($this->record()['totals']['open'] ?? -1);
+
+        if (!str_contains((string) file_get_contents($blocked), self::VANISHED_CLASS)) {
+            $this->assertTrue(true, 'the class holds nothing, so there is nothing for an open pull request to contradict');
+
+            return;
+        }
+
+        $this->assertSame(
+            0,
+            $open,
+            self::BLOCKED_LIST . ' files criteria under "' . self::VANISHED_CLASS . '" while ' . self::RECORD . ' counts ' . $open
+                . ' open pull request(s). Re-read those rows: what they ask about exists again.',
+        );
     }
 
     public function test_the_record_counts_the_three_repositories_and_adds_up(): void
