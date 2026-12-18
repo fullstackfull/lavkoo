@@ -340,7 +340,7 @@ Reading the catalogue is deliberately not refused: a price-range bound that misr
 filter keeps the plain reading. What this costs, said plainly: on a store running `multi_currency` with a non-dollar default, **adding funds
 to a wallet is unavailable** until this decision is taken. That is the safe state, not the answer.
 
-Proven in `tests/Feature/Payments/NoMoneyMovesAtAnUndecidedFigureTest` (10 tests), which includes an inventory so a new money path cannot
+Proven in `tests/Feature/Payments/NoMoneyMovesAtAnUndecidedFigureTest` (11 tests), which includes an inventory so a new money path cannot
 reach the conversion quietly. Teeth: neutering the comparison fails 6 cases across three files; putting a money path back on the unguarded
 conversion fails 6 of the 10.
 

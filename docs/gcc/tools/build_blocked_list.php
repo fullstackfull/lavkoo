@@ -137,6 +137,30 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * behind the admin panel, one they call, two on route files `RouteServiceProvider` does not load, and `database:refresh`, whose
  * refusal must stay in front of its wipe. `m:998` went MISSING to CODED on it. Both rows STAY in this table: what a guard cannot
  * supply is the record of what an administrator typed on the live server, which is exactly the production dependency filed here.
+ *
+ * **2026-12-18, the third reading: the twelve of `a switch that ships off, or a migration not run`, one by one.** The class list B's
+ * reading had left in place was the one still unread, so it was read the same way. NONE of the twelve moves: each names a switch that
+ * ships off in `config/gcc.php` or a table that starts empty, and nine of them were confirmed on the switch itself -- `a:62` and `a:430`
+ * on `gcc.storefronts.lifecycle.opens_a_market`, `f:71` on `gcc.theme.publish_per_channel`, `g:298` on `gcc.staff.country_scopes`,
+ * `h:751`, `h:752` and `h:753` on `gcc.sales_channels.taxonomy_mapping.enabled`, `m:758` on
+ * `gcc.sales_channels.dispatch.stamp_market`, and `e:415` on `gcc.storefronts.legal_entities.enabled`. What the reading found instead
+ * was in the rows' REASONS, which is where the last two readings found their work too:
+ *  - `d:637` stood on two reasons and one is retired. Its "neither test has been executed on a real engine" is now false:
+ *    `GatewayReturnIsConfirmedWithTheGatewayTest` and `APaidPaymentNobodyReturnedFromIsSettledTest` both ran green in run 49193607120,
+ *    jobs 151334396071 (MySQL 8) and 151334396122 (MariaDB 11.4.2), and its "a draft on main" half is stale -- the verification service,
+ *    its state object, the Paymob inquiry and both test files are on `origin/main`. The row stays CODED on its surviving reason, which is
+ *    that the switch ships off.
+ *  - `d:238` and `d:553` each carry a CODE half their own text names, behind the dormancy: `d:238` says 2 of the 6 money paths that
+ *    return money are wired and four shapes answer null, and `d:553` says the gateway refund path still reads the one platform settings
+ *    row. Neither is moved -- the switch really does ship off -- but both are remaining development inside a row the dashboard counts
+ *    as verification, which is the thing a class name hides and a reading does not.
+ *  - `e:415` named a record error that was this repository's to fix. It said a stated test count "is false for one of two counts". It was
+ *    false for BOTH. Asking PHPUnit itself for the count of every `ClassName (N)` claim written anywhere under `docs/` found 25 stale
+ *    counts in ten documents, every single one an UNDERCOUNT by between 1 and 115: no test was ever removed, the documents were written
+ *    before more were added. Twelve were corrected in the seven documents that speak in the present tense; thirteen were left where they
+ *    stand, in three documents that say in their own words that they record a day. `EveryTestCountADocumentStatesIsThePhpunitCountTest`
+ *    now re-measures all of it on every run, and pins that the counting is PHPUnit's own: the first census counted
+ *    `public function test_` and was wrong, because a `#[DataProvider]` method is as many cases as the provider has rows.
  */
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],

@@ -402,6 +402,23 @@ $out[] = '`RouteServiceProvider` does not load, and `database:refresh`, whose re
 $out[] = 'property of what an administrator does, not of what the code forbids. `m:998` went MISSING to CODED; neither row can be MET, because no';
 $out[] = 'test can supply the record of what ran on the live server.';
 
+$out[] = '';
+$out[] = '**The twelve list B left in place were read the next day, and none of them moves.** Each names a switch that ships off in';
+$out[] = '`config/gcc.php` or a table that starts empty, and nine were confirmed on the switch itself. What the reading found was in the rows\'';
+$out[] = 'reasons. `d:637` stood on two and one is retired: its "neither test has been executed on a real engine" is false, because';
+$out[] = '`GatewayReturnIsConfirmedWithTheGatewayTest` and `APaidPaymentNobodyReturnedFromIsSettledTest` both ran green in run 49193607120, jobs';
+$out[] = '151334396071 and 151334396122, and its "a draft on main" half is stale -- the verification service, its state object, the Paymob inquiry';
+$out[] = 'and both test files are on `origin/main`. `d:238` and `d:553` each carry a CODE half their own text names behind the dormancy: 2 of the';
+$out[] = '6 money paths that return money are wired and four shapes answer null (`d:238`), and the gateway refund path still reads the one';
+$out[] = 'platform settings row (`d:553`). Neither is moved, because the switch really does ship off -- but both are **remaining development';
+$out[] = 'counted on this page as verification**, which is what a class name hides and a reading does not, so read list B as ' . $listB . ' with two';
+$out[] = 'rows of list A inside it. `e:415` named a record error this repository could fix: it said a stated test count "is false for one of two';
+$out[] = 'counts", and it was false for BOTH. Asking PHPUnit for the count of every `ClassName (N)` claim written under `docs/` found 25 stale';
+$out[] = 'counts in ten documents, **every one an undercount**, by 1 to 115 -- no test was removed, the documents were written before more were';
+$out[] = 'added. Twelve were corrected in the seven documents that speak in the present tense, thirteen left in three that say they record a day,';
+$out[] = 'and `EveryTestCountADocumentStatesIsThePhpunitCountTest` (5 tests, 353 assertions) now re-measures all of it -- asking PHPUnit, not';
+$out[] = 'counting `public function test_`, because a `#[DataProvider]` method is as many cases as the provider has rows.';
+
 if ($gone > 0) {
     $out[] = '';
     $out[] = '**Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch';

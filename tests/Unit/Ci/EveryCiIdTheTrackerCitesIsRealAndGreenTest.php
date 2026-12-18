@@ -70,8 +70,14 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * Two are the jobs whose expanded-reporter logs were read case by case: lavkooappseller 154704958690, which printed 2,216 distinct
      * case names over 137 files, and lavkooapp 154735963971, which printed the charter step's two. The ninth is lavkooapp run
      * 50175941898 itself, green on df0e5e5e. All nine are recorded `success`.
+     *
+     * 352 on 2026-12-18: two added, none removed, by the third reading of the blocked list's `a switch that ships off, or a migration
+     * not run` class. Both are jobs of backend run 49193607120 -- 151334396071 (Payment tests, MySQL 8) and 151334396122 (Payment tests,
+     * MariaDB 11.4.2) -- cited by axis-d:637, whose second reason was that its two gateway-verification tests had never been executed on
+     * a real engine. They had: both jobs are recorded `success`, and the five ids that criterion now carries were each read per job
+     * before the note was written. No conclusion of the 350 already held changed between the two collections.
      */
-    private const IDS_COLLECTED = 350;
+    private const IDS_COLLECTED = 352;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

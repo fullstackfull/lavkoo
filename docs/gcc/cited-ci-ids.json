@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-17 22:59 UTC",
-    "asked_of_github": 9,
-    "ids_cited": 350,
+    "measured": "2026-12-18 01:27 UTC",
+    "asked_of_github": 2,
+    "ids_cited": 352,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -1681,18 +1681,7 @@
         "47856323397": {
             "conclusion": "failure",
             "kind": "run",
-            "failed": [
-                {
-                    "id": "146758393299",
-                    "name": "Deployment overlay (artifact, deploys nothing)",
-                    "conclusion": "failure"
-                },
-                {
-                    "id": "146758393355",
-                    "name": "What this change asks of a deployment",
-                    "conclusion": "failure"
-                }
-            ]
+            "failed": []
         },
         "47899089493": {
             "conclusion": "cancelled",
@@ -2270,18 +2259,7 @@
         "49889156771": {
             "conclusion": "failure",
             "kind": "run",
-            "failed": [
-                {
-                    "id": "153855248367",
-                    "name": "Deployment overlay (artifact, deploys nothing)",
-                    "conclusion": "failure"
-                },
-                {
-                    "id": "153855248894",
-                    "name": "What this change asks of a deployment",
-                    "conclusion": "failure"
-                }
-            ]
+            "failed": []
         },
         "131221083251": {
             "conclusion": "failure",
@@ -3960,6 +3938,7 @@
             "head_sha": "41692031",
             "cited_in": [
                 "axis-a-six-country-base-and-customer-identity.md",
+                "axis-d-orders-checkout-and-payments.md",
                 "axis-e-wallets-loyalty-and-financial-records.md",
                 "axis-g-admin-panel-and-staff-permissions.md",
                 "axis-i-marketing-policies-and-operations.md",
@@ -6176,6 +6155,7 @@
             "run": "49193607120",
             "cited_in": [
                 "axis-a-six-country-base-and-customer-identity.md",
+                "axis-d-orders-checkout-and-payments.md",
                 "axis-m-security-tests-and-deployment.md"
             ]
         },
@@ -6224,6 +6204,17 @@
                 "axis-m-security-tests-and-deployment.md"
             ]
         },
+        "151334396071": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Payment tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
         "151334396110": {
             "kind": "job",
             "repository": "fullstackfull/lavkoo",
@@ -6244,7 +6235,20 @@
             "run": "49193607120",
             "cited_in": [
                 "axis-a-six-country-base-and-customer-identity.md",
-                "axis-k-flutter-seller-app.md"
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-k-flutter-seller-app.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151334396122": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Payment tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49193607120",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
             ]
         },
         "151334396221": {
@@ -6256,7 +6260,9 @@
             "run": "49193607120",
             "cited_in": [
                 "axis-a-six-country-base-and-customer-identity.md",
-                "axis-k-flutter-seller-app.md"
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-k-flutter-seller-app.md",
+                "axis-m-security-tests-and-deployment.md"
             ]
         },
         "151334396267": {
