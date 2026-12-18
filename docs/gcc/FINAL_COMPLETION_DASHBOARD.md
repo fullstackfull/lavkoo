@@ -65,7 +65,7 @@ could be believed.
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
-and that re-audit is a task on the board, not a figure on this page.
+and that re-audit is now finished for all 182: what every axis of it found is the last paragraph of this section.
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
@@ -161,6 +161,20 @@ the seller for a new coupon and from the coupon itself for an edit, and a `newCo
 `SellerMarketScope` already had. Nine cases, both surfaces, with the dormancy of a shop that holds no market pinned and each half of
 the fix reverted on its own to see which cases it holds up. That row is now CODED waiting on a run rather than filed against an app
 repository, so what remains in list A is the four `nothing of the kinds above` rows alone.
+
+**Every one of the 182 has now been read in its own words, and the last 127 of them on 2026-12-18.** The directive asks that no
+MISSING or CODED criterion be called non-executable because an earlier report classified it so. The classes above were read class by
+class; the axes are the partition that cannot double-count, and all thirteen are now read -- e (19), i (23), l (7) and b (6) in the
+days before, then c (2), f (3), g (6), j (5), a (12), h (11), k (12), d (19) and m (57) today, which is 55 + 127 = 182.
+**No application code that this track may write was found in any of them.** Four rows read as though work remained and were checked
+against the code rather than against their own prose. `a:230`'s 107 unclassified model tables are the platform dump's, which
+`installation/backup/database.sql` holds and no ref does, and `TableOwnershipTest` carries that boundary as a test of its own.
+`k:206`'s four remaining unbound seller reads are exactly the four `STILL_UNBOUND_ELSEWHERE` names, and each is a question about what
+a figure MEANS: two are one number per shop, two look a name up for rows that are already the shop's own, and narrowing either pair
+would blank a name beside a figure that still counts the market it came from. `d:145`'s "only the courier-cash one is done" is the
+oldest sentence in a row whose later entries record all four surfaces built and measured through real routes. And `d:238`'s two
+unwired money paths credit `edit_return_amount` raw, with no conversion in them to take out -- whether an order edit's return is a
+share of the original payment is the owner's question, which is the class that row is in.
 
 **Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch
 readiness, and these 9 criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs
