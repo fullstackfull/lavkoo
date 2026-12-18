@@ -196,13 +196,41 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *  - `m:949` was unclassified while the template only ASKED for a reuse class and nothing enforced an answer, which was code work and is
  *    now done (R25-P): a CI job refuses a pull request that leaves the question unanswered. What is left cannot be done by a machine --
  *    whether the class DECLARED is the right one, and whether it truly came before the design -- so it is read into a human reviewer's.
+ *
+ * **2026-12-18, the fifth reading: the seven of `one of the two app repositories`, which is list A of the final dashboard.** List A is
+ * REMAINING DEVELOPMENT, so a row filed here reads as app code somebody still has to write, and the question put to each of the seven
+ * was whether that is what it is. **One of them was.** `i:285` is the Kuwaiti coupon in dinars, and its own words say what is left:
+ * "the vendor and seller coupon tools are still not given the storefront's money" -- which is work in THIS repository, not an app's.
+ * The other six are not app work at all, and each is read into the class its own sentence names:
+ *  - `m:376` and `m:1303` name no app. Setting branch protection is a repository-admin action, and the two verifier passes a container
+ *    restart lost cannot be re-run from here -- the first wants the CI of heads that have since moved, the second a judgement over
+ *    documents that have since been superseded.
+ *  - `b:214`'s two halves are each built and tested; what the row waits on is proving them against each other end to end on one running
+ *    pair, and its own words say why that cannot happen here: 70 of the 166 tables the code names are created by no migration and the
+ *    baseline dump is in no ref.
+ *  - `d:382` is down to ONE clause in its own words, and the clause is that nothing ran on a device.
+ *  - `i:660` is a wording question whose measurement is already taken: on the narrow reading the clause is true and proven, on the
+ *    literal one it is false AND contradicts a criterion this tracker holds as MET. It is the tenth row of the register's
+ *    restatements table.
+ *  - `k:413` is one line to repoint once risk R-117 -- whether the seller app follows a storefront theme at all -- is answered.
+ * Branch coding in both app repositories is authorised, so none of the six is waiting on that authorisation. The list's app class is
+ * 7 rows lighter and reads 5, which is what list A measures.
  */
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
     'a:234' => ["a decision that is the owner's", "giving either one is GCC-17's decision"],
+    'b:214' => [
+        'production data, or a schema only the deployed install has',
+        'it cannot be built from this repository alone: 70 of the 166 tables the code names are created by no migration and the'
+        . ' baseline dump is in no ref',
+    ],
     'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
     'd:238' => ['a switch that ships off, or a migration not run', 'the payout ships behind two switches, both off'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
+    'd:382' => [
+        'a device, an app store or a signed build',
+        'STILL CODED, on ONE clause and no longer two: nothing ran on a device',
+    ],
     'g:297' => ["a decision that is the owner's", "WHAT IS LEFT IS NOT CODE: 'large refund' needs the owner's THRESHOLD"],
     'g:341' => [
         'production data, or a schema only the deployed install has',
@@ -214,6 +242,10 @@ const READ_RATHER_THAN_MATCHED = [
         'a device, an app store or a signed build',
         'Closing clause 1 behaviourally needs the splash pumped or a device run, and neither has happened.',
     ],
+    'i:660' => [
+        "a decision that is the owner's",
+        'the row is left where it is until that one word comes back',
+    ],
     'i:683' => [
         "a decision that is the owner's",
         'it is a WORDING question for the owner rather than a test or a defect',
@@ -222,11 +254,20 @@ const READ_RATHER_THAN_MATCHED = [
         'production data, or a schema only the deployed install has',
         'That is a production read, which the charter reserves to the owner',
     ],
+    'k:413' => [
+        "a decision that is the owner's",
+        'What remains is one line to repoint once risk R-117 (whether the seller app follows a storefront theme at all) is answered'
+        . ' and GCC-07 lands',
+    ],
     'm:24' => [
         "a decision that is the owner's",
         'because the reading is a snapshot: it is true of the time it names and of no later moment',
     ],
     'm:287' => ["a decision that is the owner's", "which is a release decision and not this branch's"],
+    'm:376' => [
+        "a decision that is the owner's",
+        "Setting protection is a repository-admin action and the owner's",
+    ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
     'm:946' => ['nothing of the kinds above', "so 'every' is not shown, and the file is on no other branch"],
     'm:949' => [
@@ -243,6 +284,10 @@ const READ_RATHER_THAN_MATCHED = [
         "closing it is a pass over those reports with the author's agreement",
     ],
     'm:1193' => ["a decision that is the owner's", "one waits on the owner's approval of B15"],
+    'm:1303' => [
+        "a decision that is the owner's",
+        'Neither can be re-run from here -- the first needs the CI of heads that have since moved',
+    ],
     'm:1387' => [
         "a decision that is the owner's",
         'the charter and the D-01B authorization name no branch of their own',

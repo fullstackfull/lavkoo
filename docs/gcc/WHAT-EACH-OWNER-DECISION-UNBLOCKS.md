@@ -15,13 +15,13 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**103 criteria hang off a decision: 91 filed under the owner class and 12 filed elsewhere while waiting on one first. They are answered by 53 questions, and every one of those is in the register today.**
+**107 criteria hang off a decision: 95 filed under the owner class and 12 filed elsewhere while waiting on one first. They are answered by 55 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
 | 0 | E-01: which balance is the authority, the customer row or the per-market account | 3 |
 | 0 | The restricted security annex, and an outcome per P0 | 2 |
-| 0 | Branch protection on `main` in all three repositories | 2 |
+| 0 | Branch protection on `main` in all three repositories | 3 |
 | 0 | The seller app's live `seller_app_version_control` value | 1 |
 | 0 | Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account | 3 |
 | 0 | Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts | 2 |
@@ -57,7 +57,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Whether a shop's staff get push tokens of their own | 1 |
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | The 59 ids of `OPEN_QUESTIONS.md` that read OPEN | 1 |
-| 2 | Nine criterion restatements: restate the wording, or rule that the behaviour changes | 9 |
+| 2 | Ten criterion restatements: restate the wording, or rule that the behaviour changes | 10 |
 | 2 | GCC-17: who owns a promotion's market | 1 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
 | 2 | Does a global digital-stock write count as a price writer | 1 |
@@ -65,6 +65,8 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 1 |
 | 4 | Which branch the charter and the D-01B authorization cover | 1 |
 | 4 | Whether a pull request is opened for the hotfix line, the only way its tip gets a run | 1 |
+| 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 1 |
+| 4 | Whether the two verifier passes a container restart lost are written off, or a fresh pass is commissioned | 1 |
 | 3 | GCC-20's write levels: only level 1 can be granted | 6 |
 | 4 | An operation noon does not publish | 1 |
 | 4 | Read access to `pharmacyksa98`, where the legacy pull requests live (Q-30) | 1 |
@@ -72,7 +74,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served | 1 |
-| | **total** | **103** |
+| | **total** | **107** |
 
 ## Criteria this page maps to no question — 0
 
@@ -120,12 +122,13 @@ Register section 0.
 - `m:450` — Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner
 - `m:452` — The owner's accepted risks are recorded as accepted
 
-## Branch protection on `main` in all three repositories — 2
+## Branch protection on `main` in all three repositories — 3
 
 Register section 0.
 
 - `m:310` — An outcome is recorded where merges are decided
 - `m:313` — A PR that needs a review cannot be merged without it
+- `m:376` — main requires a PR, the CI checks and no force push in each repository
 
 ## The seller app's live `seller_app_version_control` value — 1
 
@@ -367,13 +370,14 @@ Register section 2.
 
 - `m:1259` — One register shows today's open questions with status and answer, and which entries the drafts close
 
-## Nine criterion restatements: restate the wording, or rule that the behaviour changes — 9
+## Ten criterion restatements: restate the wording, or rule that the behaviour changes — 10
 
 Register section 2.
 
 - `d:424` — A return with a wrong HMAC, or success not 'true', marks nothing paid and runs the failure hook
 - `f:47` — A publish in AE does not clear SA's cached theme and does not wake SA's apps
 - `i:137` — An order with no storefront record is notified as the default Saudi storefront, exactly as today
+- `i:660` — The cart and checkout screens show the notice and disable Proceed, and no order, payment or wallet top-up requ ...
 - `i:683` — Every change is permission-gated and audited
 - `i:589` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
 - `m:24` — The ledger gives the CI of each head per job and the time it was read
@@ -422,6 +426,18 @@ Register section 4.
 Register section 4.
 
 - `m:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
+
+## K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own — 1
+
+Register section 2.
+
+- `k:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
+
+## Whether the two verifier passes a container restart lost are written off, or a fresh pass is commissioned — 1
+
+Register section 4.
+
+- `m:1303` — The lost verifiers finished and the checker is in the repository
 
 ## GCC-20's write levels: only level 1 can be granted — 6
 

@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-22 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+28 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -20,13 +20,13 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 |---|---|
 | a CI run reading a test already written | 0 |
 | the source of an add-on this repository does not hold | 6 |
-| production data, or a schema only the deployed install has | 28 |
-| a decision that is the owner's | 91 |
+| production data, or a schema only the deployed install has | 29 |
+| a decision that is the owner's | 95 |
 | a human reviewer (legal, accounting, translation) | 14 |
-| a device, an app store or a signed build | 6 |
+| a device, an app store or a signed build | 7 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 9 |
-| one of the two app repositories | 7 |
+| one of the two app repositories | 1 |
 | a switch that ships off, or a migration not run | 12 |
 | nothing of the kinds above | 4 |
 | **total** | **182** |
@@ -39,7 +39,7 @@ as actionable.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **124** criterion ids. **50** name a criterion that is still open, **37** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **130** criterion ids. **56** name a criterion that is still open, **37** name one that is now
 MET, and **37** name no criterion line at all. The last two groups are not wrong decisions -- the questions may well still be
 open -- but an id that no longer lands on open work cannot be used to see what answering it would unblock.
 
@@ -55,11 +55,12 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-i-marketing-policies-and-operations.md:386` — Arabic shows right-to-left and English left-to-right on the website and in the customer app
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 
-## production data, or a schema only the deployed install has — 28
+## production data, or a schema only the deployed install has — 29
 
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
 - `axis-a-six-country-base-and-customer-identity.md:466` — A duplicate e-mail or phone cannot be stored: a unique key exists, or a duplicate report proves none
 - `axis-b-catalogue-and-products.md:75` — The customer app shows the chosen storefront's currency with that currency's decimals
+- `axis-b-catalogue-and-products.md:214` — The seller app lets a seller choose a market and sends it with product requests that reach api/v3
 - `axis-e-wallets-loyalty-and-financial-records.md:28` — A gateway top-up of legal entity X credits only entity X's wallet
 - `axis-e-wallets-loyalty-and-financial-records.md:48` — Points earned on a KW order leave the SA points balance unchanged
 - `axis-e-wallets-loyalty-and-financial-records.md:49` — Converting KW points credits only the KW wallet at the KW exchange rate
@@ -86,7 +87,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 91
+## a decision that is the owner's — 95
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
@@ -139,6 +140,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-i-marketing-policies-and-operations.md:588` — No customer-visible string or API field says a country is legally compliant; refusals and alerts say not open for checkout or not approved
 - `axis-i-marketing-policies-and-operations.md:589` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
 - `axis-i-marketing-policies-and-operations.md:636` — The marketplace order materializer follows the owner's rule, refused or deliberately exempt, pinned by a test
+- `axis-i-marketing-policies-and-operations.md:660` — The cart and checkout screens show the notice and disable Proceed, and no order, payment or wallet top-up request leaves the app
 - `axis-i-marketing-policies-and-operations.md:683` — Every change is permission-gated and audited
 - `axis-i-marketing-policies-and-operations.md:856` — The axis-J legal audit exists, with file evidence
 - `axis-i-marketing-policies-and-operations.md:858` — The audit's findings are carried into requirements that can be checked
@@ -149,6 +151,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-k-flutter-seller-app.md:207` — Choosing a market in the app never grants access: X-Storefront outside the grant gets 403 and no data
 - `axis-k-flutter-seller-app.md:208` — A staff member can hold different permissions in different markets
 - `axis-k-flutter-seller-app.md:391` — Staff devices have their own push tokens, or the owner accepts owner-only registration
+- `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
 - `axis-k-flutter-seller-app.md:451` — Those actions are scoped by MARKET as well as by owner
 - `axis-k-flutter-seller-app.md:467` — How long a sale may wait before the app gives up on it
 - `axis-k-flutter-seller-app.md:468` — Who may remove a failed sale
@@ -163,6 +166,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
 - `axis-m-security-tests-and-deployment.md:310` — An outcome is recorded where merges are decided
 - `axis-m-security-tests-and-deployment.md:313` — A PR that needs a review cannot be merged without it
+- `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
 - `axis-m-security-tests-and-deployment.md:427` — Each feature is classified (preserve, extend, refactor, new, dependent on an open PR, unknown) before it is designed (Discovery-01 report 04 uses five ...
 - `axis-m-security-tests-and-deployment.md:450` — Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner
 - `axis-m-security-tests-and-deployment.md:452` — The owner's accepted risks are recorded as accepted
@@ -176,6 +180,7 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1172` — A tested merge order covers the security set and the GCC chain together
 - `axis-m-security-tests-and-deployment.md:1193` — Test axes exist for the classes
 - `axis-m-security-tests-and-deployment.md:1259` — One register shows today's open questions with status and answer, and which entries the drafts close
+- `axis-m-security-tests-and-deployment.md:1303` — The lost verifiers finished and the checker is in the repository
 - `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
 - `axis-m-security-tests-and-deployment.md:1412` — A per-head CI table is published on GitHub and every head has a run
@@ -197,9 +202,10 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1015` — All of it is audited for SIX markets, not one
 - `axis-m-security-tests-and-deployment.md:1090` — Each finding names a file, a line and VERIFIED or INFERRED
 
-## a device, an app store or a signed build — 6
+## a device, an app store or a signed build — 7
 
 - `axis-a-six-country-base-and-customer-identity.md:431` — The apps learn their markets FROM the backend, not from a list inside themselves
+- `axis-d-orders-checkout-and-payments.md:382` — The customer app disables checkout and payment on a browse-only storefront and shows the server's refusal
 - `axis-f-themes-and-brand.md:144` — After a switch the app renders the page the real server serves for the new storefront (two themes, a device)
 - `axis-i-marketing-policies-and-operations.md:282` — Under the single-currency model a coupon is stored and redeemed at face value
 - `axis-i-marketing-policies-and-operations.md:659` — The list is refreshed at start and on storefront change, and the last answer survives a cold start offline
@@ -226,15 +232,9 @@ open -- but an id that no longer lands on open work cannot be used to see what a
 - `axis-m-security-tests-and-deployment.md:1407` — CI state of all 99 open heads was read per head with sha7 on 2026-11-18
 - `axis-m-security-tests-and-deployment.md:1408` — Read, not re-run; the two re-runs are recorded
 
-## one of the two app repositories — 7
+## one of the two app repositories — 1
 
-- `axis-b-catalogue-and-products.md:214` — The seller app lets a seller choose a market and sends it with product requests that reach api/v3
-- `axis-d-orders-checkout-and-payments.md:382` — The customer app disables checkout and payment on a browse-only storefront and shows the server's refusal
 - `axis-i-marketing-policies-and-operations.md:285` — A coupon created for the KW store is stored, shown and redeemed in KWD with no Saudi conversion
-- `axis-i-marketing-policies-and-operations.md:660` — The cart and checkout screens show the notice and disable Proceed, and no order, payment or wallet top-up request leaves the app
-- `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
-- `axis-m-security-tests-and-deployment.md:376` — main requires a PR, the CI checks and no force push in each repository
-- `axis-m-security-tests-and-deployment.md:1303` — The lost verifiers finished and the checker is in the repository
 
 ## a switch that ships off, or a migration not run — 12
 

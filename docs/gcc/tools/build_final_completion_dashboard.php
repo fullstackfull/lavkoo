@@ -425,7 +425,7 @@ $out[] = 'and `EveryTestCountADocumentStatesIsThePhpunitCountTest` (5 tests, 353
 $out[] = 'counting `public function test_`, because a `#[DataProvider]` method is as many cases as the provider has rows.';
 
 $out[] = '';
-$out[] = '**And list A itself was read one by one, 2026-12-18, which is why it is ' . $listA . ' and not ' . ($listA + 12) . '.** The 17 criteria the';
+$out[] = '**And list A itself was read one by one, 2026-12-18, which took it from 23 to 11.** The 17 criteria the';
 $out[] = 'blocked list filed under `nothing of the kinds above` were counted here as REMAINING DEVELOPMENT, and that class says only that no';
 $out[] = 'pattern recognised the blocker -- never that there is work. Thirteen of the seventeen are not development. Nine are a question only';
 $out[] = 'the owner can answer: who owns a promotion\'s market (`a:234`), whether an Amazon listing gets a row per marketplace rather than one';
@@ -445,6 +445,20 @@ $out[] = 'one ticked and requires the field that says where the class was record
 $out[] = 'on every pull request, with the body passed through `env:` because a body interpolated into a `run:` line is a script injection into';
 $out[] = 'this repository\'s own CI. The row stays CODED because no machine can check the declared class is the RIGHT one.';
 
+$out[] = '';
+$out[] = '**Then the seven rows of `one of the two app repositories` were read the same way, which took list A from 11 to ' . $listA . '.** That';
+$out[] = 'class is the other half of list A, and it says only that the criterion\'s sentence names an app repository -- never that the work is';
+$out[] = 'in one. Six of the seven were not. Four are an answer only the owner can give: branch protection on the apps, which is a';
+$out[] = 'repository-admin action nobody here can take (`m:376`); two verifier passes a container restart lost, neither re-runnable from here';
+$out[] = 'because the heads they ran on have moved (`m:1303`); whether "requests that leave" means the paths that START a sale, where five';
+$out[] = 'do leave and each was chosen deliberately (`i:660`); and one line to repoint once it is settled whether the seller app follows a';
+$out[] = 'storefront theme at all, which is risk R-117 (`k:413`). One needs production\'s own schema: 70 of the 166 tables the code names are';
+$out[] = 'created by no migration, and the baseline dump is in no ref, so the shape cannot be built from this repository alone (`b:214`).';
+$out[] = 'One needs a device: its last clause is that nothing has run on one (`d:382`). **The seventh is real code and stays** -- `i:285`, the';
+$out[] = 'vendor and seller coupon tools, which are still not given the storefront\'s money, and that work is in THIS repository. Each';
+$out[] = 'reclassification is anchored on a sentence quoted from the criterion itself and recorded in a tracker note, and each owner question';
+$out[] = 'went into the register, which is why the restatements family there is ten rows and not nine.';
+
 if ($gone > 0) {
     $out[] = '';
     $out[] = '**Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch';
@@ -452,7 +466,7 @@ if ($gone > 0) {
     $out[] = 'conflict and over which files, the order to merge them bottom-up, the bases of each stack, the CI state read per head. All three';
     $out[] = 'repositories now have zero open pull requests (`docs/gcc/pull-request-landscape.json`, measured 2026-12-17), so there is nothing for';
     $out[] = 'those answers to be about, and no code, decision, host or device would change that. Until this reading they were counted as remaining';
-    $out[] = 'development, because their sentences name the three repositories: list A read ' . ($listA + $gone) . ' and is ' . $listA . '.';
+    $out[] = 'development, because their sentences name the three repositories: list A read 32 the commit before and 23 after.';
     $out[] = 'They are left in the tracker rather than struck, because what each recorded was true when it was written.';
 }
 $out[] = '';

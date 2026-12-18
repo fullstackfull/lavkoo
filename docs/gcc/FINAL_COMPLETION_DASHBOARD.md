@@ -55,10 +55,10 @@ could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (7), and the criteria whose text names no blocker of any kind (4), which are UNREAD and not the same as actionable | **11** |
+| **A — remaining development** | work in one of our own three repositories (1), and the criteria whose text names no blocker of any kind (4), which are UNREAD and not the same as actionable | **5** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (12) | **12** |
-| **C — owner decisions** | a decision that is the owner's (91), a human reviewer in law, accounting or translation (14) | **105** |
-| **D — launch and operations** | production data or the deployed schema (28), a staging or pilot host (5), a device or an app store (6), the source of an add-on this repository does not hold (6) | **45** |
+| **C — owner decisions** | a decision that is the owner's (95), a human reviewer in law, accounting or translation (14) | **109** |
+| **D — launch and operations** | production data or the deployed schema (29), a staging or pilot host (5), a device or an app store (7), the source of an add-on this repository does not hold (6) | **47** |
 | | **the four lists** | **173** |
 | *in no list* | criteria whose SUBJECT no longer exists: the conflicts, merge order, stacked bases and read CI state of a set of open pull requests that is now empty in all three repositories (9). No work of any kind closes these | **9** |
 | | **total not MET** | **182** |
@@ -81,7 +81,7 @@ turned out to have code left in it, and the blocked list's `closable by code` ta
 **List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it
 stayed CODED on "ten undecided scopes, which no run can decide", and the register it is read from had FOUR of those the day that was
 written, not ten, and has had none since the day after, when `8fcf0495` decided all four. It was raised to MET, which is why list D is
-45. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a
+47. One row was in the class by a phrase that is not its blocker: `i:659` matched `real database` inside a parenthetical saying how a
 FIXTURE was rendered, while its own verdict waits on a device run, and it is filed as a device now. Six (`e:28`, `e:48`, `e:49`,
 `e:375`, `e:438`, `j:426`) stay where they are and genuinely need a disposable copy of the real database -- and each ALSO waits first on
 the owner listing a market, or on E-01 or E-07, so the blocked list now names them for the one consolidated owner-decision report. The
@@ -118,7 +118,7 @@ added. Twelve were corrected in the seven documents that speak in the present te
 and `EveryTestCountADocumentStatesIsThePhpunitCountTest` (5 tests, 353 assertions) now re-measures all of it -- asking PHPUnit, not
 counting `public function test_`, because a `#[DataProvider]` method is as many cases as the provider has rows.
 
-**And list A itself was read one by one, 2026-12-18, which is why it is 11 and not 23.** The 17 criteria the
+**And list A itself was read one by one, 2026-12-18, which took it from 23 to 11.** The 17 criteria the
 blocked list filed under `nothing of the kinds above` were counted here as REMAINING DEVELOPMENT, and that class says only that no
 pattern recognised the blocker -- never that there is work. Thirteen of the seventeen are not development. Nine are a question only
 the owner can answer: who owns a promotion's market (`a:234`), whether an Amazon listing gets a row per marketplace rather than one
@@ -138,12 +138,25 @@ one ticked and requires the field that says where the class was recorded to carr
 on every pull request, with the body passed through `env:` because a body interpolated into a `run:` line is a script injection into
 this repository's own CI. The row stays CODED because no machine can check the declared class is the RIGHT one.
 
+**Then the seven rows of `one of the two app repositories` were read the same way, which took list A from 11 to 5.** That
+class is the other half of list A, and it says only that the criterion's sentence names an app repository -- never that the work is
+in one. Six of the seven were not. Four are an answer only the owner can give: branch protection on the apps, which is a
+repository-admin action nobody here can take (`m:376`); two verifier passes a container restart lost, neither re-runnable from here
+because the heads they ran on have moved (`m:1303`); whether "requests that leave" means the paths that START a sale, where five
+do leave and each was chosen deliberately (`i:660`); and one line to repoint once it is settled whether the seller app follows a
+storefront theme at all, which is risk R-117 (`k:413`). One needs production's own schema: 70 of the 166 tables the code names are
+created by no migration, and the baseline dump is in no ref, so the shape cannot be built from this repository alone (`b:214`).
+One needs a device: its last clause is that nothing has run on one (`d:382`). **The seventh is real code and stays** -- `i:285`, the
+vendor and seller coupon tools, which are still not given the storefront's money, and that work is in THIS repository. Each
+reclassification is anchored on a sentence quoted from the criterion itself and recorded in a tracker note, and each owner question
+went into the register, which is why the restatements family there is ten rows and not nine.
+
 **Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch
 readiness, and these 9 criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs
 conflict and over which files, the order to merge them bottom-up, the bases of each stack, the CI state read per head. All three
 repositories now have zero open pull requests (`docs/gcc/pull-request-landscape.json`, measured 2026-12-17), so there is nothing for
 those answers to be about, and no code, decision, host or device would change that. Until this reading they were counted as remaining
-development, because their sentences name the three repositories: list A read 20 and is 11.
+development, because their sentences name the three repositories: list A read 32 the commit before and 23 after.
 They are left in the tracker rather than struck, because what each recorded was true when it was written.
 
 ## 4. The three repositories
@@ -212,7 +225,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 11 criteria, of which 4 are unread rather than known to be
+met today. What is left, in the terms of section 3: list A is 5 criteria, of which 4 are unread rather than known to be
 actionable, and list B is 12. A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 
