@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Report;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\RefundTransactionRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
-use App\Enums\WebConfigKey;
+use App\Enums\PagedList;
 use App\Exports\RefundTransactionReportExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
@@ -87,7 +87,7 @@ class RefundTransactionController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['payment_method' => $request['payment_method'] == 'all' ? null : $request['payment_method']],
             relations: ['order.seller.shop', 'orderDetails.product'],
-            dataLimit: getWebConfig(WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
     }
 

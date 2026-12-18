@@ -217,7 +217,7 @@
     </span>
     <span id="get-data-table-route-and-text"
           data-route="{{ route('admin.system-setup.language.translate.list', ['lang' => $lang]) }}"
-          data-page-length="{{ getWebConfig(name:'pagination_limit') }}"
+          data-page-length="{{ \App\Enums\PagedList::sizeOrTheShopsDefault() }}"
           data-info="{{ translate('showing').' '.'_START_'.' '.translate('To').' '.'_END_'.' '.translate('of').' '.'_TOTAL_'.' '.translate('entries') }}"
           data-info-empty="{{ translate('showing').' '. 0 .translate('To').' '. 0 .' ' .translate('of').' '. 0 .' '.translate('entries') }}"
           data-info-filtered="{{ translate('filtered').' '.'_MAX_'.' '.translate('total_entries') }}"

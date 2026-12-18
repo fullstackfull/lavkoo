@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Employee;
 
 use App\Contracts\Repositories\AdminRepositoryInterface;
 use App\Contracts\Repositories\AdminRoleRepositoryInterface;
-use App\Enums\WebConfigKey;
+use App\Enums\PagedList;
 use App\Exports\EmployeeListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\AdminAddRequest;
@@ -46,7 +46,7 @@ class EmployeeController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters:['admin_role_id' => $request['admin_role_id'] ?? 'all'] ,
             relations: ['role'],
-            dataLimit:getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)
+            dataLimit:PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.employee.list', compact('employees','employee_roles'));
     }

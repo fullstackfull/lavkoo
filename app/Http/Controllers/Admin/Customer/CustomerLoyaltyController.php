@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin\Customer;
 
+use App\Enums\PagedList;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
-use App\Enums\WebConfigKey;
 use App\Exports\CustomerTransactionsExport;
 use App\Http\Controllers\BaseController;
 use App\Traits\PaginatorTrait;
@@ -65,7 +65,7 @@ class CustomerLoyaltyController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: $filters,
             relations: ['user'],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $customer = "all";
         if (isset($request['customer_id']) && $request['customer_id'] != 'all' && !is_null($request['customer_id']) && $request->has('customer_id')) {

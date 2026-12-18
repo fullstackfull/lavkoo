@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Web;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
+use App\Enums\PagedList;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Contracts\Repositories\OrderDetailsRewardsRepositoryInterface;
 use App\Contracts\Repositories\OrderStatusHistoryRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
-use App\Enums\WebConfigKey;
 use App\Events\RefundEvent;
 use App\Http\Requests\Web\CustomerProfileUpdateRequest;
 use App\Models\OrderEditHistory;
@@ -1104,7 +1104,7 @@ class UserProfileController extends Controller
             relations: ['product.clearanceSale' => function ($query) {
                 return $query->active();
             }],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         $productIdsArray = $restockProducts->pluck('product_id')->toArray();
         return view(VIEW_FILE_NAMES['user_restock_requests'], compact('restockProducts', 'productIdsArray'));

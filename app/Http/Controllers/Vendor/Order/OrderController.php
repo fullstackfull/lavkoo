@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\Order;
 
 use App\Enums\LedgerActor;
+use App\Enums\PagedList;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
@@ -20,7 +21,6 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Enums\GlobalConstant;
-use App\Enums\WebConfigKey;
 use App\Events\OrderStatusEvent;
 use App\Exports\OrderExport;
 use App\Http\Controllers\BaseController;
@@ -180,7 +180,7 @@ class OrderController extends BaseController
         ];
 
 
-        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT));
+        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: PagedList::sizeOrTheShopsDefault());
         $sellers = $this->vendorRepo->getByStatusExcept(status: 'pending', relations: ['shop']);
 
         $customer = "all";

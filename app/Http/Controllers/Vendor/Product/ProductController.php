@@ -23,7 +23,6 @@ use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
 use App\Enums\PagedList;
-use App\Enums\WebConfigKey;
 use App\Exports\ProductListExport;
 use App\Exports\RestockProductListExport;
 use App\Http\Controllers\BaseController;
@@ -132,7 +131,7 @@ class ProductController extends BaseController
                     return $query->where('is_active', 1);
                 });
             }],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $brands = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], relations: ['childes.childes'], dataLimit: 'all');
@@ -170,7 +169,7 @@ class ProductController extends BaseController
             relations: ['product'],
             whereBetween: 'created_at',
             whereBetweenFilters: $startDate && $endDate ? [$startDate, $endDate] : [],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         $brands = $this->brandRepo->getListWhere(filters: ['status' => 1], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], dataLimit: 'all');
@@ -804,7 +803,7 @@ class ProductController extends BaseController
             $orderBy = ['id' => 'asc'];
         }
 
-        $products = $this->productRepo->getStockLimitListWhere(orderBy: $orderBy, searchValue: $searchValue, filters: $filters, withCount: $withCount, relations: ['translations'], dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT));
+        $products = $this->productRepo->getStockLimitListWhere(orderBy: $orderBy, searchValue: $searchValue, filters: $filters, withCount: $withCount, relations: ['translations'], dataLimit: PagedList::sizeOrTheShopsDefault());
         return view('vendor-views.product.stock-limit-list', compact('products', 'searchValue', 'status', 'sortOrderQty', 'stockLimit'));
     }
 
@@ -968,7 +967,7 @@ class ProductController extends BaseController
                 return $query->with(['tax'])->wherehas('tax', function ($query) {
                     return $query->where('is_active', 1);
                 });
-            }], dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT));
+            }], dataLimit: PagedList::sizeOrTheShopsDefault());
 
         $products->map(function ($product) {
             if ($product->product_type == 'physical' && count(json_decode($product->choice_options)) > 0 || count(json_decode($product->colors)) > 0) {

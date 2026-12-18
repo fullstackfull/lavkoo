@@ -6,7 +6,7 @@ use App\Contracts\Repositories\DeliveryManRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Contracts\Repositories\OrderStatusHistoryRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
-use App\Enums\WebConfigKey;
+use App\Enums\PagedList;
 use App\Enums\ExportFileNames\Admin\DeliveryMan as DeliveryManExport;
 use App\Exports\DeliveryManListExport;
 use App\Exports\DeliveryManOrderHistory;
@@ -60,7 +60,7 @@ class DeliveryManController extends Controller
             searchValue: requestString('searchValue') ?: null,
             filters: ['seller_id' => 0, 'sort_by' => $request['sort_by'] ?? 'latest'],
             relations: $relations,
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view('admin-views.delivery-man.list', compact('deliveryMens'));
     }
@@ -107,7 +107,7 @@ class DeliveryManController extends Controller
             searchValue: requestString('searchValue') ?: null,
             filters: ['seller_id' => 0, 'sort_by' => $request['sort_by'] ?? 'latest'],
             relations: $relations,
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
 
         $active = $deliveryMens->where('is_active', 1)->count();
@@ -222,7 +222,7 @@ class DeliveryManController extends Controller
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
             filters: ['delivery_man_id' => $id, 'whereHas_deliveryMan' => 0],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view('admin-views.delivery-man.earning-statement.active-log', compact('deliveryMan', 'orders'));
     }
@@ -263,7 +263,7 @@ class DeliveryManController extends Controller
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
             filters: ['delivery_man_id' => $id, 'whereHas_deliveryMan' => 0],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(
             params: ['id' => $id],
@@ -284,7 +284,7 @@ class DeliveryManController extends Controller
                 'whereIn_order_status' => $request['order_status'] ?? 'all',
                 'whereIn_payment_status' => $request['payment_status'] ?? 'all'
             ],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         $currentFilters = [
             'order_status' => $request['order_status'] ?? 'all',
@@ -325,7 +325,7 @@ class DeliveryManController extends Controller
 
         return view('admin-views.delivery-man.rating', [
             'deliveryMan' => $deliveryMan,
-            'reviews' => $reviews_collection->paginate(getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)),
+            'reviews' => $reviews_collection->paginate(PagedList::sizeOrTheShopsDefault()),
             'total' => $reviews_collection->count(),
             'averageRating' => $reviews_collection->avg('rating'),
             'one' => $reviews_collection->where('rating', 1)->count(),

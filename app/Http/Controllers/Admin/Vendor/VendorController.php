@@ -19,7 +19,6 @@ use App\Services\OrderEditService;
 use App\Services\OrderService;
 use App\Traits\OrderEditManager;
 use Exception;
-use App\Enums\WebConfigKey;
 use App\Traits\CommonTrait;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Http\Request;
@@ -126,7 +125,7 @@ class VendorController extends BaseController
             orderBy: $orderBy,
             searchValue: requestString('searchValue') ?: null,
             relations: ['orders', 'product', 'shop', 'wallet'],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.vendor.index', compact('vendors', 'current_date'));
     }
@@ -530,7 +529,7 @@ class VendorController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['seller_id' => $seller['id'], 'seller_is' => 'seller', 'order_type' => 'default_type', 'order_status' => $request['order_status']],
             relations: ['details', 'customer', 'seller.shop', 'orderEditHistory'],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
 
         $dateType = $request['date_type'];
@@ -592,7 +591,7 @@ class VendorController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: ['seller_id' => $seller['id'], 'added_by' => 'seller'],
             relations: ['translations'],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.vendor.view.product', [
             'seller' => $seller,
@@ -647,7 +646,7 @@ class VendorController extends BaseController
             searchValue: requestString('searchValue') ?: null,
             filters: $filters,
             relations: ['order.customer'],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
 
         $customers = $this->customerRepo->getCustomerNameList(request: $request, skipIds: [0], dataLimit: 'all')->toArray();

@@ -11,6 +11,7 @@ use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Contracts\Repositories\WalletTransactionRepositoryInterface;
 use App\Enums\LedgerActor;
+use App\Enums\PagedList;
 use App\Events\AddFundToWalletEvent;
 use App\Events\OrderEditReturnPaymentEvent;
 use App\Events\RefundEvent;
@@ -36,7 +37,6 @@ use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
 use App\Traits\OrderEditManager;
 use Carbon\Carbon;
-use App\Enums\WebConfigKey;
 use App\Utils\OrderManager;
 use App\Exports\OrderExport;
 use App\Traits\PdfGenerator;
@@ -208,7 +208,7 @@ class OrderController extends BaseController
             filters: $filters,
             whereIn: $filterWhereIn,
             relations: ['details', 'customer', 'seller.shop', 'orderEditHistory'],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
         $sellers = $this->vendorRepo->getByStatusExcept(

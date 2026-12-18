@@ -10,7 +10,6 @@ use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\WalletTransactionRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\Wallet\MarketBalanceKind;
-use App\Enums\WebConfigKey;
 use App\Events\AddFundToWalletEvent;
 use App\Exports\CustomerTransactionsExport;
 use App\Http\Controllers\BaseController;
@@ -215,7 +214,7 @@ class CustomerWalletController extends BaseController
         $data = $this->addFundBonusCategoriesRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('search') ?: null,
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view('admin-views.customer.wallet.wallet-bonus-setup', compact('data'));
     }

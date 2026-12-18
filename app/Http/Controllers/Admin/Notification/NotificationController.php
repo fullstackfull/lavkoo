@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin\Notification;
 
 use App\Contracts\Repositories\NotificationRepositoryInterface;
-use App\Enums\WebConfigKey;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\NotificationRequest;
 use App\Services\Notification\BroadcastMarkets;
@@ -49,7 +49,7 @@ class NotificationController extends BaseController
             orderBy: ['id' => 'desc'],
             searchValue: $searchValue,
             filters: ['sent_to' => 'customer'],
-            dataLimit: getWebConfig(WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view('admin-views.notification.index', [
             'searchValue' => $searchValue,

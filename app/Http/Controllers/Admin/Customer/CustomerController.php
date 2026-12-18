@@ -9,7 +9,6 @@ use App\Models\ShippingAddress;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Address\CheckoutAddressGuard;
 use Carbon\Carbon;
-use App\Enums\WebConfigKey;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use Exception;
 use Illuminate\Support\Arr;
@@ -121,7 +120,7 @@ class CustomerController extends BaseController
             whereBetween: 'created_at',
             whereBetweenFilters: $joiningStartDate && $joiningEndDate ? [$joiningStartDate, $joiningEndDate] : [],
             takeItem: $takeItem,
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
             appends: $request->all(),
         );
         $totalCustomers = $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 'all')->count();
@@ -382,7 +381,7 @@ class CustomerController extends BaseController
             whereBetween: 'created_at',
             whereBetweenFilters: $startDate && $endDate ? [$startDate, $endDate] : [],
             takeItem: $takeItem,
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
             appends: $request->all(),
         );
         $totalSubscribers = $this->subscriptionRepo->getListWhere(dataLimit: 'all')->count();

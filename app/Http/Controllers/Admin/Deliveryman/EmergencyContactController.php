@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin\Deliveryman;
 
 use App\Contracts\Repositories\EmergencyContactRepositoryInterface;
-use App\Enums\WebConfigKey;
+use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\EmergencyContactRequest;
 use App\Services\EmergencyContactService;
@@ -38,7 +38,7 @@ class EmergencyContactController extends BaseController
         $contacts = $this->emergencyContactRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             filters: ['user_id' => 0],
-            dataLimit: getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)
+            dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return view('admin-views.delivery-man.emergency-contact', compact('contacts'));
     }
