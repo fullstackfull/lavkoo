@@ -62,7 +62,19 @@ final class CustomerWalletWriter
      */
     public static function write(int|string $customerId, WalletPosting $posting, ?LedgerOrigin $origin = null): bool|WalletTransaction
     {
-        if (BusinessSetting::where('type', 'wallet_status')->first()->value != 1) {
+        // `->value('value')` rather than `->first()->value`: the latter reads a property on null wherever the row was never written,
+        // which `HandleExceptions` raises as an ErrorException -- a 500 on this method's own first line, where its contract above
+        // promises `false`. `value()` answers null for no row and `null != 1` holds, so an unseeded installation refuses the movement
+        // rather than crashing on it.
+        //
+        // NOT `getWebConfig()`, which is the remedy the same shape took in `RestAPI/v3/seller/POSController::get_invoice`. That accessor
+        // answers from `Cache::remember(CACHE_BUSINESS_SETTINGS_TABLE, CACHE_FOR_3_HOURS, ...)` -- the whole table, cached for three
+        // hours -- and a gate on money is not a thing to read from a snapshot: an operator switching the wallet off would go on being
+        // ignored for up to three hours. Measured: swapping this line to `getWebConfig` turned
+        // AHandMadeWalletCreditRecordsItselfTest::test_the_balance_on_the_line_is_the_one_of_the_account_the_credit_was_written_to from
+        // green to a refused credit, because the cache held a snapshot taken before that world wrote its row. A till refusal tolerates
+        // the staleness; a ledger write does not.
+        if (BusinessSetting::where('type', 'wallet_status')->value('value') != 1) {
             return false;
         }
 
