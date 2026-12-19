@@ -47,18 +47,29 @@ final class PlatformAuditLogReader
      * What a line says, less what the reader may not see: the operator of a console command (the user and the host it ran as) is for the platform owner,
      * not for a restricted admin who is reading their own lines. Only the member at the top is taken away.
      *
+     * The keys come back sorted at every depth, because a stored context is the one part of a line that no presenter here
+     * builds: it is handed over as the engine gives it, and MySQL 8's `json` type gives an object's keys back in its own
+     * order. Sorting them is what makes this answer the same bytes on every engine, and it is the same canonicalisation
+     * the line's own hash is taken over.
+     *
      * @param array<string, mixed>|null $context
      *
      * @return array<string, mixed>|null
      */
     private function contextShownTo(PlatformAdminPrincipal $principal, ?array $context): ?array
     {
-        if ($context === null || $principal->isPlatformOwner()) {
-            return $context;
+        if ($context === null) {
+            return null;
         }
 
-        unset($context['operator']);
+        if (!$principal->isPlatformOwner()) {
+            unset($context['operator']);
 
-        return $context === [] ? null : $context;
+            if ($context === []) {
+                return null;
+            }
+        }
+
+        return PlatformAdminAuditChain::keysSortedAtEveryDepth(value: $context);
     }
 }

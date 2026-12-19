@@ -24,10 +24,10 @@
                 "ip": "127.0.0.1",
                 "user_agent": "Symfony",
                 "context": {
-                    "status": 200,
                     "params": {
                         "market": "SA"
-                    }
+                    },
+                    "status": 200
                 },
                 "created_at": "2026-11-17T06:00:00Z"
             },
@@ -40,10 +40,10 @@
                 "ip": "127.0.0.1",
                 "user_agent": "Symfony",
                 "context": {
-                    "status": 200,
                     "params": {
                         "market": "all"
-                    }
+                    },
+                    "status": 200
                 },
                 "created_at": "2026-11-17T06:00:00Z"
             },

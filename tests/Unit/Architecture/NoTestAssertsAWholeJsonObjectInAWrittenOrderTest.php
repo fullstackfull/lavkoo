@@ -36,6 +36,14 @@ use RecursiveIteratorIterator;
  *     tests that were already doing the forbidden thing. Three jobs failed on that one assertion, again inside runs the
  *     next push cancelled, so it surfaced only through the queued webhook events.
  *
+ *  3. **2026-12-19, card #423.** Not an assertion this time, and that is the point: `ContractFixturesTest` compares the
+ *     whole of an answer as TEXT against a committed fixture, and the platform admin API's audit trail handed a stored
+ *     `context` -- a `json` column -- straight into that answer. So the server's own bytes differed by engine, and the
+ *     byte-exact fixture could not be true of both. It was fixed where it belonged, in the answer rather than in the
+ *     test: `PlatformAuditLogReader` now sorts the context through `PlatformAdminAuditChain::keysSortedAtEveryDepth`,
+ *     the same canonicalisation the line's hash was already taken over, and `AuditLogsTest` pins it by storing one line
+ *     in the order MySQL would give back and another in the writer's, and asserting one answer.
+ *
  * A rule in a docblock is read by whoever opens that file. This is the same rule where a scanner can apply it.
  *
  * ## What to write instead
@@ -52,7 +60,10 @@ use RecursiveIteratorIterator;
  * One line at a time: an `assertSame` whose first argument is an array literal with **two or more** string keys and whose
  * line also contains `json_decode`. A single-key array is left alone, because one key has no order to get wrong. An
  * assertion split over several lines is NOT read, and neither is one that compares a json_encoded string rather than a
- * decoded array -- both are stated here rather than implied, so the next reader knows the edge this does not cover.
+ * decoded array -- both are stated here rather than implied, so the next reader knows the edge this does not cover. The
+ * second of those edges is how the third red above got through, and it is also a reminder that a test is not the only
+ * place an order can be wrong: an ANSWER that passes a stored json object on to a client is engine-dependent too, and no
+ * scanner here reads production code. Where one does, canonicalise it there, as the audit trail's reader now does.
  *
  * It also cannot tell, from one line, whether the decoded text came from a database column or from somewhere else, so
  * what does not come from an engine is named below with its reason rather than left to the reader to re-derive. There is

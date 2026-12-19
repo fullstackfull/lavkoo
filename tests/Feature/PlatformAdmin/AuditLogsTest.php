@@ -40,6 +40,31 @@ class AuditLogsTest extends PlatformAdminTestCase
         $this->assertSame(Carbon::parse('2026-11-17 09:00:00')->utc()->toIso8601ZuluString(), $line['created_at']);
     }
 
+    /**
+     * A stored context is the one part of a line that no presenter builds: it is handed over as the engine gives it back.
+     * MySQL 8's `json` type stores a parsed document and gives an object's keys back ordered by length and then bytewise,
+     * whatever order they were written in, so without this the same line reads one way there and another way on SQLite
+     * and MariaDB -- and what the API answers is a committed byte-exact fixture, which cannot be true of two orders at
+     * once. The export context below has three distinct orders (written, MySQL's, sorted), so this pins the sorting and
+     * not merely an agreement with one engine.
+     */
+    public function test_a_context_reads_the_same_whichever_order_the_engine_kept_its_keys(): void
+    {
+        $owner = $this->platformAdmin();
+        $written = ['status' => 200, 'params' => ['market' => 'KW'], 'rows' => 3, 'file' => 'orders.csv', 'from' => '2026-11-01', 'to' => '2026-11-17'];
+        $this->assertSame(['to', 'file', 'from', 'rows', 'params', 'status'], array_keys($this->asMysqlWouldGiveItBack($written)), 'the engine this simulates orders by length and then bytewise');
+
+        $this->line(adminId: $owner['id'], action: 'exports.orders', market: 'KW', at: '2026-11-17 09:00:00', context: $written);
+        $this->line(adminId: $owner['id'], action: 'exports.orders', market: 'KW', at: '2026-11-17 09:00:00', context: $this->asMysqlWouldGiveItBack($written));
+
+        $contexts = array_column((array) $this->logs(token: $this->mintToken($owner))->json('data'), 'context');
+
+        $this->assertCount(2, $contexts);
+        $this->assertSame($contexts[0], $contexts[1], 'the order a context is stored in is the engine\'s business and may not reach the answer');
+        $this->assertSame(['file', 'from', 'params', 'rows', 'status', 'to'], array_keys($contexts[0]));
+        $this->assertSame($written['params'], $contexts[0]['params'], 'sorting the keys changes nothing else about the line');
+    }
+
     public function test_a_restricted_viewer_sees_only_their_own_lines_whatever_the_market(): void
     {
         $owner = $this->platformAdmin();
@@ -141,6 +166,29 @@ class AuditLogsTest extends PlatformAdminTestCase
         $line = DB::table('platform_admin_audit_logs')->latest('id')->first();
         $this->assertSame('audit_logs.view', $line->action);
         $this->assertSame($this->sortedByKey(['status' => 200, 'params' => ['page' => '2', 'per_page' => '10']]), $this->contextOf($line));
+    }
+
+    /**
+     * The same object as MySQL 8 hands it back: the keys of every map ordered by length and then bytewise, at every depth.
+     * A list is left alone, because a JSON array keeps its order on every engine.
+     *
+     * @param array<array-key, mixed> $value
+     *
+     * @return array<array-key, mixed>
+     */
+    private function asMysqlWouldGiveItBack(array $value): array
+    {
+        foreach ($value as $key => $item) {
+            if (is_array($item)) {
+                $value[$key] = $this->asMysqlWouldGiveItBack($item);
+            }
+        }
+
+        if (!array_is_list($value)) {
+            uksort($value, static fn (int|string $left, int|string $right): int => [strlen((string) $left), (string) $left] <=> [strlen((string) $right), (string) $right]);
+        }
+
+        return $value;
     }
 
     private function line(?int $adminId, string $action, ?string $market, ?string $at = null, ?array $context = null, ?int $tokenId = null): void

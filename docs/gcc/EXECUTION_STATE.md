@@ -2083,6 +2083,16 @@ criteria names more signals than are built -- which is the honest record and is 
   the OLD assertion shape fails while the NEW one passes, with the values identical — that is the whole of the claim,
   and it bit for both failing cases. For the export line, `status, params, rows, file, from, to` as written comes back
   as `to, file, from, rows, params, status`.
+- **An ANSWER can be engine-dependent too, not only an assertion, and that is the third time this order has cost a CI
+  round.** 2026-12-19: the one red of `Storefront tests, MySQL 8` on `8df0043e` was `ContractFixturesTest` at
+  `audit_logs` -- not a test comparing keys in a written order, but the platform admin API handing a stored `context`
+  (a `json` column, cast to `array`) straight into its answer, so the server's own bytes differed by engine while the
+  committed fixture could only be true of one. **Where a stored json object reaches a client, canonicalise it in the
+  code, not in the test**: `PlatformAuditLogReader` now sorts it through `PlatformAdminAuditChain::keysSortedAtEveryDepth`,
+  which the line's own hash was already taken over for the same reason. Measured scope before writing anything: `context`
+  is the only json OBJECT column in the platform admin schema (`countries`, `capabilities`, `topics` and `recovery_codes`
+  are arrays, which MySQL does not reorder), and regenerating all 34 fixtures changed that one file and nothing else --
+  which is the proof that the rest of an answer is built from PHP array literals and no engine touches it.
 - **`apt-get install mysql-server-8.0` REMOVES `mariadb-server` here** (`apt-get install -s` says so without doing it),
   so the two engines cannot be had together from apt. A criterion needing MySQL 8 is answered by the CI job, not
   locally — or by a standalone tarball, which was not needed.

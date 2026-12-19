@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Services\PlatformAdmin\PlatformAdminAuditChain;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -184,7 +185,8 @@ trait BuildsPlatformAdminWorld
 
     /**
      * A JSON column is read back with its keys in the order the engine keeps them (MySQL sorts them by length, then by name), so
-     * contexts are compared with every level sorted by key.
+     * a context read straight off a row is compared with every level sorted by key. The application's own canonicalisation does
+     * the sorting, so a test cannot be comparing by one rule while the code answers by another.
      *
      * @param array<array-key, mixed> $value
      *
@@ -192,16 +194,7 @@ trait BuildsPlatformAdminWorld
      */
     protected function sortedByKey(array $value): array
     {
-        foreach ($value as $key => $item) {
-            if (is_array($item)) {
-                $value[$key] = $this->sortedByKey($item);
-            }
-        }
-        if (!array_is_list($value)) {
-            ksort($value);
-        }
-
-        return $value;
+        return PlatformAdminAuditChain::keysSortedAtEveryDepth(value: $value);
     }
 
     /** @return array<array-key, mixed> the context of an audit line, sorted by key */
