@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\PlatformAdmin;
 
+use App\Enums\PlatformAdmin\MfaMethod;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\SeedsPlatformMarketData;
@@ -68,18 +69,29 @@ class ContractFixturesTest extends PlatformAdminTestCase
     private const EMPTY_MARKET = 'QA';
 
     /**
-     * The refusals rendered by {@see test_the_refusals_of_the_api_answer_what_the_committed_fixtures_say}, named here as well so that
-     * {@see test_the_directory_holds_exactly_the_answers_this_test_renders} knows the whole set without running the other test.
+     * Each refusal rendered by {@see test_the_refusals_of_the_api_answer_what_the_committed_fixtures_say}, against the code the contract says
+     * that refusal carries (GCC-20-PLATFORM-ADMIN-API.md, the table of refusals). It is the whole set, so that
+     * {@see test_the_directory_holds_exactly_the_answers_this_test_renders} knows it without running the other test.
      *
-     * @var list<string>
+     * The codes are here and not only in the files because a file can hold one refusal under the name of another, and did: from 2026-12-18
+     * until 2026-12-19 `error_step_up_required.json` held a 409 `order_market_not_recorded`, because the second factor is switched off for
+     * this case and the step-up middleware therefore let the request through to the controller. The directory census above could not see it
+     * -- the file was there, under the name the test renders -- and neither could the credential test. What sees it is
+     * {@see test_every_refusal_holds_the_code_its_name_promises}, which is in this file because of that.
+     *
+     * `error_unauthenticated` is the one whose name is not its code: every failure to authenticate answers the same `platform_admin_auth`
+     * body whatever the cause, which is the point of it, and naming the file after the cause would be naming something the body does not say.
+     *
+     * @var array<string, string>
      */
-    private const REFUSALS = [
-        'error_unauthenticated',
-        'error_invalid_market',
-        'error_one_market_only',
-        'error_market_not_allowed',
-        'error_capability_not_allowed',
-        'error_step_up_required',
+    private const REFUSAL_CODES = [
+        'error_unauthenticated' => 'platform_admin_auth',
+        'error_invalid_market' => 'invalid_market',
+        'error_one_market_only' => 'one_market_only',
+        'error_market_not_allowed' => 'market_not_allowed',
+        'error_capability_not_allowed' => 'capability_not_allowed',
+        'error_step_up_required' => 'step_up_required',
+        'error_order_market_not_recorded' => 'order_market_not_recorded',
     ];
 
     private ?string $owner = null;
@@ -108,7 +120,23 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $this->fixture('error_one_market_only', $this->getJson(self::PREFIX . '/orders?market=all', $this->bearer($this->ownerToken())));
         $this->fixture('error_market_not_allowed', $this->getJson(self::PREFIX . '/overview?market=SA', $this->bearer($this->mintToken($restricted))));
         $this->fixture('error_capability_not_allowed', $this->getJson(self::PREFIX . '/markets', $this->bearer($this->mintToken($this->platformAdmin(countries: null, grantOverrides: ['capabilities' => json_encode(['overview'])])))));
-        $this->fixture('error_step_up_required', $this->getJson(self::PREFIX . '/exports/orders?market=SA', $this->bearer($this->ownerToken())));
+
+        // The second factor is switched off for every test of this case (PlatformAdminTestCase::setUp), because a one-step sign-in is what a
+        // staging server runs and otherwise every answer here would have to prove it. The export is the one route that asks for it again, so it
+        // is switched on for this one request and off again straight after. Without that, PlatformAdminStepUp::isFresh() answers true outright --
+        // there is no factor to prove -- the middleware lets the request through, and what gets rendered is the controller's own refusal. That is
+        // exactly what the file named `error_step_up_required` held from 2026-12-18 until 2026-12-19: a 409 under the name of a 403.
+        // The token has to carry how the factor was proved as well. With the factor required, PlatformAdminTokenService::principalFor() reads a
+        // session that records no method as no session at all, so a plain minted token answers the 401 of a failure to authenticate and never
+        // reaches the step-up at all. That is what this very call rendered on the first try.
+        config(['gcc.platform_admin.mfa.required' => true]);
+        $proved = $this->mintToken($this->platformAdminWithEveryCapability(), ['mfa_method' => MfaMethod::Totp->value]);
+        $this->fixture('error_step_up_required', $this->getJson(self::PREFIX . '/exports/orders?market=SA', $this->bearer($proved)));
+        config(['gcc.platform_admin.mfa.required' => false]);
+
+        // The refusal that was rendered under the step-up name, now under its own: the export of a market's orders on an installation where an
+        // order records no market, which is this seeded world and every installation whose GCC-05 migration has not run.
+        $this->fixture('error_order_market_not_recorded', $this->getJson(self::PREFIX . '/exports/orders?market=SA', $this->bearer($this->ownerToken())));
     }
 
     /**
@@ -125,10 +153,35 @@ class ContractFixturesTest extends PlatformAdminTestCase
         );
         sort($committed);
 
-        $rendered = array_merge(array_keys($this->reads()), self::REFUSALS);
+        $rendered = array_merge(array_keys($this->reads()), array_keys(self::REFUSAL_CODES));
         sort($rendered);
 
         $this->assertSame($rendered, $committed, 'the directory holds a file this test does not render, or is missing one it does');
+    }
+
+    /**
+     * Every refusal holds the refusal its name promises.
+     *
+     * The census above asks whether a file is there. This asks whether it is the right one, which is a different question and the one that was
+     * not being asked: a request can be refused for a reason that comes BEFORE the one being rendered, and then the file is a faithful answer
+     * filed under the wrong name. A reader of `error_step_up_required.json` would take the API to answer `409 order_market_not_recorded` when
+     * a step-up is wanted, which it does not, and the seller app's `PlatformAdminFailure.fromResponse` would read it as something else again.
+     *
+     * The status is checked as a refusal too, because the same mistake the other way -- a route that stopped refusing -- would otherwise be
+     * committed as a 200 with a body of data under a name beginning `error_`.
+     */
+    public function test_every_refusal_holds_the_code_its_name_promises(): void
+    {
+        foreach (self::REFUSAL_CODES as $name => $code) {
+            $path = self::DIRECTORY . '/' . $name . '.json';
+            $this->assertFileExists($path);
+
+            $answer = json_decode((string) file_get_contents($path), true);
+
+            $this->assertIsArray($answer, $name . '.json: not an answer this test wrote');
+            $this->assertGreaterThanOrEqual(400, $answer['status'], $name . '.json: a file named for a refusal that holds an answer of success');
+            $this->assertSame($code, $answer['body']['errors'][0]['code'] ?? null, $name . '.json: the file holds one refusal under the name of another');
+        }
     }
 
     /**
