@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Models\User;
 use App\Services\Marketplace\CustomersASellerMayServe;
+use App\Utils\DateRangeFilter;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -97,6 +98,8 @@ class CustomerRepository implements CustomerRepositoryInterface
 
     public function getListWhereBetween(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], ?string $whereBetween = null, array $whereBetweenFilters = [], int|string|null $takeItem = null, int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null, array|object $appends = []): Collection|LengthAwarePaginator
     {
+        $orderedBetween = DateRangeFilter::fromMDY(value: $filters['order_date'] ?? null);
+
         $query = $this->user
             ->with($relations)
             ->when($searchValue, function ($query) use ($searchValue) {
@@ -108,13 +111,9 @@ class CustomerRepository implements CustomerRepositoryInterface
                         ->orWhereRaw("CONCAT(f_name, ' ', l_name) LIKE ?", ["%$searchValue%"]);
                 })->where('email', '!=', 'abc@gm.com');
             })
-            ->when(isset($filters['order_date']) && !empty($filters['order_date']), function ($query) use ($filters) {
-                $dates = explode(' - ', $filters['order_date']);
-                $orderStartDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-                $orderEndDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
-
-                return $query->whereHas('orders', function ($query) use ($orderStartDate, $orderEndDate) {
-                    $query->whereBetween('created_at', [$orderStartDate, $orderEndDate]);
+            ->when($orderedBetween, function ($query) use ($orderedBetween) {
+                return $query->whereHas('orders', function ($query) use ($orderedBetween) {
+                    $query->whereBetween('created_at', $orderedBetween);
                 });
             })
             ->when(isset($filters['is_active']) && in_array($filters['is_active'], ['0', '1']), function ($query) use ($filters) {

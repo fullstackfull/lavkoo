@@ -8,6 +8,7 @@ use App\Enums\Address\AddressChannel;
 use App\Models\ShippingAddress;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Address\CheckoutAddressGuard;
+use App\Utils\DateRangeFilter;
 use Carbon\Carbon;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use Exception;
@@ -109,8 +110,7 @@ class CustomerController extends BaseController
                 ToastMagic::error(translate('Invalid_date_range_format'));
                 return back();
             }
-            $joiningStartDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-            $joiningEndDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
+            [$joiningStartDate, $joiningEndDate] = $dates;
         }
 
         $customers = $this->customerRepo->getListWhereBetween(
@@ -133,24 +133,18 @@ class CustomerController extends BaseController
     /**
      * Both ends of a picker range, or null when there is no range to read.
      *
-     * `?order_date[]=x` hands the request an ARRAY, which explode() rejects outright, and a
-     * half-typed range leaves the second end undefined at Carbon — either one takes the page down
-     * with a 500. Every caller here, and the repository behind them, reads the two ends positionally,
-     * so a range that cannot be spelled is reported as absent and simply not applied.
+     * `?order_date[]=x` hands the request an ARRAY, which explode() rejects outright, and a half-typed range leaves the second end
+     * undefined at Carbon — either one takes the page down with a 500. A range that cannot be spelled is reported as absent, and what
+     * each caller does with that is the caller's: a LIST refuses and says so, an EXPORT has nowhere to say it and goes out unfiltered.
+     *
+     * The reading itself is {@see DateRangeFilter}'s, which five screens of this panel and the blog's now share, and which returns the
+     * first day from its start and the last from its end so that no caller parses the two strings a second time.
+     *
+     * @return array{0: Carbon, 1: Carbon}|null
      */
     private function getDateRangeInMDY(Request $request, string $key): ?array
     {
-        $value = $request[$key] ?? null;
-        if (!is_string($value)) {
-            return null;
-        }
-
-        $dates = explode(' - ', $value);
-        if (count($dates) !== 2 || !checkDateFormatInMDY($dates[0]) || !checkDateFormatInMDY($dates[1])) {
-            return null;
-        }
-
-        return $dates;
+        return DateRangeFilter::fromMDY(value: $request[$key] ?? null);
     }
 
 
@@ -368,8 +362,7 @@ class CustomerController extends BaseController
                 ToastMagic::error(translate('Invalid_date_range_format'));
                 return back();
             }
-            $startDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-            $endDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
+            [$startDate, $endDate] = $dates;
         }
         // The market this screen is working on, bound to the request so the list, its total and the export are narrowed by the one rule
         // (I1-04). An operator restricted to Kuwait is narrowed to Kuwait whatever the chooser carries.
@@ -400,9 +393,9 @@ class CustomerController extends BaseController
         $joiningDates = $this->getDateRangeInMDY(request: $request, key: 'customer_joining_date');
         $filters = [
             'is_active' => $request['is_active'] ?? null,
-            // The repository splits this range again on its own, so it only ever gets a range that
-            // has already parsed here; an unreadable one exports unfiltered instead of failing.
-            'order_date' => $orderDates ? implode(' - ', $orderDates) : null,
+            // Handed over as the person typed it: the repository reads it through the same DateRangeFilter and applies nothing it cannot
+            // read, which is what this export wants -- it has nowhere to put a refusal.
+            'order_date' => $request['order_date'],
             'sort_by' => $request['sort_by'] ?? null,
             'avoid_walking_customer' => 1,
         ];
@@ -411,15 +404,13 @@ class CustomerController extends BaseController
         $orderStartDate = '';
         $orderEndDate = '';
         if ($orderDates) {
-            $orderStartDate = Carbon::createFromFormat('m/d/Y', $orderDates[0])->startOfDay();
-            $orderEndDate = Carbon::createFromFormat('m/d/Y', $orderDates[1])->endOfDay();
+            [$orderStartDate, $orderEndDate] = $orderDates;
         }
 
         $joiningStartDate = '';
         $joiningEndDate = '';
         if ($joiningDates) {
-            $joiningStartDate = Carbon::createFromFormat('m/d/Y', $joiningDates[0])->startOfDay();
-            $joiningEndDate = Carbon::createFromFormat('m/d/Y', $joiningDates[1])->endOfDay();
+            [$joiningStartDate, $joiningEndDate] = $joiningDates;
         }
 
         $customers = $this->customerRepo->getListWhereBetween(
@@ -457,8 +448,7 @@ class CustomerController extends BaseController
         $endDate = '';
         $dates = $this->getDateRangeInMDY(request: $request, key: 'subscription_date');
         if ($dates) {
-            $startDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-            $endDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
+            [$startDate, $endDate] = $dates;
         }
         // Narrowed exactly as the list is, and that is the half that must not be forgotten: an export that reaches every market is a
         // file of every market's addresses leaving the building.
