@@ -74,7 +74,15 @@ final class CustomerWalletWriter
         // AHandMadeWalletCreditRecordsItselfTest::test_the_balance_on_the_line_is_the_one_of_the_account_the_credit_was_written_to from
         // green to a refused credit, because the cache held a snapshot taken before that world wrote its row. A till refusal tolerates
         // the staleness; a ledger write does not.
-        if (BusinessSetting::where('type', 'wallet_status')->value('value') != 1) {
+        //
+        // AND NOT `->value('value')`, which this line was for one commit. It is null-safe and current, and it answers the same thing --
+        // but it issues a DIFFERENT STATEMENT (`select "value" from ...` where `first()` issues `select * from ... limit 1`), and a
+        // refund payout's statements are pinned byte for byte by
+        // {@see \Tests\Feature\Storefront\RefundGivesBackTheOriginalPaymentTest::test_with_the_switch_off_both_routes_do_exactly_the_work_the_base_did}.
+        // That case went red on the change and the count assertion beside it stayed green, which is exactly what it is built to say: the
+        // same number of statements, one of them not the one the base issued. `?->` keeps the statement the base recorded and makes the
+        // property read safe, so the gate is current, null-safe and silent on the pinned path, all three.
+        if (BusinessSetting::where('type', 'wallet_status')->first()?->value != 1) {
             return false;
         }
 
