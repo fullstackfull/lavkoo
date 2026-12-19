@@ -9,7 +9,6 @@ use App\Services\Admin\Reports\EarningReportsService;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
-use App\Models\BusinessSetting;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Product;
@@ -1068,13 +1067,11 @@ class ReportController extends Controller
     public function admin_earning_duration_download_pdf(Request $request)
     {
         $earning_data = $request->except('_token');
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = BusinessSetting::where('type', 'company_web_logo')->first()->value;
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
 
-
-        $mpdf_view = View::make('admin-views.report.admin-earning-duration-wise-pdf', compact('earning_data', 'company_name', 'company_email', 'company_phone', 'company_web_logo'));
+        $mpdf_view = View::make('admin-views.report.admin-earning-duration-wise-pdf', compact('earning_data', 'company_name', 'company_email', 'company_phone'));
         Helpers::gen_mpdf($mpdf_view, 'admin_earning_', $earning_data['duration']);
     }
 

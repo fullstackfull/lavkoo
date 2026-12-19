@@ -9,7 +9,6 @@ use App\Exports\ExpenseTransactionReportExport;
 use App\Exports\OrderTransactionReportExport;
 use App\Http\Controllers\Controller;
 use App\Services\Storefront\StorefrontCurrency;
-use App\Models\BusinessSetting;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Product;
@@ -207,10 +206,9 @@ class TransactionReportController extends Controller
 
     public function order_transaction_summary_pdf(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
 
         $from = $request['from'];
         $to = $request['to'];
@@ -245,7 +243,7 @@ class TransactionReportController extends Controller
             'total_vendor_net_income' => $totals['total_seller_net_income'],
         ], $this->calculateOrderStats($request));
 
-        $mpdf_view = ViewFacade::make('vendor-views.transaction.order_transaction_summary_report_pdf', compact('data', 'company_phone', 'company_name', 'company_email', 'company_web_logo', 'status', 'duration', 'seller_info', 'customer_info'));
+        $mpdf_view = ViewFacade::make('vendor-views.transaction.order_transaction_summary_report_pdf', compact('data', 'company_phone', 'company_name', 'company_email', 'status', 'duration', 'seller_info', 'customer_info'));
         Helpers::gen_mpdf($mpdf_view, 'order_transaction_summary_report_', $date_type);
     }
 
@@ -279,10 +277,9 @@ class TransactionReportController extends Controller
 
     public function pdf_order_wise_transaction(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
 
         $transaction = OrderTransaction::with(['seller.shop', 'customer', 'order', 'orderDetails'])
             ->withSum('orderDetails', 'price')
@@ -295,8 +292,8 @@ class TransactionReportController extends Controller
         // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
         // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
         // without being found first. An order that records no currency is printed exactly as it was.
-        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction?->order, callback: function () use ($request, $company_phone, $company_name, $company_email, $company_web_logo, $transaction): void {
-            $mpdf_view = ViewFacade::make('vendor-views.transaction.order_wise_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
+        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction?->order, callback: function () use ($request, $company_phone, $company_name, $company_email, $transaction): void {
+            $mpdf_view = ViewFacade::make('vendor-views.transaction.order_wise_pdf', compact('company_phone', 'company_name', 'company_email', 'transaction'));
             Helpers::gen_mpdf($mpdf_view, 'order_transaction_', $request->order_id);
         });
 
@@ -905,10 +902,9 @@ class TransactionReportController extends Controller
 
     public function pdf_order_wise_expense_transaction(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
 
         $transaction = Order::with(['orderTransaction', 'coupon'])
             ->where(['id' => $request->id, 'seller_is' => 'seller', 'seller_id' => auth('seller')->id()])
@@ -918,8 +914,8 @@ class TransactionReportController extends Controller
         // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
         // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
         // without being found first. An order that records no currency is printed exactly as it was.
-        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction, callback: function () use ($request, $company_phone, $company_name, $company_email, $company_web_logo, $transaction): void {
-            $mpdf_view = ViewFacade::make('vendor-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
+        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction, callback: function () use ($request, $company_phone, $company_name, $company_email, $transaction): void {
+            $mpdf_view = ViewFacade::make('vendor-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'transaction'));
             Helpers::gen_mpdf($mpdf_view, 'order_expense_transaction_', $request->id);
         });
 
@@ -927,10 +923,9 @@ class TransactionReportController extends Controller
 
     public function expense_transaction_summary_pdf(Request $request)
     {
-        $company_phone = BusinessSetting::where('type', 'company_phone')->first()->value;
-        $company_email = BusinessSetting::where('type', 'company_email')->first()->value;
-        $company_name = BusinessSetting::where('type', 'company_name')->first()->value;
-        $company_web_logo = getWebConfig('company_web_logo');
+        $company_phone = getWebConfig(name: 'company_phone');
+        $company_email = getWebConfig(name: 'company_email');
+        $company_name = getWebConfig(name: 'company_name');
         $shop_name = Shop::where(['seller_id' => auth('seller')->id()])->first()->name;
 
         $search = $request['search'];
@@ -978,7 +973,6 @@ class TransactionReportController extends Controller
             'company_phone' => $company_phone,
             'company_name' => $company_name,
             'company_email' => $company_email,
-            'company_web_logo' => $company_web_logo,
             'duration' => $duration,
             'shop_name' => $shop_name,
         );
