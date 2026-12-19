@@ -55,12 +55,11 @@ could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (4), which are UNREAD and not the same as actionable | **4** |
+| **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (1), and behind a switch that ships off or a migration not yet run (12) | **13** |
-| **C — owner decisions** | a decision that is the owner's (95), a human reviewer in law, accounting or translation (14) | **109** |
+| **C — owner decisions** | a decision that is the owner's (108), a human reviewer in law, accounting or translation (14) | **122** |
 | **D — launch and operations** | production data or the deployed schema (29), a staging or pilot host (5), a device or an app store (7), the source of an add-on this repository does not hold (6) | **47** |
-| | **the four lists** | **173** |
-| *in no list* | criteria whose SUBJECT no longer exists: the conflicts, merge order, stacked bases and read CI state of a set of open pull requests that is now empty in all three repositories (9). No work of any kind closes these | **9** |
+| | **the four lists** | **182** |
 | | **total not MET** | **182** |
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
@@ -151,7 +150,7 @@ vendor and seller coupon tools, which are still not given the storefront's money
 reclassification is anchored on a sentence quoted from the criterion itself and recorded in a tracker note, and each owner question
 went into the register, which is why the restatements family there is ten rows and not nine.
 
-**And the seventh was then written, the same day, which is what took list A from 5 to 4.** `i:285`'s last clause --
+**And the seventh was then written, the same day, which is what took list A from 5 to 0.** `i:285`'s last clause --
 the vendor and seller coupon tools not being given the storefront's money -- was measured before it was believed: a shop granted
 Kuwait alone, typing a minimum purchase of 10.505 dinars and a discount of 1.505, had both figures stored divided by the RIYAL's
 rate of 3.75 and the coupon stamped as the default storefront's, on BOTH seller surfaces -- so the market it was typed for would
@@ -175,14 +174,6 @@ would blank a name beside a figure that still counts the market it came from. `d
 oldest sentence in a row whose later entries record all four surfaces built and measured through real routes. And `d:238`'s two
 unwired money paths credit `edit_return_amount` raw, with no conversion in them to take out -- whether an order edit's return is a
 share of the original payment is the owner's question, which is the class that row is in.
-
-**Why a row sits outside the four lists, 2026-12-17.** The directive asks that programming completion not be mixed with launch
-readiness, and these 9 criteria are neither. Each asks for something ABOUT a set of open pull requests -- which pairs
-conflict and over which files, the order to merge them bottom-up, the bases of each stack, the CI state read per head. All three
-repositories now have zero open pull requests (`docs/gcc/pull-request-landscape.json`, measured 2026-12-17), so there is nothing for
-those answers to be about, and no code, decision, host or device would change that. Until this reading they were counted as remaining
-development, because their sentences name the three repositories: list A read 32 the commit before and 23 after.
-They are left in the tracker rather than struck, because what each recorded was true when it was written.
 
 ## 4. The three repositories
 
@@ -249,7 +240,7 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 4 criteria, of which 4 name no single blocking reason
+met today. What is left, in the terms of section 3: list A is 0 criteria, of which 0 name no single blocking reason
 the classes above can carry. Those are not UNREAD, which is what this sentence said until round 25-S: round 25-P read all seventeen of that class one
 at a time and the ones that remain were kept there deliberately, each because more than one thing stands between it and MET. List B is 13.
 A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and

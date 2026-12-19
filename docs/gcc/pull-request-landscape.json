@@ -1,14 +1,16 @@
 {
     "why": "The open pull request count of the three repositories, as of the date below. Nine tracker criteria stated it in the present tense and went stale; a document may state it, but only as of this date and only with these figures. Written by docs/gcc/tools/collect_pull_request_landscape.php, which needs the gh CLI and network and so is run by hand; never edited by hand.",
-    "measured": "2026-12-17",
+    "measured": "2026-12-19",
     "counted_short": [],
     "repositories": {
         "fullstackfull/lavkoo": {
-            "ever": 232,
+            "ever": 233,
             "merged": 88,
             "closed_unmerged": 144,
-            "open": 0,
-            "open_numbers": []
+            "open": 1,
+            "open_numbers": [
+                233
+            ]
         },
         "fullstackfull/lavkooapp": {
             "ever": 35,
@@ -26,9 +28,9 @@
         }
     },
     "totals": {
-        "ever": 296,
+        "ever": 297,
         "merged": 113,
         "closed_unmerged": 183,
-        "open": 0
+        "open": 1
     }
 }

@@ -119,6 +119,12 @@ class AnOpenPullRequestCountIsStatedAsOfADateTest extends TestCase
      *
      * So the two are tied here rather than left to agree by luck. If this fails, do not edit the class out of the tool: re-read the nine rows,
      * because something is open.
+     *
+     * **What it reads, corrected 2026-12-19.** It used to ask whether the list MENTIONS the class, which a summary row of `| ... | 0 |`
+     * does even when the class holds nothing -- and the generator prints every declared class, member or not. That made the test fire on
+     * the day pull request 233 was opened even though the nine rows had already been re-read and moved into the owner class, which is the
+     * remedy the message asks for. It now reads the COUNT out of that row, so it fires on rows actually filed there and not on a declared
+     * class standing empty. A row the generator stops printing is not a pass either: a missing row reads as -1 and fails loudly.
      */
     public function test_nothing_is_filed_as_describing_a_vanished_pull_request_world_while_one_is_open(): void
     {
@@ -128,7 +134,27 @@ class AnOpenPullRequestCountIsStatedAsOfADateTest extends TestCase
 
         $open = (int) ($this->record()['totals']['open'] ?? -1);
 
-        if (!str_contains((string) file_get_contents($blocked), self::VANISHED_CLASS)) {
+        $list = (string) file_get_contents($blocked);
+
+        if (!str_contains($list, self::VANISHED_CLASS)) {
+            $this->assertTrue(true, 'the class is not declared at all, so there is nothing for an open pull request to contradict');
+
+            return;
+        }
+
+        $filed = preg_match('/^\| ' . preg_quote(self::VANISHED_CLASS, '/') . ' \| (\d+) \|$/m', $list, $row) === 1
+            ? (int) $row[1]
+            : -1;
+
+        $this->assertGreaterThanOrEqual(
+            0,
+            $filed,
+            self::BLOCKED_LIST . ' names "' . self::VANISHED_CLASS . '" but its summary table has no row giving that class a count, so this '
+                . 'test cannot tell how many criteria are filed there. Regenerate the list, and if the generator stopped printing a row per '
+                . 'class, teach this test the new shape rather than deleting the check.',
+        );
+
+        if ($filed === 0) {
             $this->assertTrue(true, 'the class holds nothing, so there is nothing for an open pull request to contradict');
 
             return;

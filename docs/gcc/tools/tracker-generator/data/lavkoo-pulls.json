@@ -3710,5 +3710,21 @@
   "state": "closed",
   "title": "Round 23 — close the code that is left",
   "updated": "2026-12-16T23:17:59Z"
+ },
+ {
+  "additions": null,
+  "base": "main",
+  "changed_files": null,
+  "created": "2026-12-19T22:02:53Z",
+  "deletions": null,
+  "draft": false,
+  "head": "claude/r23-citations-and-the-blocked-list-grouping",
+  "merged": false,
+  "merged_at": null,
+  "number": 233,
+  "sha": "6a9f0219b09a678340194efd8202d73c1b12f256",
+  "state": "open",
+  "title": "Rounds 24-26 - the crash families closed at every site, and the completion measured",
+  "updated": "2026-12-19T22:02:53Z"
  }
 ]

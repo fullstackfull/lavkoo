@@ -82,6 +82,14 @@ const CLASSES = [
     // about pull requests ACROSS them. Nine criteria ask for the conflicts among open pull requests, their merge order, the bases of a stack
     // or the CI state of 99 open heads; `docs/gcc/pull-request-landscape.json` counts zero open pull requests across all three repositories,
     // and the rows themselves say so in these words. No work closes them, so filing them as remaining development overstated what is left.
+    // **EMPTY since 2026-12-19, and left declared on purpose.** All nine rows were moved into the owner class by
+    // `READ_RATHER_THAN_MATCHED` the day pull request 233 was opened for review, because this class asserts a world is gone and
+    // `docs/gcc/pull-request-landscape.json` then counted one open -- which `AnOpenPullRequestCountIsStatedAsOfADateTest` fails on, and
+    // rightly: a document may not say a world has vanished while it exists. What the nine actually ask about is a SET of open pull
+    // requests -- pairs that conflict, bases that stack, a topological merge order, the CI state of 99 open heads -- and one pull request
+    // based on `main` is none of those. So the honest filing is not a renamed class but the ruling the rows now wait on: whether they are
+    // WITHDRAWN from the count with the reason recorded, or restated to the current world. That is the owner's, and the register asks it.
+    // The pattern stays so that a future row written in these words still lands here rather than in `nothing of the kinds above`.
     'a set of open pull requests that no longer exists' => '/THE WORLD THIS DESCRIBES NO LONGER EXISTS/',
     'one of the two app repositories' => '/lavkooapp|Flutter|the (customer|seller) app repositor/i',
     'a switch that ships off, or a migration not run' => '/ships (off|empty|EMPTY|dormant)|SHIPS OFF|switch (is |ships )?off|dormant|not (yet )?migrated|unapplied migration|until its migrations run|off by default/i',
@@ -224,6 +232,10 @@ const UNCLASSIFIED = 'nothing of the kinds above';
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
     'a:234' => ["a decision that is the owner's", "giving either one is GCC-17's decision"],
+    'b:52' => [
+        "a decision that is the owner's",
+        'That is a ruling about what the requirement means, not a coding decision.',
+    ],
     'b:214' => [
         'production data, or a schema only the deployed install has',
         'it cannot be built from this repository alone: 70 of the 166 tables the code names are created by no migration and the'
@@ -242,7 +254,19 @@ const READ_RATHER_THAN_MATCHED = [
         "which is a migration over production secrets and therefore the owner's",
     ],
     'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
+    'h:716' => [
+        "a decision that is the owner's",
+        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
+    ],
     'i:137' => ["a decision that is the owner's", 'but it IS a difference and the words were covering it'],
+    'i:181' => [
+        "a decision that is the owner's",
+        '`that STORE` is still the market and not the storefront',
+    ],
+    'i:184' => [
+        "a decision that is the owner's",
+        "the administrator's topic broadcast, which has no consent-aware schedule to withdraw from",
+    ],
     'i:659' => [
         'a device, an app store or a signed build',
         'Closing clause 1 behaviourally needs the splash pumped or a device run, and neither has happened.',
@@ -264,6 +288,26 @@ const READ_RATHER_THAN_MATCHED = [
         'What remains is one line to repoint once risk R-117 (whether the seller app follows a storefront theme at all) is answered'
         . ' and GCC-07 lands',
     ],
+    'm:47' => [
+        "a decision that is the owner's",
+        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
+    ],
+    'm:48' => [
+        "a decision that is the owner's",
+        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
+    ],
+    'm:49' => [
+        "a decision that is the owner's",
+        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
+    ],
+    'm:50' => [
+        "a decision that is the owner's",
+        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
+    ],
+    'm:52' => [
+        "a decision that is the owner's",
+        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
+    ],
     'm:24' => [
         "a decision that is the owner's",
         'because the reading is a snapshot: it is true of the time it names and of no later moment',
@@ -274,7 +318,6 @@ const READ_RATHER_THAN_MATCHED = [
         "Setting protection is a repository-admin action and the owner's",
     ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
-    'm:946' => ['nothing of the kinds above', "The follow-up's 231 open gaps are a figure in a dated report and not a live count"],
     'm:949' => [
         'a human reviewer (legal, accounting, translation)',
         "That reading is a reviewer's, which is where this row is now filed",
@@ -288,6 +331,10 @@ const READ_RATHER_THAN_MATCHED = [
         'a human reviewer (legal, accounting, translation)',
         "closing it is a pass over those reports with the author's agreement",
     ],
+    'm:1171' => [
+        "a decision that is the owner's",
+        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
+    ],
     'm:1193' => ["a decision that is the owner's", "one waits on the owner's approval of B15"],
     'm:1303' => [
         "a decision that is the owner's",
@@ -296,6 +343,14 @@ const READ_RATHER_THAN_MATCHED = [
     'm:1387' => [
         "a decision that is the owner's",
         'the charter and the D-01B authorization name no branch of their own',
+    ],
+    'm:1407' => [
+        "a decision that is the owner's",
+        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
+    ],
+    'm:1408' => [
+        "a decision that is the owner's",
+        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
     ],
 ];
 
@@ -312,7 +367,6 @@ const READ_RATHER_THAN_MATCHED = [
  * saying this, the entry fails rather than quietly standing.
  */
 const ALSO_WAITS_ON_AN_OWNER_DECISION = [
-    'b:52' => "the owner's ruling in the same paragraph, which if answered one way makes the criterion unmeetable as worded",
     'd:238' => "whether an order edit's return is a share of the original payment is the owner's question and not a wiring decision",
     'e:28' => "neither of which a run touches: `writes_for` ships EMPTY, and listing a market needs the backfill rehearsed on a disposable copy of the real database, which is the owner's separate authorisation",
     'e:48' => "`writes_for` ships EMPTY, and listing a market needs the backfill rehearsal, which is the owner's separate authorisation. No CI job has read this head yet",
@@ -320,8 +374,6 @@ const ALSO_WAITS_ON_AN_OWNER_DECISION = [
     'e:375' => "It is a financial decision with three costed options, not a coding task, and no session will choose it",
     'e:438' => "which is the owner's separate authorisation",
     'g:341' => "which is a migration over production secrets and therefore the owner's",
-    'i:181' => "the scoping proved is the MARKET's, not the storefront's",
-    'i:184' => 'NOT PROVED: the storefront scoping, as everywhere',
     'j:426' => "the thing to put to the owner is E-07, not a branch",
     'k:318' => 'That is a production read, which the charter reserves to the owner',
 ];
@@ -519,8 +571,9 @@ function buildList(): string
 function closableSection(array $unclassified): string
 {
     $out = sprintf("\n## Of those, closable by code — %d\n\n", count(CLOSABLE_BY_CODE));
-    $out .= "Read one by one rather than matched by a pattern. The rest of `nothing of the kinds above` is UNREAD, which is not the same\n";
-    $out .= "as actionable.\n\n";
+    $out .= "Read one by one rather than matched by a pattern. " . ($unclassified === []
+        ? "`nothing of the kinds above` is now EMPTY: the last four rows were read on 2026-12-19 and each named a ruling of the\nowner's, so each is filed under that class and none is offered here as code.\n\n"
+        : "The rest of `nothing of the kinds above` is UNREAD, which is not the same\nas actionable.\n\n");
 
     foreach (CLOSABLE_BY_CODE as $id => $needs) {
         [$letter, $line] = explode(':', $id);

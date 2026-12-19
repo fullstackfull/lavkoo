@@ -322,9 +322,9 @@ changed.
 
 ---
 
-### Ten criterion restatements, where the behaviour was chosen deliberately and the wording was not updated
+### Eleven criterion restatements, where the behaviour was chosen deliberately and the wording was not updated
 
-Each of these ten is CODED or MISSING **on its own literal wording only**. In every case the platform's behaviour was
+Each of these eleven is CODED or MISSING **on its own literal wording only**. In every case the platform's behaviour was
 chosen for a stated reason, the reason is in the card, and a recommendation is on record. What is needed is one word a
 row: restate the criterion, or rule that the behaviour changes.
 
@@ -340,6 +340,32 @@ row: restate the criterion, or rule that the behaviour changes.
 | `m:963` | a change reaches the server only by the overlay path | the overlay now carries `Modules/` and `public/` too, with the same drift check, backup, journal and rollback. What the tests prove is that a change CAN reach the server that way, not that no other way exists — a deletion and a dependency-manifest change are still refusals by design | restate it as "the supported path", or name the other paths that must be closed. **Added 2026-12-18** |
 | `m:24` | a per-head CI table is published and read | all three tables are published, generated and `--check`ed against the remote's heads. The reading is a SNAPSHOT by construction: true of the time it names and of no later moment, which is what a table of heads can be | accept a dated snapshot as the proof, or name the moment it has to be true of. **Added 2026-12-18** |
 | `i:660` | no order, payment or wallet top-up request leaves the app on a browse-only storefront | the five requests that DO leave are the four due payments of an order the customer ALREADY HAS and "order again", and each is deliberate: `axis-d` holds "Refund, cancel, due-payment, callback and status-check routes of placed orders do not carry the sale gate" as MET, so an app guard on those four would refuse precisely what the server allows and stop a customer settling money they already owe on an order placed before their market was paused; and reorder only refills the cart, where the gate this criterion's screen half proves with four killed mutations then applies. Measured in a test written to MEASURE the five, not to guard them | read the clause as the paths that START a sale, on the evidence that exists, and keep the measuring test as the record of the five. **Added 2026-12-18** |
+| `m:946` | every existing FEATURE carries a reuse class | what exists is a classification of **252 components in 17 subsystem tables**, re-counted on 2026-12-18 and guarded exactly (215 bare classes, 36 qualified, one deferred by name). Its own section 1 says it condenses about 400 annex rows, and the follow-up's 231 open coverage gaps are a figure in a dated report, not a live count. So "every" is a claim about the APPLICATION while the evidence is a classification of components, and no arithmetic over either document closes the gap | restate it to what the matrix covers -- every subsystem component is classified -- or name the enumeration of features the word requires, which is a fresh pass over the application and not a reading of this report. **Added 2026-12-19**, when the blocked list stopped filing it under `nothing of the kinds above`: read in full it waits on this ruling and on nothing else |
+
+### The nine criteria whose subject no longer exists -- withdraw them from the count, or restate them
+
+Nine acceptance criteria ask about a SET of open pull requests: the pairs that conflict and what to keep in each, the base every
+stacked pull request sits on, a topological merge order across the three repositories, the duplicated work to be named so nothing
+is re-implemented, the mapping of the legacy repository's #9-#16, and the CI state of all 99 open heads read per head on
+2026-11-18. They are `h:716`, `m:47`, `m:48`, `m:49`, `m:50`, `m:52`, `m:1171`, `m:1407` and `m:1408`.
+
+**That set was ended on purpose.** Every pull request of the programme has since been merged or closed; the one open today is 233,
+the review request opened for this branch on 2026-12-19, which is based on `main`, stacked on nothing and without a sibling. So
+there is no pair to conflict, no base to stack and no order to compute -- and there never will be again unless the programme goes
+back to running many branches at once.
+
+**No work of any kind closes them, and they must not be raised to MET.** A list that says "zero open, nothing to list" would be
+true and would prove nothing: vacuous truth is not evidence, and marking them MET on it would inflate the 1,775 by nine.
+
+| | the option | what it costs |
+|---|---|---|
+| **A — recommended** | **WITHDRAW the nine**, with the reason recorded on each row: a new mark that is not MET and not CODED, excluded from the denominator. The programme's figures then read **1,766** criteria, of which 1,593 MET | the ratio stops being permanently capped by nine rows nothing can close, and the record says exactly why each left. It is a bookkeeping change and changes no behaviour |
+| B | **RESTATE them** to the world as it is -- "the open set, whatever its size, is recorded with its bases and conflicts" -- which `INTEGRATION_PR_STATE.md` and `MERGE_ORDER_BRANCHES.md` already generate, and then raise them on that generated evidence | honest, but it rewrites nine requirements to match what was built, which is the thing this programme has refused to do everywhere else |
+| C | **Leave them open** | the completion figure can never reach 100%, and every future reader re-derives why nine rows are stuck |
+
+It is a ruling about what the requirement means and what the denominator counts, so it is yours and not an engineering decision.
+Nothing was done to the nine beyond re-reading them and recording, on each, that their subject is still absent. **Added
+2026-12-19.**
 
 ---
 

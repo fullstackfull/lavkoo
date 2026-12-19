@@ -429,7 +429,8 @@ $listD = ($waits['production data, or a schema only the deployed install has'] ?
     + ($waits['the source of an add-on this repository does not hold'] ?? 0);
 
 $out[] = '| **A — remaining development** | work in one of our own three repositories (' . ($waits['one of the two app repositories'] ?? 0)
-    . '), and the criteria whose text names no blocker of any kind (' . ($waits['nothing of the kinds above'] ?? 0) . '), which are UNREAD and not the same as actionable | **' . $listA . '** |';
+    . '), and the criteria whose text names no blocker of any kind (' . ($waits['nothing of the kinds above'] ?? 0) . ')'
+    . (($waits['nothing of the kinds above'] ?? 0) > 0 ? ', which are UNREAD and not the same as actionable' : ' -- every one of those has now been read, and each named a ruling of the owner\'s') . ' | **' . $listA . '** |';
 $out[] = '| **B — verification and testing** | waiting on a CI run that reads a test already written (' . ($waits['a CI run reading a test already written'] ?? 0)
     . '), and behind a switch that ships off or a migration not yet run (' . ($waits['a switch that ships off, or a migration not run'] ?? 0) . ') | **' . $listB . '** |';
 $out[] = '| **C — owner decisions** | a decision that is the owner\'s (' . ($waits['a decision that is the owner\'s'] ?? 0)

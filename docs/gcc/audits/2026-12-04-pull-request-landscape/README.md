@@ -11,6 +11,12 @@ closed unmerged / 0 open, `lavkooapp` 35 / 7 / 28 / 0, `lavkooappseller` 29 / 18
 [#171](https://github.com/fullstackfull/lavkoo/pull/171), closed unmerged on 2026-12-06. Nothing else below changes: this is a
 record of a reading, and the figures of a reading do not get rewritten.
 
+**Re-measured 2026-12-19: ONE open**, `fullstackfull/lavkoo` 233 ever with pull request 233 open -- the review request this
+programme opened for its own branch at the owner's instruction of that date. It is based on `main`, it is stacked on nothing and
+it has no sibling, so the conflicts, stacked bases and topological merge order the nine criteria of section 3 ask about still
+have no subject; what those rows now wait on is the owner's ruling, which
+[`OWNER_DECISION_REGISTER.md`](../../OWNER_DECISION_REGISTER.md) asks.
+
 **Why this was measured.** 41 of the 134 CODED acceptance criteria cite a pull request as the place their
 evidence lives -- "PR 164 (draft, base main, head 7509c94c)" and 54 others like it -- and a triage of those
 criteria has to know whether that evidence is reachable. It is not reachable the way the citations say, and
