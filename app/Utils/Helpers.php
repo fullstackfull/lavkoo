@@ -482,7 +482,12 @@ class Helpers
      */
     public static function send_push_notif_to_device($fcm_token, $data)
     {
-        $key = BusinessSetting::where(['type' => 'push_notification_key'])->first()->value;
+        // The one of four readers of this key that read the table directly: `FirebaseServiceProvider:20` and
+        // `PushNotificationTrait::postOnePush` both use `getWebConfig`, and `PushNotificationSettingsController:181` guards with `?? ''`.
+        // Read this way, an installation whose row was deleted gives `->value` on null, which `HandleExceptions` raises as an
+        // ErrorException -- a 500 on a path that has just collected a courier's cash. A credential is not a gate on money, so the
+        // accessor's three-hour cache is the right trade here, unlike `CustomerWalletWriter`, which says at its own call site why it is not.
+        $key = getWebConfig(name: 'push_notification_key');
         $url = "https://fcm.googleapis.com/fcm/send";
         $header = array("authorization: key=" . $key . "",
             "content-type: application/json"
