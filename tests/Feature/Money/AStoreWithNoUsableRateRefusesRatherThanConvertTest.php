@@ -328,13 +328,33 @@ class AStoreWithNoUsableRateRefusesRatherThanConvertTest extends TestCase
 
     private function theTablesTheseRoutesWriteTo(): void
     {
+        // **EVERY MONEY COLUMN BELOW IS `decimal(40, 20)`, WHICH IS PRODUCTION'S OWN DECLARATION, and it was `(24, 2)` until
+        // 2026-12-19, when `Fulfillment + security tests, MariaDB 11.4.2` failed on head `70229189` with
+        // `Failed asserting that 26.67 matches expected 26.666666666666668`.** A `(24, 2)` column makes MariaDB round
+        // 100/3.75 on the way in, and the case below asserts the conversion to a delta of 0.0001, so the engine was right and
+        // the fixture was wrong. `database/migrations/2026_05_07_000001_update_all_decimal_columns_to_40_20.php` is the
+        // authority: line 91 for `shipping_methods.cost`, and the same sweep for `sellers.minimum_order_amount`,
+        // `sellers.free_delivery_over_amount`, `delivery_man_transactions.credit` and `.debit`. The assertion was NOT widened
+        // to fit the fixture: a delta that tolerated 0.0033 would stop measuring a wrong conversion.
+        //
+        // **WHY NO GUARD CAUGHT IT, measured the same day.** `HarnessMoneyColumnsMatchProductionTest` names this exact mistake
+        // in its own docblock -- "`decimal(24,2)` where the migration gives `DECIMAL(40,20)`" -- but its `HARNESS_TREE` is
+        // `tests/Support`, so a table declared inline in a `tests/Feature` file is invisible to it. 653 `$table->decimal(`
+        // declarations live outside that tree. Widening the scanner is a sweep of its own and is NOT done here.
+        //
+        // **AND ONE WEAKNESS OF THIS FILE'S OWN, recorded rather than quietly fixed.** Production's `cash_in_hand` is a column
+        // of `deliveryman_wallets` (its create migration of 2022-10-04, widened by the same sweep at line 36); production's
+        // `delivery_men` has no such column, and `DeliveryManWalletService` writes `DeliverymanWallet`. So the third assertion
+        // of `test_the_courier_cash_collect_refuses_before_the_wallet_is_touched` reads a column nothing writes and would pass
+        // whatever happened. That case's teeth are its other two: the refusal itself, and that
+        // `delivery_man_transactions` -- which IS the table the service writes -- stayed empty.
         Schema::create('shipping_methods', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('creator_id')->nullable();
             $table->string('creator_type')->nullable();
             $table->string('title')->nullable();
             $table->string('duration')->nullable();
-            $table->decimal('cost', 24, 2)->default(0);
+            $table->decimal('cost', 40, 20)->default(0);
             $table->boolean('status')->default(1);
             $table->timestamps();
         });
@@ -348,9 +368,9 @@ class AStoreWithNoUsableRateRefusesRatherThanConvertTest extends TestCase
             $table->id();
             $table->text('auth_token')->nullable();
             $table->string('status')->nullable();
-            $table->decimal('minimum_order_amount', 24, 2)->default(0);
+            $table->decimal('minimum_order_amount', 40, 20)->default(0);
             $table->integer('free_delivery_status')->default(0);
-            $table->decimal('free_delivery_over_amount', 24, 2)->default(0);
+            $table->decimal('free_delivery_over_amount', 40, 20)->default(0);
             $table->softDeletes();
         });
         DB::table('sellers')->insert(['id' => self::SELLER, 'auth_token' => self::TOKEN, 'status' => 'approved']);
@@ -362,7 +382,7 @@ class AStoreWithNoUsableRateRefusesRatherThanConvertTest extends TestCase
         Schema::create('delivery_men', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->decimal('cash_in_hand', 24, 2)->default(0);
+            $table->decimal('cash_in_hand', 40, 20)->default(0);
             $table->string('fcm_token')->nullable();
             $table->string('app_language');
             $table->timestamps();
@@ -372,8 +392,8 @@ class AStoreWithNoUsableRateRefusesRatherThanConvertTest extends TestCase
         Schema::create('delivery_man_transactions', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('delivery_man_id');
-            $table->decimal('credit', 24, 2)->default(0);
-            $table->decimal('debit', 24, 2)->default(0);
+            $table->decimal('credit', 40, 20)->default(0);
+            $table->decimal('debit', 40, 20)->default(0);
             $table->timestamps();
         });
 
