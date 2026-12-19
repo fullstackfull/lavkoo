@@ -16,36 +16,50 @@
                     "id": 16,
                     "status": "processing",
                     "placed_at": "2026-11-17T12:00:00Z",
-                    "lines": 1
+                    "lines": 1,
+                    "legal_entity_id": null
                 },
                 {
                     "id": 1,
                     "status": "pending",
                     "placed_at": "2026-11-17T03:00:00Z",
-                    "lines": 1
+                    "lines": 1,
+                    "legal_entity_id": null
                 },
                 {
                     "id": 2,
                     "status": "confirmed",
                     "placed_at": "2026-11-15T04:00:00Z",
-                    "lines": 2
+                    "lines": 2,
+                    "legal_entity_id": null
                 },
                 {
                     "id": 3,
                     "status": "delivered",
                     "placed_at": "2026-11-10T04:00:00Z",
-                    "lines": 1
+                    "lines": 1,
+                    "legal_entity_id": null
                 },
                 {
                     "id": 14,
                     "status": "delivered",
                     "placed_at": "2026-10-18T18:00:00Z",
-                    "lines": 1
+                    "lines": 1,
+                    "legal_entity_id": null
                 }
             ],
             "attribution": {
                 "rule": "all_lines_one_market",
                 "via": "order_details.product_id > products.storefront_country"
+            },
+            "legal_entity": {
+                "id": null,
+                "name": null,
+                "recorded": false,
+                "attribution": {
+                    "rule": "order_legal_entity",
+                    "via": "orders.legal_entity_id"
+                }
             }
         },
         "meta": {

@@ -15,6 +15,15 @@
             "attribution": {
                 "rule": "all_lines_one_market",
                 "via": "order_details.product_id > products.storefront_country"
+            },
+            "legal_entity": {
+                "id": null,
+                "name": null,
+                "recorded": false,
+                "attribution": {
+                    "rule": "order_legal_entity",
+                    "via": "orders.legal_entity_id"
+                }
             }
         },
         "meta": {

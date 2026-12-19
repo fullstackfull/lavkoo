@@ -92,6 +92,8 @@ class ContractFixturesTest extends PlatformAdminTestCase
         'error_capability_not_allowed' => 'capability_not_allowed',
         'error_step_up_required' => 'step_up_required',
         'error_order_market_not_recorded' => 'order_market_not_recorded',
+        'error_order_legal_entity_not_recorded' => 'order_legal_entity_not_recorded',
+        'error_invalid_legal_entity' => 'invalid_legal_entity',
     ];
 
     private ?string $owner = null;
@@ -137,6 +139,31 @@ class ContractFixturesTest extends PlatformAdminTestCase
         // The refusal that was rendered under the step-up name, now under its own: the export of a market's orders on an installation where an
         // order records no market, which is this seeded world and every installation whose GCC-05 migration has not run.
         $this->fixture('error_order_market_not_recorded', $this->getJson(self::PREFIX . '/exports/orders?market=SA', $this->bearer($this->ownerToken())));
+
+        // Dividing a market's orders by the company that sold them, on the same installation: there is no such column here either, so the narrowing
+        // is refused rather than answered as though every order of the market had been sold by the company asked for.
+        $this->fixture('error_order_legal_entity_not_recorded', $this->getJson(self::PREFIX . '/orders?market=SA&legal_entity=1', $this->bearer($this->ownerToken())));
+    }
+
+    /**
+     * The same ask once the column IS there: a company no order of this market names.
+     *
+     * It is a test of its own, and not the last line of the one above, because the column has to be there before the first request of the test and
+     * cannot be added part-way through it. PlatformMarketFigures is `#[Scoped]` and memoises which columns `orders` has on first use, so a
+     * request made before the migration leaves behind a reader that answers "no company column" for the rest of the test. Measured on 2026-12-19:
+     * after the migration ran mid-test, `Schema::hasColumn('orders', 'legal_entity_id')` answered true and the controller's own reader answered
+     * false in the same call, with the same object id as the request before it -- `forgetScopedInstances()` did not hand the controller a fresh
+     * one. What that rendered was the 409 of the test above, under this file's name, which is what
+     * {@see test_every_refusal_holds_the_code_its_name_promises} was written for.
+     *
+     * One Saudi order is given the Saudi company first, so the refusal shows the shape a client reads: the ids it may ask for, not an empty list.
+     */
+    public function test_the_refusal_of_a_company_no_order_names_answers_what_the_committed_fixture_says(): void
+    {
+        (require database_path('migrations/2026_11_27_100100_add_legal_entity_to_orders_table.php'))->up();
+        DB::table('orders')->where('id', 1)->update(['legal_entity_id' => 1]);
+
+        $this->fixture('error_invalid_legal_entity', $this->getJson(self::PREFIX . '/orders?market=SA&legal_entity=4040', $this->bearer($this->ownerToken())));
     }
 
     /**

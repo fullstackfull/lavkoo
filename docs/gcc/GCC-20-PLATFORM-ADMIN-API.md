@@ -275,7 +275,9 @@ what matters is not which build is installed but whether it understands the answ
 | 404 | `device_not_found` | The device is not one of THIS session's own (another session's id, a forgotten one and an unknown one all answer alike) |
 | 404 | (router's own) | The API is switched off, or the path does not exist |
 | 409 | `order_market_not_recorded` | An export of a market's orders was asked for on an installation where an order records no market (the GCC-05 migration has not run), so there is nothing to export BY market. 409 rather than 503: the API is serving, this one answer cannot be given |
+| 409 | `order_legal_entity_not_recorded` | A market's orders were asked to be divided by the company that sold them, on an installation where an order records no company (the GCC-13 migration has not run). 409 for the reason above: the list itself is served, this one narrowing cannot be |
 | 422 | `invalid_market` | `market` is not `all` or a configured code; the error carries `valid` |
+| 422 | `invalid_legal_entity` | `legal_entity` is not the id of a company this market's orders were sold by, in this window: another market's company, a value that is not a whole number, or one no order names. The error carries `valid`, the ids that would have been taken |
 | 422 | `invalid_window` | `from` or `to` is not a date written `YYYY-MM-DD`, or `from` is after `to` |
 | 422 | `invalid_severity` | `severity` is not `info`, `warning` or `critical`; the error carries `valid` |
 | 422 | `one_market_only` | `market=all` was asked of an answer that is of ONE market: the report, the export and the orders list. The message names none of the three, because it is read by whoever asked |
@@ -500,7 +502,7 @@ At most 50 to a page (default 25); a page or size that is not a positive whole n
 The counts and the age are in `config/gcc.php` (`platform_admin.alerts`). A critical count below its warning count is raised to it, and a value that makes no sense is the default.
 `deep_link` is a path the app can route; at level 1 every alert links to the market (`markets/XX`). A message carries only a count and a market, never a name.
 
-### `GET /orders?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&page=&per_page=`
+### `GET /orders?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&legal_entity=&page=&per_page=`
 
 One market's orders as a LIST rather than as a count: the first drill-down under a market card (L-13). Capability `orders`, which **a grant has only when it names it**.
 
@@ -509,8 +511,10 @@ One market's orders as a LIST rather than as a count: the first drill-down under
   "market": "SA",
   "generated_at": "2026-11-17T09:00:00Z",
   "window": {"from": "2026-10-19", "to": "2026-11-17", "days": 30, "clamped": false, "timezone": "Asia/Riyadh"},
-  "orders": [{"id": 16, "status": "processing", "placed_at": "2026-11-17T15:00:00Z", "lines": 1}],
-  "attribution": {"rule": "all_lines_one_market", "via": "order_details.product_id > products.storefront_country"}
+  "orders": [{"id": 16, "status": "processing", "placed_at": "2026-11-17T15:00:00Z", "lines": 1, "legal_entity_id": 2}],
+  "attribution": {"rule": "all_lines_one_market", "via": "order_details.product_id > products.storefront_country"},
+  "legal_entity": {"id": null, "name": null, "recorded": true,
+    "attribution": {"rule": "order_legal_entity", "via": "orders.legal_entity_id"}}
 }, "meta": {"page": 1, "per_page": 25, "has_more": false}}
 ```
 
@@ -522,7 +526,20 @@ One market's orders as a LIST rather than as a count: the first drill-down under
   personal data a list of this API may show is an open owner decision (section 10), so until it is answered none is shown.
 * Newest first (`placed_at` then id, both descending, so paging cannot drop or repeat a row). At most **50** to a page, default 25, page at most 1000; a page or size that is not a
   positive whole number is the default. `has_more` is read by taking one row more than the page, so nothing counts the table.
-* One page is **one statement** over the bounded range, whatever the market holds.
+* **Each order names the company that sold it**, and `legal_entity` narrows the list to one of them. The company is the ORDER's own `legal_entity_id`, which is what the sales and
+  tax figures of `GET /reports` and the rows of `GET /exports/orders` are already divided by -- not the company the market's registry records. Those are not the same question:
+  `legal_entities.country` is UNIQUE, so a market's registry holds exactly one company and narrowing by it would answer the whole list every time. A market shows two companies
+  through an order whose own company is another country's, which is what a cross-border sale is, and that is the division an operator reading this list is asking for.
+* The ids `legal_entity` takes are **this market's orders' own**, in this window: a company that only another market's orders name is `invalid_legal_entity` (422), whose body carries
+  `valid`, the ids that would have been taken. So is a value that is not a whole number, and a company no order anywhere names. An empty `legal_entity=` is no company asked for, as an
+  empty `market=` is no market asked for (the application converts an empty query value to none before the route sees it).
+* On an installation whose orders record no company at all -- the GCC-13 migration has not run -- asking to divide by one is `order_legal_entity_not_recorded` (409) rather than a list
+  answered as though every order had been sold by the company asked for. `legal_entity.recorded` says which installation this is, and `legal_entity_id` is then `null` on every row;
+  the column is not read at all, so an older server answers the same shape.
+* One page is **one statement** over the bounded range, whatever the market holds, and narrowing by company is **two**: the page, and the ids that may be asked for.
+* The other four drill-downs (`/returns`, `/products`, `/inventory`, `/sellers`) take no `legal_entity`, and for the same measured reason: their rows are not orders, no report figure
+  divides them by company, and the registry they would have to be divided by holds one company for the market. A return belongs to the market of the product it was made for; a
+  product and a seller to the market they are configured in.
 
 **Every route of the API is described in this section**, and `RoutesTest::test_the_contract_document_describes_every_route_of_the_api` reads the ROUTE TABLE and fails when one is not --
 which is what this section lacked while `GET /health`, `GET /reports`, `GET /exports/orders`, the three `devices` routes and `POST /auth/step-up` were built, tested and left

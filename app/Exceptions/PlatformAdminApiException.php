@@ -59,6 +59,39 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         );
     }
 
+    /**
+     * A market's list was asked for one company and the value is not one of the companies that market's orders name (L-13).
+     *
+     * The valid ids are the ones the list itself holds orders of, over the window that was asked for, and not the one company the registry records
+     * for the country: a market shows the figures of two companies only because an order of it names another country's company, so the registry
+     * would answer one value where the figures under it show two.
+     *
+     * @param list<int> $valid
+     */
+    public static function invalidLegalEntity(array $valid): self
+    {
+        return new self(
+            errorCode: 'invalid_legal_entity',
+            message: 'The legal entity must be the id of a company this market\'s orders were sold by.',
+            status: 422,
+            extra: ['valid' => $valid],
+        );
+    }
+
+    /**
+     * A market's orders cannot be divided by the company that sold them on an installation where an order records no company (the legal entity
+     * migration has not run). The list itself is still answered -- this refuses only the narrowing, which would otherwise look as though every
+     * order of the market had been sold by the company asked for.
+     */
+    public static function orderLegalEntityNotRecorded(): self
+    {
+        return new self(
+            errorCode: 'order_legal_entity_not_recorded',
+            message: 'Orders do not record which company sold them on this installation, so there is nothing to divide by company.',
+            status: 409,
+        );
+    }
+
     /** An export of a market's orders cannot be made on an installation where an order records no market (the GCC-05 migration has not run). */
     public static function orderMarketNotRecorded(): self
     {

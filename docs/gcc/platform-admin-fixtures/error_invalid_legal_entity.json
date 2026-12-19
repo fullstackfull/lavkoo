@@ -1,0 +1,14 @@
+{
+    "status": 422,
+    "body": {
+        "errors": [
+            {
+                "code": "invalid_legal_entity",
+                "message": "The legal entity must be the id of a company this market's orders were sold by.",
+                "valid": [
+                    1
+                ]
+            }
+        ]
+    }
+}

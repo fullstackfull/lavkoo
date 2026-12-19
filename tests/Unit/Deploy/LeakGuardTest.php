@@ -139,6 +139,10 @@ class LeakGuardTest extends TestCase
             'a work e-mail address' => ['docs/team.md', 'write to omar.alharbi' . '@pharmacy.sa', 'email-address'],
             'a number in a json fixture' => ['tests/Fixtures/order.json', '{"phone": "05' . '51234567"}', 'saudi-mobile-number'],
             'an address in a vendored file is fine but a key there is not' => ['public/assets/lib.min.js', '-----BEGIN ' . 'PRIVATE KEY-----', 'private-key'],
+            // The moment rule is anchored whole, so a secret that merely STARTS with a date is still a secret. This is the line that
+            // decides it: were the rule matched anywhere in the value, as PLACEHOLDER is, this one would walk out under it.
+            'a secret that begins with a date' => ['app/Leaky.php', "['password' => '2026-11-17-" . "Zq81-mailbox-pass-4417']", 'credential-literal'],
+            'a secret that ends with a date' => ['app/Leaky.php', "['api_key' => 'live-8f3a9c1d2b7e4f60-" . "2026-11-17']", 'credential-literal'],
         ];
     }
 
@@ -191,6 +195,13 @@ class LeakGuardTest extends TestCase
             'a country code reached through a dot is part of a version' => ['docs/deploy.md', 'toolchain v1.971.5012345678 installed'],
             'a country code reached through digits is part of an identifier' => ['app/Services/Thing.php', "\$reference = '4400971501234567';"],
             'an omani number in a php fixture is an invented person' => ['tests/Feature/CheckoutTest.php', "\$phone = '+96892123456';"],
+            // The finding that sent me here: run 50443771623 refused docs/gcc/platform-admin-fixtures/me.json:17, the committed answer of
+            // `GET /platform-admin/v1/me`, whose `token_expires_at` is a moment in time under a key the secret-word list matches. Neither
+            // half can be spelled differently: the key is this API's contract and the file is the server's own answer, recorded.
+            'the expiry of a token in a committed api fixture' => ['docs/gcc/platform-admin-fixtures/me.json', '            "token_expires_at": "2026-11-17T14:00:00Z",'],
+            'a date alone under the same kind of key' => ['app/Services/Thing.php', "['password_changed_at' => '2026-11-17']"],
+            'a moment with an offset and fractions' => ['app/Services/Thing.php', "['token_expires_at' => '2026-11-17T14:00:00.123456+03:00']"],
+            'a moment as a database writes it' => ['app/Services/Thing.php', "['api_key_rotated_at' => '2026-11-17 14:00:00']"],
         ];
     }
 
