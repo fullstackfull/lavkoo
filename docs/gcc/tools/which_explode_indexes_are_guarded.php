@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Which `explode()` results are indexed past [0] without anything asking how many parts came back.
+ * Which split results -- `explode()` and `preg_split()` -- are indexed past [0] without anything asking how many parts came back.
  *
  * `explode(' - ', $value)` always returns at least one element, so `$parts[0]` is always there and `$parts[1]` is there only when the
  * separator was. Reading `[1]` of a value a person could type, or a URL could carry, is `Undefined array key 1` -- which under Laravel's
@@ -20,13 +20,17 @@ declare(strict_types=1);
  * cannot see, on a site it reports as guarded: the admin restock list checked `m/d/Y` and then parsed `'d M Y'`, so every range its own
  * check accepted was refused by its own `try`.
  *
- * What it reports, per site: the assignment, and every later read of index 1 or higher inside the SAME function. A site is GUARDED when
- * `count($var)` appears between the assignment and the first such read, or when that read carries `??`. Those are the two things the tree
- * actually does; a site guarded any third way would be reported here and belongs in the test's register with its reason.
+ * What it reports, per site: the splitter, the assignment, and every later read of index 1 or higher inside the SAME function. A site is
+ * GUARDED when `count($var)` appears between the assignment and the first such read, or when that read carries `??`. Those are the two
+ * things the tree actually does; a site guarded any third way would be reported here and belongs in the test's register with its reason.
  *
  * Function-bounded on purpose. A first run used a fixed line window and reported the admin product controller's line 1384 twice -- once
  * under the `$dates` of `getRequestRestockListView` at 1327 and once under the `$dates` of `exportRestockList` at 1382 -- because two
  * methods of one class name the same variable. The window now ends at the next function declaration.
+ *
+ * `preg_split()` is in the census because it is the same shape with the same two guards, and because leaving half a family watched is
+ * how the next one gets in: measured on 2026-12-19, its five sites are all guarded -- the two `DiskCollector` readers of `/proc/diskstats`
+ * and `/proc/self/mountinfo` by an explicit `count($fields) < 14` and `< 3` with a `continue`, the other three by `??` on the read itself.
  *
  * Usage, from the repository root:
  *
@@ -62,10 +66,11 @@ foreach ($files as $path) {
     }
 
     foreach ($lines as $index => $line) {
-        if (!preg_match('/\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*explode\s*\(/', $line, $assignment)) {
+        if (!preg_match('/\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(explode|preg_split)\s*\(/', $line, $assignment)) {
             continue;
         }
         $variable = $assignment[1];
+        $splitter = $assignment[2];
 
         $end = count($lines) - 1;
         foreach ($functionStarts as $start) {
@@ -110,6 +115,7 @@ foreach ($files as $path) {
             'file' => $relative,
             'line' => $index + 1,
             'variable' => '$' . $variable,
+            'splitter' => $splitter,
             'guarded' => (bool)$firstReadIsCovered,
             'reads' => $reads,
         ];
@@ -128,7 +134,7 @@ $unguarded = array_values(array_filter($sites, static fn (array $site): bool => 
 printf("sites with an index of 1 or more: %d  (guarded %d, unguarded %d)\n\n", count($sites), count($sites) - count($unguarded), count($unguarded));
 
 foreach ($sites as $site) {
-    printf("%s  %s:%d  %s\n", $site['guarded'] ? 'GUARDED  ' : 'UNGUARDED', $site['file'], $site['line'], $site['variable']);
+    printf("%s  %s:%d  %s = %s()\n", $site['guarded'] ? 'GUARDED  ' : 'UNGUARDED', $site['file'], $site['line'], $site['variable'], $site['splitter']);
     foreach ($site['reads'] as $read) {
         $source = strlen($read['source']) > 110 ? substr($read['source'], 0, 110) : $read['source'];
         printf("    line %d  [%d]  %s\n", $read['line'], $read['index'], $source);

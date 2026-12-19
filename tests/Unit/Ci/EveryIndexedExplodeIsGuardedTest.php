@@ -5,7 +5,7 @@ namespace Tests\Unit\Ci;
 use Tests\TestCase;
 
 /**
- * Every `explode()` whose result is read past `[0]` is either counted first or null-coalesced.
+ * Every split result read past `[0]` -- `explode()`'s and `preg_split()`'s -- is either counted first or null-coalesced.
  *
  * `explode(' - ', $value)` returns at least one element always and two only when the separator was there, so `$parts[1]` of a value a
  * person can type is `Undefined array key 1` -- an `ErrorException` under `HandleExceptions::handleError`, and so a 500 rather than a
@@ -21,13 +21,18 @@ use Tests\TestCase;
  * All three now read the value through `App\Utils\DateRangeFilter::fromMDY()`, which counts the parts before it indexes them, so the
  * census reports one site where there were five and the two restock LISTS keep the refusal they always made. The fourth,
  * `CustomerRepository::getListWhereBetween`, went the same way when the admin customer panel's own six call sites collapsed onto that
- * reader, which is why the register below is empty: 24 sites with 4 unguarded on the morning of 2026-12-19, 18 with none by the evening.
+ * reader, which is why the register below is empty: 24 sites with 4 unguarded on the morning of 2026-12-19, and by the evening 18 with
+ * none -- 23 once `preg_split()`'s five joined them.
  *
- * This test is the thing that keeps it closed. `docs/gcc/tools/which_explode_indexes_are_guarded.php` reports every assignment in `app/`
- * and `Modules/` whose variable is later indexed at 1 or higher inside the same function, and says GUARDED when `count($var)` stands
- * between the two, or when the read itself carries `??`. Those are the two things this tree actually does. A site guarded a third way
- * would be reported UNGUARDED and belongs in ACCOUNTED_FOR below with the reason reading the code gives; a new unguarded site that is in
- * neither fails this test.
+ * This test is the thing that keeps it closed. `docs/gcc/tools/which_explode_indexes_are_guarded.php` reports every `explode()` or
+ * `preg_split()` assignment in `app/` and `Modules/` whose variable is later indexed at 1 or higher inside the same function, and says
+ * GUARDED when `count($var)` stands between the two, or when the read itself carries `??`. Those are the two things this tree actually
+ * does. A site guarded a third way would be reported UNGUARDED and belongs in ACCOUNTED_FOR below with the reason reading the code gives;
+ * a new unguarded site that is in neither fails this test.
+ *
+ * `preg_split()` joined the census the same day, because half a family watched is how the next one gets in. Its five sites were all
+ * already guarded -- the two `DiskCollector` readers of `/proc/diskstats` and `/proc/self/mountinfo` by an explicit `count($fields) < 14`
+ * and `< 3` with a `continue`, the other three by `??` on the read -- so it added nothing to fix and three more shapes to watch.
  *
  * Function-bounded on purpose. A first run used a fixed line window and reported `Admin\Product\ProductController` line 1384 twice, once
  * under each of the two methods whose local `$dates` it could not tell apart.
