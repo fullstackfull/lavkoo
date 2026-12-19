@@ -1,0 +1,62 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "QA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "settings": {
+                "path": "qa",
+                "currency": "QAR",
+                "active": false,
+                "storefronts_enabled": false,
+                "legal_entity": {
+                    "id": 4,
+                    "name": "Lavkoo Qatar W.L.L.",
+                    "trade_name": "Lavkoo Qatar"
+                },
+                "lifecycle": {
+                    "state": "draft",
+                    "stop_mode": null,
+                    "changed_at": null,
+                    "implicit": true
+                }
+            },
+            "campaigns": {
+                "recorded": false,
+                "kept_per_market": false,
+                "coupons_of_this_market": null,
+                "reason": "not_recorded"
+            },
+            "policies": {
+                "legal_ready": false,
+                "grandfathered": false,
+                "required_documents": 12,
+                "next_text_takes_effect_at": null
+            },
+            "theme": {
+                "ready": true,
+                "reason": "not_asked",
+                "asked_before_a_market_may_sell": false
+            },
+            "customer_service": {
+                "recorded": false,
+                "reason": "customer_service_is_not_kept_per_market_on_this_installation"
+            },
+            "integrations": {
+                "marketplace": {
+                    "recorded": false,
+                    "kept_per_market": false,
+                    "accounts": null,
+                    "enabled_accounts": null,
+                    "reason": "not_recorded"
+                },
+                "accounting": {
+                    "recorded": false,
+                    "connected": null,
+                    "own_connection": null,
+                    "reason": "not_recorded"
+                }
+            }
+        }
+    }
+}

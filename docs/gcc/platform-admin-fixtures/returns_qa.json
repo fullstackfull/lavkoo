@@ -1,0 +1,26 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "QA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "window": {
+                "from": "2026-10-19",
+                "to": "2026-11-17",
+                "days": 30,
+                "clamped": false,
+                "timezone": "Asia/Dhaka"
+            },
+            "returns": [],
+            "attribution": {
+                "rule": "product_market",
+                "via": "refund_requests.product_id > products.storefront_country"
+            }
+        },
+        "meta": {
+            "page": 1,
+            "per_page": 25,
+            "has_more": false
+        }
+    }
+}

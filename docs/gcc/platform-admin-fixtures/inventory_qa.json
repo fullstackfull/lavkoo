@@ -1,0 +1,24 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "QA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "recorded": {
+                "holds": false,
+                "pools": false
+            },
+            "reason": "inventory_not_recorded",
+            "products": [],
+            "attribution": {
+                "rule": "product_market",
+                "via": "products.storefront_country"
+            }
+        },
+        "meta": {
+            "page": 1,
+            "per_page": 25,
+            "has_more": false
+        }
+    }
+}

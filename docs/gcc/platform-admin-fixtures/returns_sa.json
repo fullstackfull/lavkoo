@@ -1,0 +1,41 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "SA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "window": {
+                "from": "2026-10-19",
+                "to": "2026-11-17",
+                "days": 30,
+                "clamped": false,
+                "timezone": "Asia/Dhaka"
+            },
+            "returns": [
+                {
+                    "id": 1,
+                    "status": "pending",
+                    "requested_at": "2026-11-16T04:00:00Z",
+                    "order_id": null,
+                    "product_id": 1
+                },
+                {
+                    "id": 2,
+                    "status": "approved",
+                    "requested_at": "2026-11-12T04:00:00Z",
+                    "order_id": null,
+                    "product_id": 2
+                }
+            ],
+            "attribution": {
+                "rule": "product_market",
+                "via": "refund_requests.product_id > products.storefront_country"
+            }
+        },
+        "meta": {
+            "page": 1,
+            "per_page": 25,
+            "has_more": false
+        }
+    }
+}

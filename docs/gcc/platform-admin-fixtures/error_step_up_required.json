@@ -1,0 +1,11 @@
+{
+    "status": 409,
+    "body": {
+        "errors": [
+            {
+                "code": "order_market_not_recorded",
+                "message": "Orders do not record which market they were sold in on this installation, so there is nothing to export by market."
+            }
+        ]
+    }
+}

@@ -140,11 +140,13 @@ abstract class PlatformAdminTestCase extends TestCase
      * (`PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`), so a walk of every route with such a token meets a 403 on the newest parts. A test about
      * routes rather than about capabilities wants this one.
      *
+     * @param array<string, mixed> $adminOverrides columns of `admins`, for a test whose answer carries one of them (ContractFixturesTest pins the name)
+     *
      * @return array<string, mixed>
      */
-    protected function platformAdminWithEveryCapability(?array $countries = null): array
+    protected function platformAdminWithEveryCapability(?array $countries = null, array $adminOverrides = []): array
     {
-        return $this->platformAdmin($countries, grantOverrides: ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES)]);
+        return $this->platformAdmin($countries, adminOverrides: $adminOverrides, grantOverrides: ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES)]);
     }
 
     /** An admin with a grant: every market unless countries are given. */

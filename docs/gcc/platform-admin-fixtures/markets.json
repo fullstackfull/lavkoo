@@ -1,0 +1,77 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "scope": "all",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "markets": [
+                {
+                    "code": "SA",
+                    "path": "sa",
+                    "currency": "SAR",
+                    "active": true,
+                    "storefront_enabled": false,
+                    "legal_ready": true,
+                    "legal_entity": "Lavkoo Arabia Trading Co.",
+                    "legal_entity_id": 1,
+                    "legal_entity_trade_name": "Lavkoo"
+                },
+                {
+                    "code": "AE",
+                    "path": "ae",
+                    "currency": "AED",
+                    "active": false,
+                    "storefront_enabled": false,
+                    "legal_ready": false,
+                    "legal_entity": "Lavkoo Emirates FZ-LLC",
+                    "legal_entity_id": 2,
+                    "legal_entity_trade_name": "Lavkoo"
+                },
+                {
+                    "code": "KW",
+                    "path": "kw",
+                    "currency": "KWD",
+                    "active": false,
+                    "storefront_enabled": false,
+                    "legal_ready": false,
+                    "legal_entity": "Lavkoo Kuwait W.L.L.",
+                    "legal_entity_id": 3,
+                    "legal_entity_trade_name": null
+                },
+                {
+                    "code": "QA",
+                    "path": "qa",
+                    "currency": "QAR",
+                    "active": false,
+                    "storefront_enabled": false,
+                    "legal_ready": false,
+                    "legal_entity": "Lavkoo Qatar W.L.L.",
+                    "legal_entity_id": 4,
+                    "legal_entity_trade_name": "Lavkoo Qatar"
+                },
+                {
+                    "code": "BH",
+                    "path": "bh",
+                    "currency": "BHD",
+                    "active": false,
+                    "storefront_enabled": false,
+                    "legal_ready": false,
+                    "legal_entity": "Lavkoo Bahrain W.L.L.",
+                    "legal_entity_id": 5,
+                    "legal_entity_trade_name": "Lavkoo"
+                },
+                {
+                    "code": "OM",
+                    "path": "om",
+                    "currency": "OMR",
+                    "active": false,
+                    "storefront_enabled": false,
+                    "legal_ready": false,
+                    "legal_entity": "Lavkoo Oman L.L.C.",
+                    "legal_entity_id": 6,
+                    "legal_entity_trade_name": "Lavkoo"
+                }
+            ]
+        }
+    }
+}

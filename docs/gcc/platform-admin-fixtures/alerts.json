@@ -1,0 +1,35 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": "ec9a46872bbdb300",
+                "severity": "info",
+                "market": "SA",
+                "code": "orders_pending_too_long",
+                "message": "1 order in SA has been pending for more than 24 hours.",
+                "deep_link": "markets/SA",
+                "generated_at": "2026-11-17T06:00:00Z"
+            },
+            {
+                "id": "389667746dde9c43",
+                "severity": "info",
+                "market": "KW",
+                "code": "orders_pending_too_long",
+                "message": "1 order in KW has been pending for more than 24 hours.",
+                "deep_link": "markets/KW",
+                "generated_at": "2026-11-17T06:00:00Z"
+            }
+        ],
+        "meta": {
+            "scope": "all",
+            "market": "all",
+            "severity": null,
+            "generated_at": "2026-11-17T06:00:00Z",
+            "page": 1,
+            "per_page": 25,
+            "total": 2,
+            "has_more": false
+        }
+    }
+}

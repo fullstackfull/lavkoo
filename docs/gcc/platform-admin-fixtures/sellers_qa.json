@@ -1,0 +1,36 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "QA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "sellers": [],
+            "in_house_products": 0,
+            "allowed_staff": {
+                "admin": {
+                    "recorded": false,
+                    "enforced": false,
+                    "scoped_to_this_market": null,
+                    "without_a_scope": null,
+                    "reason": "not_recorded"
+                },
+                "seller": {
+                    "recorded": false,
+                    "enforced": false,
+                    "shops_granted_this_market": null,
+                    "staff_granted_this_market": null,
+                    "reason": "not_recorded"
+                }
+            },
+            "attribution": {
+                "rule": "product_market",
+                "via": "products.storefront_country"
+            }
+        },
+        "meta": {
+            "page": 1,
+            "per_page": 25,
+            "has_more": false
+        }
+    }
+}

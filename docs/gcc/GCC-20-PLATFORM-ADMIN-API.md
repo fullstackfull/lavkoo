@@ -939,7 +939,11 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 6. **`token` storage.** A token is 64 random characters, so a fast SHA-256 is enough and a lookup is one indexed read. A bcrypt per request would add nothing against a random secret.
 7. **`GET /sessions` and `DELETE /sessions/{id}` work on open sessions only** (not revoked, not expired), so what is listed is exactly what can be ended.
 8. **`storefront_enabled`** is the platform switch repeated on each market; there is no separate per-market storefront switch in the configuration.
-9. **`legal_entity`** is the one value of `gcc.storefronts.legal.legal_entity`; the configuration has no per-market entity yet.
+9. **`legal_entity` is the company of the market, not one name for the platform.** It was `gcc.storefronts.legal.legal_entity` repeated under every
+   market until 2026-11-25; since then `GET /markets` reads it from `legal_entities` by the market's own country, and `/reports` and `/overview` carry
+   the id of the company that SOLD a figure beside the figure. The section on `GET /markets` above says what the three members are and where they come
+   from. This item said the old thing until 2026-12-19, which is the second place in this document that did; the rendered answers under
+   `docs/gcc/platform-admin-fixtures/` are what a reader should believe over either, because they are the server's own.
 10. **Day boundaries are in the process time zone, not in `app.timezone`.** Laravel stamps `created_at` with the wall clock of PHP's default zone, and `ConfigServiceProvider` sets that
     zone at boot from the merchant's `timezone` setting (`business_settings`), while `config('app.timezone')` stays at the repository's `Asia/Dhaka`. A window cut at `app.timezone`
     midnight would be hours away from the orders it counts, so the window is cut in the zone the rows are stamped in, and the answer reports it (`window.timezone`). It is the one

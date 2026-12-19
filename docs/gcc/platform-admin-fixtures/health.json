@@ -1,0 +1,263 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "scope": "all",
+            "market": "all",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "window": {
+                "from": "2026-10-19",
+                "to": "2026-11-17",
+                "days": 30,
+                "clamped": false,
+                "timezone": "Asia/Dhaka"
+            },
+            "freshness": {
+                "mode": "live",
+                "cached": false
+            },
+            "means": {
+                "payments.reconciliation_breaks": "cost reconciliations nobody has settled -- a variance not accepted, an invoice line with no estimate, an estimate with no invoice line. A BACKLOG and not a window: one from last month is still money this platform cannot account for, so this figure does not fall when the window moves",
+                "payments.stuck_attempts": "started, never confirmed, and older than 30 minutes; a shopper who closed the tab leaves the same row, so watch it for a change rather than reading it as failures",
+                "integrations.channels.failing_resources": "resources that have failed 3 times in a row",
+                "integrations.channels.late_resources": "resources with no success inside this window",
+                "integrations.carriers.failing_capabilities": "capabilities whose LAST event was a failure; the carrier table keeps no failure counter, so this is a different test from the channels above",
+                "integrations.carriers.late_capabilities": "capabilities with no success inside this window",
+                "issues.open_shop_issues": "shop service-level breaches nobody has cleared, counted in the market of the shop they are against. A BACKLOG and not a window. STAFF issues and ESCALATIONS are not in this figure and are not sent at all: this platform keeps no record of either, and a zero would read as \"none open\"",
+                "issues.pending_approvals": "approval requests nobody has decided, counted in the market of the shop that asked. Also a backlog. A request that names no shop is counted apart rather than placed in a market",
+                "integrations.books.queued_postings": "accounting entries the queue can still post by itself: waiting, or possibly posted and waiting to be asked about. Not a fault",
+                "integrations.books.postings_needing_a_person": "entries the queue has stopped trying on -- it needs a decision, or it has given up. This is the figure to act on. A BACKLOG and not a window",
+                "integrations.books.overdue_postings": "queued entries whose turn has passed and that nothing has worked: how a stopped worker looks from here",
+                "integrations.books.last_posted_at": "the latest entry that reached the books, whenever it was. Deliberately not bounded by the window: \"nothing has posted since the 3rd\" is what an operator needs to see, and a window would hide it",
+                "unattributed": "rows whose market is not recorded; never counted as the default market. A shop granted several markets is here too: its issues belong to no single one of them"
+            },
+            "markets": [
+                {
+                    "market": "SA",
+                    "legal_entity": "Lavkoo Arabia Trading Co.",
+                    "payments": {
+                        "stuck_attempts": 0,
+                        "reconciliation_breaks": 0
+                    },
+                    "integrations": {
+                        "channels": {
+                            "accounts": 0,
+                            "failing_resources": 0,
+                            "late_resources": 0,
+                            "last_success_at": null
+                        },
+                        "carriers": {
+                            "connections": 0,
+                            "failing_capabilities": 0,
+                            "late_capabilities": 0,
+                            "last_success_at": null
+                        },
+                        "books": {
+                            "queued_postings": 0,
+                            "postings_needing_a_person": 0,
+                            "overdue_postings": 0,
+                            "last_posted_at": null
+                        }
+                    },
+                    "issues": {
+                        "open_shop_issues": 0,
+                        "pending_approvals": 0
+                    }
+                },
+                {
+                    "market": "AE",
+                    "legal_entity": "Lavkoo Emirates FZ-LLC",
+                    "payments": {
+                        "stuck_attempts": 0,
+                        "reconciliation_breaks": 0
+                    },
+                    "integrations": {
+                        "channels": {
+                            "accounts": 0,
+                            "failing_resources": 0,
+                            "late_resources": 0,
+                            "last_success_at": null
+                        },
+                        "carriers": {
+                            "connections": 0,
+                            "failing_capabilities": 0,
+                            "late_capabilities": 0,
+                            "last_success_at": null
+                        },
+                        "books": {
+                            "queued_postings": 0,
+                            "postings_needing_a_person": 0,
+                            "overdue_postings": 0,
+                            "last_posted_at": null
+                        }
+                    },
+                    "issues": {
+                        "open_shop_issues": 0,
+                        "pending_approvals": 0
+                    }
+                },
+                {
+                    "market": "KW",
+                    "legal_entity": "Lavkoo Kuwait W.L.L.",
+                    "payments": {
+                        "stuck_attempts": 0,
+                        "reconciliation_breaks": 0
+                    },
+                    "integrations": {
+                        "channels": {
+                            "accounts": 0,
+                            "failing_resources": 0,
+                            "late_resources": 0,
+                            "last_success_at": null
+                        },
+                        "carriers": {
+                            "connections": 0,
+                            "failing_capabilities": 0,
+                            "late_capabilities": 0,
+                            "last_success_at": null
+                        },
+                        "books": {
+                            "queued_postings": 0,
+                            "postings_needing_a_person": 0,
+                            "overdue_postings": 0,
+                            "last_posted_at": null
+                        }
+                    },
+                    "issues": {
+                        "open_shop_issues": 0,
+                        "pending_approvals": 0
+                    }
+                },
+                {
+                    "market": "QA",
+                    "legal_entity": "Lavkoo Qatar W.L.L.",
+                    "payments": {
+                        "stuck_attempts": 0,
+                        "reconciliation_breaks": 0
+                    },
+                    "integrations": {
+                        "channels": {
+                            "accounts": 0,
+                            "failing_resources": 0,
+                            "late_resources": 0,
+                            "last_success_at": null
+                        },
+                        "carriers": {
+                            "connections": 0,
+                            "failing_capabilities": 0,
+                            "late_capabilities": 0,
+                            "last_success_at": null
+                        },
+                        "books": {
+                            "queued_postings": 0,
+                            "postings_needing_a_person": 0,
+                            "overdue_postings": 0,
+                            "last_posted_at": null
+                        }
+                    },
+                    "issues": {
+                        "open_shop_issues": 0,
+                        "pending_approvals": 0
+                    }
+                },
+                {
+                    "market": "BH",
+                    "legal_entity": "Lavkoo Bahrain W.L.L.",
+                    "payments": {
+                        "stuck_attempts": 0,
+                        "reconciliation_breaks": 0
+                    },
+                    "integrations": {
+                        "channels": {
+                            "accounts": 0,
+                            "failing_resources": 0,
+                            "late_resources": 0,
+                            "last_success_at": null
+                        },
+                        "carriers": {
+                            "connections": 0,
+                            "failing_capabilities": 0,
+                            "late_capabilities": 0,
+                            "last_success_at": null
+                        },
+                        "books": {
+                            "queued_postings": 0,
+                            "postings_needing_a_person": 0,
+                            "overdue_postings": 0,
+                            "last_posted_at": null
+                        }
+                    },
+                    "issues": {
+                        "open_shop_issues": 0,
+                        "pending_approvals": 0
+                    }
+                },
+                {
+                    "market": "OM",
+                    "legal_entity": "Lavkoo Oman L.L.C.",
+                    "payments": {
+                        "stuck_attempts": 0,
+                        "reconciliation_breaks": 0
+                    },
+                    "integrations": {
+                        "channels": {
+                            "accounts": 0,
+                            "failing_resources": 0,
+                            "late_resources": 0,
+                            "last_success_at": null
+                        },
+                        "carriers": {
+                            "connections": 0,
+                            "failing_capabilities": 0,
+                            "late_capabilities": 0,
+                            "last_success_at": null
+                        },
+                        "books": {
+                            "queued_postings": 0,
+                            "postings_needing_a_person": 0,
+                            "overdue_postings": 0,
+                            "last_posted_at": null
+                        }
+                    },
+                    "issues": {
+                        "open_shop_issues": 0,
+                        "pending_approvals": 0
+                    }
+                }
+            ],
+            "unattributed": {
+                "market": null,
+                "legal_entity": null,
+                "payments": {
+                    "stuck_attempts": 0,
+                    "reconciliation_breaks": 0
+                },
+                "integrations": {
+                    "channels": {
+                        "accounts": 0,
+                        "failing_resources": 0,
+                        "late_resources": 0,
+                        "last_success_at": null
+                    },
+                    "carriers": {
+                        "connections": 2,
+                        "failing_capabilities": 0,
+                        "late_capabilities": 0,
+                        "last_success_at": null
+                    },
+                    "books": {
+                        "queued_postings": 0,
+                        "postings_needing_a_person": 0,
+                        "overdue_postings": 0,
+                        "last_posted_at": null
+                    }
+                },
+                "issues": {
+                    "open_shop_issues": 0,
+                    "pending_approvals": 0
+                },
+                "reason": "no_market_recorded"
+            }
+        }
+    }
+}

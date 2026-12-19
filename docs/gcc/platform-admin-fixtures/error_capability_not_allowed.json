@@ -1,0 +1,12 @@
+{
+    "status": 403,
+    "body": {
+        "errors": [
+            {
+                "code": "capability_not_allowed",
+                "message": "This account may not use that part of the API.",
+                "capability": "markets"
+            }
+        ]
+    }
+}
