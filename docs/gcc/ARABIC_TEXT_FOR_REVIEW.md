@@ -576,6 +576,28 @@ current head after each merge; it is reproducible, so it is not frozen.
 | `resources/lang/sa/new-messages.php` | `verification_is_not_available_on_this_installation` | التحقق من المستندات غير متاح على هذا التثبيت |
 | `resources/lang/sa/new-messages.php` | `Ready_product_upload_is_required!` | مطلوب رفع المنتج الجاهز! |
 
+## Added by a branch with no pull request, listed by hand
+
+**Why this part exists, and when it goes.** `docs/gcc/tools/list_arabic_strings.py` builds part 3 from the remote's `refs/pull/*/head`,
+and it lists a not-yet-pushed head with `--head <number>=<revision>` -- both of which need a PULL REQUEST NUMBER. The branch below has
+none and is not to have one without the owner asking, so neither run can reach its lines, while `scripts/ci/arabic-review-guard.php`
+refuses the commit until they are on this file. That is the circle the preamble names. It is written out here rather than left to a
+heading that calls live text unmerged, which is the defect round 19's 38 lines became.
+
+It sits ABOVE the open-pull-requests heading on purpose: the guard's second question reports a line the base already holds that this file
+files BELOW that heading, so a part placed below it would turn red at the moment this branch merges. **When it merges, delete this part
+and extend part 2's `--merged` range instead**; when a pull request is opened for the branch, regenerate part 3 with
+`--head <number>=<revision>` and delete this part then.
+
+3 lines on `claude/r23-citations-and-the-blocked-list-grouping`, added by the commit that gives the seller APIs a refusal where the store
+holds no usable exchange rate.
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
+| `resources/lang/ks/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
+| `resources/lang/sa/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`

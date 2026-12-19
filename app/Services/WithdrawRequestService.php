@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Currency;
+use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Convert;
 
 class WithdrawRequestService
@@ -22,30 +22,17 @@ class WithdrawRequestService
      * 1:1 USD rate because the store has no usable USD row, or at a rate of zero, would move real
      * money at a rate the store does not hold. An amount that is not a number is refused here too,
      * so a malformed request gets each path's own refusal instead of reaching the conversion.
+     *
+     * That question moved out to {@see \App\Services\Money\TheStoresExchangeRate} unchanged, statement for statement, once the seven
+     * other writers of converted money needed to ask it too. It is asked here exactly as it was.
      */
     public function getWithdrawAmountInWalletCurrency(mixed $requestedAmount): float|int|null
     {
-        if (!is_numeric($requestedAmount) || !$this->isCurrencyConversionAvailable()) {
+        if (!is_numeric($requestedAmount) || !TheStoresExchangeRate::isUsable()) {
             return null;
         }
 
         return Convert::usd(amount: $requestedAmount);
-    }
-
-    private function isCurrencyConversionAvailable(): bool
-    {
-        if (getWebConfig(name: 'currency_model') !== MULTI_CURRENCY) {
-            return true;
-        }
-
-        $defaultCurrencyRate = Currency::where('id', getWebConfig(name: 'system_default_currency'))->value('exchange_rate');
-        // The same 'USD' lookup Convert::usd itself makes. A guard that resolved the USD row differently
-        // from the conversion it guards would reintroduce the divergence this method exists to remove:
-        // it would pass an amount Convert::usd then converts at its invented 1:1 fallback, or refuse one
-        // Convert::usd can convert perfectly well.
-        $usdRate = Currency::where('code', 'USD')->value('exchange_rate');
-
-        return (float) $defaultCurrencyRate > 0 && (float) $usdRate > 0;
     }
 
     /**

@@ -157,6 +157,17 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
             'The second half of the same sentence, built by the same branch at `RestAPI/v3/seller/auth/LoginController::login:115` and answered with '
             . '`loginStatus: pending`, which is the part the seller app reads. `validate()` rather than `attempt()` there, so a seller who is not '
             . 'approved is never signed in on the guard by being told to wait.',
+        "v2/v3\tSellerController.php::shop_info_update\tright only: no_exchange_rate_is_recorded_for_this_store" =>
+            'Only one of the two shop updates converts money, so only one has anything to refuse. '
+            . '`RestAPI/v3/seller/SellerController::shop_info_update` writes `minimum_order_amount` and `free_delivery_over_amount` through '
+            . '`BackEndHelper::currency_to_usd()`, which under the multi-currency model needs the default currency\'s rate and the `USD` row; '
+            . 'where either is absent or zero it refuses rather than convert at a rate the store does not hold, which is the decision '
+            . '`App\\Services\\WithdrawRequestService` settled and `App\\Services\\Money\\TheStoresExchangeRate` now holds for every caller. '
+            . '`RestAPI/v2/seller/SellerController::shop_info_update:122` touches NEITHER field -- read line by line, it writes the banners, the '
+            . 'logo, the name, the address and the contact details and converts nothing -- so carrying the refusal across would refuse a seller '
+            . 'for a rate their request never asks the platform to use. Both answers are driven by '
+            . '`Tests\\Feature\\Money\\AStoreWithNoUsableRateRefusesRatherThanConvertTest`, whose own case '
+            . '`test_the_shop_update_is_not_refused_when_no_converted_field_is_posted` draws the same line inside v3.',
         "v2/v3\tSellerController.php::withdraw_request\tleft only: Update your bank info first" =>
             'Two models of the same thing, not a missing check. `RestAPI/v2/seller/SellerController::withdraw_request:204` refuses a seller whose '
             . '`account_no` or `bank_name` column is null, because v2 keeps payout details on the seller row. `RestAPI/v3/seller/SellerController::withdraw_request:439` '

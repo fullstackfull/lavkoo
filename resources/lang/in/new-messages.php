@@ -401,4 +401,5 @@ return [
 	'the_website_only' => 'The website only',
 	'the_apps_only' => 'The apps only',
 	'address_postal_code_invalid' => 'This postal code is not valid for the selected country',
+	'no_exchange_rate_is_recorded_for_this_store' => 'No exchange rate is recorded for this store, so an amount cannot be converted',
 ];

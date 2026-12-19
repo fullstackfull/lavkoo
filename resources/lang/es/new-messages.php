@@ -7831,4 +7831,5 @@ return [
 	'shipping_method_is_unavailable' => 'This shipping method is not available',
 	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',
 	'offline_payment_method_not_found' => 'Offline payment method not found',
+	'no_exchange_rate_is_recorded_for_this_store' => 'No exchange rate is recorded for this store, so an amount cannot be converted',
 ];

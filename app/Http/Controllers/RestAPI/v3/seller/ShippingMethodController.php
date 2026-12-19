@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
+use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,10 @@ class ShippingMethodController extends Controller
 
         if ($validator->errors()->count() > 0) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
 
         DB::table('shipping_methods')->insert([
@@ -91,6 +96,10 @@ class ShippingMethodController extends Controller
 
         if ($validator->errors()->count() > 0) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
 
         DB::table('shipping_methods')->where(['id' => $id, 'creator_id' => $seller['id'], 'creator_type' => 'seller'])->update([

@@ -2937,4 +2937,5 @@ return [
 	'the_website_only' => 'الموقع فقط',
 	'the_apps_only' => 'التطبيقات فقط',
 	'address_postal_code_invalid' => 'الرمز البريدي غير صحيح للدولة المختارة',
+	'no_exchange_rate_is_recorded_for_this_store' => 'لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ',
 ];
