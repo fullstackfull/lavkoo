@@ -260,14 +260,14 @@ lists C and D are each written down in full against their owner, and not before.
 **The tracker's `(10) Next coding task` field is not the backlog, and 214 of its entries are stale. Measured 2026-12-18.**
 Each of the 359 requirement cards carries a `(10) Next coding task` line, and the directive asks for the real number of
 remaining programming work rather than the number of MISSING criteria -- so that field is the obvious place to look, and it does not
-answer. 38 of the 359 read Done, None or Nothing. The other 321 read as work. They are not 321 open pieces of
+answer. 39 of the 359 read Done, None or Nothing. The other 320 read as work. They are not 320 open pieces of
 work: **214 of them sit on a card whose every criterion is already MET and proven**, which is the state 247 of the 359
 cards are in. The field was written once, during Discovery, and was never refreshed as rounds 14 to 23 merged -- 79 of those 214 name a
 pull request number or a `gcc/` or `wt/` branch, 48 distinct pull request numbers between them, and all three repositories have zero
-open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining 107
+open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining 106
 open fields sit on the 112 cards that still hold a CODED or MISSING criterion, which is to say they belong to the 182
 criteria of section 3 -- every one of which has now been read in its own words, with no application code this track may write in any of
-them. **So the honest count of remaining programming work is the one section 3 gives, not 321.** The field is left as written, because
+them. **So the honest count of remaining programming work is the one section 3 gives, not 320.** The field is left as written, because
 what each entry recorded was true on the day it was written and the criteria beneath it are the half that has been maintained.
 
 **Both apps reach only endpoints this backend serves. Measured 2026-12-18.** The directive asks that the two apps' core
