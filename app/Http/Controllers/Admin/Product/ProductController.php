@@ -55,8 +55,8 @@ use App\Services\Catalog\ProductCopyToCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Utils\CartManager;
 use App\Utils\ProductManager;
+use App\Utils\DateRangeFilter;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -1322,19 +1322,13 @@ class ProductController extends BaseController
         $endDate = '';
         $subCategories = collect();
 
-        try {
-            if (!empty($restockDate)) {
-                $dates = explode(' - ', $restockDate);
-                if (count($dates) !== 2 || !checkDateFormatInMDY($dates[0]) || !checkDateFormatInMDY($dates[1])) {
-                    ToastMagic::error(translate('Invalid_date_range_format'));
-                    return redirect()->back();
-                }
-                $startDate = Carbon::createFromFormat('d M Y', $dates[0])->startOfDay();
-                $endDate = Carbon::createFromFormat('d M Y', $dates[1])->endOfDay();
+        if (!empty($restockDate)) {
+            $range = DateRangeFilter::fromMDY(value: $restockDate);
+            if (!$range) {
+                ToastMagic::error(translate('Invalid_date_range_format'));
+                return redirect()->back();
             }
-        } catch (\Exception $exception) {
-            ToastMagic::error(translate('Invalid_date_range_format'));
-            return redirect()->back();
+            [$startDate, $endDate] = $range;
         }
 
         $restockProducts = $this->restockProductRepo->getListWhereBetween(
@@ -1378,10 +1372,9 @@ class ProductController extends BaseController
         $restockDate = $this->stringOr($request['restock_date']);
         $startDate = '';
         $endDate = '';
-        if (!empty($restockDate)) {
-            $dates = explode(' - ', $restockDate);
-            $startDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-            $endDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
+        $range = DateRangeFilter::fromMDY(value: $restockDate);
+        if ($range) {
+            [$startDate, $endDate] = $range;
         }
 
         $restockProducts = $this->restockProductRepo->getListWhereBetween(

@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Traits\FileManagerTrait;
 use App\Traits\SettingsTrait;
 use Brian2694\Toastr\Facades\Toastr;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +22,7 @@ use Modules\Blog\app\Models\BlogCategory;
 use Modules\Blog\app\Models\Blog;
 use Illuminate\Support\Str;
 use App\Models\Storage as StorageModel;
+use App\Utils\DateRangeFilter;
 
 class BlogController extends Controller
 {
@@ -70,6 +70,7 @@ class BlogController extends Controller
             $blogId = $this->blogCategory->orderBy('id', 'DESC')->first()->id + 1;
         }
 
+        $publishedBetween = DateRangeFilter::fromMDY(value: $filters['publish_date']);
         $blogs = $this->blog
             ->with('category')
             ->when($searchValue, function ($query) use ($searchValue) {
@@ -77,11 +78,8 @@ class BlogController extends Controller
                     ->orWhereHas('category', function ($query) use ($searchValue) {
                         return $query->where('name', 'like', "%{$searchValue}%");
                     });
-            })->when(!empty($filters['publish_date']), function ($query) use ($filters) {
-                $dates = explode(' - ', $filters['publish_date']);
-                $startDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-                $endDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
-                $query->whereBetween('publish_date', [$startDate, $endDate]);
+            })->when($publishedBetween, function ($query) use ($publishedBetween) {
+                $query->whereBetween('publish_date', $publishedBetween);
             })->when(!empty($filters['category_id']) && $filters['category_id'] != 'all', function ($query) use ($filters) {
                 return $query->where(['category_id' => $filters['category_id']]);
             })->paginate(PagedList::sizeOrTheShopsDefault());

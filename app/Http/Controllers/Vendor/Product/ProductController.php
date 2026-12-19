@@ -41,7 +41,7 @@ use App\Traits\FileManagerTrait;
 use App\Traits\ProductTrait;
 use App\Utils\CartManager;
 use App\Utils\ProductManager;
-use Carbon\Carbon;
+use App\Utils\DateRangeFilter;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -154,13 +154,12 @@ class ProductController extends BaseController
         $startDate = '';
         $endDate = '';
         if (!empty($restockDate)) {
-            $dates = explode(' - ', $restockDate);
-            if (count($dates) !== 2 || !checkDateFormatInMDY($dates[0]) || !checkDateFormatInMDY($dates[1])) {
+            $range = DateRangeFilter::fromMDY(value: $restockDate);
+            if (!$range) {
                 ToastMagic::error(translate('Invalid_date_range_format'));
                 return back();
             }
-            $startDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-            $endDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
+            [$startDate, $endDate] = $range;
         }
         $restockProducts = $this->restockProductRepo->getListWhereBetween(
             orderBy: ['updated_at' => 'desc'],
@@ -613,10 +612,9 @@ class ProductController extends BaseController
         $restockDate = $this->stringOr($request['restock_date']);
         $startDate = '';
         $endDate = '';
-        if (!empty($restockDate)) {
-            $dates = explode(' - ', $restockDate);
-            $startDate = Carbon::createFromFormat('m/d/Y', $dates[0])->startOfDay();
-            $endDate = Carbon::createFromFormat('m/d/Y', $dates[1])->endOfDay();
+        $range = DateRangeFilter::fromMDY(value: $restockDate);
+        if ($range) {
+            [$startDate, $endDate] = $range;
         }
         $restockProducts = $this->restockProductRepo->getListWhereBetween(
             orderBy: ['updated_at' => 'desc'],
