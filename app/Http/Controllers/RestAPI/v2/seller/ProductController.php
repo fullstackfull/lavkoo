@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\RestAPI\v2\seller;
 
 use App\Http\Controllers\Controller;
-use App\Models\BusinessSetting;
 use App\Models\Color;
 use App\Models\DealOfTheDay;
 use App\Models\FlashDealProduct;
@@ -203,7 +202,7 @@ class ProductController extends Controller
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfNewProduct(addedBy: 'seller'));
 
-        $brand_setting = BusinessSetting::where('type', 'product_brand')->first()->value;
+        $brand_setting = getWebConfig(name: 'product_brand');
         if ($brand_setting && empty($request->brand_id)) {
             $validator->after(function ($validator) {
                 $validator->errors()->add(
@@ -440,7 +439,7 @@ class ProductController extends Controller
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
 
-        $brand_setting = BusinessSetting::where('type', 'product_brand')->first()->value;
+        $brand_setting = getWebConfig(name: 'product_brand');
         if ($brand_setting && empty($request->brand_id)) {
             $validator->after(function ($validator) {
                 $validator->errors()->add(
