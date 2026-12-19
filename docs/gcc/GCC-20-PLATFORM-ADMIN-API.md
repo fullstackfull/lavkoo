@@ -407,15 +407,22 @@ button for a lost phone. It is audited (`sessions.end_others`, with `ended` in i
 
 ```json
 {"data": {"scope": "all", "generated_at": "2026-11-17T06:00:00Z", "markets": [
-  {"code": "SA", "path": "sa", "currency": "SAR", "active": true,  "storefront_enabled": false, "legal_ready": true,  "legal_entity": null},
-  {"code": "AE", "path": "ae", "currency": "AED", "active": false, "storefront_enabled": false, "legal_ready": false, "legal_entity": null}
+  {"code": "SA", "path": "sa", "currency": "SAR", "active": true,  "storefront_enabled": false, "legal_ready": true,  "legal_entity": "Lavkoo Arabia Trading Co.", "legal_entity_id": 1, "legal_entity_trade_name": "Lavkoo"},
+  {"code": "AE", "path": "ae", "currency": "AED", "active": false, "storefront_enabled": false, "legal_ready": false, "legal_entity": null, "legal_entity_id": null, "legal_entity_trade_name": null}
 ]}}
 ```
 
 The configured countries in configuration order, limited to the admin's. `active` is the country's own switch (`gcc.storefronts.countries.XX.active`); `storefront_enabled` is the
 platform switch (`gcc.storefronts.enabled`), repeated on each market so each is self-contained: a market serves customers when both are true. `legal_ready` is the answer of
 `StorefrontLegalReadiness`, the code that decides whether a storefront may sell, and is `false` rather than an error when its table is missing; the default storefront is
-grandfathered there. `legal_entity` is `gcc.storefronts.legal.legal_entity` (one value for every market today) or null.
+grandfathered there. The three `legal_entity*` members are the company that sells in that market, read from `legal_entities` by the market's own country
+(`PlatformLegalEntities`, through `PlatformMarketDirectory`): `legal_entity` is its registered name, `legal_entity_id` its id, and `legal_entity_trade_name` the
+name it trades under, or null where the registry records none. They are **not** `gcc.storefronts.legal.legal_entity`, which is ONE value for the whole platform:
+repeating it under six markets would say that one company sells in six countries, the opposite of the approved plan that each country has a selling company of
+its own. A market the registry records no company for answers null for all three rather than borrowing another market's, and a row that belongs to no market
+belongs to no company. `legal_entity_id` is the id a FIGURE of the past names its company by (`/reports` and `/overview` carry it on each `sales.by_currency`
+row), because an order sold by a company that has since been closed was still sold by it; here it is the company selling TODAY, which is the registry's active
+row for that country. `legal_entities.country` is UNIQUE -- one company per country is the approved rule -- so this member is one company and never a list.
 
 ### `GET /overview?market=all|SA|AE|KW|QA|BH|OM&from=YYYY-MM-DD&to=YYYY-MM-DD`
 
