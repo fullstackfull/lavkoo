@@ -17,6 +17,10 @@
             "m:407": "The behaviour changes the release does make are listed for t",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
         },
+        "docs/gcc/OWNER_DECISIONS_AR.md": {
+            "d:144": "The unit of the stored amounts is explicit and equals the or",
+            "d:424": "A return with a wrong HMAC, or success not 'true', marks not"
+        },
         "docs/gcc/OWNER_DECISION_REGISTER.md": {
             "a:211": "A Storefront has an identity distinct from its Country (The ",
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
