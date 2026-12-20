@@ -42,7 +42,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
-        self::CAPABILITY_SUPPORT_ASSIGNMENT, self::CAPABILITY_STOCK_REVIEWS,
+        self::CAPABILITY_SUPPORT_ASSIGNMENT, self::CAPABILITY_STOCK_REVIEWS, self::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
     ];
 
     /** Operational health: payment attempts that never came back, and integrations that have stopped syncing (L-09). */
@@ -138,17 +138,31 @@ class PlatformAdminGrant extends Model
     public const CAPABILITY_STOCK_REVIEWS = 'stock_reviews';
 
     /**
+     * Recording that an operator has SEEN one of a market's alerts (GCC-20 level 2, L2-3).
+     *
+     * Separate from `alerts`, which is the READ, because the two are different trusts and the difference is the point of the class: an operator put on
+     * a rota to watch a market may be exactly the right person to see every alert and the wrong person to put their name against one. It silences
+     * nothing either way -- an acknowledged alert keeps its severity and its place in the list -- so this key buys the recording and never a power to
+     * decide that an alert does not matter, which is a higher class of decision and is not built.
+     */
+    public const CAPABILITY_ALERT_ACKNOWLEDGEMENT = 'alert_acknowledgement';
+
+    /**
      * The capabilities that are an ACT of daily operations rather than a read (GCC-20 level 2), in the order of {@see CAPABILITIES}.
      *
      * A list and not a naming convention, because the property worth having is checkable: every key here is in {@see NOT_GIVEN_BY_DEFAULT}, and every
      * route that carries one also carries `platform_admin_level:2`. A key added to this list and to nothing else fails those tests, which is how an
      * action cannot be shipped as though it were a read.
      *
-     * **It grows one action at a time, and a key is added in the change that GATES something with it.** Five of the six actions the owner authorised
+     * **It grows one action at a time, and a key is added in the change that GATES something with it.** Three of the six actions the owner authorised
      * are not built yet, and their keys are not here: a capability that gates no route is a grant nobody can use for anything, which is dead code of
      * the worst kind -- it reads as a power that exists. `CapabilitiesTest` fails on any key that gates nothing, which is what keeps that true.
      */
-    public const CAPABILITIES_OF_DAILY_OPERATIONS = [self::CAPABILITY_SUPPORT_ASSIGNMENT, self::CAPABILITY_STOCK_REVIEWS];
+    public const CAPABILITIES_OF_DAILY_OPERATIONS = [
+        self::CAPABILITY_SUPPORT_ASSIGNMENT,
+        self::CAPABILITY_STOCK_REVIEWS,
+        self::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
+    ];
 
     /**
      * Capabilities a grant has only when it NAMES them.

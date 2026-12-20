@@ -147,6 +147,29 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         );
     }
 
+    /**
+     * No alert of that id is being shown to this operator right now (L2-3).
+     *
+     * ONE answer for four different situations, deliberately: an id that was never an alert, an alert of a market this operator may not see, a health
+     * alert asked for by somebody who does not hold `health`, and a condition that was raised and has since cleared. Saying which would answer, to a
+     * caller who may guess an id, whether a market they cannot see has a legal problem -- and an id is a sha1 of a code and a country, so guessing one
+     * is a moment's work. The alerts endpoint is where an operator learns which alerts exist for them.
+     */
+    public static function alertNotFound(): self
+    {
+        return new self(errorCode: 'alert_not_found', message: 'That alert is not among the ones raised for you right now.', status: 404);
+    }
+
+    /** The migration that holds the alert acknowledgements has not run on this host (L2-3). */
+    public static function alertAcknowledgementsNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'alert_acknowledgements_not_migrated',
+            message: 'Alert acknowledgements are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
     /** The employee is restricted to markets that do not include the issue's, so the issue is not theirs to take (L2-1). */
     public static function assigneeNotInMarket(string $market): self
     {

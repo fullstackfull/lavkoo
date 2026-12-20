@@ -47,13 +47,21 @@ class RoutesTest extends PlatformAdminTestCase
         'platform_admin.support_issues.assign' => 'POST',
         // The second act of the class: asking a seller to review the stock of one of their products. It writes a request and no stock (L2-2).
         'platform_admin.stock_reviews.ask' => 'POST',
+        // The third: recording that an operator has SEEN one of a market's alerts. It writes one row of its own and SILENCES NOTHING -- the alert keeps
+        // its severity and its place in the list -- which is why it is an act of level 2 and not of the class above (L2-3).
+        'platform_admin.alerts.acknowledge' => 'POST',
     ];
 
     /** The two steps of the sign-in: the only routes that are not behind a token, because they are how one is got. */
     private const SIGN_IN_ROUTES = ['platform_admin.auth.login', 'platform_admin.auth.mfa'];
 
     /** The routes that ask for the second factor again, minutes before the request, on top of the token (L-15, and every act of level 2 that writes). */
-    private const STEP_UP_ROUTES = ['platform_admin.exports.orders', 'platform_admin.support_issues.assign', 'platform_admin.stock_reviews.ask'];
+    private const STEP_UP_ROUTES = [
+        'platform_admin.exports.orders',
+        'platform_admin.support_issues.assign',
+        'platform_admin.stock_reviews.ask',
+        'platform_admin.alerts.acknowledge',
+    ];
 
     /** The routes that belong to the daily-operations CLASS (GCC-20 level 2), each carrying `platform_admin_level:2` as well as its capability. */
     private const DAILY_OPERATIONS_ROUTES = [
@@ -61,6 +69,7 @@ class RoutesTest extends PlatformAdminTestCase
         'platform_admin.support_issues.assign',
         'platform_admin.stock_reviews.view',
         'platform_admin.stock_reviews.ask',
+        'platform_admin.alerts.acknowledge',
     ];
 
     /** The contract the seller app's admin shell is built on. Section 5 of it is the list of endpoints, and it must be the route table's own list. */
@@ -99,6 +108,9 @@ class RoutesTest extends PlatformAdminTestCase
         'platform_admin.devices.list' => 'the server names the topics from the grant, never from a parameter',
         'platform_admin.devices.register' => 'the server names the topics from the grant, never from a parameter',
         'platform_admin.device.forget' => 'the server names the topics from the grant, never from a parameter',
+        // The alert's market is the ALERT'S, and the id in the path is resolved against the live list for the markets the grant allows, so there is
+        // nothing for a caller to claim and nothing for a selector to validate: the resolution IS the market check (L2-3).
+        'platform_admin.alerts.acknowledge' => "the market is the alert's own, resolved from the live list for this grant",
     ];
 
     public function test_the_aliases_point_at_the_three_middleware(): void

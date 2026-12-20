@@ -9,7 +9,13 @@
                 "code": "orders_pending_too_long",
                 "message": "1 order in SA has been pending for more than 24 hours.",
                 "deep_link": "markets/SA",
-                "generated_at": "2026-11-17T06:00:00Z"
+                "generated_at": "2026-11-17T06:00:00Z",
+                "acknowledged": {
+                    "id": 1,
+                    "by": 4,
+                    "at": "2026-11-16T05:00:00Z",
+                    "note": "Chased the courier, waiting on them"
+                }
             },
             {
                 "id": "389667746dde9c43",
@@ -18,7 +24,8 @@
                 "code": "orders_pending_too_long",
                 "message": "1 order in KW has been pending for more than 24 hours.",
                 "deep_link": "markets/KW",
-                "generated_at": "2026-11-17T06:00:00Z"
+                "generated_at": "2026-11-17T06:00:00Z",
+                "acknowledged": null
             }
         ],
         "meta": {

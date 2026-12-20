@@ -21,4 +21,20 @@ final readonly class MarketSelection
         public bool $includesUnattributed,
     ) {
     }
+
+    /**
+     * Every market this admin may see, for a request that asks about no particular one.
+     *
+     * {@see MarketSelector} builds this when the `market` parameter is absent or `all`; an endpoint that takes no `market` parameter at all builds it
+     * here, so that what "all of them" comes to for a restricted admin is written once and cannot drift between the two.
+     */
+    public static function everyMarketOf(PlatformAdminPrincipal $principal): self
+    {
+        return new self(
+            requested: self::ALL,
+            markets: $principal->markets,
+            scope: $principal->scope(),
+            includesUnattributed: $principal->isPlatformOwner(),
+        );
+    }
 }

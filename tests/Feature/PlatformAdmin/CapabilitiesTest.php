@@ -43,13 +43,19 @@ class CapabilitiesTest extends PlatformAdminTestCase
         'platform_admin.support_issues.assign' => PlatformAdminGrant::CAPABILITY_SUPPORT_ASSIGNMENT,
         'platform_admin.stock_reviews.view' => PlatformAdminGrant::CAPABILITY_STOCK_REVIEWS,
         'platform_admin.stock_reviews.ask' => PlatformAdminGrant::CAPABILITY_STOCK_REVIEWS,
+        'platform_admin.alerts.acknowledge' => PlatformAdminGrant::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
     ];
 
     /** What every admin who holds a grant may always do: say who they are, sign out, and prove the second factor again; and the two steps of the sign-in, which come before there is a grant to read. */
     private const NEVER_GATED = ['platform_admin.me.view', 'platform_admin.auth.logout', 'platform_admin.auth.step_up', 'platform_admin.auth.login', 'platform_admin.auth.mfa'];
 
     /** The routes that carry a second guard on top of their capability: a second factor proved minutes ago (L-15, and every act of level 2 that writes). */
-    private const STEP_UP_ROUTES = ['platform_admin.exports.orders', 'platform_admin.support_issues.assign', 'platform_admin.stock_reviews.ask'];
+    private const STEP_UP_ROUTES = [
+        'platform_admin.exports.orders',
+        'platform_admin.support_issues.assign',
+        'platform_admin.stock_reviews.ask',
+        'platform_admin.alerts.acknowledge',
+    ];
 
     public function test_every_route_of_the_api_is_either_gated_by_one_capability_or_never_gated(): void
     {

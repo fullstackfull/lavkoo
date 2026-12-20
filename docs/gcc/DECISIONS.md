@@ -495,3 +495,35 @@ DID hide is that `password` was never on the list, so a file of the area could h
 so. So the spellings are replaced by the thing itself: the session guards stay named, the seller's own classes and guard are named, and a second walk,
 `test_a_platform_file_that_reads_the_sellers_table_names_no_credential_of_one`, asserts both that no reader of that table names a credential column of
 one and that the readers are exactly the two files that say what they read it for. The guard bites strictly more after the change than before.
+
+## 2026-12-20 — GCC-20 level 2, slice L2-3: an operator records that they have SEEN an alert
+
+`POST platform-admin/v1/alerts/{id}/acknowledgement`, gated `platform_admin_can:alert_acknowledgement` → `platform_admin_level:2` → `platform_admin_step_up`.
+`GET platform-admin/v1/alerts` now carries `acknowledged` on every alert — `{id, by, at, note}` for the latest acknowledgement of that condition in that
+market, or `null`.
+
+**IT SILENCES NOTHING, and that is a narrowing of the authorised row, recorded rather than taken.** The candidate row reads "acknowledge an alert **so it
+stops being raised to every operator**". What is built records who saw it; the alert keeps its severity and its place.
+`DailyOperationsAlertAcknowledgementsTest::test_acknowledging_silences_nothing_and_changes_no_figure_of_the_platform` asks the list again afterwards and
+holds the ids and the severities to what they were. The three reasons, and the decision the owner would have to take before the suppressing half could be
+built, are written out under the L2-3 row of
+[`GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md`](GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md): suppression is a decision that an alert does not matter, which the list
+itself puts in a higher class and which the owner's own instruction forbids a level-2 function from reaching; the alerts are DERIVED and not stored, so
+suppressing one suppresses a true figure rather than closing a row; and nothing stores an alert's history, so a suppression could not be scoped to the
+episode it was made in.
+
+### The engineering calls this slice settled
+
+1. **The row records the CONDITION, not the alert's id.** An id is `substr(sha1("{code}|{market}"), 0, 16)` — a presentation key derived from the code and
+   the market, which could be computed differently tomorrow. "The pending-order backlog of Kuwait" could not.
+2. **The id is resolved against the live list, and that IS the isolation.** There is no market parameter and no separate market check: a caller can only
+   name an alert they are being shown, so `404 alert_not_found` is the one answer for an id that was never an alert, an alert of a market this operator may
+   not see, a health alert in the hands of somebody without `health`, and a condition that has cleared. Saying which would answer, to a caller who may
+   guess an id, whether a market they cannot see has a legal problem.
+3. **Acknowledging twice is NOT refused**, which is the opposite of L2-2's one-open-ask rule. An ask is a request made OF A SELLER, so asking twice pesters
+   somebody; an acknowledgement is a note to one's own team, so a second operator saying a day later that they have seen the same thing is a fact. Every
+   acknowledgement is its own row and the list shows the latest, which also lets a condition that clears and is raised again be acknowledged again.
+4. **The health rule lives in ONE place now.** `PlatformAlertHealthFigures` holds "which health figures this operator's alerts may be raised from", and both
+   `AlertController` and `AlertAcknowledgementController` ask it. Two copies of that capability check was the way this slice could have handed a health
+   condition to somebody the list withholds it from, because an id over two public strings is a moment's work to guess. `MarketSelection::everyMarketOf()`
+   is the same move for "every market this admin may see", which `MarketSelector` and the acknowledge route now share.

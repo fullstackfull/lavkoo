@@ -860,7 +860,7 @@ page, at most 100, and the page number is at most 1000. The **platform owner rea
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
 `auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
-`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
 
@@ -912,6 +912,33 @@ see; `422 product_has_no_seller` for an in-house product, a pending or deleted s
 the state of a particular shop cannot be read off a phone; and `409 stock_review_already_open`. That last is **this action's rate limit**, and it is
 stricter than a count per hour: one open ask per product stands until somebody closes it, whoever asks, which needs no clock and cannot be released by
 emptying a cache. Until the migration that holds the asks has run, both routes answer `503 stock_reviews_not_migrated`.
+
+### `POST /alerts/{id}/acknowledgement`
+
+Capability `alert_acknowledgement`. It takes NO market: the alert's market is the alert's own.
+
+The body may carry a `note` of at most 2000 characters. It answers `{"data": {"id", "alert_id", "alert_code", "market", "severity", "acknowledged": {"id", "by", "at", "note"}}}`.
+
+**It silences nothing.** The alert keeps its severity and its place in `GET /alerts`, and gains the member `acknowledged` -- `{"id", "by", "at", "note"}`
+for the latest acknowledgement of that condition in that market, or `null`. The member is on EVERY alert, null included, and null where the migration has
+not run, because a client that has to ask whether a key exists reads two questions as one. Deciding that an alert does not MATTER is a different power of
+a higher class and is not built; nothing of this one may be read as that decision.
+
+**The row records the CONDITION, not the id.** An alert's id is `substr(sha1("{code}|{market}"), 0, 16)`, a presentation key derived from the code and the
+market; the thing an operator acknowledged is "the pending-order backlog of Kuwait", which is those two columns.
+
+**The id is resolved against the alerts of the markets you may see, as they are right now** -- which is the whole of the isolation, because a caller can
+only name an alert they are being shown. So `404 alert_not_found` is the ONE answer for: an id that was never an alert; an alert of a market this operator
+may not see; a health alert asked for by somebody who does not hold `health` (the same `PlatformAlertHealthFigures` rule the list uses, in one place for
+exactly this reason -- an id over two public strings is a moment's work to guess); and a condition that was raised and has since cleared. Saying which
+would answer, to a caller who may guess an id, whether a market they cannot see has a legal problem.
+
+**Acknowledging a second time is NOT refused**, which is the opposite of `POST /stock-reviews` and for a reason: an ask is a request made of a seller, so
+asking twice pesters somebody; an acknowledgement is a note to one's own team, so a second operator saying a day later that they have seen the same thing
+is a fact worth keeping. Every acknowledgement is a row and the list shows the latest. It also lets a condition that clears and is raised again be
+acknowledged again, which no one-row rule could manage here: nothing stores an alert's history, so there is no episode to scope such a rule to.
+
+Until the migration that holds the acknowledgements has run, this route answers `503 alert_acknowledgements_not_migrated`.
 
 ## 6. How a figure is put in a market, and what the schema cannot say
 

@@ -12,10 +12,10 @@
 > admin panel by an employee with the same market scope. Any setting failing one of the three is a level-3 question or a new
 > decision.
 >
-> **L2-1 AND L2-2 ARE BUILT, end to end, on 2026-12-20** — the backend, the Super Admin screens of `lavkooappseller`, and the refusals: another
+> **L2-1, L2-2 AND L2-3 ARE BUILT, end to end, on 2026-12-20** — the backend, the Super Admin screens of `lavkooappseller`, and the refusals: another
 > market's row, a monitoring grant holding every capability, a level this build does not implement, a missing capability, a stale second factor,
 > and an employee whose own country scope does not include the row's market. What each changes and what each refuses is recorded in
-> [`DECISIONS.md`](DECISIONS.md), with the engineering calls each settled. **L2-3 to L2-6 are not built, and their capability keys are
+> [`DECISIONS.md`](DECISIONS.md), with the engineering calls each settled. **L2-4 to L2-6 are not built, and their capability keys are
 > deliberately absent**: a key that gates no route reads as a power that exists.
 >
 > Before it, the grant path alone was opened: level 2 could be GRANTED and bought exactly what level 1 bought. Section 1a's door was retargeted at
@@ -96,10 +96,28 @@ operational settings, approve authorized seller staff tasks as policy allows.*
 |---|---|---|---|---|---|
 | L2-1 | **Assign a support issue to a named employee** within one market | the admin chat/support inbox (`people` permission) | one row's assignee; nothing a customer sees | capability key of its own, scoped to the market, audit line | ☐☑ **BUILT 2026-12-20** |
 | L2-2 | **Ask a seller for a stock review** of a named product (a request, not a write of stock) | the restock-request path that the website and the panels already use | opens a request row; the seller still decides | capability key, market scope, rate limit, audit line | ☑ **BUILT 2026-12-20** |
-| L2-3 | **Acknowledge an alert** so it stops being raised to every operator | `alerts` (read today) | one row's acknowledged-by and -at | capability key SEPARATE from `alerts`, audit line | ☐ |
+| L2-3 | **Acknowledge an alert** — record that an operator has SEEN it. **Built WITHOUT the "so it stops being raised" half, deliberately: see the note below** | `alerts` (read today) | one row's acknowledged-by and -at | capability key SEPARATE from `alerts`, audit line | ☑ **BUILT 2026-12-20, narrowed** |
 | L2-4 | **Add a note to a market's own operational log**, readable by the next operator | the audit logger | appends a line nothing acts on | capability key, market scope | ☐ |
 | L2-5 | **Change a market's non-financial operational setting** — the delivery window, the support telephone, the order-note template | `configuration` (read today), `BusinessSetting` per market | what an operator and a customer see in that market | capability key, market scope, a list of which settings are in scope and which are NOT, audit line with from and to | ☐ |
 | L2-6 | **Approve a seller-staff task** a policy already permits | `EnsureSellerPermission`, the seller-staff grants | one grant row | capability key, market scope, audit line, and a written policy saying which tasks | ☐ |
+
+> **L2-3 IS NARROWER THAN ITS ROW ASKED FOR, and this is the substantive decision the slice records rather than takes.** The row above was written as
+> "acknowledge an alert **so it stops being raised to every operator**". What is built records that an operator has seen the alert and **silences
+> nothing**: the alert keeps its severity and its place in `GET /alerts`, and gains the name of whoever acknowledged it.
+>
+> Three reasons, each of which would have to be answered before the suppressing half could be built:
+>
+> 1. **Suppression is a decision that an alert does not matter**, which the candidate list itself puts in a higher class. The owner's instruction for
+>    level 2 says in as many words that no level-2 function may reach a level-3 action, and "this market's legal documents are not approved, so it
+>    cannot take orders" is not a thing one operator should be able to take off six other operators' screens.
+> 2. **The alerts of this platform are DERIVED, not stored.** There is no row to mark as handled: the list is computed afresh from the legal gate,
+>    the stock of live products, the pending orders and the health signals every time it is asked. Suppressing one therefore means suppressing a
+>    CONDITION — the alert would come back the moment it was recomputed unless something hid it, and what that something would hide is a true figure.
+> 3. **Nothing stores an alert's history**, so a suppression could not be scoped to the episode it was made in. A condition that clears and is raised
+>    again a month later would arrive already silenced, which is the failure mode that makes an operations screen worse than no screen.
+>
+> **The owner's decision, if the suppressing half is wanted:** for how long is an acknowledged alert hidden, from whom, and what un-hides it — and
+> whether hiding it at all belongs to level 2 or to the class above. Until that is answered this remains as built. Recorded, not asked again.
 
 **L2-5 is the one to read twice.** "Selected local operational settings" is the clause that can quietly become
 anything, because `BusinessSetting` is where the platform keeps settings that are *not* operational as well. A tick on

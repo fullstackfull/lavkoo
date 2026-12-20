@@ -32,7 +32,8 @@
                 "logistics",
                 "configuration",
                 "support_assignment",
-                "stock_reviews"
+                "stock_reviews",
+                "alert_acknowledgement"
             ],
             "grant_expires_at": null,
             "mfa": {

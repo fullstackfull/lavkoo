@@ -4,6 +4,7 @@ namespace Tests\Feature\PlatformAdmin;
 
 use App\Enums\PlatformAdmin\MfaMethod;
 use App\Models\PlatformAdminGrant;
+use App\Services\PlatformAdmin\PlatformAlertAcknowledgements;
 use App\Services\PlatformAdmin\PlatformStockReviews;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -108,12 +109,34 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $this->registerTheLegalEntities();
         $this->raiseOneSupportIssue();
         $this->askOneStockReview();
+        $this->acknowledgeOneAlert();
     }
 
     /**
      * One stock review of the Saudi market, so that the fixture of that read holds a ROW: the shape of an ask is what a shell has to learn, and an
      * empty list teaches it nothing. The market that holds none renders the empty list beside it.
      */
+    /**
+     * One acknowledgement of the Saudi pending-order alert, so that the `alerts` fixture holds BOTH shapes of `acknowledged`.
+     *
+     * The world raises the same condition in Saudi Arabia and in Kuwait, so acknowledging one of them renders an alert carrying who said they had
+     * seen it beside an alert carrying null -- which is what a shell needs to be held to, because a member that is sometimes an object and sometimes
+     * null is the shape a reader written from one example gets wrong. It also proves in the bytes that acknowledging SILENCES NOTHING: both alerts
+     * are still in the fixture, at the severity they had.
+     */
+    private function acknowledgeOneAlert(): void
+    {
+        DB::table(PlatformAlertAcknowledgements::TABLE)->insert([
+            'alert_code' => 'orders_pending_too_long',
+            'storefront_country' => self::SAUDI,
+            'acknowledged_by' => 4,
+            'acknowledged_at' => '2026-11-16 11:00:00',
+            'note' => 'Chased the courier, waiting on them',
+            'created_at' => '2026-11-16 11:00:00',
+            'updated_at' => '2026-11-16 11:00:00',
+        ]);
+    }
+
     private function askOneStockReview(): void
     {
         DB::table(PlatformStockReviews::TABLE)->insert([

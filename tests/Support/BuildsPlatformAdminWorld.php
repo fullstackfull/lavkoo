@@ -50,6 +50,7 @@ trait BuildsPlatformAdminWorld
     private const PLATFORM_ADMIN_LEVEL_TWO_MIGRATIONS = [
         '2027_02_20_100000_add_market_and_assignee_to_support_tickets_table.php',
         '2027_02_20_100100_create_platform_stock_reviews_table.php',
+        '2027_02_20_100200_create_platform_alert_acknowledgements_table.php',
     ];
 
     /** The store tables and the admin sign-in columns, without the tables of the platform admin API. */
@@ -212,6 +213,7 @@ trait BuildsPlatformAdminWorld
 
         \App\Services\PlatformAdmin\PlatformSupportIssues::forgetTheSchema();
         \App\Services\PlatformAdmin\PlatformStockReviews::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformAlertAcknowledgements::forgetTheSchema();
     }
 
     /** Takes level 2's columns off again, for a test that asks what this part of the API answers before its migration has run. */
@@ -223,6 +225,7 @@ trait BuildsPlatformAdminWorld
 
         \App\Services\PlatformAdmin\PlatformSupportIssues::forgetTheSchema();
         \App\Services\PlatformAdmin\PlatformStockReviews::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformAlertAcknowledgements::forgetTheSchema();
     }
 
     /** Everything of the API, newest first, because what phase 2 added refers to what level 1 made. */

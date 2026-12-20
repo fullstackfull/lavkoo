@@ -3,18 +3,15 @@
 namespace App\Http\Controllers\RestAPI\PlatformAdmin\v1;
 
 use App\Http\Controllers\Controller;
-use App\Models\PlatformAdminGrant;
 use App\Services\DeveloperPortal\ApiDoc;
-use App\Services\PlatformAdmin\MarketSelection;
 use App\Services\PlatformAdmin\MarketSelector;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
 use App\Services\PlatformAdmin\PlatformAdminResponses;
-use App\Services\PlatformAdmin\PlatformAdminSettings;
+use App\Services\PlatformAdmin\PlatformAlertAcknowledgements;
+use App\Services\PlatformAdmin\PlatformAlertHealthFigures;
 use App\Services\PlatformAdmin\PlatformAlertService;
-use App\Services\PlatformAdmin\PlatformHealthService;
 use App\Services\PlatformAdmin\PlatformPagination;
-use App\Services\PlatformAdmin\PlatformWindow;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -27,8 +24,8 @@ class AlertController extends Controller
     public function __construct(
         private readonly MarketSelector $selector,
         private readonly PlatformAlertService $alerts,
-        private readonly PlatformHealthService $health,
-        private readonly PlatformAdminSettings $settings,
+        private readonly PlatformAlertHealthFigures $healthFigures,
+        private readonly PlatformAlertAcknowledgements $acknowledgements,
     ) {
     }
 
@@ -39,7 +36,7 @@ class AlertController extends Controller
         since: 'v1',
         group: 'platform_admin',
         summary: 'The alerts of the markets, worst first',
-        description: 'Derived when asked from the storefront legal gate, the stock of live products, orders that stayed pending and -- for an operator who holds `health` -- each of the operational health signals, with a stable id per alert and market, a severity (info, warning, critical), a plain message and a deep link the app can route. The health alerts are raised only for a holder of that capability, because the figures behind them are the payment and integration failures it exists to withhold. Filter with `market` and `severity`; paginated, at most 50 to a page.',
+        description: 'Derived when asked from the storefront legal gate, the stock of live products, orders that stayed pending and -- for an operator who holds `health` -- each of the operational health signals, with a stable id per alert and market, a severity (info, warning, critical), a plain message, a deep link the app can route and `acknowledged` -- who last recorded that they had seen this condition in this market, and when, or null. An acknowledgement SILENCES NOTHING: the alert keeps its severity and its place here. The health alerts are raised only for a holder of that capability, because the figures behind them are the payment and integration failures it exists to withhold. Filter with `market` and `severity`; paginated, at most 50 to a page.',
         idempotent: true,
     )]
     public function __invoke(Request $request): JsonResponse
@@ -49,12 +46,14 @@ class AlertController extends Controller
         $severity = $this->alerts->severityOf(given: $request->query('severity'));
         $pagination = PlatformPagination::fromRequest(request: $request, defaultPerPage: self::DEFAULT_PER_PAGE, maxPerPage: self::MAX_PER_PAGE);
 
-        $alerts = $this->alerts->forMarkets(selected: $selection->markets, health: $this->healthFiguresFor(principal: $principal, selection: $selection));
+        $alerts = $this->alerts->forMarkets(selected: $selection->markets, health: $this->healthFigures->forPrincipal(principal: $principal, selection: $selection));
         if ($severity !== null) {
             $alerts = array_values(array_filter($alerts, static fn (array $alert): bool => $alert['severity'] === $severity));
         }
 
-        return PlatformAdminResponses::data(data: array_slice($alerts, $pagination->offset(), $pagination->perPage), meta: [
+        $page = $this->withTheirAcknowledgements(alerts: array_slice($alerts, $pagination->offset(), $pagination->perPage));
+
+        return PlatformAdminResponses::data(data: $page, meta: [
             'scope' => $selection->scope,
             'market' => $selection->requested,
             'severity' => $severity,
@@ -67,27 +66,24 @@ class AlertController extends Controller
     }
 
     /**
-     * The health figures the health alerts are raised from, or null for an operator who does not hold the `health` capability.
+     * Each alert of the page with who last recorded that they had seen it, or null.
      *
-     * Null rather than an empty list, because the two say different things: null is "these alerts are not for you", and an empty list would
-     * be "your markets are healthy". The health answer itself is never returned here -- only the alerts derived from it -- but it is not even
-     * BUILT for an operator without the capability, so nothing of it can reach them through this endpoint.
+     * Read for the PAGE and not for the whole list, so a thousand alerts cost one query of at most fifty conditions. `acknowledged` is always
+     * present: null where nobody has said so and where the table is not migrated at all, because a client that has to ask whether a key exists
+     * reads two questions as one. It is shown to every class of operator, monitor included -- seeing that a colleague has looked at something is
+     * monitoring, and only the recording of it is an act.
      *
-     * @return list<array<string, mixed>>|null
+     * @param list<array<string, mixed>> $alerts
+     *
+     * @return list<array<string, mixed>>
      */
-    private function healthFiguresFor(PlatformAdminPrincipal $principal, MarketSelection $selection): ?array
+    private function withTheirAcknowledgements(array $alerts): array
     {
-        if (!$principal->can(PlatformAdminGrant::CAPABILITY_HEALTH)) {
-            return null;
-        }
+        $latest = $this->acknowledgements->latestFor(alerts: $alerts);
 
-        $window = PlatformWindow::resolve(
-            from: null,
-            to: null,
-            defaultDays: $this->settings->windowDaysDefault(),
-            maxDays: $this->settings->windowDaysMax(),
-        );
-
-        return $this->health->build(selection: $selection, window: $window)['markets'];
+        return array_map(static fn (array $alert): array => [
+            ...$alert,
+            'acknowledged' => $latest[PlatformAlertAcknowledgements::keyOf(code: (string) $alert['code'], market: (string) $alert['market'])] ?? null,
+        ], $alerts);
     }
 }
