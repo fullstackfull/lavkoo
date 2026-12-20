@@ -1064,8 +1064,33 @@ class ReportController extends Controller
         ];
     }
 
+    /**
+     * The figures the earning document prints, and the only fields this route reads.
+     *
+     * `duration` names the window the screen was showing; the eight others are the figures of that window. The document indexes all nine by name
+     * ({@see resources/views/admin-views/report/admin-earning-duration-wise-pdf.blade.php}), so a POST that omits one was an `Undefined array key`
+     * -- a 500 -- and `duration` was indexed here one line before the document was even rendered.
+     */
+    public const EARNING_DOCUMENT_FIGURES = [
+        'inhouse_earning', 'admin_commission', 'shipping_earn', 'discount_given',
+        'total_tax', 'refund_given', 'deliveryman_incentive', 'total_earning',
+    ];
+
+    /**
+     * The operator's earning report, as a document.
+     *
+     * **It reads the figures off the POST rather than working them out again**, because the document is a print of the screen the operator is looking
+     * at: the screen computed them and the two must not be able to disagree. What the route does now is REFUSE a request that does not carry them,
+     * instead of answering a 500 -- the nine fields are declared, `duration` as the window's name and the other eight as the numbers they are, so a
+     * word in a money column of a printed document is refused as well.
+     */
     public function admin_earning_duration_download_pdf(Request $request)
     {
+        $request->validate(
+            ['duration' => 'required|string|max:191']
+            + array_fill_keys(self::EARNING_DOCUMENT_FIGURES, 'required|numeric'),
+        );
+
         $earning_data = $request->except('_token');
         $company_phone = getWebConfig(name: 'company_phone');
         $company_email = getWebConfig(name: 'company_email');
