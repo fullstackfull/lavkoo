@@ -13,7 +13,8 @@ class PlatformAdminGrant extends Model
     public const LEVEL_MONITOR = 1;
 
     /**
-     * Daily operations (GCC-20 level 2), **authorised by the owner on 2026-12-20 («المستوى 2 فقط») and BUILT BY NOTHING YET.**
+     * Daily operations (GCC-20 level 2), **authorised by the owner on 2026-12-20 and BUILT BY NOTHING YET.** The decision and its exact words are
+     * in `docs/gcc/DECISIONS.md`; they are not repeated here, because application source is not where a sentence a native reader owns belongs.
      *
      * A grant may now carry it, and carrying it buys exactly what level 1 buys, because **no route and no answer of this API reads the level as a
      * permission** -- which is the property `LevelsTwoAndThreeAreNotBuiltTest` pins and which this constant does not touch. It exists so that the
