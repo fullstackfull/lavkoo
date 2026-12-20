@@ -31,6 +31,39 @@ logistics, configuration`. **Every one of them is a READ today.** A write action
 read key would give the write to every grant that already holds the read, retroactively, which is the exact trap the
 `CAPABILITIES` docblock was written to describe.
 
+## 1a. The door that holds levels 2 and 3 shut, and what a tick has to change in it
+
+**This section was missing when the list was first written on 2026-12-20, and its absence was the list's worst fault:**
+it handed over thirteen rows to tick without saying that the door is held shut by a NAMED TEST, so a reader could have
+thought a tick was a decision and not a change to a guard.
+
+`tests/Feature/PlatformAdmin/LevelsTwoAndThreeAreNotBuiltTest` (8 tests, 131 assertions) holds it shut three ways, and
+its own docblock says *"None of this decides anything the owner is owed: it holds the door shut and names who opens it."*
+
+| | what it pins | what a ticked row must do to it |
+|---|---|---|
+| 1 | **Only level 1 can be granted.** The console refuses any other level, and so does the service it calls, whoever calls it | a level-2 or level-3 row needs the grant path to make a row the console today refuses — which is its own question: *who may hold level 2, and how is that row made* |
+| 2 | **A grant row carrying a higher level opens nothing more.** A row written straight into the table — a restored dump, a SQL client — buys nothing, because no route and no answer reads the level as a permission. `GET /me` reports what the row says, which is the truth, and it buys nothing | the day a route reads `level >= 2`, this test fails. That failure is the point: it forces question 1 to be answered first |
+| 3 | **A write route added later must carry the step-up.** **Eight** routes change anything today and every one changes a session, a sign-in or this phone — never business data. A ninth that changed business data with no fresh second factor is refused here rather than noticed in review | every row of sections 2 and 3 adds exactly such a route, so each must either carry `platform_admin_step_up` or be added to that test's own list **on purpose, with a reason** |
+
+**So a tick is not only a decision: it is a change to this guard, made deliberately.** That is the property worth keeping.
+(The figure in item 3 read "nine" until 2026-12-20, when it was counted from the route file rather than carried: there
+are eight write verbs — four under `auth/`, two session revocations, two device rows — and the test's own constant names
+those eight. Corrected in the docblock, with how it was counted.)
+
+### What the safeties cost, measured — four of five exist, one does not
+
+Every row below names the safety it needs. Four of those are mechanisms this platform already has, so a ticked row
+reuses them rather than inventing them:
+
+| safety | state |
+|---|---|
+| a capability key of its own | **exists.** `platform_admin_can:` plus `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`, which already holds ten of the fifteen keys. A key added to that list is given to nobody retroactively — only `overview, markets, alerts, audit, sessions` come by default, and those are the original monitoring set |
+| market scope | **exists.** `PlatformAdminGrant::countryList()`, where a damaged value grants NO market rather than all of them |
+| a fresh second factor | **exists.** The `platform_admin_step_up` middleware, in use today on `GET exports/orders` alone |
+| an audit line | **exists.** `AuditLogger`, with the chain and immutability tests beside it |
+| **dual approval** | **DOES NOT EXIST ANYWHERE.** Searched 2026-12-20 across `app/`, `database/` and `tests/`: the only hits are the sales-channel returns policy, which is a different thing. Five of the seven level-3 rows below name dual approval as a safety they need, so **those five carry a second piece of work that is not in their row: building it.** It was not built speculatively, because a mechanism with no caller is dead code |
+
 ## 2. Candidate LEVEL 2 actions — daily operations
 
 Drawn from GCC-20's own sentence: *review/assign support issues, request stock review, manage selected local

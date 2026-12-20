@@ -319,3 +319,37 @@ there in those words.
 **No mark moves on this decision either.** `e:28`, `e:48`, `e:49`, `e:377` and `e:438` stay CODED and `e:375` stays
 MISSING. What they waited on was *permission for the rehearsal*; now they wait on *the rehearsal's report*, which is a
 different sentence and not a smaller one. The rows are updated to say exactly that.
+
+---
+
+## 2026-12-20 — GCC-20's write levels: the groundwork is done and NO CLASS WAS NAMED
+
+The owner answered **«أحدد فئة GCC-20»** — *I specify the GCC-20 class*. **No class is in that message**, so none is
+authorised and none was invented here. Decision 46's own record says why that matters: «ابدأ بالخمسة» approved the
+METHOD and not a list, and a session inventing one would weaken a security gate without authorisation. What was done
+instead is the groundwork any ticked row needs, measured rather than assumed.
+
+**The list's worst fault was found and fixed: it never named the door.**
+[`GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md`](GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md) handed over thirteen rows to tick
+without saying that levels 2 and 3 are held shut by a NAMED TEST, so a reader could have thought a tick was a decision
+rather than a deliberate change to a guard. `tests/Feature/PlatformAdmin/LevelsTwoAndThreeAreNotBuiltTest` (8 tests,
+131 assertions) holds it three ways — only level 1 can be granted; a grant row carrying a higher level buys nothing
+because no route reads the level as a permission; and a write route added later must carry the step-up. The list now
+carries that table and says, per way, what a ticked row has to change in it.
+
+**One figure was wrong on that door, and it is corrected.** Its docblock said *"Nine routes change anything today"*.
+Counted from the route file on 2026-12-20: **eight** — four under `auth/`, two session revocations, two device rows —
+and the test's own `SESSION_AND_DEVICE_WRITES` names those eight and no ninth. The docblock now reads eight and says how
+it was counted. A reader counting the bolts on this door is entitled to the right number. The test stays green (8 / 131).
+
+**The five safeties every row names, measured: four exist, one does not.** The capability key
+(`NOT_GIVEN_BY_DEFAULT`, already holding ten of fifteen keys, so only `overview, markets, alerts, audit, sessions` come
+by default), the market scope (`countryList()`, where a damaged value grants NO market), the fresh second factor
+(`platform_admin_step_up`, in use today on `GET exports/orders` alone) and the audit line (`AuditLogger`) all exist and
+would be reused. **Dual approval exists nowhere** — searched across `app/`, `database/` and `tests/`, the only hits
+being the sales-channel returns policy, a different thing. **Five of the seven level-3 rows name it as a safety they
+need, so those five carry a second piece of work that is not written in their row: building it.** It was not built
+speculatively here, because a mechanism with no caller is dead code and this programme does not ship that.
+
+**Nothing was opened.** The API still serves what it served: reads, plus the operator's own session and push device.
+The tick is still the owner's, and it is now a tick with the real cost of each row visible beside it.

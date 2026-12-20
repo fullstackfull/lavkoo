@@ -19,8 +19,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *     an administrator with a SQL client -- cannot acquire what the console refuses to give, because no route and no answer of this API reads the
  *     level as a permission. `GET /me` still reports what the row says, which is the truth the shell is entitled to; it simply buys nothing. The day
  *     a route begins to read `level >= 2`, this test fails and the question "who may hold level 2, and how is the row made" has to be answered first.
- *  3. **A write route added later must carry the step-up.** Nine routes change anything today and every one of them changes a session, a sign-in or
- *     this phone -- never business data. A tenth that changes business data without a fresh second factor would be a level 2 or 3 action let through
+ *  3. **A write route added later must carry the step-up.** EIGHT routes change anything today and every one of them changes a session, a sign-in or
+ *     this phone -- never business data. (It read NINE until 2026-12-20, when the figure was counted rather than carried: the route file declares
+ *     exactly eight write verbs -- four under `auth/`, two session revocations and two device rows -- and {@see SESSION_AND_DEVICE_WRITES} names
+ *     those eight and no ninth. A reader counting the bolts on this door is entitled to the right number.) A tenth that changes business data without a fresh second factor would be a level 2 or 3 action let through
  *     on an unlocked phone, so it is refused here rather than noticed in review.
  *
  * None of this decides anything the owner is owed: it holds the door shut and names who opens it.
