@@ -6,6 +6,7 @@ use App\Enums\PlatformAdmin\MfaMethod;
 use App\Models\PlatformAdminGrant;
 use App\Services\PlatformAdmin\PlatformAlertAcknowledgements;
 use App\Services\PlatformAdmin\PlatformMarketNotes;
+use App\Services\PlatformAdmin\PlatformMarketOperationalSettings;
 use App\Services\PlatformAdmin\PlatformStockReviews;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -112,6 +113,7 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $this->askOneStockReview();
         $this->acknowledgeOneAlert();
         $this->writeOneMarketNote();
+        $this->setOneMarketSetting();
     }
 
     /**
@@ -126,6 +128,25 @@ class ContractFixturesTest extends PlatformAdminTestCase
      * null is the shape a reader written from one example gets wrong. It also proves in the bytes that acknowledging SILENCES NOTHING: both alerts
      * are still in the fixture, at the severity they had.
      */
+    /**
+     * One operational setting of the Saudi market, SET, so that the fixture holds both shapes (L2-5).
+     *
+     * The other two settings of the scope are left alone on purpose: the answer then shows one that has been set beside two that never have, which is
+     * the distinction a screen gets wrong if it is written from one example.
+     */
+    private function setOneMarketSetting(): void
+    {
+        DB::table(PlatformMarketOperationalSettings::TABLE)->insert([
+            'storefront_country' => self::SAUDI,
+            'setting' => 'support_telephone',
+            'value' => '+966 11 800 1000',
+            'changed_by' => 4,
+            'changed_at' => '2026-11-14 09:00:00',
+            'created_at' => '2026-11-14 09:00:00',
+            'updated_at' => '2026-11-14 09:00:00',
+        ]);
+    }
+
     /** One note on the Saudi market's log, so that the fixture of that read holds a ROW and not an empty list (L2-4). */
     private function writeOneMarketNote(): void
     {
@@ -381,6 +402,8 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $reads['stock_reviews_' . strtolower(self::EMPTY_MARKET)] = '/stock-reviews?market=' . self::EMPTY_MARKET;
         $reads['market_notes_sa'] = '/market-notes?market=' . self::SAUDI;
         $reads['market_notes_' . strtolower(self::EMPTY_MARKET)] = '/market-notes?market=' . self::EMPTY_MARKET;
+        $reads['market_settings_sa'] = '/market-settings?market=' . self::SAUDI;
+        $reads['market_settings_' . strtolower(self::EMPTY_MARKET)] = '/market-settings?market=' . self::EMPTY_MARKET;
 
         foreach (['orders', 'returns', 'products', 'inventory', 'sellers', 'logistics', 'configuration', 'reports'] as $read) {
             $reads[$read . '_sa'] = '/' . $read . '?market=' . self::SAUDI;

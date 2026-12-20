@@ -1,0 +1,54 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "setting": "support_telephone",
+                "means": "The telephone number this market shows a customer who needs help.",
+                "limit": 32,
+                "set": false,
+                "value": null,
+                "changed_by": null,
+                "changed_at": null
+            },
+            {
+                "setting": "delivery_window",
+                "means": "What this market tells a customer about when an order arrives, as text -- not a charge and not a carrier rule.",
+                "limit": 120,
+                "set": false,
+                "value": null,
+                "changed_by": null,
+                "changed_at": null
+            },
+            {
+                "setting": "order_note_template",
+                "means": "The wording an order note starts from in this market.",
+                "limit": 2000,
+                "set": false,
+                "value": null,
+                "changed_by": null,
+                "changed_at": null
+            }
+        ],
+        "meta": {
+            "scope": "all",
+            "market": "QA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "settings_in_scope": [
+                "support_telephone",
+                "delivery_window",
+                "order_note_template"
+            ],
+            "not_in_scope": {
+                "currency": "the money of a market, which is financial and is settled when the market is configured",
+                "active": "whether the market may sell at all, which is country activation and is the owner's",
+                "lifecycle": "pausing or resuming a market, which is country activation under another name",
+                "legal_entity": "the company that sells in the market, which legal review owns",
+                "tax": "any rate or registration, which tax approval owns",
+                "commission": "what the platform takes, which is financial",
+                "payment_gateways": "which methods a market offers, which is financial and has a screen of its own",
+                "theme": "the shop front's look, which has its own per-market writer and its own approval"
+            }
+        }
+    }
+}

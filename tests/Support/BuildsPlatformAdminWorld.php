@@ -52,6 +52,7 @@ trait BuildsPlatformAdminWorld
         '2027_02_20_100100_create_platform_stock_reviews_table.php',
         '2027_02_20_100200_create_platform_alert_acknowledgements_table.php',
         '2027_02_20_100300_create_platform_market_notes_table.php',
+        '2027_02_20_100400_create_platform_market_settings_table.php',
     ];
 
     /** The store tables and the admin sign-in columns, without the tables of the platform admin API. */
@@ -216,6 +217,7 @@ trait BuildsPlatformAdminWorld
         \App\Services\PlatformAdmin\PlatformStockReviews::forgetTheSchema();
         \App\Services\PlatformAdmin\PlatformAlertAcknowledgements::forgetTheSchema();
         \App\Services\PlatformAdmin\PlatformMarketNotes::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformMarketOperationalSettings::forgetTheSchema();
     }
 
     /** Takes level 2's columns off again, for a test that asks what this part of the API answers before its migration has run. */
@@ -229,6 +231,7 @@ trait BuildsPlatformAdminWorld
         \App\Services\PlatformAdmin\PlatformStockReviews::forgetTheSchema();
         \App\Services\PlatformAdmin\PlatformAlertAcknowledgements::forgetTheSchema();
         \App\Services\PlatformAdmin\PlatformMarketNotes::forgetTheSchema();
+        \App\Services\PlatformAdmin\PlatformMarketOperationalSettings::forgetTheSchema();
     }
 
     /** Everything of the API, newest first, because what phase 2 added refers to what level 1 made. */

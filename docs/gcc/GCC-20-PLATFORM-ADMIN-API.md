@@ -860,7 +860,7 @@ page, at most 100, and the page number is at most 1000. The **platform owner rea
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
 `auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
-`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text), `market_settings.view`, `market_settings.write` (context: `change_id`, `setting`, `cleared` -- never a value) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
 
@@ -962,6 +962,38 @@ a safety property rather than a wording.
 
 An empty note, a note that is not text, and one past the limit are each `422 invalid_field` on `note` -- refused rather than filed as a blank line or
 silently cut in half. Until the migration that holds the notes has run, both routes answer `503 market_notes_not_migrated`.
+
+### `GET /market-settings?market=SA`, `POST /market-settings?market=SA`
+
+Capability `market_settings`. ONE market for both halves (`market`, required; `all`, and no `market` at all, are `422 one_market_only`).
+
+**THE SCOPE IS A LIST OF THREE AND NOT A CLAUSE**, because the candidate row's "selected local operational settings" is the phrase that can quietly
+become anything -- `business_settings` is where this platform keeps settings that are not operational as well:
+
+| setting | what it is for | longest |
+|---|---|---|
+| `support_telephone` | the number this market shows a customer who needs help | 32 |
+| `delivery_window` | what this market tells a customer about when an order arrives, as TEXT -- not a charge and not a carrier rule | 120 |
+| `order_note_template` | the wording an order note starts from in this market | 2000 |
+
+**None of the three moves money, opens or closes a market, publishes legal text or alters tax.** The read's meta carries both lists: `settings_in_scope`
+and `not_in_scope`, the second naming the currency, the activation state, the lifecycle, the legal entity, tax, commission, the payment gateways and the
+theme, each with the reason it is somebody else's. Every key outside the scope is `422 invalid_field` on `setting` **with the three in the answer**, so a
+caller never has to guess.
+
+`{"data": [{"setting", "means", "limit", "set", "value", "changed_by", "changed_at"}], "meta": {..., "settings_in_scope", "not_in_scope"}}`. Every
+setting of the scope is answered whether or not it has ever been set. **`set: false` and a null value means nobody has ever set it; `set: true` with a
+null value means an operator CLEARED it** -- two different facts, and a screen that showed them alike would be lying about one.
+
+`POST /market-settings` takes `setting` and `value` (null, or absent, or an empty string, all CLEAR the setting) and answers
+`{"data": {"id", "market", "setting", "from", "to"}}`. **The log is append-only**: every change is a row and the newest row of a pair is the current
+value, which is how `from` is known without the audit trail having to carry either value. The line carries `change_id`, `setting` and `cleared`, and
+neither the old value nor the new one -- the rule the trail has always followed. A value past that setting's own limit is `422 invalid_field` on
+`value`.
+
+**Nothing on the storefront reads these values yet.** A Saudi shopper sees exactly what they saw before: the three keys are recorded and answered here
+and nowhere else, and wiring a market's shop front to them is a separate change behind a switch that ships off. Until the migration has run, both routes
+answer `503 market_settings_not_migrated`.
 
 ## 6. How a figure is put in a market, and what the schema cannot say
 

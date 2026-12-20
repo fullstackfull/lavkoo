@@ -65,6 +65,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
         'platform_admin.stock_reviews.ask',
         'platform_admin.alerts.acknowledge',
         'platform_admin.market_notes.write',
+        'platform_admin.market_settings.write',
     ];
 
     /** The reads that are of ONE market and refuse "every market at once", so the walk below asks each for a market it may see. */

@@ -12,11 +12,11 @@
 > admin panel by an employee with the same market scope. Any setting failing one of the three is a level-3 question or a new
 > decision.
 >
-> **L2-1, L2-2, L2-3 AND L2-4 ARE BUILT, end to end, on 2026-12-20** — the backend, the Super Admin screens of `lavkooappseller`, and the refusals: another
+> **L2-1 TO L2-5 ARE BUILT, end to end, on 2026-12-20** — the backend, the Super Admin screens of `lavkooappseller`, and the refusals: another
 > market's row, a monitoring grant holding every capability, a level this build does not implement, a missing capability, a stale second factor,
 > and an employee whose own country scope does not include the row's market. What each changes and what each refuses is recorded in
-> [`DECISIONS.md`](DECISIONS.md), with the engineering calls each settled. **L2-5 and L2-6 are not built, and their capability keys are
-> deliberately absent**: a key that gates no route reads as a power that exists.
+> [`DECISIONS.md`](DECISIONS.md), with the engineering calls each settled. **L2-6 is not built, and its capability key is deliberately
+> absent**: a key that gates no route reads as a power that exists.
 >
 > Before it, the grant path alone was opened: level 2 could be GRANTED and bought exactly what level 1 bought. Section 1a's door was retargeted at
 > level 3 deliberately — `LevelsTwoAndThreeAreNotBuiltTest` proves level 3 is refused by the SERVICE, whoever calls it, and the two teeth that
@@ -98,7 +98,7 @@ operational settings, approve authorized seller staff tasks as policy allows.*
 | L2-2 | **Ask a seller for a stock review** of a named product (a request, not a write of stock) | the restock-request path that the website and the panels already use | opens a request row; the seller still decides | capability key, market scope, rate limit, audit line | ☑ **BUILT 2026-12-20** |
 | L2-3 | **Acknowledge an alert** — record that an operator has SEEN it. **Built WITHOUT the "so it stops being raised" half, deliberately: see the note below** | `alerts` (read today) | one row's acknowledged-by and -at | capability key SEPARATE from `alerts`, audit line | ☑ **BUILT 2026-12-20, narrowed** |
 | L2-4 | **Add a note to a market's own operational log**, readable by the next operator | the audit logger | appends a line nothing acts on | capability key, market scope | ☑ **BUILT 2026-12-20** |
-| L2-5 | **Change a market's non-financial operational setting** — the delivery window, the support telephone, the order-note template | `configuration` (read today), `BusinessSetting` per market | what an operator and a customer see in that market | capability key, market scope, a list of which settings are in scope and which are NOT, audit line with from and to | ☐ |
+| L2-5 | **Change a market's non-financial operational setting** — the delivery window, the support telephone, the order-note template | `configuration` (read today), `BusinessSetting` per market | what an operator and a customer see in that market | capability key, market scope, a list of which settings are in scope and which are NOT, audit line with from and to | ☑ **BUILT 2026-12-20, scope named** |
 | L2-6 | **Approve a seller-staff task** a policy already permits | `EnsureSellerPermission`, the seller-staff grants | one grant row | capability key, market scope, audit line, and a written policy saying which tasks | ☐ |
 
 > **L2-3 IS NARROWER THAN ITS ROW ASKED FOR, and this is the substantive decision the slice records rather than takes.** The row above was written as
@@ -122,6 +122,24 @@ operational settings, approve authorized seller staff tasks as policy allows.*
 **L2-5 is the one to read twice.** "Selected local operational settings" is the clause that can quietly become
 anything, because `BusinessSetting` is where the platform keeps settings that are *not* operational as well. A tick on
 L2-5 should name the settings, or it is a tick on the table.
+
+> **THE SETTINGS ARE NAMED, and they are these three**: `support_telephone` (32 characters), `delivery_window` (120, as
+> TEXT -- not a charge and not a carrier rule) and `order_note_template` (2000).
+> `PlatformMarketOperationalSettings::SETTINGS` is the whole scope and every key outside it is refused with the list in
+> the answer; `NOT_IN_SCOPE` names the eight an operator might reasonably look for beside them -- the currency, the
+> activation state, the lifecycle, the legal entity, tax, commission, the payment gateways and the theme -- each with
+> the reason it is somebody else's. The read answers both lists in its own meta, so the scope is readable from the API
+> and not only from the code.
+>
+> **It is a NEW record, because none of the three was a per-market setting anywhere.** Measured on this installation:
+> every per-market setting store that exists (`storefront_brand_`, `storefront_lifecycle_`, `storefront_legal_review_`,
+> `storefront_tax_approval_`) is written by a CONSOLE COMMAND rather than by the panel, and `PlatformMarketConfiguration`
+> reports `customer_service` as not kept per market at all. So the row's three settings did not exist to be changed;
+> this slice is where they begin to.
+>
+> **Nothing on the storefront reads them yet**, so a Saudi shopper sees exactly what they saw before. The row's "what it
+> changes" column says "what an operator and a customer see"; the operator half is built, and the customer half is a
+> separate change behind a switch that ships off. That is deliberate and is the one part of this row still open.
 
 ## 3. Candidate LEVEL 3 actions — critical, and **NOT AUTHORISED** (the owner authorised level 2 alone, 2026-12-20)
 

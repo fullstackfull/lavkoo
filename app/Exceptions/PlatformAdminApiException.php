@@ -180,6 +180,16 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         );
     }
 
+    /** The migration that holds the per-market operational settings has not run on this host (L2-5). */
+    public static function marketSettingsNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'market_settings_not_migrated',
+            message: 'Market operational settings are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
     /** The employee is restricted to markets that do not include the issue's, so the issue is not theirs to take (L2-1). */
     public static function assigneeNotInMarket(string $market): self
     {

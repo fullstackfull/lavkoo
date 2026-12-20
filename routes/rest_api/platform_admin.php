@@ -3,6 +3,7 @@
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AlertAcknowledgementController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AlertController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MarketNoteController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MarketSettingController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AuditLogController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AuthController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ConfigurationController;
@@ -96,5 +97,7 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::post('alerts/{id}/acknowledgement', AlertAcknowledgementController::class)->middleware(['platform_admin_can:alert_acknowledgement', 'platform_admin_level:2', 'platform_admin_step_up'])->name('alerts.acknowledge');
         Route::get('market-notes', [MarketNoteController::class, 'index'])->middleware(['platform_admin_can:market_notes', 'platform_admin_level:2'])->name('market_notes.view');
         Route::post('market-notes', [MarketNoteController::class, 'write'])->middleware(['platform_admin_can:market_notes', 'platform_admin_level:2', 'platform_admin_step_up'])->name('market_notes.write');
+        Route::get('market-settings', [MarketSettingController::class, 'index'])->middleware(['platform_admin_can:market_settings', 'platform_admin_level:2'])->name('market_settings.view');
+        Route::post('market-settings', [MarketSettingController::class, 'write'])->middleware(['platform_admin_can:market_settings', 'platform_admin_level:2', 'platform_admin_step_up'])->name('market_settings.write');
     });
 });

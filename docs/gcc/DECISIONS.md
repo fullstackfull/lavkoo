@@ -552,3 +552,36 @@ and `orders` byte for byte across a note being written. It is the handover note 
    A blank line in a handover log is noise, and a note silently cut in half is worse than one refused.
 4. **The read is at level 2 as well as the write.** Reading a market's handover log is part of the daily-operations surface rather than of monitoring,
    so it sits with the other `.view` siblings of this class rather than being opened to the monitor class.
+
+## 2026-12-20 — GCC-20 level 2, slice L2-5: one of three NAMED operational settings of one market
+
+`GET platform-admin/v1/market-settings?market=` and `POST platform-admin/v1/market-settings?market=`, gated
+`platform_admin_can:market_settings` → `platform_admin_level:2` → `platform_admin_step_up` on the write. ONE market for both halves.
+
+**THE SCOPE IS A LIST AND NOT A CLAUSE**, because the candidate list says this row is the one to read twice: `support_telephone` (32 characters),
+`delivery_window` (120, as TEXT — not a charge and not a carrier rule) and `order_note_template` (2,000). `PlatformMarketOperationalSettings::SETTINGS`
+is the whole of it; every key outside is `422 invalid_field` on `setting` **with the three in the answer**; and `NOT_IN_SCOPE` names the eight an
+operator might reasonably look for beside them — the currency, the activation state, the lifecycle, the legal entity, tax, commission, the payment
+gateways and the theme — each with the reason it is somebody else's. The read answers both lists in its own meta, so the scope is readable from the API
+and not only from the code.
+
+**None of the three moves money, opens or closes a market, publishes legal text or alters tax.** That is the whole reason the act belongs to level 2.
+
+### The engineering calls this slice settled
+
+1. **It is a NEW record, because none of the three was a per-market setting anywhere.** Measured on this installation: every per-market setting store
+   that exists — `storefront_brand_`, `storefront_lifecycle_`, `storefront_legal_review_`, `storefront_tax_approval_` — is written by a CONSOLE COMMAND
+   rather than by the panel, and `PlatformMarketConfiguration` reports `customer_service` as not kept per market at all. So the row's three settings did
+   not exist to be changed; this slice is where they begin to. `test_the_change_writes_to_its_own_table_and_never_to_the_platform_s_settings` holds
+   `business_settings` byte for byte across a change, which is the line between this act and the class above it.
+2. **The log is append-only, and that is what makes `from` honest.** Every change is a row and the newest row of a (market, setting) pair is the current
+   value, so the answer can say what the setting WAS without the audit trail carrying either value. The line holds `change_id`, `setting` and `cleared`;
+   `test_the_audit_line_names_the_setting_and_the_row_and_not_the_value` writes a telephone number and asserts the number is not in the trail. Same call
+   as `platform_market_notes`, same reason.
+3. **A setting nobody has set and one an operator CLEARED are different facts.** The first answers `set: false`; the second answers `set: true` with a
+   null value and the moment it was cleared. A screen that showed them alike would be lying about one of them, and clearing a box is a decision worth
+   recording.
+4. **Nothing on the storefront reads these values yet, and that is deliberate.** A Saudi shopper sees exactly what they saw before this table existed.
+   The row's "what it changes" column says "what an operator and a customer see in that market": the operator half is built, and the customer half is a
+   separate change behind a switch that ships off. **That is the one part of L2-5 still open**, and it is recorded here rather than taken, because
+   wiring a market's shop front to a new record changes what a live storefront shows.
