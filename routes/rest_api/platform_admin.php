@@ -71,7 +71,7 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::get('exports/orders', [ExportController::class, 'orders'])->middleware(['platform_admin_can:export', 'platform_admin_step_up'])->name('exports.orders');
 
         /*
-        | Daily operations (GCC-20 LEVEL 2), authorised by the owner on 2026-12-20 -- «المستوى 2 فقط», recorded in docs/gcc/DECISIONS.md.
+        | Daily operations (GCC-20 LEVEL 2), authorised by the owner on 2026-12-20 and recorded, in his own words, in docs/gcc/DECISIONS.md.
         |
         | Every route here carries THREE things the reads above do not: a capability of its own, which no grant holds by default
         | (PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS); `platform_admin_level:2`, the class of act it belongs to; and, where it writes,
