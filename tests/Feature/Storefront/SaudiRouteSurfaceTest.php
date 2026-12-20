@@ -95,13 +95,37 @@ class SaudiRouteSurfaceTest extends TestCase
      * Every route this branch adds, written out one by one. A prefix match would let a lane add anything under a folder it had already
      * opened, so each is named and the whole set is compared, which is what makes an undeclared one fail.
      *
-     * Empty: this branch adds no address and no route name to the surface main already serves. A route that turns up here without being
-     * written into this list fails, and the answer then is to decide whether it belongs on the list, not to widen the list to let it
-     * through.
+     * ELEVEN, and all eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
+     * alone. Two addresses for each of five functions and one for the sixth, grouped below by the function they serve. Each is a read and
+     * a write of one subject, behind its own capability key, its own `platform_admin_level:2` and its own step-up: a support assignment, a
+     * stock review that writes no stock, an alert acknowledgement that silences nothing, a market note that changes no setting, three
+     * named operational settings, and the platform's decision about a shop's delegated tasks, which grants no permission.
+     *
+     * A route that turns up here without being written into this list fails, and the answer then is to decide whether it belongs on the
+     * list, not to widen the list to let it through. LEVEL THREE IS NOT AUTHORISED: an address for it would be undeclared here, and that
+     * is deliberate — this list is where its absence is visible.
      *
      * @var list<string>
      */
-    private const DECLARED_ADDITIONS = [];
+    private const DECLARED_ADDITIONS = [
+        // L2-1, a support issue assigned to a person who answers for it.
+        'GET api/platform-admin/v1/support-issues | platform_admin.support_issues.view',
+        'POST api/platform-admin/v1/support-issues/{id}/assignee | platform_admin.support_issues.assign',
+        // L2-2, a stock review asked for. It writes no stock.
+        'GET api/platform-admin/v1/stock-reviews | platform_admin.stock_reviews.view',
+        'POST api/platform-admin/v1/stock-reviews | platform_admin.stock_reviews.ask',
+        // L2-3, an alert acknowledged. It silences nothing.
+        'POST api/platform-admin/v1/alerts/{id}/acknowledgement | platform_admin.alerts.acknowledge',
+        // L2-4, a note against a market. It changes no setting.
+        'GET api/platform-admin/v1/market-notes | platform_admin.market_notes.view',
+        'POST api/platform-admin/v1/market-notes | platform_admin.market_notes.write',
+        // L2-5, the three named operational settings of a market, and only those three.
+        'GET api/platform-admin/v1/market-settings | platform_admin.market_settings.view',
+        'POST api/platform-admin/v1/market-settings | platform_admin.market_settings.write',
+        // L2-6, the platform's decision about a shop's DELEGATED tasks. It grants no permission.
+        'GET api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.view',
+        'POST api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.decide',
+    ];
 
     /**
      * The nine addresses main serves that this branch does not, and why each one is allowed to go. Everything else main serves is still
@@ -229,12 +253,32 @@ class SaudiRouteSurfaceTest extends TestCase
      * administrator route added or lost would already fail one of them; this says the same thing of that namespace alone, so that the
      * failure names the namespace rather than arriving as one line among the surface's two thousand.
      */
-    public function test_the_platform_admin_api_is_the_one_main_serves(): void
+    /**
+     * Main's administrator API plus exactly the level-two addresses this branch declares, and nothing else.
+     *
+     * It asked for identity with main until level two was built. Identity is no longer the truth -- eleven addresses were added under the
+     * owner's authorisation -- so asking for it would have meant either a red that is not a defect or a list widened to a prefix. It asks
+     * instead for main's surface plus the platform-administrator members of DECLARED_ADDITIONS, which keeps every tooth: an address nobody
+     * declared still fails, a declared one that stops being served still fails, and the eleven are written out in one place rather than
+     * matched by a pattern that would let level three through the same door.
+     */
+    public function test_the_platform_admin_api_is_mains_plus_what_this_branch_declares(): void
     {
         $here = array_values(array_filter($this->routesHere(), fn (string $row): bool => $this->isPlatformAdmin(row: $row)));
-        $onMain = array_values(array_filter($this->routesOnMain(), fn (string $row): bool => $this->isPlatformAdmin(row: $row)));
+        $expected = array_merge(
+            array_values(array_filter($this->routesOnMain(), fn (string $row): bool => $this->isPlatformAdmin(row: $row))),
+            array_values(array_filter(self::DECLARED_ADDITIONS, fn (string $row): bool => $this->isPlatformAdmin(row: $row))),
+        );
+        sort($expected);
+        sort($here);
 
-        $this->assertSame($onMain, $here, 'the platform administrator API of this branch is not the one main serves');
+        $this->assertSame(
+            $expected,
+            $here,
+            'the platform administrator API of this branch is neither main\'s nor main\'s plus the level-two addresses declared in '
+            . 'DECLARED_ADDITIONS. An address missing from that list is the thing this asks about: decide whether it belongs there, and '
+            . 'remember that level three is not authorised.',
+        );
     }
 
     private function isPlatformAdmin(string $row): bool
