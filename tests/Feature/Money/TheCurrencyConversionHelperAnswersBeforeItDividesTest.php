@@ -28,8 +28,10 @@ use Throwable;
  *
  * `usd_to_currency()` is a DISPLAY. It is reached from two places in the whole application, both of them documents -- the admin earning
  * report and the refund summary -- so nothing it answers is stored. It is guarded, and the guards are not invented here:
- * `currencyConverter()`, the sibling every storefront price passes through, has read a missing rate as 1 and a zero rate as the identity
- * all along (`app/Utils/currency.php:62`). A report that prints an unconverted figure is wrong; a report that is a 500 prints nothing.
+ * `currencyConverter()`, the sibling every storefront price passes through, has read a missing USD rate as 1 and a zero rate as the
+ * identity all along (`app/Utils/currency.php:62`) -- but NOT the default currency's rate, which it took as a bare property on a `find()`
+ * until this round, so a store whose `system_default_currency` named a currency with no row was a 500 on every storefront price. That
+ * read, and the two copies of it in `usdAmountInDefaultCurrency()` and `defaultCurrencyRate()`, now take the same display shape. A report that prints an unconverted figure is wrong; a report that is a 500 prints nothing.
  *
  * `currency_to_usd()` WRITES MONEY. Its eight callers put the answer straight into a column -- the two shipping-method costs of each
  * seller API version, a courier's collected cash, and a shop's minimum order and free-delivery thresholds -- and not one has a refusal to
@@ -120,6 +122,30 @@ class TheCurrencyConversionHelperAnswersBeforeItDividesTest extends TestCase
             . 'refusal to take, so an answer here is a figure default_rate times wrong, stored in silence. Give those callers a refusal '
             . 'before this starts answering.',
         );
+    }
+
+    /**
+     * The three display helpers of `app/Utils/currency.php` answer in those same stores, as `usd_to_currency()` does.
+     *
+     * They are the storefront's own conversions -- every price a customer sees passes through `currencyConverter()` -- and each read the
+     * default currency's rate as a bare property on a `find()` until this round, so the SECOND store below (a setting naming a currency
+     * with no row) was an `ErrorException` and then a division by a rate of zero, on a page rather than in a money column. The session
+     * keys are cleared first because two of the three cache the rate under `default`, and a value left by a previous case would hide the
+     * read this is about.
+     */
+    #[DataProvider('theStoresWithNoUsableRate')]
+    public function test_the_storefronts_own_conversions_answer_in_those_same_stores(?string $usdRate, ?string $setting): void
+    {
+        $this->aStoreWhose(usdRate: $usdRate, setting: $setting);
+        session()->forget(['default', 'usd']);
+
+        self::assertIsNumeric(currencyConverter(100), 'a storefront price was not converted at all');
+
+        session()->forget(['default', 'usd']);
+        self::assertIsNumeric(usdAmountInDefaultCurrency(100), 'a stored amount could not be shown in the money in force');
+
+        session()->forget(['default', 'usd']);
+        self::assertIsNumeric(defaultCurrencyRate(), 'the default currency rate could not be read');
     }
 
     /** The baseline: with both rows in place the two halves are exact inverses, which is what makes the stores above the exception. */

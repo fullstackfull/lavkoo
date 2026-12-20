@@ -7,6 +7,21 @@ use App\Services\Payments\WhatAPaymentIsWorth;
 
 class Convert
 {
+    /**
+     * A figure a seller typed, in the base money this platform stores figures in.
+     *
+     * THE DEFAULT-CURRENCY READ BELOW IS DELIBERATELY BARE, and so is `default()`'s. Both feed MONEY WRITES -- the seller product
+     * and coupon forms, the category shipping cost, a withdrawal, a loyalty credit -- and the identity fallback a display may take
+     * is the one thing this family forbids there: converting at an invented rate of 1 stores a figure `default_rate` times wrong
+     * in silence, which is what {@see \App\Services\Money\TheStoresExchangeRate} exists to say. The answer is for the CALLER to
+     * ask that question and refuse in its own surface's words, as the eight writers of
+     * {@see \Tests\Feature\Money\TheConvertUsdWritersAskWhetherTheStoreHoldsARateTest} now do. Do not "tidy" this into
+     * `?->exchange_rate ?? 1`: the three display copies in `app/Utils/currency.php` take that shape BECAUSE they only print.
+     *
+     * The `?? 1` on the USD rate is older than this reading and is left as it is: it is what makes a store with no USD row convert
+     * at the default rate rather than raise, and that difference is recorded by
+     * {@see \Tests\Feature\Money\TheCurrencyConversionHelperAnswersBeforeItDividesTest}.
+     */
     public static function usd($amount): float|int|null
     {
         $currency_model = getWebConfig(name: 'currency_model');
@@ -36,6 +51,16 @@ class Convert
         return WhatAPaymentIsWorth::storedUnitsFor(amount: $amount, currency: $currency);
     }
 
+    /**
+     * The other direction, and NOT a display despite the name: three of its callers write money.
+     *
+     * `RestAPI/v2/seller/OrderController:353` and `RestAPI/v3/seller/OrderController:608` and `:935` hand what this returns to
+     * `CustomerManager::create_loyalty_point_transaction()`, so a credit of points rests on it; `RestAPI/v3/seller/SellerController`
+     * converts the shop's two thresholds with it and already asks {@see \App\Services\Money\TheStoresExchangeRate::isUsable()}
+     * first. The read below is bare for the same reason `usd()`'s is: see that docblock. The three loyalty credits do NOT yet ask,
+     * and that is written down rather than quietly patched, because where their refusal belongs -- refusing an order-status change
+     * for want of a rate, or crediting nothing and recording it -- is a decision to make and state, not to guess.
+     */
     public static function default($amount): float|int
     {
         $currency_model = getWebConfig(name: 'currency_model');

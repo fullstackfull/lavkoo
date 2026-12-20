@@ -56,7 +56,11 @@ if (!function_exists('currencyConverter')) {
         $amount = is_null($amount) ? 0 : $amount;
         $currencyModel = getWebConfig('currency_model');
         if ($currencyModel == MULTI_CURRENCY) {
-            $default = Currency::find(getWebConfig('system_default_currency'))->exchange_rate;
+            // The display shape, and it is `BackEndHelper::usd_to_currency()`'s, whose docblock carries the reason: a page that
+            // prints an unconverted figure is wrong, a page that is a 500 prints nothing at all. The USD side has read a missing
+            // rate as 1 all along through `exchangeRate()`; THIS side was a bare property on a `find()` that answers null where
+            // `system_default_currency` names a currency with no row, so every storefront price was a 500 in such a store.
+            $default = Currency::find(getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             $exchangeRate = exchangeRate($to);
             $rate = $default / $exchangeRate;
             if ($amount == 0 || floatval($rate) == 0.0) {
@@ -88,7 +92,9 @@ if (!function_exists('usdAmountInDefaultCurrency')) {
         if (session()->has('default')) {
             $default = session('default');
         } else {
-            $default = Currency::find(getWebConfig('system_default_currency'))->exchange_rate;
+            // The same display shape as currencyConverter() above, and the session keeps whatever it is given, so the shape the
+            // key `default` is written in does not change: `usd_to_currency()` reads the same two keys.
+            $default = Currency::find(getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             session()->put('default', $default);
         }
 
@@ -647,7 +653,8 @@ if (!function_exists('defaultCurrencyRate')) {
         if (session()->has('default')) {
             $default = session('default');
         } else {
-            $default = Currency::find(getWebConfig('system_default_currency'))->exchange_rate;
+            // The third and last copy of this read, same display shape, same session keys.
+            $default = Currency::find(getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             session()->put('default', $default);
         }
 
