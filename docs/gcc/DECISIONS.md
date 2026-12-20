@@ -216,3 +216,72 @@ before the ruling. `d:424`'s failure hook is still off the unauthenticated path;
 and still files `system` as the actor, with its `--as` switch OFF; `m:963`'s deletions and dependency-manifest changes are still
 refusals the overlay will not carry; `m:541` still has no column keyed by legal entity, and the day a country may hold two companies
 that row goes back to MISSING by its own test's assertion; and `m:946`'s 231 open coverage gaps are untouched.
+
+---
+
+## 2026-12-20 — Decision 1 carried out: E-01 option 2 is the design, and it moved no mark
+
+Decision 1, approved above, chose **option 2** of [`OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`](OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md):
+the per-market account becomes the authority for a WRITE, market by market, reversibly, with the `users` column kept as the SUM throughout.
+Carried out means recorded, measured and corrected — not built, because **it was already built**.
+
+**The step a session could take was step 4 of the brief's plan, and it was taken before the decision arrived.**
+`app/Services/Wallet/MarketBalanceAuthority.php` is the write authority and enforces all three rules of `config/gcc.php`'s `writes_for` in
+code rather than trusting the configuration: a market reads its own account before it writes to it, the account must already be open or the
+movement is REFUSED and logged as the configuration error it is, and the mirror stands down for a listed market. It is driven by
+`MarketWritesToItsOwnAccountTest`, `EveryWalletWriterWritesToTheMarketsAccountTest` and `MarketPointsStayInTheirMarketTest`, and it ships
+OFF — `writes_for` is empty, so every movement still goes to the one column exactly as it does today.
+
+**Two documents said that slice did not exist, and both are corrected.** The brief and the question paper each stated that the plan "names
+no slice in which a market's account becomes the authority for a WRITE" and that the six criteria below were MISSING for that reason. Both
+sentences were false when the decision was taken; five of the six read CODED. The question paper now carries the row-by-row table and the
+brief now carries the plan measured step by step against today.
+
+**THE APPROVAL MOVED NO MARK, AND THAT IS THE MEASUREMENT, NOT A HEDGE.** Each of the five CODED rows says in its own words that it is
+CODED for two reasons: `writes_for` ships empty, and listing a market needs the backfill rehearsed on a disposable copy of the real
+database with `wallet:reconcile` reporting zero unexplained. **That rehearsal is exactly the authorisation the approval withheld** — "the
+backfill on real data is a separate authorisation and was not given". So choosing option 2 settled the design and unblocked nothing.
+
+| the brief's id | the criterion | mark | moved? |
+|---|---|---|---|
+| E-26 | `e:28` a gateway top-up of legal entity X credits only entity X's wallet | CODED | no |
+| E-46 | `e:48` points earned on a KW order leave the SA points balance unchanged | CODED | no |
+| E-47 | `e:49` converting KW points credits only the KW wallet at the KW exchange rate | CODED | no |
+| E-352 | `e:377` the reward is credited to the wallet of the market where the order was placed | CODED | no |
+| E-413 | `e:438` the credit goes to the wallet of the market where it was made | CODED | no |
+| E-350 | `e:375` one reward is one amount on a multi-currency store | MISSING | no — but **its stated blocker is answered**, and the row now says so and names what replaced it |
+
+**What one further word would do.** Authorising the structure-and-data copy and the rehearsal on it — steps 1 to 3 of the brief's plan,
+which touch no live system — is what turns these six from "waiting on the owner" into work. Steps 5 to 7 then follow on the copy, and the
+first real market is a separate decision again, with Saudi Arabia switched over last or never. Nothing in this entry asks for that word; it
+records what it would unlock.
+
+---
+
+## 2026-12-20 — Decision 46 carried out: the candidate list exists, and nothing is open
+
+Decision 46 approved **the approach** to GCC-20's write levels 2 and 3 — name an authorised class of actions one by one
+rather than open the door wholesale — and **named no class**. The deliverable that approval asks for is now written:
+[`GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md`](GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md), thirteen candidate actions with a tick
+box each (six at level 2, seven at level 3), every one carrying the backend it would reuse, what it changes, and the
+safety it needs. **It names no class and opens nothing**, because inventing one would weaken a security gate without
+authorisation.
+
+**What the enumeration found, and it was not what the question assumed.** Read from `routes/rest_api/platform_admin.php`
+on 2026-12-20: the Super Admin API serves **24 routes and every route that touches the business is a GET**. The only
+writes are the operator's own session (`login`, `mfa`, `step-up`, `logout`, session revocation) and their own push device
+(`POST devices`, `DELETE devices/{id}`). So **there was never a level-2 or level-3 action switched off waiting to be
+switched on** — each candidate is work that would have to be built. The tick is cheap; the work is not.
+
+**And all fifteen capability keys are reads.** `App\Models\PlatformAdminGrant::CAPABILITIES` holds
+`overview, markets, alerts, audit, sessions, health, reports, export, orders, returns, products, inventory, sellers,
+logistics, configuration`, and the list's own docblock says why a write must never reuse one: a grant that names no
+capability holds every one of them, so adding a key hands it to every such grant retroactively. Each ticked row therefore
+needs a key of its own, added as not-given-by-default.
+
+**Two rows the list says to consider refusing outright on a phone**, and this entry repeats it rather than leaving it in a
+table: altering a payment account, credential or settlement destination (**where money arrives**), and changing an
+employee's permissions (**who may do everything else**). Neither needs to be on a phone for the platform to run, and both
+are reversible only by somebody who still has access.
+
+Until a row is ticked the API stays as measured: reads, plus the operator's own session and device.

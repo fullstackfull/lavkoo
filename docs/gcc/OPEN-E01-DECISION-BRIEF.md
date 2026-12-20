@@ -70,6 +70,28 @@ answered from the ledger attribution, not from a balance.
 releases and breaks every app version already installed, which collides with the seller-app version gate that is
 itself still unverified against the live published minimum.
 
+## ANSWERED 2026-12-19 — option 2, and where the plan below has got to
+
+**The owner chose option 2** (decision 1 of the closure report, recorded in [`DECISIONS.md`](DECISIONS.md)), and **explicitly did not
+authorise the backfill on real data**. Measured against the plan below on 2026-12-20:
+
+| step | state |
+|---|---|
+| 1. owner authorises a structure-and-data copy of the real database | **NOT GIVEN.** The approval of option 2 says so in as many words, so steps 1 to 3 have not happened and nothing has touched real data |
+| 2. `wallet:reconcile` on the copy | not started — there is no copy |
+| 3. `wallet:backfill-market-accounts --market=SA` on the copy | not started — the command refuses to run unless the reconciler reports zero unexplained |
+| 4. **add the write guard** option 2 needs and does not have | **DONE, and it was already done when this brief was being read as current.** `app/Services/Wallet/MarketBalanceAuthority.php` is the authority, and it enforces all three rules of `writes_for` in code rather than trusting the configuration — a market reads its own account before it writes to it, the account must already be open or the movement is REFUSED and logged, and the mirror stands down for a listed market. Driven by `MarketWritesToItsOwnAccountTest`, `EveryWalletWriterWritesToTheMarketsAccountTest` and `MarketPointsStayInTheirMarketTest`. Shipped OFF: `writes_for` is empty |
+| 5. switch reads for one market on the copy | not started — step 1 |
+| 6. switch writes for the same market on the copy, on MySQL 8 and MariaDB | not started — step 1. (The behaviour is driven on both engines in CI, but on a world the tests build, which is not the same thing as a copy of real data) |
+| 7. the first real market, as a separate owner decision | not started, and **Saudi Arabia is switched over last, or never** |
+
+**So the one step a session could take was step 4, and it is taken.** Everything else is behind step 1, which is an authorisation and not
+a task. The five criteria that read CODED and the one that reads MISSING each say, in their own words, that they wait on exactly that
+authorisation — see [`OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`](OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md) for the row-by-row table.
+**Choosing option 2 therefore moved no mark**, and saying otherwise would be the arithmetic this programme refuses.
+
+---
+
 ## Transition plan for option 2, in the order it would have to happen
 
 Each step is a gate: it either produces the evidence named or the next step does not start.
