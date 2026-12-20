@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**108 criteria hang off a decision: 99 filed under the owner class and 9 filed elsewhere while waiting on one first. They are answered by 55 questions, and every one of those is in the register today.**
+**97 criteria hang off a decision: 88 filed under the owner class and 9 filed elsewhere while waiting on one first. They are answered by 54 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -57,7 +57,6 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Whether a shop's staff get push tokens of their own | 1 |
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | The 59 ids of `OPEN_QUESTIONS.md` that read OPEN | 1 |
-| 2 | Eleven criterion restatements: restate the wording, or rule that the behaviour changes | 11 |
 | 2 | GCC-17: who owns a promotion's market | 1 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
 | 2 | Does a global digital-stock write count as a price writer | 1 |
@@ -74,7 +73,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served | 1 |
-| | **total** | **108** |
+| | **total** | **97** |
 
 ## Criteria this page maps to no question — 0
 
@@ -369,22 +368,6 @@ Register section 2.
 Register section 2.
 
 - `m:1259` — One register shows today's open questions with status and answer, and which entries the drafts close
-
-## Eleven criterion restatements: restate the wording, or rule that the behaviour changes — 11
-
-Register section 2.
-
-- `d:424` — A return with a wrong HMAC, or success not 'true', marks nothing paid and runs the failure hook
-- `f:47` — A publish in AE does not clear SA's cached theme and does not wake SA's apps
-- `i:137` — An order with no storefront record is notified as the default Saudi storefront, exactly as today
-- `i:660` — The cart and checkout screens show the notice and disable Proceed, and no order, payment or wallet top-up requ ...
-- `i:683` — Every change is permission-gated and audited
-- `i:589` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
-- `m:24` — The ledger gives the CI of each head per job and the time it was read
-- `m:541` — Promotions, storefront content, vendors, reviews, marketplace, integrations, costs, vendor panel and seller-AP ...
-- `m:946` — Every existing feature carries a class
-- `m:963` — A change reaches the server by the overlay path, not by hand
-- `m:1412` — A per-head CI table is published on GitHub and every head has a run
 
 ## GCC-17: who owns a promotion's market — 1
 

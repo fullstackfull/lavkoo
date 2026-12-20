@@ -243,15 +243,22 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a
   deployment`. A deployment, production data, a key change, a migration on production, a real payment or a change of a live financial or
   legal rule needs the owner's separate approval (charter section 4), and **G0 is open**.
-- **The tracker counts 1,593 MET, 96 CODED and 77 MISSING of 1,766 criteria across 359 requirements** — in code 1,689 of 1,766 (96%),
-  proven 1,593 of 1,766 (90%). Printed by `count.php`; the axis-by-axis table is in
+- **The tracker counts 1,604 MET, 87 CODED and 75 MISSING of 1,766 criteria across 359 requirements** — in code 1,691 of 1,766 (96%),
+  proven 1,604 of 1,766 (91%). Printed by `count.php`; the axis-by-axis table is in
   [EXECUTIVE_ASSESSMENT.md](./EXECUTIVE_ASSESSMENT.md), refreshed by one command (`tools/refresh_executive_assessment.php`).
 - **The denominator is 1,766 and not 1,775 because NINE criteria are WITHDRAWN**, on the owner's decision of 2026-12-19
   ([DECISIONS.md](./DECISIONS.md)). They asked about the conflicts, stacked bases, merge order and read CI state of a set of open pull
   requests, and that set was ended on purpose by merging every pull request of this programme: nothing proves them and no work closes them.
   **The proven share rose because nine unmeetable rows left the count, not because anything was proved**, and they were NOT raised to MET —
   a list reading "zero open, nothing to list" would be true and would prove nothing.
-- **Every one of the 77 MISSING criteria is gated on something a branch cannot do**, measured row by row rather than estimated: an owner
+- **ELEVEN criteria were RESTATED on the owner's ruling of 2026-12-19, and all eleven then went to MET** — decision 37 of the closure
+  report ([DECISIONS.md](./DECISIONS.md)), each to the wording its own row of
+  [OWNER_DECISION_REGISTER.md](./OWNER_DECISION_REGISTER.md) recommended, with **the wording it replaced quoted verbatim on the row** so a
+  reader can see what changed and undo it. They are `f:47`, `d:424`, `m:1412`, `i:589`, `m:541`, `i:137`, `i:683`, `m:963`, `m:24`, `i:660`
+  and `m:946`. **The proven share rose from 90% to 91% because eleven criteria were re-worded, not because anything was built**, and each
+  row names the test that already covered its new words and what the restatement does not buy. Nine were CODED and two were MISSING; the
+  denominator did not move.
+- **Every one of the 75 MISSING criteria is gated on something a branch cannot do**, measured row by row rather than estimated: an owner
   decision, a legal reading, a run on a device or in a store, the structure-only Saudi schema that is not in this repository, or a module
   that lives elsewhere. Round 19 closed the three that were not. `axis-m`:993 was gated on nothing but a measurement (what the
   storefront-flag `ALTER` costs on each engine in use). `axis-m`:538's last family was gated on an ARGUMENT in prose — one

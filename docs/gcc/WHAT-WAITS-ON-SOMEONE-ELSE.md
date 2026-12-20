@@ -7,21 +7,21 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-30 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+25 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
 9 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `d:238`, `e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `g:341`, `j:426`, `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**173 criteria are not MET.**
+**162 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
 | a CI run reading a test already written | 1 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 29 |
-| a decision that is the owner's | 99 |
+| a decision that is the owner's | 88 |
 | a human reviewer (legal, accounting, translation) | 14 |
 | a device, an app store or a signed build | 7 |
 | a staging or pilot environment | 5 |
@@ -29,7 +29,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 12 |
 | nothing of the kinds above | 0 |
-| **total** | **173** |
+| **total** | **162** |
 
 ## Of those, closable by code — 0
 
@@ -39,7 +39,7 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **113** name a criterion that is still open, **4** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **102** name a criterion that is still open, **15** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -59,7 +59,7 @@ while the DECISION is not -- what a large refund is, whether deleting an account
 The 155 references in the dated records under `audits/` and the one handoff are left exactly as written: each says what was true on
 its date.
 
-- names a criterion now MET: `a:779` `g:299` `m:308` `m:996`
+- names a criterion now MET: `a:779` `d:424` `f:47` `g:299` `i:137` `i:589` `i:660` `i:683` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
 ## a CI run reading a test already written — 1
@@ -107,7 +107,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 99
+## a decision that is the owner's — 88
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
@@ -127,7 +127,6 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
 - `axis-d-orders-checkout-and-payments.md:360` — A guest order, cart or address cannot be reached by knowing or guessing the guest id
 - `axis-d-orders-checkout-and-payments.md:383` — Order creators outside the storefront (admin, vendor, seller-app POS, marketplace dispatch, sales-channel webhooks, auction claim) apply a documented ...
-- `axis-d-orders-checkout-and-payments.md:424` — A return with a wrong HMAC, or success not 'true', marks nothing paid and runs the failure hook
 - `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
 - `axis-d-orders-checkout-and-payments.md:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment
 - `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
@@ -143,7 +142,6 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:396` — The four wallet writers apply one conversion, with no double conversion
 - `axis-e-wallets-loyalty-and-financial-records.md:397` — Points-to-wallet, refund and referral credits are computed with the same helper
 - `axis-e-wallets-loyalty-and-financial-records.md:437` — A conversion credits what was paid
-- `axis-f-themes-and-brand.md:47` — A publish in AE does not clear SA's cached theme and does not wake SA's apps
 - `axis-g-admin-panel-and-staff-permissions.md:254` — The same employee holds module permissions per country (role A in KW, role B in SA) and each request uses the one of the data it touches
 - `axis-g-admin-panel-and-staff-permissions.md:255` — An employee is scoped by legal entity as well as by country and a request outside the entity is refused
 - `axis-g-admin-panel-and-staff-permissions.md:297` — A critical admin action (role or module change, staff-scope grant, credential change, store switch, large refund) asks for step-up or a typed reason ...
@@ -153,7 +151,6 @@ its date.
 - `axis-h-shipping-and-integrations.md:365` — noon listings are read into the product-mapping table so they can be linked -- **blocked by what noon publishes, which this criterion assumed away.** ...
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
 - `axis-i-marketing-policies-and-operations.md:113` — The topics Saudi apps already hold keep receiving messages
-- `axis-i-marketing-policies-and-operations.md:137` — An order with no storefront record is notified as the default Saudi storefront, exactly as today
 - `axis-i-marketing-policies-and-operations.md:140` — Amounts shown in a push
 - `axis-i-marketing-policies-and-operations.md:181` — A marketing send is skipped for a customer with no consent for that store and channel
 - `axis-i-marketing-policies-and-operations.md:184` — Withdrawing consent stops the next send of the same schedule
@@ -161,10 +158,7 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:357` — Each selected market has its own coupon amounts, currency, limits, eligible products and budget
 - `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
 - `axis-i-marketing-policies-and-operations.md:588` — No customer-visible string or API field says a country is legally compliant; refusals and alerts say not open for checkout or not approved
-- `axis-i-marketing-policies-and-operations.md:589` — Configuration and PR bodies state that readiness is an engineering default, not legal advice
 - `axis-i-marketing-policies-and-operations.md:636` — The marketplace order materializer follows the owner's rule, refused or deliberately exempt, pinned by a test
-- `axis-i-marketing-policies-and-operations.md:660` — The cart and checkout screens show the notice and disable Proceed, and no order, payment or wallet top-up request leaves the app
-- `axis-i-marketing-policies-and-operations.md:683` — Every change is permission-gated and audited
 - `axis-i-marketing-policies-and-operations.md:856` — The axis-J legal audit exists, with file evidence
 - `axis-i-marketing-policies-and-operations.md:858` — The audit's findings are carried into requirements that can be checked
 - `axis-j-flutter-customer-app.md:109` — SA, AE and QA prices print with two decimals and their own symbol
@@ -185,7 +179,6 @@ its date.
 - `axis-l-gcc-20-super-admin.md:331` — [GCC-20 AC5] A level 3 action (store status switch) needs backend scope check, readiness preflight, status preconditions, confirmation and a fresh ...
 - `axis-l-gcc-20-super-admin.md:332` — [GCC-20 AC5] Pausing a store leaves earlier orders, payment webhooks, refunds and support working
 - `axis-l-gcc-20-super-admin.md:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large refund and integration toggle each need ...
-- `axis-m-security-tests-and-deployment.md:24` — The ledger gives the CI of each head per job and the time it was read
 - `axis-m-security-tests-and-deployment.md:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
 - `axis-m-security-tests-and-deployment.md:310` — An outcome is recorded where merges are decided
 - `axis-m-security-tests-and-deployment.md:313` — A PR that needs a review cannot be merged without it
@@ -193,21 +186,17 @@ its date.
 - `axis-m-security-tests-and-deployment.md:427` — Each feature is classified (preserve, extend, refactor, new, dependent on an open PR, unknown) before it is designed (Discovery-01 report 04 uses five ...
 - `axis-m-security-tests-and-deployment.md:450` — Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner
 - `axis-m-security-tests-and-deployment.md:452` — The owner's accepted risks are recorded as accepted
-- `axis-m-security-tests-and-deployment.md:541` — Promotions, storefront content, vendors, reviews, marketplace, integrations, costs, vendor panel and seller-API staff follow the scope; legal-entity ...
 - `axis-m-security-tests-and-deployment.md:618` — POS and marketplace-order sales follow the same storefront rule or are declared out of scope
 - `axis-m-security-tests-and-deployment.md:666` — No path restocks more than was sold (reopened line, partial then whole return, return above the line)
 - `axis-m-security-tests-and-deployment.md:688` — A cross-border order keeps source storefront inventory and seller; provider chosen by eligibility; tax, import and export applied
 - `axis-m-security-tests-and-deployment.md:780` — A queued e-mail, SMS, WhatsApp or push message uses its storefront's sender, language, currency and audience; push topics are per market
 - `axis-m-security-tests-and-deployment.md:930` — Integrations (Torod, M5AZN, MyFatoorah, channels, Odoo) keep the Saudi account and currency default while another storefront uses its own
-- `axis-m-security-tests-and-deployment.md:946` — Every existing feature carries a class
-- `axis-m-security-tests-and-deployment.md:963` — A change reaches the server by the overlay path, not by hand
 - `axis-m-security-tests-and-deployment.md:1172` — A tested merge order covers the security set and the GCC chain together
 - `axis-m-security-tests-and-deployment.md:1193` — Test axes exist for the classes
 - `axis-m-security-tests-and-deployment.md:1259` — One register shows today's open questions with status and answer, and which entries the drafts close
 - `axis-m-security-tests-and-deployment.md:1303` — The lost verifiers finished and the checker is in the repository
 - `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
-- `axis-m-security-tests-and-deployment.md:1412` — A per-head CI table is published on GitHub and every head has a run
 
 ## a human reviewer (legal, accounting, translation) — 14
 

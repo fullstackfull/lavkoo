@@ -229,6 +229,18 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * Branch coding in both app repositories is authorised, so none of the six is waiting on that authorisation. The list's app class is
  * 7 rows lighter and reads 5, which is what list A measures.
  */
+/*
+ * FIVE ENTRIES WENT FROM THIS TABLE ON 2026-12-20, AND THEY WENT BECAUSE THEY WERE DEAD, NOT BECAUSE THE READING WAS WRONG.
+ *
+ * `i:137`, `i:660`, `i:683`, `m:24` and `m:963` each carried a reading of "a decision that is the owner's", and each was right: every
+ * one waited on a wording ruling and on nothing else. The owner gave those rulings on 2026-12-19 (decision 37 of the closure report,
+ * recorded in `DECISIONS.md`), the eleven criteria were restated, and all eleven then went to MET -- and a MET criterion is not on the
+ * blocked list at all, so an entry for one is a reading of a row this tool never sees. `TheBlockedListIsWhatItsToolProducesTest` says
+ * exactly that, by name, which is how all five were found rather than left to rot.
+ *
+ * The lesson, for whoever adds the next entry: an entry here outlives the criterion it reads. When a row leaves CODED or MISSING its
+ * entry has to go with it, and leaving a dead one in place is how a tool starts describing a world that is not there.
+ */
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
     'a:234' => ["a decision that is the owner's", "giving either one is GCC-17's decision"],
@@ -254,7 +266,6 @@ const READ_RATHER_THAN_MATCHED = [
         "which is a migration over production secrets and therefore the owner's",
     ],
     'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
-    'i:137' => ["a decision that is the owner's", 'but it IS a difference and the words were covering it'],
     'i:181' => [
         "a decision that is the owner's",
         '`that STORE` is still the market and not the storefront',
@@ -267,14 +278,6 @@ const READ_RATHER_THAN_MATCHED = [
         'a device, an app store or a signed build',
         'Closing clause 1 behaviourally needs the splash pumped or a device run, and neither has happened.',
     ],
-    'i:660' => [
-        "a decision that is the owner's",
-        'the row is left where it is until that one word comes back',
-    ],
-    'i:683' => [
-        "a decision that is the owner's",
-        'it is a WORDING question for the owner rather than a test or a defect',
-    ],
     'k:318' => [
         'production data, or a schema only the deployed install has',
         'That is a production read, which the charter reserves to the owner',
@@ -283,10 +286,6 @@ const READ_RATHER_THAN_MATCHED = [
         "a decision that is the owner's",
         'What remains is one line to repoint once risk R-117 (whether the seller app follows a storefront theme at all) is answered'
         . ' and GCC-07 lands',
-    ],
-    'm:24' => [
-        "a decision that is the owner's",
-        'because the reading is a snapshot: it is true of the time it names and of no later moment',
     ],
     'm:287' => ["a decision that is the owner's", "which is a release decision and not this branch's"],
     'm:376' => [
@@ -297,10 +296,6 @@ const READ_RATHER_THAN_MATCHED = [
     'm:949' => [
         'a human reviewer (legal, accounting, translation)',
         "That reading is a reviewer's, which is where this row is now filed",
-    ],
-    'm:963' => [
-        "a decision that is the owner's",
-        'not that it is the only path by which one can',
     ],
     'm:1015' => ['a human reviewer (legal, accounting, translation)', 'a legal reading nobody has given'],
     'm:1090' => [

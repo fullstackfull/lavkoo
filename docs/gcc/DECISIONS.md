@@ -175,3 +175,44 @@ nothing wider. Every row below states what that approval covers and, where it is
 
 **The column stays the sum for as long as any market is listed.** That is in the design and is not an optimisation to drop later:
 it is the whole reason option 2 is reversible, and dropping it turns option 2 into option 3, which is not what was approved.
+
+---
+
+## 2026-12-20 — Decision 37 carried out: the eleven criteria are restated, and all eleven then went to MET
+
+Decision 37 of the closure report, approved above, ruled that the eleven criteria whose behaviour was chosen deliberately and whose
+wording was never updated be **restated, each to the wording its own row of [`OWNER_DECISION_REGISTER.md`](OWNER_DECISION_REGISTER.md)
+recommended**. That is now done, in the tracker, with **the wording each replaced quoted verbatim on its own row** and the ruling named
+on it by date — so a reader can see exactly what changed, and undo it, rather than find a criterion that has quietly become true.
+
+**All eleven then moved to MET, which is the part to check hardest.** The ruling settles the WORDING and proves nothing; a mark was
+allowed to move only where the evidence **already** covered the new words, and each row names the test that covers them and what the
+restatement does *not* buy. Nine were CODED and two — `f:47` and `m:1412` — were MISSING.
+
+| | before | now |
+|---|---:|---:|
+| criteria (the denominator) | 1,766 | **1,766** (unchanged — nothing left or joined the count) |
+| MET | 1,593 | **1,604** |
+| CODED | 96 | **87** |
+| MISSING | 77 | **75** |
+| proven by a passing test | 90.2% | **90.8%** |
+| open questions / criteria they unblock | 55 / 108 | **54 / 97** |
+
+**The proven share rose because eleven criteria were re-worded on the owner's ruling, not because anything was built.** That sentence is
+in [`STATUS.md`](STATUS.md) and in the register's answered section as well, because a figure that moved for a bookkeeping reason has to
+say so wherever it is quoted.
+
+**What makes the move checkable rather than merely asserted.** `tests/Unit/Ci/TheElevenRestatedCriteriaCarryTheWordingTheOwnerRuledTest.php`
+holds each of the eleven to the exact wording ruled **together with its MET mark** — either can be moved without the other, and this one
+ruling moved both — to the old wording still being quoted on the row, and to the row still naming the ruling that moved it. It also
+holds the register's section to its ANSWERED form, so the question cannot read as open while the marks read as moved. It caught two real
+gaps on its first run: `m:541` and `i:660` had quoted only the clause that changed rather than the whole wording they replaced, and both
+were corrected rather than the guard relaxed. **Editing a criterion's text until it becomes true is the one move that would make the
+completion percentage meaningless**, so what the guard buys is that these eleven cannot be re-worded a second time without another
+ruling, and that a session which touches one of them must touch the guard too and say why.
+
+**What this decision does NOT do.** It closes no gap in the platform: every behaviour described by the eleven is exactly what it was
+before the ruling. `d:424`'s failure hook is still off the unauthenticated path; `i:683`'s console command still takes the four steps
+and still files `system` as the actor, with its `--as` switch OFF; `m:963`'s deletions and dependency-manifest changes are still
+refusals the overlay will not carry; `m:541` still has no column keyed by legal entity, and the day a country may hold two companies
+that row goes back to MISSING by its own test's assertion; and `m:946`'s 231 open coverage gaps are untouched.
