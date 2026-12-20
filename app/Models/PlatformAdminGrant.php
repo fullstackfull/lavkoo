@@ -9,8 +9,27 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PlatformAdminGrant extends Model
 {
-    /** Read-only monitoring. The only level that exists; a later level includes it. */
+    /** Read-only monitoring. The level everything in this API is reached at today; a later level includes it. */
     public const LEVEL_MONITOR = 1;
+
+    /**
+     * Daily operations (GCC-20 level 2), **authorised by the owner on 2026-12-20 («المستوى 2 فقط») and BUILT BY NOTHING YET.**
+     *
+     * A grant may now carry it, and carrying it buys exactly what level 1 buys, because **no route and no answer of this API reads the level as a
+     * permission** -- which is the property `LevelsTwoAndThreeAreNotBuiltTest` pins and which this constant does not touch. It exists so that the
+     * operator who will hold the first level-2 action can be given their row BEFORE that action is written, rather than the grant path being changed
+     * in the same breath as the first write: two changes, two reviews.
+     *
+     * Level 3 (critical actions) is NOT here on purpose. The owner authorised level 2 ALONE, so {@see LEVELS_THAT_MAY_BE_GRANTED} refuses 3 exactly as
+     * it refused 2 until today, and GCC-20 says of level 3: "Do not turn these on in the discovery task."
+     */
+    public const LEVEL_DAILY_OPERATIONS = 2;
+
+    /**
+     * The levels a grant may be written at, in order. A level outside this list is refused by the service, whoever calls it, and no grant row is
+     * written -- so widening the API is a change HERE and in nothing else, which is the point of keeping it a list rather than a comparison.
+     */
+    public const LEVELS_THAT_MAY_BE_GRANTED = [self::LEVEL_MONITOR, self::LEVEL_DAILY_OPERATIONS];
 
     /**
      * The parts of the API a grant may include, in the order the API reports them. A grant that names none (SQL NULL) has every one of these EXCEPT the ones

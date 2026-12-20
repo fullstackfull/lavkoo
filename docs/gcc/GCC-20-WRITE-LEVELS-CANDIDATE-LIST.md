@@ -1,5 +1,22 @@
 # GCC-20 — the candidate list of level-2 and level-3 actions, for the owner to tick
 
+> ## ANSWERED 2026-12-20 — **level 2 is authorised, level 3 is not** («المستوى 2 فقط»)
+>
+> The owner authorised **the whole of level 2** (rows L2-1 to L2-6 of section 2, with L2-5 narrowed as recorded in
+> [`DECISIONS.md`](DECISIONS.md)) and **none of level 3** (every row of section 3). The tick boxes below are kept as written so a
+> reader can see what was put and what came back.
+>
+> **L2-5 is bounded by a rule, not a list**, because this document itself warned that "selected local operational settings" can
+> quietly become anything. A setting is in L2-5's scope only if **all three** hold: it is per-market; changing it moves no money,
+> grants no permission, publishes no legal text and does not alter whether a market may sell; and it is already writable from the
+> admin panel by an employee with the same market scope. Any setting failing one of the three is a level-3 question or a new
+> decision.
+>
+> **The first slice is done and it opens nothing either:** level 2 can now be GRANTED, and a level-2 grant buys exactly what level 1
+> buys, because no route reads the level. Section 1a's door was retargeted at level 3 deliberately — `LevelsTwoAndThreeAreNotBuiltTest`
+> now proves **level 3 is refused by the service, whoever calls it**, and that both grantable levels are written. Nothing in section 2
+> is built yet; each row is still its own slice.
+
 **Written 2026-12-20, and it opens nothing.** On 2026-12-19 the owner approved decision 46 of the closure report
 («ابدأ بالخمسة», recorded in [`DECISIONS.md`](DECISIONS.md): **the APPROACH** to GCC-20's write levels 2 and 3 — an
 authorised class of actions is to be named one by one rather than the door opened wholesale. **He named no class**, so
@@ -82,7 +99,7 @@ operational settings, approve authorized seller staff tasks as policy allows.*
 anything, because `BusinessSetting` is where the platform keeps settings that are *not* operational as well. A tick on
 L2-5 should name the settings, or it is a tick on the table.
 
-## 3. Candidate LEVEL 3 actions — critical
+## 3. Candidate LEVEL 3 actions — critical, and **NOT AUTHORISED** (the owner authorised level 2 alone, 2026-12-20)
 
 GCC-20's own list, each measured against what exists.
 

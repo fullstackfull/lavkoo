@@ -51,7 +51,8 @@ class PlatformAdminGrantCommand extends Command
             return self::FAILURE;
         }
 
-        $this->info(sprintf('Admin %d may use the platform admin API at level %d (monitor) for %s.', $adminId, $level, $this->describedGrant(grant: $grant)));
+        $named = $level === PlatformAdminGrant::LEVEL_DAILY_OPERATIONS ? 'daily operations, which buys what monitor buys until an action reads it' : 'monitor';
+        $this->info(sprintf('Admin %d may use the platform admin API at level %d (%s) for %s.', $adminId, $level, $named, $this->describedGrant(grant: $grant)));
 
         if ($grant->wasChanged('admin_fingerprint')) {
             $this->warn('The grant that existed had been made for another admin row that carried this id. It now belongs to the row that carries the id, and the sessions of the old row have ended.');
@@ -182,7 +183,7 @@ class PlatformAdminGrantCommand extends Command
         $given = (string) $this->option('level');
 
         if (preg_match('/^[0-9]+$/', $given) !== 1) {
-            $this->error('The level must be a whole number, and only level 1 (monitor) exists.');
+            $this->error('The level must be a whole number: 1 (monitor) or 2 (daily operations, which buys what 1 buys until an action reads it).');
 
             return null;
         }

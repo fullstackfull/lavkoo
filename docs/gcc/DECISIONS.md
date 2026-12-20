@@ -353,3 +353,53 @@ speculatively here, because a mechanism with no caller is dead code and this pro
 
 **Nothing was opened.** The API still serves what it served: reads, plus the operator's own session and push device.
 The tick is still the owner's, and it is now a tick with the real cost of each row visible beside it.
+
+---
+
+## 2026-12-20 — Owner decision: GCC-20 **level 2 only** («المستوى 2 فقط»), and the first slice of it
+
+Put to the owner as the one decision left of the five; he answered **«المستوى 2 فقط»**, then **«اكمل حتى تنهي لا تسالني»** — carry
+on to the end and do not ask. So the engineering calls below were taken under the standing delegation and are recorded rather than
+put back to him.
+
+| | |
+|---|---|
+| **Authorised** | **GCC-20 level 2, daily operations** — the class as a whole. The six candidate rows L2-1 to L2-6 of [`GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md`](GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md), subject to the narrowing of L2-5 below |
+| **NOT authorised** | **Level 3, critical actions — every one of its seven rows.** Switching a storefront, altering a payment account or settlement destination, publishing a legal policy, releasing stock, changing permissions, approving or refunding above a threshold, enabling an integration. GCC-20 says of them: *"Do not turn these on in the discovery task"*, and the owner authorised level 2 **alone** |
+| **Unchanged** | No merge to `main`, no deployment, no production data, no country activation. Every row still ships behind a switch that is off, and turning one on in a market is a separate act |
+
+**L2-5 is narrowed, and this is the engineering call the list itself demanded.** The row read *"change a market's non-financial
+operational setting"*, and the list warned in its own words that this *"is the clause that can quietly become anything, because
+`BusinessSetting` is where the platform keeps settings that are not operational as well. A tick on L2-5 should name the settings, or
+it is a tick on the table."* Rather than invent a list of keys that would drift, **L2-5 is bounded by a three-part rule, and a setting
+is in its scope only if all three hold**:
+
+1. it is **per-market** — changing it changes one market and no other;
+2. changing it moves **no money**, grants **no permission**, publishes **no legal text** and does not alter whether a market may
+   **sell**; and
+3. it is **already writable from the admin panel** by an employee holding the same market scope — so the phone grants no power that
+   the panel does not already grant to the same person.
+
+A setting failing any one of the three is a level-3 question or a new decision, not an L2-5 setting. The rule is closed and
+checkable, which a list of keys is not, and the test that ships with L2-5 will assert it per setting.
+
+### The first slice, done today: level 2 can be granted, and it buys nothing
+
+By the door's first rule, **nothing else in level 2 can be reached until a level-2 grant can exist**: the console and the service
+both refused every level but 1. So the slice is the grant path and only that:
+
+- `PlatformAdminGrant::LEVEL_DAILY_OPERATIONS = 2` and `LEVELS_THAT_MAY_BE_GRANTED = [1, 2]`, so widening the API later is a change
+  in **one list** and nowhere else.
+- `PlatformAdminGrantService::requireKnownLevel()` refuses anything outside that list, **whoever calls it** — so **level 3 is refused
+  by the service and not merely by a console somebody could bypass**.
+- The console's two messages now tell the truth about what level 2 buys.
+
+**It buys nothing, and that is the property that was kept rather than weakened.** No route and no answer of this API reads the level
+as a permission, so a level-2 grant is answered byte for byte as a level-1 grant is — which
+`LevelsTwoAndThreeAreNotBuiltTest`'s second rule asserts, with level 2 still in its data set. **The grant path was opened ahead of
+the first action on purpose: two changes, two reviews, rather than a new power and a new door in one breath.**
+
+The door's first rule was retargeted deliberately, not relaxed: it was *"only level 1 can be granted"* and is now
+`test_level_three_cannot_be_granted_whoever_asks_and_the_two_that_can_are_written` — the five refusals (0, 3, 4, 99, −1) with the
+message asserted, both grantable levels actually granted and counted, and a reflection check that the class carries exactly two level
+constants plus the list, **so nobody reads it and believes level 3 is implemented**. 8 tests, 134 assertions, green.
