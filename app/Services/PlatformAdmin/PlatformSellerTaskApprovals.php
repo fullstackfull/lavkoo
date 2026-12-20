@@ -15,8 +15,9 @@ use Illuminate\Support\Facades\Schema;
  * {@see TASKS} are already keys of the shop's own permission catalogue; a role that does not list one is untouched by every row this table can hold.
  * What an approved row does is let a permission THE OWNER OF THE SHOP already delegated go on applying; what a withheld row, or no row at all, does
  * is stop it. So the platform's decision becomes NECESSARY and the seller's permission stops being SUFFICIENT -- a requirement added, which is the
- * exact opposite of «منع منح صلاحيات إضافية», the thing the owner's instruction for level 2 forbids. There is no shape of this table that gives a
- * staff member something their own role does not list, and {@see \Tests\Feature\PlatformAdmin\DailyOperationsSellerTaskApprovalsTest} holds that.
+ * exact opposite of the thing the owner's instruction for level 2 forbids -- the granting of an additional permission, quoted in his own words in
+ * `docs/gcc/DECISIONS.md`. There is no shape of this table that gives a staff member something their own role does not list, and
+ * {@see \Tests\Feature\PlatformAdmin\DailyOperationsSellerTaskApprovalsTest} holds that.
  *
  * **The shop owner is never held to it**, because the owner is not a delegate: `SellerPermissionService::staffCan()` speaks only to staff, and
  * `SellerPrincipal::can()` answers an owner before it reads a permission at all. A decision about a shop therefore cannot lock a shop out of itself.

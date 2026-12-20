@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Schema;
  *
  * **A row is a REQUIREMENT and never a grant.** The three tasks in scope are already in the seller's own permission catalogue, and a role that does not
  * list one is unaffected by anything here: an approved row only lets a permission the OWNER OF THE SHOP already delegated go on applying. Withholding
- * one, or writing none at all, can only narrow. That is the opposite of the power the owner's instruction for level 2 forbids -- «منع منح صلاحيات
- * إضافية» -- and it is why this act belongs to the daily-operations class rather than to the one above it.
+ * one, or writing none at all, can only narrow. That is the opposite of the power the owner's instruction for level 2 forbids -- the granting of an
+ * additional permission, quoted in his own words in `docs/gcc/DECISIONS.md` -- and it is why this act belongs to the daily-operations class rather
+ * than to the one above it.
  *
  * **Nothing reads it while `gcc.seller.task_approvals` is off**, which is how the platform ships. `SellerPermissionService` asks the switch before it
  * asks anything else, so a seller's staff screens, their tokens and their refusals are byte for byte what they were before this table existed, and
