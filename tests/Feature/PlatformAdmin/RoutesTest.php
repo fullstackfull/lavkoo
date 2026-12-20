@@ -40,13 +40,21 @@ class RoutesTest extends PlatformAdminTestCase
         // A device of this session, and never business data: the row says which phone the admin is alerted on (L-16).
         'platform_admin.devices.register' => 'POST',
         'platform_admin.device.forget' => 'DELETE',
+        // THE FIRST ROUTE OF THIS API THAT CHANGES BUSINESS DATA, and the one line of this list that was not true before 2026-12-20: the owner
+        // authorised GCC-20's daily operations, recorded in docs/gcc/DECISIONS.md, and assigning one market's support issue to a named employee is its
+        // first action. It is here because a route that WRITES has to be declared, read and argued for -- which is what
+        // `LevelsTwoAndThreeAreNotBuiltTest` exists to force -- and not because the list was relaxed.
+        'platform_admin.support_issues.assign' => 'POST',
     ];
 
     /** The two steps of the sign-in: the only routes that are not behind a token, because they are how one is got. */
     private const SIGN_IN_ROUTES = ['platform_admin.auth.login', 'platform_admin.auth.mfa'];
 
-    /** The routes that ask for the second factor again, minutes before the request, on top of the token (L-15). */
-    private const STEP_UP_ROUTES = ['platform_admin.exports.orders'];
+    /** The routes that ask for the second factor again, minutes before the request, on top of the token (L-15, and every act of level 2 that writes). */
+    private const STEP_UP_ROUTES = ['platform_admin.exports.orders', 'platform_admin.support_issues.assign'];
+
+    /** The routes that belong to the daily-operations CLASS (GCC-20 level 2), each carrying `platform_admin_level:2` as well as its capability. */
+    private const DAILY_OPERATIONS_ROUTES = ['platform_admin.support_issues.view', 'platform_admin.support_issues.assign'];
 
     /** The contract the seller app's admin shell is built on. Section 5 of it is the list of endpoints, and it must be the route table's own list. */
     private const CONTRACT_DOCUMENT = 'docs/gcc/GCC-20-PLATFORM-ADMIN-API.md';
@@ -111,14 +119,20 @@ class RoutesTest extends PlatformAdminTestCase
     public function test_every_route_runs_the_gate_first_and_only_the_two_steps_of_the_sign_in_run_without_the_authentication(): void
     {
         foreach ($this->platformRoutes() as $route) {
-            $expected = match (true) {
-                in_array($route->getName(), self::SIGN_IN_ROUTES, true) => ['platform_admin'],
-                // The export is the one route that also asks for a second factor proved minutes ago, because it takes a market's rows OFF
-                // the platform. It is named here rather than allowed everywhere, so a route that acquires the step-up is noticed, and a
-                // route that LOSES it is noticed too.
-                in_array($route->getName(), self::STEP_UP_ROUTES, true) => ['platform_admin', 'platform_admin_auth', 'platform_admin_step_up'],
-                default => ['platform_admin', 'platform_admin_auth'],
-            };
+            // Built up in the order a request meets them, from the two the sign-in has to the four an act of daily operations has (the capability is
+            // taken off below and asked for by CapabilitiesTest). Each part is named rather than allowed everywhere, so a route that ACQUIRES one is
+            // noticed and a route that LOSES one is noticed too.
+            $expected = in_array($route->getName(), self::SIGN_IN_ROUTES, true) ? ['platform_admin'] : ['platform_admin', 'platform_admin_auth'];
+
+            if (in_array($route->getName(), self::DAILY_OPERATIONS_ROUTES, true)) {
+                $expected[] = 'platform_admin_level:2';
+            }
+
+            // The export asks for a second factor proved minutes ago because it takes a market's rows OFF the platform; an act of daily operations asks
+            // for one because it changes business data.
+            if (in_array($route->getName(), self::STEP_UP_ROUTES, true)) {
+                $expected[] = 'platform_admin_step_up';
+            }
             $withoutCapability = array_values(array_filter($route->gatherMiddleware(), static fn ($middleware): bool => !(is_string($middleware) && str_starts_with($middleware, 'platform_admin_can:'))));
 
             $this->assertSame($expected, $withoutCapability, $route->uri());

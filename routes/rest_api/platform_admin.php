@@ -17,6 +17,7 @@ use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ProductController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ReportController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ReturnController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SessionController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SupportIssueController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\VendorController;
 use Illuminate\Support\Facades\Route;
 
@@ -68,5 +69,24 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::get('configuration', ConfigurationController::class)->middleware('platform_admin_can:configuration')->name('configuration.view');
         Route::get('reports', ReportController::class)->middleware('platform_admin_can:reports')->name('reports.view');
         Route::get('exports/orders', [ExportController::class, 'orders'])->middleware(['platform_admin_can:export', 'platform_admin_step_up'])->name('exports.orders');
+
+        /*
+        | Daily operations (GCC-20 LEVEL 2), authorised by the owner on 2026-12-20 -- «المستوى 2 فقط», recorded in docs/gcc/DECISIONS.md.
+        |
+        | Every route here carries THREE things the reads above do not: a capability of its own, which no grant holds by default
+        | (PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS); `platform_admin_level:2`, the class of act it belongs to; and, where it writes,
+        | `platform_admin_step_up`, so the second factor was proved minutes ago and not merely at some point in the shift.
+        |
+        | THE ORDER IS THE CAPABILITY, THEN THE LEVEL, THEN THE FACTOR, and it is that way round on purpose. An operator who does not hold the key is
+        | told which key they lack, which is the answer they can act on, and every walk of this API's capabilities keeps meaning what it meant. The
+        | level then refuses the operator who DOES hold the key and is not of the class -- which is the case the owner's decision is about: a key added
+        | to a monitoring grant does not make a monitor an operator. And the factor is asked for last, so nobody proves one for an act they may not make
+        | at any freshness.
+        |
+        | None of them grants a permission, changes who may do what, moves money, publishes legal text or alters whether a market may sell. Those are
+        | level 3, every one of its seven rows is unauthorised, and no route below reaches one.
+        */
+        Route::get('support-issues', [SupportIssueController::class, 'index'])->middleware(['platform_admin_can:support_assignment', 'platform_admin_level:2'])->name('support_issues.view');
+        Route::post('support-issues/{id}/assignee', [SupportIssueController::class, 'assign'])->whereNumber('id')->middleware(['platform_admin_can:support_assignment', 'platform_admin_level:2', 'platform_admin_step_up'])->name('support_issues.assign');
     });
 });

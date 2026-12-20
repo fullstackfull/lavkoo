@@ -3,6 +3,7 @@
 namespace Tests\Feature\PlatformAdmin;
 
 use App\Enums\PlatformAdmin\MfaMethod;
+use App\Models\PlatformAdminGrant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\SeedsPlatformMarketData;
@@ -104,6 +105,31 @@ class ContractFixturesTest extends PlatformAdminTestCase
 
         $this->seedMarketScenario();
         $this->registerTheLegalEntities();
+        $this->raiseOneSupportIssue();
+    }
+
+    /**
+     * One support issue of the Saudi market, so that the fixture of that read holds a ROW and not an empty list.
+     *
+     * It is raised here rather than in the shared seeder because no other test of this API needs one, and because what the app's own fixtures have to
+     * learn from this file is the SHAPE of an issue -- an empty list teaches a reader nothing about the members, and the first thing a shell gets
+     * wrong is a member it has never seen. The market that holds no rows (QA) renders the empty list beside it, which is the other half of the shape.
+     *
+     * What the customer wrote is put in on purpose: the fixture is then the proof that the API does NOT answer it.
+     */
+    private function raiseOneSupportIssue(): void
+    {
+        DB::table('support_tickets')->insert([
+            'customer_id' => 1,
+            'subject' => 'Parcel has not arrived',
+            'type' => 'delivery',
+            'priority' => 'medium',
+            'description' => 'What the customer wrote, which this API never answers',
+            'status' => 'pending',
+            'storefront_country' => self::SAUDI,
+            'created_at' => '2026-11-10 09:00:00',
+            'updated_at' => '2026-11-10 09:00:00',
+        ]);
     }
 
     public function test_the_reads_of_the_api_answer_what_the_committed_fixtures_say(): void
@@ -288,6 +314,11 @@ class ContractFixturesTest extends PlatformAdminTestCase
             'sessions' => '/sessions',
         ];
 
+        // The read of the daily-operations class (GCC-20 level 2, L2-1). It is here for the reason every read of this API is: the app's own
+        // fixtures are built from these files, so an answer the shell has to read is held to the bytes the server actually sends.
+        $reads['support_issues_sa'] = '/support-issues?market=' . self::SAUDI;
+        $reads['support_issues_' . strtolower(self::EMPTY_MARKET)] = '/support-issues?market=' . self::EMPTY_MARKET;
+
         foreach (['orders', 'returns', 'products', 'inventory', 'sellers', 'logistics', 'configuration', 'reports'] as $read) {
             $reads[$read . '_sa'] = '/' . $read . '?market=' . self::SAUDI;
             $reads[$read . '_' . strtolower(self::EMPTY_MARKET)] = '/' . $read . '?market=' . self::EMPTY_MARKET;
@@ -353,8 +384,21 @@ class ContractFixturesTest extends PlatformAdminTestCase
         DB::table('legal_entities')->insert($rows);
     }
 
+    /**
+     * The one admin every read above is rendered for: every market, every capability, and the highest CLASS a grant may be made at.
+     *
+     * The class is here because the reads of this API are no longer all of one class: a read of daily operations is answered to a grant of that
+     * class and refused to a monitor, so an owner token at level 1 would have rendered a 403 under the name of a read (GCC-20 level 2).
+     */
     private function ownerToken(): string
     {
-        return $this->owner ??= $this->mintToken($this->platformAdminWithEveryCapability(adminOverrides: ['name' => 'The platform owner']));
+        return $this->owner ??= $this->mintToken($this->platformAdmin(
+            null,
+            adminOverrides: ['name' => 'The platform owner'],
+            grantOverrides: [
+                'capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES),
+                'level' => PlatformAdminGrant::LEVEL_DAILY_OPERATIONS,
+            ],
+        ));
     }
 }

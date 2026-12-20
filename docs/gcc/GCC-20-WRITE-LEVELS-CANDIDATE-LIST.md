@@ -12,10 +12,16 @@
 > admin panel by an employee with the same market scope. Any setting failing one of the three is a level-3 question or a new
 > decision.
 >
-> **The first slice is done and it opens nothing either:** level 2 can now be GRANTED, and a level-2 grant buys exactly what level 1
-> buys, because no route reads the level. Section 1a's door was retargeted at level 3 deliberately — `LevelsTwoAndThreeAreNotBuiltTest`
-> now proves **level 3 is refused by the service, whoever calls it**, and that both grantable levels are written. Nothing in section 2
-> is built yet; each row is still its own slice.
+> **L2-1 IS BUILT, end to end, on 2026-12-20** — the backend, the Super Admin screen of `lavkooappseller`, and the refusals: another market's
+> issue, a monitoring grant holding every capability, a level this build does not implement, a missing capability, a stale second factor, and an
+> employee whose own country scope does not include the issue's market. What it changes and what it refuses is recorded in
+> [`DECISIONS.md`](DECISIONS.md), with the four engineering calls it settled. **L2-2 to L2-6 are not built, and their capability keys are
+> deliberately absent**: a key that gates no route reads as a power that exists.
+>
+> Before it, the grant path alone was opened: level 2 could be GRANTED and bought exactly what level 1 bought. Section 1a's door was retargeted at
+> level 3 deliberately — `LevelsTwoAndThreeAreNotBuiltTest` proves level 3 is refused by the SERVICE, whoever calls it, and the two teeth that
+> replaced level 2 in its data set are stronger: a level-1 grant holding every capability reaches no act of level 2, and a level nobody implemented
+> opens nothing at all.
 
 **Written 2026-12-20, and it opens nothing.** On 2026-12-19 the owner approved decision 46 of the closure report
 («ابدأ بالخمسة», recorded in [`DECISIONS.md`](DECISIONS.md): **the APPROACH** to GCC-20's write levels 2 and 3 — an
@@ -54,7 +60,7 @@ read key would give the write to every grant that already holds the read, retroa
 it handed over thirteen rows to tick without saying that the door is held shut by a NAMED TEST, so a reader could have
 thought a tick was a decision and not a change to a guard.
 
-`tests/Feature/PlatformAdmin/LevelsTwoAndThreeAreNotBuiltTest` (8 tests, 131 assertions) holds it shut three ways, and
+`tests/Feature/PlatformAdmin/LevelsTwoAndThreeAreNotBuiltTest` (9 tests, 149 assertions) holds it shut three ways, and
 its own docblock says *"None of this decides anything the owner is owed: it holds the door shut and names who opens it."*
 
 | | what it pins | what a ticked row must do to it |
@@ -88,7 +94,7 @@ operational settings, approve authorized seller staff tasks as policy allows.*
 
 | # | the action, in one line | the backend it would reuse | what it changes | the safety it needs | tick |
 |---|---|---|---|---|---|
-| L2-1 | **Assign a support issue to a named employee** within one market | the admin chat/support inbox (`people` permission) | one row's assignee; nothing a customer sees | capability key of its own, scoped to the market, audit line | ☐ |
+| L2-1 | **Assign a support issue to a named employee** within one market | the admin chat/support inbox (`people` permission) | one row's assignee; nothing a customer sees | capability key of its own, scoped to the market, audit line | ☐☑ **BUILT 2026-12-20** |
 | L2-2 | **Ask a seller for a stock review** of a named product (a request, not a write of stock) | the restock-request path that the website and the panels already use | opens a request row; the seller still decides | capability key, market scope, rate limit, audit line | ☐ |
 | L2-3 | **Acknowledge an alert** so it stops being raised to every operator | `alerts` (read today) | one row's acknowledged-by and -at | capability key SEPARATE from `alerts`, audit line | ☐ |
 | L2-4 | **Add a note to a market's own operational log**, readable by the next operator | the audit logger | appends a line nothing acts on | capability key, market scope | ☐ |

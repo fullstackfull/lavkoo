@@ -42,6 +42,84 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         return new self(errorCode: 'market_not_allowed', message: 'This account may not see that market.', status: 403);
     }
 
+    /**
+     * The grant is good and holds the capability, and its LEVEL is not the class the action belongs to (`platform_admin_level`).
+     *
+     * The answer names the level asked for and the level held, because a shell that knows both can tell the operator which of the two
+     * sentences is true -- "this account monitors, it does not act" or "this row is at a level this build does not implement" -- and a
+     * shell told only "refused" would have to guess.
+     */
+    public static function levelNotAllowed(int $asked, int $held): self
+    {
+        return new self(
+            errorCode: 'level_not_allowed',
+            message: 'This account is not at the level that action belongs to.',
+            status: 403,
+            extra: ['level_required' => $asked, 'level_held' => $held],
+        );
+    }
+
+    /**
+     * A field of the body is not what the action needs (GCC-20 level 2, {@see \App\Services\PlatformAdmin\PlatformAdminBody}).
+     *
+     * The answer names the field and what was expected of it, and never what was sent: echoing a value back is how an error body comes to carry what a
+     * caller put in it, and this API's answers are read by a phone that renders them.
+     *
+     * @param array<string, mixed> $extra
+     */
+    public static function invalidField(string $field, string $expected, array $extra = []): self
+    {
+        return new self(
+            errorCode: 'invalid_field',
+            message: 'A field of this request is not what the action needs.',
+            status: 422,
+            extra: ['field' => $field, 'expected' => $expected] + $extra,
+        );
+    }
+
+    /**
+     * The migration that gives a support issue a market and an assignee has not run on this host (L2-1).
+     *
+     * 503 and not 500, the same answer the API's own gate gives before its tables exist: the code of an action may be deployed before the migration
+     * that it needs, and a part of the API that cannot answer yet says so rather than narrowing by a column that is not there.
+     */
+    public static function supportIssuesNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'support_issues_not_migrated',
+            message: 'Support issues do not yet record the market they were raised in on this installation.',
+            status: 503,
+        );
+    }
+
+    /** The support issue a request named is in no market this operator may see, or is not there at all (L2-1). */
+    public static function supportIssueNotFound(): self
+    {
+        return new self(errorCode: 'support_issue_not_found', message: 'No such support issue.', status: 404);
+    }
+
+    /**
+     * The employee a request would assign an issue to cannot take it: no such employee, or an account that is switched off (L2-1).
+     *
+     * One message for both, because the two are the same answer to the operator -- this person cannot take work -- and telling a caller which of them
+     * it is would let an unassigned list of employee ids be sorted into "exists" and "does not" from a phone.
+     */
+    public static function assigneeNotAvailable(): self
+    {
+        return new self(errorCode: 'assignee_not_available', message: 'That employee cannot be given work.', status: 422);
+    }
+
+    /** The employee is restricted to markets that do not include the issue's, so the issue is not theirs to take (L2-1). */
+    public static function assigneeNotInMarket(string $market): self
+    {
+        return new self(
+            errorCode: 'assignee_not_in_market',
+            message: "That employee does not work in that market.",
+            status: 422,
+            extra: ['market' => $market],
+        );
+    }
+
     /** @param list<string> $valid */
     public static function invalidSeverity(array $valid): self
     {

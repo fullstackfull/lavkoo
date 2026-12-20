@@ -4,7 +4,7 @@
         "data": {
             "admin_id": 4,
             "name": "The platform owner",
-            "level": 1,
+            "level": 2,
             "scope": "all",
             "markets": [
                 "SA",
@@ -30,7 +30,8 @@
                 "inventory",
                 "sellers",
                 "logistics",
-                "configuration"
+                "configuration",
+                "support_assignment"
             ],
             "grant_expires_at": null,
             "mfa": {

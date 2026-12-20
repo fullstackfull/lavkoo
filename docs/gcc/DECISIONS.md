@@ -332,8 +332,8 @@ instead is the groundwork any ticked row needs, measured rather than assumed.
 **The list's worst fault was found and fixed: it never named the door.**
 [`GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md`](GCC-20-WRITE-LEVELS-CANDIDATE-LIST.md) handed over thirteen rows to tick
 without saying that levels 2 and 3 are held shut by a NAMED TEST, so a reader could have thought a tick was a decision
-rather than a deliberate change to a guard. `tests/Feature/PlatformAdmin/LevelsTwoAndThreeAreNotBuiltTest` (8 tests,
-131 assertions) holds it three ways — only level 1 can be granted; a grant row carrying a higher level buys nothing
+rather than a deliberate change to a guard. `tests/Feature/PlatformAdmin/LevelsTwoAndThreeAreNotBuiltTest` (9 tests,
+149 assertions) holds it three ways — only level 1 can be granted; a grant row carrying a higher level buys nothing
 because no route reads the level as a permission; and a write route added later must carry the step-up. The list now
 carries that table and says, per way, what a ticked row has to change in it.
 
@@ -403,3 +403,61 @@ The door's first rule was retargeted deliberately, not relaxed: it was *"only le
 `test_level_three_cannot_be_granted_whoever_asks_and_the_two_that_can_are_written` — the five refusals (0, 3, 4, 99, −1) with the
 message asserted, both grantable levels actually granted and counted, and a reflection check that the class carries exactly two level
 constants plus the list, **so nobody reads it and believes level 3 is implemented**. 8 tests, 134 assertions, green.
+
+---
+
+## 2026-12-20 — GCC-20 level 2, slice L2-1: a support issue is assigned, and the class is a second question
+
+The owner wrote **«اعتمد التنفيذ الحالي كأساس للمستوى الثاني. استمر الآن دون الرجوع إليّ لتنفيذ جميع الوظائف الست المعتمدة L2-1 إلى L2-6»**, with eight
+requirements: the backend APIs; **a capability of its own per action, never given to the old capabilities**; isolation by country, company and the
+EMPLOYEE's scope; step-up, audit and the security controls; **the six wired to the Super Admin screens of `lavkooappseller`, not the backend alone**; no
+level-2 function granting a permission or reaching level 3; tests from the interface through the API to the database, the security refusals and an
+attempt on another country included; and level 1 and the ordinary seller functions untouched.
+
+**L2-1 is built, end to end.** `GET platform-admin/v1/support-issues?market=` and `POST platform-admin/v1/support-issues/{id}/assignee`, the
+`support_assignment` capability, the Super Admin tab and screen, and 17 cases driving the act through the API to the row.
+
+### The four engineering calls this slice settled, and why each is where it is
+
+**1. The CLASS is asked for by a middleware of its own, and a level nobody implemented is REFUSED rather than read as a higher one.**
+`platform_admin_level:2` asks two things: that the grant's level is one that MAY be granted
+(`PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED`), and only then that it is at least the level the route names. Without the first half a row at
+level 3 — which the console and the service both refuse to make, so one exists only where somebody wrote it straight into the table — would have bought
+every act of level 2 by arithmetic. The day level 3 is authorised it goes in that list and the middleware needs no change at all.
+
+**2. The order is the capability, then the class, then the second factor.** An operator who does not hold the key is told which key they lack, which is
+the answer they can act on, and every walk of this API's capabilities keeps meaning what it meant. The class then refuses the operator who DOES hold
+the key and is not of the class — which is exactly the owner's second requirement: **a daily-operations key added to a monitoring grant does not make a
+monitor an operator**, and `LevelsTwoAndThreeAreNotBuiltTest` now proves it with a grant holding EVERY capability at level 1 reaching not one act. The
+factor is asked for last, so nobody proves one for an act they may not make at any freshness.
+
+**3. A capability key is added in the change that GATES a route with it, and in no other.** Six keys were written and five were taken out again before
+this was committed: a capability that gates no route is a grant nobody can use for anything, which reads as a power that exists. So
+`CAPABILITIES_OF_DAILY_OPERATIONS` holds one entry today and grows one act at a time, and `CapabilitiesTest` fails on any key that gates nothing.
+
+**4. A support issue had no market, and the market had to become a recorded fact before an act could be isolated by it.** `support_tickets` carried no
+country and no assignee; four nullable columns were added, with no backfill, and a row that records no market is the DEFAULT market's — the rule every
+market-bearing table of this platform follows, because every issue raised before the column existed was raised in the only storefront there was. The
+narrowing only narrows: no other market reads an unmarked row, even for an operator who may see every market.
+
+### What the slice refuses, measured
+
+| | |
+|---|---|
+| An issue of a market the operator may not see | `403 market_not_allowed`, and nothing is written |
+| A monitoring grant holding every capability | `403 level_not_allowed`, naming the level required and the level held |
+| A grant at level 3, 4 or 99 | the same refusal, because a level this build does not implement opens nothing at all |
+| No `support_assignment` in the grant | `403 capability_not_allowed`, before the class is even asked |
+| No second factor proved minutes ago | `403 step_up_required` on the ACT; the read of the same part asks for none |
+| **An employee whose own country scope does not include the issue's market** | `422 assignee_not_in_market` — so one market's work cannot be put on another market's employee by an operator who may see both |
+| An employee who does not exist, or whose account is off | one `422 assignee_not_available` for both, so a list of ids cannot be sorted into "exists" and "does not" from a phone |
+| Before the migration has run | `503 support_issues_not_migrated`, as the API's own gate answers before its tables exist |
+
+**It grants nobody anything.** The act writes three columns of one row — who, when, by whom — and the test holds the admins, the country scopes and the
+platform grants byte for byte across it. What the customer wrote never leaves the platform: the server's own rendered fixture is the proof, because the
+issue it renders was raised with a customer and a message and neither member is in the body at all.
+
+### What is NOT done
+
+L2-2 to L2-6 are not built. Their capability keys are deliberately absent. The seller-facing half of L2-2 (a seller seeing the stock review asked of
+them) is a separate piece and is not in the owner's instruction, which asks for the Super Admin screens.

@@ -42,6 +42,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
+        self::CAPABILITY_SUPPORT_ASSIGNMENT,
     ];
 
     /** Operational health: payment attempts that never came back, and integrations that have stopped syncing (L-09). */
@@ -115,6 +116,33 @@ class PlatformAdminGrant extends Model
     public const CAPABILITY_CONFIGURATION = 'configuration';
 
     /**
+     * Assigning a support issue of one market to a named employee (GCC-20 level 2, L2-1).
+     *
+     * The first capability of this API that is not a read, and a key of its own rather than a part of any read, for the reason the list above gives: a
+     * grant naming no capability holds every key that is not withheld, so a write folded into a read would be handed to every such grant the moment it
+     * shipped. It is also apart from the READ of the support issues, which carries the same key -- an operator who may assign may see what they assign.
+     */
+    public const CAPABILITY_SUPPORT_ASSIGNMENT = 'support_assignment';
+
+
+
+
+
+
+    /**
+     * The capabilities that are an ACT of daily operations rather than a read (GCC-20 level 2), in the order of {@see CAPABILITIES}.
+     *
+     * A list and not a naming convention, because the property worth having is checkable: every key here is in {@see NOT_GIVEN_BY_DEFAULT}, and every
+     * route that carries one also carries `platform_admin_level:2`. A key added to this list and to nothing else fails those tests, which is how an
+     * action cannot be shipped as though it were a read.
+     *
+     * **It grows one action at a time, and a key is added in the change that GATES something with it.** Five of the six actions the owner authorised
+     * are not built yet, and their keys are not here: a capability that gates no route is a grant nobody can use for anything, which is dead code of
+     * the worst kind -- it reads as a power that exists. `CapabilitiesTest` fails on any key that gates nothing, which is what keeps that true.
+     */
+    public const CAPABILITIES_OF_DAILY_OPERATIONS = [self::CAPABILITY_SUPPORT_ASSIGNMENT];
+
+    /**
      * Capabilities a grant has only when it NAMES them.
      *
      * The rule for everything above is that naming none means all, which is right for a list that was fixed when the first grant was made and wrong for a
@@ -127,6 +155,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
+        ...self::CAPABILITIES_OF_DAILY_OPERATIONS,
     ];
 
     protected $fillable = ['admin_id', 'admin_fingerprint', 'level', 'countries', 'capabilities', 'granted_by', 'granted_at', 'revoked_at', 'expires_at'];

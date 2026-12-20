@@ -860,9 +860,39 @@ page, at most 100, and the page number is at most 1000. The **platform owner rea
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
 `auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
-`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
+
+## 5a. Daily operations (level 2)
+
+**Authorised by the owner on 2026-12-20 — «المستوى 2 فقط» — and recorded in [`DECISIONS.md`](DECISIONS.md). Level 3 is NOT authorised and no route below reaches one of its seven
+actions.** These are the only routes of this API that change business data. Each carries three things no read above carries:
+
+| | |
+|---|---|
+| `platform_admin_level:2` | The CLASS of act. The grant's level must be **one that may be granted** (`PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED`) and at least 2 — so a row carrying level 3, which only a restored dump or a SQL client could have written, is REFUSED rather than read as "higher than 2". The answer is `403 level_not_allowed`, with `level_required` and `level_held`. It is asked FIRST, so an operator whose class does not reach the action is never asked to prove a second factor for something they may not do at any freshness |
+| a capability of its own | One per action, none of them given to a grant that names no capability (`PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`). A write never reuses a read's key: a grant naming no capability holds every key that is not withheld, so a key folded into a read would be handed to every such grant retroactively |
+| `platform_admin_step_up` | On every route that WRITES. The second factor was proved within the last few minutes, the same freshness the export asks for, answered `403 step_up_required` with `within_minutes` |
+
+Every one of them also writes its own audit line, with the market it concerned and what it changed, through the middleware that records every request of this API.
+
+**None of them grants a permission, changes who may do what, moves money, publishes legal text, releases stock or alters whether a market may sell.**
+
+### `GET /support-issues?market=SA&page=&per_page=`, `POST /support-issues/{id}/assignee`
+
+Capability `support_assignment`. ONE market (`market`, required; `all` is `422 one_market_only`).
+
+`{"data": [{"id", "market", "subject", "type", "priority", "status", "assigned_to", "assigned_by", "assigned_at", "created_at", "updated_at"}], "meta": {"scope", "market", "generated_at", "page", "per_page", "total", "has_more"}}`.
+Newest first, 25 to a page, at most 50. **What the customer wrote is not in it, and neither is the customer**: no name, no address, no telephone number, no e-mail, and not the message either. An operator
+deciding who takes an issue needs its kind and its age; what personal data a phone may show is the owner's decision and has not been taken. An issue that records no market is the **default market's**, the
+rule every market-bearing table of this platform follows, so the default market reads its own and the unmarked ones and no other market reads an unmarked one.
+
+`POST /support-issues/{id}/assignee` takes `assignee_id` and answers `{"data": {"id", "market", "from", "to"}}`. **The market is the issue's and is never sent**, so there is nothing for a caller to claim.
+Three refusals besides the three above: `404 support_issue_not_found` for an issue that is not there; `403 market_not_allowed` for an issue of a market this operator may not see; `422 assignee_not_available`
+for an employee who does not exist or whose account is switched off (one answer for both, so a list of ids cannot be sorted into "exists" and "does not" from a phone); and `422 assignee_not_in_market` for an
+employee whose own country scope does not include the issue's market — **so one market's work cannot be put on another market's employee by an operator who may see both.** It writes who, when and by whom, and
+nothing else. Until the migration that gives an issue a market has run, every one of these answers `503 support_issues_not_migrated`, as the API's own gate answers before its tables exist.
 
 ## 6. How a figure is put in a market, and what the schema cannot say
 

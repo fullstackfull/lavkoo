@@ -15,26 +15,32 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * today, so that the day one of them is opened it has to be opened on purpose.
  *
  *  1. **Only levels 1 and 2 can be granted, and level 3 cannot.** The console refuses any other level, and so does the service it calls, whoever calls
- *     it. **Level 2 became grantable on 2026-12-20**, when the owner authorised that class alone («المستوى 2 فقط», recorded in `docs/gcc/DECISIONS.md`);
- *     before that day it was refused exactly as 3 still is. Granting it buys NOTHING, which is item 2, and that is why the grant path could be opened
- *     ahead of the first level-2 action: two changes, two reviews, rather than a new power and a new door in one breath.
- *  2. **A grant row carrying a level this build does not implement opens nothing more.** A row written straight into the database -- a restored dump,
- *     an administrator with a SQL client -- cannot acquire what the console refuses to give, because no route and no answer of this API reads the
- *     level as a permission. `GET /me` still reports what the row says, which is the truth the shell is entitled to; it simply buys nothing. The day
- *     a route begins to read `level >= 2`, this test fails and the question "who may hold level 2, and how is the row made" has to be answered first.
- *  3. **A write route added later must carry the step-up.** EIGHT routes change anything today and every one of them changes a session, a sign-in or
- *     this phone -- never business data. (It read NINE until 2026-12-20, when the figure was counted rather than carried: the route file declares
- *     exactly eight write verbs -- four under `auth/`, two session revocations and two device rows -- and {@see SESSION_AND_DEVICE_WRITES} names
- *     those eight and no ninth. A reader counting the bolts on this door is entitled to the right number.) A tenth that changes business data without a fresh second factor would be a level 2 or 3 action let through
- *     on an unlocked phone, so it is refused here rather than noticed in review.
+ *     it. Level 2 became grantable on 2026-12-20, when the owner authorised that class alone, and its first actions were built after that -- two
+ *     changes, two reviews, rather than a new power and a new door in one breath. Level 3 is refused exactly as 2 was before that day.
+ *  2. **A grant row carrying a level this build does not implement opens NOTHING AT ALL -- not even the class below it.** A row written straight into
+ *     the database -- a restored dump, an administrator with a SQL client -- cannot acquire what the console refuses to give. Until 2026-12-20 that
+ *     was true because no route read the level; now the daily-operations routes do, and the gate asks MEMBERSHIP of
+ *     {@see PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED} before it asks whether the level is high enough. So a row at level 3 is refused rather
+ *     than read as "higher than 2", which is the stronger property and the one this file now pins: a level nobody implemented buys nothing, anywhere.
+ *     Every READ of the monitoring class is still answered byte for byte the same whatever such a row says, and `GET /me` still reports the level,
+ *     which is the truth the shell is entitled to.
+ *  3. **A route that changes business data must carry the step-up AND the level.** TEN routes change anything today. Eight of them change a session, a
+ *     sign-in or this phone and never business data ({@see SESSION_AND_DEVICE_WRITES}); the ninth and tenth are the acts of daily operations the owner
+ *     authorised, and each carries its own capability, `platform_admin_level:2` and a second factor proved minutes ago. A write that changed business
+ *     data with none of those would be a level-2 or level-3 action let through on an unlocked phone, so it is refused here rather than noticed in
+ *     review. (The figure read NINE until 2026-12-20, when the eight were counted from the route file rather than carried.)
  *
- * None of this decides anything the owner is owed: it holds the door shut and names who opens it.
+ * None of this decides anything the owner is owed: it holds the door shut at level 3 and names who opens it.
+ *
+ * **The name is kept although level 2 is now built**, because documents, criteria and the citation register name this file, and a class renamed is a
+ * reference broken in every one of them. What it holds is in the three items above and not in its name.
  */
 class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
 {
     /**
      * The routes that may change something without a fresh second factor, and what each changes. Every one is the session, the sign-in or the phone
-     * this session is alerted on. A route that changes BUSINESS DATA does not belong on this list at any level.
+     * this session is alerted on. **A route that changes BUSINESS DATA does not belong on this list at any level** -- it belongs in
+     * {@see ACTS_OF_DAILY_OPERATIONS}, which asks more of it, not less.
      */
     private const SESSION_AND_DEVICE_WRITES = [
         'platform_admin.auth.login',
@@ -46,6 +52,15 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
         'platform_admin.devices.register',
         'platform_admin.device.forget',
     ];
+
+    /**
+     * The routes that change BUSINESS DATA: the acts of the daily-operations class the owner authorised on 2026-12-20 (GCC-20 level 2).
+     *
+     * Each is named here rather than tolerated, and each has to carry three things the list above does not: a capability of its own that no grant holds
+     * by default, `platform_admin_level:2`, and a second factor proved minutes before the request. A route that writes and is on NEITHER list fails
+     * this file -- which is what makes a seventh act of level 2, or any act of level 3, a change somebody has to make on purpose.
+     */
+    private const ACTS_OF_DAILY_OPERATIONS = ['platform_admin.support_issues.assign'];
 
     /** The reads that are of ONE market and refuse "every market at once", so the walk below asks each for a market it may see. */
     /**
@@ -152,10 +167,85 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
         $this->assertNotSame($before, $this->ownTables(), 'the walk did happen: the reads were audited');
     }
 
-    /** @return array<string, array{0: int}> */
+    /**
+     * The levels this build does not implement.
+     *
+     * **Level 2 was here until 2026-12-20 and is not any more, and that is the one change this file has ever made in the loosening direction.** It was
+     * removed because it stopped being true, not to make a test pass: the owner authorised the daily-operations class, its first act was built, and a
+     * grant at that level now buys exactly the acts of that class. What replaced it is stronger and is beside it --
+     * {@see test_a_level_one_grant_holding_every_act_of_daily_operations_reaches_none_of_them} proves the capability does not carry the class, and
+     * {@see test_a_level_this_build_does_not_implement_opens_nothing_at_all} proves a level nobody implemented is refused rather than read as a
+     * higher one.
+     *
+     * @return array<string, array{0: int}>
+     */
     public static function levelsNobodyImplemented(): array
     {
-        return ['level 2, review and assign' => [2], 'level 3, the acting level' => [3], 'a level out of the air' => [99]];
+        return ['level 3, the acting level' => [3], 'a level out of the air' => [99]];
+    }
+
+    /**
+     * **THE TOOTH THAT REPLACED LEVEL 2 IN {@see levelsNobodyImplemented}, and it bites harder.**
+     *
+     * A grant at level 1 holding EVERY capability this API has -- the acts of daily operations included -- reaches every read of the monitoring class
+     * and not one act. So the owner's rule that the new permissions are not given to the old capabilities is a property of the build and not a note in
+     * a document: a key added to a monitoring grant does not make a monitor an operator, because the capability and the CLASS are two different
+     * questions and both are asked.
+     */
+    public function test_a_level_one_grant_holding_every_act_of_daily_operations_reaches_none_of_them(): void
+    {
+        $monitor = $this->mintToken($this->platformAdmin(
+            ['KW'],
+            grantOverrides: ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES), 'level' => PlatformAdminGrant::LEVEL_MONITOR],
+        ));
+        $asked = 0;
+
+        foreach ($this->platformRoutes() as $route) {
+            if ($this->levelAskedBy($route) === PlatformAdminGrant::LEVEL_MONITOR) {
+                continue;
+            }
+
+            [$method, $uri] = $this->requestTo($route);
+            $response = $this->json($method, $uri . '?market=KW', [], $this->bearer($monitor));
+
+            $this->assertSame(403, $response->getStatusCode(), "{$method} {$uri} answered a monitor");
+            $this->assertSame('level_not_allowed', $response->json('errors.0.code'), "{$method} {$uri}");
+            $asked++;
+        }
+
+        $this->assertGreaterThan(0, $asked, 'no route asks for a class above monitoring, so this walk proved nothing');
+
+        // And nothing of the monitoring class was taken away to make that true: the same grant still reads what it always read.
+        $this->getJson(self::PREFIX . '/me', $this->bearer($monitor))->assertOk();
+        $this->getJson(self::PREFIX . '/alerts?market=KW', $this->bearer($monitor))->assertOk();
+    }
+
+    /**
+     * A grant at a level this build does not implement is REFUSED by the class gate, not read as a level above the one asked for.
+     *
+     * The gate asks membership of {@see PlatformAdminGrant::LEVELS_THAT_MAY_BE_GRANTED} and only then whether the level is high enough. Without that
+     * order a row at level 3 -- which only a restored dump or a SQL client could have written, because the service refuses to make one -- would buy
+     * every act of level 2 by arithmetic, which is a grant nobody decided. The day level 3 is authorised it goes in that list, and the gate needs no
+     * change at all.
+     */
+    public function test_a_level_this_build_does_not_implement_opens_nothing_at_all(): void
+    {
+        foreach ([3, 4, 99] as $level) {
+            $outOfBand = $this->mintToken($this->atLevel(level: $level));
+
+            foreach ($this->platformRoutes() as $route) {
+                if ($this->levelAskedBy($route) === PlatformAdminGrant::LEVEL_MONITOR) {
+                    continue;
+                }
+
+                [$method, $uri] = $this->requestTo($route);
+                $response = $this->json($method, $uri . '?market=KW', [], $this->bearer($outOfBand));
+
+                $this->assertSame(403, $response->getStatusCode(), "level {$level}: {$method} {$uri}");
+                $this->assertSame('level_not_allowed', $response->json('errors.0.code'), "level {$level}: {$method} {$uri}");
+                $this->assertSame($level, $response->json('errors.0.level_held'), 'the answer names the level the row carries, which is the truth');
+            }
+        }
     }
 
     public function test_a_level_below_the_one_that_exists_is_a_withdrawn_grant_and_opens_nothing_at_all(): void
@@ -172,10 +262,18 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
             array_filter($this->platformRoutes(), static fn (RoutingRoute $route): bool => array_values(array_diff($route->methods(), ['HEAD'])) !== ['GET']),
         ));
         sort($writing);
-        $declared = self::SESSION_AND_DEVICE_WRITES;
+        $declared = array_merge(self::SESSION_AND_DEVICE_WRITES, self::ACTS_OF_DAILY_OPERATIONS);
         sort($declared);
 
-        $this->assertSame($declared, $writing, 'a route of this API that writes something else is a level 2 or 3 action, which no owner has authorized');
+        $this->assertSame($declared, $writing, 'a route of this API that writes something else is an act no owner has authorized');
+
+        // And the two lists stay apart: a route that changes a session is not an act of daily operations, and an act is not filed as a session write
+        // to escape the three things an act has to carry.
+        $this->assertSame(
+            [],
+            array_values(array_intersect(self::SESSION_AND_DEVICE_WRITES, self::ACTS_OF_DAILY_OPERATIONS)),
+            'a route is a session write or an act of daily operations, never both',
+        );
     }
 
     public function test_a_write_route_that_is_not_one_of_those_has_to_prove_the_second_factor_again(): void
@@ -231,6 +329,10 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
         ));
 
         $this->assertNotEmpty($carrying, 'if nothing carries the step-up the ratchet proves nothing: it would hold for a reason that is not the rule');
-        $this->assertSame(['platform_admin.exports.orders'], array_map(static fn (RoutingRoute $route): string => (string) $route->getName(), $carrying));
+        $this->assertSame(
+            ['platform_admin.exports.orders', ...self::ACTS_OF_DAILY_OPERATIONS],
+            array_map(static fn (RoutingRoute $route): string => (string) $route->getName(), $carrying),
+            'the export, because it takes a market\'s rows off the platform, and every act of daily operations, because it changes business data',
+        );
     }
 }

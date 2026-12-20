@@ -1,0 +1,15 @@
+{
+    "status": 200,
+    "body": {
+        "data": [],
+        "meta": {
+            "scope": "all",
+            "market": "QA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "page": 1,
+            "per_page": 25,
+            "total": 0,
+            "has_more": false
+        }
+    }
+}
