@@ -21,6 +21,7 @@
             "page": 1,
             "per_page": 25,
             "total": 1,
+            "has_more": false,
             "tasks_in_scope": {
                 "payouts.request": "A member of the shop's team asking for the shop's money to be paid out.",
                 "promotions.manage": "A member of the shop's team creating or changing the shop's discounts and coupons.",

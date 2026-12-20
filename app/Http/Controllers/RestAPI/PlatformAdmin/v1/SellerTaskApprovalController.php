@@ -60,6 +60,7 @@ class SellerTaskApprovalController extends Controller
             'page' => $pagination->page,
             'per_page' => $pagination->perPage,
             'total' => $page['total'],
+            'has_more' => $pagination->offset() + $pagination->perPage < $page['total'],
             'tasks_in_scope' => PlatformSellerTaskApprovals::TASKS,
             'decisions' => PlatformSellerTaskApprovals::DECISIONS,
             'not_in_scope' => PlatformSellerTaskApprovals::NOT_IN_SCOPE,
