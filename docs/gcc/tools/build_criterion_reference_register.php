@@ -47,7 +47,7 @@ const PREFIX_LENGTH = 60;
 const SHORTEST_PIN = 30;
 
 /** A criterion row of an axis card: the status bracket, then the criterion. */
-const CRITERION = '/^\s*-\s*\[(MET|CODED|MISSING|PARTIAL|N\/A)\]\s*(.*)$/';
+const CRITERION = '/^\s*-\s*\[(MET|CODED|MISSING|PARTIAL|N\/A|WITHDRAWN)\]\s*(.*)$/';
 
 /** A reference to one: the axis letter and the line, in backticks, as every document of this programme writes it. */
 const REFERENCE = '/`([a-m]):(\d{1,4})`/';

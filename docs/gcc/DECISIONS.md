@@ -158,3 +158,20 @@ One finding from that attempt stands whatever the decision, and is recorded so n
 narrowing must never be extended to `StorefrontCatalog::offers`, the cart's own gate. It compares a column
 on a row the caller already holds in memory, so a row loaded without that column would be refused — which
 would stop a Saudi installation selling its own products.
+
+## 2026-12-19 — Owner decision: the five of the closure report, approved as recommended («ابدأ بالخمسة»)
+
+Put to the owner as the five highest-impact items of [`OWNER_DECISIONS_AR.md`](OWNER_DECISIONS_AR.md) §8, each with its options
+and a recommendation; he answered **«ابدأ بالخمسة»** — start with the five — which approves the recommendation in each, and
+nothing wider. Every row below states what that approval covers and, where it is less than the whole decision, what it does not.
+
+| # | What was approved | What it does NOT authorise |
+|---|---|---|
+| **40** | **Branch protection on `main` in all three repositories**, exactly as [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) sets it out: a pull request with one approving review and code-owner review, no deletion, no force push, and the THREE required checks named there — never the two deployment-overlay jobs, which are red on every pull request by design | **It cannot be applied from a session.** The ruleset endpoint answers `Write access to this GitHub API path is not permitted through this proxy` (403), and `branches/main/protection` needs repository admin. It is an administrator's act, approved and waiting |
+| **37** | **Restate the eleven criteria** whose behaviour was chosen deliberately and whose wording was never updated, each to the wording its own row recommends | A restated criterion is **not** thereby MET. The ruling settles the WORDING; a mark moves only where the evidence already covers the new words |
+| **56** | **Withdraw the nine criteria whose subject no longer exists** — the conflicts, stacked bases, merge order and read CI state of a set of open pull requests — with the reason recorded on each. The denominator becomes **1,766** | Not a raise to MET. They are withdrawn as unmeetable, which is why the denominator moves rather than the numerator |
+| **46** | **The APPROACH to GCC-20's write levels 2 and 3**: an authorised class of actions is to be named one by one rather than the door opened wholesale | **No class is named yet, so nothing opens.** «ابدأ بالخمسة» approves the method and not a list, and a session may not invent one: that would weaken a security gate without authorisation. What follows is the enumerated candidate list for the owner to tick |
+| **1** | **E-01 option 2 — the per-market account becomes the authority MARKET BY MARKET**, reversibly, with the customer column kept as the SUM throughout. This agrees with the per-country wallet decision of 2026-11-23 | **The backfill on real data is a separate authorisation and was not given.** `writes_for` ships EMPTY, so no balance moves until a market is listed, and listing one is still the owner's act |
+
+**The column stays the sum for as long as any market is listed.** That is in the design and is not an optimisation to drop later:
+it is the whole reason option 2 is reversible, and dropping it turns option 2 into option 3, which is not what was approved.

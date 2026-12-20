@@ -254,10 +254,6 @@ const READ_RATHER_THAN_MATCHED = [
         "which is a migration over production secrets and therefore the owner's",
     ],
     'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
-    'h:716' => [
-        "a decision that is the owner's",
-        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
-    ],
     'i:137' => ["a decision that is the owner's", 'but it IS a difference and the words were covering it'],
     'i:181' => [
         "a decision that is the owner's",
@@ -288,26 +284,6 @@ const READ_RATHER_THAN_MATCHED = [
         'What remains is one line to repoint once risk R-117 (whether the seller app follows a storefront theme at all) is answered'
         . ' and GCC-07 lands',
     ],
-    'm:47' => [
-        "a decision that is the owner's",
-        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
-    ],
-    'm:48' => [
-        "a decision that is the owner's",
-        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
-    ],
-    'm:49' => [
-        "a decision that is the owner's",
-        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
-    ],
-    'm:50' => [
-        "a decision that is the owner's",
-        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
-    ],
-    'm:52' => [
-        "a decision that is the owner's",
-        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
-    ],
     'm:24' => [
         "a decision that is the owner's",
         'because the reading is a snapshot: it is true of the time it names and of no later moment',
@@ -331,10 +307,6 @@ const READ_RATHER_THAN_MATCHED = [
         'a human reviewer (legal, accounting, translation)',
         "closing it is a pass over those reports with the author's agreement",
     ],
-    'm:1171' => [
-        "a decision that is the owner's",
-        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
-    ],
     'm:1193' => ["a decision that is the owner's", "one waits on the owner's approval of B15"],
     'm:1303' => [
         "a decision that is the owner's",
@@ -343,14 +315,6 @@ const READ_RATHER_THAN_MATCHED = [
     'm:1387' => [
         "a decision that is the owner's",
         'the charter and the D-01B authorization name no branch of their own',
-    ],
-    'm:1407' => [
-        "a decision that is the owner's",
-        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
-    ],
-    'm:1408' => [
-        "a decision that is the owner's",
-        'THE WORLD THIS DESCRIBES NO LONGER EXISTS',
     ],
 ];
 

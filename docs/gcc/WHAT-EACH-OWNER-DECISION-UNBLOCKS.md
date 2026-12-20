@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**117 criteria hang off a decision: 108 filed under the owner class and 9 filed elsewhere while waiting on one first. They are answered by 56 questions, and every one of those is in the register today.**
+**108 criteria hang off a decision: 99 filed under the owner class and 9 filed elsewhere while waiting on one first. They are answered by 55 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -58,7 +58,6 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | The 59 ids of `OPEN_QUESTIONS.md` that read OPEN | 1 |
 | 2 | Eleven criterion restatements: restate the wording, or rule that the behaviour changes | 11 |
-| 2 | The nine criteria whose subject no longer exists: withdraw them from the count, or restate them | 9 |
 | 2 | GCC-17: who owns a promotion's market | 1 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
 | 2 | Does a global digital-stock write count as a price writer | 1 |
@@ -75,7 +74,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served | 1 |
-| | **total** | **117** |
+| | **total** | **108** |
 
 ## Criteria this page maps to no question — 0
 
@@ -386,20 +385,6 @@ Register section 2.
 - `m:946` — Every existing feature carries a class
 - `m:963` — A change reaches the server by the overlay path, not by hand
 - `m:1412` — A per-head CI table is published on GitHub and every head has a run
-
-## The nine criteria whose subject no longer exists: withdraw them from the count, or restate them — 9
-
-Register section 2.
-
-- `h:716` — Conflicts among open pull requests and the proposed merge order are listed
-- `m:47` — Every stacked PR's base is recorded and merging bottom-up needs no conflict resolution
-- `m:48` — Every pair of open PRs that conflicts is listed with file and what to keep
-- `m:49` — Duplicated work is named so nothing is re-implemented
-- `m:50` — One order covers every PR of the three repositories and is a topological order of their bases
-- `m:52` — The legacy repository PRs #9-#16 and the customer-app PR #1 are mapped to what the current repositories contai ...
-- `m:1171` — PR pair conflicts are mapped
-- `m:1407` — CI state of all 99 open heads was read per head with sha7 on 2026-11-18
-- `m:1408` — Read, not re-run; the two re-runs are recorded
 
 ## GCC-17: who owns a promotion's market — 1
 

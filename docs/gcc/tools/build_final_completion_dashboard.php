@@ -75,12 +75,21 @@ const AXIS_NAMES = [
 ];
 
 /** The statuses a criterion line can carry, in the order the tables print them. */
-const STATUSES = ['MET', 'CODED', 'MISSING', 'BLOCKED'];
+/**
+ * The marks a criterion can carry. **WITHDRAWN is counted and then left OUT of the denominator**, which is the whole point of it: on
+ * 2026-12-19 the owner approved decision 56 of `docs/gcc/OWNER_DECISIONS_AR.md`, withdrawing the nine criteria whose subject -- a set of
+ * open pull requests with conflicts and stacked bases -- was ended on purpose by merging every pull request of the programme. They are not
+ * MET, because nothing proves them; they are not open, because no work of any kind closes them. So they leave the count with the reason
+ * recorded on each row, and every share below is of the criteria that remain. A WITHDRAWN row is never a way to make a number look better:
+ * it takes an owner's decision, it is recorded in `docs/gcc/DECISIONS.md`, and `TheFinalCompletionDashboardIsWhatItsToolProducesTest`
+ * holds the figure the tracker actually carries.
+ */
+const STATUSES = ['MET', 'CODED', 'MISSING', 'BLOCKED', 'WITHDRAWN'];
 
 /**
  * Counts the requirements and the criteria of every axis.
  *
- * @return array<string, array{requirements:int, MET:int, CODED:int, MISSING:int, BLOCKED:int}>
+ * @return array<string, array{requirements:int, MET:int, CODED:int, MISSING:int, BLOCKED:int, WITHDRAWN:int}>
  */
 function countTheTracker(): array
 {
@@ -94,7 +103,7 @@ function countTheTracker(): array
             exit(1);
         }
 
-        $row = ['requirements' => 0, 'MET' => 0, 'CODED' => 0, 'MISSING' => 0, 'BLOCKED' => 0];
+        $row = ['requirements' => 0, 'MET' => 0, 'CODED' => 0, 'MISSING' => 0, 'BLOCKED' => 0, 'WITHDRAWN' => 0];
 
         foreach (file($matches[0], FILE_IGNORE_NEW_LINES) as $line) {
             if (str_starts_with($line, '#### ')) {
@@ -329,7 +338,7 @@ $mainOfRecord = readMainOfRecord();
 
 $context = json_decode((string) file_get_contents(CONTEXT_PATH), true, 512, JSON_THROW_ON_ERROR);
 
-$total = ['requirements' => 0, 'MET' => 0, 'CODED' => 0, 'MISSING' => 0, 'BLOCKED' => 0];
+$total = ['requirements' => 0, 'MET' => 0, 'CODED' => 0, 'MISSING' => 0, 'BLOCKED' => 0, 'WITHDRAWN' => 0];
 
 foreach ($axes as $row) {
     foreach ($total as $key => $_) {
@@ -368,6 +377,13 @@ $out[] = '|---|---|---|';
 $out[] = '| **Code completion** | **' . share($inCode, $criteria) . '** (' . thousands($inCode) . ' of ' . thousands($criteria) . ' acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |';
 $out[] = '| **Proven by a passing test** | **' . share($total['MET'], $criteria) . '** (' . thousands($total['MET']) . ' of ' . thousands($criteria) . ' are MET) | the same files; MET means a named test or CI job on a named head |';
 $out[] = '| **Launch readiness** | **' . $g0Met . ' of ' . count($g0) . ' G0 items fully met** (' . $g0Conditional . ' met for what it covers, ' . $g0Partly . ' partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |';
+$out[] = '';
+$out[] = '';
+$out[] = 'The denominator is **' . thousands($criteria) . '**, not ' . thousands($criteria + $total['WITHDRAWN']) . ': '
+    . $total['WITHDRAWN'] . ' criteria are WITHDRAWN, on the owner\'s decision of 2026-12-19 recorded in '
+    . '[`DECISIONS.md`](DECISIONS.md). What they asked about -- the conflicts, stacked bases, merge order and read CI state of a set of '
+    . 'open pull requests -- was ended on purpose by merging every pull request of this programme, so nothing proves them and no work '
+    . 'closes them. They were not raised to MET: a list reading "zero open, nothing to list" would be true and would prove nothing.';
 $out[] = '';
 $out[] = 'Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging';
 $out[] = 'host, production access, a signed baseline, an error sink and a device. A programme can have ' . thousands($inCode) . ' of ' . thousands($criteria)

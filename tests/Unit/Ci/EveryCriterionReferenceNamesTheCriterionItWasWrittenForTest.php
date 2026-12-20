@@ -41,7 +41,14 @@ final class EveryCriterionReferenceNamesTheCriterionItWasWrittenForTest extends 
     private const TRACKER = 'docs/gcc/tracker';
 
     /** A criterion row of an axis card. */
-    private const CRITERION = '/^\s*-\s*\[(MET|CODED|MISSING|PARTIAL|N\/A)\]\s*(.*)$/';
+    /**
+     * The marks a criterion line can carry. **WITHDRAWN was added 2026-12-19**, when the owner approved decision 56 and the nine
+     * criteria whose subject no longer exists left the count: a reference to one of them still has to land on its line, because the
+     * register goes on citing them to say WHY they were withdrawn. The tool's own `CRITERION` carries the same list, and this one is
+     * deliberately a second copy rather than a read of the tool: a test that borrowed the tool's pattern could not catch the tool
+     * getting the pattern wrong.
+     */
+    private const CRITERION = '/^\s*-\s*\[(MET|CODED|MISSING|PARTIAL|N\/A|WITHDRAWN)\]\s*(.*)$/';
 
     /** A reference to one, as every document of this programme writes it. */
     private const REFERENCE = '/`([a-m]):(\d{1,4})`/';

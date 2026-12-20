@@ -15,12 +15,15 @@ two different states** and are two different sections here, which is that direct
 
 | figure | value | what it is counted from |
 |---|---|---|
-| **Code completion** | **95.7%** (1,698 of 1,775 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
-| **Proven by a passing test** | **89.7%** (1,593 of 1,775 are MET) | the same files; MET means a named test or CI job on a named head |
+| **Code completion** | **95.6%** (1,689 of 1,766 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
+| **Proven by a passing test** | **90.2%** (1,593 of 1,766 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
+
+The denominator is **1,766**, not 1,775: 9 criteria are WITHDRAWN, on the owner's decision of 2026-12-19 recorded in [`DECISIONS.md`](DECISIONS.md). What they asked about -- the conflicts, stacked bases, merge order and read CI state of a set of open pull requests -- was ended on purpose by merging every pull request of this programme, so nothing proves them and no work closes them. They were not raised to MET: a list reading "zero open, nothing to list" would be true and would prove nothing.
+
 Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging
-host, production access, a signed baseline, an error sink and a device. A programme can have 1,698 of 1,775 criteria in code and still not be
+host, production access, a signed baseline, an error sink and a device. A programme can have 1,689 of 1,766 criteria in code and still not be
 allowed to open a market, and that is the state this page reports.
 
 ## 2. The axes, A to M
@@ -34,13 +37,13 @@ allowed to open a market, and that is the state this page reports.
 | **E** | Wallets, loyalty and financial records | 18 | 97 | 78 | 9 | 10 | 89.7% | 80.4% |
 | **F** | Themes and brand | 16 | 78 | 75 | 1 | 2 | 97.4% | 96.2% |
 | **G** | Admin panel and staff permissions | 20 | 103 | 97 | 1 | 5 | 95.1% | 94.2% |
-| **H** | Shipping and integrations | 34 | 157 | 146 | 7 | 4 | 97.5% | 93.0% |
+| **H** | Shipping and integrations | 34 | 156 | 146 | 6 | 4 | 97.4% | 93.6% |
 | **I** | Marketing, policies and operations | 37 | 186 | 163 | 21 | 2 | 98.9% | 87.6% |
 | **J** | Flutter customer app | 20 | 98 | 93 | 2 | 3 | 96.9% | 94.9% |
 | **K** | Flutter seller app | 23 | 104 | 92 | 4 | 8 | 92.3% | 88.5% |
 | **L** | GCC-20 super admin | 18 | 94 | 87 | 0 | 7 | 92.6% | 92.6% |
-| **M** | Security, tests and deployment | 63 | 316 | 259 | 34 | 23 | 92.7% | 82.0% |
-| | **total** | **359** | **1,775** | **1,593** | **105** | **77** | **95.7%** | **89.7%** |
+| **M** | Security, tests and deployment | 63 | 308 | 259 | 26 | 23 | 92.5% | 84.1% |
+| | **total** | **359** | **1,766** | **1,593** | **96** | **77** | **95.6%** | **90.2%** |
 
 The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 87 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
 the balance-authority decision of section 7.
@@ -48,7 +51,7 @@ A requirement count is not a criterion count: one requirement holds several crit
 
 ## 3. The four lists the directive asks for
 
-Of the 1,775 criteria, 1,593 are MET and **182 are not**. Those 182 are classified by what their own text says
+Of the 1,766 criteria, 1,593 are MET and **173 are not**. Those 173 are classified by what their own text says
 blocks them, in `docs/gcc/WHAT-WAITS-ON-SOMEONE-ELSE.md`, which `build_blocked_list.php` generates and a guard test pins. This page
 reads that classification rather than making a second one, because two tools judging the same lines would disagree and then neither
 could be believed.
@@ -57,14 +60,14 @@ could be believed.
 |---|---|---:|
 | **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
 | **B — verification and testing** | waiting on a CI run that reads a test already written (1), and behind a switch that ships off or a migration not yet run (12) | **13** |
-| **C — owner decisions** | a decision that is the owner's (108), a human reviewer in law, accounting or translation (14) | **122** |
+| **C — owner decisions** | a decision that is the owner's (99), a human reviewer in law, accounting or translation (14) | **113** |
 | **D — launch and operations** | production data or the deployed schema (29), a staging or pilot host (5), a device or an app store (7), the source of an add-on this repository does not hold (6) | **47** |
-| | **the four lists** | **182** |
-| | **total not MET** | **182** |
+| | **the four lists** | **173** |
+| | **total not MET** | **173** |
 
 **Read list A before trusting it.** `nothing of the kinds above` means the criterion's sentence names no blocker, which is the honest
 answer and not a claim that the work is waiting to be typed. The directive asks that these be re-audited rather than assumed closed,
-and that re-audit is now finished for all 182: what every axis of it found is the last paragraph of this section.
+and that re-audit is now finished for all 173: what every axis of it found is the last paragraph of this section.
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
@@ -74,7 +77,7 @@ refund with who may be a second approver (`g:297`). One needs a second market wi
 the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
 per-row decimal places are "still read from the platform setting at print time", which "no run can close" -- and reading the CODE showed
 that sentence was false when it was written, and that the run the row itself cites had already run green on the three tests that
-disprove it. It was corrected and raised to MET, which is why the criteria not MET are 182 and not 186. No criterion of list B
+disprove it. It was corrected and raised to MET, which is why the criteria not MET are 173 and not 186. No criterion of list B
 turned out to have code left in it, and the blocked list's `closable by code` table is empty again.
 
 **List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it
@@ -161,10 +164,10 @@ the seller for a new coupon and from the coupon itself for an edit, and a `newCo
 the fix reverted on its own to see which cases it holds up. That row is now CODED waiting on a run rather than filed against an app
 repository, so what remains in list A is the four `nothing of the kinds above` rows alone.
 
-**Every one of the 182 has now been read in its own words, and the last 127 of them on 2026-12-18.** The directive asks that no
+**Every one of the 173 has now been read in its own words, and the last 127 of them on 2026-12-18.** The directive asks that no
 MISSING or CODED criterion be called non-executable because an earlier report classified it so. The classes above were read class by
 class; the axes are the partition that cannot double-count, and all thirteen are now read -- e (19), i (23), l (7) and b (6) in the
-days before, then c (2), f (3), g (6), j (5), a (12), h (11), k (12), d (19) and m (57) today, which is 55 + 127 = 182.
+days before, then c (2), f (3), g (6), j (5), a (12), h (11), k (12), d (19) and m (57) today, which is 55 + 127 = 173.
 **No application code that this track may write was found in any of them.** Four rows read as though work remained and were checked
 against the code rather than against their own prose. `a:230`'s 107 unclassified model tables are the platform dump's, which
 `installation/backup/database.sql` holds and no ref does, and `TableOwnershipTest` carries that boundary as a test of its own.
@@ -248,15 +251,15 @@ lists C and D are each written down in full against their owner, and not before.
 
 ## 10. Two measurements the figures above do not carry
 
-**The tracker's `(10) Next coding task` field is not the backlog, and 213 of its entries are stale. Measured 2026-12-18.**
+**The tracker's `(10) Next coding task` field is not the backlog, and 214 of its entries are stale. Measured 2026-12-18.**
 Each of the 359 requirement cards carries a `(10) Next coding task` line, and the directive asks for the real number of
 remaining programming work rather than the number of MISSING criteria -- so that field is the obvious place to look, and it does not
 answer. 40 of the 359 read Done, None or Nothing. The other 319 read as work. They are not 319 open pieces of
-work: **213 of them sit on a card whose every criterion is already MET and proven**, which is the state 247 of the 359
-cards are in. The field was written once, during Discovery, and was never refreshed as rounds 14 to 23 merged -- 79 of those 213 name a
+work: **214 of them sit on a card whose every criterion is already MET and proven**, which is the state 248 of the 359
+cards are in. The field was written once, during Discovery, and was never refreshed as rounds 14 to 23 merged -- 79 of those 214 name a
 pull request number or a `gcc/` or `wt/` branch, 48 distinct pull request numbers between them, and all three repositories have zero
-open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining 106
-open fields sit on the 112 cards that still hold a CODED or MISSING criterion, which is to say they belong to the 182
+open pull requests (`docs/gcc/pull-request-landscape.json`), so what those 79 ask for cannot be started as written. The remaining 105
+open fields sit on the 111 cards that still hold a CODED or MISSING criterion, which is to say they belong to the 173
 criteria of section 3 -- every one of which has now been read in its own words, with no application code this track may write in any of
 them. **So the honest count of remaining programming work is the one section 3 gives, not 319.** The field is left as written, because
 what each entry recorded was true on the day it was written and the criteria beneath it are the half that has been maintained.

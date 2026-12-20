@@ -7,21 +7,21 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-39 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+30 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
 9 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `d:238`, `e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `g:341`, `j:426`, `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**182 criteria are not MET.**
+**173 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
 | a CI run reading a test already written | 1 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 29 |
-| a decision that is the owner's | 108 |
+| a decision that is the owner's | 99 |
 | a human reviewer (legal, accounting, translation) | 14 |
 | a device, an app store or a signed build | 7 |
 | a staging or pilot environment | 5 |
@@ -29,7 +29,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 12 |
 | nothing of the kinds above | 0 |
-| **total** | **182** |
+| **total** | **173** |
 
 ## Of those, closable by code — 0
 
@@ -39,8 +39,8 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **122** name a criterion that is still open, **4** name one that is now
-MET, and **2** name no criterion line at all.
+`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **113** name a criterion that is still open, **4** name one that is now
+MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
 were "not wrong decisions -- the questions may well still be open". **That diagnosis was wrong, and was corrected on 2026-12-18.**
@@ -60,7 +60,7 @@ The 155 references in the dated records under `audits/` and the one handoff are 
 its date.
 
 - names a criterion now MET: `a:779` `g:299` `m:308` `m:996`
-- names no criterion line: `m:1298` `m:374`
+- names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
 ## a CI run reading a test already written — 1
 
@@ -107,7 +107,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 108
+## a decision that is the owner's — 99
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
@@ -152,7 +152,6 @@ its date.
 - `axis-h-shipping-and-integrations.md:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment -- the DUTY half is done and proven ...
 - `axis-h-shipping-and-integrations.md:365` — noon listings are read into the product-mapping table so they can be linked -- **blocked by what noon publishes, which this criterion assumed away.** ...
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
-- `axis-h-shipping-and-integrations.md:716` — Conflicts among open pull requests and the proposed merge order are listed
 - `axis-i-marketing-policies-and-operations.md:113` — The topics Saudi apps already hold keep receiving messages
 - `axis-i-marketing-policies-and-operations.md:137` — An order with no storefront record is notified as the default Saudi storefront, exactly as today
 - `axis-i-marketing-policies-and-operations.md:140` — Amounts shown in a push
@@ -187,11 +186,6 @@ its date.
 - `axis-l-gcc-20-super-admin.md:332` — [GCC-20 AC5] Pausing a store leaves earlier orders, payment webhooks, refunds and support working
 - `axis-l-gcc-20-super-admin.md:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large refund and integration toggle each need ...
 - `axis-m-security-tests-and-deployment.md:24` — The ledger gives the CI of each head per job and the time it was read
-- `axis-m-security-tests-and-deployment.md:47` — Every stacked PR's base is recorded and merging bottom-up needs no conflict resolution
-- `axis-m-security-tests-and-deployment.md:48` — Every pair of open PRs that conflicts is listed with file and what to keep
-- `axis-m-security-tests-and-deployment.md:49` — Duplicated work is named so nothing is re-implemented
-- `axis-m-security-tests-and-deployment.md:50` — One order covers every PR of the three repositories and is a topological order of their bases
-- `axis-m-security-tests-and-deployment.md:52` — The legacy repository PRs #9-#16 and the customer-app PR #1 are mapped to what the current repositories contain
 - `axis-m-security-tests-and-deployment.md:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
 - `axis-m-security-tests-and-deployment.md:310` — An outcome is recorded where merges are decided
 - `axis-m-security-tests-and-deployment.md:313` — A PR that needs a review cannot be merged without it
@@ -207,15 +201,12 @@ its date.
 - `axis-m-security-tests-and-deployment.md:930` — Integrations (Torod, M5AZN, MyFatoorah, channels, Odoo) keep the Saudi account and currency default while another storefront uses its own
 - `axis-m-security-tests-and-deployment.md:946` — Every existing feature carries a class
 - `axis-m-security-tests-and-deployment.md:963` — A change reaches the server by the overlay path, not by hand
-- `axis-m-security-tests-and-deployment.md:1171` — PR pair conflicts are mapped
 - `axis-m-security-tests-and-deployment.md:1172` — A tested merge order covers the security set and the GCC chain together
 - `axis-m-security-tests-and-deployment.md:1193` — Test axes exist for the classes
 - `axis-m-security-tests-and-deployment.md:1259` — One register shows today's open questions with status and answer, and which entries the drafts close
 - `axis-m-security-tests-and-deployment.md:1303` — The lost verifiers finished and the checker is in the repository
 - `axis-m-security-tests-and-deployment.md:1387` — Each owner approval precedes the work it enables
 - `axis-m-security-tests-and-deployment.md:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
-- `axis-m-security-tests-and-deployment.md:1407` — CI state of all 99 open heads was read per head with sha7 on 2026-11-18
-- `axis-m-security-tests-and-deployment.md:1408` — Read, not re-run; the two re-runs are recorded
 - `axis-m-security-tests-and-deployment.md:1412` — A per-head CI table is published on GitHub and every head has a run
 
 ## a human reviewer (legal, accounting, translation) — 14

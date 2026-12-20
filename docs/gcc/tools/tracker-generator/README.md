@@ -9,9 +9,13 @@
 | | the published tracker | what the generator writes |
 |---|---:|---:|
 | requirements | 359 | 359 |
-| acceptance criteria | 1,775 | 1,753 |
+| acceptance criteria | 1,766 | 1,753 |
 | MET | 1,593 | 867 |
-| CODED | 105 | 377 |
+| CODED | 96 | 377 |
+| WITHDRAWN | 9 | 0 |
+
+The published count is 1,766 and not 1,775 because nine criteria are WITHDRAWN on the owner's decision of 2026-12-19: see
+[`../../DECISIONS.md`](../../DECISIONS.md). The generator knows nothing of that mark either.
 
 So it no longer reproduces the published files, byte for byte or otherwise: **it rolls the tracker back four weeks, and it does so silently.** The sentence that used to stand here said it reproduced them, which is how one session came to run it and have to restore 16 files.
 

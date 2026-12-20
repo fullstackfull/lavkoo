@@ -342,7 +342,7 @@ row: restate the criterion, or rule that the behaviour changes.
 | `i:660` | no order, payment or wallet top-up request leaves the app on a browse-only storefront | the five requests that DO leave are the four due payments of an order the customer ALREADY HAS and "order again", and each is deliberate: `axis-d` holds "Refund, cancel, due-payment, callback and status-check routes of placed orders do not carry the sale gate" as MET, so an app guard on those four would refuse precisely what the server allows and stop a customer settling money they already owe on an order placed before their market was paused; and reorder only refills the cart, where the gate this criterion's screen half proves with four killed mutations then applies. Measured in a test written to MEASURE the five, not to guard them | read the clause as the paths that START a sale, on the evidence that exists, and keep the measuring test as the record of the five. **Added 2026-12-18** |
 | `m:946` | every existing FEATURE carries a reuse class | what exists is a classification of **252 components in 17 subsystem tables**, re-counted on 2026-12-18 and guarded exactly (215 bare classes, 36 qualified, one deferred by name). Its own section 1 says it condenses about 400 annex rows, and the follow-up's 231 open coverage gaps are a figure in a dated report, not a live count. So "every" is a claim about the APPLICATION while the evidence is a classification of components, and no arithmetic over either document closes the gap | restate it to what the matrix covers -- every subsystem component is classified -- or name the enumeration of features the word requires, which is a fresh pass over the application and not a reading of this report. **Added 2026-12-19**, when the blocked list stopped filing it under `nothing of the kinds above`: read in full it waits on this ruling and on nothing else |
 
-### The nine criteria whose subject no longer exists -- withdraw them from the count, or restate them
+### ANSWERED 2026-12-19 — the nine criteria whose subject no longer exists are WITHDRAWN («ابدأ بالخمسة»)
 
 Nine acceptance criteria ask about a SET of open pull requests: the pairs that conflict and what to keep in each, the base every
 stacked pull request sits on, a topological merge order across the three repositories, the duplicated work to be named so nothing
@@ -363,9 +363,11 @@ true and would prove nothing: vacuous truth is not evidence, and marking them ME
 | B | **RESTATE them** to the world as it is -- "the open set, whatever its size, is recorded with its bases and conflicts" -- which `INTEGRATION_PR_STATE.md` and `MERGE_ORDER_BRANCHES.md` already generate, and then raise them on that generated evidence | honest, but it rewrites nine requirements to match what was built, which is the thing this programme has refused to do everywhere else |
 | C | **Leave them open** | the completion figure can never reach 100%, and every future reader re-derives why nine rows are stuck |
 
-It is a ruling about what the requirement means and what the denominator counts, so it is yours and not an engineering decision.
-Nothing was done to the nine beyond re-reading them and recording, on each, that their subject is still absent. **Added
-2026-12-19.**
+**ANSWERED on 2026-12-19: option A, as recommended.** The owner's «ابدأ بالخمسة» approved the five of
+[`OWNER_DECISIONS_AR.md`](OWNER_DECISIONS_AR.md) §8, of which this was one. All nine now carry the mark `[WITHDRAWN]` in the
+tracker, each with the reason on its own row, and the programme's denominator is **1,766**: code completion reads 1,689 of
+1,766 and proven-by-test 1,593 of 1,766. **The share rose because nine unmeetable rows left the count, not because anything was
+proved**, and the dashboard says so in those words where it states the figures. Recorded in [`DECISIONS.md`](DECISIONS.md).
 
 ---
 
