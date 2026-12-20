@@ -86,11 +86,13 @@ before it writes to it; the account must already be open or the movement is REFU
 **And the measured consequence of the answer is that it moved no mark.** Each of the five says, in its own words, that it is CODED for two
 reasons: `writes_for` ships empty, and listing a market needs the backfill rehearsed on a disposable copy of the real database with
 `wallet:reconcile` reporting zero unexplained — **which is precisely the authorisation the approval withheld**. So choosing option 2
-settled the DESIGN and unblocked nothing; one further word from the owner, authorising the rehearsal on a copy, is what moves these rows.
+settled the DESIGN and unblocked nothing. **That further word came on 2026-12-20** — «أصرّح بنسخة البيانات», the structure-and-data copy
+authorised — so these rows now wait on the rehearsal's report rather than on permission for it, and
+[`E01-REHEARSAL-RUNBOOK.md`](E01-REHEARSAL-RUNBOOK.md) is that rehearsal written out. Still no mark has moved, because nothing has been run.
 
 | the brief's id | the criterion today | mark | what it waits on now |
 |---|---|---|---|
-| E-26 | `e:28` a gateway top-up of legal entity X credits only entity X's wallet | CODED | the rehearsal authorisation, then a market listed |
+| E-26 | `e:28` a gateway top-up of legal entity X credits only entity X's wallet | CODED | **the rehearsal's REPORT** — its authorisation was given on 2026-12-20 — and then, separately, a market listed |
 | E-46 | `e:48` points earned on a KW order leave the SA points balance unchanged | CODED | the same |
 | E-47 | `e:49` converting KW points credits only the KW wallet at the KW exchange rate | CODED | the same |
 | E-352 | `e:377` the reward is credited to the wallet of the market where the order was placed | CODED | the same |

@@ -77,18 +77,19 @@ authorise the backfill on real data**. Measured against the plan below on 2026-1
 
 | step | state |
 |---|---|
-| 1. owner authorises a structure-and-data copy of the real database | **NOT GIVEN.** The approval of option 2 says so in as many words, so steps 1 to 3 have not happened and nothing has touched real data |
-| 2. `wallet:reconcile` on the copy | not started — there is no copy |
-| 3. `wallet:backfill-market-accounts --market=SA` on the copy | not started — the command refuses to run unless the reconciler reports zero unexplained |
+| 1. owner authorises a structure-and-data copy of the real database | **GIVEN, 2026-12-20** («أصرّح بنسخة البيانات», recorded in [`DECISIONS.md`](DECISIONS.md)). The approval of option 2 had explicitly withheld it; it is now the owner's word, and [`E01-REHEARSAL-RUNBOOK.md`](E01-REHEARSAL-RUNBOOK.md) is the rehearsal written out for an operator with a shell. **A session cannot take the copy**: no route to a production host, no credential it should hold, and real financial records must not land in an ephemeral container |
+| 2. `wallet:reconcile` on the copy | **authorised, not yet run.** Read-only; must return zero unexplained or this stops |
+| 3. `wallet:backfill-market-accounts --market=SA` on the copy | **authorised, not yet run.** Dry first, then `--write`; the command refuses to write unless the reconciler reports zero unexplained, running that proof itself |
 | 4. **add the write guard** option 2 needs and does not have | **DONE, and it was already done when this brief was being read as current.** `app/Services/Wallet/MarketBalanceAuthority.php` is the authority, and it enforces all three rules of `writes_for` in code rather than trusting the configuration — a market reads its own account before it writes to it, the account must already be open or the movement is REFUSED and logged, and the mirror stands down for a listed market. Driven by `MarketWritesToItsOwnAccountTest`, `EveryWalletWriterWritesToTheMarketsAccountTest` and `MarketPointsStayInTheirMarketTest`. Shipped OFF: `writes_for` is empty |
-| 5. switch reads for one market on the copy | not started — step 1 |
-| 6. switch writes for the same market on the copy, on MySQL 8 and MariaDB | not started — step 1. (The behaviour is driven on both engines in CI, but on a world the tests build, which is not the same thing as a copy of real data) |
+| 5. switch reads for one market on the copy | **authorised, not yet run.** The figures must be the same as before the switch |
+| 6. switch writes for the same market on the copy, on MySQL 8 and MariaDB | **authorised, not yet run.** (The behaviour is driven on both engines in CI, but on a world the tests build, which is not the same thing as a copy of real data) |
 | 7. the first real market, as a separate owner decision | not started, and **Saudi Arabia is switched over last, or never** |
 
-**So the one step a session could take was step 4, and it is taken.** Everything else is behind step 1, which is an authorisation and not
-a task. The five criteria that read CODED and the one that reads MISSING each say, in their own words, that they wait on exactly that
-authorisation — see [`OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`](OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md) for the row-by-row table.
-**Choosing option 2 therefore moved no mark**, and saying otherwise would be the arithmetic this programme refuses.
+**The one step a session could take was step 4, and it is taken.** Everything else was behind step 1, which was an authorisation and not
+a task — **and the owner gave it on 2026-12-20**. So what the six criteria wait on is no longer permission but the rehearsal's REPORT; see
+[`OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`](OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md) for the row-by-row table and
+[`E01-REHEARSAL-RUNBOOK.md`](E01-REHEARSAL-RUNBOOK.md) for what an operator runs. **Neither choosing option 2 nor authorising the copy
+moved a mark**, and saying otherwise would be the arithmetic this programme refuses.
 
 ---
 

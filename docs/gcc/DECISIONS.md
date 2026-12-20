@@ -285,3 +285,37 @@ employee's permissions (**who may do everything else**). Neither needs to be on 
 are reversible only by somebody who still has access.
 
 Until a row is ticked the API stays as measured: reads, plus the operator's own session and device.
+
+---
+
+## 2026-12-20 — Owner decision: the structure-and-data copy is authorised («أصرّح بنسخة البيانات»)
+
+Put to the owner as the one word that would turn E-01's six criteria from *waiting on him* into work; he answered
+**«أصرّح بنسخة البيانات»**. This is **step 1** of the transition plan in
+[`OPEN-E01-DECISION-BRIEF.md`](OPEN-E01-DECISION-BRIEF.md), and it was the step every one of the six was stopped at.
+
+| | |
+|---|---|
+| **Authorised** | A structure-and-data copy of the real database onto a disposable host, and, **on that copy only**, the reconciliation (step 2), the backfill rehearsal dry-then-write (step 3), the read switch for one market (step 5) and the write switch for the same market (step 6) |
+| **NOT authorised, and unchanged** | **Step 7** — listing a real market in `writes_for` so real balances move. It is a separate decision, it comes after the rehearsal reports, and **Saudi Arabia is switched over last, or never** |
+| **Also unchanged** | No deployment, no migration on production, no real payment, and the column stays maintained as the SUM of the accounts for as long as any market is listed |
+
+**This session cannot take the copy, and the runbook says so first rather than last.** Three reasons, each sufficient:
+the session's network reaches no production database host, and widening its allowlist for a rehearsal is not a thing to
+do; a production credential handed to a session exists in one more place than it did; and real customer financial
+records must not land in an ephemeral container, which would be an export of production data in all but name and needs
+its own approval separately from this one. So the act is an operator's.
+
+**What was written instead:** [`E01-REHEARSAL-RUNBOOK.md`](E01-REHEARSAL-RUNBOOK.md) — the runbook for a person with a
+shell, with the exact commands, the figure each step must report before the next starts, the way back per step, and the
+two guards that make a mistake hard: every command takes **`--expect-database=`**, which refuses to run unless the
+connected database has exactly the name given, and **`wallet:backfill-market-accounts` refuses to write unless the
+balances reconcile with nothing unexplained**, running that proof itself rather than trusting a flag.
+
+**The runbook names the one way the rehearsal can lie**: `--explained=<file>` takes user ids whose difference an
+operator has investigated, and an id put in that file without evidence turns the gate into a formality. It is written
+there in those words.
+
+**No mark moves on this decision either.** `e:28`, `e:48`, `e:49`, `e:377` and `e:438` stay CODED and `e:375` stays
+MISSING. What they waited on was *permission for the rehearsal*; now they wait on *the rehearsal's report*, which is a
+different sentence and not a smaller one. The rows are updated to say exactly that.
