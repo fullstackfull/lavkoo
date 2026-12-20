@@ -646,3 +646,97 @@ seller's catalogue later must be classified, and a new delegated power can neith
 **Nothing turns the switch on, and no screen of the seller app or the vendor panel mentions the requirement.** With the switch off — which is how this
 ships — a staff member who is refused nothing sees nothing new, and there is nothing to explain to them. Wiring a refusal message that names the
 platform's decision is a change to what a seller is TOLD, and it belongs with the decision to turn the switch on in a market, which is the owner's.
+
+---
+
+## 2026-12-20 — The owner DELEGATED list C, and the first three money rulings under it
+
+The owner's instruction of 2026-12-20 («قرار المالك — تفويض قرارات القائمة C»): decide list C myself, implement each one's code
+half, record each here with four things, prefer the option least harmful if wrong, ship new behaviour behind a switch that is off,
+leave Saudi behaviour alone, and DECIDE-BUT-NOT-EXECUTE anything needing production data, a live migration, country activation, an
+app store, real payments, key rotation or a weakened security gate.
+
+**The count he asked me to check.** 102 = 88 + 14 is right as `WHAT-WAITS-ON-SOMEONE-ELSE.md` classifies. Two corrections: the
+number of DECISIONS is **54**, not 88 (`WHAT-EACH-OWNER-DECISION-UNBLOCKS.md` maps the 88 criteria onto 54 questions), and the
+criteria his rulings gate is **97**, not 88 — nine more (`d:238`, `e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `g:341`, `j:426`,
+`k:318`) are filed under another class while waiting on a decision first. Both pages say so in their own words.
+
+**A tension in the delegation itself, resolved in favour of his rule 3, and it applies to all three rulings below.** His point 1
+says implement the code half; his point 3 says ship new behaviour off and leave Saudi behaviour as it is. For this whole class the
+code half is ALREADY BUILT and dormant behind a named setting — so "implement" has nothing left to write, and the only remaining
+act is to turn the setting on. For each of the three, turning it on **changes what a Saudi customer is paid or what a Saudi
+shipment is stamped with**. So: the ruling is recorded and binding, the setting stays at its shipped default, and the one-line step
+that adopts it is written out exactly. **Each criterion therefore stays not-MET**, because MET means the behaviour is in force, and
+putting it in force is the part his own rules reserve to him. Saying the criteria moved would be false.
+
+### Financial decision 1 — what a loyalty point is worth (E-14, findings LF-1 and LF-2)
+
+**The option taken: A, `one_dollar_per_rate`.** `rate` points buy one US dollar's worth of wallet money, on every client.
+
+**The option refused, and why.** B (`one_unit_in_force_per_rate`, the website's reading) is refused on the platform's own evidence,
+not on taste: the admin field is labelled "Equivalent Points Needed to Redeem {amount of 1 USD in the default currency}", so the
+number an operator types already means points-per-dollar, and it is the WEBSITE that does not do what the setting says. B would also
+mean that every customer who converted in the app was over-credited, and clawing wallet money back from a customer is not something
+this track would do. C (a new per-market point value) is the right answer for six markets and is refused only FOR NOW: it needs a
+per-market setting, a migration, and a stated rule for points already earned — and a migration over live rows is outside what I may
+execute. C is recorded as A's successor, not as a rejected idea.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.loyalty.point_value` stays `as_each_path_does_today`, so the apps keep
+the app formula and the website keeps its own, to the digit, and `PointsToWalletFormulaCharacterizationTest` still measures the same
+two figures. Saudi behaviour is untouched.
+
+**The executable step, written and NOT executed.** Set `GCC_LOYALTY_POINT_VALUE=one_dollar_per_rate`. On a Saudi store the website
+then credits 3.75× what it credits today for the same points — which is the promise the admin's own label makes. Adopting it also
+means flipping the two characterization figures on purpose in the same change, and deciding separately whether to back-credit the
+customers who converted on the website at a quarter of the label (`wallet_transactions` where `transaction_type = 'loyalty_point'`
+holds the rows to compute it). That back-credit is a money movement over production rows: his point 4, recorded and not done.
+
+**How to reverse it.** Set the value back to `as_each_path_does_today`; an unrecognised value also reads as today's behaviour, so a
+typo cannot move money. To take B instead, `one_unit_in_force_per_rate`.
+
+### Financial decision 2 — which currency a courier is paid in for a non-Saudi order (C-15, finding E11-F02)
+
+**The option taken: B, `the_orders_market`.** A shipment is stamped with the currency the customer was charged in, from the order's
+own storefront snapshot.
+
+**The option refused, and why.** A (one configured currency for every provider) is refused because it books a Kuwaiti customer's
+dinars as riyals, so every reconciliation carries an exchange difference somebody must absorb and the courier's own invoice will not
+match the figure the platform sent. C (a currency per provider account) is the most faithful to how courier contracts are written
+and is refused only for now: it is the only option that handles one provider operating across two markets in one currency, and no
+such provider exists yet — it is recorded as B's successor for the day one does.
+
+**What changes in behaviour: nothing, as this ships.** `fulfillment.settlement_currency` stays `as_configured_today`. Saudi
+behaviour is untouched, and the decimals half of this question — a halala for a riyal, a fils for the dinar and the rial, the third
+decimal carried end to end — is already landed and needed no decision (`FulfillmentMoneyThreeDecimalsTest`).
+
+**The executable step, written and NOT executed.** Set `FULFILLMENT_SETTLEMENT_CURRENCY=the_orders_market`, and then two more
+things, because the stamp alone is not enough: make `ProviderCurrency` convert per order, and give each provider account the list of
+currencies it settles in. Until both exist, a shipment whose stamp is not the currency its figures were converted into is HELD by
+the existing `hold_currency_unconvertible` rather than sent — which is correct, because a right label over a wrong figure is worse
+than no shipment when that figure is the cash a courier collects. Enabling any non-Saudi provider account is separately the owner's.
+
+**How to reverse it.** Set the value back to `as_configured_today`; an unrecognised value reads as the default.
+
+### Financial decision 3 — whether an admin-cancelled wallet-paid order refunds itself (E-13, finding E04-F10)
+
+**The option taken: C, `wallet_payments_only`.** A cancellation refunds automatically where the money came from the wallet, and by
+hand where it has to go back the way it came in.
+
+**The option refused, and why.** A (every paid cancellation refunds itself) is refused because it would have an operator's click
+send money back down a card or gateway path, where a refund has to travel the way the payment arrived; that is not a wallet credit
+and should not be triggered by the same button. B (keep it manual, show an outstanding debit and a report) is the safest change and
+is refused on the customer's side of the ledger: it leaves money the platform is holding for a cancelled order sitting there until
+somebody reads a report, and a forgotten refund stays forgotten. C is also the least harmful if wrong, which is his rule 3: undoing
+a wrong automatic WALLET credit is a wallet adjustment, where undoing a wrong automatic card refund is a chargeback.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.refunds.when_a_cancellation_refunds_the_wallet` stays
+`manual_as_today`, so only a POS sale paid with the wallet refunds itself, exactly as now, and the test that pins that pair still
+passes.
+
+**The executable step, written and NOT executed.** Set `GCC_CANCELLATION_REFUNDS_THE_WALLET=wallet_payments_only`, and with it three
+things the register already names as part of adopting any option: the audit line naming the operator who cancelled, a race test
+beside the POS one, and a ruling on orders already cancelled and never refunded — that last being a money movement over production
+rows, so his point 4 again: recorded, not done.
+
+**How to reverse it.** Set the value back to `manual_as_today`; an unrecognised value reads as today's behaviour. To take A instead,
+`every_paid_cancellation`.

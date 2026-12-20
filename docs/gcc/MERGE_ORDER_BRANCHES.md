@@ -11,7 +11,7 @@ way about. The index holds one open. That is the STORED index, `docs/gcc/tools/t
 `fetch_lavkoo_pulls.py` -- on 2026-12-18 it was ten days old and called 46 open that the remote had already closed. Run that fetcher's
 `--check` before reading the figure, and see `PR_LEDGER.md`, which counts from the same index.)
 
-- Base: `origin/main` at `1684e835`, read at **2026-12-20 23:17 UTC**.
+- Base: `origin/main` at `1684e835`, read at **2026-12-20 23:26 UTC**.
 - **83** branches are ahead of it; **75** of those are already contained in another one and are not merges anybody has to do; **8** remain.
 - Of those, **2** merge into the base cleanly today.
 - **Merging is not this round's to do.** This says what the merges are and where they collide; the owner decides whether any of them happens.
@@ -26,7 +26,7 @@ Largest first, which is also container-first: a round's integration branch norma
 | `gcc/r14-a-top-up-credits-what-was-paid` | `b518b047` | 1171 | 278 files collide | `.env.example`, `.github/workflows/ci.yml`, `.gitignore`, `app/Http/Controllers/Admin/Customer/CustomerWalletController.php`, `app/Http/Controllers/Admin/Marketplace/PaymentRoutingController.php`, `app/Http/Controllers/Admin/Notification/NotificationController.php`, `app/Http/Controllers/Admin/Order/OrderController.php`, `app/Http/Controllers/Admin/Order/RefundController.php` … |
 | `gcc/r3-egbf-history` | `1862463b` | 383 | 243 files collide | `.github/workflows/ci.yml`, `app/Console/Commands/PlatformAdminGrantCommand.php`, `app/Console/Commands/StorefrontLifecycleCommand.php`, `app/Http/Controllers/Admin/Customer/CustomerWalletController.php`, `app/Http/Controllers/Admin/Marketplace/PaymentRoutingController.php`, `app/Http/Controllers/Admin/Notification/NotificationController.php`, `app/Http/Controllers/Admin/Order/OrderController.php`, `app/Http/Controllers/Admin/POS/POSOrderController.php` … |
 | `gcc/r2-hac-history` | `9558f4e4` | 336 | 232 files collide | `.github/workflows/ci-quick.yml`, `.github/workflows/ci.yml`, `app/Console/Commands/PlatformAdminGrantCommand.php`, `app/Http/Controllers/Admin/Customer/CustomerWalletController.php`, `app/Http/Controllers/Admin/Marketplace/PaymentRoutingController.php`, `app/Http/Controllers/Admin/Notification/NotificationController.php`, `app/Http/Controllers/Admin/Order/OrderController.php`, `app/Http/Controllers/Admin/POS/POSOrderController.php` … |
-| `claude/r23-citations-and-the-blocked-list-grouping` | `48e7b512` | 127 | merges cleanly |  |
+| `claude/r23-citations-and-the-blocked-list-grouping` | `910091be` | 128 | merges cleanly |  |
 | `gcc/r16-integration` | `0ccd50c1` | 4 | 4 files collide | `resources/lang/ae/new-messages.php`, `resources/lang/en/new-messages.php`, `resources/lang/es/new-messages.php`, `resources/lang/sa/new-messages.php` |
 | `gcc/r15-on-main` | `eea5897a` | 3 | 42 files collide | `.github/workflows/ci.yml`, `app/Http/Controllers/Admin/Order/RefundController.php`, `app/Http/Controllers/Admin/POS/POSOrderController.php`, `app/Http/Controllers/RestAPI/v3/seller/CouponController.php`, `app/Http/Controllers/Vendor/CustomerController.php`, `app/Http/Controllers/Vendor/Order/OrderController.php`, `app/Http/Controllers/Vendor/POS/POSOrderController.php`, `app/Http/Controllers/Web/UserLoyaltyController.php` … |
 | `claude/r22-merge-record` | `b26d3d57` | 2 | merges cleanly |  |

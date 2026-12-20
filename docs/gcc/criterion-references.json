@@ -2,6 +2,7 @@
     "prefix_length": 60,
     "references": {
         "docs/gcc/DECISIONS.md": {
+            "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",
             "e:375": "One reward is one amount on a multi-currency store (10.0 aga",
@@ -10,8 +11,11 @@
             "e:48": "Points earned on a KW order leave the SA points balance unch",
             "e:49": "Converting KW points credits only the KW wallet at the KW ex",
             "f:47": "A publish in AE does not clear SA's cached theme, and does n",
+            "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
             "i:660": "The cart and checkout screens show the notice and disable Pr",
             "i:683": "Every change made through the panel is permission-gated and ",
+            "j:426": "Points are earned in the storefront the order was placed in,",
+            "k:318": "The shipped version clears the live published minimum, so lo",
             "m:1412": "A per-head CI table is published on GitHub and every open he",
             "m:541": "Promotions, storefront content, vendors, reviews, marketplac",
             "m:946": "Every subsystem component of the reuse matrix carries a clas",
