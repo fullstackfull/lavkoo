@@ -12,6 +12,7 @@ use App\Services\Coupon\CouponFigures;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Utils\Convert;
+use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
@@ -104,6 +105,10 @@ class CouponController extends Controller
             return response()->json(['message' => translate($refusal)], 403);
         }
 
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
+        }
+
         $coupon = new Coupon();
         $coupon->added_by = 'seller';
         $coupon->coupon_type = $request->coupon_type;
@@ -173,6 +178,11 @@ class CouponController extends Controller
         if (!$coupon) {
             return response()->json(['message' => translate('coupon_not_found')], 403);
         }
+
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
+        }
+
         $coupon->coupon_type = $request->coupon_type;
         $coupon->title = $request->title;
         $coupon->code = $request->code;

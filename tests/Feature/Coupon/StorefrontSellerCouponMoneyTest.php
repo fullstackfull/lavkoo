@@ -53,6 +53,13 @@ class StorefrontSellerCouponMoneyTest extends TestCase
         DB::table('currencies')->insert([
             'id' => 2, 'name' => 'Kuwaiti Dinar', 'code' => 'KWD', 'symbol' => 'KD', 'exchange_rate' => 1, 'status' => 1,
         ]);
+        // `BuildsCouponOwnershipWorld` seeds row 1 as SAR, so this world held no USD row and `Convert::usd()` invented a dollar rate of
+        // 1 through its `?? 1`. Every figure asserted below is that arithmetic and is unchanged by putting the shipped row back at 1 --
+        // the factor stays RIYAL_RATE / 1 -- but the store becomes one the platform offers rather than one whose dollar rate nothing
+        // declares, which {@see \App\Services\Money\TheStoresExchangeRate} refuses.
+        DB::table('currencies')->insert([
+            'id' => 3, 'name' => 'US Dollar', 'code' => 'USD', 'symbol' => '$', 'exchange_rate' => 1, 'status' => 1,
+        ]);
         DB::table('business_settings')->where('type', 'currency_model')->update(['value' => json_encode('multi_currency')]);
         DB::table('currencies')->where('id', 1)->update(['exchange_rate' => self::RIYAL_RATE]);
 

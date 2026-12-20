@@ -12,6 +12,7 @@ use App\Rules\DisallowedExtension;
 use App\Rules\StoredFileNames;
 use App\Services\DigitalProductFileService;
 use App\Utils\Convert;
+use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Helpers;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\ImageManager;
@@ -318,6 +319,10 @@ class ProductController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
         }
 
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
+        }
+
         $variants = app(TheVariantsASellerFormPosts::class)->variantsPostedFor(
             request: $request,
             colors: $request->colors,
@@ -585,6 +590,10 @@ class ProductController extends Controller
         // is the same refusal; it is only produced before the figures are added up instead of after.
         if ($validator->errors()->count() > 0) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
+        if (!TheStoresExchangeRate::isUsable()) {
+            return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
 
         $variants = app(TheVariantsASellerFormPosts::class)->variantsPostedFor(
