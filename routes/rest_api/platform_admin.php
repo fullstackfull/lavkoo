@@ -17,6 +17,7 @@ use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ProductController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ReportController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ReturnController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SessionController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\StockReviewController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SupportIssueController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\VendorController;
 use Illuminate\Support\Facades\Route;
@@ -88,5 +89,7 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         */
         Route::get('support-issues', [SupportIssueController::class, 'index'])->middleware(['platform_admin_can:support_assignment', 'platform_admin_level:2'])->name('support_issues.view');
         Route::post('support-issues/{id}/assignee', [SupportIssueController::class, 'assign'])->whereNumber('id')->middleware(['platform_admin_can:support_assignment', 'platform_admin_level:2', 'platform_admin_step_up'])->name('support_issues.assign');
+        Route::get('stock-reviews', [StockReviewController::class, 'index'])->middleware(['platform_admin_can:stock_reviews', 'platform_admin_level:2'])->name('stock_reviews.view');
+        Route::post('stock-reviews', [StockReviewController::class, 'ask'])->middleware(['platform_admin_can:stock_reviews', 'platform_admin_level:2', 'platform_admin_step_up'])->name('stock_reviews.ask');
     });
 });

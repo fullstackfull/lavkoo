@@ -4,6 +4,7 @@ namespace Tests\Feature\PlatformAdmin;
 
 use App\Enums\PlatformAdmin\MfaMethod;
 use App\Models\PlatformAdminGrant;
+use App\Services\PlatformAdmin\PlatformStockReviews;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\SeedsPlatformMarketData;
@@ -106,6 +107,26 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $this->seedMarketScenario();
         $this->registerTheLegalEntities();
         $this->raiseOneSupportIssue();
+        $this->askOneStockReview();
+    }
+
+    /**
+     * One stock review of the Saudi market, so that the fixture of that read holds a ROW: the shape of an ask is what a shell has to learn, and an
+     * empty list teaches it nothing. The market that holds none renders the empty list beside it.
+     */
+    private function askOneStockReview(): void
+    {
+        DB::table(PlatformStockReviews::TABLE)->insert([
+            'product_id' => 1,
+            'seller_id' => 10,
+            'storefront_country' => self::SAUDI,
+            'legal_entity_id' => null,
+            'requested_by' => 4,
+            'requested_at' => '2026-11-12 08:00:00',
+            'note' => 'Two customers say this is out of stock',
+            'created_at' => '2026-11-12 08:00:00',
+            'updated_at' => '2026-11-12 08:00:00',
+        ]);
     }
 
     /**
@@ -318,6 +339,8 @@ class ContractFixturesTest extends PlatformAdminTestCase
         // fixtures are built from these files, so an answer the shell has to read is held to the bytes the server actually sends.
         $reads['support_issues_sa'] = '/support-issues?market=' . self::SAUDI;
         $reads['support_issues_' . strtolower(self::EMPTY_MARKET)] = '/support-issues?market=' . self::EMPTY_MARKET;
+        $reads['stock_reviews_sa'] = '/stock-reviews?market=' . self::SAUDI;
+        $reads['stock_reviews_' . strtolower(self::EMPTY_MARKET)] = '/stock-reviews?market=' . self::EMPTY_MARKET;
 
         foreach (['orders', 'returns', 'products', 'inventory', 'sellers', 'logistics', 'configuration', 'reports'] as $read) {
             $reads[$read . '_sa'] = '/' . $read . '?market=' . self::SAUDI;

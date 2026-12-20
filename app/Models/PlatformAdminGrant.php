@@ -42,7 +42,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
-        self::CAPABILITY_SUPPORT_ASSIGNMENT,
+        self::CAPABILITY_SUPPORT_ASSIGNMENT, self::CAPABILITY_STOCK_REVIEWS,
     ];
 
     /** Operational health: payment attempts that never came back, and integrations that have stopped syncing (L-09). */
@@ -130,6 +130,14 @@ class PlatformAdminGrant extends Model
 
 
     /**
+     * Asking a seller to review the stock of one of their products (GCC-20 level 2, L2-2).
+     *
+     * A REQUEST and never a write of stock, so it is not folded into `products` or `inventory`: an operator trusted to READ a market's shelves has not
+     * thereby been trusted to write to its sellers about them, and the two are different trusts even though the rows are the same rows.
+     */
+    public const CAPABILITY_STOCK_REVIEWS = 'stock_reviews';
+
+    /**
      * The capabilities that are an ACT of daily operations rather than a read (GCC-20 level 2), in the order of {@see CAPABILITIES}.
      *
      * A list and not a naming convention, because the property worth having is checkable: every key here is in {@see NOT_GIVEN_BY_DEFAULT}, and every
@@ -140,7 +148,7 @@ class PlatformAdminGrant extends Model
      * are not built yet, and their keys are not here: a capability that gates no route is a grant nobody can use for anything, which is dead code of
      * the worst kind -- it reads as a power that exists. `CapabilitiesTest` fails on any key that gates nothing, which is what keeps that true.
      */
-    public const CAPABILITIES_OF_DAILY_OPERATIONS = [self::CAPABILITY_SUPPORT_ASSIGNMENT];
+    public const CAPABILITIES_OF_DAILY_OPERATIONS = [self::CAPABILITY_SUPPORT_ASSIGNMENT, self::CAPABILITY_STOCK_REVIEWS];
 
     /**
      * Capabilities a grant has only when it NAMES them.

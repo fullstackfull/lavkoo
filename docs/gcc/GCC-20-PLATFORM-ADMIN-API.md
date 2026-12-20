@@ -860,7 +860,7 @@ page, at most 100, and the page number is at most 1000. The **platform owner rea
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
 `auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
-`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
 
@@ -893,6 +893,25 @@ Three refusals besides the three above: `404 support_issue_not_found` for an iss
 for an employee who does not exist or whose account is switched off (one answer for both, so a list of ids cannot be sorted into "exists" and "does not" from a phone); and `422 assignee_not_in_market` for an
 employee whose own country scope does not include the issue's market — **so one market's work cannot be put on another market's employee by an operator who may see both.** It writes who, when and by whom, and
 nothing else. Until the migration that gives an issue a market has run, every one of these answers `503 support_issues_not_migrated`, as the API's own gate answers before its tables exist.
+
+### `GET /stock-reviews?market=SA&page=&per_page=`, `POST /stock-reviews`
+
+Capability `stock_reviews`. ONE market for the read (`market`, required; `all` is `422 one_market_only`); the ask sends no market at all.
+
+`{"data": [{"id", "product_id", "seller_id", "market", "legal_entity_id", "requested_by", "requested_at", "note", "open", "closed_at"}], "meta": {"scope", "market", "generated_at", "page", "per_page", "total", "has_more"}}`.
+Open asks first, newest first within each, at most 50 to a page. **Nothing of the stock itself is in it**: what the shelf says is the seller's answer and
+is read through `inventory` and `products`, each behind its own capability.
+
+`POST /stock-reviews` takes `product_id` and optionally a `note` of at most 2000 characters, and answers
+`{"data": {"id", "product_id", "seller_id", "market", "legal_entity_id"}}`. **It writes no stock** -- not `products.current_stock`, not a variation, not
+a hold, not a pool: the row records that the platform asked, and the seller still decides. The market and the company are COPIED from the product onto
+the row, because a product may be moved to another market afterwards and the ask was made about the market it was in.
+
+Its refusals, besides the three the class carries: `404 product_not_found`; `403 market_not_allowed` for a product of a market this operator may not
+see; `422 product_has_no_seller` for an in-house product, a pending or deleted shop, or a seller id that names nobody -- **one answer for all four**, so
+the state of a particular shop cannot be read off a phone; and `409 stock_review_already_open`. That last is **this action's rate limit**, and it is
+stricter than a count per hour: one open ask per product stands until somebody closes it, whoever asks, which needs no clock and cannot be released by
+emptying a cache. Until the migration that holds the asks has run, both routes answer `503 stock_reviews_not_migrated`.
 
 ## 6. How a figure is put in a market, and what the schema cannot say
 

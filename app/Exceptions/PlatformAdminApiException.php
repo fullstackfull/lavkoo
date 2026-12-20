@@ -109,6 +109,44 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         return new self(errorCode: 'assignee_not_available', message: 'That employee cannot be given work.', status: 422);
     }
 
+    /** The product a request named is not there at all (L2-2). */
+    public static function productNotFound(): self
+    {
+        return new self(errorCode: 'product_not_found', message: 'No such product.', status: 404);
+    }
+
+    /**
+     * The product is not a seller's, or its seller is no longer a shop, so there is nobody to ask (L2-2).
+     *
+     * One message for all of it, because the answer to the operator is the same -- nobody can be asked about this product -- and telling a caller which
+     * of the three it is would let the state of a particular shop be read off a phone.
+     */
+    public static function productHasNoSeller(): self
+    {
+        return new self(errorCode: 'product_has_no_seller', message: 'That product has no seller to ask.', status: 422);
+    }
+
+    /**
+     * A stock review of that product is already open, and one is as many as may be (L2-2).
+     *
+     * 409 and not 429: nothing is throttled and no waiting will change it. The ask stands until somebody closes it, and asking again over the top of it
+     * would be the platform writing to a seller twice about one shelf.
+     */
+    public static function stockReviewAlreadyOpen(): self
+    {
+        return new self(errorCode: 'stock_review_already_open', message: 'A stock review of that product is already open.', status: 409);
+    }
+
+    /** The migration that holds the stock reviews has not run on this host (L2-2). */
+    public static function stockReviewsNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'stock_reviews_not_migrated',
+            message: 'Stock reviews are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
     /** The employee is restricted to markets that do not include the issue's, so the issue is not theirs to take (L2-1). */
     public static function assigneeNotInMarket(string $market): self
     {

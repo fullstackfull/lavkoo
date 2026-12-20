@@ -459,5 +459,39 @@ issue it renders was raised with a customer and a message and neither member is 
 
 ### What is NOT done
 
-L2-2 to L2-6 are not built. Their capability keys are deliberately absent. The seller-facing half of L2-2 (a seller seeing the stock review asked of
+L2-3 to L2-6 are not built. Their capability keys are deliberately absent. The seller-facing half of L2-2 (a seller seeing the stock review asked of
 them) is a separate piece and is not in the owner's instruction, which asks for the Super Admin screens.
+
+## 2026-12-20 — GCC-20 level 2, slice L2-2: a seller is ASKED to review the stock of one product
+
+`GET platform-admin/v1/stock-reviews?market=` and `POST platform-admin/v1/stock-reviews`, gated `platform_admin_can:stock_reviews` → `platform_admin_level:2`
+→ `platform_admin_step_up` on the write, with the screen `platform_admin_stock_reviews_screen.dart` behind the same capability and the same level class.
+
+**IT WRITES NO STOCK.** The act inserts one row of `platform_stock_reviews` — the product, the seller it is asked of, the market, the company, who asked,
+when, and an optional note — and `DailyOperationsStockReviewsTest::test_asking_writes_no_stock_and_touches_no_product_row_at_all` holds the catalogue and
+the sellers byte for byte across it. The seller still decides: nothing in the platform's hands changes a figure the seller owns.
+
+### The engineering calls this slice settled
+
+1. **The rate limit is the open request itself, not a clock.** A second ask for a product whose last ask is still open is refused `409`. A per-minute
+   limiter would let a market be asked the same question twenty times in twenty minutes; one open question per product is the limit the row can
+   enforce by itself, with no state outside the table, and it is the limit a seller experiences.
+2. **One answer for every product that has no seller to ask.** In-house, pending, deleted and absent all answer `422 product_has_no_seller`. A platform
+   operator asking after a product they may see learns that it cannot be asked, and learns nothing about a shop's standing from the shape of the refusal.
+3. **The company is read where the installation records one, and recorded as absent where it does not.** `products.legal_entity_id` arrives in a migration
+   of its own, so `PlatformStockReviews` asks `Schema::hasColumn` once and writes `null` where the column is not there. A row that cannot name a company
+   says so rather than guessing one from the market.
+4. **Nothing closes an ask, and that is said rather than hidden.** `closed_at` and `closed_by` are written by no route in this slice, so in practice the
+   open-request limit is permanent until either the seller's own surface or an operator's close action exists. Both are outside this instruction.
+
+### The guard that had to be told the truth, not relaxed
+
+`ReverseIsolationTest::test_the_platform_code_never_reaches_for_a_seller_credential_or_the_session_guards` forbade the spellings `Seller` and `seller_`
+in every file of the area, and the ask names the seller it is for. The spellings were never the property the test is named for: the area has read a
+seller's own data without either of them since long before any write level — `PlatformMarketFigures::sellersOfMarket()` joins `sellers` and takes
+`sellers.status` and `sellers.stock_limit`, `VendorController` answers a market's shops from it, `PlatformMarketOperations` answers a market's shop
+principals — and the test was green over all of it, because `leftJoin('sellers', ...)` carries no capital S and no underscore. What the two spellings
+DID hide is that `password` was never on the list, so a file of the area could have read it straight off the sellers table and nothing would have said
+so. So the spellings are replaced by the thing itself: the session guards stay named, the seller's own classes and guard are named, and a second walk,
+`test_a_platform_file_that_reads_the_sellers_table_names_no_credential_of_one`, asserts both that no reader of that table names a credential column of
+one and that the readers are exactly the two files that say what they read it for. The guard bites strictly more after the change than before.

@@ -31,7 +31,8 @@
                 "sellers",
                 "logistics",
                 "configuration",
-                "support_assignment"
+                "support_assignment",
+                "stock_reviews"
             ],
             "grant_expires_at": null,
             "mfa": {

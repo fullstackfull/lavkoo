@@ -60,7 +60,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
      * by default, `platform_admin_level:2`, and a second factor proved minutes before the request. A route that writes and is on NEITHER list fails
      * this file -- which is what makes a seventh act of level 2, or any act of level 3, a change somebody has to make on purpose.
      */
-    private const ACTS_OF_DAILY_OPERATIONS = ['platform_admin.support_issues.assign'];
+    private const ACTS_OF_DAILY_OPERATIONS = ['platform_admin.support_issues.assign', 'platform_admin.stock_reviews.ask'];
 
     /** The reads that are of ONE market and refuse "every market at once", so the walk below asks each for a market it may see. */
     /**

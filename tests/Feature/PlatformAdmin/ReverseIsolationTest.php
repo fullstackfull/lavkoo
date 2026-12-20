@@ -25,6 +25,42 @@ class ReverseIsolationTest extends PlatformAdminTestCase
     use LoadsPassportKeys;
     use RestoresLanguageFiles;
 
+    /**
+     * What no file of the area may carry at all: a door into somebody else's session, and a seller's own class.
+     *
+     * `Seller` and `seller_` were on this list and are not the property this test is named for. They are two spellings, and the area has
+     * read a seller's own data without either of them since long before any of the write levels: PlatformMarketFigures::sellersOfMarket()
+     * joins `sellers` and takes `sellers.status` and `sellers.stock_limit`, VendorController answers a market's shops from it, and
+     * PlatformMarketOperations answers a market's shop principals. This test was green over all of that, because `leftJoin('sellers', ...)`
+     * carries no capital S and no underscore. What the two spellings DID hide is that `password` was never on this list, so a file of the
+     * area could have read it straight off the sellers table and nothing here would have said so. The spellings therefore go; the
+     * credential is named instead, bound to the sellers table in the walk below because the platform admin's OWN password is this area's
+     * business and seven of its files handle it; and the session guards stay exactly as they were.
+     */
+    private const NEVER_IN_THE_AREA = [
+        'auth_token',
+        'api_token',
+        'remember_token',
+        'Passport',
+        'Sanctum',
+        'Auth::',
+        'auth(',
+        'Seller::',
+        'SellerAuth',
+        'SellerWallet',
+        'SellerPermissionService',
+        'sellerGuard',
+    ];
+
+    /** What a file that reads the sellers table may never name: the columns by which a seller proves who they are. */
+    private const NO_CREDENTIAL_OF_A_SELLER = ['password', 'auth_token', 'remember_token', 'otp', 'two_factor'];
+
+    /** The files of the area that read the sellers table, and what each one reads it for. */
+    private const READS_THE_SELLERS_TABLE = [
+        'PlatformMarketFigures.php' => 'a market\'s shops and their live products: it joins the table for status, stock_limit and deleted_at',
+        'PlatformStockReviews.php' => 'the ask is for the seller of a product, so it asks whether that shop is still approved and not deleted',
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -170,20 +206,58 @@ class ReverseIsolationTest extends PlatformAdminTestCase
 
     public function test_the_platform_code_never_reaches_for_a_seller_credential_or_the_session_guards(): void
     {
-        $files = array_merge(
+        $files = $this->filesOfTheArea();
+        $this->assertNotEmpty($files);
+
+        foreach ($files as $file) {
+            $code = $this->codeWithoutComments((string) file_get_contents($file));
+            foreach (self::NEVER_IN_THE_AREA as $forbidden) {
+                $this->assertStringNotContainsString($forbidden, $code, basename($file) . ' must not use ' . $forbidden);
+            }
+        }
+    }
+
+    /**
+     * The other half of the same property, and the half the two spellings left unsaid: a file of the area that reads the sellers table
+     * reads a shop's identity and standing and never a credential of one. The roster is asserted as well as walked, so a new reader of
+     * that table is a deliberate line here rather than a file that quietly joined the two.
+     */
+    public function test_a_platform_file_that_reads_the_sellers_table_names_no_credential_of_one(): void
+    {
+        $readers = [];
+
+        foreach ($this->filesOfTheArea() as $file) {
+            $code = $this->codeWithoutComments((string) file_get_contents($file));
+
+            if (!$this->readsTheSellersTable(code: $code)) {
+                continue;
+            }
+
+            $readers[] = basename($file);
+
+            foreach (self::NO_CREDENTIAL_OF_A_SELLER as $credential) {
+                $this->assertStringNotContainsString($credential, $code, basename($file) . ' reads the sellers table and must not name ' . $credential);
+            }
+        }
+
+        sort($readers);
+        $this->assertSame(array_keys(self::READS_THE_SELLERS_TABLE), $readers, 'a file of the area reads the sellers table and this test does not say what for');
+    }
+
+    private function readsTheSellersTable(string $code): bool
+    {
+        return preg_match('/(table|join|from|hasTable|hasColumn)\(\s*[\'"]sellers[\'"]/i', $code) === 1 || str_contains($code, 'sellers.');
+    }
+
+    /** Every file of the platform admin area, as one list, so the two walks above cannot read different halves of it. */
+    private function filesOfTheArea(): array
+    {
+        return array_merge(
             glob(app_path('Services/PlatformAdmin/*.php')) ?: [],
             glob(app_path('Http/Middleware/*PlatformAdmin*.php')) ?: [],
             glob(app_path('Http/Controllers/RestAPI/PlatformAdmin/v1/*.php')) ?: [],
             glob(app_path('Console/Commands/PlatformAdmin*.php')) ?: [],
         );
-        $this->assertNotEmpty($files);
-
-        foreach ($files as $file) {
-            $code = $this->codeWithoutComments((string) file_get_contents($file));
-            foreach (['Seller', 'seller_', 'auth_token', 'Passport', 'Sanctum', 'Auth::', 'auth('] as $forbidden) {
-                $this->assertStringNotContainsString($forbidden, $code, basename($file) . ' must not use ' . $forbidden);
-            }
-        }
     }
 
     /** The code of a file, without its comments: what it says about what it refuses is not what it does. */
