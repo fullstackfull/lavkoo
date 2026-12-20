@@ -19,6 +19,7 @@ use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OverviewController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ProductController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ReportController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ReturnController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SellerTaskApprovalController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SessionController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\StockReviewController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SupportIssueController;
@@ -99,5 +100,7 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::post('market-notes', [MarketNoteController::class, 'write'])->middleware(['platform_admin_can:market_notes', 'platform_admin_level:2', 'platform_admin_step_up'])->name('market_notes.write');
         Route::get('market-settings', [MarketSettingController::class, 'index'])->middleware(['platform_admin_can:market_settings', 'platform_admin_level:2'])->name('market_settings.view');
         Route::post('market-settings', [MarketSettingController::class, 'write'])->middleware(['platform_admin_can:market_settings', 'platform_admin_level:2', 'platform_admin_step_up'])->name('market_settings.write');
+        Route::get('seller-task-approvals', [SellerTaskApprovalController::class, 'index'])->middleware(['platform_admin_can:seller_task_approvals', 'platform_admin_level:2'])->name('seller_task_approvals.view');
+        Route::post('seller-task-approvals', [SellerTaskApprovalController::class, 'decide'])->middleware(['platform_admin_can:seller_task_approvals', 'platform_admin_level:2', 'platform_admin_step_up'])->name('seller_task_approvals.decide');
     });
 });

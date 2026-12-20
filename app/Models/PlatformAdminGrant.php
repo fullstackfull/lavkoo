@@ -43,7 +43,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
         self::CAPABILITY_SUPPORT_ASSIGNMENT, self::CAPABILITY_STOCK_REVIEWS, self::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
-        self::CAPABILITY_MARKET_NOTES, self::CAPABILITY_MARKET_SETTINGS,
+        self::CAPABILITY_MARKET_NOTES, self::CAPABILITY_MARKET_SETTINGS, self::CAPABILITY_SELLER_TASK_APPROVALS,
     ];
 
     /** Operational health: payment attempts that never came back, and integrations that have stopped syncing (L-09). */
@@ -167,15 +167,27 @@ class PlatformAdminGrant extends Model
     public const CAPABILITY_MARKET_SETTINGS = 'market_settings';
 
     /**
+     * Deciding whether one shop's own DELEGATED tasks may be carried out by its team, in one market
+     * ({@see \App\Services\PlatformAdmin\PlatformSellerTaskApprovals::TASKS} and no other) (GCC-20 level 2, L2-6).
+     *
+     * **The key buys a requirement and never a grant**, which is why it is of this class. A decision here cannot give a member of a shop's team
+     * anything their own role does not already list: an approval lets a permission the shop's OWNER delegated go on applying, and withholding one, or
+     * never taking a decision at all, only narrows. Separate from `sellers`, which READS a market's shops: being shown which shops sell in a market is
+     * not being trusted to decide what their teams may do in it.
+     */
+    public const CAPABILITY_SELLER_TASK_APPROVALS = 'seller_task_approvals';
+
+    /**
      * The capabilities that are an ACT of daily operations rather than a read (GCC-20 level 2), in the order of {@see CAPABILITIES}.
      *
      * A list and not a naming convention, because the property worth having is checkable: every key here is in {@see NOT_GIVEN_BY_DEFAULT}, and every
      * route that carries one also carries `platform_admin_level:2`. A key added to this list and to nothing else fails those tests, which is how an
      * action cannot be shipped as though it were a read.
      *
-     * **It grows one action at a time, and a key is added in the change that GATES something with it.** One of the six actions the owner authorised
-     * is not built yet, and its key is not here: a capability that gates no route is a grant nobody can use for anything, which is dead code of
-     * the worst kind -- it reads as a power that exists. `CapabilitiesTest` fails on any key that gates nothing, which is what keeps that true.
+     * **It grows one action at a time, and a key is added in the change that GATES something with it.** All six actions the owner authorised on
+     * 2026-12-20 are built, and these are their six keys. The rule stands for the seventh, whenever one is authorised: a capability that gates no
+     * route is a grant nobody can use for anything, which is dead code of the worst kind -- it reads as a power that exists. `CapabilitiesTest` fails
+     * on any key that gates nothing, which is what keeps that true.
      */
     public const CAPABILITIES_OF_DAILY_OPERATIONS = [
         self::CAPABILITY_SUPPORT_ASSIGNMENT,
@@ -183,6 +195,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
         self::CAPABILITY_MARKET_NOTES,
         self::CAPABILITY_MARKET_SETTINGS,
+        self::CAPABILITY_SELLER_TASK_APPROVALS,
     ];
 
     /**

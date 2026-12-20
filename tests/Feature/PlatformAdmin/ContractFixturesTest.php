@@ -7,6 +7,7 @@ use App\Models\PlatformAdminGrant;
 use App\Services\PlatformAdmin\PlatformAlertAcknowledgements;
 use App\Services\PlatformAdmin\PlatformMarketNotes;
 use App\Services\PlatformAdmin\PlatformMarketOperationalSettings;
+use App\Services\PlatformAdmin\PlatformSellerTaskApprovals;
 use App\Services\PlatformAdmin\PlatformStockReviews;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -114,6 +115,7 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $this->acknowledgeOneAlert();
         $this->writeOneMarketNote();
         $this->setOneMarketSetting();
+        $this->decideOneSellerTask();
     }
 
     /**
@@ -144,6 +146,28 @@ class ContractFixturesTest extends PlatformAdminTestCase
             'changed_at' => '2026-11-14 09:00:00',
             'created_at' => '2026-11-14 09:00:00',
             'updated_at' => '2026-11-14 09:00:00',
+        ]);
+    }
+
+    /**
+     * One decision about the Saudi shop's payout requests, so that the fixture of that read holds a ROW (L2-6).
+     *
+     * Seller 10 is the Saudi shop the seeder gives live products, so it is the one a decision may be taken about at all. The other two tasks of the
+     * scope are left undecided on purpose: the answer then shows the whole log beside the three tasks the meta names, which is how a shell learns that
+     * a task with no row is a task nobody has decided about rather than one that was refused.
+     */
+    private function decideOneSellerTask(): void
+    {
+        DB::table(PlatformSellerTaskApprovals::TABLE)->insert([
+            'storefront_country' => self::SAUDI,
+            'seller_id' => 10,
+            'task' => 'payouts.request',
+            'decision' => PlatformSellerTaskApprovals::APPROVED,
+            'decided_by' => 4,
+            'decided_at' => '2026-11-13 08:00:00',
+            'note' => 'Their finance lead has been with the shop two years',
+            'created_at' => '2026-11-13 08:00:00',
+            'updated_at' => '2026-11-13 08:00:00',
         ]);
     }
 
@@ -404,6 +428,8 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $reads['market_notes_' . strtolower(self::EMPTY_MARKET)] = '/market-notes?market=' . self::EMPTY_MARKET;
         $reads['market_settings_sa'] = '/market-settings?market=' . self::SAUDI;
         $reads['market_settings_' . strtolower(self::EMPTY_MARKET)] = '/market-settings?market=' . self::EMPTY_MARKET;
+        $reads['seller_task_approvals_sa'] = '/seller-task-approvals?market=' . self::SAUDI;
+        $reads['seller_task_approvals_' . strtolower(self::EMPTY_MARKET)] = '/seller-task-approvals?market=' . self::EMPTY_MARKET;
 
         foreach (['orders', 'returns', 'products', 'inventory', 'sellers', 'logistics', 'configuration', 'reports'] as $read) {
             $reads[$read . '_sa'] = '/' . $read . '?market=' . self::SAUDI;

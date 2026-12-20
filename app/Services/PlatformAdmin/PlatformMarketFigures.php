@@ -868,6 +868,26 @@ final class PlatformMarketFigures
     }
 
     /**
+     * Does one shop sell in one market? The market's own vendor list, narrowed to one account (L2-6).
+     *
+     * It is built on the SAME `liveProducts()` population every stock figure and the vendor drill-down of this market already use, for the reason
+     * {@see \App\Services\Marketplace\MarketShopFigures} gives about its own population: a second definition of "a shop of this market" here is how
+     * the market's vendor list and the shops the platform may decide about would come to disagree, with nothing to say which was right. So a shop this
+     * answers true for is exactly a shop `sellersOfMarket()` lists, which includes being approved and not deleted -- the join already asks both.
+     *
+     * A shop with no live product in the market answers false, and that is the honest answer rather than a gap: the platform knows a shop is of a
+     * market because the market's catalogue holds its products, and this installation records a shop's market nowhere else.
+     */
+    public function sellsInMarket(int|string $sellerId, string $market): bool
+    {
+        return $this->liveProducts()
+            ->where('products.added_by', 'seller')
+            ->where('products.user_id', $sellerId)
+            ->whereRaw($this->productCountry() . ' = ?', [$market])
+            ->exists();
+    }
+
+    /**
      * How the market's live products divide between the sources they would ship from, by `ProductSource`'s own reading rather than a second one, so
      * that this and the products list cannot disagree about where a product comes from.
      *

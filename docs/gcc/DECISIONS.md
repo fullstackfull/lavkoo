@@ -585,3 +585,64 @@ and not only from the code.
    The row's "what it changes" column says "what an operator and a customer see in that market": the operator half is built, and the customer half is a
    separate change behind a switch that ships off. **That is the one part of L2-5 still open**, and it is recorded here rather than taken, because
    wiring a market's shop front to a new record changes what a live storefront shows.
+
+---
+
+## 2026-12-20 — GCC-20 level 2, slice L2-6: the platform's decision about a shop's DELEGATED tasks, which grants nothing
+
+`GET platform-admin/v1/seller-task-approvals?market=` and `POST platform-admin/v1/seller-task-approvals?market=`, gated
+`platform_admin_can:seller_task_approvals` → `platform_admin_level:2` → `platform_admin_step_up` on the write. ONE market for both halves, and the shop
+must SELL in it. **This is the sixth and last of the six the owner authorised; level 2 is now built end to end.**
+
+**THE PROPERTY THE WHOLE SLICE IS BUILT ON: a decision GRANTS NOTHING.** The owner's instruction says in as many words «منع منح صلاحيات إضافية أو تنفيذ
+إجراءات المستوى الثالث من خلال أي وظيفة من المستوى الثاني», and the candidate row asks to *approve* a seller-staff task. The two are reconciled by
+making the approval a **requirement added** rather than a power given: the three tasks in scope are already keys of the shop's own permission catalogue,
+an approval only lets a permission the SHOP'S OWNER already delegated go on applying, and withholding one — or never deciding at all — can only narrow.
+So the owner's delegation becomes necessary and stops being sufficient, which is the opposite of a grant. Three tests hold it:
+`test_an_approval_grants_no_permission_a_role_does_not_list` (every task approved, a role that lists none of them still reaches none),
+`test_the_shop_s_owner_is_never_held_to_a_decision` (an owner is not a delegate), and
+`test_the_decision_writes_to_its_own_table_and_never_to_a_role_a_staff_row_or_a_grant`.
+
+**The three tasks, and the rule that bounds them:** `payouts.request`, `promotions.manage`, `staff.manage`. A task is in scope only if **all three**
+hold — it is already a key of `SellerPermissionService::catalog()`, so no new power is invented; a decision about it can only narrow; and it is a WRITE
+the owner delegated to somebody else. `NOT_IN_SCOPE` names the other eight keys of the catalogue with the reason each is out, and
+`test_the_whole_scope_is_these_three_tasks_and_every_key_of_the_catalogue_is_classified` asserts the UNION equals the catalogue — so a key added to the
+seller's catalogue later must be classified, and a new delegated power can neither quietly become decidable nor quietly escape being considered.
+
+### The engineering calls this slice settled
+
+1. **The enforcement ships OFF, and off is answered before anything is asked.** `gcc.seller.task_approvals` is false by default.
+   `SellerPermissionService::allowedByThePlatform()` reads the switch first, so while it is off not one query goes near the decision log — which
+   `test_with_the_switch_off_the_seller_s_own_answers_are_what_they_were_before_this_table_existed` measures by recording every statement the permission
+   check runs **with every task withheld for that shop**, so the comparison is "something was recorded and nothing reads it" rather than "nothing was
+   recorded". It is also inert until its table exists, so a host serving before the migration keeps all three tasks.
+2. **With the switch on, silence refuses.** A task with no decision recorded is not approved. Turning the switch on before any decision has been taken
+   therefore takes those three tasks off every shop's team until an operator decides, and that is the deliberate choice rather than an oversight: a
+   requirement that failed open would be a gate that refuses nothing. It is written out in `config/gcc.php` so a runbook can quote it.
+3. **The seam is `roleHas()`, `permissionsOf()` and `permissionsOfRole()`, and not the principal's `can()`.** Those three are the places a STAFF
+   member's permissions are resolved — the web panel through `staffCan()`, the API through the staff principal's list, and K-09's second role through
+   the third. `SellerPrincipal::can()` was deliberately left alone, because it answers an owner before it reads a permission at all and a requirement
+   placed there would have held the shop's owner to a decision about their own shop.
+4. **The decision is read without a market, and that is a cycle and not a shortcut.** `SellerMarketScope` is the class that knows which market a seller
+   request works in, and it is built FROM `SellerPermissionService`, so the permission service cannot ask it back. Partitioning a shop's team by market
+   is that class's job and has a switch of its own; this one exists to make the platform's decision necessary, so `approvedTasksOf()` asks only "is this
+   shop approved for this task". **This is recorded rather than hidden**: if the owner later wants a decision to bind only the market it was taken in,
+   the change is in one method and the seam is already there.
+5. **"The shop sells in this market" is the market's own vendor list, narrowed to one shop.** `PlatformMarketFigures::sellsInMarket()` is built on the
+   same `liveProducts()` population every stock figure and the market's vendor drill-down already use, so a shop that may be decided about in a market
+   is exactly a shop that market's card lists — including being approved and not deleted, which the join already asks. A second definition of "a shop of
+   this market" would be how the vendor list and the decidable shops came to disagree with nothing to say which was right. **It also meant the platform
+   area needed no new reader of the `sellers` table**, so `ReverseIsolationTest`'s roster is unchanged and the isolation guard was not widened.
+6. **One answer for four situations.** An id that is nobody, an account that is not a shop, a shop no longer approved, and a shop that trades elsewhere
+   all answer `404 shop_not_in_market`. Telling them apart would let the standing of a particular shop, or the membership of another market's shop list,
+   be read off a phone — the same call `productHasNoSeller` settled in L2-2.
+7. **Append-only, and the trail carries no note.** A reversal is a second row; the newest row of a (market, shop, task) triple is the decision in force,
+   which is how `from` is known. The line holds `approval_id`, `seller_id`, `task` and `decision`;
+   `test_the_audit_line_names_the_task_the_shop_and_the_row_and_not_the_note` writes a note containing a person's name and asserts the name is not in
+   the trail. Same call as L2-4 and L2-5, same reason.
+
+### What is NOT built, recorded rather than taken
+
+**Nothing turns the switch on, and no screen of the seller app or the vendor panel mentions the requirement.** With the switch off — which is how this
+ships — a staff member who is refused nothing sees nothing new, and there is nothing to explain to them. Wiring a refusal message that names the
+platform's decision is a change to what a seller is TOLD, and it belongs with the decision to turn the switch on in a market, which is the owner's.

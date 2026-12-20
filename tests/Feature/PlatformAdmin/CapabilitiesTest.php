@@ -48,6 +48,8 @@ class CapabilitiesTest extends PlatformAdminTestCase
         'platform_admin.market_notes.write' => PlatformAdminGrant::CAPABILITY_MARKET_NOTES,
         'platform_admin.market_settings.view' => PlatformAdminGrant::CAPABILITY_MARKET_SETTINGS,
         'platform_admin.market_settings.write' => PlatformAdminGrant::CAPABILITY_MARKET_SETTINGS,
+        'platform_admin.seller_task_approvals.view' => PlatformAdminGrant::CAPABILITY_SELLER_TASK_APPROVALS,
+        'platform_admin.seller_task_approvals.decide' => PlatformAdminGrant::CAPABILITY_SELLER_TASK_APPROVALS,
     ];
 
     /** What every admin who holds a grant may always do: say who they are, sign out, and prove the second factor again; and the two steps of the sign-in, which come before there is a grant to read. */
@@ -61,6 +63,7 @@ class CapabilitiesTest extends PlatformAdminTestCase
         'platform_admin.alerts.acknowledge',
         'platform_admin.market_notes.write',
         'platform_admin.market_settings.write',
+        'platform_admin.seller_task_approvals.decide',
     ];
 
     public function test_every_route_of_the_api_is_either_gated_by_one_capability_or_never_gated(): void

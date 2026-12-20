@@ -42,14 +42,17 @@ class GrantModelTest extends TestCase
             'alert_acknowledgement',
             'market_notes',
             'market_settings',
+            // L2-6, the last of the six the owner authorised: deciding whether one shop's team may carry out one of three delegated tasks. The key
+            // buys a REQUIREMENT and never a grant, which is what keeps it in this class.
+            'seller_task_approvals',
         ];
 
         $this->assertSame($expected, PlatformAdminGrant::CAPABILITIES);
         // The number is in the assertion and not in the name of this test: a count in a name is checked by nothing, and one of them said
         // sixteen while the registry held fourteen.
-        $this->assertCount(20, PlatformAdminGrant::CAPABILITIES);
+        $this->assertCount(21, PlatformAdminGrant::CAPABILITIES);
         $this->assertSame(
-            ['support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings'],
+            ['support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals'],
             PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS,
             'the acts of level 2 are named one at a time, and a key is added in the change that gates a route with it',
         );
@@ -74,7 +77,7 @@ class GrantModelTest extends TestCase
             'sellers', 'logistics', 'configuration',
             // Every act of daily operations is withheld, and for the strongest version of this rule: a key that CHANGES something must never be
             // acquired because a release shipped.
-            'support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings',
+            'support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals',
         ], PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT);
         $this->assertSame(
             PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS,

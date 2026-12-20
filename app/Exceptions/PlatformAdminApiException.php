@@ -190,6 +190,32 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         );
     }
 
+    /** The migration that holds the platform's decisions about a shop's delegated tasks has not run on this host (L2-6). */
+    public static function sellerTaskApprovalsNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'seller_task_approvals_not_migrated',
+            message: 'Decisions about a shop\'s delegated tasks are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
+    /**
+     * No shop of this market answers to that id, so there is nothing of this market to decide about (L2-6).
+     *
+     * One message for all of it -- the account does not exist, it is not a shop, it is no longer approved, or it sells in another market -- because the
+     * answer to the operator is the same and because which of the four it is must not be readable off a phone: a 404 that said "this shop exists but
+     * sells elsewhere" would let somebody enumerate another market's shops through an id they may not see.
+     */
+    public static function shopNotInMarket(string $market): self
+    {
+        return new self(
+            errorCode: 'shop_not_in_market',
+            message: 'No shop of ' . $market . ' answers to that id.',
+            status: 404,
+        );
+    }
+
     /** The employee is restricted to markets that do not include the issue's, so the issue is not theirs to take (L2-1). */
     public static function assigneeNotInMarket(string $market): self
     {

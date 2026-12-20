@@ -55,6 +55,10 @@ class RoutesTest extends PlatformAdminTestCase
         // The fifth: one of three NAMED operational settings of one market. The scope is a list and not a clause, which is what the candidate
         // list asks for; none of the three moves money, opens or closes a market, publishes legal text or alters tax (L2-5).
         'platform_admin.market_settings.write' => 'POST',
+        // The sixth and last of the class: the platform's own decision about one shop's DELEGATED tasks. It writes a REQUIREMENT and never a grant --
+        // no row of its table gives a member of a shop's team anything their own role does not list, and the shop's owner is not held to it at
+        // all (L2-6).
+        'platform_admin.seller_task_approvals.decide' => 'POST',
     ];
 
     /** The two steps of the sign-in: the only routes that are not behind a token, because they are how one is got. */
@@ -68,6 +72,7 @@ class RoutesTest extends PlatformAdminTestCase
         'platform_admin.alerts.acknowledge',
         'platform_admin.market_notes.write',
         'platform_admin.market_settings.write',
+        'platform_admin.seller_task_approvals.decide',
     ];
 
     /** The routes that belong to the daily-operations CLASS (GCC-20 level 2), each carrying `platform_admin_level:2` as well as its capability. */
@@ -81,6 +86,8 @@ class RoutesTest extends PlatformAdminTestCase
         'platform_admin.market_notes.write',
         'platform_admin.market_settings.view',
         'platform_admin.market_settings.write',
+        'platform_admin.seller_task_approvals.view',
+        'platform_admin.seller_task_approvals.decide',
     ];
 
     /** The contract the seller app's admin shell is built on. Section 5 of it is the list of endpoints, and it must be the route table's own list. */

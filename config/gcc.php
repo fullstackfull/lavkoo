@@ -324,6 +324,25 @@ return [
         //
         // It narrows WHICH customers and never which fields. What one row says is `PosCustomerResource`'s, and that is not switched.
         'customers_served_only' => filter_var(env('GCC_SELLER_CUSTOMERS_SERVED_ONLY', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether the platform's own decision is ALSO needed before a member of a shop's team may carry out one of three delegated tasks --
+        // `payouts.request`, `promotions.manage`, `staff.manage` (GCC-20 level 2, L2-6).
+        //
+        // **Off by default, and off is today's platform in every detail.** A staff member may do exactly what the role their owner gave them lists,
+        // on the web panel and through the seller app alike; not one query goes near `platform_seller_task_approvals`, because
+        // `App\Services\Marketplace\SellerPermissionService` reads this switch before it asks anything else -- which is what
+        // DailyOperationsSellerTaskApprovalsTest measures, byte for byte, against the behaviour before the table existed.
+        //
+        // With it on, the shop's own permission becomes NECESSARY AND NO LONGER SUFFICIENT for those three: a staff member whose role lists
+        // `payouts.request` reaches it only while the platform has also recorded an approval for that shop and that task. It is a REQUIREMENT ADDED
+        // and never a grant -- there is no row of that table, and no value of this switch, that gives a staff member a task their own role does not
+        // list, and the shop's OWNER is not touched at all, because an owner is not a delegate and is answered before any permission is read.
+        //
+        // **With it on, silence refuses.** A task with no decision recorded is not approved, so turning this on before any decision has been taken
+        // takes those three tasks off every shop's team until an operator decides. That is the deliberate choice of this switch, and the reason it is
+        // a switch: a requirement that failed open would be a screen that looks like a gate and refuses nothing. It is inert until the table exists,
+        // so a host serving before the L2-6 migration is untouched whatever this says.
+        'task_approvals' => filter_var(env('GCC_SELLER_TASK_APPROVALS', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'storefronts' => [

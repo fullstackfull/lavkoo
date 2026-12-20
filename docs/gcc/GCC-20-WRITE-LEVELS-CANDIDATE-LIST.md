@@ -12,11 +12,11 @@
 > admin panel by an employee with the same market scope. Any setting failing one of the three is a level-3 question or a new
 > decision.
 >
-> **L2-1 TO L2-5 ARE BUILT, end to end, on 2026-12-20** — the backend, the Super Admin screens of `lavkooappseller`, and the refusals: another
+> **ALL SIX ARE BUILT, end to end, on 2026-12-20** — the backend, the Super Admin screens of `lavkooappseller`, and the refusals: another
 > market's row, a monitoring grant holding every capability, a level this build does not implement, a missing capability, a stale second factor,
 > and an employee whose own country scope does not include the row's market. What each changes and what each refuses is recorded in
-> [`DECISIONS.md`](DECISIONS.md), with the engineering calls each settled. **L2-6 is not built, and its capability key is deliberately
-> absent**: a key that gates no route reads as a power that exists.
+> [`DECISIONS.md`](DECISIONS.md), with the engineering calls each settled. Six capability keys, each added in the change that gates a route with
+> it, each withheld from a grant that names none: a key that gates no route would read as a power that exists.
 >
 > Before it, the grant path alone was opened: level 2 could be GRANTED and bought exactly what level 1 bought. Section 1a's door was retargeted at
 > level 3 deliberately — `LevelsTwoAndThreeAreNotBuiltTest` proves level 3 is refused by the SERVICE, whoever calls it, and the two teeth that
@@ -99,7 +99,7 @@ operational settings, approve authorized seller staff tasks as policy allows.*
 | L2-3 | **Acknowledge an alert** — record that an operator has SEEN it. **Built WITHOUT the "so it stops being raised" half, deliberately: see the note below** | `alerts` (read today) | one row's acknowledged-by and -at | capability key SEPARATE from `alerts`, audit line | ☑ **BUILT 2026-12-20, narrowed** |
 | L2-4 | **Add a note to a market's own operational log**, readable by the next operator | the audit logger | appends a line nothing acts on | capability key, market scope | ☑ **BUILT 2026-12-20** |
 | L2-5 | **Change a market's non-financial operational setting** — the delivery window, the support telephone, the order-note template | `configuration` (read today), `BusinessSetting` per market | what an operator and a customer see in that market | capability key, market scope, a list of which settings are in scope and which are NOT, audit line with from and to | ☑ **BUILT 2026-12-20, scope named** |
-| L2-6 | **Approve a seller-staff task** a policy already permits | `EnsureSellerPermission`, the seller-staff grants | one grant row | capability key, market scope, audit line, and a written policy saying which tasks | ☐ |
+| L2-6 | **Approve a seller-staff task** a policy already permits | `EnsureSellerPermission`, the seller-staff grants | one grant row | capability key, market scope, audit line, and a written policy saying which tasks | ☑ **BUILT 2026-12-20, as a REQUIREMENT and not a grant** |
 
 > **L2-3 IS NARROWER THAN ITS ROW ASKED FOR, and this is the substantive decision the slice records rather than takes.** The row above was written as
 > "acknowledge an alert **so it stops being raised to every operator**". What is built records that an operator has seen the alert and **silences
@@ -118,6 +118,20 @@ operational settings, approve authorized seller staff tasks as policy allows.*
 >
 > **The owner's decision, if the suppressing half is wanted:** for how long is an acknowledged alert hidden, from whom, and what un-hides it — and
 > whether hiding it at all belongs to level 2 or to the class above. Until that is answered this remains as built. Recorded, not asked again.
+
+> **L2-6 IS A REQUIREMENT ADDED AND NOT A GRANT, and that is the substantive call it settled.** The row says "approve a seller-staff task", and the
+> owner's instruction for level 2 says in as many words that no level-2 function may grant a permission. The two are reconciled by what an approval
+> DOES: the three tasks in scope -- `payouts.request`, `promotions.manage`, `staff.manage` -- are already keys of the shop's own permission catalogue,
+> and an approved row only lets a permission the SHOP'S OWNER already delegated go on applying. Withholding one, or never deciding at all, can only
+> narrow. So the platform's decision becomes necessary and the owner's delegation stops being sufficient, which is the opposite of granting. The row's
+> "what it changes" column says "one grant row"; what is built writes **no grant row at all**, and the three tests named in
+> [`DECISIONS.md`](DECISIONS.md) hold that an approval gives a role nothing it does not list and that the shop's owner is never held to a decision
+> about their own shop.
+>
+> **The enforcement ships OFF** (`gcc.seller.task_approvals`), and off is answered before any query is run, so a seller's screens and tokens are byte
+> for byte what they were before the table existed. **The owner's decision, if the requirement is to bite:** turning the switch on in a market, which
+> takes those three tasks off every shop's team there until an operator decides each one, because with the switch on silence refuses. Recorded, not
+> asked again.
 
 **L2-5 is the one to read twice.** "Selected local operational settings" is the clause that can quietly become
 anything, because `BusinessSetting` is where the platform keeps settings that are *not* operational as well. A tick on

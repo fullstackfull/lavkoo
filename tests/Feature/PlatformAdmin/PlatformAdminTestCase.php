@@ -45,6 +45,7 @@ abstract class PlatformAdminTestCase extends TestCase
         'platform_alert_acknowledgements',
         'platform_market_notes',
         'platform_market_settings',
+        'platform_seller_task_approvals',
     ];
 
     protected const ONE_MARKET_ROUTES = [
@@ -52,6 +53,7 @@ abstract class PlatformAdminTestCase extends TestCase
         'platform_admin.stock_reviews.view',
         'platform_admin.market_notes.view',
         'platform_admin.market_settings.view',
+        'platform_admin.seller_task_approvals.view',
         'platform_admin.reports.view',
         'platform_admin.exports.orders',
         'platform_admin.orders.view',

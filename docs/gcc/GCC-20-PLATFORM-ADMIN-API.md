@@ -860,7 +860,7 @@ page, at most 100, and the page number is at most 1000. The **platform owner rea
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
 `auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
-`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text), `market_settings.view`, `market_settings.write` (context: `change_id`, `setting`, `cleared` -- never a value) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text), `market_settings.view`, `market_settings.write` (context: `change_id`, `setting`, `cleared` -- never a value), `seller_task_approvals.view`, `seller_task_approvals.decide` (context: `approval_id`, `seller_id`, `task`, `decision` -- never the note) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
 
@@ -994,6 +994,50 @@ neither the old value nor the new one -- the rule the trail has always followed.
 **Nothing on the storefront reads these values yet.** A Saudi shopper sees exactly what they saw before: the three keys are recorded and answered here
 and nowhere else, and wiring a market's shop front to them is a separate change behind a switch that ships off. Until the migration has run, both routes
 answer `503 market_settings_not_migrated`.
+
+### `GET /seller-task-approvals?market=SA&page=&per_page=`, `POST /seller-task-approvals?market=SA`
+
+Capability `seller_task_approvals`. ONE market for both halves (`market`, required; `all`, and no `market` at all, are `422 one_market_only`), and the
+shop must SELL in that market.
+
+**A DECISION HERE GRANTS NOTHING, and that is the whole of this route.** The three tasks in scope are already keys of the shop's own permission
+catalogue. An approval lets a permission the SHOP'S OWNER already delegated go on applying; withholding one, or never deciding at all, only narrows. So
+the platform's decision becomes necessary and the owner's delegation stops being sufficient -- a requirement added, which is the opposite of granting,
+and the reason this act is of level 2 rather than of the class above it. No row of its table, and no value of its switch, gives a member of a shop's team
+a task their own role does not list, and **the shop's owner is never held to it**, because an owner is not a delegate and is answered before any
+permission is read.
+
+| task | what it is |
+|---|---|
+| `payouts.request` | a member of the shop's team asking for the shop's money to be paid out |
+| `promotions.manage` | a member of the shop's team creating or changing the shop's discounts and coupons |
+| `staff.manage` | a member of the shop's team adding, changing or switching off another member of it |
+
+A task is in scope only if all three hold: it is already a key of the shop's catalogue, so no new power is invented; a decision about it can only
+narrow; and it is a WRITE the owner delegated to somebody else. The read's meta carries both lists -- `tasks_in_scope` and `not_in_scope`, the second
+naming the four reads of the catalogue and `products.manage`, `orders.manage`, `inventory.manage` and `shop_settings.manage`, each with its reason -- so
+a missing task can be told from a forbidden one. Every key outside the scope is `422 invalid_field` on `task` **with the three in the answer**.
+
+`{"data": [{"id", "market", "seller_id", "task", "means", "decision", "decided_by", "decided_at", "note"}], "meta": {"scope", "market", "generated_at",
+"page", "per_page", "total", "has_more", "tasks_in_scope", "decisions", "not_in_scope", "enforced"}}`. Newest first, 25 to a page, at most 50. It is the
+WHOLE log and not only what is in force, because a decision that was reversed is what a reader most wants to see. **`enforced` says whether a decision
+bites today**: the switch `gcc.seller.task_approvals` ships OFF, and off means a shop's team is held to exactly what its owner delegated and to nothing
+else.
+
+`POST /seller-task-approvals` takes `seller_id`, `task`, `decision` -- `approved` or `withheld`, and there is no third value -- and an optional `note`
+of at most 2000 characters, and answers `{"data": {"id", "market", "seller_id", "task", "from", "to"}}`. **The log is append-only**: a reversal is a
+second row and the newest row of a (market, shop, task) triple is the decision in force, which is how `from` is known without the audit trail having to
+carry the note. The line carries `approval_id`, `seller_id`, `task` and `decision`, and **not a word of the note** -- the rule the trail has always
+followed, and the reason this slice has a table of its own.
+
+A shop that does not sell in the market is `404 shop_not_in_market`, and that is ONE answer for four situations -- the id is nobody, it is not a shop, it
+is no longer approved, or it trades elsewhere -- because telling them apart would let the standing of a particular shop, or the membership of another
+market's shop list, be read off a phone. "Sells in the market" is the market's own vendor list narrowed to one shop, so a shop that may be decided about
+in a market is exactly a shop that market's card lists.
+
+**With the switch on, silence refuses.** A task with no decision recorded is not approved, so turning it on before any decision has been taken takes
+those three tasks off every shop's team until an operator decides; that is deliberate, because a requirement that failed open would be a gate that
+refuses nothing. It is inert until its table exists. Until the migration has run, both routes answer `503 seller_task_approvals_not_migrated`.
 
 ## 6. How a figure is put in a market, and what the schema cannot say
 
