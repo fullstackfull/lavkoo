@@ -43,6 +43,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
         self::CAPABILITY_SUPPORT_ASSIGNMENT, self::CAPABILITY_STOCK_REVIEWS, self::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
+        self::CAPABILITY_MARKET_NOTES,
     ];
 
     /** Operational health: payment attempts that never came back, and integrations that have stopped syncing (L-09). */
@@ -148,13 +149,21 @@ class PlatformAdminGrant extends Model
     public const CAPABILITY_ALERT_ACKNOWLEDGEMENT = 'alert_acknowledgement';
 
     /**
+     * Writing and reading one market's operational log -- the handover note one operator leaves the next (GCC-20 level 2, L2-4).
+     *
+     * The mildest act of the class: nothing is derived from a note, no gate consults it, no notification is sent for it, and the storefront of the
+     * market it names cannot see it. The key is still its own, and still withheld by default, because a log a stranger can write into is not a log.
+     */
+    public const CAPABILITY_MARKET_NOTES = 'market_notes';
+
+    /**
      * The capabilities that are an ACT of daily operations rather than a read (GCC-20 level 2), in the order of {@see CAPABILITIES}.
      *
      * A list and not a naming convention, because the property worth having is checkable: every key here is in {@see NOT_GIVEN_BY_DEFAULT}, and every
      * route that carries one also carries `platform_admin_level:2`. A key added to this list and to nothing else fails those tests, which is how an
      * action cannot be shipped as though it were a read.
      *
-     * **It grows one action at a time, and a key is added in the change that GATES something with it.** Three of the six actions the owner authorised
+     * **It grows one action at a time, and a key is added in the change that GATES something with it.** Two of the six actions the owner authorised
      * are not built yet, and their keys are not here: a capability that gates no route is a grant nobody can use for anything, which is dead code of
      * the worst kind -- it reads as a power that exists. `CapabilitiesTest` fails on any key that gates nothing, which is what keeps that true.
      */
@@ -162,6 +171,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_SUPPORT_ASSIGNMENT,
         self::CAPABILITY_STOCK_REVIEWS,
         self::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
+        self::CAPABILITY_MARKET_NOTES,
     ];
 
     /**

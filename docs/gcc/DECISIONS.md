@@ -527,3 +527,28 @@ episode it was made in.
    `AlertController` and `AlertAcknowledgementController` ask it. Two copies of that capability check was the way this slice could have handed a health
    condition to somebody the list withholds it from, because an id over two public strings is a moment's work to guess. `MarketSelection::everyMarketOf()`
    is the same move for "every market this admin may see", which `MarketSelector` and the acknowledge route now share.
+
+## 2026-12-20 — GCC-20 level 2, slice L2-4: a note on one market's operational log
+
+`GET platform-admin/v1/market-notes?market=` and `POST platform-admin/v1/market-notes?market=`, gated
+`platform_admin_can:market_notes` → `platform_admin_level:2` → `platform_admin_step_up` on the write. ONE market for both halves, named with `market`
+and validated by `MarketSelector`, because a note is ABOUT a market and there is no row to take the market from.
+
+**IT CHANGES NOTHING ANYBODY ACTS ON** — not a setting, not a figure, not a gate, not a notification, and the storefront of the market it names cannot
+see it. `DailyOperationsMarketNotesTest::test_writing_a_note_changes_no_setting_no_market_and_no_row_of_the_shop` holds `business_settings`, `products`
+and `orders` byte for byte across a note being written. It is the handover note one operator leaves the next, and that is the whole of it.
+
+### The engineering calls this slice settled
+
+1. **A table of its own rather than a line of the audit trail, which is where the candidate list pointed.** The trail's `context` is documented as
+   holding the status, the few parameters the API takes and the identifiers an act names, and "never ... any other value the request carried" — and
+   every other act of this class obeys it. A two-thousand-character note IS content the request carried, so putting it there would have meant rewriting
+   that rule, which is a safety property and not a wording. The act still writes its audit line: `note_id` and `note_length`, never the text.
+   `test_the_audit_line_holds_the_note_s_id_and_length_and_not_a_word_of_its_text` is what holds that, by writing a note with a person's name in it and
+   asserting the name is not in the trail.
+2. **The log is append-only.** Nothing in this API edits or deletes a note, and the test asks `PUT`, `PATCH` and `DELETE` on one and gets 404 from each.
+   A handover log that can be rewritten is not a record of what was known at the time.
+3. **An empty note is refused, not filed.** `null`, `''`, whitespace, a number, a list and a note past the limit are each `422 invalid_field` on `note`.
+   A blank line in a handover log is noise, and a note silently cut in half is worse than one refused.
+4. **The read is at level 2 as well as the write.** Reading a market's handover log is part of the daily-operations surface rather than of monitoring,
+   so it sits with the other `.view` siblings of this class rather than being opened to the monitor class.

@@ -860,7 +860,7 @@ page, at most 100, and the page number is at most 1000. The **platform owner rea
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
 `auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
-`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
 
@@ -939,6 +939,29 @@ is a fact worth keeping. Every acknowledgement is a row and the list shows the l
 acknowledged again, which no one-row rule could manage here: nothing stores an alert's history, so there is no episode to scope such a rule to.
 
 Until the migration that holds the acknowledgements has run, this route answers `503 alert_acknowledgements_not_migrated`.
+
+### `GET /market-notes?market=SA&page=&per_page=`, `POST /market-notes?market=SA`
+
+Capability `market_notes`. ONE market for both halves (`market`, required; `all`, and no `market` at all, are `422 one_market_only`), because a note is
+ABOUT a market and there is no row to take the market from.
+
+`{"data": [{"id", "market", "written_by", "written_at", "note"}], "meta": {"scope", "market", "generated_at", "page", "per_page", "total", "has_more"}}`.
+Newest first, 25 to a page, at most 50.
+
+`POST /market-notes` takes `note`, of at most 2000 characters and never empty, and answers the note as the list gives it. **It changes nothing anybody
+acts on**: not a setting, not a figure, not a gate, not a notification, and the storefront of the market it names cannot see it. It is the handover note
+one operator leaves the next.
+
+**The log is append-only.** Nothing in this API edits or deletes a note, because a handover log that can be rewritten is not a record of what was known
+at the time.
+
+**The audit line holds the note's id and its LENGTH and never its text.** The trail's `context` has always held the status, the few parameters the API
+takes and the identifiers an act names, and never a value the request carried; a note is a value the request carried. That rule is why this slice has a
+table of its own rather than writing into the trail, which is where the candidate list pointed: the alternative was to rewrite the rule, and the rule is
+a safety property rather than a wording.
+
+An empty note, a note that is not text, and one past the limit are each `422 invalid_field` on `note` -- refused rather than filed as a blank line or
+silently cut in half. Until the migration that holds the notes has run, both routes answer `503 market_notes_not_migrated`.
 
 ## 6. How a figure is put in a market, and what the schema cannot say
 

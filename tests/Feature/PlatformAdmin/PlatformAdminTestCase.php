@@ -39,11 +39,17 @@ abstract class PlatformAdminTestCase extends TestCase
      * The store tables an act of level 2 writes to (GCC-20 daily operations), read by {@see ownTables} so that a comparison of "before" and "after"
      * covers the business rows this API can now change and not only its own.
      */
-    protected const SUBJECTS_OF_DAILY_OPERATIONS = ['support_tickets', 'platform_stock_reviews', 'platform_alert_acknowledgements'];
+    protected const SUBJECTS_OF_DAILY_OPERATIONS = [
+        'support_tickets',
+        'platform_stock_reviews',
+        'platform_alert_acknowledgements',
+        'platform_market_notes',
+    ];
 
     protected const ONE_MARKET_ROUTES = [
         'platform_admin.support_issues.view',
         'platform_admin.stock_reviews.view',
+        'platform_admin.market_notes.view',
         'platform_admin.reports.view',
         'platform_admin.exports.orders',
         'platform_admin.orders.view',

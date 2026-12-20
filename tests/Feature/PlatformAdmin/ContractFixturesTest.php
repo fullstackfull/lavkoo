@@ -5,6 +5,7 @@ namespace Tests\Feature\PlatformAdmin;
 use App\Enums\PlatformAdmin\MfaMethod;
 use App\Models\PlatformAdminGrant;
 use App\Services\PlatformAdmin\PlatformAlertAcknowledgements;
+use App\Services\PlatformAdmin\PlatformMarketNotes;
 use App\Services\PlatformAdmin\PlatformStockReviews;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -110,6 +111,7 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $this->raiseOneSupportIssue();
         $this->askOneStockReview();
         $this->acknowledgeOneAlert();
+        $this->writeOneMarketNote();
     }
 
     /**
@@ -124,6 +126,19 @@ class ContractFixturesTest extends PlatformAdminTestCase
      * null is the shape a reader written from one example gets wrong. It also proves in the bytes that acknowledging SILENCES NOTHING: both alerts
      * are still in the fixture, at the severity they had.
      */
+    /** One note on the Saudi market's log, so that the fixture of that read holds a ROW and not an empty list (L2-4). */
+    private function writeOneMarketNote(): void
+    {
+        DB::table(PlatformMarketNotes::TABLE)->insert([
+            'storefront_country' => self::SAUDI,
+            'written_by' => 4,
+            'written_at' => '2026-11-15 14:30:00',
+            'note' => 'Courier late this week; chased them on Tuesday and again on Thursday',
+            'created_at' => '2026-11-15 14:30:00',
+            'updated_at' => '2026-11-15 14:30:00',
+        ]);
+    }
+
     private function acknowledgeOneAlert(): void
     {
         DB::table(PlatformAlertAcknowledgements::TABLE)->insert([
@@ -364,6 +379,8 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $reads['support_issues_' . strtolower(self::EMPTY_MARKET)] = '/support-issues?market=' . self::EMPTY_MARKET;
         $reads['stock_reviews_sa'] = '/stock-reviews?market=' . self::SAUDI;
         $reads['stock_reviews_' . strtolower(self::EMPTY_MARKET)] = '/stock-reviews?market=' . self::EMPTY_MARKET;
+        $reads['market_notes_sa'] = '/market-notes?market=' . self::SAUDI;
+        $reads['market_notes_' . strtolower(self::EMPTY_MARKET)] = '/market-notes?market=' . self::EMPTY_MARKET;
 
         foreach (['orders', 'returns', 'products', 'inventory', 'sellers', 'logistics', 'configuration', 'reports'] as $read) {
             $reads[$read . '_sa'] = '/' . $read . '?market=' . self::SAUDI;

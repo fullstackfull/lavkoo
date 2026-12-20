@@ -50,6 +50,8 @@ class RoutesTest extends PlatformAdminTestCase
         // The third: recording that an operator has SEEN one of a market's alerts. It writes one row of its own and SILENCES NOTHING -- the alert keeps
         // its severity and its place in the list -- which is why it is an act of level 2 and not of the class above (L2-3).
         'platform_admin.alerts.acknowledge' => 'POST',
+        // The fourth: writing a note on one market's operational log. The mildest act of the class -- nothing is derived from a note (L2-4).
+        'platform_admin.market_notes.write' => 'POST',
     ];
 
     /** The two steps of the sign-in: the only routes that are not behind a token, because they are how one is got. */
@@ -61,6 +63,7 @@ class RoutesTest extends PlatformAdminTestCase
         'platform_admin.support_issues.assign',
         'platform_admin.stock_reviews.ask',
         'platform_admin.alerts.acknowledge',
+        'platform_admin.market_notes.write',
     ];
 
     /** The routes that belong to the daily-operations CLASS (GCC-20 level 2), each carrying `platform_admin_level:2` as well as its capability. */
@@ -70,6 +73,8 @@ class RoutesTest extends PlatformAdminTestCase
         'platform_admin.stock_reviews.view',
         'platform_admin.stock_reviews.ask',
         'platform_admin.alerts.acknowledge',
+        'platform_admin.market_notes.view',
+        'platform_admin.market_notes.write',
     ];
 
     /** The contract the seller app's admin shell is built on. Section 5 of it is the list of endpoints, and it must be the route table's own list. */

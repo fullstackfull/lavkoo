@@ -12,10 +12,10 @@
 > admin panel by an employee with the same market scope. Any setting failing one of the three is a level-3 question or a new
 > decision.
 >
-> **L2-1, L2-2 AND L2-3 ARE BUILT, end to end, on 2026-12-20** — the backend, the Super Admin screens of `lavkooappseller`, and the refusals: another
+> **L2-1, L2-2, L2-3 AND L2-4 ARE BUILT, end to end, on 2026-12-20** — the backend, the Super Admin screens of `lavkooappseller`, and the refusals: another
 > market's row, a monitoring grant holding every capability, a level this build does not implement, a missing capability, a stale second factor,
 > and an employee whose own country scope does not include the row's market. What each changes and what each refuses is recorded in
-> [`DECISIONS.md`](DECISIONS.md), with the engineering calls each settled. **L2-4 to L2-6 are not built, and their capability keys are
+> [`DECISIONS.md`](DECISIONS.md), with the engineering calls each settled. **L2-5 and L2-6 are not built, and their capability keys are
 > deliberately absent**: a key that gates no route reads as a power that exists.
 >
 > Before it, the grant path alone was opened: level 2 could be GRANTED and bought exactly what level 1 bought. Section 1a's door was retargeted at
@@ -97,7 +97,7 @@ operational settings, approve authorized seller staff tasks as policy allows.*
 | L2-1 | **Assign a support issue to a named employee** within one market | the admin chat/support inbox (`people` permission) | one row's assignee; nothing a customer sees | capability key of its own, scoped to the market, audit line | ☐☑ **BUILT 2026-12-20** |
 | L2-2 | **Ask a seller for a stock review** of a named product (a request, not a write of stock) | the restock-request path that the website and the panels already use | opens a request row; the seller still decides | capability key, market scope, rate limit, audit line | ☑ **BUILT 2026-12-20** |
 | L2-3 | **Acknowledge an alert** — record that an operator has SEEN it. **Built WITHOUT the "so it stops being raised" half, deliberately: see the note below** | `alerts` (read today) | one row's acknowledged-by and -at | capability key SEPARATE from `alerts`, audit line | ☑ **BUILT 2026-12-20, narrowed** |
-| L2-4 | **Add a note to a market's own operational log**, readable by the next operator | the audit logger | appends a line nothing acts on | capability key, market scope | ☐ |
+| L2-4 | **Add a note to a market's own operational log**, readable by the next operator | the audit logger | appends a line nothing acts on | capability key, market scope | ☑ **BUILT 2026-12-20** |
 | L2-5 | **Change a market's non-financial operational setting** — the delivery window, the support telephone, the order-note template | `configuration` (read today), `BusinessSetting` per market | what an operator and a customer see in that market | capability key, market scope, a list of which settings are in scope and which are NOT, audit line with from and to | ☐ |
 | L2-6 | **Approve a seller-staff task** a policy already permits | `EnsureSellerPermission`, the seller-staff grants | one grant row | capability key, market scope, audit line, and a written policy saying which tasks | ☐ |
 

@@ -170,6 +170,16 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         );
     }
 
+    /** The migration that holds the market notes has not run on this host (L2-4). */
+    public static function marketNotesNotMigrated(): self
+    {
+        return new self(
+            errorCode: 'market_notes_not_migrated',
+            message: 'Market notes are not yet recorded on this installation.',
+            status: 503,
+        );
+    }
+
     /** The employee is restricted to markets that do not include the issue's, so the issue is not theirs to take (L2-1). */
     public static function assigneeNotInMarket(string $market): self
     {

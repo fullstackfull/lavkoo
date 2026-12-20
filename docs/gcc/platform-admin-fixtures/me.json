@@ -33,7 +33,8 @@
                 "configuration",
                 "support_assignment",
                 "stock_reviews",
-                "alert_acknowledgement"
+                "alert_acknowledgement",
+                "market_notes"
             ],
             "grant_expires_at": null,
             "mfa": {
