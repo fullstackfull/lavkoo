@@ -22,6 +22,13 @@ const QUESTIONS = 'docs/gcc/audits/2026-11-12-1240-discovery-02-followup/04-owne
 const GAP_REGISTER = 'docs/gcc/audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md';
 const PR_LEDGER = 'docs/gcc/PR_LEDGER.md';
 
+/**
+ * The bridge between the two numbering schemes. The questions here are Q-/D-/R- ids; a decision taken under the owner's delegation is
+ * recorded in DECISIONS.md under a heading that names the CRITERION it changes, so no string match can tell that one answers the other.
+ * This file says which does, and how much of it -- a judgement, declared once and then read mechanically.
+ */
+const ANSWERING_DECISIONS = 'docs/gcc/tools/data/which-decisions-answer-which-questions.json';
+
 /** Files that may carry an owner's answer. The audits are the QUESTIONS; an answer is recorded in the live documents. */
 const ANSWER_SOURCES = [
     'docs/gcc/DECISIONS.md',
@@ -120,6 +127,38 @@ function p0Risks(): array
     return $rows;
 }
 
+/**
+ * What a decision recorded against a CRITERION says about this question, or null when the map claims none.
+ *
+ * The map is a judgement and this is not: a row counts only while EVERY record it names is still a heading of `DECISIONS.md`. So a
+ * record that is renamed or removed stops answering the question here rather than leaving a claim nothing backs.
+ *
+ * @return array{extent: string, records: array<int, string>}|null
+ */
+function decisionAnswering(string $id): ?array
+{
+    static $map = null;
+    static $decisionsDocument = null;
+
+    if ($map === null) {
+        $path = REPOSITORY_ROOT . '/' . ANSWERING_DECISIONS;
+        $map = is_file($path) ? (array) json_decode((string) file_get_contents($path), true)['answers'] ?? [] : [];
+        $decisionsDocument = (string) @file_get_contents(REPOSITORY_ROOT . '/docs/gcc/DECISIONS.md');
+    }
+
+    if (!isset($map[$id]['records']) || $map[$id]['records'] === []) {
+        return null;
+    }
+
+    foreach ((array) $map[$id]['records'] as $record) {
+        if (!str_contains((string) $decisionsDocument, '### ' . $record)) {
+            return null;
+        }
+    }
+
+    return ['extent' => (string) ($map[$id]['extent'] ?? 'part'), 'records' => (array) $map[$id]['records']];
+}
+
 /** The first line of a live document that answers [$id], as `path:line`, or null while nobody has answered it. */
 function answerOf(string $id): ?string
 {
@@ -197,19 +236,32 @@ $ledger = read(PR_LEDGER);
 
 $open = 0;
 $answered = 0;
+$partly = 0;
 $questionRows = '';
 
 foreach ($questions + $decisions as $row) {
     $source = answerOf($row['id']);
-    $source === null ? $open++ : $answered++;
-    $questionRows .= sprintf(
-        "| %s | %s | %s | %s | %s |\n",
-        $row['id'],
-        $row['grade'] ?? '—',
-        $row['text'],
-        $source === null ? '**OPEN**' : 'ANSWERED',
-        $source === null ? '—' : '`' . $source . '`',
-    );
+    $byDecision = $source === null ? decisionAnswering($row['id']) : null;
+
+    if ($source !== null) {
+        $answered++;
+        $status = 'ANSWERED';
+        $where = '`' . $source . '`';
+    } elseif ($byDecision !== null && $byDecision['extent'] === 'whole') {
+        $answered++;
+        $status = 'ANSWERED';
+        $where = '`docs/gcc/DECISIONS.md` — ' . implode('; ', $byDecision['records']);
+    } elseif ($byDecision !== null) {
+        $partly++;
+        $status = '**PART**';
+        $where = '`docs/gcc/DECISIONS.md` — ' . implode('; ', $byDecision['records']);
+    } else {
+        $open++;
+        $status = '**OPEN**';
+        $where = '—';
+    }
+
+    $questionRows .= sprintf("| %s | %s | %s | %s | %s |\n", $row['id'], $row['grade'] ?? '—', $row['text'], $status, $where);
 }
 
 $riskRows = '';
@@ -240,7 +292,13 @@ lists where they live and states, for each id, whether an answer is recorded in 
 nothing: an id is ANSWERED here only because a file in this tree says so, and the file is named so the answer can be read rather than
 trusted.
 
-- **Questions and decisions:** %d, of which **%d are OPEN** and **%d have a recorded answer**.
+- **Questions and decisions:** %d, of which **%d are OPEN**, **%d are answered in PART** by a decision recorded against a criterion, and
+  **%d have a recorded answer** against their own id.
+- **PART** is not a softer OPEN. It names the question's own id beside the decision record that settles some of it, and the map that
+  joins the two says in writing what is settled and what is not:
+  [`which-decisions-answer-which-questions.json`](tools/data/which-decisions-answer-which-questions.json). A decision recorded under the
+  owner's delegation is headed by the CRITERION it changes, not by a Q- id, so without that map this register reported every one of them
+  as nothing at all.
 - **P0 entries of the gap register:** %d, of which **%d are named by at least one pull request** in [`PR_LEDGER.md`](PR_LEDGER.md).
 - Sources: [`04-owner-questions-q01-q50.md`](audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md) (Q-01..Q-50 and
   the D-01..D-10 decision pack), [`05-gap-risk-register.md`](audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md) (the R- ids and
@@ -268,6 +326,7 @@ $register = sprintf(
     $register,
     count($questions) + count($decisions),
     $open,
+    $partly,
     $answered,
     count($risks),
     $named,
@@ -293,10 +352,11 @@ if (in_array('--check', $argv, true)) {
 file_put_contents($path, $register);
 
 printf(
-    "wrote %s: %d questions and decisions (%d open), %d P0 entries (%d named by a pull request)\n",
+    "wrote %s: %d questions and decisions (%d open, %d answered in part), %d P0 entries (%d named by a pull request)\n",
     REGISTER,
     count($questions) + count($decisions),
     $open,
+    $partly,
     count($risks),
     $named,
 );
