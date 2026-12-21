@@ -626,6 +626,30 @@ return [
             // platform of today. With it off it costs one config read and asks the database nothing.
             'needs_shipping' => filter_var(env('GCC_SALE_GATE_NEEDS_SHIPPING', false), FILTER_VALIDATE_BOOLEAN),
 
+            // `needs_the_decimals_its_currency_uses` is Owner-register decision §3.18 of 2026-12-21, its second option: a market whose currency
+            // uses more decimals than the platform SHOWS is not ready to sell, and the readiness report names the number to raise. The
+            // conflict it refuses is measured, not supposed: the operator-facing surfaces see every country, so they read the platform's
+            // own `decimal_point_settings`, and at 2 a figure typed in dinars with three decimals is shown with two and the next save
+            // writes the shown figure -- `usdToDefaultCurrencyForEditing()` floors, so a stored 50.505 fills the field as 50.50 and saving
+            // stores 50.5, while the list beside it prints 50.51 because `number_format()` rounds. One coupon, three amounts.
+            //
+            // OFF BY DEFAULT, like the four above. IT WAS WRITTEN ON, AND THE MEASUREMENT WITHDREW IT, which is worth recording because the
+            // reasoning for on was plausible and wrong. The claim was that nothing could reach the gate: `isReady()` answers true for the
+            // default market and while `gcc.storefronts.currency.enabled` is off, that switch ships off, SA is the only market shipped
+            // active, and SAR uses two decimals. Every clause of that is true of PRODUCTION and none of it is true of the test suite, which
+            // is where everything in this programme is proven: dozens of worlds switch storefront currency on for KW, BH or OM and leave
+            // the platform at two decimals, because until now nothing asked. Measured over `tests/Feature/Currency` and
+            // `tests/Feature/Storefront`: 6,216 tests GREEN with the gate off, and 591 failures with 12 errors with it on. The owner's own
+            // rule -- new behaviour behind a switch that ships off -- was right and the departure from it was not.
+            //
+            // So the decision is recorded and reachable, and turning it on is a deliberate act with a known cost: the worlds above have to
+            // raise their own decimals first. What the gate asks of them is exactly what it asks of an operator.
+            //
+            // It does NOT make a raised setting reach every form: the vendor panel's coupon edit carried `step=".01"` in the browser, and
+            // so do thirty other view files. The three fields of that one form now follow the decimals in force (§3.18's own surface,
+            // changed whatever this switch holds); the rest are named in DECISIONS.md and are not closed.
+            'needs_the_decimals_its_currency_uses' => filter_var(env('GCC_SALE_GATE_NEEDS_THE_DECIMALS_ITS_CURRENCY_USES', false), FILTER_VALIDATE_BOOLEAN),
+
             // Whether a TILL asks the sale gate before it opens a new sale (D1-16; `App\Services\Checkout\PointOfSaleSaleRule`).
             //
             // The owner's decision I2-09 is that it should: a new point-of-sale sale follows the country of its products and respects the

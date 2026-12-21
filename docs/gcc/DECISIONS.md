@@ -1223,3 +1223,81 @@ is deliberately untouched**: it builds its array with `+=`, which does not overw
 driven through its own route here so that a later tidying shows up in the suite. `Tests\Feature\Coupon\AFirstOrderCouponIsEveryonesOnEverySurfaceTest`,
 11 cases / 20 assertions / 0 failures, driving all six write paths. Teeth, each applied and restored: putting the `update()` hole back → 3
 red; answering the column with 0 for every type → 2 red.
+
+### Owner-register decision §3.18 — a coupon typed with three decimals loses the third, wherever the platform shows two
+
+**The option taken: (ب), REFUSE THE CONFLICT — a market whose currency uses more decimals than the platform SHOWS is not ready to sell**,
+and the readiness report names the number to raise. That is the register's own recommendation (`OWNER_DECISIONS_AR.md` §3 item 18,
+column توصيتي) and its own reason: **«بوابة إعداد أوضح من حساب»** — a settings gate is clearer than arithmetic.
+
+**The loss, measured rather than described.** `coupons.min_purchase` is `decimal(40,20)`, so a seller's 50.505 dinars is STORED whole —
+`SellerCouponIsStoredAtFaceValueTest` has proved that since round 17. What is lost is the ROUND TRIP, and at a platform setting of 2 one
+coupon has three amounts:
+
+| | figure | why |
+|---|---|---|
+| the column | **50.505** | what the seller typed and what is charged |
+| the edit field | **50.50** | `usdToDefaultCurrencyForEditing()` FLOORS at the decimals in force |
+| the list beside it | **50.51** | `number_format()` ROUNDS at the same setting |
+
+A form posts back the figure it shows, so the next save writes **50.5** over the 50.505. The seller is shown an amount they never typed,
+in two different wrong versions, and loses the third decimal by pressing a button that says Update. The two helpers' arithmetic was run
+rather than read: 10.555 → 10.55 and 10.56; 0.125 → 0.12 and 0.13.
+
+**Why the operator's surfaces are where it bites, and a market's own pages are not.** `decimal_point_settings` is one of the three
+settings a market overrides (`StorefrontCurrency::CURRENCY_SETTINGS`), so a page served AS Kuwait already shows three decimals. Both
+panels and the seller API see every country, so they read the PLATFORM's value — which is why the gate had to be given
+`platformDecimals()`, a reader that deliberately looks past the override. A gate built on `decimalsInForce()` would be handed the market's
+own 3 and would find itself satisfied by the very market it exists to refuse; that is pinned from inside the market by
+`AMarketIsNotOpenedWhileThePlatformHidesItsThirdDecimalTest::test_from_inside_the_market_the_override_answers_three_and_the_gate_still_refuses`,
+and it is the single mistake that would have made this decision a decoration.
+
+**The options refused.** **(أ) show and store by the CURRENCY's decimals** — refused because it makes the currencies table the master of
+money in place of the platform setting, and the table has no decimals column to be master with (`defaultCurrencyDecimalPoints()` says so
+in its own docblock: the platform has ONE notion of an exponent, this setting). Its real cost is breadth: thirty-one view files carry a
+hard two-decimal `step`, and each would have to learn the currency. **(ج) leave it and record that a three-decimal market runs at a
+setting of 3** — refused because that is a trap for the operator rather than an answer: nothing enforces it, so the market opens and the
+loss is silent, which is the state this record found.
+
+**What changes in behaviour.** One prerequisite, in the place the preflight already asks the currency question — not a tenth one.
+`StorefrontCurrency::isReady()` now answers false for a market that trades in its own currency whose code needs more decimals than the
+platform shows, and `StorefrontPreflight::unmet()` reports it under `currency`. The readiness report's status gains a fourth refusal
+beside its three, naming the figure: *"decimals: raise decimal_point_settings to 3 (the platform shows 2, and KWD needs 3)"*. More
+decimals than the currency needs is not the conflict — the gate asks for enough, not for exactly as many.
+
+**SAUDI ARABIA IS UNAFFECTED, whatever the switch holds**, as the register says of all three options. SAR uses two decimals, the platform
+default is two, and the default market is answered ready before its currency is looked at. Asserted at five settings (0, 1, 2, 3, 4), not
+asserted about.
+
+**IT SHIPS OFF, and I am recording that I wrote it ON first and the measurement withdrew it**, because the reasoning was plausible and
+wrong and the next reader deserves the correction rather than the conclusion. The argument for ON was that nothing could reach the gate:
+`isReady()` answers true for the default market and while `gcc.storefronts.currency.enabled` is off, that switch ships off, SA is the only
+market shipped active, and SAR uses two decimals against a platform default of two. **Every clause of that is true of PRODUCTION and none
+of it is true of the test suite, which is where everything in this programme is proven.** Dozens of worlds switch storefront currency on
+for KW, BH or OM and leave the platform at two decimals, because until now nothing asked. Measured over `tests/Feature/Currency` and
+`tests/Feature/Storefront`, as two runs of the same 6,216 tests: **GREEN with the gate off; 591 failures and 12 errors with it on.**
+
+So the owner's rule of 2026-12-20 — new behaviour behind a switch that ships off, where possible — was right, and the departure from it
+was not. It ships off like the four prerequisites beside it (`needs_a_payment_account`, `needs_a_catalogue`, `needs_a_theme`,
+`needs_shipping`), though for a different reason: theirs is D1-16's open question, mine is that turning it on is a deliberate act with a
+known cost. **What that cost is, exactly:** the worlds above have to raise their own decimals first — which is precisely what the gate asks
+of an operator, so the suite's own figure is the migration estimate for the decision. The least-harmful reading of delegation point 3 also
+comes out this way once the figure is known: a change that reds 591 tests on the day it ships is not the less harmful error.
+
+**How it is reversed.** `GCC_SALE_GATE_NEEDS_THE_DECIMALS_ITS_CURRENCY_USES=false`. Nothing is stored, no column is added, no market's
+record changes, so the reversal costs one setting and takes effect on the next request. One case asserts exactly that.
+
+**THE HALF THIS DOES NOT CLOSE, named so the remainder is not mistaken for finished.** A gate that says "raise the setting" is a lie if
+raising it changes nothing on the form. The vendor panel's coupon edit carried `step=".01"` on all three money fields — a hard
+two-decimal floor in the BROWSER, which would have rejected the third decimal the field was filled with. Those three now read
+`smallestUnitOfTheDefaultCurrency()`, the same setting the value is filled from, so the step and the value cannot disagree. That is the
+one form the register names. **Thirty other view files carry the same hard step and are NOT closed** — they are the same family and a
+later round's work, and the admin coupon form needs none of it because it already carries `step="any"`.
+
+**The proof.** `StorefrontCurrency::platformDecimals()`, `showsEnoughDecimalsFor()`, the clause in `isReady()`, the fourth status in
+`statusOf()`, the new `smallestUnitOfTheDefaultCurrency()` beside `defaultCurrencyDecimalPoints()`, and the vendor coupon edit form.
+`Tests\Feature\Currency\AMarketIsNotOpenedWhileThePlatformHidesItsThirdDecimalTest`, 21 cases. Teeth, each applied and restored: reading
+`decimalsInForce()` in place of `platformDecimals()` → 1 red, and only from inside the market, which is why that case exists; putting one
+hard `step=".01"` back on the form → 1 red. **`StorefrontCouponFormMoneyTest::test_a_three_decimal_coupon_loses_its_third_decimal_when_the_platform_shows_two`
+asked, in its own docblock, to be told which repair was chosen if it ever changed; it now says (ب), and its measurement of the loss is
+deliberately unchanged, because (ب) stops such a market being OPENED and does not teach the field a third decimal.**

@@ -94,6 +94,9 @@ final class StorefrontCurrency
 
     private ?bool $currenciesTableExists = null;
 
+    /** While this is set, override() answers nothing, so a reader judging the PLATFORM is not handed one market's own value. */
+    private bool $readsThePlatform = false;
+
     private ?string $market = null;
 
     /** The currency an order was sold in while its own figures are being printed; nothing else may answer for those figures. */
@@ -114,7 +117,7 @@ final class StorefrontCurrency
      */
     public function override(string $setting): string|int|null
     {
-        if (!in_array($setting, self::OVERRIDDEN_SETTINGS, true)) {
+        if ($this->readsThePlatform || !in_array($setting, self::OVERRIDDEN_SETTINGS, true)) {
             return null;
         }
 
@@ -407,10 +410,69 @@ final class StorefrontCurrency
         return is_numeric($decimals) ? (int) $decimals : self::DEFAULT_DECIMALS;
     }
 
-    /** Whether a storefront has the currency it trades in. Every storefront is ready while the switch is off, and so is the default one. */
+    /**
+     * The decimals the PLATFORM shows, whatever market the request is served from.
+     *
+     * `decimalsInForce()` above cannot answer this: `getWebConfig('decimal_point_settings')` is one of the settings a market overrides, so
+     * inside a Kuwaiti request it already answers 3 and a gate built on it would always find itself satisfied. The shape is the one
+     * {@see StorefrontPaymentMethods::platformSetting()} uses for the same reason.
+     */
+    public function platformDecimals(): int
+    {
+        $this->readsThePlatform = true;
+
+        try {
+            return $this->decimalsInForce();
+        } finally {
+            $this->readsThePlatform = false;
+        }
+    }
+
+    /**
+     * Whether the platform shows as many decimals as a currency needs.
+     *
+     * The operator-facing surfaces -- both panels and the seller API -- see every country, so they read the PLATFORM's
+     * `decimal_point_settings` and not a market's own. Where that is 2 and the market trades in a three-decimal currency, a figure typed
+     * with three decimals is shown with two and the next save writes the shown figure back: `usdToDefaultCurrencyForEditing()` floors at the
+     * decimals in force, so a stored 50.505 fills the field as 50.50 and saving stores 50.5. The list shows a third figure again, because
+     * `number_format()` ROUNDS where the field floors -- 50.51 against 50.50 -- so one coupon reads as three amounts.
+     */
+    public function showsEnoughDecimalsFor(string $currencyCode): bool
+    {
+        return $this->platformDecimals() >= $this->decimalsOf($currencyCode);
+    }
+
+    /**
+     * Whether a storefront has the currency it trades in, and the platform shows that currency's decimals. Every storefront is ready while
+     * the switch is off, and so is the default one.
+     *
+     * The decimals clause is Owner-register decision §3.18 of 2026-12-21, its second option: refuse the conflict rather than compute around
+     * it, so a market cannot be opened while a figure typed in its currency would silently lose its last decimal on the next edit. It is a
+     * SETTINGS gate and not arithmetic, which is the register's own reason for preferring it -- raising one number serves every surface,
+     * where teaching each surface the currency's decimals is a change to the thirty-one forms that carry a hard two-decimal step.
+     */
     public function isReady(string $country, string $currencyCode): bool
     {
-        return !$this->isEnabled() || !$this->tradesInOwnCurrency($country) || $this->activeCurrency($currencyCode) !== null;
+        if (!$this->isEnabled() || !$this->tradesInOwnCurrency($country)) {
+            return true;
+        }
+
+        if ($this->activeCurrency($currencyCode) === null) {
+            return false;
+        }
+
+        return !$this->refusesTooFewDecimals() || $this->showsEnoughDecimalsFor($currencyCode);
+    }
+
+    /**
+     * Whether the decimals clause of §3.18 is switched on. ASKED BY BOTH THE GATE AND THE REPORT, because the first version asked it in
+     * `isReady()` alone: the report then printed "decimals: raise ..." for a market the gate was calling ready, and
+     * `gcc:storefront:currency` exits 1 on any row that is not "ready", so twenty-one readiness-command cases failed on a contradiction
+     * inside one class. A report and a gate that disagree about the same market are worse than either answer.
+     */
+    private function refusesTooFewDecimals(): bool
+    {
+        return (bool) config('gcc.storefronts.sale_gate.needs_the_decimals_its_currency_uses');
     }
 
     /**
@@ -524,6 +586,9 @@ final class StorefrontCurrency
         return match (true) {
             $row === null => 'missing: add the currency in the admin panel',
             !$row->status => 'inactive: switch the currency on in the admin panel',
+            $this->refusesTooFewDecimals() && !$this->showsEnoughDecimalsFor($currencyCode) => 'decimals: raise decimal_point_settings to ' . $this->decimalsOf($currencyCode)
+                . ' (the platform shows ' . $this->platformDecimals() . ', and ' . strtoupper($currencyCode) . ' needs '
+                . $this->decimalsOf($currencyCode) . ')',
             default => 'ready',
         };
     }

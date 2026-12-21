@@ -727,3 +727,20 @@ if (!function_exists('defaultCurrencyDecimalPoints')) {
         return (int) (getWebConfig('decimal_point_settings') ?? 2);
     }
 }
+
+if (!function_exists('smallestUnitOfTheDefaultCurrency')) {
+    /**
+     * The smallest amount a money field may be typed in, as an HTML `step`: "0.01" at two decimals, "0.001" at three, "1" at none.
+     *
+     * It reads the same setting {@see usdToDefaultCurrencyForEditing()} fills the field from, so the step and the value can never
+     * disagree: a form whose field is filled with three decimals accepts three. A hard `step=".01"` beside a three-decimal figure is the
+     * other half of the loss Owner-register decision §3.18 refuses -- the browser rejects the third decimal the field was filled with, so
+     * the seller cannot save the amount they are looking at.
+     */
+    function smallestUnitOfTheDefaultCurrency(): string
+    {
+        $decimals = max(0, defaultCurrencyDecimalPoints());
+
+        return $decimals === 0 ? '1' : '0.' . str_repeat('0', $decimals - 1) . '1';
+    }
+}
