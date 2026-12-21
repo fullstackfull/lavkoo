@@ -908,6 +908,40 @@ groups → 1 red; trimming the group → 1 red; dropping the argument from the s
 either way. To go further, the migration's `down()` drops the column and its index. To take 7B instead, record nothing — which is what the
 platform did before this, so 7B needs no code at all.
 
+### Security decision — the fate of the 23 explicit P0 ids, and the 4 conditional ones (point 6 of the 2026-12-20 delegation)
+
+**The option taken: re-audit every open row against the tree, close what a named change closes, and put the rest in
+[`DEFERRED_RISKS.md`](DEFERRED_RISKS.md) with a date and a reason — so no P0 row is left open without one of the two.** That is what
+point 6 asked for, and it is recorded here because it was a judgement, not bookkeeping: the alternative was available and was refused.
+
+**The option refused, and why.** The tempting option was to write code against the four rows the closure map called OPEN, close what
+could be closed and defer the rest — which is what the instruction literally permits. It is refused because **two of the four were not
+open**. Measured 2026-12-21: SEC-E14-09's registration limiter landed in `bd49746b` on 2026-12-14 with two named test cases, and
+SEC-E15-01's `routes/test.php` was deleted in `61490dee` on 2026-12-09 with a guard that now fails for any unloaded route file. Both
+closures were real and neither reached the map, because each commit named the SURFACE it fixed and not the SEC id. Writing a second fix
+for either would have been work against a defect that no longer existed, and the register would still have been wrong. **Reading the
+tree before writing is the decision**; it is cheaper than the code it replaced and it is the only way the count can be trusted.
+
+**What changes in behaviour: nothing in the running system.** No application code was touched for this. What changes is what the
+registers say, and they were wrong in a direction that matters: the map, the 222-row triage and the axis-M criterion all said 7 closed
+and 4 open; the truth is **9 closed and 2 open**. A security register that overstates what is open is not harmless — it is the document
+a launch gate reads, and an owner deciding on a stale OPEN is deciding on fiction. The two genuinely open rows are now DR-6
+(SEC-E11-17, the integration centre's missing country scope — accepted only while one country is active, and its own trigger is
+activating a second) and DR-7 (SEC-E20-04, the v3 seller till's posted figure, a test gap named as a coding task, and the
+platform-wide POS wallet, which waits on GCC-15). The 16 that cannot be recovered from any source in these repositories are DR-8,
+recorded as **unknowable, not as safe**.
+
+**One guard was corrected, not weakened.** `TheSecurityTriageCarriesTheClosureMapTest` compared section 4's count table — which counts
+the 23 explicit ids — against EVERY row of the map, which agreed only while no CONDITIONAL id was closed. Closing SEC-E15-01 made the
+rows hold 9 and the table correctly hold 8, and the guard went red on a document that was right. It now reads the explicit rows alone,
+and the conditional four are named in the test with the reason. A guard that fails when the thing it guards becomes correct teaches a
+session to edit the document rather than the guard.
+
+**How to reverse it.** Each closure cites one commit, so putting a row back to OPEN is a one-line edit with the commit named as the
+thing being disputed. The deferrals are rows in a register that says on its own face that nothing in it is remediated or considered
+safe; deleting a row restores the previous state exactly. Nothing is irreversible because nothing was built — and that is the point of
+recording it as a decision rather than as housekeeping.
+
 ### Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted (D2-V1)
 
 **The option taken: 9A, refuse.** A payment in a currency the chosen gateway does not declare, or that the store has retired, is refused

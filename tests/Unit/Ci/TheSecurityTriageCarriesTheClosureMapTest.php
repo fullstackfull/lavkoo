@@ -55,15 +55,21 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
      * ::test_the_maps_own_count_table_agrees_with_its_own_rows checks section 4 against the rows separately, on the CLOSED ids, which
      * is the state a reader is most likely to be told about and least likely to re-derive.
      *
-     * LATER THE SAME DAY: `SEC-E16-01` went FIXED-TEST-NOT-YET-RUN to CLOSED-WITH-TEST, so CLOSED went 6 to 7 and the fifth state is
+     * RE-AUDITED 2026-12-21 under the owner's delegation of 2026-12-20: CLOSED went 7 to 9 and OPEN 4 to 2, because two rows the map
+     * called OPEN had been closed weeks earlier by work that named the SURFACE and not the id, so nothing carried the closure back here.
+     * `SEC-E14-09` (the seller registration limiter) was closed by `bd49746b` on 2026-12-14, `SEC-E15-01` (the unregistered test route
+     * file) by `61490dee` on 2026-12-09. That is the failure mode this guard cannot catch and a person has to: it compares two documents
+     * with each other, not either of them with the tree. The two still open are DR-6 and DR-7 of `DEFERRED_RISKS.md`.
+     *
+     * LATER ON 2026-11-25: `SEC-E16-01` went FIXED-TEST-NOT-YET-RUN to CLOSED-WITH-TEST, so CLOSED went 6 to 7 and the fifth state is
      * gone from both documents. The customer app's CI executed its guard on run 50182388820, job 154758401387, four cases named -- the
      * step was added for exactly this, because the whole-suite jobs report with `--reporter failures-only` and never name a passing
      * case, so a criterion that needs its cases named needs a step of its own.
      */
     private const STATES_OVER_THE_TWENTY_SEVEN = [
-        'CLOSED-WITH-TEST' => 7,
+        'CLOSED-WITH-TEST' => 9,
         'NOT-RECOVERABLE' => 16,
-        'OPEN' => 4,
+        'OPEN' => 2,
     ];
 
     private function repositoryRoot(): string
@@ -94,6 +100,32 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
         }
 
         return $states;
+    }
+
+    /**
+     * The 4 conditional P0 ids, which live in the map's section 3 and are counted in a SENTENCE beneath section 4's table rather
+     * than in it.
+     *
+     * Named here rather than parsed because the distinction is the triage's, not the map's layout: these are the ids the triage
+     * files as "P0 مشروط" -- P0 only once a stated condition holds -- and the map inherits that grouping.
+     *
+     * @var list<string>
+     */
+    private const CONDITIONAL_IDS = ['SEC-E11-17', 'SEC-E15-01', 'SEC-E18-03', 'SEC-E22-05'];
+
+    /**
+     * The states of the 23 EXPLICIT P0 ids alone: what section 4's table is a count of.
+     *
+     * This separation was not needed until 2026-12-21, and its absence was a latent defect rather than a choice: the case below
+     * compared section 4's table against EVERY row of the map, which agreed only while no conditional id was closed. The moment
+     * SEC-E15-01 (conditional) went to CLOSED-WITH-TEST, the rows held 9 and the table correctly held 8, and the case failed on a
+     * document that was right. A guard that goes red when the thing it guards becomes correct is worse than no guard.
+     *
+     * @return array<string, string>
+     */
+    private function theMapsExplicitStates(): array
+    {
+        return array_diff_key($this->theMapsStates(), array_flip(self::CONDITIONAL_IDS));
     }
 
     public function test_the_map_still_covers_the_ids_this_file_was_written_against(): void
@@ -197,7 +229,7 @@ class TheSecurityTriageCarriesTheClosureMapTest extends TestCase
     {
         $map = (string) file_get_contents($this->repositoryRoot() . '/' . self::MAP);
         $closedByItsRows = array_keys(array_filter(
-            $this->theMapsStates(),
+            $this->theMapsExplicitStates(),
             static fn (string $state): bool => $state === 'CLOSED-WITH-TEST',
         ));
         sort($closedByItsRows);

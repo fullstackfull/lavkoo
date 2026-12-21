@@ -270,13 +270,13 @@
 | SEC-E14-06 | E14 | التفويض والصلاحيات | P1 | fix | OPEN | — |
 | SEC-E14-07 | E14 | التفويض والصلاحيات | P1 | fix | OPEN | — |
 | SEC-E14-08 | E14 | التفويض والصلاحيات | P0 | fix | OPEN | NOT-RECOVERABLE |
-| SEC-E14-09 | E14 | التفويض والصلاحيات | P0 | fix | OPEN | OPEN |
+| SEC-E14-09 | E14 | التفويض والصلاحيات | P0 | fix | OPEN | CLOSED-WITH-TEST |
 | SEC-E14-10 | E14 | التفويض والصلاحيات | P1 | fix | OPEN | — |
 | SEC-E14-11 | E14 | الجلسات والرموز | P1 | fix | OPEN | — |
 | SEC-E14-12 | E14 | التفويض والصلاحيات | P2 | fix | OPEN | — |
 | SEC-E14-13 | E14 | الإشعارات | P2 | fix | OPEN | — |
 | SEC-E14-14 | E14 | أخرى | P2 | fix | OPEN | — |
-| SEC-E15-01 | E15 | الاختبارات وCI | P2 (P0 مشروط) | fix | OPEN | OPEN |
+| SEC-E15-01 | E15 | الاختبارات وCI | P2 (P0 مشروط) | fix | OPEN | CLOSED-WITH-TEST |
 | SEC-E15-02 | E15 | الاختبارات وCI | P2 | rotate | OPEN | — |
 | SEC-E15-03 | E15 | الاختبارات وCI | P2 | fix | OPEN | — |
 | SEC-E15-04 | E15 | الاختبارات وCI | P2 | fix | OPEN | — |

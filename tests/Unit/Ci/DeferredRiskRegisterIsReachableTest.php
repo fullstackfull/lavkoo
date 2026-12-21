@@ -34,7 +34,13 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
     private const REGISTER = 'DEFERRED_RISKS.md';
 
     /** The rows the requirement names. A row that is dropped, renamed or added is a change to what the owner decided and is not silent. */
-    private const RISKS = ['DR-1', 'DR-2', 'DR-3', 'DR-4', 'DR-5'];
+    /**
+     * DR-6, DR-7 and DR-8 were added on 2026-12-21 under point 6 of the owner's delegation, which asks that no P0 security row be
+     * left open without either a named closure or a dated entry here. They are the rows of the closure map that no code change
+     * closes: the integration centre's missing country scope, the two residual halves of the POS sale's money, and the 16 ids no
+     * source in these three repositories can describe.
+     */
+    private const RISKS = ['DR-1', 'DR-2', 'DR-3', 'DR-4', 'DR-5', 'DR-6', 'DR-7', 'DR-8'];
 
     /**
      * Where each row's "where it is described" pointer leads, and the words that make that text a description of THAT risk.
@@ -74,6 +80,21 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
             'document' => 'plan',
             'path' => 'docs/gcc/SECURITY_RELEASE_PLAN.md',
             'says' => 'decision 15',
+        ],
+        'DR-6' => [
+            'document' => 'closure map',
+            'path' => 'docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md',
+            'says' => 'SEC-E11-17',
+        ],
+        'DR-7' => [
+            'document' => 'closure map',
+            'path' => 'docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md',
+            'says' => 'SEC-E20-04',
+        ],
+        'DR-8' => [
+            'document' => 'closure map',
+            'path' => 'docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md',
+            'says' => 'NOT-RECOVERABLE',
         ],
     ];
 
@@ -116,7 +137,7 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
     {
         $rows = $this->registerRows();
 
-        $this->assertSame(self::RISKS, array_keys($rows), 'the register no longer holds exactly the five rows the requirement names');
+        $this->assertSame(self::RISKS, array_keys($rows), 'the register no longer holds exactly the rows RISKS names');
 
         foreach ($rows as $id => $cells) {
             $this->assertCount(5, $cells, $id . ' must give the risk, the owner decision, the status and where it is described');
