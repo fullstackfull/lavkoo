@@ -16,7 +16,7 @@ namespace App\Services\Marketplace;
  * record that it was invented.
  *
  * **THE OPTION AS THE OWNER'S REGISTER WORDED IT CANNOT BE BUILT, and saying so is part of this decision.** The register offered "cap at
- * the quantity sold" (`يُسقَف بالكمية المباعة`), and the quantity sold is the LINE's quantity — which is exactly what is missing here.
+ * the quantity sold", and the quantity sold is the LINE's quantity -- which is exactly what is missing here.
  * Capping against the order's other lines would invent a cap out of a join nobody specified, and would be a guess of the same kind the
  * resolver refuses to make one function earlier. So the nearest true answer is the one this service already gives when no shelf will take
  * the goods for another reason: **receive them, restock nothing, and report why.**
