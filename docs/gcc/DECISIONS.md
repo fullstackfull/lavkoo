@@ -954,11 +954,16 @@ status, and `DeliverySettlement` settles the shop, the commission and the courie
 `as_each_channel_does_today`, and `ADeliveryNeedsItsMoneyFirstTest` (11 cases) still pins each channel's answer under both readings. Cash
 on delivery is untouched under every reading, which is measured rather than argued — the COD column of that test is identical under both.
 
-**The code half, named and NOT written in this batch.** The setting today holds two values, `as_each_channel_does_today` and `one_rule`;
-**10C is a third value that does not exist yet**, and writing it is ordinary dormant work in this repository:
-`App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst` is the one place all five channels ask, so the third value is a branch there plus
-the courier's channel named as its exception, plus the cases in `ADeliveryNeedsItsMoneyFirstTest` for it. It is scoped here rather than
-written so that this round's one money change stays a single reviewable thing — the same treatment as decision 7.
+**The code half: WRITTEN, and dormant.** The setting held two values, `as_each_channel_does_today` and `one_rule`; 10C is a third,
+`WhenADeliveryNeedsItsMoneyFirst::ONE_RULE_OFF_THE_COURIERS_APP`, and it is in the tree. One place decides, as before: `refusalKey()`
+now asks `theOneRuleReaches($channel)`, which is consulted **after** `asThisChannelDoesToday()` and never instead of it, so no reading can
+be more permissive than a channel already is — asserted, not assumed, in
+`test_one_rule_off_the_couriers_app_is_never_more_permissive_than_a_channel_is_today`. The two existing readings answer exactly what they
+answered before. `ADeliveryNeedsItsMoneyFirstTest` is 15 cases now (was 11), and three of the four new ones are the third reading's own:
+the refusal table (four office channels refuse, the courier does not), the drive-through (`confirmed and unpaid` on all four, `delivered
+and paid` on the courier), and a case asserting that 10C differs from `one_rule` on **exactly one** channel — so a change that quietly
+made the two the same would fail rather than leave a setting with nothing behind it. Two existing cases that walked "both readings" now
+walk a `READINGS` constant, so a fourth value cannot be added and silently skipped.
 
 **The executable step, once that value exists.** Set `GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST` to it. **Turning it on takes away
 something a Saudi operator can do today** — an admin with the money in hand must record it first through `update-payment-status`, which
