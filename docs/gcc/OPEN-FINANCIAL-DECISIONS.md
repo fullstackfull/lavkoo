@@ -260,6 +260,20 @@ and deciding what happens to orders already cancelled and never refunded.
 
 ## 4. What a payment a gateway took is worth in the unit the platform stores money in (E-V1)
 
+### DECIDED 2026-12-20 — B, `the_rate_of_the_currency_paid`, and IN FORCE
+
+Under the owner's delegation of the open decisions, option **B** was taken and the shipped default moved: `config/gcc.php` now
+defaults `gcc.payments.what_a_payment_is_worth` to `the_rate_of_the_currency_paid` and `.env.example` ships the same. It changed
+nothing on any market as configured -- every market is single-currency, where the setting is never consulted, measured by
+`WhatAPaymentIsWorthTest::test_the_whole_matrix_is_the_identity_on_a_single_currency_platform_under_either_reading` over all 60
+matrix cases under both readings. What it ended is the state a `multi_currency` non-dollar store was left in, where a wallet
+top-up was refused outright rather than credited at a figure nobody had decided. `as_today` stays selectable and still refuses
+behind the guard, and an unrecognised value still falls back to it, so a typo lands on the refusal rather than on either figure.
+Reverse with `GCC_WHAT_A_PAYMENT_IS_WORTH=as_today`. **Deliberately NOT done, because it is production data:** restating balances
+already written at the old reading. The four required elements of the ruling -- the option taken, the option refused and why, what
+changes in behaviour, and how to reverse it -- are in [`DECISIONS.md`](./DECISIONS.md), and the sections below are kept as the
+costing the decision was taken from.
+
 ### What the platform does today
 
 Under `multi_currency`, a customer who pays **100 riyals** into the wallet has **100** stored, and every screen reads that account back as
@@ -340,7 +354,7 @@ Reading the catalogue is deliberately not refused: a price-range bound that misr
 filter keeps the plain reading. What this costs, said plainly: on a store running `multi_currency` with a non-dollar default, **adding funds
 to a wallet is unavailable** until this decision is taken. That is the safe state, not the answer.
 
-Proven in `tests/Feature/Payments/NoMoneyMovesAtAnUndecidedFigureTest` (11 tests), which includes an inventory so a new money path cannot
+Proven in `tests/Feature/Payments/NoMoneyMovesAtAnUndecidedFigureTest` (13 tests), which includes an inventory so a new money path cannot
 reach the conversion quietly. Teeth: neutering the comparison fails 6 cases across three files; putting a money path back on the unguarded
 conversion fails 6 of the 10.
 

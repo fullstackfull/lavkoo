@@ -22,36 +22,47 @@ use Illuminate\Support\Facades\Log;
  * pays 100 riyals into the wallet has 100 stored where 26.67 is what 100 riyals is worth, and every screen that puts a
  * stored figure back into riyals then shows 375. The customer paid 100 and the account reads 375.
  *
- * **Which figure is right is not a coding decision, and this class does not take it.** Correcting the conversion
- * changes what a stored unit is worth, which is the same question as open financial decision 1 (what a loyalty point is
- * worth), and it reaches every caller of `usdPaymentModule`: the wallet top-up's credit, the amount a top-up hands the
- * gateway, the minimum and maximum top-up checks, and the price-range filter of the catalogue on the website and in the
- * seller API. So both formulas live here and the setting ships as today's.
+ * **Which figure is right was not a coding decision and this class did not take it.** It was taken on 2026-12-20, and the
+ * correction is what ships:
  *
- *  - {@see AS_TODAY} -- **the default, and what ships**: `usdPaymentModule`'s own arithmetic, branch for branch,
- *    returning the same digits for every input. Nothing moves.
- *  - {@see THE_RATE_OF_THE_CURRENCY_PAID} -- the correction: `amount * usd_rate / rate_paid`, the exact inverse of the
- *    conversion that charged the gateway. On a Saudi store a 100 riyal top-up then stores 26.67 and reads back as 100.
+ *  - {@see THE_RATE_OF_THE_CURRENCY_PAID} -- **the default since 2026-12-20**: `amount * usd_rate / rate_paid`, the exact
+ *    inverse of the conversion that charged the gateway. On a Saudi store a 100 riyal top-up stores 26.67 and reads back
+ *    as 100.
+ *  - {@see AS_TODAY} -- `usdPaymentModule`'s own arithmetic, branch for branch, returning the same digits for every input.
+ *    Still reachable, and under `multi_currency` a money path then refuses rather than store it.
  *
- * Turning it on is the owner's call, and it is not only a code change: a platform that has been running
- * `multi_currency` has balances stored at the old reading, and what happens to those is part of the decision. Read
- * `docs/gcc/OPEN-FINANCIAL-DECISIONS.md` section 4 before switching it.
+ * Adopting it changed nothing on this platform as it is configured. Every market is single-currency, where
+ * {@see storedUnitsFor()} returns the amount before it consults the setting at all, so the two readings are the same
+ * identity to the digit and no Saudi customer's account moves by a halala. What it did change is the state a
+ * `multi_currency` non-dollar store was left in: a wallet top-up there was refused outright rather than credited at a
+ * figure nobody had decided, and the refusal was a holding state and not an answer. One thing is deliberately NOT done,
+ * because it is production data: a platform that has already run `multi_currency` holds balances written at the old
+ * reading, and nothing here restates them. `docs/gcc/DECISIONS.md` is the record; reverse it with
+ * `GCC_WHAT_A_PAYMENT_IS_WORTH=as_today`.
  *
- * Until it is answered, a figure the two readings disagree about does not reach a wallet, a ledger row or a gateway: a path
- * that MOVES money asks through {@see storedUnitsWhereMoneyMoves()}, which refuses instead of answering, loudly and with both
- * readings in the log. Reading the catalogue is not a money path and keeps the plain {@see storedUnitsFor()}: a price-range
- * bound that misreads shows the wrong products and moves nothing. Proven in
+ * The guard did not go away with the decision. Where the setting names the old reading, a figure the two readings disagree
+ * about still does not reach a wallet, a ledger row or a gateway: a path that MOVES money asks through
+ * {@see storedUnitsWhereMoneyMoves()}, which refuses instead of answering, loudly and with both readings in the log. So
+ * there is no value of this setting under which a disagreed figure moves money -- one names the figure, the other refuses
+ * it. Reading the catalogue is not a money path and keeps the plain {@see storedUnitsFor()}: a price-range bound that
+ * misreads shows the wrong products and moves nothing. Proven in
  * {@see \Tests\Feature\Payments\NoMoneyMovesAtAnUndecidedFigureTest}.
  */
 final class WhatAPaymentIsWorth
 {
-    /** `Convert::usdPaymentModule`'s own arithmetic: the platform exactly as it runs today. */
+    /** `Convert::usdPaymentModule`'s own arithmetic, as the platform ran before 2026-12-20. Reachable; no longer the default. */
     public const AS_TODAY = 'as_today';
 
-    /** The correction: the payment at the rate of the currency it was taken in, which is what charged it. */
+    /** The correction, and the default since 2026-12-20: the payment at the rate of the currency it was taken in, which is what charged it. */
     public const THE_RATE_OF_THE_CURRENCY_PAID = 'the_rate_of_the_currency_paid';
 
-    /** What the configuration says, falling back to today's behaviour for anything it does not recognise: a typo must not move money. */
+    /**
+     * What the configuration says, falling back to the OLD reading for anything it does not recognise.
+     *
+     * That fallback did not move when the default did, and that is the point: under `multi_currency` the old reading is refused by
+     * {@see storedUnitsWhereMoneyMoves()}, so a typo lands on the refusal rather than on either figure. A mistyped setting must not
+     * move money, and it must not quietly carry a decision either.
+     */
     public static function rule(): string
     {
         $named = (string) config('gcc.payments.what_a_payment_is_worth');

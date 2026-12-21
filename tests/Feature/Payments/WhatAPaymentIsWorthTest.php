@@ -14,8 +14,9 @@ use Tests\Support\BuildsWalletTopUpWorld;
 use Tests\TestCase;
 
 /**
- * E-V1 prepared, not adopted: what a gateway payment is worth in the unit this platform stores money in, both readings in
- * one place, and the platform still answering exactly what it answered before.
+ * E-V1 DECIDED on 2026-12-20: what a gateway payment is worth in the unit this platform stores money in, both readings in
+ * one place, the correction in force, and the platform still answering exactly what it answered before on every
+ * configuration it actually runs in.
  *
  * `Convert::usdPaymentModule()` converts a payment into the store's DEFAULT currency and stops. Its name says dollars and
  * the stored unit IS the dollar -- `usdToDefaultCurrency()` multiplies a stored figure by `default_rate / usd_rate` to show
@@ -26,12 +27,18 @@ use Tests\TestCase;
  * Correcting it changes what a stored unit is worth, which is the same question as what a loyalty point is worth, and it
  * reaches every caller of that function -- the top-up's credit, the amount a top-up hands the gateway, the minimum and
  * maximum top-up checks, and the catalogue's price-range filter on the website and in the seller API. So the correction is a
- * setting, it ships OFF, and the first test here is the proof that OFF is the same platform: a matrix of amounts, paid
- * currencies and default currencies, each compared against this file's own frozen copy of the arithmetic as it stood, with
- * `assertSame` on the floats so a figure that differs in its last bit fails.
+ * setting, and until 2026-12-20 it shipped off; on that date the owner's delegation settled it and the correction became the
+ * default. Both readings are still here and still measured, and which one a case is about is now said in the case:
  *
- * Nothing in the application sets that value; it is configuration, and a value it does not recognise is read as today's
- * behaviour, because a typo must not move money. `docs/gcc/OPEN-FINANCIAL-DECISIONS.md` section 4 is how it gets answered.
+ *  - the matrix against this file's own frozen copy of the arithmetic as it stood -- five amounts, four paid currencies,
+ *    three default currencies, `assertSame` on the floats so a figure that differs in its last bit fails -- now runs with the
+ *    OLD reading selected, because that is the reading it is a record of;
+ *  - {@see test_the_whole_matrix_is_the_identity_on_a_single_currency_platform_under_either_reading} is why adopting the
+ *    correction moved nothing: on this platform's configuration the setting is never consulted at all.
+ *
+ * Nothing in the application sets that value; it is configuration, and a value it does not recognise is read as the OLD
+ * reading, which under `multi_currency` a money path refuses -- so a typo lands on the refusal rather than on either figure.
+ * `docs/gcc/DECISIONS.md` carries the ruling and `docs/gcc/OPEN-FINANCIAL-DECISIONS.md` section 4 the reasoning.
  */
 class WhatAPaymentIsWorthTest extends TestCase
 {
@@ -64,9 +71,26 @@ class WhatAPaymentIsWorthTest extends TestCase
         $this->aCurrency(code: 'KWD', rate: self::KWD_PER_USD);
     }
 
-    public function test_as_it_ships_every_figure_in_the_matrix_is_what_the_module_has_always_answered(): void
+    public function test_as_it_ships_the_correction_is_the_reading_in_force(): void
     {
-        $this->assertSame(WhatAPaymentIsWorth::AS_TODAY, WhatAPaymentIsWorth::rule(), 'the setting must ship as today, or nothing below means anything');
+        $this->assertSame(
+            WhatAPaymentIsWorth::THE_RATE_OF_THE_CURRENCY_PAID,
+            WhatAPaymentIsWorth::rule(),
+            'the owner settled E-V1 on 2026-12-20 and the correction is the shipped default; if this is back to the old reading, '
+            . 'either the decision was reversed on purpose -- in which case docs/gcc/DECISIONS.md says so -- or it was reversed by '
+            . 'accident',
+        );
+    }
+
+    /**
+     * The reading the platform came from, selected on purpose, measured against this file's own frozen copy of it.
+     *
+     * It stopped being the default on 2026-12-20 and it did not stop being reachable, so this stays the record of what it
+     * answers: every figure, to the last bit. A case about the old reading says so in its first line.
+     */
+    public function test_put_back_the_old_reading_is_still_what_the_module_has_always_answered(): void
+    {
+        $this->theOldReadingIsPutBack();
 
         $differences = [];
         foreach ($this->matrix() as $case) {
@@ -81,7 +105,7 @@ class WhatAPaymentIsWorthTest extends TestCase
             }
         }
 
-        $this->assertSame([], $differences, 'the setting is off and one of these figures moved');
+        $this->assertSame([], $differences, 'the old reading is selected and one of these figures moved');
     }
 
     public function test_the_matrix_really_separates_the_two_readings(): void
@@ -153,15 +177,19 @@ class WhatAPaymentIsWorthTest extends TestCase
     /**
      * The defect this file records, end to end, and the refusal that now stands between it and a wallet (E-V2).
      *
-     * What today's reading WOULD store is still read here, off the arithmetic rather than off the account, and it is still 100
+     * What the old reading WOULD store is still read here, off the arithmetic rather than off the account, and it is still 100
      * for a 100 riyal payment -- which every screen would read back as 375. The account is not written at that figure: the
      * money path asks through {@see WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves()}, the two readings disagree, and the
      * credit is refused instead. {@see \Tests\Feature\Payments\NoMoneyMovesAtAnUndecidedFigureTest} is the proof of the
      * refusal; this case is the proof that the figure it refuses is the one named above.
+     *
+     * The decision of 2026-12-20 did not retire this. It settled which figure is stored when one is stored, and the old reading
+     * is still selectable -- so the refusal behind it has to keep standing, and this is where that is measured.
      */
-    public function test_as_it_ships_a_hundred_riyals_is_refused_rather_than_stored_as_the_three_hundred_and_seventy_five_it_would_read_back_as(): void
+    public function test_put_back_the_old_reading_a_hundred_riyals_is_refused_rather_than_stored_as_the_three_hundred_and_seventy_five_it_would_read_back_as(): void
     {
         $this->theDefaultCurrencyIs('SAR');
+        $this->theOldReadingIsPutBack();
 
         $wouldStore = (float) Convert::usdPaymentModule(100.0, 'SAR');
         $this->assertSame(100.0, $wouldStore, 'the riyals would be stored as though they were dollars');
@@ -177,10 +205,13 @@ class WhatAPaymentIsWorthTest extends TestCase
         }
     }
 
-    public function test_with_the_correction_on_a_hundred_riyals_paid_into_the_wallet_reads_back_as_a_hundred(): void
+    /**
+     * The decision of 2026-12-20, as the platform ships it: nothing is configured here, and a 100 riyal top-up is credited at
+     * what 100 riyals is worth.
+     */
+    public function test_as_it_ships_a_hundred_riyals_paid_into_the_wallet_reads_back_as_a_hundred(): void
     {
         $this->theDefaultCurrencyIs('SAR');
-        config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::THE_RATE_OF_THE_CURRENCY_PAID]);
 
         add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.0));
 
@@ -191,6 +222,13 @@ class WhatAPaymentIsWorthTest extends TestCase
         $this->assertSame(100.0, round((float) Convert::default($stored), 2), 'and the customer who paid 100 riyals has an account worth 100 riyals');
     }
 
+    /**
+     * The fallback did not move when the default did, and that is deliberate.
+     *
+     * A typo lands on the OLD reading, which under `multi_currency` a money path refuses -- so a mistyped setting reaches
+     * neither figure. Falling back to the correction would have made a typo carry the decision quietly, which is the one thing
+     * a setting that decides what money is worth must not do.
+     */
     public function test_a_value_the_setting_does_not_recognise_is_read_as_todays_behaviour(): void
     {
         $this->theDefaultCurrencyIs('SAR');
@@ -201,6 +239,16 @@ class WhatAPaymentIsWorthTest extends TestCase
             $this->assertSame(WhatAPaymentIsWorth::AS_TODAY, WhatAPaymentIsWorth::rule(), "'{$typo}' must not move money");
             $this->assertSame(100.0, Convert::usdPaymentModule(100.0, 'SAR'), "'{$typo}' must not move money");
         }
+    }
+
+    /**
+     * The reading the platform ran on until 2026-12-20, selected on purpose.
+     *
+     * It is no longer the default, so a case that is about it has to say so; a case that says nothing is about what ships.
+     */
+    private function theOldReadingIsPutBack(): void
+    {
+        config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::AS_TODAY]);
     }
 
     /**

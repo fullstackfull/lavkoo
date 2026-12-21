@@ -33,6 +33,13 @@ use Tests\TestCase;
  * figure unguarded on purpose, an assertion that it still runs after the guard rather than before it; the refusal itself, with
  * nothing written and the payment still creditable afterwards; and the configurations that pass through untouched -- which are
  * every configuration this platform runs in, so no live figure moves.
+ *
+ * **The decision was taken on 2026-12-20 and this file did not become a record of the past.** The correction is the shipped
+ * default now, and the old reading stays selectable -- so the refusal behind it has to keep standing, or a store put back to
+ * the old reading would store 3.75 times what was paid instead of refusing. Every case below that is about the refusal selects
+ * the old reading in its first line, through {@see aMultiCurrencyStoreOnTheOldReading()}, which is why the method says so in
+ * its name. The result is that no value of the setting lets a disagreed figure move money: one names the figure, the other
+ * refuses it.
  */
 class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
 {
@@ -137,7 +144,7 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
 
     public function test_a_riyal_top_up_is_refused_rather_than_credited_at_a_figure_nobody_decided(): void
     {
-        $this->theDefaultCurrencyIs('SAR');
+        $this->aMultiCurrencyStoreOnTheOldReading('SAR');
 
         $refusal = $this->theRefusalOfATopUp(self::PAID);
 
@@ -149,7 +156,7 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
 
     public function test_the_refusal_carries_both_readings_of_the_payment_it_refused(): void
     {
-        $this->theDefaultCurrencyIs('SAR');
+        $this->aMultiCurrencyStoreOnTheOldReading('SAR');
 
         $refusal = $this->theRefusalOfATopUp(self::PAID);
 
@@ -166,7 +173,7 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
 
     public function test_the_refusal_is_logged_loudly(): void
     {
-        $this->theDefaultCurrencyIs('SAR');
+        $this->aMultiCurrencyStoreOnTheOldReading('SAR');
         Log::spy();
 
         $this->theRefusalOfATopUp(self::PAID);
@@ -179,7 +186,7 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
 
     public function test_the_payment_it_refused_is_still_creditable_once_the_reading_is_settled(): void
     {
-        $this->theDefaultCurrencyIs('SAR');
+        $this->aMultiCurrencyStoreOnTheOldReading('SAR');
         $payment = $this->aPaidTopUp(customer: $this->customer, amount: self::PAID);
 
         try {
@@ -213,7 +220,7 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
 
     public function test_a_payment_taken_in_dollars_is_not_refused(): void
     {
-        $this->theDefaultCurrencyIs('SAR');
+        $this->aMultiCurrencyStoreOnTheOldReading('SAR');
 
         add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: self::PAID, currency: 'USD'));
 
@@ -226,7 +233,7 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
 
     public function test_a_store_whose_default_currency_is_the_dollar_is_not_refused(): void
     {
-        $this->theDefaultCurrencyIs('USD');
+        $this->aMultiCurrencyStoreOnTheOldReading('USD');
 
         add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: self::PAID));
 
@@ -239,13 +246,59 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
 
     public function test_reading_the_catalogue_is_not_refused(): void
     {
-        $this->theDefaultCurrencyIs('SAR');
+        $this->aMultiCurrencyStoreOnTheOldReading('SAR');
 
         $this->assertSame(
             10.0,
             Convert::usdPaymentModule(10.0, 'SAR'),
             'the price-range filter keeps answering: a bound that misreads shows the wrong products and moves no money',
         );
+    }
+
+    /**
+     * The one caller whose ANSWER the decision of 2026-12-20 changes, and it is not a money path.
+     *
+     * The catalogue's price-range filter reads the figure unguarded, on purpose, so on a `multi_currency` store its bounds now
+     * come back as the correction instead of as the old reading: a customer asking for products under 10 riyals is asking for
+     * products under what 10 riyals is worth, which is the bound they meant. Nothing is charged either way and nothing is
+     * refused either way -- which is why it was left unguarded in the first place.
+     *
+     * Nothing is configured here: the reading under test is the one the repository ships.
+     */
+    public function test_as_it_ships_the_catalogue_bound_is_the_correction_and_is_still_not_refused(): void
+    {
+        $this->aMultiCurrencyStore('SAR');
+
+        $this->assertSame(
+            WhatAPaymentIsWorth::THE_RATE_OF_THE_CURRENCY_PAID,
+            WhatAPaymentIsWorth::rule(),
+            'this case is about what ships; if the default moved back it is measuring the old reading under a new name',
+        );
+        $this->assertSame(
+            round(10.0 / self::SAR_PER_USD, 6),
+            round((float) Convert::usdPaymentModule(10.0, 'SAR'), 6),
+            'a bound of 10 riyals is what 10 riyals is worth, and the old reading answered 10',
+        );
+    }
+
+    /**
+     * And the whole point of the decision: on a `multi_currency` store a top-up is credited now, where it was refused.
+     *
+     * This is the state the ruling was taken to end. Before it, a store with a non-dollar default currency could not take a
+     * wallet top-up at all -- the refusal was a holding state and not an answer. Nothing is configured here either.
+     */
+    public function test_as_it_ships_a_riyal_top_up_is_credited_at_what_the_riyals_are_worth(): void
+    {
+        $this->aMultiCurrencyStore('SAR');
+
+        add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: self::PAID));
+
+        $this->assertSame(
+            round(self::ALREADY_IN_THE_WALLET + self::PAID / self::SAR_PER_USD, 2),
+            round($this->balance(), 2),
+            'the top-up the old reading refused is credited at the correction',
+        );
+        $this->assertSame(1, DB::table('wallet_transactions')->count(), 'and it wrote its one ledger row');
     }
 
     private function theRefusalOfATopUp(float $amount): ?PaymentConversionNotSettledException
@@ -312,7 +365,21 @@ class NoMoneyMovesAtAnUndecidedFigureTest extends TestCase
         return (float) DB::table('users')->where('id', $this->customer)->value('wallet_balance');
     }
 
-    private function theDefaultCurrencyIs(string $code): void
+    /**
+     * A `multi_currency` store with this default currency, put back to the reading the platform ran on until 2026-12-20.
+     *
+     * Both halves are the case's subject. The store has to be `multi_currency` or the two readings are the same identity and
+     * there is nothing to refuse; and the old reading has to be selected, because the correction is what ships and under the
+     * correction there is no disagreement left to refuse either. A case that configures neither is about what ships.
+     */
+    private function aMultiCurrencyStoreOnTheOldReading(string $code): void
+    {
+        config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::AS_TODAY]);
+        $this->aMultiCurrencyStore($code);
+    }
+
+    /** The same store on whatever reading the repository ships, for the cases that are about that. */
+    private function aMultiCurrencyStore(string $code): void
     {
         $this->setting(type: 'currency_model', value: 'multi_currency');
         $this->setting(type: 'system_default_currency', value: (string) DB::table('currencies')->where('code', $code)->value('id'));

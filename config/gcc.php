@@ -1521,16 +1521,28 @@ return [
         // riyals shows 375: the customer paid 100 and the account reads 375. The same conversion sets the amount a top-up hands the
         // gateway, the minimum and maximum top-up checks, and the catalogue's price-range filter on the website and in the seller API.
         //
-        //   'as_today'                       the default: the module's own arithmetic, branch for branch, to the digit
-        //   'the_rate_of_the_currency_paid'  the correction: `amount * usd_rate / rate_paid`, the inverse of what charged the gateway
+        //   'the_rate_of_the_currency_paid'  the default since 2026-12-20: `amount * usd_rate / rate_paid`, the exact inverse of the
+        //                                    conversion that charged the gateway
+        //   'as_today'                       the module's own arithmetic, branch for branch, to the digit -- and under
+        //                                    `multi_currency` a money path then REFUSES rather than store it
         //
-        // Today's platform is single-currency, where both readings are the identity and nothing can differ. Switching it changes what
-        // a stored unit is worth -- the same question as what a loyalty point is worth -- and a platform that has already run
-        // `multi_currency` holds balances written at the old reading, so what happens to those is part of the answer. The owner's
-        // decision and nobody else's: docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 4. An unrecognised value is read as the default.
+        // DECIDED 2026-12-20, under the owner's delegation of the open decisions: the correction is what ships. It changes nothing on
+        // this platform as it is configured -- every market is single-currency, where `storedUnitsFor()` returns the amount before it
+        // consults this setting at all, so the two readings are the same identity to the digit. Saudi behaviour is unchanged, and
+        // `WhatAPaymentIsWorthTest::test_the_whole_matrix_is_the_identity_on_a_single_currency_platform_under_either_reading` is the
+        // measurement of that. What it does change is the state a `multi_currency` non-dollar store was left in: a wallet top-up there
+        // was REFUSED rather than credited at a figure nobody had decided, and that refusal was a holding state, not an answer.
+        //
+        // `as_today` stays reachable and still refuses: put it back and a money path under `multi_currency` meets
+        // `PaymentConversionNotSettledException` again instead of storing `default_rate` times what was paid. An UNRECOGNISED value is
+        // still read as `as_today`, deliberately, so a typo lands on the refusal rather than on either figure.
+        //
+        // To reverse: GCC_WHAT_A_PAYMENT_IS_WORTH=as_today. The reasoning is docs/gcc/DECISIONS.md and
+        // docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 4. NOT done and deliberately not done, because it is production data:
+        // restating balances already written at the old reading on a store that has already run `multi_currency`.
         'what_a_payment_is_worth' => env(
             'GCC_WHAT_A_PAYMENT_IS_WORTH',
-            App\Services\Payments\WhatAPaymentIsWorth::AS_TODAY,
+            App\Services\Payments\WhatAPaymentIsWorth::THE_RATE_OF_THE_CURRENCY_PAID,
         ),
 
         // Whether an amount handed to a gateway, and the confirmation that amount is checked against, are counted in the smallest coin

@@ -15,7 +15,7 @@ two different states** and are two different sections here, which is that direct
 
 | figure | value | what it is counted from |
 |---|---|---|
-| **Code completion** | **95.8%** (1,691 of 1,766 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
+| **Code completion** | **95.8%** (1,692 of 1,766 acceptance criteria are MET or CODED) | `docs/gcc/tracker/axis-*.md` |
 | **Proven by a passing test** | **90.8%** (1,604 of 1,766 are MET) | the same files; MET means a named test or CI job on a named head |
 | **Launch readiness** | **3 of 10 G0 items fully met** (1 met for what it covers, 6 partly met) | `docs/gcc/G0_AND_STAGING_READINESS_PACK.md` section 1 |
 
@@ -23,7 +23,7 @@ two different states** and are two different sections here, which is that direct
 The denominator is **1,766**, not 1,775: 9 criteria are WITHDRAWN, on the owner's decision of 2026-12-19 recorded in [`DECISIONS.md`](DECISIONS.md). What they asked about -- the conflicts, stacked bases, merge order and read CI state of a set of open pull requests -- was ended on purpose by merging every pull request of this programme, so nothing proves them and no work closes them. They were not raised to MET: a list reading "zero open, nothing to list" would be true and would prove nothing.
 
 Launch readiness is deliberately not a percentage of criteria. Not one of the G0 items is closed by writing code: they are a staging
-host, production access, a signed baseline, an error sink and a device. A programme can have 1,691 of 1,766 criteria in code and still not be
+host, production access, a signed baseline, an error sink and a device. A programme can have 1,692 of 1,766 criteria in code and still not be
 allowed to open a market, and that is the state this page reports.
 
 ## 2. The axes, A to M
@@ -34,7 +34,7 @@ allowed to open a market, and that is the state this page reports.
 | **B** | Catalogue and products | 18 | 91 | 85 | 3 | 3 | 96.7% | 93.4% |
 | **C** | Inventory and fulfillment | 18 | 94 | 92 | 0 | 2 | 97.9% | 97.9% |
 | **D** | Orders, checkout and payments | 37 | 184 | 166 | 14 | 4 | 97.8% | 90.2% |
-| **E** | Wallets, loyalty and financial records | 18 | 97 | 78 | 9 | 10 | 89.7% | 80.4% |
+| **E** | Wallets, loyalty and financial records | 18 | 97 | 78 | 10 | 9 | 90.7% | 80.4% |
 | **F** | Themes and brand | 16 | 78 | 76 | 1 | 1 | 98.7% | 97.4% |
 | **G** | Admin panel and staff permissions | 20 | 103 | 97 | 1 | 5 | 95.1% | 94.2% |
 | **H** | Shipping and integrations | 34 | 156 | 146 | 6 | 4 | 97.4% | 93.6% |
@@ -43,9 +43,9 @@ allowed to open a market, and that is the state this page reports.
 | **K** | Flutter seller app | 23 | 104 | 92 | 4 | 8 | 92.3% | 88.5% |
 | **L** | GCC-20 super admin | 18 | 94 | 87 | 0 | 7 | 92.6% | 92.6% |
 | **M** | Security, tests and deployment | 63 | 308 | 264 | 22 | 22 | 92.9% | 85.7% |
-| | **total** | **359** | **1,766** | **1,604** | **87** | **75** | **95.8%** | **90.8%** |
+| | **total** | **359** | **1,766** | **1,604** | **88** | **74** | **95.8%** | **90.8%** |
 
-The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 87 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
+The axis furthest from done is **E (Wallets, loyalty and financial records)**, at 88 of 97 criteria in code: its open rows are the wallet and loyalty figures that wait on
 the balance-authority decision of section 7.
 A requirement count is not a criterion count: one requirement holds several criteria, so the two columns do not divide into each other.
 

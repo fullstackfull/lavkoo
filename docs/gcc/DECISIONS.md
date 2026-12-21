@@ -740,3 +740,230 @@ rows, so his point 4 again: recorded, not done.
 
 **How to reverse it.** Set the value back to `manual_as_today`; an unrecognised value reads as today's behaviour. To take A instead,
 `every_paid_cancellation`.
+
+### Financial decision 4 — what a payment a gateway took is worth in the unit the platform stores money in (E-V1, finding E-V2)
+
+**The option taken: B, `the_rate_of_the_currency_paid` — and this one is IN FORCE, not only recorded.** A payment is worth
+`amount * usd_rate / rate_of_the_currency_paid`, the exact inverse of the conversion that charged the gateway in the first place.
+`config/gcc.php` now defaults `gcc.payments.what_a_payment_is_worth` to it, and `.env.example` ships
+`GCC_WHAT_A_PAYMENT_IS_WORTH=the_rate_of_the_currency_paid`.
+
+**Why this one is executed where rulings 1, 2 and 3 are not.** Those three change what a Saudi customer is paid or what a Saudi
+shipment is stamped with the moment their setting is turned on. This one cannot: under `single_currency`
+`WhatAPaymentIsWorth::storedUnitsFor()` returns the amount before it consults the setting at all, so on every market this platform
+actually runs the two readings are **the same identity, to the digit**. That is measured, not asserted —
+`WhatAPaymentIsWorthTest::test_the_whole_matrix_is_the_identity_on_a_single_currency_platform_under_either_reading` walks all 60
+cases of the matrix under BOTH readings and requires the same float out of each. His rule "put the new behind a switch that ships
+off" is about not changing an installation; nothing on this installation changes, which is the thing that rule protects.
+
+**The option refused, and why.** A (keep the old reading) is refused because it is not a rule, it is a missing final division: the
+function converts the payment into the store's DEFAULT currency and stops, so its answer is `default_rate` times the stored figure —
+3.75× on a Saudi store, 3.67 in the Emirates, 0.31 in Kuwait — while a store whose default IS the dollar takes an earlier branch and
+is correct. Under `multi_currency` A makes the wallet a money printer: a customer who pays 100 riyals has 100 stored and every
+screen reads the account back as 375. C (correct it AND stop calling the stored unit dollars) is refused only as part of this
+change: `usd`, `usdPaymentModule`, `usdToDefaultCurrency`, `usdAmountInDefaultCurrency` and `bdtTousd` all carry the same misnomer
+and four of them are read from Blade, so renaming is the largest diff in this area and belongs in a change of its own. C is
+recorded as B's successor, not as a rejected idea.
+
+**What changes in behaviour.** On every market as configured: **nothing**, by the measurement above. On a `multi_currency` store
+with a non-dollar default currency, three things:
+
+- a wallet top-up is **credited at what was paid** (100 riyals → 26.67 stored → reads back as 100 riyals) where before this it was
+  **refused outright** by `storedUnitsWhereMoneyMoves()`. That refusal was the safe holding state while the figure was undecided,
+  and it was never an answer: it left a market unable to take wallet money at all;
+- the amount a top-up hands the gateway is the amount the customer asked for, not `default_rate` times it;
+- the catalogue's price-range filter — on the website and in the seller API — bounds by what the typed figure is worth. It moves no
+  money, which is why it was always read unguarded.
+
+**The guard did not go away with the decision, and that is deliberate.** `as_today` stays selectable and
+`storedUnitsWhereMoneyMoves()` still refuses behind it, so there is no value of this setting under which a disagreed figure moves
+money: one names the figure, the other refuses it. The fallback for an **unrecognised** value also stays pointing at `as_today`
+rather than at the correction — a typo must land on the refusal, not carry a decision quietly.
+
+**What is NOT done, and is deliberately not done — his point 4, production data.** A platform that has already run `multi_currency`
+holds balances written at the old reading. Nothing here restates them, and nothing converts on a schedule. The exact step, written
+so it can be taken by whoever is authorised: read `wallet_transactions` where the row was written by a top-up under
+`multi_currency` with a non-dollar default currency (`payment_requests` carries the currency and, for rows since E-05, the payment
+behind each credit), compute `credit * usd_rate / rate_paid - credit` per row, and post the difference as an adjustment naming this
+decision. It is a money movement over live rows and this track does not execute it.
+
+**The criterion.** E-V1's "a conversion credits what was paid" moves from MISSING to **CODED**, and not to MET. Its own stated
+reason for being MISSING — "a conversion that refuses does not credit what was paid" — is struck, because the conversion in force
+now credits what was paid, measured end to end through the wallet in
+`WhatAPaymentIsWorthTest::test_as_it_ships_a_hundred_riyals_paid_into_the_wallet_reads_back_as_a_hundred` and
+`NoMoneyMovesAtAnUndecidedFigureTest::test_as_it_ships_a_riyal_top_up_is_credited_at_what_the_riyals_are_worth`. It is **not** MET
+yet because this programme's field (9) means a named passing test or CI job **on a named head**, and the only runs so far are
+local; it flips on this branch's next green run and not on the strength of this ruling. The restatement half above stays open and
+is filed as production data, not as code.
+
+**How to reverse it.** `GCC_WHAT_A_PAYMENT_IS_WORTH=as_today`. The platform is then exactly what it was before this change,
+refusal included, and two tests say so in their failure messages rather than leaving the reversal silent:
+`test_as_it_ships_the_correction_is_the_reading_in_force` and
+`test_as_it_ships_the_catalogue_bound_is_the_correction_and_is_still_not_refused`. Both were measured red with the old reading put
+back, together with the two cases that then meet the refusal again.
+
+### Financial decision 5 — what happens when a refund takes back more loyalty points than the customer still holds (E-14)
+
+**The option taken: C, `clamp_to_zero`.** A refund takes back the points that are there and no more; the balance lands on zero and the
+row records the debit that was actually taken.
+
+**The option refused, and why.** A (today: the balance goes negative, −20 for a customer who held 10 and was refunded 30) is refused
+because it is not a rule — it is an unguarded fall-through. Both writers carry the same two lines, which check `point_to_wallet` and let
+`refund_order` fall straight through, so a customer cannot convert points they have not got and CAN be put into debt for them. And the
+state it creates is invisible: a customer with a negative balance earns nothing from their next orders, no screen explains that to them,
+and nothing distinguishes a balance that went negative from one that was never earned. Option A is also not available as described — its
+"report" half does not exist, so adopting it would mean building a screen before it is even the option the register offers. B (refuse the
+points row outright) is refused because it throws away a partial reclaim that costs nothing: where the customer still holds some of the
+points, B lets them keep all of them. C is also the least harmful if wrong, which is rule 3: if C is wrong the platform reclaimed fewer
+points than the refund asked for — a few points in the customer's favour, undone by a manual adjustment — where if A is wrong a customer
+is silently in debt and nobody can tell that debt from a zero.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.loyalty.when_a_refund_would_take_points_below_zero` stays `allow_as_today`
+and `LoyaltyPointCharacterizationTest::test_current_behaviour_a_refund_can_take_the_points_below_zero` still measures −20, which is the
+proof that nothing was adopted. **Turning it on changes what a Saudi customer's points balance does after a refund**, so under rule 3 the
+setting stays where it is and this criterion stays not-MET.
+
+**The executable step, written and NOT executed.** Set `GCC_REFUND_POINTS_BELOW_ZERO=clamp_to_zero`. The code half is already built and
+asked in one place by both writers, inside the customer's balance lock and against the balance that lock read, so two refunds of one
+customer cannot both clamp against the same figure. Adopting it also means flipping the characterization figure on purpose in the same
+change, and deciding separately what happens to balances that are negative **already** — that last is a write to live balance rows, so
+rule 4: recorded, not done.
+
+**Two things that are NOT blocked by this decision and are named so they are not lost.** Nothing shows an operator that a points balance
+is negative, under any of the three options: under A it is the whole of the "report" half, and under C it is still needed for the
+balances that went negative before C. And no screen tells a customer why they are earning nothing. Both are a screen each, both are
+code this track may write, and neither waits on the ruling.
+
+**How to reverse it.** Set the value back to `allow_as_today`; an unrecognised value also reads as today's behaviour. To take B instead,
+`refuse`.
+
+### Financial decision 6 — what happens to the market accounts stamped with the wrong company (GCC-13, E-01)
+
+**The option taken: C, restate only where the market has a company and report the rest.**
+
+**The option refused, and why.** A (leave them) is refused because the stored company on a money account is a statement about whose
+liability the customer's balance is: one company's name on six markets' accounts says a Kuwaiti balance is owed by the Saudi company,
+which is not what anybody intended and is not a thing to leave standing in a record an auditor reads. B (restate every account to its
+market's company, in one migration) is refused as written, because it has no answer for an account whose market the registry names no
+company for: nothing says what those should have carried, and writing a guess into a money row is the defect this decision exists to
+undo. C restates exactly where there is a true answer and leaves the rest as a list for a person, which is rule 3's "least harmful if
+wrong" — a row left alone can still be restated later, a row restated wrongly has to be restated twice and both writes are in the record.
+
+**What changes in behaviour: nothing, and nothing changed when the writer was corrected either.** From now on an account opened in a
+market the registry names carries that market's own company, and a market the registry does not name records **nothing** rather than
+another company's name. While the registry is off or not migrated — today's platform — the one platform-wide value is still recorded, so
+no Saudi account changes. Proved in `tests/Feature/Wallet/MarketAccountCompanyTest.php` (9 tests).
+
+**The executable step, written and NOT executed — rule 4, twice over.** (1) Take the count first, which needs no write:
+`CustomerMarketBalances::companiesThatDoNotMatchTheirMarket()` counts, per market and per account kind, how many accounts carry a
+company that is not the one their market's row names, and counts apart the accounts of a market the registry names no company for. (2)
+Then, for the markets the registry names, set each account's `legal_entity` to that company in one migration, recording the before and
+the after per row; list the rest for a person rather than touching them. That is a write to live balance rows with legal meaning, so it
+needs the owner's signature and this track does not execute it. (3) The schema question comes with it: the account column is
+`legal_entity varchar(64)` and `legal_entities.legal_name` is `varchar(191)`, so a company whose name is longer than 64 characters
+cannot be recorded faithfully and MySQL truncates silently while this connection is not strict. The writer already records nothing in
+that case and logs the market and the length (`wallet.market_account_company_too_long_to_record`) rather than inventing a company.
+**Widening the column is part of adopting C and is a migration on a money table: recorded, not done.** Until it is widened, C must skip
+any market whose company name exceeds 64 characters and list it with the others, or the restatement would write a truncated company —
+which is a different company to any reader.
+
+**How to reverse it.** Before execution: nothing to reverse, the ruling is a sentence. After execution: the before-and-after the step
+requires is the reversal, which is why recording it per row is not optional.
+
+### Financial decision 7 — which sale a gateway refund of a multi-vendor payment belongs to (D2-15)
+
+**The option taken: 7A, record the order GROUP.** `myfatoorah_refunds` gains a nullable `order_group_id`, recorded whenever the payment's
+orders share one, so every refund is findable from the purchase including a multi-vendor one.
+
+**The option refused, and why.** 7C (split the refund into one record per order by each order's share) is refused outright and not "for
+now": it is the only one of the three that invents a number. The share is an arithmetic rule nobody has approved, and a partial refund of
+a single line would be spread across vendors who sold nothing back — which is a worse record than no record. 7B (keep recording nothing,
+which is what the platform does today) is refused as the END state while being correct as the default: naming one of three orders would
+file the refund against an arbitrary vendor's sale, and a wrong link on a refund is worse than none, so recording nothing is right until
+there is something true to record. What 7B cannot do is answer "was this customer paid back, and for what" a year later, and that is the
+whole property this decision is about.
+
+**What changes in behaviour: nothing yet, and this one's code half CAN be written here.** The column, the model, the fixture and the
+tests are all in this repository (`database/migrations/2026_11_08_100003_create_myfatoorah_refunds_table.php`,
+`app/Models/MyFatoorahRefund.php`, `tests/Support/BuildsMyFatoorahSchema.php`,
+`tests/Feature/Refund/TheGatewayRefundNamesItsOrderTest.php`), so adding a nullable column in a migration of its own and teaching
+`App\Services\Refund\GatewayRefundLink` to answer the group is ordinary work rather than a blocked one — unlike decisions 1, 2, 3, 5 and
+9, whose code halves are built and whose only remaining act is a switch. **It is scoped and deliberately not written in this batch**, so
+that this round's one money change stays a single reviewable thing. Named here as the next coding task of this decision rather than left
+to be rediscovered: a nullable `order_group_id`, additive, in its own migration; `GatewayRefundLink` returning it for a payment whose
+orders share a group and null otherwise; and the existing refusals untouched, because a single-order payment must keep answering the
+order and not the group.
+
+**How to reverse it.** The column is nullable and additive, so the reversal before execution is to not add it, and after execution is to
+stop writing it; the rows that carry it stay readable either way. To take 7B instead, record nothing — which is today's behaviour, so 7B
+needs no code at all.
+
+### Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted (D2-V1)
+
+**The option taken: 9A, refuse.** A payment in a currency the chosen gateway does not declare, or that the store has retired, is refused
+before anything is charged and the customer is told in their own language.
+
+**The option refused, and why.** 9B (convert, which is today) is refused because it is a fall-through dressed as a rule. Measured through
+the customer's own route on a cart worth 375 SAR: SSLCommerz is asked for **11,000 BDT**, Paystack for **USD 100**, a gateway the
+catalogue declares nothing about for **USD 100**, and the same with the Taka row switched off for **USD 100**. None of those is a currency
+the customer saw, and the last three are a currency nothing claims the gateway takes — the last branch is a literal `return 'USD';`. 9C
+is refused as an option because it is not one: it is 9A's own behaviour described again, since a conversion that lands on the same
+currency the cart is priced in is never refused under 9A either. The cost of 9A is real and bounded: a gateway whose catalogue entry is
+missing a currency it really takes stops taking that currency until the entry is corrected — and measured, of the 39 gateways with a start
+route exactly one declares nothing, and **no gateway in the shipped default list does**. Rule 3 points the same way: if 9A is wrong a shop
+loses some takings until a catalogue entry is fixed, which is visible and recoverable; if 9B is wrong a customer is charged an amount in a
+currency they never agreed to, which is a chargeback and a regulator's question.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.payments.gateway_currency_refusal` stays `0`, and with the switch off 192
+measured cells (7 entry points × 4 gateways × 3 money models × 3 ways of naming the currency) reproduce the figures above exactly.
+**Turning it on stops takings a Saudi shop is collecting today**, which is the one thing rule 3 reserves, so the setting stays off and
+D2-V1's criterion (tracker row D803) stays MISSING: that criterion is about the platform as shipped.
+
+**The executable step, written and NOT executed.** An operator switches it on from **Payment & Withdraw Methods Setup**
+(`/admin/third-party/payment-method`), inside the panel gates that stand in front of every gateway's credentials — the screen exists and
+is driven by `AnOperatorSwitchesTheCurrencyRefusalOnTest`, which measures 11,000 BDT before, refused after, and 11,000 BDT again when the
+operator switches it back. Before switching it on, the one preparatory act is to check each gateway the installation actually uses against
+`App\Services\Payments\PaymentGatewayCatalog`, because the refusal is only as right as that list.
+
+**How to reverse it.** The same screen, or the settings row back to `0`; a value that is not a flag leaves the refusal off, which is
+asserted.
+
+### Financial decision 10 — whether an order may be marked delivered while its money is not in (D1-11)
+
+**The option taken: 10C, one rule on the office channels and the courier's app as it is.** A prepaid order whose payment is not paid may
+not be marked delivered from the admin panel, the vendor panel or either seller API; the courier's own app writes the delivery as it does
+today.
+
+**The option refused, and why.** 10B (as each channel does today, which is what ships) is refused as the end state: three of the five
+channels book a delivery of a prepaid order the gateway never captured as **paid** — the admin panel, seller API v3 which is the live
+seller app, and the courier's app — and that does not merely record money nobody received, it **removes the only record that it is owed**,
+because nothing afterwards says the order is unpaid. 10A (the one rule on all five) is the right answer and is refused **for now**, on the
+courier: a courier cannot record a payment at all, so under 10A a prepaid order the office left unpaid sticks in the field with a parcel
+nobody can release — a customer-facing failure caused by an office mistake, which is a worse trade than the one it fixes. 10C is also the
+least harmful if wrong under rule 3: if 10C is wrong the hole stays open on one channel, which is the status quo there; if 10A is wrong a
+courier is blocked mid-route with goods a customer is waiting for.
+
+**And the reason 10C is a principle and not a compromise, because that matters to whoever adopts it.** The rule exists to stop an
+*operator* booking money they did not collect. A courier marking a parcel delivered is recording a physical fact; that it also books the
+money is something the platform attaches to it, not something the courier asserted. **So 10A's real precondition is separating the two —
+a courier's delivery that does not imply "paid"** — and once that exists, 10A is right on all five and 10C becomes unnecessary. That is
+recorded as 10C's successor, and it is real work rather than a setting: five channels write `orders.payment_status = 'paid'` beside the
+status, and `DeliverySettlement` settles the shop, the commission and the courier off the same act.
+
+**What changes in behaviour: nothing, as this ships.** `gcc.payments.when_a_delivery_needs_its_money_first` stays
+`as_each_channel_does_today`, and `ADeliveryNeedsItsMoneyFirstTest` (11 cases) still pins each channel's answer under both readings. Cash
+on delivery is untouched under every reading, which is measured rather than argued — the COD column of that test is identical under both.
+
+**The code half, named and NOT written in this batch.** The setting today holds two values, `as_each_channel_does_today` and `one_rule`;
+**10C is a third value that does not exist yet**, and writing it is ordinary dormant work in this repository:
+`App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst` is the one place all five channels ask, so the third value is a branch there plus
+the courier's channel named as its exception, plus the cases in `ADeliveryNeedsItsMoneyFirstTest` for it. It is scoped here rather than
+written so that this round's one money change stays a single reviewable thing — the same treatment as decision 7.
+
+**The executable step, once that value exists.** Set `GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST` to it. **Turning it on takes away
+something a Saudi operator can do today** — an admin with the money in hand must record it first through `update-payment-status`, which
+the panel and the seller app both have — so under rule 3 it stays off until the owner says otherwise, and D1-11's criterion for this stays
+at the default it records.
+
+**How to reverse it.** Set the value back to `as_each_channel_does_today`; an unrecognised value reads as the default, so a typo leaves
+every channel exactly as it is.

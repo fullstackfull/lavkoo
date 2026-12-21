@@ -11,7 +11,7 @@
 | requirements | 359 | 359 |
 | acceptance criteria | 1,766 | 1,753 |
 | MET | 1,604 | 867 |
-| CODED | 87 | 377 |
+| CODED | 88 | 377 |
 | WITHDRAWN | 9 | 0 |
 
 The published count is 1,766 and not 1,775 because nine criteria are WITHDRAWN on the owner's decision of 2026-12-19: see
