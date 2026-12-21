@@ -14,14 +14,14 @@ MET. Each carries that sentence as its evidence in the tool, and a guard holds i
 9 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `d:238`, `e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `g:341`, `j:426`, `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**162 criteria are not MET.**
+**161 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
 | a CI run reading a test already written | 1 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 29 |
-| a decision that is the owner's | 88 |
+| a decision that is the owner's | 87 |
 | a human reviewer (legal, accounting, translation) | 14 |
 | a device, an app store or a signed build | 7 |
 | a staging or pilot environment | 5 |
@@ -29,7 +29,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 12 |
 | nothing of the kinds above | 0 |
-| **total** | **162** |
+| **total** | **161** |
 
 ## Of those, closable by code — 0
 
@@ -39,7 +39,7 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **102** name a criterion that is still open, **15** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **101** name a criterion that is still open, **16** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -59,7 +59,7 @@ while the DECISION is not -- what a large refund is, whether deleting an account
 The 155 references in the dated records under `audits/` and the one handoff are left exactly as written: each says what was true on
 its date.
 
-- names a criterion now MET: `a:779` `d:424` `f:47` `g:299` `i:137` `i:589` `i:660` `i:683` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
+- names a criterion now MET: `a:779` `d:424` `e:437` `f:47` `g:299` `i:137` `i:589` `i:660` `i:683` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
 ## a CI run reading a test already written — 1
@@ -107,7 +107,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 88
+## a decision that is the owner's — 87
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly ...
@@ -141,7 +141,6 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:395` — Admin, vendor and seller-app POS debit the same cent amount as checkout
 - `axis-e-wallets-loyalty-and-financial-records.md:396` — The four wallet writers apply one conversion, with no double conversion
 - `axis-e-wallets-loyalty-and-financial-records.md:397` — Points-to-wallet, refund and referral credits are computed with the same helper
-- `axis-e-wallets-loyalty-and-financial-records.md:437` — A conversion credits what was paid
 - `axis-g-admin-panel-and-staff-permissions.md:254` — The same employee holds module permissions per country (role A in KW, role B in SA) and each request uses the one of the data it touches
 - `axis-g-admin-panel-and-staff-permissions.md:255` — An employee is scoped by legal entity as well as by country and a request outside the entity is refused
 - `axis-g-admin-panel-and-staff-permissions.md:297` — A critical admin action (role or module change, staff-scope grant, credential change, store switch, large refund) asks for step-up or a typed reason ...

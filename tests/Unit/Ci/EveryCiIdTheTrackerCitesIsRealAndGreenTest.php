@@ -86,13 +86,19 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * both `success`, both cited by axis-m. The pass that added each raised the constant and left this list alone, which is the one
      * thing a reader of the list cannot catch -- the constant and the record agreed, so every case passed.
      *
+     * 362 on 2026-12-21: six added, none removed. They are run 50713690716 -- the branch's second fully concluded run, recorded
+     * `failure` because the two deployment-overlay jobs are red by design and are its only two failures of 67 -- and five of its jobs:
+     * the Payment and Wallet pairs on MySQL 8 and MariaDB 11.4.2 that open financial decision 4's criterion was raised to MET on, and
+     * the strict-mode money job. Every line citing the run says the run itself did not pass and why, which is what
+     * ::test_a_cited_run_or_job_that_did_not_pass_says_so_on_the_line_that_cites_it asks.
+     *
      * 356 on 2026-12-18: one added, none removed. lavkooappseller run 50373357401 is that repository's own `main` run of `60b3efb4`,
      * the commit the owner-approved app-version merge produced, recorded `success` -- all five jobs green, `build-android` among them,
      * read per job before it was cited. It is cited by axis-k:318 and axis-k:413, where the proof of the version fix rested until now on
      * the merged tree being byte for byte the tree an earlier branch run went green on. It no longer has to. No conclusion of the 355
      * already held changed between the two collections.
      */
-    private const IDS_COLLECTED = 356;
+    private const IDS_COLLECTED = 362;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

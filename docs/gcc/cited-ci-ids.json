@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-18 20:13 UTC",
-    "asked_of_github": 1,
-    "ids_cited": 356,
+    "measured": "2026-12-21 05:32 UTC",
+    "asked_of_github": 362,
+    "ids_cited": 362,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2270,7 +2270,50 @@
         "49889156771": {
             "conclusion": "failure",
             "kind": "run",
-            "failed": []
+            "failed": [
+                {
+                    "id": "153855248367",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "153855248894",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                }
+            ]
+        },
+        "50667177318": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "156342974174",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "156342974204",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                }
+            ]
+        },
+        "50713690716": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "156489928928",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "156489929045",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                }
+            ]
         },
         "131221083251": {
             "conclusion": "failure",
@@ -4039,6 +4082,28 @@
             "head_sha": "60b3efb4",
             "cited_in": [
                 "axis-k-flutter-seller-app.md"
+            ]
+        },
+        "50667177318": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "48e7b512",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
+            ]
+        },
+        "50713690716": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "7f15727f",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
             ]
         },
         "131221083251": {
@@ -6399,6 +6464,50 @@
             "run": "50182388820",
             "cited_in": [
                 "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "156490057367": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Wallet tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50713690716",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
+            ]
+        },
+        "156490057419": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Payment tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50713690716",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
+            ]
+        },
+        "156490057451": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Wallet tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50713690716",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
+            ]
+        },
+        "156490057553": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Payment tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50713690716",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
             ]
         }
     }

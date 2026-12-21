@@ -143,7 +143,9 @@ const ANSWERED_BY = [
     'e:395' => 'd18',
     'e:396' => 'arithmetic-defects',
     'e:397' => 'd18',
-    'e:437' => 'arithmetic-defects',
+    // 'e:437' was mapped to 'arithmetic-defects' and is REMOVED, 2026-12-21: open financial decision 4 (E-V1) was taken under the
+    // owner's delegation, the correction is the shipped default, and the criterion was raised to MET on run 50713690716. A criterion
+    // that is MET waits on nobody, so leaving it here would say somebody still owes an answer for a row that is not waiting.
     'e:438' => 'list-a-market',
     'g:254' => 'roles-per-country',
     'g:255' => 'roles-per-country',
