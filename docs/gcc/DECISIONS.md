@@ -942,6 +942,40 @@ thing being disputed. The deferrals are rows in a register that says on its own 
 safe; deleting a row restores the previous state exactly. Nothing is irreversible because nothing was built — and that is the point of
 recording it as a decision rather than as housekeeping.
 
+### Financial decision 10 — what a return that names NO order line may put back on the shelf
+
+**The option taken: nothing, until a line says how much may — behind a switch that ships OFF.**
+`gcc.refunds.what_a_return_with_no_line_restocks` has two readings;
+`App\Services\Marketplace\WhatAReturnWithNoLineRestocks` holds the table. On
+`nothing_until_a_line_names_it` the goods are RECEIVED, the shelf is left alone, and the receipt's `refused` carries the reason, so a
+person decides where the units go — the same shape `ReturnLogisticsService` already uses when another market's goods arrive (H1-13).
+
+**THE OPTION AS THE REGISTER WORDED IT CANNOT BE BUILT, and that is the finding.** The register offered «يُسقَف بالكمية المباعة» — cap
+at the quantity sold — and the quantity sold is the ORDER LINE's, which is exactly what is missing. `RestockBudget` caps every other
+restock at the line's quantity and is tested on both engines; this is the one case it cannot reach, because **the line IS the cap**. The
+case is reachable by design, not by accident: `ReturnLogisticsService::lineThisReturnIsFor()` answers null rather than guess which of two
+lines of one product came back — "two lines of one product in one order are left alone rather than guessed at" — and the receipt then took
+the typed quantity at its word anyway. Measured through the panel's own form: an order holding five units across two lines, a return typed
+for fourteen, **fourteen units on the shelf**. Nine invented, silently, with nothing recording that they were invented. Capping against
+the order's other lines would be a guess of the same kind the resolver refuses one function earlier, so it is refused too.
+
+**The option refused, and why.** Leaving it (`as_today`) is refused as the END state: stock created from nothing is not a preference, and
+it is the one defect here that compounds — every such receipt adds to a figure the shop then sells against. It is correct as the DEFAULT
+only because the owner's rule of 2026-12-20 reserves Saudi behaviour and turning this on takes away a restock a Saudi operator gets today.
+Refusing the whole RECEIPT was also considered and refused: the goods are physically present, and a return that cannot be shelved is still
+a return that happened.
+
+**What changes in behaviour: nothing as it ships.** With the default reading the new branch is not reached and the typed quantity goes back
+exactly as before — pinned by `test_as_it_ships_a_return_naming_no_line_puts_the_typed_quantity_back_however_large`, which asserts the
+fourteen. **A return that names its line is capped by the budget on BOTH readings**, which is its own case, so the switch cannot be read as
+"returns restock less now": it refuses only the restock the platform cannot put a number on.
+
+Five cases in `tests/Feature/Inventory/RestockThroughTheRealRoutesTest`, and two mutations measured: removing the branch → 2 red; making
+an unrecognised setting value refuse instead of defaulting → 1 red.
+
+**How to reverse it.** Set the value back to `as_today`, or unset it — the default. One setting, no migration, no data: the column and the
+rows are untouched either way, because nothing here writes anything new.
+
 ### Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted (D2-V1)
 
 **The option taken: 9A, refuse.** A payment in a currency the chosen gateway does not declare, or that the store has retired, is refused

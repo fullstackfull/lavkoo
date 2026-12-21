@@ -1191,6 +1191,24 @@ return [
     ],
 
     'refunds' => [
+        // How many units a return that names NO order line may put back on the shelf. `RestockBudget` caps every other restock at the
+        // order line's own quantity; this is the one case it cannot reach, because the line IS the cap. The case is reachable by design:
+        // `ReturnLogisticsService::lineThisReturnIsFor()` answers null rather than guess which of two lines of one product came back, and
+        // the receipt then restocked the TYPED quantity in full -- 14 units put back against an order of 13, one unit of stock created
+        // from nothing. The table and the reasoning are in `App\Services\Marketplace\WhatAReturnWithNoLineRestocks`.
+        //
+        //   'as_today'                       the default: the typed quantity goes on the shelf, uncapped
+        //   'nothing_until_a_line_names_it'  the goods are RECEIVED and nothing is restocked; `refused` carries the reason so a person
+        //                                    decides where the units go -- the same shape as the cross-border refusal beside it (H1-13)
+        //
+        // It ships on the default because turning it on REFUSES a restock a Saudi operator gets today, which is what the owner's rule of
+        // 2026-12-20 reserves, even though what it refuses is the invention of stock. A return that names its line is capped by the
+        // budget on both readings. An unrecognised value is read as the default, so a typo never silently refuses a restock.
+        'what_a_return_with_no_line_restocks' => env(
+            'GCC_WHAT_A_RETURN_WITH_NO_LINE_RESTOCKS',
+            App\Services\Marketplace\WhatAReturnWithNoLineRestocks::AS_TODAY,
+        ),
+
         // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10). Today a POS sale paid with the wallet refunds
         // itself and any other wallet-paid order does not: the customer keeps waiting until somebody refunds it by hand. Each answer has a
         // cost -- automatic means an operator's click moves money, manual means a forgotten refund stays with the platform -- so it is the
