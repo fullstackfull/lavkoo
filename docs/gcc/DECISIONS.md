@@ -1148,3 +1148,78 @@ document rendered. Both the absent value and an unrecognised one are measured as
 to read `$block['totals'][...]` or all 27 money cells would have been guarded by nothing. Teeth, each applied and restored: dropping the
 code normalisation → 1 red; dropping the rate from the group key → 1 red; putting the no-currency group first → 1 red; defaulting the
 decision ON → 2 red; captioning a block from the panel instead of the block → 1 red.
+
+### Owner-register decision §3.19 — whose coupon a `first_order` coupon is, when one write path left the column unanswered
+
+**The option taken: (أ), THE WRITE PATHS ANSWER THE COLUMN WITH 0** — the register's own recommendation
+(`OWNER_DECISIONS_AR.md` §3 item 19, column توصيتي). `coupons.customer_id` is nullable and its own migration,
+`2022_12_17_035723_few_field_add_to_coupons_table.php:20`, carries the comment `0 = all customer`. So 0 is not a convention chosen here:
+it is the platform's own answer for "anyone", written into the schema before this programme existed, and NULL is a third state the two
+readers of the column disagree about.
+
+**The register's row 19 was STALE when the delegation arrived, and the correction is part of the decision.** It says "both seller write
+paths" write NULL. Measured against the tree: **four of the five write paths already wrote 0**, and one of them says in its own docblock
+that it "used to" write NULL and was fixed. What was left was the seller API's own `update()`, which assigned `customer_id` inside its
+`discount_on_purchase` and `free_delivery` branches ONLY — so an edit that CHANGED a coupon's type to `first_order` left the previous
+type's customer id on the row, producing a coupon that claims to be everybody's first-order coupon and is in fact scoped to one person.
+That is a narrower and a different defect from the one the register describes, and it is the one this record closes.
+
+**The option refused, and why: (ب), WIDEN THE THREE CUSTOMER LISTS TO READ NULL AS EVERYBODY.** It reaches the same visible outcome with
+no write change, which is its whole appeal, and it is refused for two reasons that are measurable rather than aesthetic. First, it writes
+the looser reading into three further places and **keeps two meanings for one column** — the thing that made this a defect at all.
+Second, under delegation point 3 it is the MORE harmful of the two if it is wrong: (أ) changes what a coupon written from now on holds,
+and nothing else; (ب) changes what every coupon already written is offered as, in three lists, at once, with no switch. The test that
+would have had to move under (ب) is
+`Tests\Feature\Storefront\StorefrontCouponCustomerViewTest::test_no_list_offers_a_coupon_whose_customer_is_unset`, and it stands
+untouched, so the refusal is recorded in the suite and not only here.
+
+**What changes in behaviour.** One route, `PUT /api/v3/seller/coupon/update/{id}`, now writes `customer_id` for every coupon type instead
+of for two of them. For the two types whose form names a customer the written value is the posted one, exactly as before — pinned by a
+data-provider case over both, because answering the column unconditionally would be a worse defect than the one it fixes if it answered
+with 0 for every type. For any other type, `first_order` included, the column is answered 0. Nothing else moves: the four add paths
+already did this, the two panels' edits already did this, no list query changes, no stored row is rewritten, and **Saudi behaviour is
+unchanged** — the vendor panel's form offers only the two types that name a customer, so on that surface this type needs a POST made by
+hand.
+
+**Not behind a switch, and the reason is the rule's own exception.** Delegation point 3 asks for new behaviour behind a switch shipped
+off "where possible". A switch here would mean shipping, as the default, a route that writes a coupon one of the two readers calls
+nobody's and the other calls everybody's — i.e. keeping the defect reachable on purpose. The repair restores the platform's existing
+answer at the one site that had drifted from it rather than introducing a behaviour of its own, so there is nothing for a switch to
+protect.
+
+**How it is reversed if the owner disagrees.** Put the two assignments back inside the two type branches of
+`RestAPI/v3/seller/CouponController::update()` and delete the `CouponService::customerOfACouponOfType()` call above them; the reader stays
+where it is for the four add paths. Three cases of
+`Tests\Feature\Coupon\AFirstOrderCouponIsEveryonesOnEverySurfaceTest` go red and name the behaviour that was wanted back, which is the
+point of writing them. No data is migrated by the change and none is migrated by the reversal.
+
+**THE BACK-FILL OF THE EXISTING NULL ROWS IS WRITTEN OUT AND NOT RUN**, under delegation point 4: it is a write to production data.
+The executive step, precisely, for whoever is authorised to take it:
+
+```sql
+-- Count first, on a read-only connection. If this is 0 there is nothing to do and nothing to authorise.
+SELECT COUNT(*) FROM coupons WHERE customer_id IS NULL;
+-- The rows themselves, to be read before anything is written: a row whose type DOES name a customer must not be touched by this.
+SELECT id, code, coupon_type, added_by, seller_id, status, created_at
+  FROM coupons WHERE customer_id IS NULL ORDER BY id;
+-- The write, bounded to the types whose form asks for no customer. It is deliberately NOT `WHERE customer_id IS NULL` alone.
+UPDATE coupons SET customer_id = 0, updated_at = NOW()
+ WHERE customer_id IS NULL AND coupon_type NOT IN ('discount_on_purchase', 'free_delivery');
+```
+
+Its effect, stated so that it is authorised knowingly and not as a tidy-up: **every affected coupon becomes spendable by, and visible to,
+every customer of its market.** Today those rows are offered by no list and already deduct at checkout for anyone who types the code
+(`OrderManager::getTotalCouponAmount()` asks `$coupon['customer_id'] != 0 && ... != $user['id']`, and in PHP `null != 0` is false), so the
+back-fill does not create the spending — it makes it discoverable, which for a live coupon is a change in how much of it is spent. A row
+left out of the three `NOT IN` types is a coupon whose own form asked for a customer and got none, which is a different question and is
+not answered by this decision. **Without the back-fill nothing is wrong and nothing is lost:** the rows stay as they are, and the only
+thing that changes one is its own seller editing it, which is
+`AFirstOrderCouponIsEveryonesOnEverySurfaceTest::test_an_existing_unset_customer_is_answered_the_next_time_its_seller_edits_the_coupon`.
+
+**The proof.** `CouponService::customerOfACouponOfType()` is now the one reader — made public, with the decision in its docblock — and
+both seller API halves ask it instead of carrying the rule inline, which is how they came to disagree. **`CouponService::getUpdateData()`
+is deliberately untouched**: it builds its array with `+=`, which does not overwrite a key already set, and then ends with a direct
+`customer_id = 0` for `first_order`, so its apparent triple assignment of that column is correct and must not be tidied; the admin edit is
+driven through its own route here so that a later tidying shows up in the suite. `Tests\Feature\Coupon\AFirstOrderCouponIsEveryonesOnEverySurfaceTest`,
+11 cases / 20 assertions / 0 failures, driving all six write paths. Teeth, each applied and restored: putting the `update()` hole back → 3
+red; answering the column with 0 for every type → 2 red.

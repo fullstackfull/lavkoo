@@ -40,8 +40,11 @@ use Tests\TestCase;
  *    app's `store` has no such check and takes the coupon. That is the admin rule the coupon notes warn against confusing with
  *    eligibility, and it is recorded here on the surface where it is absent.
  *
- * Not covered, deliberately: a `first_order` coupon on these surfaces, where the app and the panel write `customer_id` differently --
- * that is an open owner question in docs/gcc/OWNER_DECISION_REGISTER.md and a test asserting either answer would be taking it.
+ * Not covered here, and no longer open: a `first_order` coupon on these surfaces, where the app and the panel used to write `customer_id`
+ * differently. The owner delegated that question and it was decided on 2026-12-21 -- every write path stores 0, "Owner-register decision
+ * §3.19" in docs/gcc/DECISIONS.md -- so the answer is pinned by
+ * {@see \Tests\Feature\Coupon\AFirstOrderCouponIsEveryonesOnEverySurfaceTest} rather than by a case added to this file, whose subject is
+ * the three money figures and not whose coupon it is.
  */
 class SellerCouponIsStoredAtFaceValueTest extends TestCase
 {

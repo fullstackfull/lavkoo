@@ -20,11 +20,15 @@ class CouponService
      *
      * A `first_order` coupon's form asks for no customer, and this used to write the unposted field through: NULL where the admin panel's
      * own two writers put 0 for the same type (getAddData, getUpdateData). The column is cast to `integer` and its migration comment reads
-     * `0 = all customer`, so 0 is the platform's existing answer and NULL is a third state nothing reads for. Adopting the answer already
-     * written beside it; what EXISTING NULL rows mean, and whether the three list reads should widen to accept them, is the owner's
-     * question in `docs/gcc/OWNER_DECISION_REGISTER.md` section 3 and is untouched here.
+     * `0 = all customer`, so 0 is the platform's existing answer and NULL is a third state nothing reads for.
+     *
+     * THE OWNER'S ANSWER, recorded 2026-12-21 under his delegation of list C: every write path puts 0 where no customer is named --
+     * `docs/gcc/DECISIONS.md`, "Owner-register decision §3.19". That is why this is the one place that answers the question, called by the
+     * vendor panel through `getCouponData()` and by both seller API halves directly, rather than a ternary repeated at each. What EXISTING
+     * NULL rows mean is NOT answered by writing 0 here and is not answered anywhere in this repository: the back-fill is a production data
+     * write, written out in the decision and deliberately not run.
      */
-    private static function customerOfACouponOfType(object|array $request): mixed
+    public static function customerOfACouponOfType(object|array $request): mixed
     {
         return in_array($request['coupon_type'], self::TYPES_THAT_NAME_A_CUSTOMER, true) ? $request['customer_id'] : 0;
     }

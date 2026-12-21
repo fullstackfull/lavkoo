@@ -1,37 +1,38 @@
 {
-    "written": "2026-12-21",
-    "why": "The owner asked what remains of the plan, and no single page answered it. The discovery questions are numbered Q-01..Q-50, D-01..D-10 and R-nnn; the decisions taken under the 2026-12-20 delegation are recorded in DECISIONS.md under headings that name CRITERION ids (E-14, D2-15, E-V1) because that is what each decision changes. The two numbering schemes never meet, so `build_open_questions_register.php` -- which marks a question ANSWERED only when a line names the question's own id beside a word from ANSWER_MARKERS -- could not see any of the thirteen records, and reported 59 of 60 still open. This file is the bridge, and it is a JUDGEMENT about subject matter that no string match can make: it says which recorded decision answers which question, and how much of it.",
-    "how_it_is_kept_honest": "Two-way, checked by Tests\\Unit\\Ci\\EveryRecordedDecisionIsMappedToTheQuestionsItAnswersTest. Every record this file names must exist in DECISIONS.md, every question id must be a row of OPEN_QUESTIONS.md, and every decision recorded under the delegation must appear EITHER in `answers` OR in `records_that_answer_no_question_in_these_lists` with a reason. So a fourteenth decision cannot be recorded without someone saying which of these questions it does or does not answer.",
-    "the_measurement_that_produced_it": "The thirteen records were read against all sixty questions on 2026-12-21. NONE of the thirteen names any of the register's 89 ids -- measured, 0 of 13. Read for subject rather than for ids, exactly TWO questions are touched, both in part. The rest of the sixty are older and broader, and their list-C counterparts are themselves still open, which is why the generated register's `59 of 60 OPEN` was very nearly right rather than badly wrong.",
-    "answers": {
-        "Q-05": {
-            "extent": "part",
-            "records": [
-                "Financial decision 1 — what a loyalty point is worth",
-                "Financial decision 5 — what happens when a refund takes back more loyalty points than the customer still holds",
-                "Financial decision 11 — what the first-order referral reward pays, when five writers disagree about the unit"
-            ],
-            "what_is_answered": "The RATE: decision 1 settles that `rate` points buy one US dollar's worth of wallet money on every client. One of the RULES: decision 5 settles that a refund taking points below zero zeroes the balance rather than refusing or going negative. And what the first-order referral REWARD pays: decision 11 settles that every writer hands over the one figure the operator typed.",
-            "what_is_still_open": "`لكل سوق` -- per market. Whether each market has its own points and wallet balance is owner-register decision 1, and it is not taken. Until it is, the rate decision 1 settles is one rate for the whole platform."
-        },
-        "Q-08": {
-            "extent": "part",
-            "records": [
-                "Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted"
-            ],
-            "what_is_answered": "The PAYMENT half, exactly: a payment in a currency the chosen gateway does not declare, or that the store has retired, is refused before anything is charged rather than converted. Measured against the alternative on a 375 SAR cart, which asked one gateway for 11,000 BDT and three others for USD 100.",
-            "what_is_still_open": "The DISPLAY half for a storefront. `Owner-register decision §3.7` answers it for the two transaction-report summary documents only -- 27 of the 32 cells the register names -- and the expense document, the vendor earning chart and its two scalars are not built. What a storefront shows a browsing customer rests on GCC-05, which is settled policy and not one of these thirteen."
-        }
+  "written": "2026-12-21",
+  "why": "The owner asked what remains of the plan, and no single page answered it. The discovery questions are numbered Q-01..Q-50, D-01..D-10 and R-nnn; the decisions taken under the 2026-12-20 delegation are recorded in DECISIONS.md under headings that name CRITERION ids (E-14, D2-15, E-V1) because that is what each decision changes. The two numbering schemes never meet, so `build_open_questions_register.php` -- which marks a question ANSWERED only when a line names the question's own id beside a word from ANSWER_MARKERS -- could not see any of the thirteen records, and reported 59 of 60 still open. This file is the bridge, and it is a JUDGEMENT about subject matter that no string match can make: it says which recorded decision answers which question, and how much of it.",
+  "how_it_is_kept_honest": "Two-way, checked by Tests\\Unit\\Ci\\EveryRecordedDecisionIsMappedToTheQuestionsItAnswersTest. Every record this file names must exist in DECISIONS.md, every question id must be a row of OPEN_QUESTIONS.md, and every decision recorded under the delegation must appear EITHER in `answers` OR in `records_that_answer_no_question_in_these_lists` with a reason. So a fourteenth decision cannot be recorded without someone saying which of these questions it does or does not answer.",
+  "the_measurement_that_produced_it": "The thirteen records were read against all sixty questions on 2026-12-21. NONE of the thirteen names any of the register's 89 ids -- measured, 0 of 13. Read for subject rather than for ids, exactly TWO questions are touched, both in part. The rest of the sixty are older and broader, and their list-C counterparts are themselves still open, which is why the generated register's `59 of 60 OPEN` was very nearly right rather than badly wrong.",
+  "answers": {
+    "Q-05": {
+      "extent": "part",
+      "records": [
+        "Financial decision 1 — what a loyalty point is worth",
+        "Financial decision 5 — what happens when a refund takes back more loyalty points than the customer still holds",
+        "Financial decision 11 — what the first-order referral reward pays, when five writers disagree about the unit"
+      ],
+      "what_is_answered": "The RATE: decision 1 settles that `rate` points buy one US dollar's worth of wallet money on every client. One of the RULES: decision 5 settles that a refund taking points below zero zeroes the balance rather than refusing or going negative. And what the first-order referral REWARD pays: decision 11 settles that every writer hands over the one figure the operator typed.",
+      "what_is_still_open": "`لكل سوق` -- per market. Whether each market has its own points and wallet balance is owner-register decision 1, and it is not taken. Until it is, the rate decision 1 settles is one rate for the whole platform."
     },
-    "records_that_answer_no_question_in_these_lists": {
-        "Financial decision 2 — which currency a courier is paid in for a non-Saudi order": "No Q-, D- or R- id asks which currency a courier is paid in. Q-05 is the customer's points and referral, not the courier's fee.",
-        "Financial decision 3 — whether an admin-cancelled wallet-paid order refunds itself": "Q-14 is about what is KEPT when an account is deleted, not about what a cancellation gives back. No question in these lists asks this.",
-        "Financial decision 4 — what a payment a gateway took is worth in the unit the platform stores money in": "Closest is Q-07, rounding and decimals per currency. Deliberately NOT claimed: Q-07 asks what each currency's display and rounding is, including whether Saudi display stays at zero decimals, and decision 4 settles the rate a stored amount is read at. Overlapping subject, different question.",
-        "Financial decision 6 — what happens to the market accounts stamped with the wrong company": "Closest is Q-06, the basis of the historical Saudi balances. Deliberately NOT claimed: Q-06 asks whether to rebuild from the ledger or keep the column, and decision 6 settles what to do with rows already stamped wrongly.",
-        "Financial decision 7 — which sale a gateway refund of a multi-vendor payment belongs to": "No question in these lists asks which order a refund of a multi-vendor payment belongs to.",
-        "Financial decision 10 — whether an order may be marked delivered while its money is not in": "No question in these lists asks this.",
-        "Security decision — the fate of the 23 explicit P0 ids, and the 4 conditional ones": "The P0 ids are the gap register's own R- rows and the security triage, not the Q-/D- questions. D-05 names ONE credential (SEC-E21-04) and is an owner action, not one of the 23.",
-        "Owner-register decision §3.10 — what a return that names NO order line may put back on the shelf": "No question in these lists asks what a return with no order line restocks.",
-        "Owner-register decision §3.7 — how a labelled total over six currencies is printed": "Counted under Q-08 as part of what is still open there rather than as an answer: it settles the report documents, and Q-08 asks about display and payment for the storefronts."
+    "Q-08": {
+      "extent": "part",
+      "records": [
+        "Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted"
+      ],
+      "what_is_answered": "The PAYMENT half, exactly: a payment in a currency the chosen gateway does not declare, or that the store has retired, is refused before anything is charged rather than converted. Measured against the alternative on a 375 SAR cart, which asked one gateway for 11,000 BDT and three others for USD 100.",
+      "what_is_still_open": "The DISPLAY half for a storefront. `Owner-register decision §3.7` answers it for the two transaction-report summary documents only -- 27 of the 32 cells the register names -- and the expense document, the vendor earning chart and its two scalars are not built. What a storefront shows a browsing customer rests on GCC-05, which is settled policy and not one of these thirteen."
     }
+  },
+  "records_that_answer_no_question_in_these_lists": {
+    "Financial decision 2 — which currency a courier is paid in for a non-Saudi order": "No Q-, D- or R- id asks which currency a courier is paid in. Q-05 is the customer's points and referral, not the courier's fee.",
+    "Financial decision 3 — whether an admin-cancelled wallet-paid order refunds itself": "Q-14 is about what is KEPT when an account is deleted, not about what a cancellation gives back. No question in these lists asks this.",
+    "Financial decision 4 — what a payment a gateway took is worth in the unit the platform stores money in": "Closest is Q-07, rounding and decimals per currency. Deliberately NOT claimed: Q-07 asks what each currency's display and rounding is, including whether Saudi display stays at zero decimals, and decision 4 settles the rate a stored amount is read at. Overlapping subject, different question.",
+    "Financial decision 6 — what happens to the market accounts stamped with the wrong company": "Closest is Q-06, the basis of the historical Saudi balances. Deliberately NOT claimed: Q-06 asks whether to rebuild from the ledger or keep the column, and decision 6 settles what to do with rows already stamped wrongly.",
+    "Financial decision 7 — which sale a gateway refund of a multi-vendor payment belongs to": "No question in these lists asks which order a refund of a multi-vendor payment belongs to.",
+    "Financial decision 10 — whether an order may be marked delivered while its money is not in": "No question in these lists asks this.",
+    "Security decision — the fate of the 23 explicit P0 ids, and the 4 conditional ones": "The P0 ids are the gap register's own R- rows and the security triage, not the Q-/D- questions. D-05 names ONE credential (SEC-E21-04) and is an owner action, not one of the 23.",
+    "Owner-register decision §3.10 — what a return that names NO order line may put back on the shelf": "No question in these lists asks what a return with no order line restocks.",
+    "Owner-register decision §3.7 — how a labelled total over six currencies is printed": "Counted under Q-08 as part of what is still open there rather than as an answer: it settles the report documents, and Q-08 asks about display and payment for the storefronts.",
+    "Owner-register decision §3.19 — whose coupon a `first_order` coupon is, when one write path left the column unanswered": "Q-04 is the closest and the claim is deliberately NOT made: it asks whether a coupon's use limits and `first_order` are counted per store or per customer across countries, which is about COUNTING uses, while this record is about whose coupon it is at all. Nothing in either list asks what an unset `customer_id` means."
+  }
 }
