@@ -883,20 +883,30 @@ file the refund against an arbitrary vendor's sale, and a wrong link on a refund
 there is something true to record. What 7B cannot do is answer "was this customer paid back, and for what" a year later, and that is the
 whole property this decision is about.
 
-**What changes in behaviour: nothing yet, and this one's code half CAN be written here.** The column, the model, the fixture and the
-tests are all in this repository (`database/migrations/2026_11_08_100003_create_myfatoorah_refunds_table.php`,
-`app/Models/MyFatoorahRefund.php`, `tests/Support/BuildsMyFatoorahSchema.php`,
-`tests/Feature/Refund/TheGatewayRefundNamesItsOrderTest.php`), so adding a nullable column in a migration of its own and teaching
-`App\Services\Refund\GatewayRefundLink` to answer the group is ordinary work rather than a blocked one — unlike decisions 1, 2, 3, 5 and
-9, whose code halves are built and whose only remaining act is a switch. **It is scoped and deliberately not written in this batch**, so
-that this round's one money change stays a single reviewable thing. Named here as the next coding task of this decision rather than left
-to be rediscovered: a nullable `order_group_id`, additive, in its own migration; `GatewayRefundLink` returning it for a payment whose
-orders share a group and null otherwise; and the existing refusals untouched, because a single-order payment must keep answering the
-order and not the group.
+**What changes in behaviour, and the code half is WRITTEN (2026-12-21).** A refund sent through the gateway for a payment that became
+several orders now records `order_group_id`; before this it recorded nothing at all for that case. Four parts, in one chain:
 
-**How to reverse it.** The column is nullable and additive, so the reversal before execution is to not add it, and after execution is to
-stop writing it; the rows that carry it stay readable either way. To take 7B instead, record nothing — which is today's behaviour, so 7B
-needs no code at all.
+ - `database/migrations/2026_12_21_100000_carry_the_order_group_on_a_gateway_refund.php` — a nullable, indexed `order_group_id` on
+   `myfatoorah_refunds`, additive, guarded by `hasTable`/`hasColumn`, nothing back-filled. Its `down()` drops the NAMED index before the
+   column, because SQLite refuses `drop column` while an index still names it and MySQL 8 does the same;
+ - `App\Services\Refund\GatewayRefundLink::of()` — a third key, `order_group_id`, read in the SAME query as the order ids so the two
+   cannot come from two pictures of the table. It answers the group only when EVERY order of the payment carries the same one and that one
+   is real: `orders.order_group_id` is a string defaulting to `def-order-group` (`2021_10_04_153201_add_col_to_order_table.php`), which
+   every order outside a multi-vendor checkout carries, so recording the default would be a link that looks like one and names nothing.
+   Orders disagreeing about their group answer null, as does an `orders` table with no such column. The value is recorded byte for byte,
+   never trimmed, because it is a string somebody will later search the orders by;
+ - `MyFatoorah\RefundService::request()` and its `reserve()` — a `?string $orderGroupId`, written onto the row. The schema is asked only
+   when there IS a group to record, so an installation part-way through the upgrade is not broken and the common case costs nothing;
+ - `Admin\MyFatoorah\SettingsController::refund()` — passes it.
+
+**`order_id` is untouched: one order answers its id, several answer null, and every existing refusal still stands.** A single-order payment
+answers BOTH its order and its group, because both are then certain. `tests/Feature/Refund/TheGatewayRefundNamesItsOrderTest.php` went
+13 tests → 22, with four new mutations measured: recording the `def-order-group` default → 3 red; naming the first of two disagreeing
+groups → 1 red; trimming the group → 1 red; dropping the argument from the screen → 3 red.
+
+**How to reverse it.** Stop passing `orderGroupId` at the screen: one argument, and the column keeps whatever it already holds, readable
+either way. To go further, the migration's `down()` drops the column and its index. To take 7B instead, record nothing — which is what the
+platform did before this, so 7B needs no code at all.
 
 ### Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted (D2-V1)
 

@@ -487,6 +487,12 @@ table and is not done here.
 
 ## 7. Which sale a gateway refund of a multi-vendor payment belongs to (D2-15)
 
+> **DECIDED 2026-12-21 under the owner's delegation of 2026-12-20 — option 7A, and its code half is written and in force.**
+> `myfatoorah_refunds.order_group_id` is added by `2026_12_21_100000_carry_the_order_group_on_a_gateway_refund.php` (nullable, additive,
+> indexed), `App\Services\Refund\GatewayRefundLink::of()` answers it as a third key, and the gateway refund screen records it. A refund
+> of a multi-vendor payment still names no ORDER — that refusal is unchanged and still tested — and now names the PURCHASE. The record is
+> `docs/gcc/DECISIONS.md`, "Financial decision 7". The options and reasoning below are kept as written.
+
 ### What the platform does today
 
 Nothing could answer the question at all until this batch: `MyFatoorah\RefundService::request()` has always taken `$orderId` and
@@ -526,7 +532,7 @@ The single-order case, which is every order of a one-vendor basket: the order an
 amount, the refund request are both recorded. The refusals are deliberate and tested — two identical returned lines record no request, a
 `pending` or `denied` line is not treated as agreed, an order of another payment is never named, and an installation whose
 `refund_requests` table has not been migrated records the order alone. `tests/Feature/Refund/TheGatewayRefundNamesItsOrderTest.php`,
-13 tests, green on SQLite and MariaDB 10.11.14.
+22 tests since the group half landed (13 before it), green on SQLite and MariaDB 10.11.14.
 
 ### One thing this decision does NOT include
 

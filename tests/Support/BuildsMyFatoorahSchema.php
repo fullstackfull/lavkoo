@@ -75,12 +75,25 @@ trait BuildsMyFatoorahSchema
                 $t->string('transaction_ref')->nullable();
                 $t->decimal('order_amount', 40, 20)->default(0);
                 $t->string('seller_is')->default('admin');
+                // The checkout an order belongs to: a multi-vendor basket becomes one order per vendor under one group, which is what a
+                // gateway refund of such a payment is filed against (decision 7A). A string with that default, exactly as
+                // 2021_10_04_153201_add_col_to_order_table declares it -- NOT an integer, and the default is a value every ordinary order
+                // really carries, which is why the reader refuses to record it.
+                $t->string('order_group_id')->default('def-order-group');
                 $t->timestamps();
             });
-        } elseif (!Schema::hasColumn('orders', 'transaction_ref')) {
-            Schema::table('orders', function (Blueprint $t): void {
-                $t->string('transaction_ref')->nullable();
-            });
+        } else {
+            if (!Schema::hasColumn('orders', 'transaction_ref')) {
+                Schema::table('orders', function (Blueprint $t): void {
+                    $t->string('transaction_ref')->nullable();
+                });
+            }
+
+            if (!Schema::hasColumn('orders', 'order_group_id')) {
+                Schema::table('orders', function (Blueprint $t): void {
+                    $t->string('order_group_id')->default('def-order-group');
+                });
+            }
         }
 
         $this->runMyFatoorahMigrations();

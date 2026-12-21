@@ -8,6 +8,7 @@ use App\Models\MyFatoorahRefund;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -62,6 +63,7 @@ class RefundService
         ?int $requestedBy = null,
         ?int $refundRequestId = null,
         ?int $orderId = null,
+        ?string $orderGroupId = null,
         ?string $idempotencyKey = null,
     ): array {
         if ($attempt->statusEnum() !== AttemptStatus::Paid) {
@@ -96,7 +98,7 @@ class RefundService
 
         // Reserve the refund and check the headroom in one transaction, under a lock on the attempt, so
         // the sum cannot change between the check and the insert.
-        $reservation = $this->reserve($attempt, $money, $currency, $reference, $comment, $requestedBy, $refundRequestId, $orderId);
+        $reservation = $this->reserve($attempt, $money, $currency, $reference, $comment, $requestedBy, $refundRequestId, $orderId, $orderGroupId);
 
         if (!$reservation['ok']) {
             return $reservation;
@@ -180,8 +182,9 @@ class RefundService
         ?int $requestedBy,
         ?int $refundRequestId,
         ?int $orderId,
+        ?string $orderGroupId,
     ): array {
-        return DB::transaction(function () use ($attempt, $amount, $currency, $reference, $comment, $requestedBy, $refundRequestId, $orderId): array {
+        return DB::transaction(function () use ($attempt, $amount, $currency, $reference, $comment, $requestedBy, $refundRequestId, $orderId, $orderGroupId): array {
             /** @var MyFatoorahPaymentAttempt|null $locked */
             $locked = MyFatoorahPaymentAttempt::query()->whereKey($attempt->getKey())->lockForUpdate()->first();
 
@@ -221,18 +224,27 @@ class RefundService
                 ];
             }
 
+            $row = [
+                'payment_attempt_id' => $locked->getKey(),
+                'refund_request_id' => $refundRequestId,
+                'order_id' => $orderId,
+                'external_identifier' => $reference,
+                'amount' => $amount->toStorage(),
+                'currency' => $currency,
+                'status' => MyFatoorahRefund::STATUS_REQUESTED,
+                'requested_by' => $requestedBy,
+                'comment' => $comment !== null ? Str::limit($comment, 200, '') : null,
+            ];
+
+            // The checkout group, when the caller worked one out (decision 7A). The column is added by a migration of this programme's
+            // own, so an installation part-way through an upgrade may not have it yet -- and the schema is asked only when there IS a
+            // group to record, which is the multi-vendor case and not the common one.
+            if ($orderGroupId !== null && Schema::hasColumn('myfatoorah_refunds', 'order_group_id')) {
+                $row['order_group_id'] = $orderGroupId;
+            }
+
             try {
-                $refund = MyFatoorahRefund::create([
-                    'payment_attempt_id' => $locked->getKey(),
-                    'refund_request_id' => $refundRequestId,
-                    'order_id' => $orderId,
-                    'external_identifier' => $reference,
-                    'amount' => $amount->toStorage(),
-                    'currency' => $currency,
-                    'status' => MyFatoorahRefund::STATUS_REQUESTED,
-                    'requested_by' => $requestedBy,
-                    'comment' => $comment !== null ? Str::limit($comment, 200, '') : null,
-                ]);
+                $refund = MyFatoorahRefund::create($row);
             } catch (QueryException $e) {
                 if (!$this->isDuplicate($e)) {
                     throw $e;
