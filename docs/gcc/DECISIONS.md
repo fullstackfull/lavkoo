@@ -942,7 +942,13 @@ thing being disputed. The deferrals are rows in a register that says on its own 
 safe; deleting a row restores the previous state exactly. Nothing is irreversible because nothing was built — and that is the point of
 recording it as a decision rather than as housekeeping.
 
-### Financial decision 10 — what a return that names NO order line may put back on the shelf
+### Owner-register decision §3.10 — what a return that names NO order line may put back on the shelf
+
+**A CORRECTION OF MY OWN HEADING, made 2026-12-21 before this record was pushed.** It was first written as "Financial
+decision 10", which is a number `OPEN-FINANCIAL-DECISIONS.md` had already spent on a different question -- *whether an order may
+be marked delivered while its money is not in (D1-11)*, recorded further down this file under that very name. The two series are
+not the same series: `OPEN-FINANCIAL-DECISIONS.md` numbers 1-12, and `OWNER_DECISIONS_AR.md` numbers its own §3 money questions
+1-20. This decision answers the SECOND list's item 10, so it is named for that list. Nothing about the decision changed.
 
 **The option taken: nothing, until a line says how much may — behind a switch that ships OFF.**
 `gcc.refunds.what_a_return_with_no_line_restocks` has two readings;
@@ -1093,3 +1099,52 @@ wallet credit is stored in.
 halala, and `test_as_it_ships_one_figure_for_every_writer_is_the_reading_in_force` says so in its failure message rather than letting the
 reversal pass silently. The four cases that are records of the split now select it in their first line, so each says which reading it is
 about.
+
+### Owner-register decision §3.7 — how a labelled total over six currencies is printed
+
+**The option taken: a BLOCK PER CURRENCY, in the two transaction-report summary documents, shipped off.** The register's own
+recommendation (`OWNER_DECISIONS_AR.md` §3 item 7, column توصيتي) was "سلسلة لكل عملة وكتلة لكل عملة", and this is the block half of it
+for the surface the register itself calls small, well understood and prepared: `TransectionReportPdfService` accumulated sixteen totals
+in one loop, so grouping that loop by the order's currency reuses all thirteen of its calculators untouched.
+
+**The option refused, and why it is refusable on arithmetic rather than on taste: ONE NUMBER, CONVERTED.** There is no rate that makes
+it true. An order's `currency_rate` is 1 by construction -- `StorefrontCurrency::currencyRecordedOn()` honours a recorded currency only
+at that rate, because what any other rate means for a stored amount is itself an open decision and an order is not re-scaled by a guess
+-- so the platform holds no rate between two markets' money to convert WITH. A single converted figure would have to invent one. The
+register says it in one line and it is the whole of the reasoning: **a mixed total is not a smaller truth, it is a different and false
+one.**
+
+**What changes in behaviour.** On the decision, each of the two documents prints its labelled totals once per currency the period's
+orders were sold in -- 14 rows on the admin's, 13 on the vendor's -- each block captioned with its currency code and each figure printed
+through `orderMoney()`, the same helper every money cell of the SCREEN those documents summarise already uses. A block's caption and its
+figures are read through one call path (`withinOrderCurrency`), so they cannot name different money: a block whose recorded pair the
+platform will not honour is captioned in the panel's currency AND printed in it. Blocks are ordered for a reader -- recorded currencies
+first in code order, the orders recording none last -- and not by the database. One currency is one block whatever case or padding the
+row recorded, because the renderer upper-cases and trims; but one currency recorded at TWO rates is two blocks, because those two states
+print in two different currencies and merging them would recreate the defect under a per-currency heading.
+
+**What this closes, measured.** The page was internally contradictory and had been since D1-06 landed: `admin-views.transaction.order-list`
+prints every row with `orderMoney(order: $transaction, ...)`, and the two documents summarising it added riyals to dinars and multiplied
+the sum by one more rate. The register names five surfaces for this question; **this record closes the fourth, which is 27 of its 32
+cells.** The expense summary document (5 cells), the vendor earning page's chart, and the two scalars above it are the same decision and
+are NOT yet built -- they are named here so the remainder is not mistaken for finished.
+
+**It ships OFF**, under the owner's rule of 2026-12-20 that new behaviour goes behind a switch shipped off and that Saudi behaviour stays
+as it is. On a Saudi-only platform there is one currency and therefore one block, so no figure moves -- but the symbol beside it would,
+wherever the panel's default currency is not the one its orders were sold in, and a change to a Saudi document is what that rule reserves.
+The default reading returns exactly ONE block whose currency is null, and a null currency makes `withinOrderCurrency()` run its callback
+untouched, which is byte for byte the `setCurrencySymbol(amount: usdToDefaultCurrency(...), currencyCode: getCurrencyCode())` both blades
+held before. That is measured by
+`ASummaryDocumentTotalsEachCurrencyOnItsOwnTest::test_a_block_with_no_currency_puts_nothing_in_force`, not asserted in prose.
+
+**How to reverse it.** `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable at all, which is what ships.
+Nothing is written, no column is added and no stored figure is touched, so the reversal costs one setting and takes effect on the next
+document rendered. Both the absent value and an unrecognised one are measured as the default, so a typo never reshapes a money document.
+
+**The proof.** `App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted`, `TransectionReportPdfService::totalsInBlocks()`, the new
+`orderCurrencyCode()` beside `orderCurrencySymbol()`, and both summary blades.
+`Tests\Feature\Reports\ASummaryDocumentTotalsEachCurrencyOnItsOwnTest` (13 cases), plus the extended figure guard in
+`ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest::test_both_documents_are_handed_every_figure_their_view_reads`, which had to learn
+to read `$block['totals'][...]` or all 27 money cells would have been guarded by nothing. Teeth, each applied and restored: dropping the
+code normalisation → 1 red; dropping the rate from the group key → 1 red; putting the no-currency group first → 1 red; defaulting the
+decision ON → 2 red; captioning a block from the panel instead of the block → 1 red.

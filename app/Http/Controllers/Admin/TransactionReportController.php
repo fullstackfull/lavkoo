@@ -230,14 +230,15 @@ class TransactionReportController extends Controller
         $customer_info = $this->getCustomerInfo($customer_id);
         $transactions = self::order_transaction_table_data_filter($request)->latest('created_at')->get();
 
-        $transactionService = new TransectionReportPdfService($transactions);
-        $totals = $transactionService->calculateTotals();
-        $orderStats = $this->calculateOrderStats($request, $seller_id, $date_type, $from, $to);
-        $data = array_merge($totals, $orderStats);
+        // One block of labelled totals per currency the period's orders were sold in, or one block in all on the default reading --
+        // see HowATotalOverManyCurrenciesIsPrinted. The money of this document comes from here and from nowhere else, so the document
+        // and the screen it summarises cannot name different currencies; `$data` carries the order COUNTS, which no currency applies to.
+        $moneyBlocks = (new TransectionReportPdfService($transactions))->totalsInBlocks();
+        $data = $this->calculateOrderStats($request, $seller_id, $date_type, $from, $to);
 
         $mpdf_view = View::make(
             'admin-views.transaction.order_transaction_summary_report_pdf',
-            compact('data', 'company_phone', 'company_name', 'company_email', 'status', 'duration', 'seller_info', 'customer_info')
+            compact('data', 'moneyBlocks', 'company_phone', 'company_name', 'company_email', 'status', 'duration', 'seller_info', 'customer_info')
         );
 
         Helpers::gen_mpdf($mpdf_view, 'order_transaction_summary_report_', $date_type);

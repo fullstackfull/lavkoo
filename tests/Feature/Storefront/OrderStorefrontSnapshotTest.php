@@ -358,10 +358,19 @@ class OrderStorefrontSnapshotTest extends TestCase
             // entry came out because this test failed on it: the list is only a guarantee while a name that leaves it fails here too.
             // Reads the order's rate to decide whether the row's stored amount can be shown in the order's own currency; writes nothing.
             'app/Models/RefundTransaction.php',
+            // Names the rate in the docblock that records WHY a single converted total cannot be built: every order's rate is one by
+            // construction, so the platform holds no rate between two markets' money to convert with. Reads no column and writes none --
+            // it reads one config value and answers which of two readings a report document prints under.
+            'app/Services/Admin/Reports/HowATotalOverManyCurrenciesIsPrinted.php',
             // Reads the order's rate onto the flat row the settlement document is handed, so every figure on that row is printed in the
             // currency the settled order recorded rather than converted at today's rate (D1-06). Copied from the order already on the
             // relation, so it costs no query, and written nowhere.
             'app/Services/Admin/Reports/TransactionReportService.php',
+            // READS the rate off the row the service above built, as half of the key a per-currency block of the summary document is grouped
+            // by: the same currency recorded at two different rates prints in two different currencies, so the two are two blocks and are not
+            // added together. The value travels on to the view as the block's pseudo-order, which is how the block's figures and its caption
+            // are read through one scope. Writes nothing and touches no column.
+            'app/Services/Admin/Reports/TransectionReportPdfService.php',
             // A SECOND WRITER, and the only one admitted on real orders: the backfill of orders placed before this column existed. It writes
             // the rate ONLY where the country and the currency are both still null, so it never overwrites a recorded rate and running it
             // twice stamps the same orders once; it REFUSES outright under `multi_currency` rather than stamping a currency an invoice could

@@ -236,14 +236,20 @@ class TransactionReportController extends Controller
         // discounted amount the screen takes it out of, a deliveryman incentive under four conditions where the column has
         // two, and two terms of the vendor's net income that the screen no longer applies. The two names this view asks for
         // are mapped here rather than in the view, which has read them that way since it was written.
-        $totals = (new TransectionReportPdfService($transactions))->calculateTotals();
+        // One block per currency the period's orders were sold in, or one block in all on the default reading, from the one owner of
+        // these figures. The two names this view asks for are mapped per block rather than once over a mixed total, because a vendor's
+        // discount and net income are money and a document that adds riyals to dinars has no currency to print them in.
+        $moneyBlocks = array_map(
+            static fn (array $block): array => [...$block, 'totals' => $block['totals'] + [
+                'total_vendor_discount' => $block['totals']['total_seller_discount'],
+                'total_vendor_net_income' => $block['totals']['total_seller_net_income'],
+            ]],
+            (new TransectionReportPdfService($transactions))->totalsInBlocks(),
+        );
 
-        $data = array_merge($totals, [
-            'total_vendor_discount' => $totals['total_seller_discount'],
-            'total_vendor_net_income' => $totals['total_seller_net_income'],
-        ], $this->calculateOrderStats($request));
+        $data = $this->calculateOrderStats($request);
 
-        $mpdf_view = ViewFacade::make('vendor-views.transaction.order_transaction_summary_report_pdf', compact('data', 'company_phone', 'company_name', 'company_email', 'status', 'duration', 'seller_info', 'customer_info'));
+        $mpdf_view = ViewFacade::make('vendor-views.transaction.order_transaction_summary_report_pdf', compact('data', 'moneyBlocks', 'company_phone', 'company_name', 'company_email', 'status', 'duration', 'seller_info', 'customer_info'));
         Helpers::gen_mpdf($mpdf_view, 'order_transaction_summary_report_', $date_type);
     }
 

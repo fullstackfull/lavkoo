@@ -436,6 +436,26 @@ if (!function_exists('orderCurrencySymbol')) {
     }
 }
 
+if (!function_exists('orderCurrencyCode')) {
+    /**
+     * The CODE of the money one order was sold in -- `SAR`, `KWD` -- for a caption that names a block of figures rather than standing beside
+     * one: the heading over a per-currency total in a report document.
+     *
+     * It is the code and not the symbol because a caption's whole job here is to tell one block from another, and two markets can print the
+     * same sign. Read through the same scope as `orderMoney()`, so a block's caption and its figures cannot name different money: an order
+     * whose recorded currency the platform will not honour is captioned in the panel's own currency AND printed in it.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function orderCurrencyCode(object|array|null $order): string
+    {
+        return app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): string => getCurrencyCode(),
+        );
+    }
+}
+
 if (!function_exists('productMoney')) {
     /**
      * One amount of one product, written in the money that product's catalogue is priced in.

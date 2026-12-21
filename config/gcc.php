@@ -2138,4 +2138,22 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Reports
+    |--------------------------------------------------------------------------
+    |
+    | How a report DOCUMENT prints a labelled total covering orders sold in more than one currency. The SCREEN of the transaction
+    | report already prints each row in the money its own order was sold in; the two summary documents add every row into one scalar
+    | and print it in the panel's currency, which on a six-market platform is a figure in no currency at all. See
+    | App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted for the decision and what reverses it.
+    |
+    */
+    'reports' => [
+        'how_a_total_over_many_currencies_is_printed' => env(
+            'GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED',
+            App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted::AS_TODAY,
+        ),
+    ],
+
 ];
