@@ -84,6 +84,37 @@ class TheCurrencyConversionHelperAnswersBeforeItDividesTest extends TestCase
         ];
     }
 
+    /**
+     * The store MySQL 8 found and SQLite did not: a USD row that is THERE and holds a rate of zero.
+     *
+     * `exchangeRate()` coalesces a row that is NOT THERE to 1 and leaves a row holding 0 as 0, and all three helpers then divided by
+     * it -- `currencyConverter()` at the quotient its own guard reads afterwards, `usdAmountInDefaultCurrency()` and
+     * `defaultCurrencyRate()` in their return expressions. Run 50701401548's `Fulfillment + security tests, MySQL 8` raised
+     * `DivisionByZeroError` on the first of the three while every SQLite job stayed green, and the reason is a trap this repository
+     * already records (`App\Services\Money\TheStoresExchangeRate`): **`const USD = 'usd'` is lowercase**
+     * (`app/Utils/constant.php:38`), and the row every installation holds is coded `USD`. MySQL's default collation is
+     * case-insensitive, so `where('code', 'usd')` finds it and reads the zero; SQLite compares case-sensitively, finds nothing, and
+     * falls back to 1. So the data-provided case above is **vacuous on SQLite** -- which is exactly how this reached CI.
+     *
+     * This case therefore seeds the code the helper actually asks for, so the zero is read on EVERY engine, and asserts that before
+     * asserting the three answers. Without that first assertion the case proves nothing wherever the lookup misses.
+     */
+    public function test_a_usd_row_that_is_there_and_holds_a_rate_of_zero_is_answered_rather_than_divided_by(): void
+    {
+        $this->aStoreWhose(usdRate: '1', setting: (string) self::THE_SHOPS_CURRENCY);
+        DB::table('currencies')->where('id', self::THE_BASE_CURRENCY)->update(['code' => USD, 'exchange_rate' => 0]);
+        Cache::flush();
+        session()->forget(['default', 'usd']);
+
+        self::assertSame(0.0, floatval(exchangeRate(USD)), 'the rate the helpers read is not zero, so the case below proves nothing');
+
+        self::assertSame(100.0, floatval(currencyConverter(100)), 'a price is shown unconverted where no rate can be worked out, not as a 500');
+        session()->forget(['default', 'usd']);
+        self::assertSame(100.0, floatval(usdAmountInDefaultCurrency(100)), 'a stored amount is shown as itself where no rate can be worked out');
+        session()->forget(['default', 'usd']);
+        self::assertSame(1.0, defaultCurrencyRate(), 'the rate reads as 1, which is this function s own answer where there is nothing to convert');
+    }
+
     /** A document prints a figure rather than nothing, in every store whose rate cannot be worked out. */
     #[DataProvider('theStoresWithNoUsableRate')]
     public function test_a_document_still_prints_a_figure_where_the_rate_cannot_be_worked_out(?string $usdRate, ?string $setting): void

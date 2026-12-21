@@ -62,7 +62,11 @@ if (!function_exists('currencyConverter')) {
             // `system_default_currency` names a currency with no row, so every storefront price was a 500 in such a store.
             $default = Currency::find(getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             $exchangeRate = exchangeRate($to);
-            $rate = $default / $exchangeRate;
+            // ASK BEFORE DIVIDING, which is what this function's own test file is named for and what the round that gave the
+            // default-currency read its `?? 1` did NOT finish. `exchangeRate()` coalesces a row that is NOT THERE to 1; a row that IS
+            // there holding a rate of 0 comes back as 0, and this line divided by it. The guard below reads the QUOTIENT, so it could
+            // never run -- the division had already raised `DivisionByZeroError`. Measured on MySQL 8 by run 50701401548.
+            $rate = floatval($exchangeRate) == 0.0 ? 0 : $default / $exchangeRate;
             if ($amount == 0 || floatval($rate) == 0.0) {
                 $value = $amount;
             } else {
@@ -103,6 +107,12 @@ if (!function_exists('usdAmountInDefaultCurrency')) {
         } else {
             $usd = exchangeRate(USD);
             session()->put('usd', $usd);
+        }
+
+        // The same zero as in currencyConverter(): a USD row holding 0 is not a missing row, so `exchangeRate()` does not coalesce it.
+        // A display answers rather than raises, and the figure it answers where no rate can be worked out is the amount itself.
+        if (floatval($usd) == 0.0) {
+            return $amount ?? 0;
         }
 
         return $amount * ($default / $usd);
@@ -663,6 +673,12 @@ if (!function_exists('defaultCurrencyRate')) {
         } else {
             $usd = exchangeRate(USD);
             session()->put('usd', $usd);
+        }
+
+        // The third site of the same zero. This function already answers 1.0 where there is nothing to convert (single currency), so
+        // that is the honest answer where the rate cannot be worked out either -- and it is a float, as the return type says.
+        if (floatval($usd) == 0.0) {
+            return 1.0;
         }
 
         return $default / $usd;
