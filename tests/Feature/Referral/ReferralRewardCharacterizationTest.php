@@ -13,6 +13,7 @@ use App\Repositories\WalletTransactionRepository;
 use App\Services\DeliveryManWalletService;
 use App\Services\OrderStatusHistoryService;
 use App\Services\Refund\RefundClaims;
+use App\Services\Referral\WhatAReferralRewardPays;
 use App\Utils\CustomerManager;
 use App\Utils\OrderManager;
 use Illuminate\Database\Schema\Blueprint;
@@ -258,8 +259,11 @@ class ReferralRewardCharacterizationTest extends TestCase
      * the default currency's rate, so the same reward is a different amount depending on which panel marked the order delivered. Which of
      * the two is right is a question about the unit a wallet credit is stored in, which is E-16's, so it is pinned here and not guessed at.
      */
-    public function test_current_behaviour_vendor_panel_delivery_divides_the_setting_by_the_sar_rate_unlike_the_shared_writer(): void
+    public function test_put_back_the_split_vendor_panel_delivery_divides_the_setting_by_the_sar_rate_unlike_the_shared_writer(): void
     {
+        // The split the platform ran on until 2026-12-21, selected on purpose: this case is a RECORD of what that reading pays,
+        // and the shipped default is now one figure for every writer.
+        config()->set(WhatAReferralRewardPays::SETTING, WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY);
         $this->useMultiCurrencyWithSarDefault();
         $this->makeOrder(id: 100, attributes: ['order_status' => 'confirmed', 'seller_id' => self::SELLER_ID, 'seller_is' => 'seller']);
 
@@ -337,8 +341,11 @@ class ReferralRewardCharacterizationTest extends TestCase
     /**
      * The inline CustomerManager credit runs before the shared writer in this request, so its amount, divided by the SAR rate, is the one credited.
      */
-    public function test_seller_api_v3_order_detail_status_currently_credits_once_at_the_customer_manager_amount_on_a_sar_store(): void
+    public function test_put_back_the_split_seller_api_v3_order_detail_status_credits_once_at_the_customer_manager_amount_on_a_sar_store(): void
     {
+        // The split the platform ran on until 2026-12-21, selected on purpose: this case is a RECORD of what that reading pays,
+        // and the shipped default is now one figure for every writer.
+        config()->set(WhatAReferralRewardPays::SETTING, WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY);
         $this->useMultiCurrencyWithSarDefault();
         $this->makeOrder(id: 100, attributes: $this->undeliveredVendorOrder());
 
@@ -363,8 +370,11 @@ class ReferralRewardCharacterizationTest extends TestCase
         $this->assertEqualsWithDelta(10.0, $this->walletBalance(self::REFERRER_ID), 0.000001);
     }
 
-    public function test_seller_api_v3_update_order_details_currently_divides_the_setting_by_the_sar_rate(): void
+    public function test_put_back_the_split_seller_api_v3_update_order_details_divides_the_setting_by_the_sar_rate(): void
     {
+        // The split the platform ran on until 2026-12-21, selected on purpose: this case is a RECORD of what that reading pays,
+        // and the shipped default is now one figure for every writer.
+        config()->set(WhatAReferralRewardPays::SETTING, WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY);
         $this->useMultiCurrencyWithSarDefault();
         $this->makeOrder(id: 100, attributes: $this->undeliveredVendorOrder());
 

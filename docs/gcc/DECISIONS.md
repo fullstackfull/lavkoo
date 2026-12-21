@@ -972,3 +972,46 @@ at the default it records.
 
 **How to reverse it.** Set the value back to `as_each_channel_does_today`; an unrecognised value reads as the default, so a typo leaves
 every channel exactly as it is.
+
+### Financial decision 11 — what the first-order referral reward pays, when five writers disagree about the unit (E-16, finding R-039)
+
+**The option taken: 11A, `one_figure_for_every_writer` — and this one is IN FORCE, like decision 4 and for the same measured reason.**
+Every site hands its writer the shared writer's figure, so the referrer is paid what the operator typed, whichever surface marked the order
+delivered. `config/gcc.php` now defaults `gcc.referral.what_a_referral_reward_pays` to it.
+
+**The option refused, and why.** 11B (as each writer does today) is refused because it is not a rule: on a store whose default is the riyal
+at 3.75, the same order, the same referrer and the same typed figure pay **10.00 or 2.67** according to which of five surfaces marked the
+order delivered — and in the two routes that call BOTH writers, according to which call happens to come first, with the other being dead
+code. The inline credit is above the shared writer in seller API v3 and below it in the courier's app, so the same two calls in opposite
+order pay two different amounts. That is an accident of statement order, not a policy. 11C (make the five agree on the stored figure, so
+everybody is paid 2.67) is refused because it resolves the contradiction against the one surface that states the intent: the admin field is
+labelled with the default currency's symbol, shows `Convert::default($stored)` and saves `currencyConverter($posted)` — the number an
+operator types means the default currency, and 11C pays a quarter of it. Rule 3 points the same way: if 11A is wrong the platform paid
+referrers more than intended, which an operator can undo by lowering the typed figure and the owner by reversing the setting; if 11B
+stands, referrers are paid unequally for the same thing and nobody can say why.
+
+**What changes in behaviour: nothing on any market as configured.** On a single-currency store the rate is 1 and all five writers already
+agree — `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures that at every site, which
+is the whole reason no shipped installation moves when this is answered. No Saudi referrer's wallet moves by a halala. On a
+`multi_currency` store with a non-dollar default, the vendor panel and the two seller API v3 routes pay the full figure instead of a
+quarter of it, from the next delivery onwards and retroactively for nobody.
+
+**Why this one is executed where 1, 2, 3, 5, 9 and 10 are not** — the same test as decision 4: those change what a Saudi customer is paid or
+told the moment their setting is turned on; this cannot, because the readings are arithmetically identical wherever the rate is 1.
+
+**The fallback did not move with the default, deliberately.** An unrecognised value still reads as `as_each_writer_does_today`: a typo must
+not carry a decision. Here that costs consistency rather than money — the fallback pays LESS, never more.
+
+**What is NOT done, and is named rather than left to be rediscovered.** The two routes that call both writers still call both; 11A makes
+the amount the same either way, so the double call no longer changes what a referrer is paid, but one of the two calls is still dead code
+and collapsing it is a separate change. And nothing restates a referral already credited at a quarter of the figure — that is a money
+movement over production rows, so rule 4: recorded, not done.
+
+**The criterion.** This is the referral instance of E-16 ("one currency unit and rounding for wallet debits and credits"), not a separate
+question, and it does not close E-16 on its own: the axis's other instances are still open and an answer here is an answer about the unit a
+wallet credit is stored in.
+
+**How to reverse it.** `GCC_WHAT_A_REFERRAL_REWARD_PAYS=as_each_writer_does_today`. The platform is then the five-way split again, to the
+halala, and `test_as_it_ships_one_figure_for_every_writer_is_the_reading_in_force` says so in its failure message rather than letting the
+reversal pass silently. The four cases that are records of the split now select it in their first line, so each says which reading it is
+about.

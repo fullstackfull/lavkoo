@@ -1268,14 +1268,24 @@ return [
         // stored in USD, every wallet writer divides by the default currency's rate, and only the shared writer multiplies by it
         // first. The referrer is paid the reward or a quarter of it according to which surface marked the order delivered.
         //
-        //   'as_each_writer_does_today'    the default: the table as it runs, site by site, unchanged
-        //   'one_figure_for_every_writer'  every site hands the writer the shared writer's figure, so the ledger stores the setting
+        //   'one_figure_for_every_writer'  the default since 2026-12-21: every site hands the writer the shared writer's figure,
+        //                                  so the ledger stores the setting and the referrer is paid what the operator typed
+        //   'as_each_writer_does_today'    the table as it runs, site by site: 10.00 or 2.67 by which surface delivered
         //
-        // Which figure is right is a question about the unit a wallet credit is stored in, which is E-16 and the owner's:
-        // docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 11. An unrecognised value is read as the default.
+        // DECIDED 2026-12-21, under the owner's delegation of the open decisions, and it changes nothing on this platform as it is
+        // configured: on a single-currency store the rate is 1 and all five writers already agree, which
+        // `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures at every site. No
+        // Saudi referrer's wallet moves. What it ends is a referrer being paid 10.00 or 2.67 for the same order, the same referrer and
+        // the same setting, according to which surface marked the order delivered -- and in the two routes that call BOTH writers, by
+        // which call happens to come first.
+        //
+        // An UNRECOGNISED value is still read as `as_each_writer_does_today`, deliberately: a typo must not carry a decision. Here that
+        // costs consistency rather than money -- the fallback pays LESS, never more. To reverse:
+        // GCC_WHAT_A_REFERRAL_REWARD_PAYS=as_each_writer_does_today. The record is docs/gcc/DECISIONS.md and
+        // docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 11.
         'what_a_referral_reward_pays' => env(
             'GCC_WHAT_A_REFERRAL_REWARD_PAYS',
-            App\Services\Referral\WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY,
+            App\Services\Referral\WhatAReferralRewardPays::ONE_FIGURE_FOR_EVERY_WRITER,
         ),
     ],
 

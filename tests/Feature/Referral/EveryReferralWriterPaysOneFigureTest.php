@@ -67,9 +67,14 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
         ];
     }
 
-    public function test_the_default_reading_is_the_split_as_it_runs_and_nothing_adopts_it(): void
+    public function test_as_it_ships_one_figure_for_every_writer_is_the_reading_in_force(): void
     {
-        $this->assertSame(WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY, WhatAReferralRewardPays::reading());
+        $this->assertSame(
+            WhatAReferralRewardPays::ONE_FIGURE_FOR_EVERY_WRITER,
+            WhatAReferralRewardPays::reading(),
+            'the owner settled section 11 on 2026-12-21 and one figure for every writer is the shipped default; if this is back to the '
+                . 'split, either the decision was reversed on purpose -- docs/gcc/DECISIONS.md would say so -- or by accident',
+        );
     }
 
     public function test_a_value_nobody_declared_is_read_as_the_split_as_it_runs(): void
@@ -89,9 +94,17 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
         $this->assertEqualsWithDelta(self::THE_SETTING_ITSELF, (float) $this->referralRows()->first()->credit, 0.000001);
     }
 
+    /**
+     * The split the platform came from, selected on purpose.
+     *
+     * It stopped being the default on 2026-12-21 and it did not stop being reachable, so this stays the record of what it pays: a
+     * quarter of the figure the admin screen's own label promises. A case about the split says so in its first line; a case that
+     * configures nothing is about what ships.
+     */
     #[\PHPUnit\Framework\Attributes\DataProvider('theThreeSitesThatDivideTheSettingAgain')]
-    public function test_a_site_that_hands_the_writer_the_stored_figure_leaves_a_quarter_of_it_by_default(string $deliver): void
+    public function test_put_back_the_split_a_site_that_hands_the_writer_the_stored_figure_leaves_a_quarter_of_it(string $deliver): void
     {
+        config()->set(WhatAReferralRewardPays::SETTING, WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY);
         $this->useMultiCurrencyWithSarDefault();
         $this->makeOrder(id: 100, attributes: $this->undeliveredVendorOrder());
 
@@ -104,8 +117,7 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
             self::THE_SETTING_ITSELF,
             $credit,
             0.000001,
-            'the default reading is the split as it RUNS, and a site that now pays the shared writer\'s figure has adopted the '
-                . 'owner\'s answer by shipping rather than by the setting',
+            'with the split selected, a site that pays the shared writer\'s figure has lost the reading this case records',
         );
     }
 
