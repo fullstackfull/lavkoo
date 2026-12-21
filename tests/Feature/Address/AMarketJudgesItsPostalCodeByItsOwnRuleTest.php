@@ -330,4 +330,102 @@ class AMarketJudgesItsPostalCodeByItsOwnRuleTest extends AddressTestCase
         $website = file_get_contents(base_path('app/Services/Address/StorefrontAddressService.php'));
         $this->assertStringContainsString("\$input['zip'] = \$attributes['zip'];", (string) $website);
     }
+
+    // ---- which markets it is enforced in (h:105, the owner's own question) ------------------------------------------
+
+    /**
+     * The adoption path this rule has always described was not expressible until 2026-12-21.
+     *
+     * Both this class's docblock and the configuration beside it said the rule is "adopted market by market after the stored
+     * codes have been read" -- and `enforced` is ONE boolean over all six markets, so the only two settings were judge nothing
+     * anywhere and judge everything everywhere. The owner's question, `h:105` of `OWNER_DECISION_REGISTER.md`, is literally WHICH
+     * MARKETS, and there was no way to write the answer down. `enforced_in` is that answer's shape, and it ships EMPTY: which
+     * markets to name is not decided here, because a market with stored addresses cannot be judged until its stored codes have
+     * been read, and that read is a production data read.
+     */
+    public function test_as_the_platform_ships_the_rule_is_enforced_in_no_market_by_name_either(): void
+    {
+        $this->assertFalse(MarketPostalCode::enforced(), 'the whole-platform switch ships off');
+        $this->assertSame([], MarketPostalCode::enforcedMarkets(), 'and no market is named on its own');
+
+        foreach (array_keys(self::theSixMarkets()) as $market) {
+            $this->assertFalse(MarketPostalCode::enforcedIn($market), $market);
+        }
+    }
+
+    /** One market named is one market judged, and the other five are left exactly as they are today. */
+    public function test_a_market_named_on_its_own_is_judged_and_the_others_are_not(): void
+    {
+        config(['gcc.storefronts.postal_code.enforced_in' => ['KW']]);
+
+        $this->assertTrue(MarketPostalCode::enforcedIn('KW'));
+        $this->assertNotNull($this->refusalFor(country: 'KW', zip: '123'), 'Kuwait writes five digits and this is three');
+
+        // Saudi Arabia is the market whose stored codes hold free text, and it is untouched: this is the whole point of a lever
+        // that names one market, and it is what makes adopting the rule somewhere safe.
+        $this->assertFalse(MarketPostalCode::enforcedIn('SA'));
+        $this->assertNull($this->refusalFor(country: 'SA', zip: 'not a postal code at all'));
+        $this->assertNull($this->refusalFor(country: 'OM', zip: 'not a postal code at all'));
+    }
+
+    /** A code is read however it is written down, because an operator types a list by hand. */
+    public function test_a_market_is_named_whatever_case_and_spacing_it_is_written_in(): void
+    {
+        config(['gcc.storefronts.postal_code.enforced_in' => ['  kw ', 'om']]);
+
+        $this->assertSame(['KW', 'OM'], MarketPostalCode::enforcedMarkets());
+        $this->assertTrue(MarketPostalCode::enforcedIn('KW'));
+        $this->assertTrue(MarketPostalCode::enforcedIn('OM'));
+        $this->assertFalse(MarketPostalCode::enforcedIn('BH'));
+    }
+
+    /** The old switch still means what it always meant: every market, whatever the list holds. */
+    public function test_the_whole_platform_switch_still_enforces_every_market_including_ones_the_list_leaves_out(): void
+    {
+        $this->enforce();
+        config(['gcc.storefronts.postal_code.enforced_in' => ['KW']]);
+
+        foreach (array_keys(self::theSixMarkets()) as $market) {
+            $this->assertTrue(MarketPostalCode::enforcedIn($market), $market);
+        }
+
+        $this->assertNotNull($this->refusalFor(country: 'SA', zip: 'not a postal code at all'));
+    }
+
+    /** An address that names no country is read as the default storefront here too, so the two readers cannot disagree. */
+    public function test_an_address_that_names_no_country_is_judged_by_the_default_markets_entry(): void
+    {
+        config(['gcc.storefronts.postal_code.enforced_in' => ['SA']]);
+
+        $this->assertSame('SA', strtoupper((string) config('gcc.storefronts.default_country')), 'the world of this test');
+        $this->assertTrue(MarketPostalCode::enforcedIn(null), 'which is the market `patternOf(null)` reads as well');
+        $this->assertTrue(MarketPostalCode::enforcedIn(''));
+
+        config(['gcc.storefronts.postal_code.enforced_in' => ['KW']]);
+        $this->assertFalse(MarketPostalCode::enforcedIn(null), 'the default market is not named, so nothing is judged');
+    }
+
+    /** A list that is not a list, or holds something that is not a code, names no market rather than crashing. */
+    public function test_a_list_that_is_not_a_list_names_no_market(): void
+    {
+        foreach ([null, 'KW', 42, false] as $nonsense) {
+            config(['gcc.storefronts.postal_code.enforced_in' => $nonsense]);
+            $this->assertSame([], MarketPostalCode::enforcedMarkets(), 'a list is a list');
+            $this->assertFalse(MarketPostalCode::enforcedIn('KW'));
+        }
+
+        config(['gcc.storefronts.postal_code.enforced_in' => ['', '   ', ['KW']]]);
+        $this->assertSame([], MarketPostalCode::enforcedMarkets(), 'an empty entry is not a market');
+    }
+
+    /** A market the rule is enforced in, but which operates no postal code, still judges nothing. */
+    public function test_naming_a_market_with_no_postal_code_at_all_judges_nothing_in_it(): void
+    {
+        config(['gcc.storefronts.postal_code.enforced_in' => ['AE', 'QA']]);
+
+        $this->assertTrue(MarketPostalCode::enforcedIn('AE'), 'it is named');
+        $this->assertNull(MarketPostalCode::patternOf('AE'), 'and it has no plan to be judged by');
+        $this->assertNull($this->refusalFor(country: 'AE', zip: 'anything at all'));
+        $this->assertNull($this->refusalFor(country: 'QA', zip: '99999999'));
+    }
 }

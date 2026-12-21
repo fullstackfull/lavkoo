@@ -480,8 +480,23 @@ return [
         // even with it on, because `zip` is optional on every path that writes an address and two markets have no code to give. It is
         // a switch rather than a default because turning it on refuses an address a customer can save today -- a Saudi address whose
         // `zip` holds free text -- so it is adopted after the stored codes have been read, not on the day the code lands.
+        //
+        // `enforced_in` is the narrower lever, EMPTY as the platform ships: the markets the rule is judged in while `enforced` is off,
+        // one ISO code at a time. It was added on 2026-12-21 under the owner's delegation of list C, because the sentence above and the
+        // class's own docblock both promised an adoption "market by market" that the code could not express -- `enforced` is one
+        // boolean over all six, so the only two settings were judge nothing anywhere and judge everything everywhere, and the owner's
+        // question (`h:105`) is literally WHICH MARKETS. A code here enforces that market alone; `enforced` still enforces all six, so
+        // nothing that reads the old switch changes meaning. `docs/gcc/DECISIONS.md`, "Owner-register decision h:105".
+        //
+        // WHICH MARKETS TO NAME IS NOT ANSWERED HERE, and deliberately: a market with stored addresses cannot be judged until its
+        // stored codes have been read, and reading them is a production data read, which that record writes out as the executive step
+        // and does not run.
         'postal_code' => [
             'enforced' => filter_var(env('GCC_POSTAL_CODE_ENFORCED', false), FILTER_VALIDATE_BOOLEAN),
+            'enforced_in' => array_values(array_filter(array_map(
+                'trim',
+                explode(',', (string) env('GCC_POSTAL_CODE_ENFORCED_IN', '')),
+            ))),
             'markets' => [
                 'SA' => '/^\\d{5}$/',
                 'AE' => null,

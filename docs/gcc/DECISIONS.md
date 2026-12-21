@@ -1371,3 +1371,64 @@ attempts in place of the clock → 6 red; `remove()` stopping asking → 1 red; 
 reason written in each: every sale in them is dated 18 November 2026, so against the real clock all of them are overdue and those files
 would have been measuring THIS rule by accident instead of the behaviour they were written for. CI's own POS step plus the new file:
 **132 tests, 0 failures.**
+
+### Owner-register decision h:105 — which postal-code pattern each market enforces, and in which markets it is enforced at all
+
+**The option taken: the PATTERNS stand exactly as they are, and enforcement becomes PER MARKET, shipping off in every one of them.**
+Nothing about which markets to turn on is decided here, and the reason is point 4 of the delegation: it cannot be decided without
+reading production data.
+
+**WHAT WAS ALREADY BUILT, measured before anything was written.** This criterion names four checks, and all four exist on `main`:
+the phone format (`MarketPhone`, round 10), regions and cities for the other five markets (`ShippingAddressService::placeOfAnotherMarket()`,
+round 10, dormant), and the postal code (`MarketPostalCode` + `assertPostalCode()`, round 15, dormant). The register's own note,
+*«No market has a postal-code rule at all, Saudi included»*, was the state at Discovery and has been out of date since round 15.
+**So there was no missing check to write, and I wrote none.**
+
+**THE PATTERNS ARE NOT MINE TO CHANGE, and (ج) "narrow them to allocated ranges" is refused.** Five digits in Saudi Arabia and
+Kuwait, three in Oman, three or four in Bahrain, and **no postal code at all in the Emirates and Qatar** are the Universal Postal
+Union's published addressing formats, which is why the last two are `null` rather than a pattern nobody could satisfy. Which
+*ranges* inside a length are allocated is not a fact that holds still — a new district gets a code — so compiling one in would make
+the platform refuse a real address the week after a release. An operator with a licensed gazetteer narrows a pattern in
+configuration, which is where it already lives.
+
+**THE GAP THAT WAS REAL, and it is the code half of this decision.** The class's own docblock and the configuration beside it both
+promised that the rule *"is adopted market by market after the stored codes have been read"* — **and `enforced` is ONE boolean over
+all six markets.** The only two settings were *judge nothing anywhere* and *judge everything everywhere*. The owner's question is
+literally WHICH MARKETS, and the code could not express the answer. `gcc.storefronts.postal_code.enforced_in` is now that answer's
+shape: a list of ISO codes, each enforcing the rule in that market alone, read by `MarketPostalCode::enforcedIn()`, which
+`answersItsMarket()` asks in place of the old global.
+
+**It is the narrower lever, not a second one.** `enforced` still enforces all six, so nothing that reads the old switch changes
+meaning, and a case asserts exactly that. An unnamed country is read as the default storefront here too, by the same reader
+`patternOf()` uses, so the two cannot disagree about which market an unnamed address is in.
+
+**The option refused for the switch: a per-market PATTERN override instead of a per-market SWITCH.** Refused because it answers the
+wrong question — the patterns are published facts and are already overridable in configuration; what was impossible was turning the
+rule on in one market and not another, which is the thing the owner was asked about.
+
+**IT SHIPS OFF IN EVERY MARKET**, which is today's behaviour everywhere. `enforced` is false and `enforced_in` is empty, so not one
+code is judged in any market, and with the unified address off the check is unreachable as well. Saudi Arabia is unaffected in
+particular, and that is the whole value of the narrower lever: it is the market whose stored codes hold free text, so it is the one
+that must be left alone while another is adopted.
+
+**WHICH MARKETS TO NAME IS NOT DECIDED, AND THIS IS A POINT-4 ITEM.** A market with stored addresses cannot be judged until its
+stored codes have been read, because turning the rule on refuses an address a customer can save today. **The executive step, written
+out precisely and deliberately NOT run:** on the production database, `SELECT country, COUNT(*) AS addresses, SUM(CASE WHEN zip IS
+NULL OR TRIM(zip) = '' THEN 1 ELSE 0 END) AS without_a_code, SUM(CASE WHEN zip REGEXP '^[0-9]{5}$' THEN 1 ELSE 0 END) AS five_digits
+FROM shipping_addresses GROUP BY country` — one row per market, the pattern in the third column replaced by that market's own from
+`gcc.storefronts.postal_code.markets`, and the answer read against the market's own length. A market whose `without_a_code` plus
+`matches_its_pattern` equals its `addresses` can be named in `enforced_in` and nothing a customer has saved is refused; any other
+market needs the mismatching codes looked at first. **That is a read of production data, so it is recorded and not run.** The same
+query against a market with no stored addresses answers zero of everything, which is why a NEW market is the safe first name on
+that list.
+
+**How it is reversed.** Empty `GCC_POSTAL_CODE_ENFORCED_IN`. Nothing is stored, no column is added, no address is changed, so the
+reversal is one setting and takes effect on the next request.
+
+**The proof.** `MarketPostalCode::enforcedMarkets()` and `enforcedIn()`, `answersItsMarket()` asking the second instead of the
+global, the configuration entry and its `.env.example` line.
+`Tests\Feature\Address\AMarketJudgesItsPostalCodeByItsOwnRuleTest` grew from 33 cases to **41 / 101 assertions**: the ships-off
+state by name as well as globally, one market named and the other five untouched, the case and spacing an operator types, the old
+switch still meaning all six, an unnamed country read as the default market, a list that is not a list, and a named market that
+operates no postal code judging nothing all the same. Teeth, each applied and restored: `answersItsMarket()` back on the global
+switch → 1 red; `enforcedIn()` no longer reading the default market → 1 red; a typed code not normalised → 2 red.
