@@ -125,6 +125,8 @@ trait BuildsMyFatoorahSchema
             '2026_11_08_100007_add_live_slot_to_myfatoorah_attempts.php',
             // The money columns carry a third decimal, so a fils refund is not rounded away by the column (D2-10).
             '2026_12_15_100000_carry_three_decimals_on_myfatoorah_refund_money.php',
+            // The order GROUP a refund belongs to, so a multi-vendor payment's refund is findable from the purchase (D2-15, 7A).
+            '2026_12_21_100000_carry_the_order_group_on_a_gateway_refund.php',
         ] as $file) {
             (require database_path('migrations/' . $file))->up();
         }
