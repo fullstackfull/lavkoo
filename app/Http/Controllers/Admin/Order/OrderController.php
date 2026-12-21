@@ -22,6 +22,7 @@ use App\Models\OrderEditHistory;
 use App\Services\CustomerWalletService;
 use App\Services\DigitalProductFileService;
 use App\Services\Loyalty\DeliveryEarnFacts;
+use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
 use App\Services\Refund\RefundClaims;
@@ -836,14 +837,23 @@ class OrderController extends BaseController
             hasSeller: $order['seller_id'] !== null,
         ));
 
-        if ($earns) {
-            DB::transaction(function () use ($order, $orderDetailsRewards, $claims): void {
+        // The money the points are counted from, or nothing where the store holds no factor to convert at. This panel's own conversion
+        // is kept -- it floors where the seller API rounds, and which of the two is right is `d:146`'s two-decimal clause, not this
+        // decision -- and only the question is added: see {@see \App\Services\Loyalty\WhatPointsAreCountedFrom}.
+        $earnedOn = WhatPointsAreCountedFrom::theOrdersMoneyAsAPanelConvertsIt(
+            orderId: $order['id'],
+            beforeConversion: $order['order_amount'] - $order['shipping_cost'],
+            surface: 'admin_panel.order_status',
+        );
+
+        if ($earns && $earnedOn !== null) {
+            DB::transaction(function () use ($order, $orderDetailsRewards, $claims, $earnedOn): void {
                 if (WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::ADMIN_PANEL)
                     && !$claims->claimRewardDelivered($orderDetailsRewards['id'])) {
                     return;
                 }
 
-                $this->loyaltyPointTransactionRepo->addLoyaltyPointTransaction(userId: $order['customer_id'], reference: $order['id'], amount: usdToDefaultCurrency(amount: $order['order_amount'] - $order['shipping_cost']), transactionType: 'order_place', origin: LedgerOrigin::order(id: $order['id']));
+                $this->loyaltyPointTransactionRepo->addLoyaltyPointTransaction(userId: $order['customer_id'], reference: $order['id'], amount: $earnedOn, transactionType: 'order_place', origin: LedgerOrigin::order(id: $order['id']));
             });
         }
 

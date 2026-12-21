@@ -2,6 +2,7 @@
     "prefix_length": 60,
     "references": {
         "docs/gcc/DECISIONS.md": {
+            "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",

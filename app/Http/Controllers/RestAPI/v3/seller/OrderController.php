@@ -29,7 +29,6 @@ use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Traits\ProductTrait;
 use App\Utils\BackEndHelper;
-use App\Utils\Convert;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
@@ -47,6 +46,7 @@ use App\Services\Marketplace\SellerOrderTimelineService;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\DeliveryManWalletService;
 use App\Services\Refund\RefundClaims;
@@ -604,8 +604,17 @@ class OrderController extends Controller
             hasSeller: $order->seller_id !== null,
         ));
 
-        if ($earns) {
-            $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order->customer_id, $order->id, Convert::default($order->order_amount - $order->shipping_cost), 'order_place', origin: LedgerOrigin::order(id: $order->id));
+        // The money the points are counted from, or nothing where the store holds no factor to convert at: see
+        // {@see \App\Services\Loyalty\WhatPointsAreCountedFrom}. The order is delivered, settled and the courier paid by the lines
+        // above, so a missing rate sets the points aside and records them rather than undoing a delivery that happened.
+        $earnedOn = WhatPointsAreCountedFrom::theOrdersMoney(
+            orderId: $order->id,
+            beforeConversion: $order->order_amount - $order->shipping_cost,
+            surface: 'seller_api_v3.order_detail_status',
+        );
+
+        if ($earns && $earnedOn !== null) {
+            $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order->customer_id, $order->id, $earnedOn, 'order_place', origin: LedgerOrigin::order(id: $order->id));
 
             // The same claim as the v2 endpoint, behind the same key: claimed first, inside the transaction that pays (IDEM-08).
             WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::SELLER_API_V3)
@@ -931,8 +940,16 @@ class OrderController extends Controller
                     hasSeller: $order['seller_id'] !== null,
                 ));
 
-                if ($earns) {
-                    $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order['customer_id'], $order['id'], Convert::default($order['order_amount'] - $order['shipping_cost']), 'order_place', origin: LedgerOrigin::order(id: $order['id']));
+                // The same question as the status endpoint above, with the same answer: see
+                // {@see \App\Services\Loyalty\WhatPointsAreCountedFrom}.
+                $earnedOn = WhatPointsAreCountedFrom::theOrdersMoney(
+                    orderId: $order['id'],
+                    beforeConversion: $order['order_amount'] - $order['shipping_cost'],
+                    surface: 'seller_api_v3.update_order_details',
+                );
+
+                if ($earns && $earnedOn !== null) {
+                    $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order['customer_id'], $order['id'], $earnedOn, 'order_place', origin: LedgerOrigin::order(id: $order['id']));
 
                     // The same claim as the status endpoint above, behind the same key (IDEM-08).
                     WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::SELLER_API_V3)

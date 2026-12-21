@@ -52,14 +52,20 @@ class Convert
     }
 
     /**
-     * The other direction, and NOT a display despite the name: three of its callers write money.
+     * The other direction, and NOT a display despite the name: its callers decide money.
      *
-     * `RestAPI/v2/seller/OrderController:353` and `RestAPI/v3/seller/OrderController:608` and `:935` hand what this returns to
-     * `CustomerManager::create_loyalty_point_transaction()`, so a credit of points rests on it; `RestAPI/v3/seller/SellerController`
-     * converts the shop's two thresholds with it and already asks {@see \App\Services\Money\TheStoresExchangeRate::isUsable()}
-     * first. The read below is bare for the same reason `usd()`'s is: see that docblock. The three loyalty credits do NOT yet ask,
-     * and that is written down rather than quietly patched, because where their refusal belongs -- refusing an order-status change
-     * for want of a rate, or crediting nothing and recording it -- is a decision to make and state, not to guess.
+     * Every caller that does now asks {@see \App\Services\Money\TheStoresExchangeRate::isUsable()} first, which is what the read
+     * below stays bare for: see `usd()`'s docblock. `RestAPI/v3/seller/SellerController` converts the shop's two thresholds and has
+     * asked since the typed-money writers were settled. The three loyalty credits -- seller API v2's and v3's `order_detail_status`
+     * and v3's `updateOrderDetails` -- and the refund-request gate in `CustomerManager::countLoyaltyPointForAmount()` ask through
+     * {@see \App\Services\Loyalty\WhatPointsAreCountedFrom}, which holds the decision of 2026-12-21: where the store holds no
+     * factor, the points are set aside and recorded and the order's own business goes ahead, because at all three delivery sites the
+     * books have already moved by the time the conversion is reached. What this function did before that -- a 500 in three of the
+     * four unusable stores and 3.75 times the figure meant in the fourth -- is tabulated in that class.
+     *
+     * Two callers remain that only PRINT: `SellerController::getSellerInfo()`'s two threshold fields. A display that converts at a
+     * factor the store does not hold shows a wrong number and writes nothing, and it is reached on every shop-info read, so it is
+     * deliberately not refused here.
      */
     public static function default($amount): float|int
     {

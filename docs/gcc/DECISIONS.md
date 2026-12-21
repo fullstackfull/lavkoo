@@ -1432,3 +1432,99 @@ state by name as well as globally, one market named and the other five untouched
 switch still meaning all six, an unnamed country read as the default market, a list that is not a list, and a named market that
 operates no postal code judging nothing all the same. Teeth, each applied and restored: `answersItsMarket()` back on the global
 switch → 1 red; `enforcedIn()` no longer reading the default market → 1 red; a typed code not normalised → 2 red.
+
+### Owner-register decision d:146 (the rate clause) — what a delivery credits in points when the store holds no factor to convert at
+
+**The option taken: the points question is SET ASIDE AND RECORDED, and the order's own business goes ahead.** A parcel that has arrived
+is recorded as delivered, the shop is settled and the courier is paid, and the one thing that could not be worked out — how much money
+the points are counted from — is written to the log naming the order, so it can be credited by hand or by a later pass. Nothing is
+refused and nothing is guessed.
+
+**WHY THIS WAS OPEN, in the code's own words.** `Convert::default()`'s docblock has carried the question since the typed-money writers
+were settled: *"The three loyalty credits do NOT yet ask, and that is written down rather than quietly patched, because where their
+refusal belongs — refusing an order-status change for want of a rate, or crediting nothing and recording it — is a decision to make and
+state, not to guess."* `App\Services\Money\TheStoresExchangeRate` is the one reader of whether the two rows of `currencies` yield an
+honest factor, and eight writers of a seller's typed money ask it. The loyalty credit asked nothing.
+
+**WHAT IT DID INSTEAD, MEASURED BY DRIVING IT, not assumed.** `Convert::default(100)` in the four stores that reader calls unusable, on
+2026-12-21:
+
+| the store | `Convert::default(100)` answered |
+|---|---|
+| no `system_default_currency` setting at all | **ErrorException**, "Trying to access array offset on null" |
+| the setting names a currency row that is not there | **ErrorException**, the same |
+| no `USD` row | **375.0** — the default rate applied as though a dollar stood at one riyal, silently |
+| the `USD` row holds a rate of 0 | **DivisionByZeroError**, "Division by zero" |
+
+So three of the four were a 500 and the fourth was a figure 3.75 times the one meant. **And the 500 arrives LATE.** At all three
+delivery sites the order's status, its stock movement, `payment_status = 'paid'`, the shop's settlement and the courier's credit are
+written BEFORE the conversion is reached, so the throw left a delivered and settled order whose status history was never written and
+whose referral bonus never ran — and whose retry the delivery claim then refuses as already delivered.
+
+**FIVE channels credit points, and they convert through TWO different helpers.** Found while this was being settled and not known
+before: the three seller-API sites convert with `Convert::default()` (rounds to two decimals) and the admin and vendor panels convert
+with `usdToDefaultCurrency()` (multiplies by `defaultCurrencyRate()` and FLOORS at the default currency's own decimals). The panels
+never threw — `defaultCurrencyRate()` falls back to `1.0` where the USD rate is zero and to `?? 1` where the default row is absent — so
+a panel credited at a factor the store does not hold in all four stores, quietly, measured at **37 points for a 100-riyal order where
+10 were meant**. Worse, `defaultCurrencyRate()` reads the USD row through `exchangeRate(USD)` with the LOWERCASE `const USD = 'usd'`
+while every other read uses `'USD'`, so on a case-sensitive collation the panels find no USD row where MySQL finds one: the same store
+credits a different number of points on the two engines.
+
+**THE OPTION REFUSED: refusing the status change for want of a rate.** It is what the eight typed-money writers do, and here it is the
+wrong shape twice over. It cannot be done where the conversion is, because the books have already moved by then, so it would have to be
+a gate above the save — which means a delivery that physically happened cannot be recorded because a row of `currencies` is missing.
+Stock, settlement, the courier's charge and the buyer's parcel would all wait on a loyalty rate. Crediting nothing costs a customer
+points that a log line names; refusing costs the platform its fulfilment record, and nothing names that.
+
+**ALSO REFUSED: crediting at a rate of 1**, the shape `Convert::usd()`'s `?? 1` has and the shape the third store above already falls
+into. It writes a wrong figure into a balance in silence, which is the one outcome no log can repair: nothing downstream can tell a
+credit of 375 from a credit of 375.
+
+**ALSO REFUSED: collapsing the two conversions into one.** The seller API rounds and the panels floor, and which is right is the
+two-decimal clause of `d:146` and financial decision 1 — not this decision. Collapsing them would change what a panel credits in every
+store that converts perfectly well. So each channel keeps its own arithmetic, through its own method, and what all five now share is
+the QUESTION.
+
+**WHAT CHANGES IN BEHAVIOUR.** A new `App\Services\Loyalty\WhatPointsAreCountedFrom` asks `TheStoresExchangeRate::isUsable()` once,
+records the refusal once (`Log::warning('loyalty.the_store_holds_no_rate_to_count_points_from', ['order' => …, 'surface' => …])`) and
+answers either the converted figure or nothing. Six call sites ask it:
+
+ - `RestAPI/v2/seller/OrderController::order_detail_status` and `RestAPI/v3/seller/OrderController::order_detail_status` and
+   `::updateOrderDetails` — the three delivery credits, through `theOrdersMoney()`;
+ - `Admin/Order/OrderController` and `Vendor/Order/OrderController` — the two panel credits, through
+   `theOrdersMoneyAsAPanelConvertsIt()`, which keeps `usdToDefaultCurrency()`;
+ - `CustomerManager::countLoyaltyPointForAmount()` — **the fourth site, and the only one that is a GATE rather than a credit.** Both
+   refund-request paths (`RestAPI/v1/OrderController` and `Web/UserProfileController`) compare its answer against the customer's
+   balance and refuse the request when it is the larger, so in the store with no `USD` row a customer holding points enough for the
+   real figure was told they had not got enough, and in the other three it was a 500 on the refund-request page. It answers **zero**
+   there, which is what it already answers when the loyalty programme is off: a gate with nothing to say lets the request through, and
+   the points half of the refund is judged downstream by `WhenARefundWouldTakePointsBelowZero`, which allows the debit in full today
+   whatever the balance.
+
+**NOTHING CHANGES FOR A STORE THAT CAN CONVERT**, which is every store that can convert at all: `isUsable()` answers true for the whole
+single-currency model without reading a row, and true for a multi-currency store whose two rows are there. The Saudi platform is
+untouched, and four cases say so with the figure. **No switch**, and point 3's "behind a switch that ships off" is met another way: the
+new branch is reachable only in the four broken stores, where today's answer is a crash or a wrong figure, so it ships dormant by
+construction. That is the same shape, for the same reason, as the eight writers of
+`Tests\Feature\Money\TheConvertUsdWritersAskWhetherTheStoreHoldsARateTest`, which were given a refusal and not a setting.
+
+**HOW IT IS REVERSED.** Delete `WhatPointsAreCountedFrom` and put `Convert::default($order->order_amount - $order->shipping_cost)` back
+at the three seller-API sites, `usdToDefaultCurrency(amount: …)` back at the two panels and `Convert::default($subtotal)` back in
+`countLoyaltyPointForAmount()`. That restores the four answers in the table above exactly, crash for crash. Nothing else reads it, no
+stored figure differs in a store that can convert, and there is no data to migrate either way.
+
+**WHAT THIS DOES NOT SETTLE, and is not to be read as settled.** (a) The two-decimal clause of `d:146` itself — `Convert::default()`
+still rounds to two decimals, which on a three-decimal default currency loses a tenth of a fils per unit; that is financial decision 1
+and the owner's own priority 2, and it changes what a customer earns. (b) The two conversions disagreeing. (c)
+`RestAPI/v3/seller/SellerController::getSellerInfo()`, which converts the shop's two thresholds with `Convert::default()` for DISPLAY
+and asks nothing, so a shop-info read is still a 500 in three of the four stores; what a seller's app should SHOW when the rate cannot
+be worked out is a product question and not this one, and it is named here rather than answered. (d) The lowercase `exchangeRate(USD)`
+read inside `defaultCurrencyRate()`.
+
+**HOW IT WAS PROVED.** `Tests\Feature\Loyalty\WhatPointsAreCountedFromTest`, **16 cases**, driving the real channels through the world
+the referral characterization uses — the only fixture in this repository that reaches all five. Four unusable stores against the
+reader; a converting store and the single-currency model answering the figure they always have; the log line asserted by its message,
+its order and its surface; all three seller-API sites and both panels delivering the order and crediting nothing; all five crediting
+their usual figure where the store converts; the refund gate at zero and at 75. Teeth, each applied and restored: the question made to
+answer yes always → **6 errors and 4 failures**; the v2 site's null check dropped → 2 red; the admin panel's dropped → 1 red; the refund
+gate ignoring the answer → 1 red; the log line removed → 1 red.

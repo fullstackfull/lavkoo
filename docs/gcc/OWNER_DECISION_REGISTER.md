@@ -242,7 +242,15 @@ undecided. All three sit behind financial decision 1 and the E-01 family, which 
 - **`d:146` — the commission half is fixed** (`Helpers::seller_sales_commission()` charged 1.23 where 1.235 was
   owed — four fils in every dinar the platform is owed — and now rounds to the order's own currency). What is left is
   `Convert::default()`, read by the loyalty credit: on today's riyal platform that rounding loses nothing; on a
-  three-decimal default currency it loses a tenth of a fils per unit.
+  three-decimal default currency it loses a tenth of a fils per unit. **That two-decimal clause is still OPEN and is
+  still yours** — it changes what a customer earns, and it is financial decision 1 above.
+  **The RATE clause of this row was DECIDED on 2026-12-21 under the delegation and is no longer open.** It was a
+  separate question the code itself had written down: what the credit does when the store holds NO factor to convert at.
+  Measured, three of the four such stores were a 500 after the order was already delivered and settled, and the fourth
+  credited 3.75 times the points meant, in silence; and the panels, which convert through a different helper, credited at
+  a factor the store does not hold in all four. **The points are now set aside and recorded, and the order's own
+  business goes ahead.** The full record, with the option refused and what reverses it, is in `DECISIONS.md` under
+  "Owner-register decision d:146 (the rate clause)".
 
 ### Reserved money rules (D18 and its family)
 
