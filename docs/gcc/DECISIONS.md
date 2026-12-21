@@ -1301,3 +1301,73 @@ later round's work, and the admin coupon form needs none of it because it alread
 hard `step=".01"` back on the form → 1 red. **`StorefrontCouponFormMoneyTest::test_a_three_decimal_coupon_loses_its_third_decimal_when_the_platform_shows_two`
 asked, in its own docblock, to be told which repair was chosen if it ever changed; it now says (ب), and its measurement of the loss is
 deliberately unchanged, because (ب) stops such a market being OPENED and does not teach the field a third decimal.**
+
+### Owner-register decision K-06/K-12 — how long an unsent offline sale may sit, and who may remove a failed one
+
+**The two options taken, which are the register's own recommendation (`OWNER_DECISIONS_AR.md` §2, `k:467` `k:468`, توصيتي
+«يومان + مدير المتجر»): a queued POS sale becomes OVERDUE after two days — not deleted, not dropped, not stopped — and an overdue sale
+is no longer the seller's to take off the device.**
+
+**WHAT THE TREE HELD, MEASURED BEFORE ANYTHING WAS WRITTEN.** The register says of this row *"Until answered there is no behaviour for a
+test to assert"*, and that was exactly right.
+
+ - **`k:467`: there was NO rule in time at all.** `OutboxPolicy.maxAttempts = 10` bounds how many times a sale is REPLAYED and says
+   nothing about how long it may wait. `PendingPosOrder.createdAt` was recorded, written to the disk, printed in the failed-sales sheet
+   — and read by nothing for a limit. Grepped across the outbox files for a duration, an expiry or an age check: none.
+ - **`k:468`: the signed-in seller removed their own.** `OfflineSalesController.remove()` and `clear()` filter by `_isOwnSale`, so a
+   seller reaches their own sales and no other seller's. Nothing consulted a role, a permission or the platform.
+
+**THE OPTIONS REFUSED, for `k:467`.** **(أ) delete a sale older than two days** — refused, and it is the one option that must never be
+taken: `OutboxPolicy`'s own docblock records that an earlier version deleted a sale after its tenth failure *"without a word, and the
+seller never learned that a sale had not been recorded"*. A queued sale is the only record of money taken at the counter. An age rule
+that deletes is the same fault with a clock on it. **(ج) no rule at all, which is today** — refused because a sale that represents money
+can then sit unsent for a month with nothing escalating, and the only signal is a count the seller has to go and read.
+
+**THE OPTIONS REFUSED, for `k:468`.** **(أ) the seller may remove any failed sale of their own, which is today** — refused as the whole
+answer, because once a sale is overdue it is precisely the one the shop has not accounted for, and letting the person who rang it up
+discard it unobserved is the gap the criterion names. **(ج) nobody may remove one; it leaves only when the server records it** — refused
+because a sale the server will never accept (a product deleted, a customer gone) would sit for ever with no way out, and a banner that
+can never be cleared is a banner the seller learns to ignore, which is the same harm as deleting.
+
+**WHAT CHANGES IN BEHAVIOUR.** `OutboxPolicy` gains `overdueAfter = Duration(days: 2)` and three readers: `isOverdue`, `overdueAmong`
+and `mayBeRemovedBySeller`. The controller gains a clock it can be given (`now`), `overdueSales` and `mayRemove`; `remove()` refuses an
+overdue sale **and now answers whether it removed one**, because a dialog that says yes and then does nothing is the silence this outbox
+exists to end; `clear()` keeps an overdue sale, since a rule that a sale cannot be discarded one at a time but can be discarded in a
+batch is not a rule. The failed-sales sheet shows no delete button on an overdue sale and says why instead, in both languages
+(`sale_overdue`, `sale_overdue_explained`).
+
+**Nothing is deleted, nothing stops being sent, and no request changes.** An overdue sale is still queued, still listed, still retried by
+the seller and still SENT the moment the server will take it — pinned by its own case. The two limits are deliberately read from
+different things, and a case says so: a minute of bad signal can use all ten attempts on a sale that is perfectly fresh, and a server
+unreachable for a week leaves a sale with one attempt that is the one the shop needs to see.
+
+**THE MANAGER HALF IS NOT BUILT, AND THIS REFUSAL IS NOT IT.** The owner's answer is «مدير المتجر», and **this app has no manager, staff
+member or role of any kind**: grepped over `lib/` for role, permission and staff, and the only hits are the `permission_handler` package
+and the platform-admin shell, which is a different principal entirely. The authority has to come from the SERVER. What is buildable here
+is the refusal, and the refusal is all that was built. **The executive step, written out and deliberately not run:** the seller API would
+have to answer, on a route a till can reach, whether the signed-in principal may write off an unsent sale — a permission beside the
+delegable ones `SellerStaffAccessMiddleware` already reads — the app would have to carry it in the session and ask it in
+`mayBeRemovedBySeller`, and the sheet would have to offer the button again when it is held. That is a backend change, a contract change
+and an app release, so it is three approvals away and none of them is this round's.
+
+**SAUDI ARABIA IS UNAFFECTED, and so is every market**: this is a rule about a queue on one device, with no market dimension, no setting
+and no server call. It is the same in every storefront and with storefronts off.
+
+**IT SHIPS IN NO RELEASE, which is this decision's "off".** Delegation point 3 asks for new behaviour behind a switch that ships off
+where possible. Here the lever is ONE constant and the long value is the off position: `isOverdue` is a single comparison against
+`overdueAfter`, so raising it to a duration nothing reaches leaves the outbox exactly as every build before this one — asserted as
+arithmetic in its own case, not described. A second boolean beside it would be two levers for one rule. And the release itself is the
+owner's: **no seller-app version change and no app-store release without his approval**, so this code reaches no real till until he says
+so. What I am NOT claiming, because I made exactly that mistake with §3.18 four hours ago: I have not measured this against a real till,
+only against the suite. What the suite says is in the proof below.
+
+**How it is reversed.** Raise `OutboxPolicy.overdueAfter`. Nothing is stored, no column is added, no sale's record changes and no server
+is told, so the reversal is one constant and one build. If the owner's figure is not two days, that same constant is where it changes.
+
+**The proof.** `lib/features/pos/domain/models/outbox_policy.dart`, `offline_sales_controller.dart`, `failed_sales_sheet.dart`, and two
+words in `assets/language/{en,ar}.json`. `test/offline_outbox_overdue_test.dart`, 10 cases. Teeth, each applied and restored: reading the
+attempts in place of the clock → 6 red; `remove()` stopping asking → 1 red; `clear()` sweeping the overdue away with the rest → 1 red;
+`overdueAfter` raised to a week → 5 red. The two existing outbox files were given a clock pinned to their own sale's moment, with the
+reason written in each: every sale in them is dated 18 November 2026, so against the real clock all of them are overdue and those files
+would have been measuring THIS rule by accident instead of the behaviour they were written for. CI's own POS step plus the new file:
+**132 tests, 0 failures.**
