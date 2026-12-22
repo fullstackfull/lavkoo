@@ -2,6 +2,7 @@
 
 use App\Models\Currency;
 use App\Services\Loyalty\WhatAPointIsWorth;
+use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
@@ -32,14 +33,14 @@ if (!function_exists('loadCurrency')) {
         $currentCurrencyInfo = session('system_default_currency_info');
         if (!session()->has('system_default_currency_info') || $defaultCurrency != $currentCurrencyInfo['id']) {
             $id = getWebConfig(name: 'system_default_currency');
-            $currency = Currency::find($id);
+            $currency = app(CurrenciesReadForAMarket::class)->ofId(id: $id);
             session()->put('system_default_currency_info', $currency);
             session()->put('currency_code', $currency->code);
             session()->put('currency_symbol', $currency->symbol);
             session()->put('currency_exchange_rate', $currency->exchange_rate);
             session()->forget('usd');
             session()->forget('default');
-            $usd = exchangeRate(USD);
+            $usd = app(CurrenciesReadForAMarket::class)->rateOf(currencyCode: USD);
             session()->put('usd', $usd);
         }
     }
@@ -98,14 +99,14 @@ if (!function_exists('usdAmountInDefaultCurrency')) {
         } else {
             // The same display shape as currencyConverter() above, and the session keeps whatever it is given, so the shape the
             // key `default` is written in does not change: `usd_to_currency()` reads the same two keys.
-            $default = Currency::find(getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
+            $default = app(CurrenciesReadForAMarket::class)->ofId(id: getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             session()->put('default', $default);
         }
 
         if (session()->has('usd')) {
             $usd = session('usd');
         } else {
-            $usd = exchangeRate(USD);
+            $usd = app(CurrenciesReadForAMarket::class)->rateOf(currencyCode: USD);
             session()->put('usd', $usd);
         }
 
@@ -371,7 +372,7 @@ if (!function_exists('getCurrencyCode')) {
                 $currencyCode = session('system_default_currency_info')->code;
             } else {
                 $currencyId = getWebConfig('system_default_currency');
-                $currencyCode = Currency::where('id', $currencyId)->first()->code;
+                $currencyCode = app(CurrenciesReadForAMarket::class)->ofId(id: $currencyId)->code;
             }
         }
         return $currencyCode;
@@ -473,12 +474,28 @@ if (!function_exists('productMoney')) {
      */
     function productMoney(object|array|null $product, string|int|float|null $amount = 0): string
     {
-        $money = fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode());
-        $country = ProductCountry::isTracked() ? data_get($product, StorefrontCatalog::COLUMN) : null;
+        return withinTheMarketOfProduct(
+            product: $product,
+            callback: fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode()),
+        );
+    }
+}
 
-        return is_string($country) && trim($country) !== ''
-            ? app(StorefrontCurrency::class)->within(country: $country, callback: $money)
-            : $money();
+if (!function_exists('withinTheMarketOfProduct')) {
+    /**
+     * Runs a callback with the money of one product's own market in force, or untouched when the product names none.
+     *
+     * The half of `productMoney()` that decides whose money it is, for a figure of a product that is not one plain amount: its discount is
+     * a share of the price or an amount off it, and only the second is money.
+     *
+     * @param object|array<string, mixed>|null $product
+     */
+    function withinTheMarketOfProduct(object|array|null $product, Closure $callback): mixed
+    {
+        return withinTheMarketOf(
+            market: ProductCountry::isTracked() ? data_get($product, StorefrontCatalog::COLUMN) : null,
+            callback: $callback,
+        );
     }
 }
 
@@ -704,14 +721,14 @@ if (!function_exists('defaultCurrencyRate')) {
             $default = session('default');
         } else {
             // The third and last copy of this read, same display shape, same session keys.
-            $default = Currency::find(getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
+            $default = app(CurrenciesReadForAMarket::class)->ofId(id: getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             session()->put('default', $default);
         }
 
         if (session()->has('usd')) {
             $usd = session('usd');
         } else {
-            $usd = exchangeRate(USD);
+            $usd = app(CurrenciesReadForAMarket::class)->rateOf(currencyCode: USD);
             session()->put('usd', $usd);
         }
 

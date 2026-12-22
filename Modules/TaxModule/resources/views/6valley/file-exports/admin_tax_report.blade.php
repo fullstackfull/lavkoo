@@ -14,9 +14,9 @@
                 <th></th>
                 <th>
                     <br>
-                    {{ translate('Total_Tax_Amount') }} - {{  setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_tax_amount']), currencyCode: getCurrencyCode()) }}
+                    {{ translate('Total_Tax_Amount') }} - {{ $data['reportMoney']->printed(figures: $data['total_tax_amount']) }}
                     <br>
-                    {{ translate('total_amount') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_amount']), currencyCode: getCurrencyCode()) }}
+                    {{ translate('total_amount') }} - {{ $data['reportMoney']->printed(figures: $data['total_amount']) }}
 
                     @if ($data['from'])
                         <br>
@@ -55,7 +55,7 @@
                         {{ ucwords(translate($reportItem['type'])) }}
                     </td>
                     <td>
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $reportItem['amount']), currencyCode: getCurrencyCode()) }}
+                        {{ $data['reportMoney']->printed(figures: $reportItem['amount']) }}
                     </td>
                     <td>
                         <div>
@@ -64,7 +64,7 @@
                                     {{ translate('Total') }} ({{ $reportItem['total_tax_percentage'] }}%)
                                 </span>:
                                 <span>
-                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $reportItem['total_tax_amount']), currencyCode: getCurrencyCode()) }}
+                                    {{ $data['reportMoney']->printed(figures: $reportItem['total_tax_amount']) }}
                                 </span>
                             </div>
 
@@ -73,7 +73,7 @@
                                 <div class="d-flex gap-1 fs-12 text-body">
                                     <span class="min-w-120"> {{ $taxItems['name'] }} ({{ $taxItems['tax_rate'] }}%)</span>:
                                     <span>
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $taxItems['applicable_amount']), currencyCode: getCurrencyCode()) }}
+                                        {{ $data['reportMoney']->printed(figures: $taxItems['applicable_amount']) }}
                                     </span>
                                 </div>
                             @endforeach

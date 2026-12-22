@@ -1,5 +1,7 @@
 # The money cells that print a PRODUCT's price, and what is left after them
 
+> **Read with the change of 2026-12-22** (DECISIONS.md, §3.7, the report screens): `total_discount_given` and the seller product sale report print one figure per currency under `gcc.reports.how_a_total_over_many_currencies_is_printed`. The text below is the count of 2026-12-04.
+
 The direction's currency task says to start from the corrected census and, for every use, **examine the enclosing
 function rather than count the calls**. This is that examination of the eleven documents the census named, and the
 six cells it closed.

@@ -320,7 +320,7 @@
                                                 </td>
                                                 <td>
                                                     <div class="text-center">
-                                                        {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $clearanceProduct?->product?->unit_price), currencyCode: getCurrencyCode()) }}
+                                                        {{productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price) }}
                                                     </div>
                                                 </td>
                                                 <td>
@@ -332,7 +332,7 @@
                                                                 </div>
                                                             @else
                                                                 @if($clearanceProduct?->discount_type == 'flat')
-                                                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $clearanceProduct->discount_amount), currencyCode: getCurrencyCode()) }}
+                                                                    {{ productMoney(product: $clearanceProduct->product, amount: $clearanceProduct->discount_amount) }}
                                                                 @else
                                                                     {{ $clearanceProduct->discount_amount. ' %' }}
                                                                 @endif
@@ -343,10 +343,10 @@
                                                 <td>
                                                     <div class="text-center">
                                                         @if($clearanceConfig?->discount_type == 'flat')
-                                                            {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100), currencyCode: getCurrencyCode()) }}
+                                                            {{productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100) }}
                                                         @else
                                                             @php($discountAmount = $clearanceProduct->discount_type === 'percentage'? ($clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100): ($clearanceProduct?->product?->unit_price - $clearanceProduct->discount_amount))
-                                                            {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $discountAmount), currencyCode: getCurrencyCode()) }}
+                                                            {{productMoney(product: $clearanceProduct?->product, amount: $discountAmount) }}
                                                         @endif
                                                     </div>
                                                 </td>

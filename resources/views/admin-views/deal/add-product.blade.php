@@ -176,7 +176,7 @@
                                         <td class="text-center">
                                             {{ translate(str_replace('_', ' ', $product['product_type'])) }}
                                         </td>
-                                        <td>{{setCurrencySymbol(usdToDefaultCurrency(amount: $product['unit_price'])) }}</td>
+                                        <td>{{productMoney(product: $product, amount: $product['unit_price']) }}</td>
                                         <td>
                                             <div class="d-flex justify-content-center gap-2 align-items-center lh-1">
                                                 @if ($product['product_type'] === 'physical')

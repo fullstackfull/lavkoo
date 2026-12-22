@@ -23,7 +23,7 @@
                             </a>
                         </td>
                         <td class="k-table__num">
-                            <span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order->deliveryman_charge), currencyCode: getCurrencyCode()) }}</span>
+                            <span class="k-num">{{ orderMoney(order: $order, amount: $order->deliveryman_charge) }}</span>
                         </td>
                         <td class="text-capitalize">
                             @if($order['order_status'] == 'delivered' && $order['payment_status']=='paid')

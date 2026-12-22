@@ -79,8 +79,10 @@ branch, and the overlay has been refusing them since the baseline was set. Measu
   of the two controllers that ran `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` per request. **That repair was
   made on 2026-12-04 and it did land under `Modules/`, exactly as this line predicted**: both statements are deleted, the seller API's
   copy joins this list as the twenty-second file, and a release carrying either needs `--outside=Modules` and a person reading it. What
-  a reader owes here is now smaller than a tax reading: the diff is the deletion of one statement in each constructor, and
-  `tests/Feature/StaffScope/TaxReportsNeedNoLooseSqlModeTest` drives both endpoints with rows to show the figures did not move.
+  a reader owed here was then smaller than a tax reading: the diff was the deletion of one statement in each constructor, and
+  `tests/Feature/StaffScope/TaxReportsNeedNoLooseSqlModeTest` drives both endpoints with rows to show the figures did not move. **Since
+  2026-12-22 it is a tax reading again:** the four controllers, nine views and the new service `Modules/TaxModule/app/Services/TaxReportMoney.php`
+  decide in which money a tax report is printed and what its search lists, and the views cannot be installed without the service.
 
 ### B. The eight files under `public/`
 

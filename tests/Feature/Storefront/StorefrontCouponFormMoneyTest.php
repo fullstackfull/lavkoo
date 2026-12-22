@@ -631,6 +631,8 @@ class StorefrontCouponFormMoneyTest extends TestCase
     {
         session()->flush();
         Cache::forget('active_currency_list');
+        // A view is a request of its own, and the application of a test keeps between two of them what a request reads for itself.
+        $this->app->forgetScopedInstances();
         DB::enableQueryLog();
         DB::flushQueryLog();
 

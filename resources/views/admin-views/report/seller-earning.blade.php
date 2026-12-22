@@ -98,8 +98,9 @@
                         <img width="35" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-earning.svg')}}"
                              alt="">
                         <div class="info">
-                            <h4 class="subtitle h1">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $total_earning), currencyCode: getCurrencyCode()) }}</h4>
-                            <h5 class="subtext">{{ translate('total_Earning')}}</h5>
+                            @foreach($total_earning_blocks as $block)<h4 class="subtitle h1">{{ orderMoney(order: $block, amount: $block['statistics']['total_earning']) }}</h4>@if(count($total_earning_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                            @endforeach<h5 class="subtext">{{ translate('total_Earning')}}</h5>
                         </div>
                     </div>
                 </div>

@@ -1,5 +1,7 @@
 # The money cells on the admin SCREENS, which the corrected census never counted
 
+> **Read with the change of 2026-12-22** (DECISIONS.md, §3.7, the report screens): the seller's copies, the refund, customer and courier screens were outside this census and print each sale's own money now; the panels hold six figures and not five; every figure over many orders follows `gcc.reports.how_a_total_over_many_currencies_is_printed`; and of `seller-earning` only the three wallet figures keep the platform's currency (E-01). The text below is the count of 2026-12-04.
+
 The corrected currency census (`gcc/r13-tracker` @ `455a8313`) counted **export** documents: 34 cells in 11 sheets,
 of which the product cells and the admin earning report's were closed on 2026-12-04 and 8 remain, all waiting on
 E-01. Reading the screens afterwards found a second lane the census had not looked at: **101 raw

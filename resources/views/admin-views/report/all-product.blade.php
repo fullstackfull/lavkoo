@@ -139,10 +139,11 @@
                                 <img width="30" src="{{dynamicAsset(path: 'public/assets/back-end/img/discount.png')}}" alt="" class="aspect-1">
                             </div>
                             <div>
-                                <h2 class="fs-26 fw-bold mb-2 text-warning">
-                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $total_discount_given), currencyCode: getCurrencyCode()) }}
-                                </h2>
-                                <div class="text-dark d-flex gap-1 align-items-center">
+                                @foreach($discount_blocks as $block)<h2 class="fs-26 fw-bold mb-2 text-warning">
+                                    {{ orderMoney(order: $block, amount: $block['statistics']['total_discount']) }}
+                                </h2>@if(count($discount_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                                @endforeach<div class="text-dark d-flex gap-1 align-items-center">
                                     {{translate('total_Discount_Given')}}
                                     <span class="lh-1" data-bs-toggle="tooltip" data-bs-title="{{translate('product_wise_discounted_amount_will_be_shown_here')}}">
                                         <i class="fi fi-rr-info"></i>

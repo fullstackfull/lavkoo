@@ -1172,7 +1172,7 @@ about.
 
 ### Owner-register decision §3.7 — how a labelled total over six currencies is printed
 
-**The option taken: a BLOCK PER CURRENCY, in the two transaction-report summary documents, shipped off.** The register's own
+**The option taken: a BLOCK PER CURRENCY, in the two transaction-report summary documents, shipped off** (and since, under the same switch, the expense documents, the earning cards and the cards and payment panels of nine report screens: the report screens record below, 2026-12-22)**.** The register's own
 recommendation (`OWNER_DECISIONS_AR.md` §3 item 7, column توصيتي) was "سلسلة لكل عملة وكتلة لكل عملة", and this is the block half of it
 for the surface the register itself calls small, well understood and prepared: `TransectionReportPdfService` accumulated sixteen totals
 in one loop, so grouping that loop by the order's currency reuses all thirteen of its calculators untouched.
@@ -1197,7 +1197,7 @@ print in two different currencies and merging them would recreate the defect und
 prints every row with `orderMoney(order: $transaction, ...)`, and the two documents summarising it added riyals to dinars and multiplied
 the sum by one more rate. The register names five surfaces for this question; **this record closes the fourth, which is 27 of its 32
 cells.** The expense summary document (5 cells), the vendor earning page's chart, and the two scalars above it are the same decision and
-are NOT yet built -- they are named here so the remainder is not mistaken for finished.
+are NOT yet built -- they are named here so the remainder is not mistaken for finished. *Since built, the chart excepted: the report screens record below, 2026-12-22.*
 
 **THE EXPENSE DOCUMENT IS NOW BUILT TOO, 2026-12-22, and this paragraph is corrected rather than left reading as it did.** Both halves of
 it: the operator's 5 cells and the vendor's 4, through `ExpenseReportService::expenseBorneByInBlocks()`, which groups the orders by the
@@ -1211,7 +1211,7 @@ and no select of their own, so the sums live in one place. Proven by `tests/Feat
 7 cases on `blocksFromRows()`, the grouping and arithmetic with no database in them. **MEASURED while building it: this report, `seller-product-sale`,
 holds ONE earning card** -- `total_store_earning` is the whole of it. *Corrected 2026-12-22:* the sentence that stood here said that the
 earlier note naming two cards was therefore wrong. It was not: the vendor EARNING page is another screen, and it does print a
-`total_earning` card, added across currencies (`seller-earning.blade.php:101`). That card is part of what `axis-d:145` still has open. `RefundTransaction` carries `currency_code` and `currency_rate`, so all
+`total_earning` card, added across currencies (`seller-earning.blade.php:101`). That card prints a block per currency since the same day (the report screens record below, 2026-12-22). `RefundTransaction` carries `currency_code` and `currency_rate`, so all
 three aggregates group consistently.
 
 **THE CHART IS DECIDED AND DELIBERATELY NOT BUILT, 2026-12-22, and here is the whole of why.**
@@ -1240,7 +1240,7 @@ attribute, and (3) `apexcharts-data-show.js` maps that list into `series`, keepi
 one, so the admin and vendor dashboards are untouched. It belongs behind the same `aBlockPerCurrency()` reading as the rest of
 this decision, shipped off.
 
-So §3.7 is **closed on its figures and open on one chart's appearance**, which is a design decision, not a technical one.
+So §3.7 is **closed on its figures (since the report screens record below) and open on one chart's appearance**, which is a design decision, not a technical one.
 
 **It ships OFF**, under the owner's rule of 2026-12-20 that new behaviour goes behind a switch shipped off and that Saudi behaviour stays
 as it is. On a Saudi-only platform there is one currency and therefore one block, so no figure moves -- but the symbol beside it would,
@@ -1252,7 +1252,7 @@ held before. That is measured by
 
 **How to reverse it.** `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable at all, which is what ships.
 Nothing is written, no column is added and no stored figure is touched, so the reversal costs one setting and takes effect on the next
-document rendered. Both the absent value and an unrecognised one are measured as the default, so a typo never reshapes a money document.
+document rendered and the next report page opened. Both the absent value and an unrecognised one are measured as the default, so a typo never reshapes a money document.
 
 **The proof.** `App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted`, `TransectionReportPdfService::totalsInBlocks()`, the new
 `orderCurrencyCode()` beside `orderCurrencySymbol()`, and both summary blades.
@@ -1863,3 +1863,45 @@ What is not known HOLDS the order, because letting one through is one action and
 **The proof.** `OrderPlacedAfterTheStop` (the rule), `DispatchGate::evaluate()` (the one place that asks it), `ChannelOrderDispatcher` (a hold spends no attempt), `StorefrontLifecycle::stopsOf()` (since when a market is stopped), `OrdersHeldAfterAStop` and `AttentionActions::release()` (the list, the decision and its record). `AnOrderPlacedAfterTheStopWaitsForAPersonTest` drives the real import, the webhook's endpoint, the gate, the dispatcher, the materializer, the scheduled run and the release for Amazon, Trendyol and noon with their clients faked; `AnOrderHeldAfterAStopOnTheScreensTest` the list and the order's page over HTTP; `AHeldMarketplaceOrderWaitsForAnEmployeeOfItsMarketTest` the employee of some markets; `StorefrontLifecycleTest` the record of the stops; `AttentionConcurrencyTest`, on MariaDB, four people releasing one order at once. `ChannelOrderSaleGateTest` and `ChannelDispatchTest` go on holding the shipped reading with their assertions unchanged. Each clause of the rule was broken on purpose and turned a test red.
 
 **Part one carries out what was already decided and is no new decision.** I2-09 says that orders placed before a stop keep being processed, sales-channel obligations included; GCC-12 that a pause preserves prior orders, payments, refunds, support and webhook processing; A1-02 that orders, payments and refunds that already exist are completed even when a market takes no new orders. `ChannelHttp` therefore asks whether the market of an account sells only of a write that changes what is offered for sale. Which of the two a write is, its own entry in `ChannelOperations` says (`ChannelWriteSide`), and there is no default: 19 finish an order that was placed (the shipment confirmation, picking, tracking, an invoice link, a line that cannot be supplied, the four ways to split a package, a shipment made or cancelled, airway bills, the two answers to a return, how orders are announced to us, and the cost booked in Odoo) and 20 change what is offered (prices, quantities, listings, their content, groups and codes). It has no setting, because no market can stop while storefronts are off. Every other gate is asked as before, and what a stop had held back goes with the next run of its own pipeline.
+
+### Owner-register decision §3.7, the report screens: every total above a table, and the payment panel
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
+
+**Decided already and not reopened.** A labelled total over several currencies is one block per currency and never one converted number, because an order's `currency_rate` is 1 by construction and the platform holds no rate between two markets' money. One switch carries it, shipped off. Its charts stay one series that reads the sum.
+
+**Built now.** The summary documents, the vendor-sale page's earning card and the admin earning page followed the decision. Nine report screens did not, and added riyals to dinars above tables whose rows say their own money: the order report of both panels (three cards and six panel figures each), the order transactions of both panels (six panel figures each), the expense list (four cards in the admin panel, three in the vendor's), the discount card of both product reports, and `total_earning` on the admin's page of what the vendors earned. Two classes carry it. `App\Services\Reports\TotalsInCurrencyBlocks` owns the key and the order of a block, for the screens and for the two document services that each had a copy. `App\Services\Reports\HowTheOrdersWerePaid` works the payment panel out once from the query it is handed, where three controllers each had a copy.
+
+**Refused, and why.** One read per currency: the currencies would need a read of their own, an order it missed would fall outside every block, SQLite and MySQL disagree on whether 'kwd' is 'KWD', and the reads would grow with the currencies. `SellerReportService::orderMoneyByCurrency()` for the seller's screen: it is the seller app's shape, grouped by code alone, with an order that records none read as the platform's own currency. Printing the ring's big figure in full: it keeps its abbreviation (1.5K+), in the money of its block. Joining `SellerReportService::paymentBreakdown()`: a seller API figure could move in its last digit.
+
+**What changes in behaviour.** With the setting off, these totals print what they printed, byte for byte, with the same number of reads. With it on, each figure is printed once per recorded code and rate, at that currency's own decimals, captioned only when there is more than one block, with the orders that record none last; an empty period is one block of zeros. The ring, its labels and the charts keep the sum. The vendor order report takes its card and panel reads a second time. Vendor wallet balances have no currency column and stay as they are.
+
+**How to reverse it.** Set `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or remove the variable. Nothing is written and no column is added, so the next page opened is as before.
+
+**The rows need no decision.** A row or page of one sale, or of one product, prints the money its record names (D1-06, GCC-05). That is a correction and has no switch: the seller's copies of the transaction and expense tables, the refund screens of both panels, a customer's and a vendor's orders, couriers' charges, and the product screens, with the product search a clearance sale is filled from in both panels. That search keeps the shop's rounding and does not cut, so a Saudi product reads the figure it read. A row that records no currency prints exactly what it printed. To reverse this part, revert the change.
+
+**What it costs.** Printing an amount in a market's money puts that market in force and takes it out again. The `currencies` rows this needs are read once for a request by `App\Services\Storefront\CurrenciesReadForAMarket`, so a longer list does not read them more often. A saved currency drops them, each queue job starts without them, and nothing is kept outside a market. Refused: a singleton, which would let a queue worker print at a rate hours old. To reverse it, let the four helpers in `app/Utils/currency.php` read the table directly again; no printed figure depends on it.
+
+**Proof.** `EveryReportScreenTotalsOneCurrencyAtATimeTest`, `EveryOrderOfAPeriodFallsInOneBlockOfItsTotalsTest`, `ARowOfOneSalePrintsTheMoneyItWasSoldInTest`, `AProductIsPricedInItsOwnMoneyOnEveryScreenTest`, three counting tests in `OrderCurrencyOnEverySurfaceTest`, three tests in `StorefrontCurrencyTest`, and the staff case in `StaffReportScreensTest`.
+
+### Owner-register decision §3.7, the tax reports of Modules/TaxModule: each order in its own money, each total once per currency
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
+
+**The option taken.** A cell of ONE order prints the money that order was sold in, with no setting. A figure over MANY orders follows the setting of §3.7, `gcc.reports.how_a_total_over_many_currencies_is_printed`, which ships on `as_today`; on `a_block_per_currency` it is one figure per currency, and a tax rate multiplies each currency's own taxable base. No new setting, no migration, no new word. The rule is held in one class, `Modules\TaxModule\app\Services\TaxReportMoney`, for four controllers, five screens, four sheets (xlsx and csv) and `GET /api/v3/seller/get-vat-tax-report-list`.
+
+**What was measured first, at `510baca6`.** A Kuwaiti order of 12.619 dinars with 1.646 of tax printed 47.32SR and 6.17SR. The platform's own report added 7.111 dinars to the riyals as if they were one money and printed 164.21SR of income; `AdminTaxReportController::getReportList()` then multiplied that mixed sum by each rate and printed 32.84SR of tax. In the seller app `total_vat_amount` beside an order was not that order's tax.
+
+**What was a defect, corrected with no setting.** (1) Every cell of one order, and every line of its tax, was in the panel's currency and cut to two decimals. (2) The lines of one order's tax could come to less than the tax above them; for an order that names its currency they add up now. (3) The app's `total_vat_amount`: every row is answered its own order's tax, as text, whatever the setting says, with `currency_code` beside it only when the platform honours the recorded currency. (4) SECURITY: the words of a search stand in brackets of their own, so the shop, the status, the order type and the period of a report hold for each of them, on the vendor's screen, the admin's three lists and the exports that share those queries; the sheet of one vendor looks for what the screen it is taken from looks for; and an account that has no shop is shown no sale, on its panel, its sheet and its app. (5) The admin's one-vendor screen printed a tax of zero for an order that filed no tax rows; it prints the order's own tax, as its sheet and the vendor's panel do.
+
+**What was a choice, and stays behind the setting.** The totals. On `as_today` they are the sums of before, and the rate still multiplies the mixed sum. On `a_block_per_currency` nothing in these reports adds two currencies, and no currency is printed that nothing was sold in.
+
+**The options refused, and why.** ONE NUMBER, CONVERTED: §3.7 refuses it, since no rate exists between two markets' money. A CURRENCY COLUMN ON `order_taxes`: the transaction and the order already say it. NULL FOR THE APP'S OLD KEYS where currencies differ: the released app formats `total_amount` with `price!` and would crash, so the old keys carry the platform's own money alone and the other currencies stand in new keys. CONVERTING AN ORDER WITHOUT A RECORD on a platform that converts: no recorded rate says how, so with the setting on it is a figure of its own; on a platform of one currency it and a recorded order of that currency are one figure. KEEPING `total_vat_amount` AS IT WAS FOR ORDERS WITHOUT A RECORD: it was not the tax of the order it stood beside.
+
+**What changes in behaviour.** With the setting off, a report about orders that record no currency is the same page from the same queries (19 of 20 captured answers in each of three worlds). The exceptions are the app's `total_vat_amount`, from one query fewer per row; what a search lists; and the tax of an order without tax rows on the one-vendor screen (0.00SR became 37.49SR in the measured case). An order that records a currency prints in it; a Saudi order that records SAR can move by one halala in a tax line so that the lines add up. With the setting on, a second currency is one more line in the place the one figure had.
+
+**How to reverse it.** The totals: `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable, which is what ships. The cells of one order, the app's row tax, the search and the one-vendor tax have no switch and are reversed only by reverting the change, and the search must not be. Nothing is written and no stored figure is touched, so a revert needs no repair of data.
+
+**The proof.** `ATaxReportPrintsEachOrderInItsOwnMoneyTest` (11 cases), `ATaxReportTotalsEachCurrencyOnItsOwnTest` (16), `TheSearchOfATaxReportStaysInsideItTest` (6) and `TheVatReportKeepsEachCurrencyApartTest` (14), over the real routes, sheets read back from the files, green on SQLite and on MariaDB 10.11 strict.
+
+**What stays open beside it.** The seller app reads none of the new keys yet. Counter sales are counted in one list and not behind it, card and wallet counter sales and marketplace orders are in no tax report, and refunds are never subtracted.

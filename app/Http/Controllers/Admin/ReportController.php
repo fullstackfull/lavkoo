@@ -18,6 +18,7 @@ use App\Models\RefundTransaction;
 use App\Models\Seller;
 use App\Models\SellerWallet;
 use App\Services\Reports\ReportWindow;
+use App\Services\Reports\TotalsInCurrencyBlocks;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Carbon\CarbonPeriod;
@@ -1120,7 +1121,7 @@ class ReportController extends Controller
         Helpers::gen_mpdf($mpdf_view, 'admin_earning_', $earning_data['duration']);
     }
 
-    public function vendorEarning(Request $request): PageView
+    public function vendorEarning(Request $request, TotalsInCurrencyBlocks $totals): PageView
     {
         $from = $request['from'];
         $to = $request['to'];
@@ -1192,7 +1193,7 @@ class ReportController extends Controller
             'data' => $data,
             'payment_data' => $payment_data,
             'seller_earn_table' => $sellerEarnTable,
-            'total_earning' => $totalEarning,
+            'total_earning_blocks' => $totals->ofRows(rows: $sellerEarnTable, statistics: ['total_earning' => $totalEarning]),
             'chart_earning_statistics' => $chartEarningStatistics,
             'from' => $from,
             'to' => $to,

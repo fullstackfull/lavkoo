@@ -107,19 +107,19 @@
                     </div>
                 </div>
                 <div class="card card-body">
-                    <div class="d-flex gap-3 align-items-center mb-4">
+                    @foreach($order_amount_blocks as $block)<div class="d-flex gap-3 align-items-center mb-4">
                         <img width="35" src="{{dynamicAsset(path: 'public/assets/back-end/img/products.svg')}}" alt="{{translate('image')}}">
                         <div class="info">
                             <h4 class="subtitle h1">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $due_amount + $settled_amount - $totalReferralDiscount), currencyCode: getCurrencyCode()) }}
+                                {{ orderMoney(order: $block, amount: $block['statistics']['due_amount'] + $block['statistics']['settled_amount'] - $block['statistics']['referral_discount']) }}
                             </h4>
                             <h5 class="subtext">{{translate('total_Order_Amount')}}</h5>
-                        </div>
+                        @if(count($order_amount_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif</div>
                     </div>
-                    <div class="coupon__discount d-flex gap-2 justify-content-around">
+                    <div class="coupon__discount d-flex gap-2 justify-content-around{{ $loop->last ? '' : ' mb-4' }}">
                         <div class="text-center">
                             <strong class="text-danger">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $due_amount), currencyCode: getCurrencyCode()) }}
+                                {{ orderMoney(order: $block, amount: $block['statistics']['due_amount']) }}
                             </strong>
                             <div class="d-flex gap-2 align-items-center fs-12">
                                 <span>{{translate('due_Amount')}}</span>
@@ -130,7 +130,7 @@
                         </div>
                         <div class="text-center">
                             <strong class="text-success">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $settled_amount), currencyCode: getCurrencyCode()) }}
+                                {{ orderMoney(order: $block, amount: $block['statistics']['settled_amount']) }}
                             </strong>
                             <div class="d-flex gap-2 align-items-center fs-12">
                                 <span>{{translate('already_Settled')}}</span>
@@ -140,7 +140,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                @endforeach</div>
             </div>
             @foreach($chart_data['order_amount'] as $amount)
                 @php($chartVal[] = usdToDefaultCurrency(amount: $amount))
@@ -157,27 +157,28 @@
                         <div class="position-relative pie-chart">
                             <div id="dognut-pie" class="label-hide"></div>
                             <div class="total--orders">
-                                <h3 class="mb-1">
-                                    {{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}{{getFormatCurrency(amount: usdToDefaultCurrency(amount: $payment_data['total_payment'])) }}
-                                </h3>
-                                <span>{{translate('completed')}} <br> {{translate('payments')}}</span>
+                                @foreach($payment_blocks as $block)<h3 class="mb-1">
+                                    {{ orderCurrencySymbol(order: $block) }}{{ getFormatCurrency(amount: orderAmount(order: $block, amount: $block['statistics']['total_payment'])) }}
+                                </h3>@if(count($payment_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                                @endforeach<span>{{translate('completed')}} <br> {{translate('payments')}}</span>
                             </div>
                         </div>
                         <div class="apex-legends flex-column">
                             <div data-color="#A2CEEE">
-                                <span>{{translate('cash_Payments')}} ({{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $payment_data['cash_payment']), currencyCode: getCurrencyCode()) }})</span>
+                                <span>{{translate('cash_Payments')}} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['cash_payment']) }})@endforeach</span>
                             </div>
                             <div data-color="#004188">
-                                <span>{{translate('digital_Payments')}} ({{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $payment_data['digital_payment']), currencyCode: getCurrencyCode()) }})</span>
+                                <span>{{translate('digital_Payments')}} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['digital_payment']) }})@endforeach</span>
                             </div>
                             <div data-color="#0177CD">
-                                <span>{{translate('wallet')}} ({{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $payment_data['wallet_payment']), currencyCode: getCurrencyCode()) }})</span>
+                                <span>{{translate('wallet')}} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['wallet_payment']) }})@endforeach</span>
                             </div>
                             <div data-color="#7B94A4">
-                                <span>{{translate('offline_payments')}} ({{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $payment_data['offline_payment']), currencyCode: getCurrencyCode()) }})</span>
+                                <span>{{translate('offline_payments')}} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['offline_payment']) }})@endforeach</span>
                             </div>
                             <div data-color="#FFA500">
-                                <span>{{translate('Returned_Amount')}} ({{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $payment_data['return_amount']), currencyCode: getCurrencyCode()) }})</span>
+                                <span>{{translate('Returned_Amount')}} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['return_amount']) }})@endforeach</span>
                             </div>
                         </div>
                     </div>

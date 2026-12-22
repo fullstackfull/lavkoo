@@ -390,7 +390,7 @@
                                         :
                                     </div>
                                     <h3 class="text-dark fs-18">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product['priceSum'] - $product['discountSum'])) }}
+                                        {{ productMoney(product: $product, amount: $product['priceSum'] - $product['discountSum']) }}
                                     </h3>
                                 </div>
                             </div>
@@ -454,7 +454,7 @@
                                             </span>
                                             <span>:</span>
                                             <span class="value fs-12 text-dark">
-                                                {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product->unit_price), currencyCode: getCurrencyCode()) }}
+                                                {{productMoney(product: $product, amount: $product->unit_price) }}
                                             </span>
                                         </div>
 
@@ -465,7 +465,7 @@
                                                 </span>
                                                 <span>:</span>
                                                 <span class="value fs-12 text-dark">
-                                                    {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product->shipping_cost)) }}
+                                                    {{productMoney(product: $product, amount: $product->shipping_cost) }}
                                                     @if ($product->multiply_qty == 1)
                                                         ({{ translate('multiply_with_quantity') }})
                                                     @endif
@@ -482,7 +482,7 @@
                                                     <span class="value fs-12 text-dark">{{ $product->discount }}%</span>
                                                 @else
                                                     <span class="value fs-12 text-dark">
-                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product->discount), currencyCode: getCurrencyCode()) }}
+                                                        {{ productMoney(product: $product, amount: $product->discount) }}
                                                     </span>
                                                 @endif
                                             </div>
@@ -550,7 +550,7 @@
                                             </td>
                                             <td class="text-center">
                                                 <span class="py-1">
-                                                    {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $value->price), currencyCode: getCurrencyCode())}}
+                                                    {{productMoney(product: $product, amount: $value->price)}}
                                                 </span>
                                             </td>
                                             <td class="text-center">
@@ -599,7 +599,7 @@
                                             </td>
                                             <td class="text-center">
                                                 <span class="py-1">
-                                                    {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $variation->price), currencyCode: getCurrencyCode())}}
+                                                    {{productMoney(product: $product, amount: $variation->price)}}
                                                 </span>
                                             </td>
 

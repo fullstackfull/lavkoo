@@ -8,6 +8,7 @@ use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\OrderTransactionReportExport;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
+use App\Services\Reports\HowTheOrdersWerePaid;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Services\Storefront\StorefrontCurrency;
@@ -32,6 +33,7 @@ class TransactionReportController extends Controller
         private readonly VendorRepositoryInterface   $vendorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly TransactionReportService $transactionReportService,
+        private readonly HowTheOrdersWerePaid $payments,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -94,7 +96,9 @@ class TransactionReportController extends Controller
             'total_stores' => $totalStores,
         ];
 
-        $payment_data = self::getOrderTransactionPaymentFormattedData(request: $request);
+        $payments = $this->payments->ofOrders(orders: self::order_transaction_piechart_query($request, Order::query()));
+        $payment_data = $payments['statistics'];
+        $payment_blocks = $payments['statistics_blocks'];
         $transactionsTableData = $this->transactionReportService->getOrderTransactionListFormatedData($transactions);
 
         $chartDataOrderAmountLabel = array_values(collect(array_keys($order_transaction_chart['order_amount']))->map(function ($item) use ($request) {
@@ -105,79 +109,8 @@ class TransactionReportController extends Controller
         })->toArray());
 
         return view('admin-views.transaction.order-list', compact('transactionsTableData', 'customers', 'sellers', 'transactions', 'search', 'status',
-            'from', 'to', 'customer_id', 'seller_id', 'payment_status', 'order_data', 'date_type', 'payment_data', 'order_transaction_chart', 'chartDataOrderAmountLabel'));
-    }
-
-    public function getOrderTransactionPaymentFormattedData(object|array $request): array
-    {
-        $digitalPaymentQuery = Order::whereNotIn('payment_method', ['cash', 'cash_on_delivery', 'pay_by_wallet', 'offline_payment']);
-        $digitalPayment = self::order_transaction_piechart_query($request, $digitalPaymentQuery)->sum('init_order_amount');
-
-        $cashPaymentQuery = Order::whereIn('payment_method', ['cash', 'cash_on_delivery']);
-        $cashPayment = self::order_transaction_piechart_query($request, $cashPaymentQuery)->sum('init_order_amount');
-
-        $walletPaymentQuery = Order::where(['payment_method' => 'pay_by_wallet']);
-        $walletPayment = self::order_transaction_piechart_query($request, $walletPaymentQuery)->sum('init_order_amount');
-
-        $offlinePaymentQuery = Order::where(['payment_method' => 'offline_payment']);
-        $offlinePayment = self::order_transaction_piechart_query($request, $offlinePaymentQuery)->sum('init_order_amount');
-
-        $orderEditHistory = self::order_transaction_piechart_query($request, Order::with(['orderEditHistory']))->get();
-        $orderEditDigitalPayment = 0;
-        $orderEditCashPayment = 0;
-        $orderEditWalletPayment = 0;
-        $orderEditOfflinePayment = 0;
-        $orderEditReturnAmount = 0;
-
-        foreach ($orderEditHistory as $editHistory) {
-
-            $orderEditDigitalPayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method != null && $item?->order_due_payment_status == 'paid' && !in_array($item->order_due_payment_method, ['cash_on_delivery', 'wallet', 'offline_payment'])) {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditCashPayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method == 'cash_on_delivery' && $item?->order_due_payment_status == 'paid') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditWalletPayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method == 'wallet' && $item?->order_due_payment_status == 'paid') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditOfflinePayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method == 'offline_payment' && $item?->order_due_payment_status == 'paid') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditReturnAmount += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_return_payment_status == 'returned') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_return_amount');
-        }
-
-        $editTotalPayment = $orderEditCashPayment + $orderEditWalletPayment + $orderEditDigitalPayment + $orderEditOfflinePayment;
-        $totalPayment = $cashPayment + $walletPayment + $digitalPayment + $offlinePayment;
-
-        return [
-            'digital_payment' => $digitalPayment + $orderEditDigitalPayment,
-            'cash_payment' => $cashPayment + $orderEditCashPayment,
-            'wallet_payment' => $walletPayment + $orderEditWalletPayment,
-            'offline_payment' => $offlinePayment + $orderEditOfflinePayment,
-            'total_payment' => ($totalPayment + $editTotalPayment) - $orderEditReturnAmount,
-            'return_amount' => $orderEditReturnAmount,
-        ];
+            'from', 'to', 'customer_id', 'seller_id', 'payment_status', 'order_data', 'date_type', 'payment_data', 'payment_blocks',
+            'order_transaction_chart', 'chartDataOrderAmountLabel'));
     }
 
     /**

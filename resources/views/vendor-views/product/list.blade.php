@@ -99,7 +99,7 @@
                                     </a>
                                 </td>
                                 <td>{{ translate($product['product_type']) }}</td>
-                                <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product['unit_price']), currencyCode: getCurrencyCode()) }}</span></td>
+                                <td class="k-table__num"><span class="k-num">{{productMoney(product: $product, amount: $product['unit_price']) }}</span></td>
                                 <td class="k-table__num">
                                     @if ($product['product_type'] === 'physical')
                                         <span class="k-num">{{ $product->current_stock }}</span>

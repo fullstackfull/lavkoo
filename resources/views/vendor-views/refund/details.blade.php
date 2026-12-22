@@ -162,7 +162,7 @@
                                     <span class="text-dark">:</span>
                                     <span class="right fw-medium">
                                         <strong class="fw-medium text-dark">
-                                            {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refund->orderDetails->price*$refund->orderDetails->qty), currencyCode: getCurrencyCode())}}
+                                            {{orderMoney(order: $refund->orderDetails, amount: $refund->orderDetails->price*$refund->orderDetails->qty)}}
                                         </strong>
                                     </span>
                                 </li>
@@ -172,7 +172,7 @@
                                     <span class="text-dark">:</span>
                                     <span class="right fw-medium">
                                         <strong class="fw-medium text-dark">
-                                            {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refund->orderDetails->discount), currencyCode: getCurrencyCode())}}
+                                            {{orderMoney(order: $refund->orderDetails, amount: $refund->orderDetails->discount)}}
                                         </strong>
                                     </span>
                                 </li>
@@ -181,7 +181,7 @@
                                     <span class="text-dark">:</span>
                                     <span class="right fw-medium">
                                         <strong class="fw-medium text-dark">
-                                            {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $couponDiscount), currencyCode: getCurrencyCode())}}
+                                            {{orderMoney(order: $refund->orderDetails, amount: $couponDiscount)}}
                                         </strong>
                                     </span>
                                 </li>
@@ -191,7 +191,7 @@
                                     <span class="text-dark">:</span>
                                     <span class="right fw-medium">
                                         <strong class="fw-medium text-dark">
-                                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $referralDiscount), currencyCode: getCurrencyCode())}}
+                                            {{ orderMoney(order: $refund->orderDetails, amount: $referralDiscount)}}
                                         </strong>
                                     </span>
                                 </li>
@@ -201,7 +201,7 @@
                                     <span class="text-dark">:</span>
                                     <span class="right fw-medium">
                                         <strong class="fw-medium text-dark">
-                                            {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refund->orderDetails->tax), currencyCode: getCurrencyCode())}}
+                                            {{orderMoney(order: $refund->orderDetails, amount: $refund->orderDetails->tax)}}
                                         </strong>
                                     </span>
                                 </li>
@@ -211,7 +211,7 @@
                                     <span class="text-dark">:</span>
                                     <span class="right fw-medium">
                                         <strong class="fw-medium text-dark">
-                                            {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $subtotal), currencyCode: getCurrencyCode())}}
+                                            {{orderMoney(order: $refund->orderDetails, amount: $subtotal)}}
                                         </strong>
                                     </span>
                                 </li>
@@ -221,7 +221,7 @@
                                     <span class="text-dark">:</span>
                                     <span class="right fw-medium">
                                         <strong class="fw-medium text-dark">
-                                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refundAmount), currencyCode: getCurrencyCode())}}
+                                            {{ orderMoney(order: $refund, amount: $refundAmount)}}
                                         </strong>
                                     </span>
                                 </li>

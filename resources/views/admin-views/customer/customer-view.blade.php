@@ -300,7 +300,7 @@
                                         </td>
                                         <td>
                                             <div class="">
-                                                {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order['order_amount'])) }}
+                                                {{orderMoney(order: $order, amount: $order['order_amount']) }}
                                             </div>
                                             @if($order->payment_status=='paid')
                                                 <span

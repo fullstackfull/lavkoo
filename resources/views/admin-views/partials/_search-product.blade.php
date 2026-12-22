@@ -12,7 +12,7 @@
                 <h5 class="text-capitalize mb-1 product-name">{{$product['name']}}{{ app(\App\Services\Catalog\ProductCodeScope::class)->countryTag(product: $product) }}</h5>
                 <div  class="fs-10">
                     @if($product['unit_price'] > 0)
-                    <span class="me-2">{{translate('price').' '.':'.' '.setCurrencySymbol(usdToDefaultCurrency(amount: $product['unit_price']))}}</span>
+                    <span class="me-2">{{translate('price').' '.':'.' '.productMoney(product: $product, amount: $product['unit_price'])}}</span>
                     @endif
                     @if(!empty($product?->category?->name))
                     <span class="me-2">{{translate('category').' '.':'.' '}}{{  $product->category->name }}</span>

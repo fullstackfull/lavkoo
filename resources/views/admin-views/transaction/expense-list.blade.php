@@ -65,10 +65,11 @@
                     <div class="d-flex align-items-center gap-3">
                         <img width="35" src="{{dynamicAsset(path: 'public/assets/back-end/img/expense.svg') }}" alt="">
                         <div class="info">
-                            <h4 class="subtitle h1">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $expenseTransactionSummary['total_expense']), currencyCode: getCurrencyCode()) }}
-                            </h4>
-                            <h5 class="subtext">
+                            @foreach($expenseBlocks as $block)<h4 class="subtitle h1">
+                                {{ orderMoney(order: $block, amount: $block['totals']['total_expense']) }}
+                            </h4>@if(count($expenseBlocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                            @endforeach<h5 class="subtext">
                                 <span>{{ translate('total_Expense') }}</span>
                                 <span class="ms-2" data-bs-toggle="tooltip"
                                       data-bs-title="{{ translate('free_delivery') }}, {{ translate('Referral_Discount') }}, {{ translate('coupon_discount_will_be_shown_here') }}">
@@ -82,8 +83,9 @@
                     <div class="d-flex align-items-center gap-3">
                         <img src="{{dynamicAsset(path: 'public/assets/back-end/img/free-delivery.svg') }}" alt="">
                         <div class="info">
-                            <h4 class="subtitle h1">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $expenseTransactionSummary['total_free_delivery'] + $expenseTransactionSummary['total_free_delivery_over_amount']), currencyCode: getCurrencyCode()) }}</h4>
-                            <h5 class="subtext">{{ translate('free_Delivery') }}</h5>
+                            @foreach($expenseBlocks as $block)<h4 class="subtitle h1">{{ orderMoney(order: $block, amount: $block['totals']['free_delivery']) }}</h4>@if(count($expenseBlocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                            @endforeach<h5 class="subtext">{{ translate('free_Delivery') }}</h5>
                         </div>
                     </div>
                 </div>
@@ -91,8 +93,9 @@
                     <div class="d-flex align-items-center gap-3">
                         <img src="{{dynamicAsset(path: 'public/assets/back-end/img/coupon-discount.svg') }}" alt="">
                         <div class="info">
-                            <h4 class="subtitle h1">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $expenseTransactionSummary['total_coupon_discount']), currencyCode: getCurrencyCode()) }}</h4>
-                            <h5 class="subtext">
+                            @foreach($expenseBlocks as $block)<h4 class="subtitle h1">{{ orderMoney(order: $block, amount: $block['totals']['coupon_discount']) }}</h4>@if(count($expenseBlocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                            @endforeach<h5 class="subtext">
                                 <span>{{ translate('coupon_Discount') }}</span>
                                 <span class="ms-2" data-bs-toggle="tooltip"
                                       data-bs-title="{{ translate('discount_on_purchase_and_first_delivery_coupon_amount_will_be_shown_here') }}">
@@ -107,10 +110,11 @@
                     <div class="d-flex align-items-center gap-3">
                         <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/coupon-discount.svg') }}" alt="">
                         <div class="info">
-                            <h4 class="subtitle h1">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $expenseTransactionSummary['total_referral_discount']), currencyCode: getCurrencyCode()) }}
-                            </h4>
-                            <h5 class="subtext">
+                            @foreach($expenseBlocks as $block)<h4 class="subtitle h1">
+                                {{ orderMoney(order: $block, amount: $block['totals']['referral_discount']) }}
+                            </h4>@if(count($expenseBlocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                            @endforeach<h5 class="subtext">
                                 <span>{{ translate('referral_Discount') }}</span>
                                 <span class="ms-2" data-bs-toggle="tooltip"
                                       data-bs-title="{{ translate('discount_on_Referral_reward_amount_will_be_shown_here') }}">

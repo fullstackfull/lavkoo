@@ -18,12 +18,12 @@
                         @if (isset($data['totalOrderAmount']))
                             <br>
                             {{ translate('total_order_amount') }}
-                            - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalOrderAmount']), currencyCode: getCurrencyCode()) }}
+                            - {{ $data['reportMoney']->printed(figures: $data['totalOrderAmount']) }}
                         @endif
                         @if (isset($data['totalTax']))
                             <br>
                             {{ translate('total_tax') }}
-                            - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalTax']), currencyCode: getCurrencyCode()) }}
+                            - {{ $data['reportMoney']->printed(figures: $data['totalTax']) }}
                         @endif
                         @if (isset($data['startDate']))
                             <br>
@@ -64,7 +64,7 @@
                         {{ $orderTransaction?->order?->created_at?->format('d M, Y') ?? "N/a" }}
                     </td>
                     <td>
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTransaction['order_amount']), currencyCode: getCurrencyCode()) }}
+                        {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $orderTransaction), amount: $orderTransaction['order_amount']) }}
                     </td>
                     <td>
                         @if($orderTransaction?->order?->tax_model == 'include')
@@ -79,11 +79,11 @@
                                 <span class="min-w-40"> {{ translate('Total') }} : </span>
                                 @if(count($orderTransaction?->orderTaxes) > 0)
                                     <span>
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTransaction?->orderTaxes?->sum('tax_amount')), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $orderTransaction), amount: $orderTransaction?->orderTaxes?->sum('tax_amount')) }}
                                     </span>
                                 @else
                                     <span>
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTransaction?->order?->total_tax_amount), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $orderTransaction), amount: $orderTransaction?->order?->total_tax_amount) }}
                                     </span>
                                 @endif
                             </div>
@@ -101,7 +101,7 @@
                                     <div class="d-flex gap-2 fs-12 text-body">
                                         <span class="min-w-40"> {{ ucwords($taxItemKey) }} : </span>
                                         <span>
-                                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTaxItem->sum('tax_amount')), currencyCode: getCurrencyCode()) }}
+                                            {{ $data['taxLines'][$orderTransaction['id']][$orderTaxItemKey . '|' . $taxItemKey] }}
                                         </span>
                                     </div>
                                 @endforeach

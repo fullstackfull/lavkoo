@@ -556,14 +556,13 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
      * (`vendor-views/report/order-report`) eight of them, through `usdToDefaultCurrency` labelled `getCurrencyCode()`. So one Kuwaiti sale
      * was 30.000KD in the sheet and 112.50SAR on the page it was downloaded from, and a vendor reading their own report saw the same.
      *
-     * Pinned at source for the reason the vendor report screen's card is: the panel's chrome is shared at BOOT from `business_settings`,
-     * which this world builds in its own setUp, so neither page can be rendered here. What is measured end to end is `orderMoney` on these
-     * exact rows, from the real route, one case above.
+     * Counted at source, because a count is what a cell added later cannot pass. The two pages are read whole, from their real routes, in
+     * {@see \Tests\Feature\Reports\ARowOfOneSalePrintsTheMoneyItWasSoldInTest}, and the sheet one case above.
      *
      * The assertion that has teeth is the SECOND one: not that the right helper appears, but that **no** per-order figure in any of the
-     * three documents is still converted at the rate of whichever currency the reader happens to be in. The figures each document keeps on
-     * the platform's own currency -- `due_amount`, `settled_amount`, the five `payment_data` cards -- are sums over every market at once,
-     * which no one order can be asked to name a currency for.
+     * three documents is still converted at the rate of whichever currency the reader happens to be in. The figures ABOVE the rows -- what
+     * is due, what is settled, the six of the payment panel -- are sums over every market at once, which no one order can be asked to name
+     * a currency for. They are counted in {@see test_no_total_above_a_report_is_printed_at_the_readers_own_rate}.
      */
     public function test_neither_page_of_the_order_report_converts_a_sale_at_the_readers_own_rate(): void
     {
@@ -660,20 +659,21 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     }
 
     /**
-     * EVERY document whose rows are settlements, in one guard: four pages and two sheets.
+     * EVERY document whose rows are settlements, in one guard: five pages and two sheets.
      *
      * A settlement belongs to ONE order, so its money is that order's money -- and `order_transactions` carries `currency_code` and
      * `currency_rate` for exactly this reason. The sheets were corrected earlier this round and the PAGES were left behind, which is how
      * the platform came to show one reader two different figures for one sale: `TransactionReportController` calls
-     * `getOrderTransactionListFormatedData()` at line 100 for the order-transaction page and at line 197 for its sheet, so those sixteen
+     * `getOrderTransactionListFormatedData()` once for the order-transaction page and once for its sheet, so those sixteen
      * money columns are the same sixteen, and one Kuwaiti settlement read 112.50SAR on the page and 30.000KD in the sheet. The transaction
      * copy of it on a vendor's own record in the panel prints five more; the expense page prints the one its sheet already printed
      * correctly. The customer-wallet transaction LIST page was a sixth until `ca5a7c83` deleted it with the unreachable controller that was
-     * its only renderer -- nothing on this platform routed `admin-views.transaction.list`, so there is no document left to read.
+     * its only renderer -- nothing on this platform routed `admin-views.transaction.list`, so there is no document left to read. The
+     * SELLER'S copies of the order-transaction page and of the expense page were left out of this list, and so of the correction: thirteen
+     * cells and one, over the same rows, went on reading 112.50SAR beside an admin page that said 30.000KD.
      *
-     * Pinned at source, for the reason {@see test_the_vendor_report_screen_prints_each_row_in_the_money_of_that_row} gives: the panel's
-     * chrome is shared at BOOT from `business_settings`, which this world creates in its own setUp, so no page can be rendered here. What
-     * `orderMoney` DOES to these very rows is measured end to end one case above, on the real document, from the real route.
+     * Counted at source, because a count is what a cell added later cannot pass. The pages are read whole, from their real routes, in
+     * {@see \Tests\Feature\Reports\ARowOfOneSalePrintsTheMoneyItWasSoldInTest}.
      *
      * TWO assertions per document, and the second is the one with teeth: not that the right helper appears, but that **no** figure
      * belonging to one settlement is still converted at the reader's own rate. A count of zero fails for a cell added that way even when
@@ -687,6 +687,8 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             "one vendor's transactions in the panel" => ['resources/views/admin-views/vendor/view/transaction.blade.php', 5],
             'the expense page' => ['resources/views/admin-views/transaction/expense-list.blade.php', 1],
             'the expense sheet' => ['resources/views/file-exports/expense-transaction-report-export.blade.php', 2],
+            "the seller's own order-transaction page" => ['resources/views/vendor-views/transaction/order-list.blade.php', 13],
+            "the seller's own expense page" => ['resources/views/vendor-views/transaction/expense-list.blade.php', 1],
         ];
 
         foreach ($documents as $which => [$path, $calls]) {
@@ -704,6 +706,86 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
                 "{$which} still converts a figure belonging to ONE settlement at the rate of whichever currency is in force, which is the "
                     . 'defect this criterion is about -- and a cell added that way fails here even if the others are right',
             );
+        }
+    }
+
+    /**
+     * The pages where a row, or the whole page, is one claim, one refund, one delivery or one order, and the two sheets the refunds are
+     * downloaded as. A person decides a claim by reading them, and 30 dinars asked back read 112.50SAR there and 30.000KD in the sheet.
+     *
+     * The sale is read from the line that was sold and the claim from the claim, each of which records its own money, as the sheet does. What
+     * a page goes on converting at the reader's own rate is NAMED here, and it is a balance or a sum of many deliveries: anything else that
+     * turns up in that list is a figure of one sale, whatever its variable is called.
+     */
+    public function test_no_page_of_one_sale_converts_a_figure_of_it_at_the_readers_own_rate(): void
+    {
+        $documents = [
+            'the claims the platform decides' => ['admin-views/refund/list', '$refund', 1],
+            'the claims a seller decides' => ['vendor-views/refund/index', '$refund', 1],
+            'the sheet both are downloaded as' => ['file-exports/refund-request-list', '$item', 1],
+            'one claim, as the platform reads it: the sale' => ['admin-views/refund/details', '$refund->orderDetails', 6],
+            'one claim, as the platform reads it: the claim' => ['admin-views/refund/details', '$refund', 1],
+            'one claim, as its seller reads it: the sale' => ['vendor-views/refund/details', '$refund->orderDetails', 6],
+            'one claim, as its seller reads it: the claim' => ['vendor-views/refund/details', '$refund', 1],
+            'the refunds that were paid' => ['admin-views/refund-transaction/list', '$refund_transaction', 1],
+            'their sheet' => ['file-exports/refund-transaction-report', '$transaction', 1],
+            'the orders of a customer' => ['admin-views/customer/customer-view', '$order', 1, ["\$customer['wallet_balance']"]],
+            'the orders of a vendor' => ['admin-views/vendor/view/order', '$order', 1],
+            'the window the platform adds a product to an order from' => ['admin-views/order/partials/_quick-view-details', '$order', 3],
+            'the window a seller adds a product to an order from' => ['vendor-views/order/partials/_quick-view-details', '$order', 3],
+            "a courier's deliveries, as the platform reads them" => ['admin-views/delivery-man/earning-statement/_table', '$order', 1],
+            "a courier's deliveries, as their seller reads them" => [
+                'vendor-views/delivery-man/wallet/earning', '$order', 1,
+                ['$totalEarn', '$withdrawableBalance', '$deliveryMan->wallet->total_withdraw'],
+            ],
+        ];
+
+        foreach ($documents as $which => $counted) {
+            [$view, $row, $calls, $sums] = $counted + [3 => []];
+            $document = (string) file_get_contents(resource_path("views/{$view}.blade.php"));
+
+            $this->assertSame(
+                $calls,
+                substr_count($document, "orderMoney(order: {$row}, amount:"),
+                "{$which} prints each of its figures in the money of the record that figure belongs to",
+            );
+
+            preg_match_all('/usdToDefaultCurrency\(amount: *([^()]+)\)/', $document, $converted);
+
+            $this->assertSame($sums, $converted[1], "{$which} converts a figure of ONE sale at the rate of whichever currency is in force");
+        }
+    }
+
+    /**
+     * What stands ABOVE the rows of the report screens: the cards and the six figures of the payment panel. Each adds a period up, so each is
+     * printed out of the blocks it is handed, one per currency where the owner's decision 3.7 is switched on and one for the whole sum where it
+     * is not, and the block says what money it is in.
+     *
+     * What goes on reading the sum at the reader's own rate is what a CHART is drawn from, by that same decision: the series, and the hidden
+     * spans the ring reads. A total printed for a person that way is the defect again, so the count of those is zero, but for what a vendor's
+     * wallet holds: a balance has no currency to be read from, and the four of them are NAMED.
+     */
+    public function test_no_total_above_a_report_is_printed_at_the_readers_own_rate(): void
+    {
+        $screens = [
+            'admin-views/report/order-index' => [], 'admin-views/report/all-product' => [],
+            'admin-views/transaction/order-list' => [], 'admin-views/transaction/expense-list' => [],
+            'admin-views/report/seller-earning' => ['wallet_amount', 'withdrawable_balance', 'pending_withdraw', 'already_withdrawn'],
+            'vendor-views/report/order-report' => [], 'vendor-views/report/all-product' => [],
+            'vendor-views/transaction/order-list' => [], 'vendor-views/transaction/expense-list' => [],
+        ];
+
+        foreach ($screens as $screen => $balances) {
+            $document = file(resource_path("views/{$screen}.blade.php"));
+            $converted = preg_grep('/usdToDefaultCurrency\(|setCurrencySymbol\(/', $document);
+            $printed = preg_grep('/data-text="|@php\(\$\w+\[\] = usdToDefaultCurrency\(amount: \$amount\)\)/', $converted, PREG_GREP_INVERT);
+
+            $this->assertSame(
+                $balances,
+                array_values(preg_replace('/.*\$payment_data\[\'(\w+)\'\].*/s', '$1', $printed)),
+                "{$screen} prints a total at the rate of whichever currency is in force",
+            );
+            $this->assertNotSame([], preg_grep('/orderMoney\(order: \$block, amount:/', $document), "{$screen} prints no block at all");
         }
     }
 
@@ -951,26 +1033,13 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     }
 
     /**
-     * The courier tables, built HERE and not in a shared trait on purpose. Several supports create `delivery_men` -- most with a plain
-     * `Schema::create` -- and putting a table into a harness this base class shares is what turned 180 tests of this directory red earlier in
-     * this round. None of those supports is the courier world for THIS criterion, so a guarded pair of tables in the one class that needs them
-     * is the smaller change: nothing outside this file can see it.
+     * The courier's pages need the courier's two tables, and only the tests that open one build them: several supports create `delivery_men` with a
+     * plain `Schema::create`, and a table put into a harness every test shares is what turned 180 tests of this directory red once.
      */
     private function giveTheDeliveryTo(int $courier, object $order, float $charge): void
     {
         $this->givenTheCourierTable();
-
-        if (!Schema::hasTable('deliveryman_wallets')) {
-            Schema::create('deliveryman_wallets', function (Blueprint $table): void {
-                $table->id();
-                $table->unsignedBigInteger('delivery_man_id');
-                $table->decimal('current_balance', 40, 20)->default(0);
-                $table->decimal('cash_in_hand', 40, 20)->default(0);
-                $table->decimal('pending_withdraw', 40, 20)->default(0);
-                $table->decimal('total_withdraw', 40, 20)->default(0);
-                $table->timestamps();
-            });
-        }
+        $this->givenTheCourierWalletTable();
 
         // The document also averages the courier's review rating, so the column it averages has to be there for the page to render at all.
         if (Schema::hasTable('reviews') && !Schema::hasColumn('reviews', 'rating')) {

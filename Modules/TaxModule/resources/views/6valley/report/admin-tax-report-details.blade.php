@@ -32,7 +32,7 @@
                        href="#">
                         <div>
                             <h2 class="overflow-wrap-anywhere fw-bold text-info mb-1">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalOrderAmount), currencyCode: getCurrencyCode()) }}
+                                {{ $reportMoney->printed(figures: $totalOrderAmount) }}
                             </h2>
                             <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_Order_Amount') }}">
                                 {{ translate('Total_Order_Amount') }}
@@ -45,7 +45,7 @@
                        href="#">
                         <div>
                             <h2 class="overflow-wrap-anywhere fw-bold text-warning mb-1">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalAmount), currencyCode: getCurrencyCode()) }}
+                                {{ $reportMoney->printed(figures: $totalAmount) }}
                             </h2>
                             @if($taxSource == 'admin_commission')
                                 <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_Commission') }}">
@@ -64,7 +64,7 @@
                        href="#">
                         <div>
                             <h2 class="overflow-wrap-anywhere fw-bold text-warning-dark mb-1">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalTaxAmount), currencyCode: getCurrencyCode()) }}
+                                {{ $reportMoney->printed(figures: $totalTaxAmount) }}
                             </h2>
                             <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_Tax_Amount') }}">
                                 {{ translate('Total_Tax_Amount') }}
@@ -157,7 +157,7 @@
                                 </td>
                                 <td>
                                     <div class="fw-semibold">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['order_amount']), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: $transaction['order_amount']) }}
                                     </div>
                                     <a class="fs-12 text-primary fw-semibold" href="{{ route('admin.orders.details', ['id' => $transaction['order_id']]) }}" target="_blank">
                                         {{ '#'.$transaction['order_id'] }}
@@ -171,9 +171,9 @@
                                 </td>
                                 <td>
                                     @if($taxSource == 'admin_commission')
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_commission']), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: $transaction['admin_commission']) }}
                                     @else
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['delivery_charge']), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: $transaction['delivery_charge']) }}
                                     @endif
                                 </td>
                                 <td>
@@ -186,9 +186,9 @@
                                             <td>
                                                 <span class="px-2">:</span>
                                                 @if($taxSource == 'admin_commission')
-                                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction['admin_commission'] * $taxRates->sum('tax_rate')) / 100), currencyCode: getCurrencyCode()) }}
+                                                    {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: ($transaction['admin_commission'] * $taxRates->sum('tax_rate')) / 100) }}
                                                 @else
-                                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction['delivery_charge'] * $taxRates->sum('tax_rate')) / 100), currencyCode: getCurrencyCode()) }}
+                                                    {{ orderMoney(order: $reportMoney->recordOf(transaction: $transaction), amount: ($transaction['delivery_charge'] * $taxRates->sum('tax_rate')) / 100) }}
                                                 @endif
                                             </td>
                                         </tr>
@@ -199,11 +199,7 @@
                                                 </td>
                                                 <td class="pt-2">
                                                     <span class="px-2">:</span>
-                                                    @if($taxSource == 'admin_commission')
-                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction['admin_commission'] * $taxRate['tax_rate']) / 100), currencyCode: getCurrencyCode()) }}
-                                                    @else
-                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction['delivery_charge'] * $taxRate['tax_rate']) / 100), currencyCode: getCurrencyCode()) }}
-                                                    @endif
+                                                    {{ $taxLines[$transaction['id']][$taxRate['id']] }}
                                                 </td>
                                             </tr>
                                         @endforeach

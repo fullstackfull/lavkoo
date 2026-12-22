@@ -194,7 +194,7 @@ Register section 1.
 
 Register section 1.
 
-- `d:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default (**A ...
+- `d:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default
 
 ## The three measured arithmetic defects, which all sit behind financial decision 1 — 1
 
@@ -304,7 +304,7 @@ Register section 2.
 Register section 2.
 
 - `a:302` — Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefro ...
-- `d:383` — Order creators outside the storefront (admin, vendor, seller-app POS, marketplace dispatch, sales-channel webh ...
+- `d:383` — Order creators outside the storefront
 - `i:636` — The marketplace order materializer follows the owner's rule, refused or deliberately exempt, pinned by a test
 - `m:618` — POS and marketplace-order sales follow the same storefront rule or are declared out of scope
 

@@ -252,6 +252,12 @@ final class StorefrontCurrency
         }
     }
 
+    /** Whether a callback is being run in the money of one market, which puts back what the session kept when it ends. */
+    public function isWithinAMarket(): bool
+    {
+        return $this->market !== null;
+    }
+
     /**
      * Whether the market being served owns the rows that THIS type would charge, so that the amounts are in its own money.
      *

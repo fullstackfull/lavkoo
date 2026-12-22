@@ -46,10 +46,10 @@
                                     </a>
                                 </td>
                                 <td class="k-table__num">
-                                    <span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product['shipping_cost']), currencyCode: getCurrencyCode()) }}</span>
+                                    <span class="k-num">{{productMoney(product: $product, amount: $product['shipping_cost']) }}</span>
                                 </td>
                                 <td class="k-table__num">
-                                    <span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product['temp_shipping_cost']), currencyCode: getCurrencyCode()) }}</span>
+                                    <span class="k-num">{{productMoney(product: $product, amount: $product['temp_shipping_cost']) }}</span>
                                 </td>
                                 <td>
                                     <div class="k-table__actions">

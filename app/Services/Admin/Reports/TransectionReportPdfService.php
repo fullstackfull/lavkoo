@@ -2,6 +2,8 @@
 
 namespace App\Services\Admin\Reports;
 
+use App\Services\Reports\TotalsInCurrencyBlocks;
+
 /**
  * The totals a transaction-report DOCUMENT prints, each one the total of the column the SCREEN it summarises shows.
  *
@@ -89,9 +91,9 @@ class TransectionReportPdfService
      * therefore read through ONE call path and cannot name different money: a block whose recorded pair the platform will not honour
      * renders in the panel's currency AND is captioned in it. That is the invariant, not a coincidence of the view.
      *
-     * The grouping key upper-cases and trims the code because the renderer does, so 'sar' and 'SAR' are one block and not two
-     * identically printed ones. The RATE is keyed as recorded: a currency recorded at a rate the platform will not honour is a
-     * different state from the same currency at rate 1, and the two print differently, so they are two blocks and say so.
+     * Which block a row belongs in, and the order the blocks print in, is {@see TotalsInCurrencyBlocks::groupsOf()}'s: 'sar' and
+     * 'SAR' are one block and not two identically printed ones, and a currency recorded at a rate the platform will not honour is a
+     * different state from the same currency at rate 1, prints differently, and is a block of its own that says so.
      *
      * @return array<int, array{currency_code: ?string, currency_rate: float|int|string|null, totals: array<string, float|int>}>
      */
@@ -101,22 +103,29 @@ class TransectionReportPdfService
             return [['currency_code' => null, 'currency_rate' => null, 'totals' => $this->calculateTotals()]];
         }
 
-        $blocks = [];
+        $rows = $this->reportService->getOrderTransactionListFormatedData($this->transactions);
 
-        foreach ($this->reportService->getOrderTransactionListFormatedData($this->transactions) as $row) {
-            $key = $this->blockKeyOf($row);
-            $blocks[$key] ??= [
-                'currency_code' => $this->recordedCodeOf($row),
-                'currency_rate' => $row['currency_rate'] ?? null,
-                'totals' => self::noTotalsYet(),
-            ];
+        return array_values(array_map(fn (array $sameCurrency): array => [
+            'currency_code' => $sameCurrency['currency_code'],
+            'currency_rate' => $sameCurrency['currency_rate'],
+            'totals' => $this->totalsOf(rows: $sameCurrency['rows']),
+        ], TotalsInCurrencyBlocks::groupsOf(rows: $rows)));
+    }
 
-            $this->addRowTo($blocks[$key]['totals'], $row);
+    /**
+     * @param iterable<array<string, mixed>> $rows
+     *
+     * @return array<string, float|int>
+     */
+    private function totalsOf(iterable $rows): array
+    {
+        $totals = self::noTotalsYet();
+
+        foreach ($rows as $row) {
+            $this->addRowTo($totals, $row);
         }
 
-        ksort($blocks);
-
-        return array_values($blocks) ?: [['currency_code' => null, 'currency_rate' => null, 'totals' => self::noTotalsYet()]];
+        return $totals;
     }
 
     /** One row's figures added to one set of totals: the thirteen columns the screen shows, and the netted order amount. */
@@ -127,31 +136,6 @@ class TransectionReportPdfService
         }
 
         $totals['total_order_amount'] += $this->orderAmountOf($row);
-    }
-
-    /**
-     * Which block a row belongs in, and the order the blocks print in.
-     *
-     * The leading band puts every recorded currency first, in code order, and the rows that record none last -- a reader meets the
-     * money the platform could name before the money it could not. The whole key is a string so `ksort()` orders it the same way on
-     * every engine and every PHP build; nothing here is sorted by the database.
-     */
-    private function blockKeyOf(array $row): string
-    {
-        $code = $this->recordedCodeOf($row);
-        $rate = $row['currency_rate'] ?? null;
-
-        return $code === null
-            ? '2|'
-            : '1|' . $code . '|' . (is_numeric($rate) ? (string) (float) $rate : '');
-    }
-
-    /** The currency code a row records, upper-cased and trimmed as the renderer reads it, or null where it records none. */
-    private function recordedCodeOf(array $row): ?string
-    {
-        $code = $row['currency_code'] ?? null;
-
-        return is_string($code) && trim($code) !== '' ? strtoupper(trim($code)) : null;
     }
 
     /** @return array<string, float|int> */

@@ -3,7 +3,8 @@
 namespace App\Services\Admin\Reports;
 
 /**
- * How a report DOCUMENT prints a labelled total that covers orders sold in more than one currency.
+ * How a report prints a labelled total that covers orders sold in more than one currency: on its summary DOCUMENT, where the question was
+ * first met and is described below, and in the cards and the payment panel above the table of its SCREEN, which added the same rows.
  *
  * The screen of this report has already answered this for its own rows: every money cell of
  * `admin-views.transaction.order-list` reads `orderMoney(order: $transaction, ...)`, so a Kuwaiti order's line shows dinars and a
