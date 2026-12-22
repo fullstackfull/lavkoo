@@ -52,7 +52,7 @@ class ActionOnSecretDetectionIsWrittenDownTest extends TestCase
             'rotation stays the owner\'s, under DR-1' => ['DR-1', 'no rotation, revocation or replacement now'],
             'removal alone is not enough, because the commit is published' => ['published history'],
             'the branch does not advance on a red scan, and history is not rewritten' => ['never a force-push'],
-            'the limits are stated rather than implied' => ['not on `origin/main`', 'unprotected'],
+            'the limits are stated rather than implied' => ['pre-existing whole-history findings', 'unprotected'],
         ];
         $cases = [];
 
@@ -73,6 +73,26 @@ class ActionOnSecretDetectionIsWrittenDownTest extends TestCase
                 $phrase,
                 $text,
                 self::DOCUMENT . ' no longer says what happens on detection: ' . $requirement,
+            );
+        }
+    }
+
+    /**
+     * The verdicts a reader decides on carry the findings this document records. One that says nobody has looked at the apps' histories
+     * hides what was found in them; the dashboard copies its line from the readiness pack.
+     */
+    public function test_no_verdict_document_loses_the_findings_the_apps_histories_still_hold(): void
+    {
+        $this->assertStringContainsString('nine pre-existing whole-history findings', $this->contentsOf(document: self::DOCUMENT));
+
+        foreach (['GO_NO_GO_TODAY.md', 'G0_AND_STAGING_READINESS_PACK.md', 'FINAL_COMPLETION_DASHBOARD.md'] as $document) {
+            $text = (string) preg_replace('/\s+/', ' ', $this->contentsOf(document: $document));
+
+            $this->assertDoesNotMatchRegularExpression('/histor(?:y|ies) of no repository/i', $text, "{$document} says that no history was ever read");
+            $this->assertMatchesRegularExpression(
+                '/histor(?:y|ies) of this repository has not been swept.{0,80}two apps.{0,40}scanned once,? on 2026-11-25.{0,30}nine findings/i',
+                $text,
+                "{$document} no longer says which histories were read and what they still hold",
             );
         }
     }

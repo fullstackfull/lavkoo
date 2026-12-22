@@ -23,6 +23,13 @@
  * grouped: criteria that are CODED or MISSING on their literal wording while the behaviour was chosen deliberately and has a
  * recommendation on record.
  *
+ * **What left it on 2026-12-22.** Four questions no open criterion waits on any more: whether report 10's test packages are approved
+ * (`m:1193`), the open ids of `OPEN_QUESTIONS.md` (`m:1259`), and whether the two verifier passes a container restart lost are written off
+ * (`m:1303`) were each decided under the delegation; and read access to `pharmacyksa98` stays a question of the register, while `m:427`
+ * stopped waiting on it once `Unknown / Requires Verification` was read as what it is, one of the six classes. The page had said of the
+ * two passes that they are written off or commissioned afresh over other heads, which took them for passes nobody could run again. Both
+ * can be run, so neither is a question.
+ *
  * **What this page does NOT do.** It answers nothing, and it does not say a question is small because its row is short. A mapping here
  * means only: this criterion cannot move until that question is answered, and that question is written down in one place.
  *
@@ -85,19 +92,15 @@ const QUESTIONS = [
     'seller-vat-surface' => ['2', "Whether the seller app's VAT and tax surface is bound to the granted markets, or retired", "Whether the seller app's VAT and tax surface is BOUND"],
     'staff-push-tokens' => ['2', "Whether a shop's staff get push tokens of their own", "Whether a shop's staff get push tokens of their own"],
     'tolerated-claims' => ['2', 'Whether the four tax-template help sentences that claim compliance may stand', 'Whether the four tax-template help sentences'],
-    'open-questions' => ['2', 'The 59 ids of `OPEN_QUESTIONS.md` that read OPEN', 'The 59 ids of `OPEN_QUESTIONS.md` that read OPEN'],
     'gcc-17' => ['2', "GCC-17: who owns a promotion's market", "Who owns a promotion's market"],
     'marketplace-listing-row' => ['2', 'Does an Amazon listing get a row per marketplace, or stay one row per account', 'Does an Amazon listing get a row per MARKETPLACE'],
     'digital-stock-writer' => ['2', 'Does a global digital-stock write count as a price writer', 'Does a GLOBAL digital-stock write count as a price writer'],
-    'threat-model-packages' => ['2', "Whether report 10's proposed test packages B14 to B17 and A14 are approved", 'proposed test packages B14 to B17 and A14 are approved'],
     'credentials-at-rest' => ['3', 'Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2)', 'casts `live_values` to `array`, not `encrypted:array`'],
     'authorization-branches' => ['4', 'Which branch the charter and the D-01B authorization cover', 'Which branch the charter and the D-01B authorization cover'],
     'hotfix-engine-run' => ['4', "The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand", "The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2"],
     'seller-theme-scope' => ['2', 'K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own', 'Does the seller app follow a storefront'],
-    'lost-verifiers' => ['4', 'Whether the two verifier passes a container restart lost are written off, or a fresh pass is commissioned', 'A second verifier pass a container restart lost'],
     'gcc-20-levels' => ['3', "GCC-20's write levels: only level 1 can be granted", "**GCC-20's write levels.**"],
     'noon-listings' => ['4', 'An operation noon does not publish', 'An operation noon does not publish'],
-    'legacy-repo-read' => ['4', 'Read access to `pharmacyksa98`, where the legacy pull requests live (Q-30)', 'Read access to `pharmacyksa98`'],
     'audit-branch' => ['4', "Whether the audit branch's documents reach `main` at all", "Whether the audit branch's documents reach `main` at all"],
     'merge-order' => ['4', 'The order in which the security set and the GCC chain are merged', 'The ORDER in which the security set and the GCC chain are merged'],
     'list-a-market' => ['6', 'Listing a market, which stays forbidden whatever else is answered', 'activating a market'],
@@ -191,7 +194,6 @@ const ANSWERED_BY = [
     'm:310' => 'branch-protection',
     'm:313' => 'branch-protection',
     'm:376' => 'branch-protection',
-    'm:427' => 'legacy-repo-read',
     'm:450' => 'security-annex',
     'm:452' => 'security-annex',
     'm:618' => 'pos-marketplace',
@@ -200,9 +202,6 @@ const ANSWERED_BY = [
     'm:780' => 'push-topics',
     'm:930' => 'd18',
     'm:1172' => 'merge-order',
-    'm:1193' => 'threat-model-packages',
-    'm:1259' => 'open-questions',
-    'm:1303' => 'lost-verifiers',
     'm:1387' => 'authorization-branches',
     'm:1389' => 'audit-branch',
 ];

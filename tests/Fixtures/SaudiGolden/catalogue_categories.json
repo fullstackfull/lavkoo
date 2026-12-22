@@ -1,0 +1,353 @@
+{
+    "body": [
+        {
+            "childes": [],
+            "created_at": null,
+            "home_status": 0,
+            "icon_full_url": {
+                "key": null,
+                "path": null,
+                "status": 404
+            },
+            "id": 20,
+            "mobile_icon_full_url": {
+                "key": null,
+                "path": null,
+                "status": 404
+            },
+            "name": "Vitamins",
+            "parent_id": 0,
+            "position": 0,
+            "priority": 2,
+            "product": [
+                {
+                    "added_by": "admin",
+                    "attributes": "[]",
+                    "barcode": null,
+                    "brand_id": null,
+                    "category_id": 20,
+                    "category_ids": "[{\"id\":\"20\",\"position\":1}]",
+                    "choice_options": "[]",
+                    "code": null,
+                    "color_image": "[]",
+                    "color_images_full_url": [],
+                    "colors": "[]",
+                    "created_at": "<time>",
+                    "current_stock": 0,
+                    "details": null,
+                    "digital_file_ready": null,
+                    "digital_file_ready_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "digital_file_ready_storage_type": null,
+                    "digital_product_extensions": null,
+                    "digital_product_file_types": null,
+                    "digital_product_type": null,
+                    "discount": 0,
+                    "discount_type": "flat",
+                    "featured": 0,
+                    "id": 3,
+                    "images": "[]",
+                    "images_full_url": [],
+                    "is_shop_temporary_close": 0,
+                    "meta_description": null,
+                    "meta_image": null,
+                    "meta_image_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "meta_title": null,
+                    "minimum_order_qty": 1,
+                    "multiply_qty": 0,
+                    "name": "Vitamin D drops",
+                    "order_details_count": 0,
+                    "preview_file_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "product_type": "physical",
+                    "purchase_price": 4,
+                    "request_status": 1,
+                    "reviews": [],
+                    "scan_code": null,
+                    "shipping_cost": 0,
+                    "slug": "product-3",
+                    "status": 1,
+                    "sub_category_id": null,
+                    "sub_sub_category_id": null,
+                    "tax": null,
+                    "tax_model": null,
+                    "tax_type": null,
+                    "thumbnail": null,
+                    "thumbnail_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "translations": [],
+                    "unit": null,
+                    "unit_price": 30,
+                    "updated_at": null,
+                    "user_id": null,
+                    "variation": "[]",
+                    "video_provider": null,
+                    "video_url": null
+                },
+                {
+                    "added_by": "admin",
+                    "attributes": "[]",
+                    "barcode": null,
+                    "brand_id": null,
+                    "category_id": 20,
+                    "category_ids": "[{\"id\":\"20\",\"position\":1}]",
+                    "choice_options": "[]",
+                    "code": null,
+                    "color_image": "[]",
+                    "color_images_full_url": [],
+                    "colors": "[]",
+                    "created_at": "<time>",
+                    "current_stock": 5,
+                    "details": null,
+                    "digital_file_ready": null,
+                    "digital_file_ready_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "digital_file_ready_storage_type": null,
+                    "digital_product_extensions": null,
+                    "digital_product_file_types": null,
+                    "digital_product_type": null,
+                    "discount": 5,
+                    "discount_type": "flat",
+                    "featured": 0,
+                    "id": 2,
+                    "images": "[]",
+                    "images_full_url": [],
+                    "is_shop_temporary_close": 0,
+                    "meta_description": null,
+                    "meta_image": null,
+                    "meta_image_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "meta_title": null,
+                    "minimum_order_qty": 1,
+                    "multiply_qty": 0,
+                    "name": "Vitamin C serum",
+                    "order_details_count": 0,
+                    "preview_file_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "product_type": "physical",
+                    "purchase_price": 4,
+                    "request_status": 1,
+                    "reviews": [],
+                    "scan_code": null,
+                    "shipping_cost": 0,
+                    "slug": "product-2",
+                    "status": 1,
+                    "sub_category_id": null,
+                    "sub_sub_category_id": null,
+                    "tax": null,
+                    "tax_model": null,
+                    "tax_type": null,
+                    "thumbnail": null,
+                    "thumbnail_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "translations": [],
+                    "unit": null,
+                    "unit_price": 45.75,
+                    "updated_at": null,
+                    "user_id": null,
+                    "variation": "[]",
+                    "video_provider": null,
+                    "video_url": null
+                }
+            ],
+            "product_count": 2,
+            "slug": "vitamins",
+            "translations": [],
+            "updated_at": null
+        },
+        {
+            "childes": [
+                {
+                    "childes": [
+                        {
+                            "created_at": null,
+                            "home_status": 0,
+                            "icon_full_url": {
+                                "key": null,
+                                "path": null,
+                                "status": 404
+                            },
+                            "id": 12,
+                            "mobile_icon_full_url": {
+                                "key": null,
+                                "path": null,
+                                "status": 404
+                            },
+                            "name": "Tablets",
+                            "parent_id": 11,
+                            "position": 2,
+                            "priority": null,
+                            "slug": "tablets",
+                            "sub_sub_category_product_count": 1,
+                            "translations": [],
+                            "updated_at": null
+                        }
+                    ],
+                    "created_at": null,
+                    "home_status": 0,
+                    "icon_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "id": 11,
+                    "mobile_icon_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "name": "Pain relief",
+                    "parent_id": 10,
+                    "position": 1,
+                    "priority": null,
+                    "slug": "pain-relief",
+                    "sub_category_product_count": 1,
+                    "translations": [],
+                    "updated_at": null
+                }
+            ],
+            "created_at": null,
+            "home_status": 0,
+            "icon_full_url": {
+                "key": null,
+                "path": null,
+                "status": 404
+            },
+            "id": 10,
+            "mobile_icon_full_url": {
+                "key": null,
+                "path": null,
+                "status": 404
+            },
+            "name": "Medicines",
+            "parent_id": 0,
+            "position": 0,
+            "priority": 1,
+            "product": [
+                {
+                    "added_by": "admin",
+                    "attributes": "[\"1\"]",
+                    "barcode": null,
+                    "brand_id": 1,
+                    "category_id": 10,
+                    "category_ids": "[{\"id\":\"10\",\"position\":1},{\"id\":\"11\",\"position\":2},{\"id\":\"12\",\"position\":3}]",
+                    "choice_options": "[{\"name\":\"choice_1\",\"title\":\"Strength\",\"options\":[\"500 mg\",\"1000 mg\"]}]",
+                    "code": null,
+                    "color_image": "[]",
+                    "color_images_full_url": [],
+                    "colors": "[]",
+                    "created_at": "<time>",
+                    "current_stock": 40,
+                    "details": "<p>For pain and fever.</p>",
+                    "digital_file_ready": null,
+                    "digital_file_ready_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "digital_file_ready_storage_type": null,
+                    "digital_product_extensions": null,
+                    "digital_product_file_types": null,
+                    "digital_product_type": null,
+                    "discount": 10,
+                    "discount_type": "percent",
+                    "featured": 0,
+                    "id": 1,
+                    "images": "[]",
+                    "images_full_url": [],
+                    "is_shop_temporary_close": 0,
+                    "meta_description": null,
+                    "meta_image": null,
+                    "meta_image_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "meta_title": null,
+                    "minimum_order_qty": 1,
+                    "multiply_qty": 0,
+                    "name": "Paracetamol tablets",
+                    "order_details_count": 0,
+                    "preview_file_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "product_type": "physical",
+                    "purchase_price": 4,
+                    "request_status": 1,
+                    "reviews": [
+                        {
+                            "attachment": null,
+                            "attachment_full_url": [],
+                            "comment": "It worked.",
+                            "created_at": "<time>",
+                            "customer_id": 1,
+                            "delivery_man_id": null,
+                            "id": 1,
+                            "is_saved": false,
+                            "order_id": null,
+                            "product_id": 1,
+                            "rating": 4,
+                            "status": 1,
+                            "updated_at": null
+                        }
+                    ],
+                    "scan_code": null,
+                    "shipping_cost": 0,
+                    "slug": "product-1",
+                    "status": 1,
+                    "sub_category_id": 11,
+                    "sub_sub_category_id": 12,
+                    "tax": null,
+                    "tax_model": null,
+                    "tax_type": null,
+                    "thumbnail": null,
+                    "thumbnail_full_url": {
+                        "key": null,
+                        "path": null,
+                        "status": 404
+                    },
+                    "translations": [],
+                    "unit": "pc",
+                    "unit_price": 12.5,
+                    "updated_at": null,
+                    "user_id": null,
+                    "variation": "[{\"type\":\"500mg\",\"price\":12.5,\"sku\":\"PAR-500\",\"qty\":25},{\"type\":\"1000mg\",\"price\":18.75,\"sku\":\"PAR-1000\",\"qty\":15}]",
+                    "video_provider": null,
+                    "video_url": null
+                }
+            ],
+            "product_count": 1,
+            "slug": "medicines",
+            "translations": [],
+            "updated_at": null
+        }
+    ],
+    "status": 200
+}

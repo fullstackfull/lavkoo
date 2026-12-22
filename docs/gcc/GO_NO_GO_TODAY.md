@@ -48,8 +48,8 @@ In this order, by what breaking one costs:
 
 The nine classes of `THREAT_MODEL.md`, each with the control that stops it today and the gap that is left. The four that
 would go wrong first are named there: the storefronts switch cannot be turned off again once two markets have data;
-neither Flutter repository scans for a committed secret and nothing has been rotated; no shared cache store or real
-worker was exercised by any test until `SharedStoreAndRealWorkerTest`; and no queued job carries a market of its own, so
+no key has been rotated, so one that leaked before the scans of the three repositories existed is still live; no shared
+cache store or real worker was exercised by any test until `SharedStoreAndRealWorkerTest`; and no queued job carries a market of its own, so
 every queued message is correct only because the order it reads carries one.
 
 ### Q4. What does the first phase require?
@@ -115,14 +115,13 @@ approval.
 **PARTLY MET.** This repository: the `No secret or personal data added` job runs `scripts/ci/leak-guard.php` against the
 lines a change ADDS, by the form the value takes rather than by a list of names, and refuses files that must never be
 committed; `LeakGuardTest` pins it, including that a JWT is recognised and that only the example environment files are
-allowed. What is NOT met, re-read on 2026-12-02 and unchanged in substance: **neither Flutter repository has a
-scan on its default branch** — the two repositories a leaked key is most likely to be committed to. One clause of this
-was stale and is corrected: the customer app DOES have CI on `main` (`git ls-tree -r origin/main` prints
-`.github/workflows/ci.yml`), it simply has no secret-scan job in it; the seller app's `main` has CI and no scan either.
-Both GCC branches DO carry the scan — `leak-guard` / `No secret or personal data added`, running
-`.github/scripts/leak-guard.php` against the lines a change adds — so what C2 waits on for the apps is a MERGE to main,
-not a tool. The scan reads the lines a change adds, so the HISTORY of this repository has not been swept, and nothing
-has been rotated (DR-1).
+allowed. Both Flutter repositories carry the same job on their own `main`, which is what this condition waited on until it
+was read again on 2026-12-22: `leak-guard` / `No secret or personal data added`, at line 775 of the customer app's
+`.github/workflows/ci.yml` (`6fc98da3`) and line 526 of the seller app's (`60b3efb4`), running
+`.github/scripts/leak-guard.php` against the lines a change adds, and green on both heads. What is NOT met: all three
+scans read the lines a change adds. The HISTORY of this repository has not been swept; the histories of the two apps were
+scanned once, on 2026-11-25, and nine findings still stand there, real and unrotated
+([`SECRET-SCAN-ACTION-ON-DETECTION.md`](SECRET-SCAN-ACTION-ON-DETECTION.md) section 4). Nothing has been rotated (DR-1).
 
 ### C3 — the ancestry of pull requests 1 to 18, the production commit and the applied migrations
 

@@ -113,12 +113,14 @@ control is behind a switch, the line says so, because the day the switch goes on
   `LeakGuardTest::test_a_file_that_must_never_be_committed_is_refused_by_name_wherever_it_is`,
   `OtpLoggingTest::test_the_vendor_password_reset_logs_no_code`,
   `StoredUploadPolicyTest::test_the_document_helper_never_stores_a_name_a_server_would_run_or_render`
-- **Gap.** Neither Flutter repository has a secret scan on its default branch, and the customer app has no CI at all there
-  (M1-V2) — the two repositories a leaked key would most plausibly be committed to. No key has been rotated (DR-1), so a
-  key that leaked before any of this is still live.
-- **Owner.** The owner for rotation; engineering for the app repositories' CI.
+- **Gap.** No key has been rotated (DR-1, and DR-2 for the application key), so a key that leaked before any of this is still
+  live. The scan reads what a change ADDS, so what the history already held is answered by rotation and by nothing else. And
+  whether the shared gateway and SMS rows are encrypted where they are stored is criterion `g:341`, not a thing this class can
+  claim. What is CLOSED is the line that used to open this gap: both Flutter repositories run the scan on their own `main`
+  today, and axis **A15** below names the two jobs.
+- **Owner.** The owner for rotation; engineering for what is stored and what is printed.
 - **Risks the Discovery register already recorded.** R-016, R-050 (05 §3: MyFatoorah was structurally single-market when the register was written, and since 2026-12-22 every call of a payment is made as the account it is stamped with; the fulfillment providers read ONE `integration_settings` row, so one set of credentials serves every market)
-- **Test axis in the Discovery test strategy.** **NONE IS DEFINED**, and this is the gap in the test strategy itself rather than in this document: report 09 defines axes A1 to A13 and packages B1 to B13, and not one of them is about a credential. The nearest is the secret scan inside package **B11** (the customer app's CI), which is about the app's own files. The control in this repository is the leak guard (`scripts/ci/leak-guard.php`, run on every change), so the class is pinned; what is missing is an axis that asks the question for the platform as a whole.
+- **Test axis in the Discovery test strategy.** **A15** (this document, "The axes this document defines": leaked integration keys): defined HERE and not in report 09, whose thirteen axes ask nothing about a credential. The nearest the report has is the secret scan inside package **B11** (the customer app's CI), which is about that app's own files; A15 asks the question of the platform as a whole.
 
 ## 5. currency-context-errors
 
@@ -176,8 +178,9 @@ control is behind a switch, the line says so, because the day the switch goes on
   `StorefrontCacheScopeTest::test_home_categories_are_cached_under_the_storefront_that_asked_for_them`,
   `StorefrontCacheScopeTest::test_the_saudi_storefront_keeps_the_home_categories_key_it_always_had`
 - **Gap.** The scan covers the theme code; a key invented outside those roots is not read. Every test run pins
-  `CACHE_DRIVER=array` and `QUEUE_CONNECTION=sync`, so no test uses a SHARED cache store or a real worker, which is the
-  arrangement a leak between markets would actually happen in (M2-18).
+  `CACHE_DRIVER=array` and `QUEUE_CONNECTION=sync`, and one class puts a SHARED store and a real worker in their place, which
+  is the arrangement a leak between markets would actually happen in: `SharedStoreAndRealWorkerTest` (M2-18). It runs in one
+  process and on the database store, so two workers at once and Redis itself are still asked by nobody.
 - **Owner.** Engineering for the keys; the pilot server's operator for the cache store the six markets will actually share.
 - **Risks the Discovery register already recorded.** R-025, R-026, R-055 (05 §3: back-end cache keys with no market or store dimension and platform-wide invalidation; the app's local stores with no store dimension; the theme's `is_active` exclusivity is global, read in 14 places)
 - **Test axis in the Discovery test strategy.** **A6** (09 §3, the theme: isolation of publishing, preview and storage): defined, beside package **B9** (the theme's back-end half).
@@ -224,10 +227,68 @@ control is behind a switch, the line says so, because the day the switch goes on
   Marketplace order import sits outside the sale gate, so what happens to a paused market's channel orders is an open
   owner decision (I2-09).
 - **Owner.** The owner for the paused-market channel orders; engineering for the remaining four markets' callbacks.
+- **Risks the Discovery register already recorded.** R-071, R-116 (05 §3: the Paymob path relies on the browser's return with no server-to-server notification; integration requests and registrations carry payment methods across markets)
+- **Test axis in the Discovery test strategy.** **A11** (09 §3, the pause modes) with **A2** (09 §3, one legal entity per checkout): both defined. A11 is where an EARLIER order meets a webhook: in every pause mode the earlier order is seen, its payment webhook is processed, its refund is processed and its fulfilment webhook is processed. A2 is where one payment meets one company: a payment request belongs to one entity, and an answer that does not match the order's entity is not accepted. Report 10's package B15 is another question, Paymob from the start of a payment to the return of the browser, and this class does not wait for it.
 
 ---
-- **Risks the Discovery register already recorded.** R-071, R-116 (05 §3: the Paymob path relies on the browser's return with no server-to-server notification; integration requests and registrations carry payment methods across markets)
-- **Test axis in the Discovery test strategy.** **NOT DEFINED YET, AND IT NEEDS THE OWNER.** Report 09's own note (§2.2) says packages **B14 to B17** and axis **A14** are proposals of report 10 and "were not defined in this report; they are added after the owner's approval". Webhook mixing is **B15**, so the axis this class would be tested under does not exist until that approval. Until then the class is pinned by the tests cited above and by nothing in the strategy.
+
+## The axes this document defines
+
+Report 09 (`audits/2026-11-12-0115-discovery-01/09-test-strategy.md`) defines axes A1 to A13 and stays as it was written: it is
+a dated report, and report 10 says in as many words that 09 is not edited to add to it. A class whose axis the report has not got
+finds it here instead, with the parts the report gives its own: the gap today with its evidence, then the goal, the scenarios, the
+data, the kind of test and the acceptance criterion. The numbers go on from the ones already taken, and A14 is taken: it is report
+10's name for the legal pages of each store.
+
+### A15. Leaked integration keys
+
+**The gap today:**
+
+- No key has been rotated, and it is the owner's to order: DR-1 and DR-2 of [`DEFERRED_RISKS.md`](DEFERRED_RISKS.md).
+- The scan of all three repositories reads the lines a change adds ([what a finding obliges](SECRET-SCAN-ACTION-ON-DETECTION.md)),
+  so what the history held before it is the same two entries' subject and not the scan's.
+- The mask over a stored value in the credential forms of the panel (`gcc.staff.credentials.masked`) ships off, for the owner to turn on.
+- Whether the shared gateway and SMS rows are encrypted where they are stored is criterion `g:341`.
+- What is NOT a gap any more, because this document said it was until 2026-12-22: both apps scan their own `main`. The job is
+  `leak-guard`, "No secret or personal data added", at line 775 of `.github/workflows/ci.yml` in the customer app (`6fc98da3`) and
+  at line 526 in the seller app (`60b3efb4`). Both ended in success on those heads on 2026-12-18 (check runs 155406060320 and
+  155405764067), and in both a later step of the same job hands the scanner invented findings it must refuse.
+
+| Part | Detail |
+|---|---|
+| Goal | No credential of an integration can be read by anyone but the platform: not in a repository, not in a log, not in the audit trail, not on a screen, not in an answer, and not through another company's account |
+| Scenarios | (1) A change that adds a key, a token, a key file or a personal detail is refused in each of the three repositories, by the form the value takes, and is still refused when the same change takes it out again. (2) The scan names the rule and the file and never prints what it matched. (3) A connector that really sends its credential leaves none of it in the log of the call, for every channel that can store one; a channel added without a case fails. (4) No log call of the application is handed a secret, by the name of the key or of the value. (5) A one-time code reaches the message and no log. (6) A credential that changes leaves a line in the audit trail that says which one, and carries no value. (7) A stored credential is unreadable where it is stored, and no listing, screen or answer prints it. (8) One company's credential is not reachable through another company's account, nor the live one through the test one. (9) After a key is replaced the old one opens nothing and nothing else stops working |
+| Data needed | Invented values in the FORM of each provider's key, put together inside the test so that the scan does not refuse the test itself; two companies with an account each at one gateway, test and live; one account of every channel that stores a secret; a throwaway repository with a few commits. Never a real key, and no real person |
+| Kind of test | A CI gate on every change of the three repositories; a static census over the source; Feature tests over the real services with the outside world faked and the log read afterwards |
+| Acceptance criterion (PROPOSED) | Zero credentials in the lines a change adds, in any log, in any audit line and in any answer, across every channel that stores one, with no exception that carries no reason; and scenario 9 rehearsed on a test key before any real one is replaced |
+
+**Where each scenario is asked today:**
+
+| Scenario | Asked by | What it still does not ask |
+|---|---|---|
+| 1 | `LeakGuardTest::test_a_secret_or_personal_detail_is_recognised_in_the_form_it_takes`, `LeakGuardTest::test_a_file_that_must_never_be_committed_is_refused_by_name_wherever_it_is`, `LeakGuardTest::test_a_secret_added_and_removed_again_in_the_same_change_is_still_in_the_history_and_is_reported`; the `leak-guard` job of each app | what the history held before the scan |
+| 2 | `LeakGuardTest::test_a_secret_is_found_where_it_was_added_and_never_quoted`, `ActionOnSecretDetectionIsWrittenDownTest::test_the_two_apps_carry_one_scanner_and_it_still_refuses_and_stays_silent` | the second runs only where the two apps are checked out beside this repository |
+| 3 | `CredentialsNeverReachTheLogTest::test_a_connection_test_writes_no_credential_into_the_log`, `CredentialsNeverReachTheLogTest::test_an_odoo_object_call_writes_no_credential_into_the_log`, `CredentialsNeverReachTheLogTest::test_every_channel_with_stored_secrets_is_covered_by_this_file`; two couriers in `TorodAdapterTest::test_logged_requests_never_contain_the_warehouse_credentials` and `M5aznAdapterTest::test_the_logged_requests_contain_no_secret` | a payment gateway's call has no case of its own here, and is held by scenario 4 alone |
+| 4 | `NoLogCallCarriesASecretTest::test_no_context_key_of_any_log_call_names_a_secret`, `NoLogCallCarriesASecretTest::test_no_value_handed_to_a_log_call_names_a_secret` | a secret under a name that does not say so |
+| 5 | `OtpLoggingTest::test_the_vendor_password_reset_logs_no_code`, `OtpLoggingTest::test_the_gateway_logs_neither_the_message_nor_a_code` | a sender other than the one that test drives, which is held by scenario 4 |
+| 6 | `ACredentialChangeCannotHappenUntraceablyTest::test_a_gateway_credential_change_leaves_a_line_that_names_the_gateway_and_carries_no_secret`, `TheAuditTrailStoresNoCredentialTest::test_a_real_settings_write_leaves_a_line_with_no_credential_in_it`, `ChannelAccountServiceTest::test_every_change_is_audited_without_a_secret_in_the_trail` | a courier's credential has no case of its own here |
+| 7 | a company's gateway account: `CompanyGatewaySecretsStayApartTest::test_a_credential_is_stored_encrypted_and_is_nowhere_in_the_clear`, `CompanyGatewaySecretsStayApartTest::test_no_surface_carries_a_credential`; a channel: `ChannelAccountServiceTest::test_credentials_are_stored_encrypted_and_never_leave_the_store`; a courier: `AdminPagesTest::test_saving_settings_keeps_credentials_write_only_and_encrypted`; the shared rows of the panel: `CredentialsAreMaskedInTheAdminFormTest::test_with_the_switch_on_a_stored_credential_is_shown_as_a_mask` | how the shared gateway and SMS rows are stored, which is `g:341` |
+| 8 | `CompanyGatewaySecretsStayApartTest::test_one_companys_secret_is_not_reachable_through_another_companys_account`, `CompanyGatewaySecretsStayApartTest::test_the_test_and_the_live_credentials_of_one_market_do_not_cross` | the payment gateways only; a courier's second country is `TwoCountriesOneCarrierTest::test_a_second_country_keeps_its_own_credentials_and_the_first_is_untouched` |
+| 9 | nobody | all of it: it waits for DR-1 |
+
+### The packages report 10 proposed beside the axes
+
+Report 10 (section 5) proposed four characterisation packages and one axis that 09 does not define. They are packages of TESTS and
+no class above rests on them. They were taken under the owner's delegation (item D1 of
+[`OWNER_DECISIONS_AR.md`](OWNER_DECISIONS_AR.md)), and this is where each one stands, by file:
+
+| Package | What report 10 asks of it | Where it is today |
+|---|---|---|
+| B14 | golden answers of the catalogue, the categories and the search | `tests/Feature/Catalogue/SaudiCatalogueGoldenAnswersTest.php`, its answers in `tests/Fixtures/SaudiGolden/`. It did not exist until 2026-12-22 |
+| B15 | Paymob from the start of a payment to the return of the browser | `tests/Feature/Payments/PaymobSaudiBaselineTest.php` |
+| B16 | today's root addresses and their redirects, before a store prefix is put in front of them | `tests/Feature/Storefront/SaudiRouteSurfaceTest.php` for every address, `tests/Feature/Storefront/StorefrontSeoRedirectWebsiteTest.php` for the redirects |
+| B17 | the legal pages published today | `tests/Feature/Storefront/SaudiBusinessPagesUnchangedTest.php` |
+| A14 | each store has its own approved legal pages before it sells, a draft is never public, and one store's update moves no other store's page | `tests/Feature/Storefront/StorefrontLegalReadinessTest.php`, `tests/Feature/Storefront/StorefrontLegalPagesWebTest.php`, `tests/Feature/Storefront/StorefrontLegalPagesApiTest.php`. One clause is not there: a page that says whether it is for a customer or for a seller. No legal text carries an audience, in the code or in a test |
 
 ## The classes no control is pinned to
 
@@ -237,9 +298,9 @@ go wrong first:
 
 1. **the switch that cannot be turned off again** (class 1) — the narrowing is removed for every market at once, and
    nothing refuses it once a second market has data;
-2. **neither app repository scans for a committed secret** (class 4), and nothing has been rotated;
-3. **no test uses a shared cache store or a real worker** (class 7), which is the only arrangement in which a cache leak
-   between markets can be observed at all;
+2. **no key has been rotated** (class 4), so one that leaked before the scans existed is still live;
+3. **one test class out of the whole tree uses a shared cache store and a real worker** (class 7), in one process and on the
+   database store: two workers at once, and Redis itself, are still asked by nobody;
 4. **no queued job carries a market of its own** (class 8) — correctness rests on every job reading an order that happens
    to carry one.
 
