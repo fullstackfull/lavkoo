@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**89 criteria hang off a decision: 81 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 49 questions, and every one of those is in the register today.**
+**87 criteria hang off a decision: 79 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 49 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -71,13 +71,12 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
 | | **total** | **87** |
 
-## Criteria this page maps to no question — 2
+## Criteria this page maps to no question — 0
 
 Every criterion above has to be answerable from the register. One here is a criterion whose own words say it waits on a decision
 and which the register does not ask about: read it, and either cite it under a question that already covers it or add the question.
 
-- `i:181` — A marketing send is skipped for a customer with no consent for that store and channel
-- `i:184` — Withdrawing consent stops the next send of the same schedule
+_None._
 
 ## Questions whose phrase is no longer in the register — 0
 

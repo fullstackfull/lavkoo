@@ -127,7 +127,7 @@ as the table above (SAR default at 3.75, rate 100, 100 points):
 
 On a single-currency store the screen therefore promised **3.75 times** what the wallet paid, and it is the helper — the figure the rest of
 the website shows — that matches the payment. The same 3.75 as LF-1, this time between a promise and a payment rather than between two
-payments, which is why it was never visible as a divergence: on a multi-currency store the two agree.
+payments, which is why it was never visible as a divergence: on a multi-currency store the two agree. (Corrected 2026-12-22: the table's last column is the apps' credit. The website credits 0.267 stored units, which is 1 SAR, so there the quote and the credit do not agree: `PointsToWalletFormulaCharacterizationTest`.)
 
 **What was done, and it moves no figure.** The quote now asks `WhatAPointIsWorth::quoteInTheCurrencyInForce()`. Under the shipped default
 `as_each_path_does_today` it reproduces the inline formula to the digit, so nothing a customer reads changes in this commit — pinned by

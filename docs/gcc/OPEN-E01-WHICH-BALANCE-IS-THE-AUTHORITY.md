@@ -141,4 +141,4 @@ longer half and is still ahead.
 
 Not re-asked here, only pointed at: the **double conversion** of E-371 (measured, loses money at a setting the admin field allows — open
 financial decision 1) and **what a refund does to points that would go below zero** (refuse, clamp, or allow and report — E-326). Both are
-pinned by tests that record today's behaviour without endorsing it.
+pinned by tests that record today's behaviour without endorsing it. (2026-12-22: the double conversion is answered by financial decision 12.)
