@@ -651,6 +651,13 @@ platform's decision is a change to what a seller is TOLD, and it belongs with th
 
 ## 2026-12-20 — The owner DELEGATED list C, and the first three money rulings under it
 
+> **The financial series under this delegation skips 8.** It runs 1–7 then 9–11, and no record anywhere in this file is
+> numbered 8: the number was dropped when the records were written. The numbering is NOT corrected, because references to
+> "Financial decision 9", 10 and 11 exist in other documents and renumbering would break them for no gain. **So there are TEN
+> financial decisions here, not eleven.** The whole delegation is reported in
+> [`DELEGATION-OF-LIST-C-REPORT.md`](DELEGATION-OF-LIST-C-REPORT.md).
+
+
 The owner's instruction of 2026-12-20 («قرار المالك — تفويض قرارات القائمة C»): decide list C myself, implement each one's code
 half, record each here with four things, prefer the option least harmful if wrong, ship new behaviour behind a switch that is off,
 leave Saudi behaviour alone, and DECIDE-BUT-NOT-EXECUTE anything needing production data, a live migration, country activation, an
