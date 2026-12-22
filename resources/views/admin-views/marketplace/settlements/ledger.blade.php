@@ -73,9 +73,9 @@
                                         {{ $entry->reference_type }} #{{ $entry->reference_id }}
                                         @if ($entry->description)<br><span class="text-muted">{{ $entry->description }}</span>@endif
                                     </td>
-                                    <td class="text-end text-success">{{ $entry->credit > 0 ? accountMoney($entry->currency, $entry->credit) : '—' }}</td>
-                                    <td class="text-end text-danger">{{ $entry->debit > 0 ? accountMoney($entry->currency, $entry->debit) : '—' }}</td>
-                                    <td class="text-end fw-medium">{{ accountMoney($entry->currency, $ownBalances[$entry->id] ?? $entry->balance_after) }}</td>
+                                    <td class="text-end text-success">{{ $entry->credit > 0 ? accountMoney($currencies[$entry->id], $entry->credit) : '—' }}</td>
+                                    <td class="text-end text-danger">{{ $entry->debit > 0 ? accountMoney($currencies[$entry->id], $entry->debit) : '—' }}</td>
+                                    <td class="text-end fw-medium">{{ accountMoney($currencies[$entry->id], $ownBalances[$entry->id] ?? $entry->balance_after) }}</td>
                                     <td>
                                         <span class="k-badge k-badge--{{ $statusColours[$entry->status] ?? 'secondary' }}">
                                             {{ translate($entry->status) }}

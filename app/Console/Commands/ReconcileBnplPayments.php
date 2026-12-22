@@ -20,7 +20,7 @@ class ReconcileBnplPayments extends Command
 {
     protected $signature = 'payments:reconcile-bnpl {--limit= : Consider at most this many of each kind}';
 
-    protected $description = 'Ask buy-now-pay-later providers about unanswered payments and operations, finish interrupted order releases, and give up the promises of cancelled orders';
+    protected $description = 'Ask buy-now-pay-later providers what became of unanswered requests, build owed orders, release cancelled ones';
 
     public function handle(BnplMode $mode, BnplReconciliation $reconciliation): int
     {

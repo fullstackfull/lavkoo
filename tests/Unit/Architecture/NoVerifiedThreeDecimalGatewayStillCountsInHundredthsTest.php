@@ -105,7 +105,7 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
         // `paystack` WAS HERE with two controllers. The routed one reads the shared arithmetic now. The other, in `app/Packages/PaystackGateway`,
         // was a defective copy of it and was DELETED on 2026-12-04 rather than recorded:
         // `test_the_deleted_second_paystack_controller_has_not_come_back` says why and is the tripwire.
-        'stripe' => ['app/Http/Controllers/Payment_Methods/StripePaymentController.php' => [80, 158]],
+        'stripe' => ['app/Http/Controllers/Payment_Methods/StripePaymentController.php' => [81, 159]],
         // `fatoorah` WAS HERE until 2026-12-04, at `app/Services/MyFatoorah/Money.php:49`, and it was never an outbound amount: MyFatoorah is
         // handed a DECIMAL amount, so no undercharge of a tenth was ever possible on that path. What counted in hundredths was the INVOICE
         // AMOUNT and the ACCEPTANCE COMPARISON -- a basket of 10.234 KWD invoiced as 10.230, and both sides of the check converted to whole

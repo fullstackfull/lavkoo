@@ -1276,13 +1276,15 @@ return [
         //                              each line's and each tax row's are whole minor units and add up, the remainder going to the line that
         //                              lost the most. Cash at the figure the till shows is accepted and recorded as paid in full. A tax
         //                              switched off by the admin is no longer charged at the panel tills, as the checkout never charged it.
+        //                              A counter sale's receipt and invoice print the order's own amount as the total, and no longer the sum
+        //                              of its unrounded parts.
         //
         // The places are two, and three for a dinar or an Omani rial only where that market sells in its own currency AND
         // `wallet.debit_in_the_markets_minor_unit` above is on -- the checkout's rule, asked in the market of the goods on the counter.
         //
         // It ships on the default because the other reading moves what a Saudi till charges by up to a halala a sale. Sales already recorded
-        // are never touched by either. To reverse: GCC_HOW_A_TILL_COUNTS_A_SALE=as_each_till_does_today. An unrecognised value is read as the
-        // default.
+        // are never rewritten by either; only the total printed on their papers follows the setting. To reverse:
+        // GCC_HOW_A_TILL_COUNTS_A_SALE=as_each_till_does_today. An unrecognised value is read as the default.
         'how_a_till_counts_a_sale' => env(
             'GCC_HOW_A_TILL_COUNTS_A_SALE',
             App\Services\Pos\HowATillCountsASale::AS_EACH_TILL_DOES_TODAY,

@@ -108,6 +108,23 @@ class ASellersStatementAddsUpToTheLastFilsTest extends TestCase
         $this->assertEquals(135, $summary['range']['net']);
     }
 
+    /**
+     * The ledger once labelled its entries with the money the customer was browsing in, over an amount in the store's own. The commission of the sale names
+     * the store's, and a seller who has none in dinars holds no dinars.
+     */
+    public function test_an_old_label_over_riyals_is_read_as_the_riyals_they_are(): void
+    {
+        $this->earn('SAR', ...self::A_SALE_IN_RIYALS);
+        DB::table('vendor_ledger_entries')->update(['currency' => 'KWD']);
+
+        ['summary' => $summary, 'entries' => $entries] = $this->statement();
+
+        $this->assertSame('SAR', $summary['currency']);
+        $this->assertEquals(['entries' => 2, 'credits' => 100.55, 'debits' => 7.54, 'net' => 93.01], $summary['range']);
+        $this->assertEquals(93.01, $summary['buckets']['balance']);
+        $this->assertEquals([93.01, 100.55], array_column($entries, 'balance_after'));
+    }
+
     public function test_a_shop_with_nothing_on_its_account_has_a_statement_of_zeros(): void
     {
         $summary = $this->statement()['summary'];
@@ -216,10 +233,11 @@ class ASellersStatementAddsUpToTheLastFilsTest extends TestCase
         $this->assertSame(['0', '7.54', '93.01', 'SAR'], [...array_slice($chargeInRiyals, 4, 3), $chargeInRiyals[10]]);
     }
 
-    /** The earning of one sale and the commission charged on it, as the ledger writes them. */
+    /** One sale as the checkout leaves it: the record of its commission, and the earning and the charge as the ledger writes them. */
     private function earn(string $currency, float $sale, float $commission): void
     {
         $line = ++$this->lines;
+        $this->recordTheCommissionOf(self::SELLER, orderId: $line, orderLine: $line, currency: $currency, sale: $sale, commission: $commission);
 
         foreach ([[VendorLedgerEntry::TYPE_ORDER_EARNING, $sale, 0.0], [VendorLedgerEntry::TYPE_COMMISSION_CHARGE, 0.0, $commission]] as [$type, $credit, $debit]) {
             app(VendorLedger::class)->record(

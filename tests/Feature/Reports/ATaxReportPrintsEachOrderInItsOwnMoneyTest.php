@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Reports;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsTaxReportWorld;
 use Tests\TestCase;
 
@@ -11,8 +12,9 @@ use Tests\TestCase;
  * A company files these reports with a tax authority, and the row of a Kuwaiti order read 6.17 riyals of tax where 1.646 dinars had been
  * charged: each cell multiplied the stored amount by the rate of the panel's own currency and put that currency's sign after it.
  *
- * No setting decides what a cell of ONE order prints, and none is on here. How a total over several currencies prints is the question of
- * {@see ATaxReportTotalsEachCurrencyOnItsOwnTest}, so the totals above each table are left out of the lists below.
+ * No setting decides what a cell of ONE order prints: the lists below are the same on either reading of the one that decides a total over
+ * several currencies. What the totals above each table print is the question of {@see ATaxReportTotalsEachCurrencyOnItsOwnTest}, so they are
+ * left out here.
  *
  * The riyal orders beside the dinar ones are the Saudi orders of today. They record no currency, and print what they printed.
  */
@@ -21,9 +23,11 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
     use BuildsTaxReportWorld;
 
     /** What the platform earned on each order, the tax on it and what each rate came to. The in-house order owes no commission. */
-    public function test_the_orders_behind_an_income_of_the_platform(): void
+    #[DataProvider('readings')]
+    public function test_the_orders_behind_an_income_of_the_platform(string $reading): void
     {
         $this->sellInBothCurrencies();
+        $this->printEachTotal($reading);
 
         $this->assertSame([
             ['9.876KD', '0.555KD', '0.111KD', '0.083KD', '0.028KD'],
@@ -48,9 +52,11 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
     }
 
     /** The amount of each order, its tax and the taxes that make it up: the administrator's screen, and the vendor's with its side panels. */
-    public function test_the_orders_behind_a_vendors_tax(): void
+    #[DataProvider('readings')]
+    public function test_the_orders_behind_a_vendors_tax(string $reading): void
     {
         $this->sellInBothCurrencies();
+        $this->printEachTotal($reading);
         $rows = [
             '12.619KD', '1.646KD', '1.234KD', '0.412KD',
             '216.66SR', '30.18SR', '26.43SR', '3.75SR',
@@ -67,9 +73,11 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
     }
 
     /** Both formats of every sheet that has a row for an order print what the screens print. */
-    public function test_the_sheets_of_those_orders(): void
+    #[DataProvider('readings')]
+    public function test_the_sheets_of_those_orders(string $reading): void
     {
         $this->sellInBothCurrencies();
+        $this->printEachTotal($reading);
         $behindTheCommissions = 'tax-details-report-export?source=admin_commission&' . self::EVERY_SOURCE;
         $behindTheDeliveryCharges = 'tax-details-report-export?source=delivery_charge&' . self::EACH_SOURCE;
 

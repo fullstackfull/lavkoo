@@ -162,7 +162,10 @@ class WhatNeverCameBackIsAskedAboutTest extends TestCase
     public static function whatBecameOfACapture(): array
     {
         return [
-            'it was done' => [new BnplProviderOutcome(status: AttemptStatus::Captured, providerReference: 'cap-9'), BnplAttemptOperation::SUCCEEDED, '60.000', '40.000'],
+            'it was done' => [
+                new BnplProviderOutcome(status: AttemptStatus::Captured, providerReference: 'cap-9'),
+                BnplAttemptOperation::SUCCEEDED, '60.000', '40.000',
+            ],
             'it was refused' => [BnplProviderOutcome::failed('declined', 'No.'), BnplAttemptOperation::FAILED, '0.000', '100.000'],
             'nobody can say yet' => [new BnplProviderOutcome(status: AttemptStatus::Pending), BnplAttemptOperation::REQUESTED, '0.000', '40.000'],
         ];

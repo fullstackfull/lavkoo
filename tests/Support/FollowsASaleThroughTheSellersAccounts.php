@@ -275,7 +275,8 @@ trait FollowsASaleThroughTheSellersAccounts
         $recorded = DB::table('order_item_commissions')->where('order_id', $order->id)->sole();
         [$debit, $credit] = DB::table('vendor_ledger_entries')->where('reference_type', 'refund_order_details')->orderBy('id')->get()->all();
         $statement = array_reverse($this->sellerApp('get', 'seller-center/statement')->assertOk()->json('entries'));
-        $return = $this->sellerApp('get', 'seller-center/returns/' . DB::table('return_shipments')->where('order_details_id', $line->id)->value('id'))->assertOk()->json('ledger');
+        $returnId = DB::table('return_shipments')->where('order_details_id', $line->id)->value('id');
+        $return = $this->sellerApp('get', 'seller-center/returns/' . $returnId)->assertOk()->json('ledger');
 
         return $this->asAmounts([
             'the ledger' => ['sale' => $debit->debit, 'commission' => $credit->credit, 'left' => $credit->balance_after],

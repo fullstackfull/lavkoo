@@ -62,11 +62,14 @@ class VendorTaxReportController extends Controller
                 return $query->where('shop_id', $request['shop_id']);
             })
             ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
-                return $query->whereHas('shop', function ($query) use ($request) {
-                    return $query->where('name', 'like', "%{$request['search']}%")
-                        ->orWhere('contact', 'like', "%{$request['search']}%");
-                })->orWhereHas('orderTaxes', function ($query) use ($request) {
-                    return $query->where('tax_name', 'like', "%{$request['search']}%");
+                // In brackets of its own: an OR beside the shop, the status and the period would answer rows of every one of them.
+                return $query->where(function ($query) use ($request) {
+                    return $query->whereHas('shop', function ($query) use ($request) {
+                        return $query->where('name', 'like', "%{$request['search']}%")
+                            ->orWhere('contact', 'like', "%{$request['search']}%");
+                    })->orWhereHas('orderTaxes', function ($query) use ($request) {
+                        return $query->where('tax_name', 'like', "%{$request['search']}%");
+                    });
                 });
             })
             ->when(!empty($startDate) && !empty($endDate), function ($query) use ($startDate, $endDate) {
@@ -181,10 +184,13 @@ class VendorTaxReportController extends Controller
                 return $query->where('shop_id', $request['shop_id']);
             })
             ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
-                return $query->whereHas('order', function ($query) use ($request) {
-                    return $query->where('id', 'like', "%{$request['search']}%");
-                })->orWhereHas('orderTaxes', function ($query) use ($request) {
-                    return $query->where('tax_name', 'like', "%{$request['search']}%");
+                // In brackets of its own: an OR beside the shop, the status and the period would answer rows of every one of them.
+                return $query->where(function ($query) use ($request) {
+                    return $query->whereHas('order', function ($query) use ($request) {
+                        return $query->where('id', 'like', "%{$request['search']}%");
+                    })->orWhereHas('orderTaxes', function ($query) use ($request) {
+                        return $query->where('tax_name', 'like', "%{$request['search']}%");
+                    });
                 });
             })
             ->when(!empty($startDate) && !empty($endDate), function ($query) use ($startDate, $endDate) {

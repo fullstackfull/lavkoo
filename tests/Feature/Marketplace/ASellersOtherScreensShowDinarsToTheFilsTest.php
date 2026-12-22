@@ -70,17 +70,19 @@ class ASellersOtherScreensShowDinarsToTheFilsTest extends TestCase
         ], $worth);
     }
 
-    /** @return iterable<string, array{string, float, float, float}> */
+    /** @return iterable<string, array{0: string, 1: float, 2: float, 3: float, 4?: string}> */
     public static function accountsOfOneCurrency(): iterable
     {
         yield 'dinars' => ['KWD', 12.22, 0.917, 11.303];
         yield 'riyals' => ['SAR', 98.4, 7.38, 91.02];
+        yield 'riyals the ledger once labelled with the dinars their customer was browsing in' => ['SAR', 98.4, 7.38, 91.02, 'KWD'];
     }
 
     #[DataProvider('accountsOfOneCurrency')]
-    public function test_an_account_is_briefed_in_the_money_it_is_in(string $currency, float $sale, float $commission, float $net): void
+    public function test_an_account_is_briefed_in_the_money_it_is_in(string $currency, float $sale, float $commission, float $net, ?string $label = null): void
     {
         $this->earn(currency: $currency, sale: $sale, commission: $commission);
+        DB::table('vendor_ledger_entries')->update(['currency' => $label ?? $currency]);
 
         $this->assertEquals(
             ['currency' => $currency, 'pending' => 0, 'withdrawable' => $net],
@@ -131,8 +133,14 @@ class ASellersOtherScreensShowDinarsToTheFilsTest extends TestCase
      */
     public static function marketsASellerWorksIn(): iterable
     {
-        yield 'Kuwait' => ['KW', ['unit_price' => 12.345, 'discount_per_unit' => 0.125, 'gross' => 24.69, 'commissionable_amount' => 24.44, 'commission_amount' => 1.833, 'seller_receives' => 22.607]];
-        yield 'none' => [null, ['unit_price' => 12.35, 'discount_per_unit' => 0.13, 'gross' => 24.69, 'commissionable_amount' => 24.44, 'commission_amount' => 1.83, 'seller_receives' => 22.61]];
+        yield 'Kuwait' => ['KW', [
+            'unit_price' => 12.345, 'discount_per_unit' => 0.125, 'gross' => 24.69,
+            'commissionable_amount' => 24.44, 'commission_amount' => 1.833, 'seller_receives' => 22.607,
+        ]];
+        yield 'none' => [null, [
+            'unit_price' => 12.35, 'discount_per_unit' => 0.13, 'gross' => 24.69,
+            'commissionable_amount' => 24.44, 'commission_amount' => 1.83, 'seller_receives' => 22.61,
+        ]];
     }
 
     /** @param array<string, float> $preview */
@@ -153,10 +161,14 @@ class ASellersOtherScreensShowDinarsToTheFilsTest extends TestCase
         $this->assertEquals($preview, array_intersect_key($answer, $preview));
     }
 
-    /** The earning of one sale and its commission, both of them past the days a return may take. */
+    /** One sale as the checkout leaves it, past the days a return may take: the record of its commission, its earning and the charge. */
     private function earn(?string $currency, float $sale, float $commission): void
     {
-        foreach ([[VendorLedgerEntry::TYPE_ORDER_EARNING, $sale, 0.0], [VendorLedgerEntry::TYPE_COMMISSION_CHARGE, 0.0, $commission]] as [$type, $credit, $debit]) {
+        $this->recordTheCommissionOf(self::SELLER, orderId: 1, orderLine: 1, currency: $currency, sale: $sale, commission: $commission);
+
+        $entries = [[VendorLedgerEntry::TYPE_ORDER_EARNING, $sale, 0.0], [VendorLedgerEntry::TYPE_COMMISSION_CHARGE, 0.0, $commission]];
+
+        foreach ($entries as [$type, $credit, $debit]) {
             app(VendorLedger::class)->record(
                 sellerId: self::SELLER,
                 entryType: $type,

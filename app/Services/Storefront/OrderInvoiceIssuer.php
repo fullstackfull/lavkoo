@@ -13,19 +13,14 @@ namespace App\Services\Storefront;
  */
 final class OrderInvoiceIssuer
 {
-    /** The facts of the frozen company that an invoice prints, in print order: key of the record, translation key of its label (none for a plain line). */
-    private const PRINTED_FACTS = [
-        'legal_name' => null,
-        'address' => null,
-        'tax_registration_number' => 'tax_registration_number',
-        'commercial_registration_number' => 'commercial_registration_number',
-    ];
+    /** The facts of the frozen company that an invoice prints, in print order. */
+    private const PRINTED_FACTS = ['legal_name', 'address', 'tax_registration_number', 'commercial_registration_number'];
 
     /**
      * The lines of the issuer block of an invoice, or null when the invoice prints the shop's own settings.
      *
      * @param mixed $order a model, an array or an object that may carry the frozen copy as `entity_snapshot` (JSON text or already decoded)
-     * @return list<array{label: ?string, value: string}>|null label is a translation key, null for a line with no label
+     * @return list<array{label: ?string, value: string}>|null label is what is printed before the value, in the reader's language: null for a plain line
      */
     public static function lines(mixed $order): ?array
     {
@@ -41,11 +36,11 @@ final class OrderInvoiceIssuer
 
         $lines = [];
 
-        foreach (self::PRINTED_FACTS as $fact => $label) {
+        foreach (self::PRINTED_FACTS as $fact) {
             $value = self::printable($record[$fact] ?? null);
 
             if ($value !== null) {
-                $lines[] = ['label' => $label, 'value' => $value];
+                $lines[] = ['label' => self::labelOf(fact: $fact), 'value' => $value];
             }
         }
 
@@ -74,6 +69,15 @@ final class OrderInvoiceIssuer
         }
 
         return self::printable($record['trade_name'] ?? null) ?? self::printable($record['legal_name'] ?? null);
+    }
+
+    private static function labelOf(string $fact): ?string
+    {
+        return match ($fact) {
+            'tax_registration_number' => translate('tax_registration_number'),
+            'commercial_registration_number' => translate('commercial_registration_number'),
+            default => null,
+        };
     }
 
     /** @return array<string, mixed>|null */

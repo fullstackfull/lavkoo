@@ -46,8 +46,9 @@ final class WhatACancellationGaveBack
      */
     public function forTheOrderHeld(int|string $orderId): ?float
     {
-        $order = DB::table('orders')->where('id', $orderId)->lockForUpdate()->first(['id', 'customer_id']);
+        $order = DB::table('orders')->where('id', $orderId)->lockForUpdate()->first(['id', 'customer_id', 'is_guest']);
 
-        return $order === null ? null : $this->forOrder((array) $order);
+        // The number of a guest is not the number of a customer, and only a customer has a wallet.
+        return $order === null || $order->is_guest ? null : $this->forOrder((array) $order);
     }
 }

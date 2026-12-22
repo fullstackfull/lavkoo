@@ -202,8 +202,8 @@ class ReconciliationService
      * Every commission snapshot has a matching ledger `commission_charge`. At order time each line
      * writes both, so the totals must agree; a divergence means a charge was recorded without its
      * snapshot or vice versa. Each currency is compared with itself, because a sum of riyals and dinars
-     * is no commission anybody charged and hides one that is short of its own. A snapshot is in the money of
-     * its order, and a charge in the money its entry names: a dinar charged as a riyal is out of both.
+     * is no commission anybody charged and hides one that is short of its own: a dinar charged as a riyal is
+     * out of both.
      */
     public function commissionSnapshotVsLedger(): array
     {
@@ -212,16 +212,13 @@ class ReconciliationService
 
         if (Schema::hasTable('order_item_commissions') && Schema::hasTable('vendor_ledger_entries')) {
             $checked = 1;
-            $snapshots = $this->sumByCurrency(
-                query: OrderItemCommission::query()->leftJoin('orders', 'orders.id', '=', 'order_item_commissions.order_id'),
-                amount: 'order_item_commissions.commission_amount',
-                currency: Schema::hasColumn('orders', SellerRevenueCurrency::CURRENCY_COLUMN) ? 'orders.' . SellerRevenueCurrency::CURRENCY_COLUMN : 'NULL',
-            );
-            $charges = $this->sumByCurrency(
+            $recorded = $this->sumsPerSeller(query: OrderItemCommission::query(), amount: 'commission_amount');
+            $charged = $this->sumsPerSeller(
                 query: VendorLedgerEntry::where('entry_type', VendorLedgerEntry::TYPE_COMMISSION_CHARGE),
                 amount: 'debit',
-                currency: 'currency',
             );
+            $snapshots = $this->totalsByCurrency(perSeller: $recorded, soldIn: $recorded);
+            $charges = $this->totalsByCurrency(perSeller: $charged, soldIn: $recorded);
             $codes = array_keys($snapshots + $charges);
 
             foreach ($codes as $code) {
@@ -304,17 +301,43 @@ class ReconciliationService
             : null;
     }
 
-    /** @return array<string, float> one column added up within each currency, a row that names none read as the store's own */
-    private function sumByCurrency(Builder $query, string $amount, string $currency): array
+    /** @return array<string, array<string, float>> one column added up for each seller, within each currency its rows name */
+    private function sumsPerSeller(Builder $query, string $amount): array
     {
+        $rows = $query->selectRaw("seller_is, seller_id, currency, SUM({$amount}) as total")->groupBy('seller_is', 'seller_id', 'currency')->get();
+        $codes = $this->currencies->codesOf($rows->pluck('currency'));
         $sums = [];
 
-        foreach ($query->selectRaw("{$currency} as code, SUM({$amount}) as total")->groupByRaw($currency)->get() as $row) {
-            $code = $this->currencies->codeOf($row->code);
-            $sums[$code] = ($sums[$code] ?? 0.0) + (float) $row->total;
+        foreach ($rows as $row) {
+            $seller = $row->seller_is . '/' . $row->seller_id;
+            $code = $codes[(string) $row->currency];
+            $sums[$seller][$code] = ($sums[$seller][$code] ?? 0.0) + (float) $row->total;
         }
 
         return $sums;
+    }
+
+    /**
+     * The same added up over every seller. A currency the seller has no commission in is an old label over the store's own money, as the ledger reads
+     * one (VendorLedger::currenciesOf()).
+     *
+     * @param  array<string, array<string, float>>  $perSeller
+     * @param  array<string, array<string, float>>  $soldIn
+     * @return array<string, float>
+     */
+    private function totalsByCurrency(array $perSeller, array $soldIn): array
+    {
+        $storesOwn = $this->currencies->codeOf(null);
+        $totals = [];
+
+        foreach ($perSeller as $seller => $sums) {
+            foreach ($sums as $named => $sum) {
+                $code = isset($soldIn[$seller][$named]) ? $named : $storesOwn;
+                $totals[$code] = ($totals[$code] ?? 0.0) + $sum;
+            }
+        }
+
+        return $totals;
     }
 
     /** True when every check reconciles. */

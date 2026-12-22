@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\Marketplace\InventoryAdjustmentController;
 use App\Http\Controllers\Admin\Marketplace\PaymentRoutingController;
 use App\Http\Controllers\Admin\Marketplace\PayoutController;
 use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
+use App\Http\Controllers\Admin\Marketplace\ReconciliationController;
 use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
 use App\Http\Controllers\Admin\Marketplace\SellerScorecardController;
 use App\Http\Controllers\Admin\Marketplace\SettlementController;
@@ -65,7 +66,7 @@ use Illuminate\Support\Facades\Schema;
  *                            product -- and a rule naming NO market hides or prefers a gateway in all six, so it is refused for the same
  *                            reason the global commission rule is
  *
- * Why three screens of this slice are `unavailable` rather than narrowed, which is a decision and not an omission:
+ * Why four screens of this slice are `unavailable` rather than narrowed, which is a decision and not an omission:
  *
  *  - the SELLER SCORECARD counts a seller's orders, refunds, reviews and strikes through `SellerScorecardService`, which reads them with
  *    the QUERY BUILDER (`DB::table('orders')`), so no scope reaches them; and the tier it derives is a figure about the seller on the whole
@@ -75,6 +76,7 @@ use Illuminate\Support\Facades\Schema;
  *    market (E-17.2 ships off), so a settlement cannot be split by country at all; and the two platform controls on that page -- the
  *    approver-is-not-the-payer separation of duties and the payment terms the marketplace promises its sellers -- change what happens in
  *    every market;
+ *  - the RECONCILIATION checks those same books, every seller of every market together, and names each seller whose figures disagree;
  *  - a BRAND decision crosses every market by construction: approving an ownership claim says who may sell under that brand everywhere,
  *    and the exposure counts beside it are platform totals read with the query builder.
  *
@@ -202,9 +204,12 @@ final class StaffMarketplaceRoutes
             'update' => ['payment_routing.route:id', 'payment_routing.posted'],
             'destroy' => ['payment_routing.route:id'],
         ],
-        // The three screens of the slice that cannot be told apart by country: see the note at the head of this file. Each action is named
+        // The four screens of the slice that cannot be told apart by country: see the note at the head of this file. Each action is named
         // rather than the controller, so that an action added to one of them has no rule and is refused until somebody decides what it is.
         SellerScorecardController::class => [
+            'index' => ['unavailable'],
+        ],
+        ReconciliationController::class => [
             'index' => ['unavailable'],
         ],
         SettlementController::class => [

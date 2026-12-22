@@ -7,7 +7,7 @@ use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use Closure;
-use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -38,11 +38,6 @@ abstract class SellerAppTillTestCase extends PosTillTestCase
 
     /** The code of the one coupon a test makes ({@see makeTheShopsCoupon()}). */
     protected const COUPON = 'SHOPSOWN';
-
-    /** What a sale writes to: the key that claims it, the shelf, the order with its lines and taxes, the balance and its ledger. */
-    private const TABLES_OF_A_SALE = [
-        'pos_sale_idempotency_keys', 'products', 'orders', 'order_details', 'order_taxes', 'users', 'wallet_transactions',
-    ];
 
     /** The two kinds of row a tax can hang on, for a platform that taxes by product or by category. */
     private const TAXABLE_TYPES = ['App\Models\Product', 'App\Models\Category'];
@@ -161,24 +156,18 @@ abstract class SellerAppTillTestCase extends PosTillTestCase
     }
 
     /**
-     * The tables of a sale a request wrote to, whatever became of them. The wallet's own writer refuses a short balance with the answer a till's
-     * check gives, once the goods are locked, so a refusal that began to write is the writer's and says nothing about what the till measured the
-     * balance against.
-     *
-     * @return list<string>
+     * Whether a request began to write a sale, whatever became of it. The wallet's own writer refuses a short balance with the answer a till's
+     * check gives, once the sale is under way, so only a refusal that began nothing says what the till measured the balance against.
      */
-    protected function tablesOfASaleWrittenBy(Closure $request): array
+    protected function beginsASale(Closure $request): bool
     {
-        $write = '/^\s*(?:insert into|update|delete from) ["`](' . implode('|', self::TABLES_OF_A_SALE) . ')["`]/i';
-        $written = [];
-        DB::listen(static function (QueryExecuted $query) use ($write, &$written): void {
-            if (preg_match($write, $query->sql, $match) === 1) {
-                $written[] = $match[1];
-            }
+        $hasBegun = false;
+        DB::connection()->getEventDispatcher()->listen(TransactionBeginning::class, static function () use (&$hasBegun): void {
+            $hasBegun = true;
         });
         $request();
 
-        return $written;
+        return $hasBegun;
     }
 
     // ---- the platform the sale is made on ------------------------------------------------------------------------------

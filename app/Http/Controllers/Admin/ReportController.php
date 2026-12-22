@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View as PageView;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -32,6 +33,14 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
 {
+    /**
+     * The currency code a row records, as the bytes it is written in, and the empty string for a row that records none.
+     *
+     * Bytes, because engines do not agree about letters: one takes an accented letter or a trailing blank for the plain code where another
+     * does not, and neither trims all that PHP trims. The bytes are the same on every engine, so {@see earningReportCurrencies()} is the
+     * one place that reads a code.
+     */
+    private const RECORDED_CURRENCY = "HEX(COALESCE(currency_code, ''))";
 
     public function __construct(
         private readonly EarningReportsService $earningReportsService,
@@ -147,7 +156,8 @@ class ReportController extends Controller
     }
 
     /**
-     * @param array{code: string|null, rate: float|null}|null $earningCurrency ONE currency's payments, or every one of them together.
+     * @param array{code: string|null, rate: float|null, spellings: list<string>}|null $earningCurrency ONE currency's payments, or every one
+     *                                                                                                 of them together.
      */
     public function getAdminEarningPaymentFormattedData(object|array $request, ?array $earningCurrency = null): array
     {
@@ -1303,8 +1313,8 @@ class ReportController extends Controller
     private function earningReportSeparatesCurrencies(): bool
     {
         return Schema::hasColumns('orders', ['currency_code', 'currency_rate'])
-            && Schema::hasColumn('order_transactions', 'currency_code')
-            && Schema::hasColumn('refund_transactions', 'currency_code');
+            && Schema::hasColumns('order_transactions', ['currency_code', 'currency_rate'])
+            && Schema::hasColumns('refund_transactions', ['currency_code', 'currency_rate']);
     }
 
     /**
@@ -1314,14 +1324,14 @@ class ReportController extends Controller
      * bucketed in PHP by a period label, and that bucketing is written out five date branches deep. One pass per currency leaves every
      * figure's arithmetic exactly where it is, which is the safe way to split a money report that was never built to be split.
      *
-     * Only `currency_code` is narrowed on, because that is the one column all three tables carry: the rate is read from the orders
-     * themselves and decides nothing but how the figure is PRINTED. A pair whose code is null is the group of rows that record no
-     * currency -- history from before the backfill -- which stays its own line rather than being claimed for a currency nobody recorded.
+     * Only `currency_code` is narrowed on: the rate decides nothing but how the figure is PRINTED. A pass whose code is null is the group
+     * of rows that record no currency -- history from before the backfill -- which stays its own line rather than being claimed for a
+     * currency nobody recorded.
      *
-     * The recorded code is read the way {@see earningReportCurrencies()} reads it, trimmed and in capitals, so that every row belongs to
-     * one of the passes that method offers whatever engine compares the two.
+     * A pass names the spellings {@see earningReportCurrencies()} found its currency recorded in, and a row is in it by one of those and by
+     * nothing else, so every row of the period is in exactly one pass whatever its spelling and whatever engine compares the two.
      *
-     * @param array{code: string|null, rate: float|null}|null $earningCurrency
+     * @param array{code: string|null, rate: float|null, spellings: list<string>}|null $earningCurrency
      */
     private function inEarningCurrency(Builder $query, ?array $earningCurrency): Builder
     {
@@ -1329,7 +1339,7 @@ class ReportController extends Controller
             return $query;
         }
 
-        return $query->whereRaw("UPPER(TRIM(COALESCE(currency_code, ''))) = ?", [(string) ($earningCurrency['code'] ?? '')]);
+        return $query->whereIn(DB::raw(self::RECORDED_CURRENCY), $earningCurrency['spellings']);
     }
 
     /**
@@ -1358,7 +1368,7 @@ class ReportController extends Controller
      *
      * A window in which nothing records a currency reads exactly as it always has, which is every window of today's platform.
      *
-     * @return list<array{code: string|null, rate: float|null}|null>
+     * @return list<array{code: string|null, rate: float|null, spellings: list<string>}|null>
      */
     private function earningReportCurrencies(mixed $dateType, mixed $from, mixed $to): array
     {
@@ -1366,37 +1376,43 @@ class ReportController extends Controller
             return [null];
         }
 
-        $inThePeriod = fn (Builder $rows): Builder => $this->inEarningPeriod(query: $rows, dateType: $dateType, from: $from, to: $to);
-        $codes = collect();
+        $recorded = collect([Order::query(), OrderTransaction::query(), RefundTransaction::query()])
+            ->flatMap(fn (Builder $rows): Collection => $this->inEarningPeriod(query: $rows, dateType: $dateType, from: $from, to: $to)
+                ->toBase()->selectRaw(self::RECORDED_CURRENCY . ' as spelling, currency_rate')->distinct()->get())
+            ->groupBy(static fn (object $row): string => strtoupper(trim((string) hex2bin($row->spelling))));
 
-        foreach ([Order::query(), OrderTransaction::query(), RefundTransaction::query()] as $table) {
-            $codes = $codes->merge($inThePeriod($table)->distinct()->pluck('currency_code'));
-        }
-
-        $codes = $codes
-            ->map(static fn (mixed $code): ?string => is_string($code) && trim($code) !== '' ? strtoupper(trim($code)) : null)
-            ->unique()
-            // A TOTAL order, so one window's lines come out in the same order from one read to the next: no engine promises
-            // an order for a DISTINCT, and a table whose rows move between two reads of the same figures cannot be checked.
-            // The currencies that are recorded, alphabetically, and then the group that records none, which is history.
-            ->sort(static fn (?string $first, ?string $second): int => [$first === null, (string) $first] <=> [$second === null, (string) $second])
-            ->values();
-
-        if ($codes->filter(static fn (?string $code): bool => $code !== null)->isEmpty()) {
+        if ($recorded->keys()->every(static fn (int|string $code): bool => $code === '')) {
             return [null];
         }
 
-        return $codes
-            ->map(fn (?string $code): array => ['code' => $code, 'rate' => $code === null ? null : $this->earningRateOf(code: $code, orders: $inThePeriod(Order::query()))])
+        return $recorded
+            // A TOTAL order, so one window's lines come out in the same order from one read to the next: no engine promises
+            // an order for a DISTINCT, and a table whose rows move between two reads of the same figures cannot be checked.
+            // The currencies that are recorded, alphabetically, and then the group that records none, which is history.
+            ->sortKeysUsing(
+                static fn (int|string $first, int|string $second): int => [$first === '', (string) $first] <=> [$second === '', (string) $second],
+            )
+            ->map(fn (Collection $rows, int|string $code): array => [
+                'code' => $code === '' ? null : (string) $code,
+                'rate' => $code === '' ? null : $this->earningRateOf(recorded: $rows->pluck('currency_rate')),
+                'spellings' => $rows->pluck('spelling')->unique()->values()->all(),
+            ])
+            ->values()
             ->all();
     }
 
-    /** The one rate the period's orders record for this currency, or null when they do not agree on one: a figure is never re-scaled by a guess. */
-    private function earningRateOf(string $code, Builder $orders): ?float
+    /**
+     * The one rate the period's rows record for this currency, or null when they do not agree on one: a figure is never re-scaled by a guess.
+     *
+     * Of all three tables, as the list of currencies is: one that is in the period only through a tax or a refund row is still that money.
+     *
+     * @param Collection<int, mixed> $recorded
+     */
+    private function earningRateOf(Collection $recorded): ?float
     {
-        $rates = $this->inEarningCurrency($orders, ['code' => $code, 'rate' => null])->distinct()->pluck('currency_rate');
+        $rates = $recorded->map(static fn (mixed $rate): ?float => is_numeric($rate) ? (float) $rate : null)->unique(strict: true);
 
-        return $rates->count() === 1 && is_numeric($rates->first()) ? (float) $rates->first() : null;
+        return $rates->count() === 1 ? $rates->first() : null;
     }
 
     /**

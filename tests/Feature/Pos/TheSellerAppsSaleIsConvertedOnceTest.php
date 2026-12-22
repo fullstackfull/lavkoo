@@ -45,19 +45,19 @@ class TheSellerAppsSaleIsConvertedOnceTest extends SellerAppTillTestCase
         DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => $balance]);
 
         $answer = null;
-        $written = $this->tablesOfASaleWrittenBy(function () use (&$answer): void {
+        $wasBegun = $this->beginsASale(function () use (&$answer): void {
             $answer = $this->sellInTheApp([$this->lineOf(self::PRODUCT)], idempotencyKey: 'one-sale')->assertOk();
         });
 
         if ($isEnough) {
             $this->assertNotNull($answer->json('order_id'));
-            $this->assertContains('wallet_transactions', $written);
+            $this->assertTrue($wasBegun);
             $this->assertSame(0.0, $this->walletBalance());
 
             return;
         }
         $this->assertTrue($answer->json('need_balance'));
-        $this->assertSame([], $written, 'the sale was begun before its balance was judged');
+        $this->assertFalse($wasBegun, 'the sale was begun before its balance was judged');
         $this->assertNothingWasSold();
         $this->assertSame($balance, $this->walletBalance());
     }

@@ -91,7 +91,7 @@ class SellerStatementController extends Controller
                 translate('date'), translate('type'), translate('description'), translate('order'),
                 translate('credit'), translate('debit'), translate('balance'), translate('status'),
                 translate('payout'), translate('settlement'),
-                ...($namesTheCurrency ? [translate('currency')] : []),
+                ...($namesTheCurrency ? [translate('Currency')] : []),
             ]);
 
             foreach ($rows as $row) {

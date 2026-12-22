@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\OrderItemCommission;
 use App\Models\VendorLedgerEntry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -205,6 +206,63 @@ class VendorLedger
         }
 
         return $buckets;
+    }
+
+    /**
+     * What a seller's account holds in each currency its money is in: `balancesByCurrency()`, with every label read by `currenciesOf()`.
+     *
+     * A payout is drawn on this and the panels print it: a payout has to name its currency, and a panel that printed riyals under two labels as one
+     * sum was right. The seller app goes on refusing a sum over two labels, whatever they are, because no figure is better than a wrong one.
+     *
+     * @return array<string, array{pending: float, available: float, reserved: float, paid: float, balance: float, withdrawable: float}>
+     */
+    public function account(int|string $sellerId, string $sellerIs = 'seller'): array
+    {
+        $labelled = $this->balancesByCurrency(sellerId: $sellerId, sellerIs: $sellerIs);
+        $currencies = $this->currenciesOf(labels: array_keys($labelled), sellerId: $sellerId, sellerIs: $sellerIs);
+        $account = [];
+
+        foreach ($labelled as $label => $buckets) {
+            foreach ($buckets as $bucket => $amount) {
+                $held = $account[$currencies[$label]][$bucket] ?? 0.0;
+                $account[$currencies[$label]][$bucket] = round($held + $amount, 4);
+            }
+        }
+
+        ksort($account);
+
+        return $account;
+    }
+
+    /**
+     * The currency the money under each label of a seller's entries is in: the one it names, or the store's own when it names none.
+     *
+     * A label is believed when the seller has a commission in that currency, because one is recorded beside every sale. The ledger once stamped
+     * its entries with the currency the customer was browsing in, over an amount in the store's own (baseCurrency()), and such entries may still
+     * stand: riyals paid out as the dollars on their label would be nearly four times what is owed.
+     *
+     * @param  iterable<string|null>  $labels
+     * @return array<string, string>  the label, an empty string for none => the code
+     */
+    public function currenciesOf(iterable $labels, int|string $sellerId, string $sellerIs = 'seller'): array
+    {
+        $own = (string) $this->baseCurrency();
+        $codes = [];
+
+        foreach ($labels as $label) {
+            $named = $this->currencyCode(label: $label);
+            $isAnotherCurrency = !in_array($named, ['', $this->currencyCode(label: $own)], true)
+                && $this->hasSoldIn(currency: $named, sellerId: $sellerId, sellerIs: $sellerIs);
+            $codes[(string) $label] = $isAnotherCurrency ? $named : $own;
+        }
+
+        return $codes;
+    }
+
+    private function hasSoldIn(string $currency, int|string $sellerId, string $sellerIs): bool
+    {
+        return Schema::hasTable('order_item_commissions')
+            && OrderItemCommission::where(['seller_id' => $sellerId, 'seller_is' => $sellerIs, 'currency' => $currency])->exists();
     }
 
     /**
@@ -432,7 +490,7 @@ class VendorLedger
      */
     public function currencyOfSeller(int|string $sellerId, string $sellerIs = 'seller'): ?string
     {
-        $currencies = array_keys($this->balancesByCurrency(sellerId: $sellerId, sellerIs: $sellerIs));
+        $currencies = array_keys($this->account(sellerId: $sellerId, sellerIs: $sellerIs));
 
         return count($currencies) === 1 && $currencies[0] !== '' ? (string) $currencies[0] : null;
     }

@@ -143,17 +143,18 @@ class StaffScopeDocTest extends TestCase
         $this->assertSame([], $missing);
         // 45 since the product-identity lane added POST admin/products/copy-to-country/{id}.
         $this->assertStringContainsString('The rules of the 45 routes', $this->doc);
-        $this->assertStringContainsString('The rules of the 49 routes', $this->doc);
+        // 52 since D2-09 put the three actions of an order paid later beside them.
+        $this->assertStringContainsString('The rules of the 52 routes', $this->doc);
         $this->assertStringContainsString('The rules of the 113 routes', $this->doc);
-        // 64 since the gateway routing rules came inside the regime (D2-06): the four stock screens' 17 actions, plus the reviews, the
+        // 65 since the gateway routing rules (D2-06) and then the reconciliation came inside the regime: the four stock screens' 17 actions, plus the reviews, the
         // returns, the fulfilments, the commission rules, the scorecard, the settlements and the brand registry that it settles by a
         // refusal, the payouts screen's six, and the routing screen's four.
-        $this->assertStringContainsString('the rule of each of their 64 actions', $this->doc);
-        $this->assertSame(64, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        $this->assertStringContainsString('the rule of each of their 65 actions', $this->doc);
+        $this->assertSame(65, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         // And the count does not move with the money switch: with it on the payout actions take their own rules in place of `none`, so the
         // doc's figure describes the registry in either state.
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
-        $this->assertSame(64, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        $this->assertSame(65, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => false]);
         // Slice 6: the ten integration controllers and the four cost controllers, and the doc states both figures beside the registries.
         $integrations = array_sum(array_map(static fn (string $controller): int => count(StaffIntegrationRoutes::rulesOf($controller)), StaffIntegrationRoutes::controllers()));
@@ -165,7 +166,7 @@ class StaffScopeDocTest extends TestCase
         // fifteen actions here before them -- the library, the versions, the assets and the version export, each judged by the market of
         // the theme it names rather than by the employee's list.
         $this->assertSame(113, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
-        $this->assertSame(49, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
+        $this->assertSame(52, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
     }
 
     public function test_the_doc_carries_the_permission_each_covered_route_asks_for(): void

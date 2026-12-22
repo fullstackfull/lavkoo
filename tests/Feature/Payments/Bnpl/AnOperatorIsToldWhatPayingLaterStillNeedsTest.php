@@ -51,6 +51,7 @@ class AnOperatorIsToldWhatPayingLaterStillNeedsTest extends TestCase
     {
         $before = $this->report();
         $this->assertStringContainsString(self::GATEWAY, $before[1]);
+        $this->assertStringNotContainsStringIgnoringCase('pay later', $before[1]);
 
         $this->theProviderConfirmed(country: 'KW', currency: 'KWD', minimum: '10.000', maximum: '500.000');
         $this->anAccountWithTheProvider('KW');

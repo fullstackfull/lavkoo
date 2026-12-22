@@ -79,9 +79,8 @@ class VendorTaxReportController extends Controller
             ->whereHas('order', function ($query) {
                 return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
             })
-            ->when(isset($shop['id']), function ($query) use ($request, $shop) {
-                return $query->where('shop_id', $shop['id']);
-            })
+            // A seller who has no shop has sold nothing: asking for no shop at all would answer everybody's sales.
+            ->when(isset($shop['id']), fn ($query) => $query->where('shop_id', $shop['id']), fn ($query) => $query->whereRaw('1 = 0'))
             ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
                 return $query->whereHas('shop', function ($query) use ($request) {
                     return $query->where('name', 'like', "%{$request['search']}%");
@@ -133,7 +132,7 @@ class VendorTaxReportController extends Controller
             }
             $currencyCode = $this->reportMoney->currencyNamedBy(transaction: $orderTransaction);
             $data = [
-                'total_vat_amount' => $this->totalVatAmountOf(orderTransaction: $orderTransaction, currencyCode: $currencyCode),
+                'total_vat_amount' => $this->totalVatAmountOf(orderTransaction: $orderTransaction),
                 'all_vat_groups' => $orderTaxItemData,
                 ...($currencyCode === null ? [] : ['currency_code' => $currencyCode]),
             ];
@@ -216,16 +215,11 @@ class VendorTaxReportController extends Controller
     /**
      * What the tax of one order comes to, as text, which is what the released app reads this key into.
      *
-     * The figure of before is `sum('tax')` asked of a row, and that is a query over the whole table: the tax of every shop's orders in every
-     * currency, on each row alike. An order that names its currency is answered its own tax. One that names none keeps the figure, and its
-     * query, while totals are printed as they always were, so the answer of a platform of one currency does not move with this change.
+     * The tax rows of the order itself, or its own total where it filed none, in the unit the rest of its row is in. Not `sum('tax')` of the
+     * transaction: asked of a row, that is a sum over the whole table.
      */
-    private function totalVatAmountOf(OrderTransaction $orderTransaction, ?string $currencyCode): string|int|float
+    private function totalVatAmountOf(OrderTransaction $orderTransaction): string
     {
-        if ($currencyCode === null && !$this->reportMoney->aFigurePerCurrency()) {
-            return $orderTransaction->sum('tax') ?? 0;
-        }
-
         return (string) ($orderTransaction->orderTaxes->isEmpty()
             ? (float) $orderTransaction->order?->total_tax_amount
             : $orderTransaction->orderTaxes->sum('tax_amount'));

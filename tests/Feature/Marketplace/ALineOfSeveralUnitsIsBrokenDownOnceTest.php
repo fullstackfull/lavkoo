@@ -39,11 +39,26 @@ class ALineOfSeveralUnitsIsBrokenDownOnceTest extends ApiAddressTestCase
     /** @return iterable<string, array{string, int, float, float, int, int, array<string, float>}> */
     public static function linesOfSeveralUnits(): iterable
     {
-        yield 'one unit in riyals' => ['SA', self::SAUDI_PRODUCT, 100.55, 2.15, self::VAT, 1, ['price' => 100.55, 'discount' => 2.15, 'tax' => 14.76, 'total' => 113.16]];
-        yield 'two units in riyals' => ['SA', self::SAUDI_PRODUCT, 100.55, 2.15, self::VAT, 2, ['price' => 201.1, 'discount' => 4.3, 'tax' => 29.52, 'total' => 226.32]];
-        yield 'three units in riyals' => ['SA', self::SAUDI_PRODUCT, 100.55, 2.15, self::VAT, 3, ['price' => 301.65, 'discount' => 6.45, 'tax' => 44.28, 'total' => 339.48]];
-        yield 'two units in dinars' => ['KW', self::KUWAITI_PRODUCT, 12.345, 0.125, self::MUNICIPALITY_FEE, 2, ['price' => 24.69, 'discount' => 0.25, 'tax' => 1.222, 'total' => 25.662]];
-        yield 'three units in dinars' => ['KW', self::KUWAITI_PRODUCT, 12.345, 0.125, self::MUNICIPALITY_FEE, 3, ['price' => 37.035, 'discount' => 0.375, 'tax' => 1.833, 'total' => 38.493]];
+        yield 'one unit in riyals' => [
+            'SA', self::SAUDI_PRODUCT, 100.55, 2.15, self::VAT, 1,
+            ['price' => 100.55, 'discount' => 2.15, 'tax' => 14.76, 'total' => 113.16],
+        ];
+        yield 'two units in riyals' => [
+            'SA', self::SAUDI_PRODUCT, 100.55, 2.15, self::VAT, 2,
+            ['price' => 201.1, 'discount' => 4.3, 'tax' => 29.52, 'total' => 226.32],
+        ];
+        yield 'three units in riyals' => [
+            'SA', self::SAUDI_PRODUCT, 100.55, 2.15, self::VAT, 3,
+            ['price' => 301.65, 'discount' => 6.45, 'tax' => 44.28, 'total' => 339.48],
+        ];
+        yield 'two units in dinars' => [
+            'KW', self::KUWAITI_PRODUCT, 12.345, 0.125, self::MUNICIPALITY_FEE, 2,
+            ['price' => 24.69, 'discount' => 0.25, 'tax' => 1.222, 'total' => 25.662],
+        ];
+        yield 'three units in dinars' => [
+            'KW', self::KUWAITI_PRODUCT, 12.345, 0.125, self::MUNICIPALITY_FEE, 3,
+            ['price' => 37.035, 'discount' => 0.375, 'tax' => 1.833, 'total' => 38.493],
+        ];
     }
 
     /** @param array<string, float> $expected */
@@ -82,11 +97,18 @@ class ALineOfSeveralUnitsIsBrokenDownOnceTest extends ApiAddressTestCase
     public function test_the_breakdown_of_one_order_takes_nothing_from_another(): void
     {
         $two = $this->sellThroughTheCheckout(country: 'SA', productId: self::SAUDI_PRODUCT, price: 100.55, discount: 2.15, tax: self::VAT, quantity: 2);
-        $three = $this->sellThroughTheCheckout(country: 'KW', productId: self::KUWAITI_PRODUCT, price: 12.345, discount: 0.125, tax: self::MUNICIPALITY_FEE, quantity: 3);
+        $three = $this->sellThroughTheCheckout(
+            country: 'KW',
+            productId: self::KUWAITI_PRODUCT,
+            price: 12.345,
+            discount: 0.125,
+            tax: self::MUNICIPALITY_FEE,
+            quantity: 3,
+        );
 
         $this->assertEquals(4.3, $this->sellerApp('get', 'orders/' . $two->id . '/breakdown')->json('fees.items.discount'));
         $this->assertEquals(0.375, $this->sellerApp('get', 'orders/' . $three->id . '/breakdown')->json('fees.items.discount'));
-        $this->assertSame('KWD', $this->sellerApp('get', 'orders/' . $three->id . '/breakdown')->json('fees.currency'), 'and is in the money the order was sold in');
+        $this->assertSame('KWD', $this->sellerApp('get', 'orders/' . $three->id . '/breakdown')->json('fees.currency'), 'and is in the money of the order');
         $this->assertSame('SAR', $this->sellerApp('get', 'orders/' . $two->id . '/breakdown')->json('fees.currency'));
     }
 }

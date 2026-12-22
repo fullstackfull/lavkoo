@@ -155,6 +155,29 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         }
     }
 
+    /**
+     * The ledger once labelled its entries with the money the customer was browsing in. The commission of such a sale names the store's own, so it is riyals on
+     * every page, and the seller is asked how many of them to send, as before. Only the overview differs: refused a figure over two labels, it printed a zero.
+     */
+    public function test_riyals_under_an_old_label_are_printed_with_the_other_riyals(): void
+    {
+        $this->earn(currency: 'SAR', orderLine: 1, cleared: 98.4, commission: 7.38);
+        $this->earn(currency: 'SAR', orderLine: 2, cleared: 100.55, commission: 7.5413);
+        DB::table('vendor_ledger_entries')->where('reference_id', 2)->update(['currency' => 'KWD']);
+
+        $this->assertPageSays(['Available 184.03SR', 'Withdrawable now 184.03SR'], $this->payoutsOfTheVendorPanel());
+        $this->assertMatchesRegularExpression(
+            '/step="0\.01" min="0\.01" max="184\.0287"[^>]*id="amount" name="amount"\s+required/',
+            $this->theVendorsPayoutForm(),
+        );
+        $this->assertPageSays(
+            ['Total balance 184.03SR', 'order_details #2 100.55SR — 191.57SR', 'order_details #2 — 7.54SR 184.03SR'],
+            $this->ledgerOfTheAdminPanel(),
+        );
+        $this->assertPageSays(['184.03 Withdrawable'], $this->overviewOfTheVendorPanel());
+        $this->assertPageSays(['184 SAR · Withdrawable now'], $this->homeOfTheSellerCenter());
+    }
+
     /** What the form lets a seller type is a coin of their own account, and an account of two currencies is asked for nothing it cannot name. */
     public function test_the_payout_form_takes_the_coins_of_the_account(): void
     {
@@ -195,8 +218,14 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $orders = $this->textOf(app(OrderController::class)->index(request()));
 
         $this->assertPageSays(['#1 12.831 1 items', '#2 1,151 1 items', '#3 100 1 items'], $orders);
-        $this->assertPageSays(['1 12.831 12.831', 'Items subtotal 12.831', 'Customer pays (COD) 12.831 KWD'], $this->textOf(app(OrderController::class)->show(request(), 1)));
-        $this->assertPageSays(['1 1,151 1,151', 'Items subtotal 1,151', 'Customer pays (COD) 1,151 SAR'], $this->textOf(app(OrderController::class)->show(request(), 2)));
+        $this->assertPageSays(
+            ['1 12.831 12.831', 'Items subtotal 12.831', 'Customer pays (COD) 12.831 KWD'],
+            $this->textOf(app(OrderController::class)->show(request(), 1)),
+        );
+        $this->assertPageSays(
+            ['1 1,151 1,151', 'Items subtotal 1,151', 'Customer pays (COD) 1,151 SAR'],
+            $this->textOf(app(OrderController::class)->show(request(), 2)),
+        );
     }
 
     /** They are given no breakdown to read a currency from, and the total of a riyal order was labelled "SYP" for them. */
@@ -229,9 +258,11 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         ]);
     }
 
+    /** One sale as the checkout leaves it, past the days a return may take: the record of its commission, its earning and the charge. */
     private function earn(string $currency, int $orderLine, float $cleared, float $commission): void
     {
         $line = ['order_details', $orderLine];
+        $this->recordTheCommissionOf(self::SELLER, $orderLine, $orderLine, currency: $currency, sale: $cleared, commission: $commission);
         $this->enter(VendorLedgerEntry::TYPE_ORDER_EARNING, VendorLedgerEntry::STATUS_AVAILABLE, $currency, credit: $cleared, reference: $line);
         $this->enter(VendorLedgerEntry::TYPE_COMMISSION_CHARGE, VendorLedgerEntry::STATUS_AVAILABLE, $currency, debit: $commission, reference: $line);
     }

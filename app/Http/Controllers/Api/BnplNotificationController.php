@@ -59,9 +59,9 @@ class BnplNotificationController extends Controller
             return response()->json(['received' => false], 404);
         }
 
-        $identifier = (string) $request->input('external_identifier', '');
+        $identifier = $request->input('external_identifier');
 
-        if ($identifier === '') {
+        if (!is_string($identifier) || $identifier === '') {
             return response()->json(['received' => false, 'reason' => 'no_external_identifier'], 422);
         }
 

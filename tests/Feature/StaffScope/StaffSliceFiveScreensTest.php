@@ -21,7 +21,7 @@ use Tests\TestCase;
 
 /**
  * The rest of slice 5 through the real route table (GCC-14c; G-09): the reviews, the returns queue, the pick-pack-ship queue, the
- * commission rules, and the three screens the slice settles by a refusal -- the seller scorecard, the settlements and the brand registry.
+ * commission rules, and the four screens the slice settles by a refusal -- the seller scorecard, the settlements, the reconciliation and the brand registry.
  *
  * Every one of these is made of ORDERS rather than of products, which is why they waited for a rule of their own, and each of them is now
  * followed to the thing that can carry a market: a review to its product, a return to the product or order it names, a fulfilment to the
@@ -404,15 +404,16 @@ class StaffSliceFiveScreensTest extends TestCase
         $this->asUnrestrictedHand()->get('/admin/marketplace/commission-rules?preview_amount=100&preview_product_id=1')->assertOk();
     }
 
-    // ---- the three screens the slice settles by a refusal -----------------------------------------------------------------------------
+    // ---- the four screens the slice settles by a refusal ------------------------------------------------------------------------------
 
-    public function test_the_scorecard_the_settlements_and_the_brand_registry_are_unavailable_to_a_restricted_employee(): void
+    public function test_the_scorecard_the_settlements_the_reconciliation_and_the_brand_registry_are_unavailable_to_a_restricted_employee(): void
     {
         $screens = [
             '/admin/marketplace/seller-scorecard',
             '/admin/marketplace/settlements',
             '/admin/marketplace/settlements/51',
             '/admin/marketplace/ledger/1',
+            '/admin/marketplace/reconciliation',
             '/admin/marketplace/brand-registry',
         ];
 

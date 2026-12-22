@@ -50,13 +50,18 @@ final class BnplReconciliation
     }
 
     /**
-     * @return array{attempts: int, authorised: int, over: int, operations: int, settled: int, unanswered: int, orders: int, no_order: int, given_up: int, lapsing: int}
-     *         attempts and operations asked about; how many of each came to something; how many could not be asked or gave no
-     *         conclusion; orders finished and orders still missing; promises of cancelled orders given up; promises about to lapse uncaptured
+     * @return array{
+     *     attempts: int, authorised: int, over: int, operations: int, settled: int, unanswered: int,
+     *     orders: int, no_order: int, given_up: int, lapsing: int
+     * } attempts and operations asked about; how many of each came to something; how many could not be asked or gave no conclusion; orders
+     *   finished and orders still missing; promises of cancelled orders given up; promises about to lapse uncaptured
      */
     public function sweep(?int $limit = null): array
     {
-        $found = ['attempts' => 0, 'authorised' => 0, 'over' => 0, 'operations' => 0, 'settled' => 0, 'unanswered' => 0, 'orders' => 0, 'no_order' => 0, 'given_up' => 0, 'lapsing' => 0];
+        $found = [
+            'attempts' => 0, 'authorised' => 0, 'over' => 0, 'operations' => 0, 'settled' => 0, 'unanswered' => 0,
+            'orders' => 0, 'no_order' => 0, 'given_up' => 0, 'lapsing' => 0,
+        ];
 
         if (!$this->mode->isOn()) {
             return $found;

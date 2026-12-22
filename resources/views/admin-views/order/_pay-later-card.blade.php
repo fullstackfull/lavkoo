@@ -1,4 +1,5 @@
-{{-- The promise of a buy-now-pay-later provider that pays for this order, what was done with it and what still can be. Expects $order. Renders nothing for an order paid any other way. --}}
+{{-- The promise of a buy-now-pay-later provider that pays for this order, what was done with it and what still can be. Expects $order.
+     Renders nothing for an order paid any other way. --}}
 @php
     $payLaterDesk = app(\App\Services\Payments\Bnpl\BnplOrderDesk::class);
     $paidLater = $payLaterDesk->open($order);
@@ -72,7 +73,9 @@
                                 @if ($operation->operation !== \App\Enums\Bnpl\Operation::Cancel->value)
                                     {{ $operation->amount }} {{ $operation->currency }}
                                 @endif
-                                <span class="text-muted d-block">{{ $operation->created_at?->format('d M, Y h:i A') }}{{ $operation->last_error_code ? ' · ' . $operation->last_error_code : '' }}</span>
+                                <span class="text-muted d-block">
+                                    {{ $operation->created_at?->format('d M, Y h:i A') }}{{ $operation->last_error_code ? ' · ' . $operation->last_error_code : '' }}
+                                </span>
                             </span>
                             <x-k.badge :tone="$answers[$operation->state][0]">{{ $answers[$operation->state][1] }}</x-k.badge>
                         </li>
@@ -85,8 +88,9 @@
                     @csrf
                     <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                     <div class="input-group input-group-sm mb-1">
-                        <input class="form-control" type="number" name="amount" required step="{{ $paidLater->smallestAmount() }}" min="{{ $paidLater->smallestAmount() }}"
-                               max="{{ $promise->capturableRemainder() }}" value="{{ $payLaterDesk->amountToCapture($paidLater) }}" aria-label="{{ translate('amount') }}">
+                        <input class="form-control" type="number" name="amount" required aria-label="{{ translate('amount') }}"
+                               step="{{ $paidLater->smallestAmount() }}" min="{{ $paidLater->smallestAmount() }}"
+                               max="{{ $promise->capturableRemainder() }}" value="{{ $payLaterDesk->amountToCapture($paidLater) }}">
                         <span class="input-group-text">{{ $promiseCurrency }}</span>
                     </div>
                     <button class="btn btn-primary btn-sm w-100" type="submit">{{ translate('capture_this_amount') }}</button>
@@ -99,8 +103,9 @@
                     @csrf
                     <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                     <div class="input-group input-group-sm mb-1">
-                        <input class="form-control" type="number" name="amount" required step="{{ $paidLater->smallestAmount() }}" min="{{ $paidLater->smallestAmount() }}"
-                               max="{{ $promise->refundableRemainder() }}" aria-label="{{ translate('amount') }}">
+                        <input class="form-control" type="number" name="amount" required aria-label="{{ translate('amount') }}"
+                               step="{{ $paidLater->smallestAmount() }}" min="{{ $paidLater->smallestAmount() }}"
+                               max="{{ $promise->refundableRemainder() }}">
                         <span class="input-group-text">{{ $promiseCurrency }}</span>
                     </div>
                     <input class="form-control form-control-sm mb-1" name="reason" maxlength="255" placeholder="{{ translate('Refund_reason') }}">

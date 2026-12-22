@@ -68,8 +68,8 @@ class OrderInvoiceIssuerTest extends TestCase
         return [
             ['label' => null, 'value' => "Lavkoo {$country} Trading Co."],
             ['label' => null, 'value' => "1 Example Street, {$country}"],
-            ['label' => 'tax_registration_number', 'value' => "TAX-{$country}-001"],
-            ['label' => 'commercial_registration_number', 'value' => "CR-{$country}-777"],
+            ['label' => translate('tax_registration_number'), 'value' => "TAX-{$country}-001"],
+            ['label' => translate('commercial_registration_number'), 'value' => "CR-{$country}-777"],
         ];
     }
 
@@ -107,7 +107,7 @@ class OrderInvoiceIssuerTest extends TestCase
         $kuwait = $this->orderCarrying('KW', ['tax_registration_number' => null, 'address' => '   ']);
 
         $this->assertSame(
-            [['label' => null, 'value' => 'Lavkoo KW Trading Co.'], ['label' => 'commercial_registration_number', 'value' => 'CR-KW-777']],
+            [['label' => null, 'value' => 'Lavkoo KW Trading Co.'], ['label' => translate('commercial_registration_number'), 'value' => 'CR-KW-777']],
             OrderInvoiceIssuer::lines($kuwait),
         );
     }
@@ -117,7 +117,7 @@ class OrderInvoiceIssuerTest extends TestCase
         $order = ['entity_snapshot' => ['legal_name' => "  Lavkoo Bahrain W.L.L.\n", 'tax_registration_number' => 220012345600002]];
 
         $this->assertSame(
-            [['label' => null, 'value' => 'Lavkoo Bahrain W.L.L.'], ['label' => 'tax_registration_number', 'value' => '220012345600002']],
+            [['label' => null, 'value' => 'Lavkoo Bahrain W.L.L.'], ['label' => translate('tax_registration_number'), 'value' => '220012345600002']],
             OrderInvoiceIssuer::lines($order),
         );
     }

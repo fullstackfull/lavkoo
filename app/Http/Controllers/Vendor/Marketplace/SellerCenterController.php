@@ -27,7 +27,7 @@ class SellerCenterController extends BaseController
         return view('vendor-views.marketplace.seller-center', [
             'overview' => $this->center->overview($sellerId),
             // The overview withholds the figures of an account of two currencies. Its page prints each currency's own rather than a zero (K-04.2).
-            'account' => $this->ledger->balancesByCurrency($sellerId),
+            'account' => $this->ledger->account($sellerId),
         ]);
     }
 }

@@ -130,7 +130,7 @@
                         <div class="position-relative pie-chart">
                             <div id="dognut-pie" class="label-hide"></div>
                             <div class="total--orders">
-                                @foreach($payment_blocks as $block)<h3>{{ orderCurrencySymbol(order: $block) }}{{ getFormatCurrency(amount: orderAmount(order: $block, amount: $block['statistics']['total_payment'])) }}</h3>@if(count($payment_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+                                @foreach($payment_blocks as $block)<h3>{{ orderMoneyAbbreviated(order: $block, amount: $block['statistics']['total_payment']) }}</h3>@if(count($payment_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
 
                                 @endforeach<span>{{ translate('completed_payments') }}</span>
                             </div>

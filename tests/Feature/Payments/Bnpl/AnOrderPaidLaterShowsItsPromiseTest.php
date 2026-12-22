@@ -88,7 +88,11 @@ class AnOrderPaidLaterShowsItsPromiseTest extends ApiAddressTestCase
             'capture' => ['step' => '0.001', 'min' => '0.001', 'max' => '40.000', 'value' => '40.000'],
             'refund' => ['step' => '0.001', 'min' => '0.001', 'max' => '44.750'],
         ], $this->formsOn($card), 'how much goes back is a decision, so no amount is proposed for it');
-        $this->assertMatchesRegularExpression('~Capture\s+60\.000 KWD.*?Confirmed.*?Refund\s+15\.250 KWD.*?Confirmed~s', $card, 'each request with what became of it');
+        $this->assertMatchesRegularExpression(
+            '~Capture\s+60\.000 KWD.*?Confirmed.*?Refund\s+15\.250 KWD.*?Confirmed~s',
+            $card,
+            'each request with what became of it',
+        );
     }
 
     public function test_when_all_of_it_was_taken_only_a_refund_is_left_and_when_all_went_back_nothing_is(): void
@@ -127,7 +131,9 @@ class AnOrderPaidLaterShowsItsPromiseTest extends ApiAddressTestCase
     {
         $promise = $this->aPromiseWithAPaidPayment();
         $order = $this->anOrderPaidBy($promise, status: 'canceled');
-        $waiting = $promise->operations()->create(['operation' => $asked, 'idempotency_key' => 'waiting', 'amount' => '1.000', 'currency' => 'KWD', 'state' => 'requested']);
+        $waiting = $promise->operations()->create([
+            'operation' => $asked, 'idempotency_key' => 'waiting', 'amount' => '1.000', 'currency' => 'KWD', 'state' => 'requested',
+        ]);
 
         $this->assertSame([], $this->formsOn($this->draw($order)));
 
@@ -144,7 +150,8 @@ class AnOrderPaidLaterShowsItsPromiseTest extends ApiAddressTestCase
 
         $this->assertSame('#102', $this->figuresOn($this->draw($first))['Other orders this payment covers']);
         $this->assertSame('#101', $this->figuresOn($this->draw($second))['Other orders this payment covers']);
-        $this->assertSame(['40.000', '60.000'], [$this->formsOn($this->draw($first))['capture']['value'], $this->formsOn($this->draw($second))['capture']['value']]);
+        $this->assertSame('40.000', $this->formsOn($this->draw($first))['capture']['value']);
+        $this->assertSame('60.000', $this->formsOn($this->draw($second))['capture']['value']);
 
         $this->wasCapturedBefore($promise, amount: '70.000');
         $this->assertSame('30.000', $this->formsOn($this->draw($second))['capture']['value'], 'and never more than there is left to take');
@@ -164,9 +171,12 @@ class AnOrderPaidLaterShowsItsPromiseTest extends ApiAddressTestCase
     {
         $promise = $this->aPromiseWithAPaidPayment();
         $order = $this->anOrderPaidBy($promise);
-        $promise->operations()->create(['operation' => 'capture', 'idempotency_key' => 'waiting', 'amount' => '30.000', 'currency' => 'KWD', 'state' => 'requested']);
         $promise->operations()->create([
-            'operation' => 'capture', 'idempotency_key' => 'refused', 'amount' => '99.000', 'currency' => 'KWD', 'state' => 'failed', 'last_error_code' => 'limit_reached',
+            'operation' => 'capture', 'idempotency_key' => 'waiting', 'amount' => '30.000', 'currency' => 'KWD', 'state' => 'requested',
+        ]);
+        $promise->operations()->create([
+            'operation' => 'capture', 'idempotency_key' => 'refused', 'amount' => '99.000', 'currency' => 'KWD', 'state' => 'failed',
+            'last_error_code' => 'limit_reached',
         ]);
 
         $card = $this->draw($order);
@@ -174,7 +184,9 @@ class AnOrderPaidLaterShowsItsPromiseTest extends ApiAddressTestCase
         $this->assertMatchesRegularExpression('~Capture\s+30\.000 KWD.*?Waiting for the provider.*?Capture\s+99\.000 KWD.*?limit_reached.*?Failed~s', $card);
         $this->assertSame('70.000', $this->formsOn($card)['capture']['max']);
 
-        $promise->operations()->create(['operation' => 'cancel', 'idempotency_key' => 'given-up', 'amount' => '0', 'currency' => 'KWD', 'state' => 'requested']);
+        $promise->operations()->create([
+            'operation' => 'cancel', 'idempotency_key' => 'given-up', 'amount' => '0', 'currency' => 'KWD', 'state' => 'requested',
+        ]);
         $this->assertSame([], $this->formsOn($this->draw($order)), 'a promise that may have been given up already is neither taken nor given up');
     }
 

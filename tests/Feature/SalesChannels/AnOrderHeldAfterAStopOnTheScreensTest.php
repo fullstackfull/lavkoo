@@ -148,7 +148,7 @@ class AnOrderHeldAfterAStopOnTheScreensTest extends AdminSalesChannelsTestCase
         $this->routingDecision($order, [
             'action' => 'route_to_provider', 'execution_mode' => 'managed', 'provider' => 'torod_point', 'reason_code' => 'rule_route_to_provider',
         ]);
-        $why = e(translate('dispatch_reason_' . OrderPlacedAfterTheStop::BLOCKER));
+        $why = e(translate('dispatch_reason_placed_after_the_market_stopped'));
         $page = fn (): string => $this->get(route('admin.sales-channels.orders.show', $order))->assertOk()->getContent();
 
         $this->assertStringContainsString($why, $page());

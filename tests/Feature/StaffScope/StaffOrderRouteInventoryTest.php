@@ -178,6 +178,7 @@ class StaffOrderRouteInventoryTest extends TestCase
             'App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController' => 'the integration screens',
             'App\Http\Controllers\Admin\Fulfillment\TorodMatchingController' => 'the integration screens',
             'App\Http\Controllers\Admin\Marketplace\FulfillmentController' => 'the marketplace screens',
+            'App\Http\Controllers\Admin\Marketplace\ReconciliationController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\SettlementController' => 'the marketplace screens',

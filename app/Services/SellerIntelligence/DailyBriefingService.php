@@ -231,7 +231,7 @@ class DailyBriefingService
         }
 
         $balances = $this->ledger->balances($sellerId);
-        $currency = (string) array_key_first($account) ?: $this->ledger->baseCurrency();
+        $currency = $this->ledger->currencyOfSeller($sellerId) ?? $this->ledger->baseCurrency();
 
         return [
             'currency' => $currency,

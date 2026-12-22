@@ -44,7 +44,7 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         $answer = $this->asTheVendorsApp()->assertOk()->json();
 
         $reads = array_filter(DB::getQueryLog(), static fn (array $sent): bool => str_contains($sent['query'], 'order_transactions'));
-        $this->assertCount(3, $reads, 'one read of the window and, as before, one sum for each of its two orders');
+        $this->assertCount(1, $reads, 'one read of the window, and no sum over the whole table for each of its orders');
         $this->assertSame(self::KEYS_OF_BEFORE, array_keys($answer));
         $this->assertTotals(tax: 23.0939, orderAmount: 173.1103, taxes: [
             'Order Tax' => ['VAT' => 18.333, 'Municipality Fee' => 3.7609], 'Tax On Delivery Charge' => ['VAT' => 1.0],
@@ -52,8 +52,12 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
 
         foreach ($answer['order_transactions'] as $row) {
             $this->assertSame(['total_vat_amount', 'all_vat_groups'], array_keys($row['vat_amount_formats']));
-            $this->assertEqualsWithDelta(41.6913, (float) $row['vat_amount_formats']['total_vat_amount'], 0.00001);
         }
+        $this->assertSame(
+            ['8.0505', '15.0434'],
+            array_column(array_column($answer['order_transactions'], 'vat_amount_formats'), 'total_vat_amount'),
+            'each order is answered its own tax and not a sum over the table',
+        );
     }
 
     /** A Saudi platform of one currency records its riyals: the totals of before, and beside each order the money it names and its own tax. */
@@ -110,7 +114,7 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
             'Order Tax' => ['VAT' => 19.5675, 'Municipality Fee' => 4.1724], 'Tax On Delivery Charge' => ['VAT' => 1.0],
         ], answer: $answer);
         $this->assertArrayNotHasKey('total_amount_by_currency', $answer['type_wise_taxes_list'][0]['data'][0]);
-        $this->assertEqualsWithDelta(48.598, (float) $answer['order_transactions'][1]['vat_amount_formats']['total_vat_amount'], 0.00001);
+        $this->assertSame('8.0505', $answer['order_transactions'][1]['vat_amount_formats']['total_vat_amount'], 'and an order without a record is answered its own tax');
     }
 
     /** With the setting on, the window is answered once for each currency, and no key of the released build adds one to another. */

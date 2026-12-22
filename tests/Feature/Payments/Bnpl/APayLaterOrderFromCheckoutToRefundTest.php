@@ -113,7 +113,8 @@ class APayLaterOrderFromCheckoutToRefundTest extends ApiAddressTestCase
         $this->assertSame(['captured', '55.000', '12.345'], array_values($attempt->refresh()->only(['status', 'captured_amount', 'refunded_amount'])));
         $this->assertSame(
             [['capture', '30.000', 'KWD', 'succeeded'], ['capture', '25.000', 'KWD', 'succeeded'], ['refund', '12.345', 'KWD', 'succeeded']],
-            BnplAttemptOperation::query()->orderBy('id')->get()->map(static fn (BnplAttemptOperation $row): array => [$row->operation, $row->amount, $row->currency, $row->state])->all(),
+            BnplAttemptOperation::query()->orderBy('id')->get()
+                ->map(static fn (BnplAttemptOperation $row): array => [$row->operation, $row->amount, $row->currency, $row->state])->all(),
         );
         $this->assertSame(3, AuditLog::query()->where('action', 'like', 'order.pay_later_%')->count());
         $promise = $this->thePromiseOnThePage($order->id);

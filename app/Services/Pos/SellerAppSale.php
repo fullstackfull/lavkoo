@@ -82,7 +82,14 @@ final readonly class SellerAppSale
         $lineTaxes = array_column($priced, 'applied_tax_amount');
         // A sale about to be refused is not counted: a posted discount can take its cost as far below zero as a figure goes.
         $countedSale = HowATillCountsASale::followsTheCheckout() && !self::isLessThanNothing(cost: $cost)
-            ? SaleCountedAsTheCheckout::of(cost: $cost, lineTaxes: $lineTaxes, market: $market)
+            ? SaleCountedAsTheCheckout::of(
+                lines: $lines,
+                taxConfig: $taxConfig,
+                couponDiscount: $couponDiscount,
+                extraDiscount: $extraDiscount,
+                extraDiscountType: $extraDiscountType,
+                market: $market,
+            )
             : null;
         if ($countedSale !== null) {
             $lineTaxes = array_map($countedSale->taxOfLine(...), array_keys($lineTaxes));

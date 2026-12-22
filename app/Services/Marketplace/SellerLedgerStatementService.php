@@ -92,13 +92,22 @@ class SellerLedgerStatementService
      * `totals_refused_because` says why the one figure is missing. The account decides, not the filter: its balances are the same whichever
      * lines are being looked at, so a range that happens to hold one currency, or nothing, does not turn them back into one number.
      *
+     * Two labels are told apart whatever they are, because no figure is better than a wrong one. A single label is read as the ledger reads it,
+     * because an old one may stand over the store's own money (VendorLedger::currenciesOf()).
+     *
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
     public function summary(int|string $sellerId, array $filters = []): array
     {
-        $account = $this->ledger->balancesByCurrency($sellerId) ?: [$this->currencies->codeOf(null) => []];
-        $range = $this->rangeByCurrency($sellerId, $filters, array_keys($account));
+        $account = $this->ledger->balancesByCurrency($sellerId);
+
+        if (count($account) < 2) {
+            $currency = (string) ($this->ledger->currencyOfSeller($sellerId) ?? $this->ledger->baseCurrency());
+            $account = [$currency => current($account) ?: []];
+        }
+
+        $range = $this->rangeByCurrency($sellerId, $filters, array_map(strval(...), array_keys($account)));
         $money = $this->totals->money($range);
 
         if ($money['refused_because'] !== null) {
@@ -128,8 +137,8 @@ class SellerLedgerStatementService
     }
 
     /**
-     * What the filtered range adds up to in each currency of the account, a zero for one the range holds nothing of. An entry that names no
-     * currency is read as the store's base currency, as SettlementCurrency reads it, so an old entry does not become a currency of its own.
+     * What the filtered range adds up to in each currency of the account, a zero for one the range holds nothing of. In an account of one
+     * currency every entry is in it, whatever its label says; in one of two, an entry that names none is in the store's own.
      *
      * @param  array<string, mixed>  $filters
      * @param  list<string>  $currencies
@@ -145,7 +154,7 @@ class SellerLedgerStatementService
         $byCurrency = array_fill_keys($currencies, ['entries' => 0, 'credits' => 0.0, 'debits' => 0.0]);
 
         foreach ($rows as $row) {
-            $code = $this->currencies->codeOf($row->currency);
+            $code = count($currencies) > 1 ? $this->currencies->codeOf($row->currency) : $currencies[0];
             $byCurrency[$code] = [
                 'entries' => ($byCurrency[$code]['entries'] ?? 0) + (int) $row->entries,
                 'credits' => ($byCurrency[$code]['credits'] ?? 0.0) + (float) $row->credits,
@@ -279,14 +288,22 @@ class SellerLedgerStatementService
     }
 
     /**
-     * The currency of each entry, by its id.
+     * The currency each entry of a seller is in, by its id.
      *
      * @param  Collection<int, VendorLedgerEntry>  $entries
      * @return array<int, string>
      */
-    private function currenciesOf(Collection $entries): array
+    public function currenciesOf(Collection $entries): array
     {
-        $codes = $this->currencies->codesOf($entries->pluck('currency'));
+        if ($entries->isEmpty()) {
+            return [];
+        }
+
+        $codes = $this->ledger->currenciesOf(
+            labels: $entries->pluck('currency')->unique(),
+            sellerId: $entries->first()->seller_id,
+            sellerIs: $entries->first()->seller_is,
+        );
 
         return $entries->mapWithKeys(static fn (VendorLedgerEntry $entry): array => [$entry->id => $codes[(string) $entry->currency]])->all();
     }
@@ -304,14 +321,17 @@ class SellerLedgerStatementService
             return [];
         }
 
-        $account = VendorLedgerEntry::query()->forSeller($entries->first()->seller_id, $entries->first()->seller_is);
-        $running = [];
-
-        foreach ((clone $account)
+        [$sellerId, $sellerIs] = [$entries->first()->seller_id, $entries->first()->seller_is];
+        $account = VendorLedgerEntry::query()->forSeller($sellerId, $sellerIs);
+        $openings = (clone $account)
             ->selectRaw('currency, SUM(CASE WHEN id < ? THEN credit - debit ELSE 0 END) as opening', [$entries->min('id')])
             ->groupBy('currency')
-            ->get() as $row) {
-            $code = $this->currencies->codeOf($row->currency);
+            ->get();
+        $currencies = $this->ledger->currenciesOf(labels: $openings->pluck('currency'), sellerId: $sellerId, sellerIs: $sellerIs);
+        $running = [];
+
+        foreach ($openings as $row) {
+            $code = $currencies[(string) $row->currency];
             $running[$code] = ($running[$code] ?? 0.0) + (float) $row->opening;
         }
 
@@ -320,11 +340,10 @@ class SellerLedgerStatementService
         }
 
         $lines = $account->whereBetween('id', [$entries->min('id'), $entries->max('id')])->orderBy('id')->get(['id', 'currency', 'credit', 'debit']);
-        $currencies = $this->currenciesOf($lines);
         $balances = [];
 
         foreach ($lines as $line) {
-            $balances[$line->id] = $running[$currencies[$line->id]] += (float) $line->credit - (float) $line->debit;
+            $balances[$line->id] = $running[$currencies[(string) $line->currency]] += (float) $line->credit - (float) $line->debit;
         }
 
         return $balances;

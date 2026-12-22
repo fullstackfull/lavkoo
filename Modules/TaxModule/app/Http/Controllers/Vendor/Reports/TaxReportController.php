@@ -55,14 +55,16 @@ class TaxReportController extends Controller
             ->whereHas('order', function ($query) {
                 return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
             })
-            ->when($shop, function ($query) use ($request, $shop) {
-                return $query->where('shop_id', $shop['id']);
-            })
+            // A vendor who has no shop has sold nothing: asking for no shop at all would answer everybody's sales.
+            ->when($shop, fn ($query) => $query->where('shop_id', $shop['id']), fn ($query) => $query->whereRaw('1 = 0'))
             ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
-                return $query->whereHas('order', function ($query) use ($request) {
-                    return $query->where('id', 'like', "%{$request['search']}%");
-                })->orWhereHas('orderTaxes', function ($query) use ($request) {
-                    return $query->where('tax_name', 'like', "%{$request['search']}%");
+                // In brackets of its own: an OR beside the shop, the status and the period would answer rows of every one of them.
+                return $query->where(function ($query) use ($request) {
+                    return $query->whereHas('order', function ($query) use ($request) {
+                        return $query->where('id', 'like', "%{$request['search']}%");
+                    })->orWhereHas('orderTaxes', function ($query) use ($request) {
+                        return $query->where('tax_name', 'like', "%{$request['search']}%");
+                    });
                 });
             })
             ->when(!empty($startDate) && !empty($endDate), function ($query) use ($startDate, $endDate) {
@@ -135,9 +137,8 @@ class TaxReportController extends Controller
             ->whereHas('order', function ($query) {
                 return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
             })
-            ->when($shop, function ($query) use ($request, $shop) {
-                return $query->where('shop_id', $shop['id']);
-            })
+            // A vendor who has no shop has sold nothing: asking for no shop at all would answer everybody's sales.
+            ->when($shop, fn ($query) => $query->where('shop_id', $shop['id']), fn ($query) => $query->whereRaw('1 = 0'))
             ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
                 return $query->whereHas('shop', function ($query) use ($request) {
                     return $query->where('name', 'like', "%{$request['search']}%");

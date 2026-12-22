@@ -588,7 +588,7 @@ if (!function_exists('accountMoneyOfEach')) {
      * One figure of a seller's account in every currency the account holds, side by side and never added. An account with nothing on it is a zero of the
      * store's own money.
      *
-     * @param array<string, array<string, float>> $account what `VendorLedger::balancesByCurrency()` answers
+     * @param array<string, array<string, float>> $account what `VendorLedger::account()` answers
      */
     function accountMoneyOfEach(array $account, string $figure): string
     {
@@ -713,9 +713,10 @@ if (!function_exists('cartCurrencySymbol')) {
 if (!function_exists('getFormatCurrency')) {
     /**
      * @param string|int|float $amount
+     * @param int $decimals how many a figure below a thousand is written out with
      * @return string
      */
-    function getFormatCurrency(string|int|float $amount): string
+    function getFormatCurrency(string|int|float $amount, int $decimals = 2): string
     {
         $suffixes = ["1t+" => 1000000000000, "B+" => 1000000000, "M+" => 1000000, "K+" => 1000];
         foreach ($suffixes as $suffix => $factor) {
@@ -727,13 +728,32 @@ if (!function_exists('getFormatCurrency')) {
         }
 
         if (!isset($formattedValue)) {
-            $formattedValue = number_format($amount, 2);
+            $formattedValue = number_format($amount, $decimals);
         }
 
         return $formattedValue;
     }
 }
 
+if (!function_exists('orderMoneyAbbreviated')) {
+    /**
+     * The same figure as `orderMoney()` where there is room for a few characters, as in the middle of a ring chart: `SR7.2K+` from a thousand
+     * up, with its symbol always in front.
+     *
+     * Below a thousand it is written out, with the decimals of the currency it is in: the dinars and the Omani rial have three, and a total
+     * cut to two is not the sum of the amounts listed beside it. An order that records no currency keeps the two it has always been written with.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function orderMoneyAbbreviated(object|array|null $order, string|int|float|null $amount = 0): string
+    {
+        $decimals = blank(data_get($order, 'currency_code'))
+            ? 2
+            : app(StorefrontCurrency::class)->decimalsOf(currencyCode: orderCurrencyCode(order: $order));
+
+        return orderCurrencySymbol(order: $order) . getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals);
+    }
+}
 
 if (!function_exists('getProductPriceByType')) {
     function getProductPriceByType($product, $type, $result = 'value', $price = 0, $from = 'web'): float|int|string

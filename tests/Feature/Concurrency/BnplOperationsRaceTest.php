@@ -128,7 +128,10 @@ class BnplOperationsRaceTest extends TestCase
      */
     private function raced(array $questions, BnplPaymentAttempt $attempt): array
     {
-        $reports = ConcurrentRunner::run('bnpl.ask', array_map(static fn (array $question): array => $question + ['attempt' => $attempt->getKey()], $questions));
+        $reports = ConcurrentRunner::run(
+            'bnpl.ask',
+            array_map(static fn (array $question): array => $question + ['attempt' => $attempt->getKey()], $questions),
+        );
 
         $this->assertCount(count($questions), array_unique(array_column($reports, 'pid')), 'each question was asked by a process of its own');
         $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'and they ran at the same time');

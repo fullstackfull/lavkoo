@@ -141,7 +141,6 @@ final class TillSaleWriter
             ? $this->cartService->getSaleCountedAsTheCheckout(
                 cartList: $this->linesInTheOrderTheyAreTaken(cartId: $cartId),
                 cartName: $cartId,
-                customerId: $userId,
                 products: $cartProducts,
             )
             : null;

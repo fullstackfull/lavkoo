@@ -32,8 +32,7 @@ final class TillTaxRows
         int|string|null  $sellerId,
         ?string          $sellerType,
         ?int             $places = null,
-    ): void
-    {
+    ): void {
         $appliedTaxIds = CartManager::getAppliedTaxIds(product: $product, taxConfig: $taxConfig);
         $appliedTaxRate = collect($appliedTaxIds)->sum('tax_rate');
         $taxOfEachRow = array_map(

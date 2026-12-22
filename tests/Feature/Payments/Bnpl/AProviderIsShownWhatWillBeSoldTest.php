@@ -63,8 +63,10 @@ class AProviderIsShownWhatWillBeSoldTest extends ApiAddressTestCase
     /** Another Kuwaiti product at 4.250, sold at a discount of 0.425 a piece. */
     private function putTwoThermometersInTheBasketOf(User $customer): void
     {
-        DB::table('products')->insert(['id' => 7, 'discount' => 0.425, 'name' => 'Thermometer KW', 'slug' => 'thermometer-kw', 'unit_price' => 4.25, 'code' => 'SKU-7']
-            + (array) DB::table('products')->where('id', self::THE_KUWAITI_PRODUCT)->first());
+        DB::table('products')->insert(
+            ['id' => 7, 'discount' => 0.425, 'name' => 'Thermometer KW', 'slug' => 'thermometer-kw', 'unit_price' => 4.25, 'code' => 'SKU-7']
+                + (array) DB::table('products')->where('id', self::THE_KUWAITI_PRODUCT)->first(),
+        );
 
         $this->asTheApp(customer: $customer, country: 'KW')->postJson('/api/v1/cart/add', ['id' => 7, 'quantity' => 2])
             ->assertOk()->assertJsonPath('status', 1);
@@ -143,8 +145,12 @@ class AProviderIsShownWhatWillBeSoldTest extends ApiAddressTestCase
     }
 
     #[DataProvider('taxesOfAMarket')]
-    public function test_a_line_carries_the_tax_of_its_market_and_says_whether_the_price_holds_it(bool $isIncluded, string $asked, string $unit, string $tax): void
-    {
+    public function test_a_line_carries_the_tax_of_its_market_and_says_whether_the_price_holds_it(
+        bool $isIncluded,
+        string $asked,
+        string $unit,
+        string $tax,
+    ): void {
         $this->createTaxModuleTables();
         $this->seedTheTaxRates();
         $this->openTheTaxSetup(taxIds: [self::VAT], included: $isIncluded, country: 'KW');
@@ -171,7 +177,12 @@ class AProviderIsShownWhatWillBeSoldTest extends ApiAddressTestCase
 
         $order = DB::table('orders')->sole();
         $sold = DB::table('order_details')->where('order_id', $order->id)->orderBy('product_id')->get()
-            ->map(static fn (object $line): array => [json_decode($line->product_details)->name, (int) $line->qty, round($line->price - $line->discount / $line->qty, 3), round($line->tax, 3)])->all();
+            ->map(static fn (object $line): array => [
+                json_decode($line->product_details)->name,
+                (int) $line->qty,
+                round($line->price - $line->discount / $line->qty, 3),
+                round($line->tax, 3),
+            ])->all();
         $this->assertSame($sold, array_map(static fn (array $line): array => [$line[0], $line[1], (float) $line[2], (float) $line[3]], $this->theLinesShown()));
         $this->assertSame((float) $this->provider->intent->amount, round($order->order_amount, 3));
         $this->assertSame('KWD', $order->currency_code);
@@ -183,8 +194,8 @@ class AProviderIsShownWhatWillBeSoldTest extends ApiAddressTestCase
         $this->aGuestsBasket();
         $address = $this->anAddressInKuwait(self::A_GUEST, isGuest: true);
         $started = $this->withHeader('X-Storefront', 'KW')->postJson('/api/v1/digital-payment', [
-            'payment_method' => 'tabby', 'payment_platform' => 'app', 'payment_request_from' => 'app', 'guest_id' => self::A_GUEST, 'customer_id' => self::A_GUEST,
-            'is_guest' => 1, 'address_id' => $address->id,
+            'payment_method' => 'tabby', 'payment_platform' => 'app', 'payment_request_from' => 'app',
+            'guest_id' => self::A_GUEST, 'customer_id' => self::A_GUEST, 'is_guest' => 1, 'address_id' => $address->id,
         ])->assertOk();
 
         $this->openThePayPageOf($this->thePaymentOf($started))->assertRedirect(self::THE_PROVIDERS_PAGE);
@@ -298,7 +309,10 @@ class AProviderIsShownWhatWillBeSoldTest extends ApiAddressTestCase
         $this->theProviderSays(AttemptStatus::Pending);
         $this->comeBackFrom($this->theLastAttempt());
 
-        $kept = json_encode([DB::table('bnpl_payment_attempts')->get(), DB::table('bnpl_attempt_operations')->get()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $kept = json_encode(
+            [DB::table('bnpl_payment_attempts')->get(), DB::table('bnpl_attempt_operations')->get()],
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+        );
         $said = implode("\n", $this->logged);
         $this->assertStringContainsString('bnpl.a_start_was_not_answered', $said, 'the silence is logged, or this would prove nothing');
         $this->assertStringContainsString((string) $this->theLastAttempt()->external_identifier, $kept);
@@ -313,7 +327,8 @@ class AProviderIsShownWhatWillBeSoldTest extends ApiAddressTestCase
     {
         $payment = $this->aWebsiteGuestsPayment();
         $before = [
-            'guest_id' => self::A_GUEST, 'coupon_code' => 'EID10', 'coupon_discount' => 0, 'address_id' => 1, 'billing_address_id' => 1, 'currency_code' => 'KWD',
+            'guest_id' => self::A_GUEST, 'coupon_code' => 'EID10', 'coupon_discount' => 0,
+            'address_id' => 1, 'billing_address_id' => 1, 'currency_code' => 'KWD',
         ];
 
         $this->withSession($before)->openThePayPageOf($payment)->assertRedirect(self::THE_PROVIDERS_PAGE);

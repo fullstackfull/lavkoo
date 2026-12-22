@@ -92,7 +92,9 @@ final class BnplOperations
     /**
      * One opening of a payment's own address, as the customer's browser opens it, against a provider that takes whatever it is asked for.
      *
-     * @param array{config: array<string, mixed>, payment: string, reads_with?: list<string>, holds_the_payment_for?: int, after?: string, at_the_payment?: string} $args
+     * @param array{
+     *     config: array<string, mixed>, payment: string, reads_with?: list<string>, holds_the_payment_for?: int, after?: string, at_the_payment?: string
+     * } $args
      * @return array{status: int, location: ?string, asked: list<string>}
      */
     public static function open(array $args): array

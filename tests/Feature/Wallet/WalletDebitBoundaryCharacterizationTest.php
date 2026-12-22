@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsAddressSchema;
 use Tests\Support\BuildsApiAddressSchema;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\SystemTaxSetupsTable;
 use Tests\TestCase;
 
 /**
@@ -31,6 +32,8 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
     use RestoresLanguageFiles;
 
     private const API_WALLET = '/api/v1/customer/order/place-by-wallet';
+
+    private const COUPON = 'NEARLYALL';
 
     protected function setUp(): void
     {
@@ -199,7 +202,7 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         DB::table('admins')->insert(['id' => 1, 'name' => 'Master Admin', 'email' => 'master@example.test', 'admin_role_id' => 1]);
     }
 
-    private function placePosWalletSale(User $customer, float $amount, float $linePrice = 100): TestResponse
+    private function placePosWalletSale(User $customer, float $amount, float $linePrice = 100, float $couponDiscount = 0): TestResponse
     {
         $this->createAdminTables();
         $cartId = 'saved-customer-' . $customer->id;
@@ -208,7 +211,7 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         $cart = [[
             'id' => 1, 'customerId' => $customer->id, 'customerOnHold' => false, 'quantity' => 1, 'price' => $linePrice, 'name' => 'Paracetamol',
             'productType' => 'physical', 'image' => null, 'discount' => 0, 'variant' => '', 'variations' => [],
-        ]];
+        ]] + array_filter(['coupon_discount' => $couponDiscount]);
 
         return $this->actingAs(Admin::findOrFail(1), 'admin')
             ->withSession([SessionKey::CURRENT_USER => $cartId, SessionKey::CART_NAME => [$cartId], $cartId => $cart])
@@ -304,16 +307,16 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
      *
      * The till is handed the charged figure as its posted `amount` and the stored figure as its line price, which is the shape
      * `placePosWalletSale` documents: the posted figure decides none of the money, so what it is set to only has to be what a real panel
-     * would have sent.
+     * would have sent. A coupon is what the till has worked out and holds beside the cart, and a code at the checkout, which works it out.
      *
      * @return array{till: array{debit: float, order_amount: float}, checkout: array{debit: float, order_amount: float}}
      */
-    private function whatEachPathDebits(float $stored, float $chargedAtTheTill): array
+    private function whatEachPathDebits(float $stored, float $chargedAtTheTill, float $couponDiscount = 0): array
     {
         $atTheTill = $this->makeCustomer(overrides: ['wallet_balance' => 1000]);
         $this->putPosProductOnTheShelf();
         DB::table('products')->where('id', 1)->update(['unit_price' => $stored]);
-        $this->placePosWalletSale(customer: $atTheTill, amount: $chargedAtTheTill, linePrice: $stored)->assertOk();
+        $this->placePosWalletSale(customer: $atTheTill, amount: $chargedAtTheTill, linePrice: $stored, couponDiscount: $couponDiscount)->assertOk();
         $till = [
             'debit' => (float) DB::table('wallet_transactions')->value('debit'),
             'order_amount' => (float) DB::table('orders')->value('order_amount'),
@@ -324,7 +327,7 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         DB::table('orders')->delete();
 
         $shopper = $this->shopperWithCart(walletBalance: 1000, price: $stored);
-        $this->asApiCustomer($shopper)->getJson(self::API_WALLET)->assertOk();
+        $this->asApiCustomer($shopper)->getJson(self::API_WALLET . ($couponDiscount > 0 ? '?coupon_code=' . self::COUPON : ''))->assertOk();
 
         return [
             'till' => $till,
@@ -344,8 +347,8 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
      * stored amount once at the wallet's unit ({@see \App\Services\Customer\WalletOrderDebit}) and debits 10.01. So the same goods cost
      * the customer 0.002 less at the counter than on the website, and the two `orders` rows disagree by the same amount.
      *
-     * This is what the shipped reading of `gcc.pos.how_a_till_counts_a_sale` keeps ({@see HowATillCountsASale}); the two tests below it say
-     * what the other reading makes of the same goods.
+     * This is what the shipped reading of `gcc.pos.how_a_till_counts_a_sale` keeps ({@see HowATillCountsASale}); the test below it says what the
+     * other reading makes of the same goods.
      */
     public function test_a_till_sale_and_a_checkout_of_one_stored_amount_currently_debit_two_figures(): void
     {
@@ -359,7 +362,7 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         ], $measured);
     }
 
-    /** The same goods with the tills counting as the checkout does: the figure both debit is the checkout's, and it is what the counter sale says it cost. */
+    /** The same goods with the tills counting as the checkout does: both debit the checkout's figure, and it is what the counter sale says it cost. */
     public function test_a_till_that_counts_as_the_checkout_does_debits_the_checkouts_figure_at_a_rate(): void
     {
         config([HowATillCountsASale::SETTING => HowATillCountsASale::AS_THE_CHECKOUT_DOES]);
@@ -399,7 +402,33 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         ];
     }
 
-    /** With whole cents and no rate, which is the single-currency model, there was never a difference: the first disagreement above needs a rate to appear. */
+    /**
+     * Under a coupon that takes nearly all of a sale, which way half a cent goes is decided by what a float has lost on the way to it: 413.30 less
+     * 396.00 and with 15% on top is 19.895 on paper and 19.89 at the checkout, and 531.90 less 514.00 is 20.585 and 20.59. A till that follows the
+     * checkout has to add the sale up as it does.
+     */
+    #[DataProvider('salesOfHalfACent')]
+    public function test_a_sale_of_half_a_cent_goes_at_the_till_the_way_it_goes_at_the_checkout(
+        float $price,
+        float $couponDiscount,
+        float $debited,
+    ): void {
+        config([HowATillCountsASale::SETTING => HowATillCountsASale::AS_THE_CHECKOUT_DOES]);
+        $this->chargeFifteenPercentOnTop();
+        $this->offerACoupon(discount: $couponDiscount);
+
+        $measured = $this->whatEachPathDebits(stored: $price, chargedAtTheTill: $debited, couponDiscount: $couponDiscount);
+
+        $this->assertSame(['till' => $debited, 'checkout' => $debited], array_map(static fn (array $path): float => $path['debit'], $measured));
+    }
+
+    /** @return array<string, array{0: float, 1: float, 2: float}> */
+    public static function salesOfHalfACent(): array
+    {
+        return ['the half is lost' => [413.30, 396.0, 19.89], 'the half is kept' => [531.90, 514.0, 20.59]];
+    }
+
+    /** With whole cents and no rate, which is the single-currency model, there was never a difference: the first disagreement above needs a rate. */
     public function test_a_till_sale_and_a_checkout_of_one_stored_amount_agree_under_the_single_currency_model(): void
     {
         $measured = $this->whatEachPathDebits(stored: 10.01, chargedAtTheTill: 10.01);
@@ -433,6 +462,25 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         $this->assertSame([1, 1, 1], [$ledger['orders'], $ledger['order_details'], $ledger['wallet_transactions']]);
         $this->assertSame(['paid', 'pay_by_wallet'], [DB::table('orders')->value('payment_status'), DB::table('orders')->value('payment_method')]);
         $this->assertSame(0.0, round($ledger['wallet_balance'], 6));
+    }
+
+    private function chargeFifteenPercentOnTop(): void
+    {
+        DB::table('taxes')->insert(['id' => 1, 'name' => 'VAT', 'tax_rate' => 15, 'is_active' => 1, 'is_default' => 1]);
+        SystemTaxSetupsTable::seedTheDefaultSetup();
+        DB::table('system_tax_setups')->update(['tax_ids' => json_encode([1])]);
+        Cache::flush();
+    }
+
+    /** An order that takes a coupon writes what the coupon gave to each of its lines, so the table that is written to comes with it. */
+    private function offerACoupon(float $discount): void
+    {
+        (require database_path('migrations/2025_07_24_104352_create_order_details_rewards_table.php'))->up();
+        DB::table('coupons')->insert([
+            'code' => self::COUPON, 'coupon_type' => 'discount_on_purchase', 'title' => 'Nearly all of it', 'limit' => 1,
+            'discount' => $discount, 'discount_type' => 'amount',
+            'start_date' => now()->subDay()->toDateString(), 'expire_date' => now()->addDay()->toDateString(),
+        ]);
     }
 
     private function putPosProductOnTheShelf(): void

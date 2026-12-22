@@ -147,7 +147,7 @@
                             <div id="dognut-pie" class="label-hide"></div>
                             <div class="total--orders">
                                 @foreach($payment_blocks as $block)<h3 class="mb-1">
-                                    {{ orderCurrencySymbol(order: $block) }}{{ getFormatCurrency(amount: orderAmount(order: $block, amount: $block['statistics']['total_payment'])) }}
+                                    {{ orderMoneyAbbreviated(order: $block, amount: $block['statistics']['total_payment']) }}
                                 </h3>@if(count($payment_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
 
                                 @endforeach<span>{{ translate('completed') }} <br> {{ translate('payments') }}</span>

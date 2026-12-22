@@ -112,7 +112,7 @@ class OneCartCostsOneFigureAtEveryTillTest extends SellerAppTillTestCase
             'the missing cent goes to the line the cut took it from' => [
                 [[5.0, 1], [2.0, 1], [0.70, 1], [0.05, 1]], ['taxes' => ['VAT' => 10.0]], 8.525, 8.53, [0.5, 0.2, 0.07, 0.01],
             ],
-            // The half a float cannot hold: the sum is 21.314999999999998, and the grid the panels count on makes 21.31 of it.
+            // A half a float cannot hold: the sum is 21.314999999999998, and the grid the panels count on makes 21.31 of it.
             'a coupon that leaves half a cent' => [
                 [[10.10, 1], [10.10, 1], [10.10, 1]], ['taxes' => ['VAT' => 5.0], 'coupon' => 10.0], 21.315, 21.32, [0.34, 0.34, 0.34],
             ],
@@ -125,9 +125,9 @@ class OneCartCostsOneFigureAtEveryTillTest extends SellerAppTillTestCase
             'two taxes that each end in half a cent' => [
                 [[100.50, 1]], ['taxes' => ['VAT' => 15.0, 'Municipality fee' => 5.0]], 120.6, 120.6, [20.1],
             ],
-            // The app writes the 15% off with two decimals before it takes it off, and so asks for 80.44.
+            // The app writes the 15% off with two decimals, 12.16 for 12.156, before it takes it off, and so asks for 79.21.
             'a percentage the app rounds before it adds up' => [
-                [[82.30, 1]], ['taxes' => ['VAT' => 15.0], 'percent' => 15.0], 80.44825, 80.45, [10.49],
+                [[81.04, 1]], ['taxes' => ['VAT' => 15.0], 'percent' => 15.0], 79.2166, 79.22, [10.33],
             ],
             'an amount off, and no tax' => [[[33.335, 3]], ['off' => 0.01], 99.995, 100.0, [0.0]],
             'a price that holds its tax already' => [[[33.335, 1]], ['taxes' => ['VAT' => 15.0], 'included' => true], 33.335, 33.34, [0.0]],
@@ -158,6 +158,27 @@ class OneCartCostsOneFigureAtEveryTillTest extends SellerAppTillTestCase
             $this->sellAt($till, lines: $lines, sale: $sale, type: 'cash')->assertOk();
             $this->assertSame([$costs, $costs], [$this->orderFigure('order_amount'), $this->orderFigure('paid_amount')], "in cash at {$till}");
             $this->assertSame([$costs, 0.0], [$this->onTheReceipt('totalAmount'), $this->onTheReceipt('changeAmount')], "on the receipt of {$till}");
+        }
+    }
+
+    /**
+     * What a float loses depends on the order it adds up in: under this coupon the three lines come to 16.48 one way round and to 16.49 the other.
+     * A cashier may key them in either, a panel's screen shows them as they were keyed and its sale takes them by product, and it is one cart.
+     */
+    public function test_the_order_the_goods_are_keyed_in_moves_no_cent(): void
+    {
+        $lines = [[198.94, 1], [271.05, 2], [214.66, 1]];
+        $sale = ['taxes' => ['VAT' => 5.0], 'coupon' => 940.0];
+        $this->countAsTheCheckout();
+        $this->stockTheShelves(lines: $lines, sale: $sale);
+
+        foreach ([$lines, array_reverse($lines, preserve_keys: true)] as $asKeyed) {
+            foreach (self::TILLS as $till) {
+                $this->assertSame(16.48, $this->sellFromTheWallet($till, lines: $asKeyed, sale: $sale)['order_amount'], "charged at {$till}");
+            }
+            foreach ([self::ADMIN_TILL, self::VENDOR_TILL] as $panel) {
+                $this->assertSame(16.48, $this->shownBy($panel, lines: $asKeyed, sale: $sale), "on the screen of {$panel}");
+            }
         }
     }
 
@@ -304,11 +325,11 @@ class OneCartCostsOneFigureAtEveryTillTest extends SellerAppTillTestCase
         $sell = fn () => $this->sellAt($till, lines: [[237.26, 1]], type: 'wallet')->assertOk();
 
         DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 272.84]);
-        $this->assertSame([], $this->tablesOfASaleWrittenBy($sell), 'the sale was begun before its balance was judged');
+        $this->assertFalse($this->beginsASale($sell), 'the sale was begun before its balance was judged');
         $this->assertSame(272.84, $this->balance());
 
         DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 272.85]);
-        $this->assertContains('wallet_transactions', $this->tablesOfASaleWrittenBy($sell));
+        $this->assertTrue($this->beginsASale($sell));
         $this->assertSame([1, 272.85, 0.0], [DB::table('orders')->count(), $this->takenFromTheWallet(), $this->balance()]);
     }
 

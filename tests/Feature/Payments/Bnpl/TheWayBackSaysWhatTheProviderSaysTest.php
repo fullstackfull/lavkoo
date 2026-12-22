@@ -154,7 +154,11 @@ class TheWayBackSaysWhatTheProviderSaysTest extends ApiAddressTestCase
 
         $this->provider->willAnswerTo('read', $this->theProviderAuthorised($second));
         $this->assertStringContainsString('/payment-success?', (string) $this->comeBackFrom($second)->headers->get('location'));
-        $this->assertStringContainsString('/payment-success?', (string) $this->comeBackFrom($first)->headers->get('location'), 'and the first address now shows the order');
+        $this->assertStringContainsString(
+            '/payment-success?',
+            (string) $this->comeBackFrom($first)->headers->get('location'),
+            'and the first address now shows the order',
+        );
     }
 
     // ---------------------------------------------------------------- still being decided
@@ -176,7 +180,11 @@ class TheWayBackSaysWhatTheProviderSaysTest extends ApiAddressTestCase
 
         $this->analytics->shouldNotHaveReceived('paymentAttempted');
         $this->theProviderSays(AttemptStatus::Authorised);
-        $this->assertStringContainsString('/payment-success?', (string) $this->comeBackFrom($attempt)->headers->get('location'), 'the page that asks again gets the answer');
+        $this->assertStringContainsString(
+            '/payment-success?',
+            (string) $this->comeBackFrom($attempt)->headers->get('location'),
+            'the page that asks again gets the answer',
+        );
     }
 
     /** @return array<string, array{?string, ?string}> */
@@ -233,7 +241,8 @@ class TheWayBackSaysWhatTheProviderSaysTest extends ApiAddressTestCase
         $attempt = $this->anAttemptAtTheProvider();
         $asked = count($this->provider->calls);
 
-        foreach (['', '?reference=', '?reference=unknown', '?reference[]=' . $attempt->external_identifier, '?reference=' . $attempt->provider_reference] as $query) {
+        $theirs = $attempt->provider_reference;
+        foreach (['', '?reference=', '?reference=unknown', '?reference[]=' . $attempt->external_identifier, '?reference=' . $theirs] as $query) {
             $this->get('/payment/bnpl/return' . $query)->assertNotFound();
         }
 

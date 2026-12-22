@@ -58,8 +58,12 @@ trait DrivesABnplPayment
     }
 
     /** One storefront's own merchant account with the provider, in the table the real migrations make and written by the writer production has. */
-    protected function anAccountWithTheProvider(string $country, string $gateway = 'tabby', bool $active = true, string $environment = 'test'): PaymentGatewayAccount
-    {
+    protected function anAccountWithTheProvider(
+        string $country,
+        string $gateway = 'tabby',
+        bool $active = true,
+        string $environment = 'test',
+    ): PaymentGatewayAccount {
         if (!Schema::hasTable('payment_gateway_accounts')) {
             foreach (['2026_11_27_100000_create_legal_entities_table.php', '2026_11_28_100000_create_payment_gateway_accounts_table.php'] as $migration) {
                 (require database_path('migrations/' . $migration))->up();

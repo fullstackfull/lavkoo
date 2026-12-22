@@ -3521,8 +3521,9 @@ Log::warning('Delivery Syria: parcel saved successfully', [
 
         $totalAmount = ($total + $shipping - $extraDiscount - $couponDiscount - $referAndEarnDiscount + $order['total_tax_amount']);
 
-        // Under that reading a counter sale costs one rounded figure while its discounts are kept unrounded, so adding its parts up again can
-        // print a cent beside what the customer paid, and minus one cent of change. Nothing edits a counter sale: its own amount is its total.
+        // Counted as the checkout counts it, a counter sale costs one rounded figure while its discounts are kept unrounded. Adding its parts
+        // up again could print a cent beside what the customer paid, and minus one cent of change. Nothing edits a counter sale, so its own
+        // amount is its total.
         if (HowATillCountsASale::followsTheCheckout() && $order['order_type'] === 'POS') {
             $totalAmount = $order['order_amount'];
         }

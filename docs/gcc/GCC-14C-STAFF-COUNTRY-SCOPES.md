@@ -220,7 +220,7 @@ An employee with several countries adds the products one by one, or an administr
 
 ## What slice 2 enforces (the order, POS and refund screens)
 
-Seven controllers, 48 routes: `Admin\Order\OrderController` (17), `OrderEditController` (7), `DeliverySyriaDispatchController` (1), `RefundController` (4) and the POS
+Eight controllers, 52 routes: `Admin\Order\OrderController` (18), `OrderEditController` (7), `DeliverySyriaDispatchController` (1), `PayLaterOrderController` (3), `RefundController` (4) and the POS
 (`Admin\POS\POSController` 6, `CartController` 9, `POSOrderController` 4). They register one middleware, `ScopeOrdersToStaffCountries`, in their constructors, so it runs **after**
 the sign-in check and the module permission of the route, as on the product screens (the invoice route has no module permission and is covered all the same). It binds the
 employee's countries to the request, which is also what makes the product scope of slice 1 narrow every product these screens read (the POS grid and search, the product
@@ -285,7 +285,7 @@ the action **lists**.
 | `cart` | every product of the POS cart in use must be one of the employee's |
 | `edit:n` | every product of the edit of the order named by input `n` must be one of the employee's |
 
-The rules of the 49 routes:
+The rules of the 52 routes:
 
 | Route | Action | Rule | Permission |
 |---|---|---|---|
@@ -315,6 +315,9 @@ The rules of the 49 routes:
 | `POST admin/orders/edit-order-product-remove` | `OrderEditController::removeEditOrderProduct` | `order.input:order_id` + `product.input:product_id` | module:orders |
 | `POST admin/orders/edit-order-generate` | `OrderEditController::generateEditOrderByProductList` | `order.input:order_id` + `edit:order_id` | module:orders |
 | `POST admin/orders/delivery-syria/dispatch` | `DeliverySyriaDispatchController::dispatchOrder` | `order.input:order_id` | module:orders |
+| `POST admin/orders/pay-later/{id}/capture` | `PayLaterOrderController::capture` | `order.route:id` | module:orders |
+| `POST admin/orders/pay-later/{id}/cancel` | `PayLaterOrderController::cancel` | `order.route:id` | module:orders |
+| `POST admin/orders/pay-later/{id}/refund` | `PayLaterOrderController::refund` | `order.route:id` | module:orders |
 | `GET admin/refund-section/refund/list/{status}` | `RefundController::index` | `list:refunds` | module:orders |
 | `GET admin/refund-section/refund/export/{status}` | `RefundController::exportList` | `list:refunds` | module:orders |
 | `GET admin/refund-section/refund/details/{id}` | `RefundController::getDetailsView` | `refund.route:id` | module:orders |
@@ -725,11 +728,11 @@ remaining screens add eleven more):
 
 The warehouses, the inventory adjustments, the batches and the purchase orders -- the four screens that MOVE stock or buy it -- and then the
 rest of the slice, which is made of ORDERS rather than of products: the reviews, the returns, the fulfilments, the seller scorecard, the
-settlements, the brand registry and the commission rules -- the ledger PAYOUTS, which came inside the regime with the money switch of
+settlements, the reconciliation, the brand registry and the commission rules -- the ledger PAYOUTS, which came inside the regime with the money switch of
 G-14's second criterion, and the gateway ROUTING RULES, the first screen of the slice judged by a market the row carries itself
 (`payment_routing_rules.storefront`, D2-06) rather than through a product. `ScopeMarketplaceToStaffCountries` is registered by their
 constructors, after the sign-in check and the module permission, and `App\Services\Staff\StaffMarketplaceRoutes` holds
-the rule of each of their 64 actions; a route of one of them without a rule is REFUSED to a restricted employee.
+the rule of each of their 65 actions; a route of one of them without a rule is REFUSED to a restricted employee.
 
 **These are writes, which is why they come before the rest of slice 5.** A restricted employee could place another market's product on a
 shelf, adjust its balance, write off its batch and receive a purchase order of it -- and every one of those changes a figure the other market
@@ -810,6 +813,7 @@ inventory lane. Nor does it reach the vendor panel, the seller API staff or a le
 | `POST admin/marketplace/brand-registry/revoke` | `BrandRegistryController::revoke` | `unavailable` | module:marketplace |
 | `POST admin/marketplace/brand-registry/enforcement` | `BrandRegistryController::updateEnforcement` | `unavailable` | module:marketplace |
 | `GET admin/marketplace/seller-scorecard` | `SellerScorecardController::index` | `unavailable` | module:marketplace |
+| `GET admin/marketplace/reconciliation` | `ReconciliationController::index` | `unavailable` | module:marketplace |
 | `GET admin/marketplace/payouts` | `PayoutController::index` | `none` | module:marketplace |
 | `POST admin/marketplace/payouts/{id}/approve` | `PayoutController::approve` | `none` | module:marketplace |
 | `POST admin/marketplace/payouts/{id}/mark-paid` | `PayoutController::markPaid` | `none` | module:marketplace |
@@ -1118,6 +1122,7 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Order\RefundController` | scoped in slice 2 | A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes. |
 | `Admin\Telemetry\AnalyticsController` | scoped in slice 3 | The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes). |
 | `Admin\Order\DeliverySyriaDispatchController` | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens (StaffOrderRoutes). It reads no product. |
+| `Admin\Order\PayLaterOrderController` | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerController` | scoped in slice 3 | Lists the orders and refund requests of a customer and counts the orders of each customer (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerWalletController` | scoped in slice 3 | The wallet report and a customer's wallet movements, narrowed by the market each ledger row records (StaffCountryLedgerScope; StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerLoyaltyController` | scoped in slice 3 | A customer's loyalty movements, narrowed the same way (StaffCountryLedgerScope; StaffOrderRoutes). It reads no product. |
@@ -1142,8 +1147,8 @@ It walks the real route table and fails for an admin controller that reads any o
 The scan reads the models, the repositories, the tables, the relations, the services that hold the sums, the wallets, and an order id in a request, in the source of each action and
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
-**36 controllers: 6 scoped in slice 2, 14 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 5 not needed, 2 out of slice 6.**
-**122 routes read or name an order: 36 scoped in slice 2, 49 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 14 not needed, 2 out of slice 6.**
+**37 controllers: 7 scoped in slice 2, 14 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 5 not needed, 2 out of slice 6.**
+**125 routes read or name an order: 39 scoped in slice 2, 49 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 14 not needed, 2 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1158,6 +1163,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Order\OrderController` | 18 | 18 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\OrderEditController` | 7 | 7 | scoped in slice 2 | The order edit: the order is looked up by id, the product picker is narrowed by the product scope and a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\DeliverySyriaDispatchController` | 1 | 1 | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Order\PayLaterOrderController` | 3 | 3 | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\RefundController` | 4 | 4 | scoped in slice 2 | The refund requests: the lists, their exports, the details and the decision follow the order line each request is about. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSController` | 6 | 2 | scoped in slice 2 | The POS grid lists the products of the employee's countries and the filter of the POS orders reads the orders of the scope. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSOrderController` | 4 | 4 | scoped in slice 2 | Places a POS order only when every product of the cart is the employee's, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes. |
@@ -1258,6 +1264,7 @@ fails the day one reaches it.
 | `Admin\Customer\CustomerWalletController` | scoped in slice 3 | The wallet report and a customer's wallet movements. The reason they were the owner's to decide -- "they carry no order and no country" -- stopped being true when wallet_transactions gained storefront_country: each row records its own market, so a restricted employee is shown the movements of their markets through StaffCountryLedgerScope. The bonus setup is the platform's own configuration and lists nothing. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Customer\CustomerLoyaltyController` | scoped in slice 3 | A customer's loyalty movements, narrowed the same way through loyalty_point_transactions.storefront_country. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Marketplace\SellerScorecardController` | scoped in slice 5 | The scorecard of a seller is made of its orders of every country, through SellerScorecardService, which reads them with the QUERY BUILDER so no scope reaches them -- and which market's orders count towards a seller's tier is a question nobody has answered. Settled in slice 5 by a REFUSAL: `unavailable` in StaffMarketplaceRoutes, so a restricted employee is answered like for a page that does not exist rather than shown a platform total. |
+| `Admin\Marketplace\ReconciliationController` | scoped in slice 5 | The financial reconciliation checks the ledger, the commission snapshots and the settlements of every seller in every market together, through ReconciliationService, and names each seller whose figures disagree: the books of the settlements, which cannot be split by country. Settled in slice 5 by a REFUSAL: `unavailable` in StaffMarketplaceRoutes. |
 | `Admin\Marketplace\SettlementController` | scoped in slice 5 | The settlements of the sellers are made of their orders of every country, through a vendor ledger keyed by seller, currency and legal entity and not by market (E-17.2 ships off), so a settlement cannot be split by country at all; and the separation of duties and the payment terms on that page change what happens in every market. Settled in slice 5 by a REFUSAL: every action is `unavailable` in StaffMarketplaceRoutes. |
 | `Admin\OperationalCosts\OverviewController` | scoped in slice 6 | The overview of the operational costs aggregates the profit of the orders of every country, and the rollup has no market dimension to narrow. Settled in slice 6 by a REFUSAL: `unavailable` in StaffCostRoutes, so an employee of one market is not shown a platform total as though it were theirs. |
 | `Admin\SalesChannels\ChannelAccountOperationsController` | scoped in slice 6 | Everything that CALLS a marketplace is an account's connection, so each action is judged by the market that account sells in (StaffCountryScope::coversEveryChannelAccount). An account whose settings name no country belongs to no market and is refused. Every action has a rule in StaffIntegrationRoutes. |
@@ -1568,7 +1575,7 @@ lists, restock requests, the bytes of the answers), the real controllers' writes
 a new controller, a path and a parameter and ignores a route outside the admin group.
 
 Slice 2: the scopes of the orders and the refund requests on the models (`StaffOrderScopeTest`: which order and refund each country sees, the unattributed ones, the SQL and the
-queries a list costs), every route of the seven controllers from the real route table (`StaffOrderRoutesTest`: every kind of part, foreign, unknown, junk, lists, the cart, the
+queries a list costs), every route of the eight controllers from the real route table (`StaffOrderRoutesTest`: every kind of part, foreign, unknown, junk, lists, the cart, the
 edit, the bytes of the answers, the order of the middleware, the controllers that register it), the screens through the real controllers (`StaffOrderScreensTest`,
 `StaffPosAndRefundScreensTest`: lists, counters, exports, neighbours, writes, the POS order, the shared layout), and the six-country matrix
 (`StaffSixCountryMatrixTest`: 34 orders and 42 refund requests built from `gcc.storefronts.countries`, and 23 scopes, the six single countries, the fifteen pairs, one triple and

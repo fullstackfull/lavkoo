@@ -260,9 +260,9 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
         foreach ($papers as $paper) {
             $printed = $this->thePaperOf($sale, $paper);
 
-            $this->assertSame(850.0 - $tookOff, $this->figureBeside('discounted_Amount', $printed), $paper);
-            $this->assertSame($soldBy === 'seller' ? 50.0 + $tookOff : 0.0, $this->figureBeside('vendor_Discount', $printed), $paper);
-            $this->assertSame($soldBy === 'admin' ? 50.0 + $tookOff : 0.0, $this->figureBeside('admin_Discount', $printed), $paper);
+            $this->assertSame(850.0 - $tookOff, $this->figureBeside(translate('discounted_Amount'), $printed), $paper);
+            $this->assertSame($soldBy === 'seller' ? 50.0 + $tookOff : 0.0, $this->figureBeside(translate('vendor_Discount'), $printed), $paper);
+            $this->assertSame($soldBy === 'admin' ? 50.0 + $tookOff : 0.0, $this->figureBeside(translate('admin_Discount'), $printed), $paper);
         }
     }
 
@@ -504,7 +504,7 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
     /** The figure in the cell after the one that holds this label. */
     private function figureBeside(string $label, string $printed): float
     {
-        $theCellAfterIt = '/>\s*' . preg_quote(translate($label), '/') . '\s*<\/td>\s*<td[^>]*>\s*([\d,.]+)SAR/u';
+        $theCellAfterIt = '/>\s*' . preg_quote($label, '/') . '\s*<\/td>\s*<td[^>]*>\s*([\d,.]+)SAR/u';
         $this->assertSame(1, preg_match($theCellAfterIt, $printed, $found), "nothing is printed beside {$label}");
 
         return (float) str_replace(',', '', $found[1]);

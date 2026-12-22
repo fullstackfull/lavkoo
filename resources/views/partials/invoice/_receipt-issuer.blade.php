@@ -5,6 +5,6 @@
 --}}
 @foreach($issuerLines as $issuerLine)
         <p class="fs-12 mb-0">
-            @if($issuerLine['label'] !== null){{ translate($issuerLine['label']) }} : @endif{{ $issuerLine['value'] }}
+            @if($issuerLine['label'] !== null){{ $issuerLine['label'] }} : @endif{{ $issuerLine['value'] }}
         </p>
 @endforeach

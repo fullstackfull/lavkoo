@@ -31,6 +31,8 @@ use App\Utils\CartManager;
  * must not be a second answer to "what does this line cost". What the priced lines come to, and what a tender pays of it, is
  * {@see SellerAppSale}.
  *
+ * Where the tills follow the checkout the panels' carts are divided here as well ({@see SaleCountedAsTheCheckout}).
+ *
  * Both callers take the tax off the same apportioning, and one line's `applied_tax_amount` is the tax of the WHOLE line in both. The
  * sale used to multiply it by the quantity a second time, twice over: in the total and in the line it wrote. Two units of 100.00 with
  * 15% on top were quoted at 230.00 and sold for 260.00, so cash tendered at the quoted figure was refused and a wallet was debited

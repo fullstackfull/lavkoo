@@ -188,9 +188,11 @@ class TheNotificationAddressBelievesNothingItIsToldTest extends TestCase
         config(['gcc.payments.bnpl.mode' => BnplMode::PREPARED]);
         $this->anAdapterThatAnswers(new BnplProviderOutcome(status: AttemptStatus::Authorised));
 
-        $this->postJson(self::ADDRESS, [])
-            ->assertStatus(422)
-            ->assertJson(['reason' => 'no_external_identifier']);
+        foreach ([[], ['external_identifier' => ''], ['external_identifier' => ['a-list']]] as $body) {
+            $this->postJson(self::ADDRESS, $body)
+                ->assertStatus(422)
+                ->assertJson(['reason' => 'no_external_identifier']);
+        }
 
         // Another installation on the same merchant account, or a probe: accepted so the provider stops retrying,
         // and nothing is created.

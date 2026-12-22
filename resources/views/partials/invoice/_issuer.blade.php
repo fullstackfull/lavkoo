@@ -20,7 +20,7 @@
     @foreach($issuerLines as $issuerLine)
         <p class="text-dark p-0">
             @if($issuerLine['label'] !== null)
-                <span class="fw-semibold">{{ translate($issuerLine['label']) }}</span>
+                <span class="fw-semibold">{{ $issuerLine['label'] }}</span>
                 : {{ $issuerLine['value'] }}
             @else
                 {{ $issuerLine['value'] }}

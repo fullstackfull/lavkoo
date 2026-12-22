@@ -403,6 +403,12 @@ class OrderStorefrontSnapshotTest extends TestCase
             // Names it in the PUBLISHED rule beside the figure (`priced_when: currency_rate = 1`), so a reader of the number knows what makes
             // it safe to read. A string in an answer, not a query.
             'app/Services/PlatformAdmin/PlatformOverviewService.php',
+            // CARRIES the rate of each per-currency block of the refund paper on to the view, as the block's pseudo-order. Which block a refund belongs
+            // in is `RowsByCurrency`'s to say, listed next. Writes nothing and touches no column.
+            'app/Services/RefundTransactionService.php',
+            // READS the rate off each row it is handed, as half of the KEY that keeps riyals apart from dinars in a total over many rows, and gives it
+            // back on the group for `orderMoney()` to print the total through. Queries nothing and writes nothing.
+            'app/Services/Reports/RowsByCurrency.php',
             // READS the rate off each order, settled row or grouped sum, as half of the KEY that says which block of a per-currency total it
             // belongs in -- for the summary documents and the report screens of owner-register decision §3.7 alike: the same currency recorded
             // at two different rates prints in two different currencies, so the two are two blocks and are not added together. It goes into the
@@ -424,6 +430,12 @@ class OrderStorefrontSnapshotTest extends TestCase
             'app/Services/Storefront/RefundOrderMoney.php',
             // D1-06: reads the rate recorded on the order to answer in the order's own money, and refuses any rate but one rather than re-scaling by a guess.
             'app/Services/Storefront/StorefrontCurrency.php',
+            // NAMES it as the key of the pair the money helpers read: a movement of a wallet records its currency and no rate, so it is handed over at the
+            // rate of one, or at none where the movement names no currency. Reads no column of that name and writes none.
+            'app/Services/Wallet/WalletRowMoney.php',
+            // NAMES it for the same pair, for the money of a seller's account, which is kept in the currency it was earned in: a rate of one, in an array
+            // that lives as long as one printed figure. Reads no column of that name and writes none.
+            'app/Utils/currency.php',
             // The migration that adds this column.
             'database/migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php',
             // D1-06 and D1-10: declare a currency_rate of their own on the four money-row tables and the two refund tables. Neither names orders.

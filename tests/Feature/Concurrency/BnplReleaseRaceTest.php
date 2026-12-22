@@ -49,7 +49,8 @@ class BnplReleaseRaceTest extends ApiAddressTestCase
     {
         $attempt = $this->anAttemptAtABasket();
         $attempt->update([
-            'status' => 'authorised', 'authorised_amount' => $attempt->requested_amount, 'authorised_currency' => $attempt->requested_currency, 'released_at' => now(),
+            'status' => 'authorised', 'released_at' => now(),
+            'authorised_amount' => $attempt->requested_amount, 'authorised_currency' => $attempt->requested_currency,
         ]);
         DB::table('payment_requests')->where('id', $attempt->payment_request_id)->update(['is_paid' => 1, 'transaction_id' => $attempt->provider_reference]);
 

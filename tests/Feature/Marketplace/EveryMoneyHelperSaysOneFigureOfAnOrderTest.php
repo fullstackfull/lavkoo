@@ -141,7 +141,7 @@ class EveryMoneyHelperSaysOneFigureOfAnOrderTest extends ApiAddressTestCase
         $this->returnTheGoodsOf($order);
         $this->assertSame($this->whatAReturnSays(sale: 12.22, commission: 0.917, paidBack: 12.831), $this->whatIsSaidOfTheReturn($order), 'when it is returned');
         $this->assertTheStatementOfAReturnedSaleSays(movedEachWay: 13.137);
-        $this->assertTrue($this->sellerApp('get', 'seller-center/finance/reconciliation')->json('reconciles'), 'and a refund takes nothing from what the sale earned');
+        $this->assertTrue($this->sellerApp('get', 'seller-center/finance/reconciliation')->json('reconciles'), 'a refund takes nothing from what was earned');
     }
 
     /** What the seller's analytics count: the event of a dinar sale named the platform's own money, and its 12.831 was read as riyals. */
@@ -159,8 +159,12 @@ class EveryMoneyHelperSaysOneFigureOfAnOrderTest extends ApiAddressTestCase
     /** @return iterable<string, array{float, array<string, array<string, float>>, array<string, float>}> */
     public static function saudiSales(): iterable
     {
-        yield 'with a discount' => [2.15, self::RIYALS_WITH_A_DISCOUNT, ['sale' => 98.4, 'commission' => 7.38, 'kept' => 7.38, 'paid back' => 113.16, 'moved each way' => 105.78, 'wallet' => 992.62]];
-        yield 'without one' => [0, self::RIYALS_WITHOUT_ONE, ['sale' => 100.55, 'commission' => 7.54, 'kept' => 7.5413, 'paid back' => 115.6325, 'moved each way' => 108.09, 'wallet' => 992.46]];
+        yield 'with a discount' => [2.15, self::RIYALS_WITH_A_DISCOUNT, [
+            'sale' => 98.4, 'commission' => 7.38, 'kept' => 7.38, 'paid back' => 113.16, 'moved each way' => 105.78, 'wallet' => 992.62,
+        ]];
+        yield 'without one' => [0, self::RIYALS_WITHOUT_ONE, [
+            'sale' => 100.55, 'commission' => 7.54, 'kept' => 7.5413, 'paid back' => 115.6325, 'moved each way' => 108.09, 'wallet' => 992.46,
+        ]];
     }
 
     /**

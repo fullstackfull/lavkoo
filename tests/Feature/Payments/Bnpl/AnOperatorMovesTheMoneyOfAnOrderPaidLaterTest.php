@@ -68,7 +68,10 @@ class AnOperatorMovesTheMoneyOfAnOrderPaidLaterTest extends ApiAddressTestCase
 
         $this->assertSame(self::DONE, $this->whatTheOperatorIsTold());
         $this->assertSame(['partly_captured', '40.250', '15.250'], $this->whereThePromiseStands());
-        $this->assertSame([['capture', '40.250'], ['refund', '15.250']], array_map(static fn (array $call): array => [$call['operation'], $call['amount']], $this->provider->calls));
+        $this->assertSame(
+            [['capture', '40.250'], ['refund', '15.250']],
+            array_map(static fn (array $call): array => [$call['operation'], $call['amount']], $this->provider->calls),
+        );
         $this->assertSame('one of the two came broken', BnplAttemptOperation::query()->where('operation', 'refund')->value('reason'));
         $this->assertSame('one of the two came broken', $this->provider->reason, 'and the provider is told why');
         $this->assertSame(0, DB::table('wallet_transactions')->count(), 'nothing of it went to a wallet');
@@ -193,7 +196,10 @@ class AnOperatorMovesTheMoneyOfAnOrderPaidLaterTest extends ApiAddressTestCase
         $this->ask('refund', ['amount' => '10.000']);
 
         $asked = BnplAttemptOperation::query()->orderBy('id')->get();
-        $this->assertSame([[1, 'admin'], [1, 'admin']], $asked->map(static fn (BnplAttemptOperation $row): array => [$row->requested_by, $row->requested_by_type])->all());
+        $this->assertSame(
+            [[1, 'admin'], [1, 'admin']],
+            $asked->map(static fn (BnplAttemptOperation $row): array => [$row->requested_by, $row->requested_by_type])->all(),
+        );
 
         $lines = AuditLog::query()->orderBy('id')->get();
         $this->assertSame(['order.pay_later_capture_asked', 'order.pay_later_refund_asked'], $lines->pluck('action')->all());

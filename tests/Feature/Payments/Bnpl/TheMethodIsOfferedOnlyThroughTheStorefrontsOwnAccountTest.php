@@ -121,7 +121,9 @@ class TheMethodIsOfferedOnlyThroughTheStorefrontsOwnAccountTest extends TestCase
     {
         $account = $this->anAccountWithTheProvider('KW');
         foreach (['SA' => 1, 'KW' => 2] as $country => $id) {
-            DB::table('legal_entities')->insert(['id' => $id, 'country' => $country, 'legal_name' => "The {$country} company", 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('legal_entities')->insert([
+                'id' => $id, 'country' => $country, 'legal_name' => "The {$country} company", 'created_at' => now(), 'updated_at' => now(),
+            ]);
         }
         DB::table('payment_gateway_accounts')->where('id', $account->id)->update(['legal_entity_id' => 1]);
 

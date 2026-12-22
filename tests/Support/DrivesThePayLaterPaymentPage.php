@@ -23,7 +23,9 @@ trait DrivesThePayLaterPaymentPage
         $this->theGatewaysThePlatformOffers([self::GATEWAY]);
         $this->theRoutingRulesTable();
         $this->theInstalledTheme();
-        $settings = ['shipping_method' => 'inhouse_shipping', 'cash_on_delivery' => '{"status":0}', 'offline_payment' => '{"status":0}', 'wallet_status' => '0'];
+        $settings = [
+            'shipping_method' => 'inhouse_shipping', 'cash_on_delivery' => '{"status":0}', 'offline_payment' => '{"status":0}', 'wallet_status' => '0',
+        ];
         foreach ($settings as $type => $value) {
             $this->setSetting($type, $value);
         }

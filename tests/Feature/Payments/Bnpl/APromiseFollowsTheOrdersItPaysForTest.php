@@ -69,7 +69,11 @@ class APromiseFollowsTheOrdersItPaysForTest extends ApiAddressTestCase
 
     private function refuses(string $operation): void
     {
-        $this->provider->willAnswerTo($operation, new BnplProviderOutcome(status: AttemptStatus::Failed, errorCode: 'not_possible', errorMessage: 'It is too late for that.'));
+        $this->provider->willAnswerTo($operation, new BnplProviderOutcome(
+            status: AttemptStatus::Failed,
+            errorCode: 'not_possible',
+            errorMessage: 'It is too late for that.',
+        ));
     }
 
     private function aRefundOf(string $amount, int $order = 101, string $status = 'approved'): RefundRequest
@@ -99,7 +103,10 @@ class APromiseFollowsTheOrdersItPaysForTest extends ApiAddressTestCase
         $this->assertSame(1, $this->provider->timesAsked('cancel'));
         $this->assertSame('cancelled', $promise->refresh()->status);
         $given = BnplAttemptOperation::query()->sole();
-        $this->assertSame(['cancel', 'orders-cancelled', 'system', null], [$given->operation, $given->idempotency_key, $given->requested_by_type, $given->requested_by]);
+        $this->assertSame(
+            ['cancel', 'orders-cancelled', 'system', null],
+            [$given->operation, $given->idempotency_key, $given->requested_by_type, $given->requested_by],
+        );
     }
 
     public function test_a_cart_of_two_orders_keeps_its_promise_until_the_second_is_cancelled_too(): void
@@ -165,7 +172,10 @@ class APromiseFollowsTheOrdersItPaysForTest extends ApiAddressTestCase
 
         $this->assertSame([1, 1, 0], [$this->givenUpByTheSweep(limit: 1), $this->givenUpByTheSweep(limit: 1), $this->givenUpByTheSweep()]);
 
-        $this->assertSame(['cancelled', 'authorised', 'cancelled'], array_map(static fn (BnplPaymentAttempt $promise): string => $promise->refresh()->status, array_values($promises)));
+        $this->assertSame(
+            ['cancelled', 'authorised', 'cancelled'],
+            array_map(static fn (BnplPaymentAttempt $promise): string => $promise->refresh()->status, array_values($promises)),
+        );
         $this->assertSame(2, $this->provider->timesAsked('cancel'));
     }
 
@@ -258,7 +268,10 @@ class APromiseFollowsTheOrdersItPaysForTest extends ApiAddressTestCase
         $refund = $this->aRefundOf('10');
 
         $this->assertTrue($this->decide($refund)->isDone());
-        $this->assertTrue($this->decide($refund)->isDone(), 'asked again it is still done, so a refund that was not recorded the first time can be recorded now');
+        $this->assertTrue(
+            $this->decide($refund)->isDone(),
+            'asked again it is still done, so a refund that was not recorded the first time can be recorded now',
+        );
 
         $this->assertSame([['operation' => 'refund', 'amount' => '25.000', 'key' => "refund_request_{$refund->id}-1"]], $this->provider->calls);
         $this->assertSame(['captured', '25.000'], array_values($promise->refresh()->only(['status', 'refunded_amount'])));

@@ -30,7 +30,7 @@ class PayoutController extends BaseController
     public function index(Request|null $request, ?string $type = null): View
     {
         $sellerId = auth('seller')->id();
-        $account = $this->ledger->balancesByCurrency($sellerId);
+        $account = $this->ledger->account($sellerId);
 
         // Offer a payout currency only when the store runs multi-currency; single-currency stores keep
         // the simple form (the payout is in the base currency).

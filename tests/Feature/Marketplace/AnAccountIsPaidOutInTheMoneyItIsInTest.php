@@ -45,6 +45,8 @@ class AnAccountIsPaidOutInTheMoneyItIsInTest extends TestCase
 
     private const TABLES_OF_THE_BOOKS = ['vendor_ledger_entries', 'order_item_commissions', 'vendor_payout_requests', 'vendor_bank_change_logs'];
 
+    private int $lines = 0;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -139,6 +141,24 @@ class AnAccountIsPaidOutInTheMoneyItIsInTest extends TestCase
         $this->assertEquals(['reserved' => -93.0087, 'withdrawable' => 0], $this->accountIn('SAR', 'reserved', 'withdrawable'));
     }
 
+    /**
+     * The ledger once labelled its entries with the money the customer was browsing in. The commission of such a sale names the store's own, so what the seller
+     * is owed is riyals, and the dinars on the label would be twelve times as much. That another shop does sell in dinars says nothing about this one.
+     */
+    public function test_an_old_label_over_riyals_is_paid_out_as_the_riyals_they_are(): void
+    {
+        $this->recordTheCommissionOf(self::SELLER + 1, orderId: 90, orderLine: 90, currency: 'KWD', sale: 12.22, commission: 0.917);
+        $this->earn(...self::RIYALS);
+        $this->labelEveryEntry('KWD');
+
+        $this->assertSame('SAR', $this->askFor(43.0087)->currency);
+
+        $this->earn('SAR', 98.4, 7.38);
+
+        $this->assertSame('SAR', $this->askFor(141.02)->currency, 'one account, whose sales were labelled two ways');
+        $this->assertEquals(0, $this->ledger()->withdrawable(sellerId: self::SELLER));
+    }
+
     public function test_an_account_of_two_currencies_is_drawn_on_in_the_stores_own_as_it_was(): void
     {
         $this->earn(...self::RIYALS);
@@ -159,21 +179,30 @@ class AnAccountIsPaidOutInTheMoneyItIsInTest extends TestCase
         $this->assertSame([null, null], [$payout->currency, VendorLedgerEntry::find($payout->reserve_entry_id)->currency]);
     }
 
-    /** @return iterable<string, array{list<array{string, float, float}>, float, string, float}> */
+    /** @return iterable<string, array{0: list<array{string, float, float}>, 1: float, 2: string, 3: float, 4?: string}> */
     public static function withdrawalsSettledByHand(): iterable
     {
         yield 'an account in dinars, whose amounts are stored as they are' => [[self::DINARS], 11.303, 'KWD', 11.303];
         yield 'an account in riyals, converted from what the store counts in' => [[self::RIYALS], 24.8, 'SAR', 93.0];
+        yield 'riyals under an old label, as before' => [[self::RIYALS], 24.8, 'SAR', 93.0, 'KWD'];
         yield 'an account in both, as before' => [[self::RIYALS, self::DINARS], 24.8, 'SAR', 93.0];
         yield 'an account with nothing on it, as before' => [[], 24.8, 'SAR', 93.0];
     }
 
     /** @param list<array{string, float, float}> $sales */
     #[DataProvider('withdrawalsSettledByHand')]
-    public function test_a_withdrawal_settled_by_hand_is_on_the_account_in_its_own_money(array $sales, float $asked, string $currency, float $debit): void
-    {
+    public function test_a_withdrawal_settled_by_hand_is_on_the_account_in_its_own_money(
+        array $sales,
+        float $asked,
+        string $currency,
+        float $debit,
+        ?string $label = null,
+    ): void {
         foreach ($sales as $sale) {
             $this->earn(...$sale);
+        }
+        if ($label !== null) {
+            $this->labelEveryEntry($label);
         }
         $this->insertWallet(sellerId: self::SELLER, totalEarning: 0, pendingWithdraw: $asked);
         $this->insertRequest(id: self::WITHDRAWAL, sellerId: self::SELLER, amount: $asked, approved: 0);
@@ -185,9 +214,12 @@ class AnAccountIsPaidOutInTheMoneyItIsInTest extends TestCase
         $this->assertEquals($asked, DB::table('seller_wallets')->where('seller_id', self::SELLER)->value('withdrawn'), 'the wallet moved what it always moved');
     }
 
-    /** The earning of one sale and its commission, both of them past the days a return may take. */
+    /** One sale as the checkout leaves it, past the days a return may take: the record of its commission, its earning and the charge. */
     private function earn(?string $currency, float $sale, float $commission): void
     {
+        $line = ++$this->lines;
+        $this->recordTheCommissionOf(self::SELLER, orderId: $line, orderLine: $line, currency: $currency, sale: $sale, commission: $commission);
+
         foreach ([[VendorLedgerEntry::TYPE_ORDER_EARNING, $sale, 0.0], [VendorLedgerEntry::TYPE_COMMISSION_CHARGE, 0.0, $commission]] as [$type, $credit, $debit]) {
             $this->ledger()->record(
                 sellerId: self::SELLER,
@@ -196,10 +228,15 @@ class AnAccountIsPaidOutInTheMoneyItIsInTest extends TestCase
                 debit: $debit,
                 status: VendorLedgerEntry::STATUS_AVAILABLE,
                 referenceType: 'order_details',
-                referenceId: 'a sale in ' . $currency,
+                referenceId: $line,
                 currency: $currency,
             );
         }
+    }
+
+    private function labelEveryEntry(string $currency): void
+    {
+        DB::table('vendor_ledger_entries')->update(['currency' => $currency]);
     }
 
     private function askFor(float $amount): VendorPayoutRequest

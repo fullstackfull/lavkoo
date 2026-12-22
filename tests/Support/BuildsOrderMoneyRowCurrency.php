@@ -347,7 +347,7 @@ trait BuildsOrderMoneyRowCurrency
             'modified_cart' => [$line],
             'extra_discount' => 0,
             'extra_discount_type' => null,
-            'coupon_discount_amount' => 10,
+            'coupon_discount_amount' => 0,
             'coupon_code' => null,
             'payment_method' => 'card',
             'paid_amount' => 30,
@@ -373,6 +373,23 @@ trait BuildsOrderMoneyRowCurrency
         }
 
         return DB::table('orders')->where('id', $answer['order_id'])->sole();
+    }
+
+    /**
+     * The fields a sale posts for a coupon this shop made and bears. The till takes the discount from the coupon's own row, which is kept in the
+     * unit the shop's prices are kept in, and the amount the app posts beside the code only says that the cashier's screen showed one.
+     *
+     * @return array{coupon_code: string, coupon_discount_amount: int}
+     */
+    protected function withACouponOfTheTill(float $keptAs): array
+    {
+        DB::table('coupons')->insert([
+            'added_by' => 'seller', 'coupon_type' => 'discount_on_purchase', 'coupon_bearer' => 'seller', 'seller_id' => self::TILL_SELLER, 'customer_id' => 0,
+            'title' => 'An amount off', 'code' => 'TILL10', 'discount' => $keptAs, 'discount_type' => 'amount', 'min_purchase' => 0, 'max_discount' => 0,
+            'limit' => 1000, 'status' => 1, 'start_date' => now()->subDay()->toDateString(), 'expire_date' => now()->addDay()->toDateString(),
+        ]);
+
+        return ['coupon_code' => 'TILL10', 'coupon_discount_amount' => 10];
     }
 
     /**

@@ -7,9 +7,6 @@ use App\Models\VendorLedgerEntry;
 use App\Models\VendorSettlement;
 use App\Services\Marketplace\ReconciliationService;
 use App\Services\Marketplace\SettlementEngine;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsWalletAndVendorLedgerSchema;
 use Tests\Support\WritesSellerLedger;
 use Tests\TestCase;
@@ -32,18 +29,7 @@ class ThePlatformsBooksAreCheckedInTheirOwnMoneyTest extends TestCase
         parent::setUp();
 
         $this->buildRefundReversalTables();
-        Schema::create('orders', static function (Blueprint $table): void {
-            $table->unsignedBigInteger('id')->primary();
-            $table->string('currency_code', 20)->nullable();
-        });
         $this->useDefaultCurrency(code: 'SAR');
-    }
-
-    protected function tearDown(): void
-    {
-        Schema::dropIfExists('orders');
-
-        parent::tearDown();
     }
 
     public function test_a_balance_in_dinars_that_is_out_by_a_fils_is_found(): void
@@ -118,6 +104,20 @@ class ThePlatformsBooksAreCheckedInTheirOwnMoneyTest extends TestCase
         ], $this->check('commission_snapshot_vs_ledger'));
     }
 
+    /**
+     * The ledger once labelled a charge with the money its customer was browsing in, and its snapshot with the store's own. The two are one commission, whether
+     * or not another seller sells in that currency.
+     */
+    public function test_an_old_label_over_riyals_is_no_difference(): void
+    {
+        $this->sell(currency: 'SAR', sale: 98.4, commission: 7.38);
+        VendorLedgerEntry::query()->update(['currency' => 'KWD']);
+        $this->assertSame([], $this->check('commission_snapshot_vs_ledger'));
+
+        $this->sell(currency: 'KWD', sale: 12.22, commission: 0.917, seller: self::ANOTHER_SELLER);
+        $this->assertSame([], $this->check('commission_snapshot_vs_ledger'));
+    }
+
     public function test_a_charge_that_is_missing_from_a_riyal_ledger_is_reported_as_it_was(): void
     {
         $this->sell(currency: 'SAR', sale: 100.55, commission: 7.5413);
@@ -159,17 +159,16 @@ class ThePlatformsBooksAreCheckedInTheirOwnMoneyTest extends TestCase
         );
     }
 
-    /** A sale as the order writer leaves it: the order in its currency, the earning, the commission charged on it and the record of both. */
-    private function sell(?string $currency, float $sale, float $commission, ?int $company = null): void
+    /** A sale as the order writer leaves it: the earning, the commission charged on it and the record of both. */
+    private function sell(?string $currency, float $sale, float $commission, ?int $company = null, int $seller = self::SELLER): void
     {
-        $order = DB::table('orders')->count() + 1;
-        DB::table('orders')->insert(['id' => $order, 'currency_code' => $currency]);
-        $ofThisSale = ['referenceId' => $order, 'legalEntityId' => $company];
+        $line = OrderItemCommission::count() + 1;
+        $ofThisSale = ['sellerId' => $seller, 'referenceId' => $line, 'legalEntityId' => $company];
         $this->earning(amount: $sale, currency: $currency, changes: $ofThisSale);
         $this->charge(amount: $commission, currency: $currency, changes: $ofThisSale);
 
         OrderItemCommission::create([
-            'order_id' => $order, 'order_details_id' => $order, 'seller_id' => self::SELLER, 'seller_is' => 'seller', 'currency' => $currency,
+            'order_id' => $line, 'order_details_id' => $line, 'seller_id' => $seller, 'seller_is' => 'seller', 'currency' => $currency,
             'commissionable_amount' => $sale, 'commission_amount' => $commission, 'seller_net_amount' => round($sale - $commission, 4),
         ]);
     }

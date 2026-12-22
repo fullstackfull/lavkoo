@@ -664,7 +664,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
      * A settlement belongs to ONE order, so its money is that order's money -- and `order_transactions` carries `currency_code` and
      * `currency_rate` for exactly this reason. The sheets were corrected earlier this round and the PAGES were left behind, which is how
      * the platform came to show one reader two different figures for one sale: `TransactionReportController` calls
-     * `getOrderTransactionListFormatedData()` at line 100 for the order-transaction page and at line 197 for its sheet, so those sixteen
+     * `getOrderTransactionListFormatedData()` once for the order-transaction page and once for its sheet, so those sixteen
      * money columns are the same sixteen, and one Kuwaiti settlement read 112.50SAR on the page and 30.000KD in the sheet. The transaction
      * copy of it on a vendor's own record in the panel prints five more; the expense page prints the one its sheet already printed
      * correctly. The customer-wallet transaction LIST page was a sixth until `ca5a7c83` deleted it with the unreachable controller that was

@@ -3,6 +3,7 @@
 namespace App\Services\Pos;
 
 use App\Services\Customer\WalletOrderDebit;
+use App\Utils\OrderManager;
 
 /**
  * What one cart costs at a till, when the tills and the checkout give it three figures (e:257, e:395, half of D18).
@@ -23,7 +24,8 @@ use App\Services\Customer\WalletOrderDebit;
  *
  *   'as_each_till_does_today'  the default: the table above, to the digit and to the query
  *   'as_the_checkout_does'     one figure for one cart at all three tills, the checkout's ({@see SaleCountedAsTheCheckout}); the order's
- *                              tax, its lines' and its tax rows' are whole minor units that add up to one another
+ *                              tax, its lines' and its tax rows' are whole minor units that add up to one another, and the papers of a
+ *                              counter sale print the order's own amount as their total ({@see OrderManager::getOrderTotalPriceSummary()})
  *
  * It ships on the default because it moves what a Saudi till charges by up to a cent a sale. An unrecognised value is read as the default.
  */

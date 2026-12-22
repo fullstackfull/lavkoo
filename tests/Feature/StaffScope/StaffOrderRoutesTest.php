@@ -526,12 +526,14 @@ class StaffOrderRoutesTest extends TestCase
         return is_array($value) ? [$foreign[$kind]] : $foreign[$kind];
     }
 
-    /** @param array<string, int> $foreign */
+    /**
+     * The id a path names is the first figure in it. What comes after may be a word, or the id of a courier.
+     *
+     * @param array<string, int> $foreign
+     */
     private function swapPath(string $uri, string $names, array $foreign): string
     {
-        $kind = str_contains($uri, 'refund') ? 'refund' : 'order';
-
-        return preg_replace('#/(\d+)(/1)?$#', '/' . $foreign[$kind] . '$2', $uri);
+        return preg_replace('#/\d+#', '/' . $foreign[$names], $uri, limit: 1);
     }
 
     // ---- the cart of the POS and the edit of an order ------------------------------------------------------------------------------

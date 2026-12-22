@@ -46,7 +46,8 @@ class AnOrderIsOfferedPayLaterOnlyWhereItCanBePaidLaterTest extends ApiAddressTe
             return;
         }
 
-        $this->assertStringEndsWith('/checkout-payment', (string) $onTheWebsite->assertRedirect()->headers->get('location'), 'back to where another way is chosen');
+        $sentTo = (string) $onTheWebsite->assertRedirect()->headers->get('location');
+        $this->assertStringEndsWith('/checkout-payment', $sentTo, 'back to where another way is chosen');
         $inTheApp->assertStatus(403)->assertJsonPath('errors.0.code', 'payment-method');
         $this->assertSame(0, DB::table('payment_requests')->count(), 'a refused start leaves no payment behind');
         $this->assertSame([], $this->provider->calls);

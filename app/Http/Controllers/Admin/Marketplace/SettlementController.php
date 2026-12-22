@@ -197,7 +197,7 @@ class SettlementController extends BaseController
         return back();
     }
 
-    /** The vendor's ledger, which is where every figure above comes from. Each amount is in the currency its entry names, and no two are added. */
+    /** The vendor's ledger, which is where every figure above comes from. Each amount is in the currency of its entry, and no two are added. */
     public function ledger(Request $request, int $sellerId): View
     {
         $entries = VendorLedgerEntry::query()
@@ -210,8 +210,9 @@ class SettlementController extends BaseController
 
         return view('admin-views.marketplace.settlements.ledger', [
             'sellerId' => $sellerId,
-            'account' => $this->ledger->balancesByCurrency($sellerId),
+            'account' => $this->ledger->account($sellerId),
             'entries' => $entries,
+            'currencies' => $this->statements->currenciesOf($entries->getCollection()),
             'ownBalances' => $this->statements->balancesOfTheirOwnCurrency($entries->getCollection()),
         ]);
     }

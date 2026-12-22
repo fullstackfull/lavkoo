@@ -156,8 +156,15 @@ class ASellersReconciliationComparesMoneyWithItselfTest extends TestCase
 
         $this->assertNull($answer['reconciles']);
         $this->assertSame(SellerMarketTotals::CURRENCIES_DIFFER, $answer['totals_refused_because']);
-        $this->assertSame([null, null, null, null], [$answer['delivered']['gross'], $answer['recorded']['commission'], $answer['recorded']['net'], $answer['credited']['amount']]);
-        $this->assertSame([2, 2, 2], [$answer['delivered']['lines'], $answer['recorded']['lines'], $answer['credited']['entries']], 'what is counted is still counted');
+        $this->assertSame(
+            [null, null, null, null],
+            [$answer['delivered']['gross'], $answer['recorded']['commission'], $answer['recorded']['net'], $answer['credited']['amount']],
+        );
+        $this->assertSame(
+            [2, 2, 2],
+            [$answer['delivered']['lines'], $answer['recorded']['lines'], $answer['credited']['entries']],
+            'what is counted is still counted',
+        );
         $this->assertEquals([
             ['currency_code' => 'KWD', 'lines' => 1, 'orders' => 1, 'gross' => 12.22],
             ['currency_code' => 'SAR', 'lines' => 1, 'orders' => 1, 'gross' => 98.4],
@@ -179,7 +186,7 @@ class ASellersReconciliationComparesMoneyWithItselfTest extends TestCase
             $table->id();
             $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('seller_id');
-            $table->string('seller_is');
+            $table->string('seller_is')->nullable();
             $table->decimal('admin_commission', 40, 20)->default(0);
             $table->decimal('seller_amount', 40, 20)->default(0);
             $table->timestamps();
@@ -222,10 +229,7 @@ class ASellersReconciliationComparesMoneyWithItselfTest extends TestCase
     {
         $lineId = (int) DB::table('order_details')->where('order_id', $orderId)->value('id');
 
-        OrderItemCommission::create([
-            'order_id' => $orderId, 'order_details_id' => $lineId, 'seller_id' => self::SELLER, 'seller_is' => 'seller',
-            'commissionable_amount' => $sale, 'commission_amount' => $commission, 'seller_net_amount' => round($sale - $commission, 4), 'currency' => $currency,
-        ]);
+        $this->recordTheCommissionOf(self::SELLER, orderId: $orderId, orderLine: $lineId, currency: $currency, sale: $sale, commission: $commission);
 
         return $lineId;
     }

@@ -50,8 +50,13 @@ trait BuildsAnOrderPaidLater
     }
 
     /** @param array<string, mixed> $overrides */
-    protected function anOrderPaidBy(BnplPaymentAttempt $promise, int $id = 101, string $amount = '100', string $status = 'pending', array $overrides = []): Order
-    {
+    protected function anOrderPaidBy(
+        BnplPaymentAttempt $promise,
+        int $id = 101,
+        string $amount = '100',
+        string $status = 'pending',
+        array $overrides = [],
+    ): Order {
         $this->insertOrder(id: $id, overrides: $overrides + [
             'payment_method' => $promise->provider,
             'transaction_ref' => $promise->provider_reference,
@@ -87,7 +92,10 @@ trait BuildsAnOrderPaidLater
         ]);
     }
 
-    /** What the screen says about the last request, as `type: sentence`. The messages of the requests before it are in the same session, because a test is one process. */
+    /**
+     * What the screen says about the last request, as `type: sentence`. The messages of the requests before it are in the same session, because
+     * a test is one process.
+     */
     protected function whatTheOperatorIsTold(): string
     {
         $last = Arr::last((array) session('laravel-toaster-magic::messages', []));

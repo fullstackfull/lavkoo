@@ -40,10 +40,19 @@ class AnEditedOrderIsChargedInItsOwnMoneyTest extends ApiAddressTestCase
     /** @return iterable<string, array{string, int, float, float, int, array<string, float>}> one unit sold and edited to two */
     public static function ordersEditedToTwoUnits(): iterable
     {
-        yield 'dinars' => ['KW', self::KUWAITI_PRODUCT, 12.345, 0.125, self::MUNICIPALITY_FEE, ['total' => 25.662, 'tax' => 1.222, 'commission' => 1.833, 'net' => 22.607]];
+        yield 'dinars' => [
+            'KW', self::KUWAITI_PRODUCT, 12.345, 0.125, self::MUNICIPALITY_FEE,
+            ['total' => 25.662, 'tax' => 1.222, 'commission' => 1.833, 'net' => 22.607],
+        ];
         // Every figure of the two Saudi orders is the base commit's.
-        yield 'riyals' => ['SA', self::SAUDI_PRODUCT, 100.55, 2.15, self::VAT, ['total' => 226.32, 'tax' => 29.52, 'commission' => 14.76, 'net' => 182.04]];
-        yield 'riyals with a fourth decimal' => ['SA', self::SAUDI_PRODUCT, 100.55, 0, self::VAT, ['total' => 231.265, 'tax' => 30.165, 'commission' => 15.08, 'net' => 186.02]];
+        yield 'riyals' => [
+            'SA', self::SAUDI_PRODUCT, 100.55, 2.15, self::VAT,
+            ['total' => 226.32, 'tax' => 29.52, 'commission' => 14.76, 'net' => 182.04],
+        ];
+        yield 'riyals with a fourth decimal' => [
+            'SA', self::SAUDI_PRODUCT, 100.55, 0, self::VAT,
+            ['total' => 231.265, 'tax' => 30.165, 'commission' => 15.08, 'net' => 186.02],
+        ];
     }
 
     /** @param array<string, float> $expected */

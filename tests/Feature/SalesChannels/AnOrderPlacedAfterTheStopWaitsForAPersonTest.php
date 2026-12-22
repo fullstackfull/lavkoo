@@ -249,6 +249,7 @@ class AnOrderPlacedAfterTheStopWaitsForAPersonTest extends DispatchTestCase
 
         $this->postJson('/api/sales-channel-webhooks/' . $this->account->id, TrendyolFixtures::package([
             'orderDate' => $boughtAt->getTimestampMs() + (int) config('sales_channels.trendyol.order_date_offset_milliseconds'),
+            'whoPays' => 1,
             'lines' => [TrendyolFixtures::line(['barcode' => 'SKU-1'])],
         ]), ['x-api-key' => 'webhook-key-555'])->assertOk()->assertJsonPath('counts.applied', 1);
 
@@ -637,12 +638,11 @@ class AnOrderPlacedAfterTheStopWaitsForAPersonTest extends DispatchTestCase
         clearWebConfigCacheKeys();
     }
 
-    /** What the configuration says when nobody has set the variable, which is what an installation runs with until somebody does. */
+    /** What an installation runs with until somebody chooses: the default of the configuration, which is also the word `.env.example` carries. */
     private function theShippedReading(): mixed
     {
-        $this->assertFalse(getenv('GCC_CHANNEL_ORDER_PLACED_AFTER_THE_STOP'), 'the variable is set in this shell, so the default cannot be read here');
         $shipped = data_get(require config_path('gcc.php'), 'sales_channels.dispatch.an_order_placed_after_the_stop');
-        $this->assertSame(OrderPlacedAfterTheStop::DISPATCHED_AS_TODAY, $shipped);
+        $this->assertSame(OrderPlacedAfterTheStop::DISPATCHED_AS_TODAY, $shipped, 'or GCC_CHANNEL_ORDER_PLACED_AFTER_THE_STOP is set to another word in this shell');
 
         return $shipped;
     }

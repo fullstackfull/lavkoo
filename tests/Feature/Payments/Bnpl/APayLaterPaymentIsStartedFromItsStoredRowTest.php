@@ -171,7 +171,8 @@ class APayLaterPaymentIsStartedFromItsStoredRowTest extends ApiAddressTestCase
     public function test_a_payment_that_is_paid_already_is_asked_for_nowhere_and_is_not_called_a_failure(): void
     {
         $payment = $this->aStartedPayment();
-        DB::table('payment_requests')->where('id', $payment->id)->update(['is_paid' => 1, 'transaction_id' => 'paid-with-something-else', 'payment_method' => 'tabby']);
+        DB::table('payment_requests')->where('id', $payment->id)
+            ->update(['is_paid' => 1, 'transaction_id' => 'paid-with-something-else', 'payment_method' => 'tabby']);
 
         $this->assertStringContainsString('/payment-success?', (string) $this->openThePayPageOf($payment)->headers->get('location'));
 
@@ -251,7 +252,10 @@ class APayLaterPaymentIsStartedFromItsStoredRowTest extends ApiAddressTestCase
         $this->assertToldThatItDidNotGoThrough($this->openThePayPageOf($payment));
 
         $this->assertSame(['not_eligible'], $this->refusals);
-        $this->assertSame(['failed', 'not_eligible', 'The buyer is not eligible.'], array_values($this->theLastAttempt()->only(['status', 'last_error_code', 'last_error_message'])));
+        $this->assertSame(
+            ['failed', 'not_eligible', 'The buyer is not eligible.'],
+            array_values($this->theLastAttempt()->only(['status', 'last_error_code', 'last_error_message'])),
+        );
     }
 
     /** @return array<string, array{?string}> */
