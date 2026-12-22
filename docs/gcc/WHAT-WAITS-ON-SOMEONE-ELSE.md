@@ -18,10 +18,10 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 11 |
+| a CI run reading a test already written | 12 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 27 |
-| a decision that is the owner's | 74 |
+| a decision that is the owner's | 73 |
 | a human reviewer (legal, accounting, translation) | 14 |
 | a device, an app store or a signed build | 6 |
 | a staging or pilot environment | 5 |
@@ -62,12 +62,13 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 11
+## a CI run reading a test already written — 12
 
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
 - `axis-a-six-country-base-and-customer-identity.md:302` — Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order
 - `axis-c-inventory-and-fulfillment.md:350` — The currency stamped on a provider fulfillment is the order's storefront currency. PREPARED and unadopted since `8614ca13`: `WhatACourierIsPaidIn` ...
 - `axis-c-inventory-and-fulfillment.md:353` — The Saudi account keeps today's values as explicit per-account defaults and its provider output stays byte for byte the same -- half of it is done ...
+- `axis-g-admin-panel-and-staff-permissions.md:297` — A critical admin action
 - `axis-i-marketing-policies-and-operations.md:181` — A marketing send is skipped for a customer with no consent for that store and channel
 - `axis-i-marketing-policies-and-operations.md:184` — Withdrawing consent stops the next send of the same schedule
 - `axis-m-security-tests-and-deployment.md:427` — Each feature is classified
@@ -115,7 +116,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 74
+## a decision that is the owner's — 73
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
@@ -146,7 +147,6 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:397` — Points-to-wallet, refund and referral credits are computed with the same helper
 - `axis-g-admin-panel-and-staff-permissions.md:254` — The same employee holds module permissions per country (role A in KW, role B in SA) and each request uses the one of the data it touches
 - `axis-g-admin-panel-and-staff-permissions.md:255` — An employee is scoped by legal entity as well as by country and a request outside the entity is refused
-- `axis-g-admin-panel-and-staff-permissions.md:297` — A critical admin action (role or module change, staff-scope grant, credential change, store switch, large refund) asks for step-up or a typed reason ...
 - `axis-g-admin-panel-and-staff-permissions.md:342` — A restricted employee reaches only the gateway, channel, provider and Odoo settings of their countries or companies
 - `axis-h-shipping-and-integrations.md:105` — An address in each of the other five countries is checked against that country's regions, cities, postal code and phone format
 - `axis-h-shipping-and-integrations.md:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment -- the DUTY half is done and proven ...

@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\ApprovalDecision;
 use App\Models\ApprovalRequest;
-use Illuminate\Database\QueryException;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\Schema;
  *
  *   1. **The maker cannot be a checker.** The person who requested an action cannot approve it.
  *   2. **One approver counts once.** A single person cannot supply two of the two approvals a
- *      large refund needs — enforced by a unique key, not just a check, so a race cannot beat it.
+ *      large refund needs — asked under the lock of the request and held by a unique key behind it,
+ *      so a race cannot beat it.
  *
  * The engine records who approved what through AuditLogger, so an approval is on the unified trail
  * automatically. It does not itself perform the approved action — the caller decides what happens
@@ -36,6 +37,9 @@ class ApprovalEngine
 
     /**
      * Open an approval request. Returns null only if the table is absent.
+     *
+     * A request that stands for one change made once also names who may decide it (`permission`, `country`), the fingerprint it is found by
+     * while it is open (`liveKey`, unique) and when it stops counting (`expiresAt`). A payout names none of them.
      */
     public function open(
         string $workflow,
@@ -47,6 +51,10 @@ class ApprovalEngine
         ?array $payload = null,
         ?string $note = null,
         ?string $currency = null,
+        ?string $permission = null,
+        ?string $country = null,
+        ?string $liveKey = null,
+        ?CarbonInterface $expiresAt = null,
     ): ?ApprovalRequest {
         if (!Schema::hasTable('approval_requests')) {
             return null;
@@ -67,12 +75,19 @@ class ApprovalEngine
             'requested_by_type' => $requestedByType,
             'payload' => $payload,
             'request_note' => $note,
-        ]);
+        ] + array_filter([
+            // Named only by a request that has them, so a payout is written the same way before and after the columns exist.
+            'permission' => $permission,
+            'country' => $country,
+            'live_key' => $liveKey,
+            'expires_at' => $expiresAt,
+        ]));
 
         $this->audit->record(
             action: $workflow . '.approval_requested',
             subject: $request,
             context: ['reference' => $request->reference, 'amount' => $amount, 'required_approvals' => $request->required_approvals],
+            country: $country,
         );
 
         return $request;
@@ -81,37 +96,36 @@ class ApprovalEngine
     /**
      * Record an approval. Returns the fresh request; check its status for whether it is now approved.
      *
+     * Everything is read under the lock of the request, so of two approvals that arrive together the second one is answered by what the
+     * first one left behind and never by what it was handed.
+     *
      * @return array{ok: bool, reason?: string, request?: ApprovalRequest}
      */
     public function approve(ApprovalRequest $request, int|string $actorId, string $actorType, ?string $actorName = null, ?string $note = null): array
     {
-        if (!$request->isPending()) {
-            return ['ok' => false, 'reason' => 'not_pending'];
-        }
-
-        // Rule 1: the maker cannot be a checker.
-        if ((string) $request->requested_by === (string) $actorId && $request->requested_by_type === $actorType) {
-            return ['ok' => false, 'reason' => 'the_person_who_requested_cannot_approve'];
-        }
-
         return DB::transaction(function () use ($request, $actorId, $actorType, $actorName, $note) {
-            try {
-                // Rule 2: one approver counts once. The unique key turns a duplicate into an
-                // exception rather than a second counted approval, so a double-submit or a race
-                // cannot inflate the count.
-                ApprovalDecision::create([
-                    'approval_request_id' => $request->id,
-                    'decision' => ApprovalDecision::APPROVE,
-                    'actor_type' => $actorType,
-                    'actor_id' => $actorId,
-                    'actor_name' => $actorName,
-                    'note' => $note,
-                ]);
-            } catch (QueryException) {
+            $locked = $this->locked(request: $request);
+            $refusal = $this->whyNobodyMayDecide(request: $locked, actorId: $actorId, actorType: $actorType);
+
+            if ($refusal !== null) {
+                return ['ok' => false, 'reason' => $refusal];
+            }
+
+            // Rule 2: one approver counts once. Asked under the lock, so a double-submit waits for the first answer and finds it; the
+            // unique key of the table says the same thing to whatever does not come through here.
+            if ($locked->decisions()->where(['actor_type' => $actorType, 'actor_id' => $actorId])->exists()) {
                 return ['ok' => false, 'reason' => 'already_decided_by_this_actor'];
             }
 
-            $locked = ApprovalRequest::where('id', $request->id)->lockForUpdate()->first();
+            ApprovalDecision::create([
+                'approval_request_id' => $locked->id,
+                'decision' => ApprovalDecision::APPROVE,
+                'actor_type' => $actorType,
+                'actor_id' => $actorId,
+                'actor_name' => $actorName,
+                'note' => $note,
+            ]);
+
             $count = $locked->approvals_count + 1;
             $reached = $count >= $locked->required_approvals;
 
@@ -119,12 +133,13 @@ class ApprovalEngine
                 'approvals_count' => $count,
                 'status' => $reached ? ApprovalRequest::STATUS_APPROVED : ApprovalRequest::STATUS_PENDING,
                 'decided_at' => $reached ? now() : null,
-            ])->save();
+            ] + ($reached ? $this->theSameTimeAgain(request: $locked) : []))->save();
 
             $this->audit->record(
                 action: $locked->workflow . '.' . ($reached ? 'approved' : 'approval_added'),
                 subject: $locked,
                 context: ['reference' => $locked->reference, 'approvals' => $count . '/' . $locked->required_approvals],
+                country: $locked->country,
             );
 
             return ['ok' => true, 'request' => $locked->fresh()];
@@ -134,33 +149,69 @@ class ApprovalEngine
     /**
      * Reject a request outright. A single rejection ends it, regardless of how many approvals it
      * would otherwise need — a checker who sees a problem stops the action, they do not out-vote it.
+     *
+     * @return array{ok: bool, reason?: string, request?: ApprovalRequest}
      */
     public function reject(ApprovalRequest $request, int|string $actorId, string $actorType, ?string $actorName = null, ?string $note = null): array
     {
-        if (!$request->isPending()) {
-            return ['ok' => false, 'reason' => 'not_pending'];
-        }
-
         return DB::transaction(function () use ($request, $actorId, $actorType, $actorName, $note) {
+            $locked = $this->locked(request: $request);
+            $refusal = $this->whyNobodyMayDecide(request: $locked, actorId: $actorId, actorType: $actorType);
+
+            if ($refusal !== null) {
+                return ['ok' => false, 'reason' => $refusal];
+            }
+
             ApprovalDecision::updateOrCreate(
-                ['approval_request_id' => $request->id, 'actor_type' => $actorType, 'actor_id' => $actorId],
+                ['approval_request_id' => $locked->id, 'actor_type' => $actorType, 'actor_id' => $actorId],
                 ['decision' => ApprovalDecision::REJECT, 'actor_name' => $actorName, 'note' => $note]
             );
 
-            $request->forceFill([
+            $locked->forceFill([
                 'status' => ApprovalRequest::STATUS_REJECTED,
                 'decided_at' => now(),
                 'decision_note' => $note,
-            ])->save();
+            ] + ($locked->live_key === null ? [] : ['live_key' => null]))->save();
 
             $this->audit->record(
-                action: $request->workflow . '.rejected',
-                subject: $request,
-                context: ['reference' => $request->reference],
+                action: $locked->workflow . '.rejected',
+                subject: $locked,
+                context: ['reference' => $locked->reference],
+                country: $locked->country,
             );
 
-            return ['ok' => true, 'request' => $request->fresh()];
-        });
+            return ['ok' => true, 'request' => $locked->fresh()];
+        }, attempts: 3);
+    }
+
+    private function locked(ApprovalRequest $request): ?ApprovalRequest
+    {
+        return ApprovalRequest::query()->whereKey($request->getKey())->lockForUpdate()->first();
+    }
+
+    /** Why this request takes no decision from this person as it stands now, or null when it does. */
+    private function whyNobodyMayDecide(?ApprovalRequest $request, int|string $actorId, string $actorType): ?string
+    {
+        return match (true) {
+            $request === null, !$request->isPending() => 'not_pending',
+            $request->hasLapsed() => 'the_request_has_lapsed',
+            // Rule 1: the maker cannot be a checker.
+            (string) $request->requested_by === (string) $actorId && $request->requested_by_type === $actorType => 'the_person_who_requested_cannot_approve',
+            default => null,
+        };
+    }
+
+    /**
+     * An approval counts for as long as the request was given to be answered, from the moment it is answered: one answered in its last hour
+     * would otherwise lapse before the person who asked could use it.
+     *
+     * @return array<string, CarbonInterface>
+     */
+    private function theSameTimeAgain(ApprovalRequest $request): array
+    {
+        return $request->expires_at === null || $request->created_at === null
+            ? []
+            : ['expires_at' => now()->addSeconds((int) abs($request->created_at->diffInSeconds($request->expires_at)))];
     }
 
     /**

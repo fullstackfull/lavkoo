@@ -35,6 +35,7 @@ class PolicyRegistry
      *   type     int | decimal | ratio | choice | multi_choice | time | toggle
      *   default  the shipped value — what the constant held
      *   min/max  bounds for the numeric types; a stored value outside them is clamped, not obeyed
+     *   step     the smallest change of a decimal, for one that is not kept in hundredths
      *   options  for choice / multi_choice
      *   label    translation key
      *   help     translation key, optional
@@ -414,6 +415,64 @@ class PolicyRegistry
                 'reconciliation_lookback_days' => [
                     'type' => 'int', 'default' => 30, 'min' => 1, 'max' => 730,
                     'label' => 'days_a_sellers_reconciliation_looks_back_by_default',
+                ],
+            ],
+        ],
+
+        'second_approver' => [
+            'title' => 'a_second_person_for_critical_actions',
+            'help' => 'an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it',
+            'icon' => 'user-check',
+            'policies' => [
+                'second_approver_for_role_changes' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_role_or_an_employees_account_is_changed',
+                    'help' => 'closing_an_employees_account_never_waits_because_it_only_takes_access_away',
+                ],
+                'second_approver_for_staff_countries' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'an_employee_is_given_countries',
+                    'help' => 'countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen',
+                ],
+                'second_approver_for_credentials' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_key_or_a_password_of_an_outside_service_is_changed',
+                    'help' => 'payment_sms_mail_storage_courier_marketplace_and_accounting_accounts',
+                ],
+                'second_approver_for_store_switches' => [
+                    'type' => 'toggle', 'default' => false,
+                    'label' => 'a_store_is_opened_paused_or_closed',
+                    'help' => 'the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop',
+                ],
+                'second_approver_refund_amount_sar' => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_sar',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_aed' => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_aed',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_kwd' => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_kwd',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_qar' => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_qar',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_bhd' => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_bhd',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_omr' => [
+                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_omr',
+                    'help' => 'zero_switches_the_second_approver_off',
                 ],
             ],
         ],

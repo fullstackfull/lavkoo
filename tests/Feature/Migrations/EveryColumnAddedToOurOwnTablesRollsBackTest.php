@@ -16,14 +16,14 @@ use Throwable;
  * ALTER a table are out of scope because they need the installation's own schema -- which this repository does not hold. That is true of
  * most of them and NOT true of all of them: a migration that adds a column to `platform_admin_tokens` or `storefront_legal_documents` is
  * altering a table one of this programme's own create-migrations made, so the whole walk is available here with nothing borrowed from an
- * installation. 29 of the 115 non-create migrations are in that position, and until this file nothing had ever called `down()` on one of
+ * installation. 31 of the 118 non-create migrations are in that position, and until this file nothing had ever called `down()` on one of
  * them. Axis-M named three of them by hand -- the storefront legal documents, their effective window and their acceptances -- and the
  * reason it could name only three is that nobody had counted.
  *
  * **The set is measured, not trusted, and the register cannot rot in either direction.** Every non-create migration of 2026 and 2027 is run
  * in filename order after the create set; what it changed is read off the schema, not off the file. A migration that reaches one of our
  * tables and is not in `REACHES_OUR_OWN_TABLES` is reported with its name (add it, and it gets walked); a migration in that list that stops
- * reaching anything is reported too (it was guarded away, or the table it alters is no longer ours). Everything else -- 86 of them -- cannot
+ * reaching anything is reported too (it was guarded away, or the table it alters is no longer ours). Everything else -- 87 of them -- cannot
  * run here at all, because the table it alters came with the installation dump, and the walk asserts only that such a migration changed
  * nothing of OURS on its way past.
  *
@@ -85,6 +85,7 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2027_02_21_143800_number_myfatoorah_payments_per_merchant_account.php',
         '2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php',
         '2027_02_22_100100_keep_each_accounts_lists_apart.php',
+        '2027_02_22_083100_add_the_change_to_approval_requests_table.php',
     ];
 
     /**

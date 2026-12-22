@@ -32,6 +32,7 @@
             "e:48": "Points earned on a KW order leave the SA points balance unch",
             "e:49": "Converting KW points credits only the KW wallet at the KW ex",
             "f:47": "A publish in AE does not clear SA's cached theme, and does n",
+            "g:297": "A critical admin action (role or module change, staff-scope ",
             "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
             "g:342": "A restricted employee reaches only the gateway, channel, pro",
             "i:113": "The topics Saudi apps already hold keep receiving messages (",
@@ -417,6 +418,9 @@
         },
         "docs/gcc/tracker/axis-f-themes-and-brand.md": {
             "f:47": "A publish in AE does not clear SA's cached theme, and does n"
+        },
+        "docs/gcc/tracker/axis-g-admin-panel-and-staff-permissions.md": {
+            "g:297": "A critical admin action (role or module change, staff-scope "
         },
         "docs/gcc/tracker/axis-h-shipping-and-integrations.md": {
             "c:350": "The currency stamped on a provider fulfillment is the order'"

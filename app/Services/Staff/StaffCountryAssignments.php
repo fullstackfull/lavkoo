@@ -3,6 +3,7 @@
 namespace App\Services\Staff;
 
 use App\Exceptions\StaffCountryScopeRefusedException;
+use App\Services\Approvals\StaffCountryApproval;
 use App\Services\AuditLogger;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ final class StaffCountryAssignments
 {
     private const MASTER_ADMIN_ROLE_ID = 1;
 
-    public function __construct(private readonly StaffCountryScope $scope, private readonly AuditLogger $audit)
+    public function __construct(private readonly StaffCountryScope $scope, private readonly AuditLogger $audit, private readonly StaffCountryApproval $approval)
     {
     }
 
@@ -69,16 +70,14 @@ final class StaffCountryAssignments
      *
      * @throws StaffCountryScopeRefusedException
      */
-    public function assign(int $adminId, array $countries, ?int $grantedBy = null, ?CarbonInterface $expiresAt = null): array
+    public function assign(int $adminId, array $countries, ?int $grantedBy = null, ?CarbonInterface $expiresAt = null, ?string $reason = null): array
     {
         $admin = $this->adminOf(adminId: $adminId) ?? throw new StaffCountryScopeRefusedException("There is no admin {$adminId}.");
         if ((int) $admin->admin_role_id === self::MASTER_ADMIN_ROLE_ID) {
             throw new StaffCountryScopeRefusedException("Admin {$adminId} is the master admin. The master admin is never restricted, so a country on it would do nothing.");
         }
 
-        if ($grantedBy !== null && $this->adminOf(adminId: $grantedBy) === null) {
-            throw new StaffCountryScopeRefusedException("There is no admin {$grantedBy} to record as the granter.");
-        }
+        $whoAndWhy = $this->whoAndWhy(as: 'granted_by', askedBy: $grantedBy, reason: $reason);
 
         if ($expiresAt !== null && !$expiresAt->isFuture()) {
             throw new StaffCountryScopeRefusedException('An expiry in the past would grant nothing. Name a time in the future, or leave it out for a scope that lasts until it is revoked.');
@@ -86,6 +85,11 @@ final class StaffCountryAssignments
 
         $held = $this->scope->storedCountriesOf(adminId: $adminId);
         $added = array_values(array_diff($countries, $held));
+
+        if ($added !== []) {
+            $this->approval->required(operation: StaffCountryApproval::GIVING, employee: $admin, countries: $added, askedBy: $grantedBy, reason: $reason, until: $expiresAt);
+        }
+
         $now = now();
         $trail = $this->grantTrail(grantedBy: $grantedBy, expiresAt: $expiresAt);
         DB::table(StaffCountryScope::TABLE)->insertOrIgnore(array_map(static fn (string $country): array => $trail + ['admin_id' => $adminId, 'country' => $country, 'created_at' => $now, 'updated_at' => $now], $added));
@@ -100,11 +104,25 @@ final class StaffCountryAssignments
                 subject: ['type' => 'admin', 'id' => $adminId],
                 before: ['countries' => $held],
                 after: ['countries' => $outcome['held']],
-                context: array_filter(['granted' => $added, 'granted_by' => $grantedBy, 'expires_at' => $expiresAt?->toIso8601String(), 'by' => 'console']),
+                context: array_filter(['granted' => $added, 'expires_at' => $expiresAt?->toIso8601String(), 'by' => 'console']) + $whoAndWhy,
             );
         }
 
         return $outcome;
+    }
+
+    /**
+     * Who asked for a change and why, as its line carries them.
+     *
+     * @return array<string, int|string>
+     *
+     * @throws StaffCountryScopeRefusedException when the admin named does not exist
+     */
+    private function whoAndWhy(string $as, ?int $askedBy, ?string $reason): array
+    {
+        $asker = $askedBy === null ? null : $this->adminOf(adminId: $askedBy) ?? throw new StaffCountryScopeRefusedException("There is no admin {$askedBy} to record as the one who asked.");
+
+        return array_filter([$as => $askedBy, $as . '_name' => $asker?->name, 'reason' => $reason]);
     }
 
     /**
@@ -132,9 +150,11 @@ final class StaffCountryAssignments
      *
      * @throws StaffCountryScopeRefusedException
      */
-    public function revoke(int $adminId, array $countries): array
+    public function revoke(int $adminId, array $countries, ?int $revokedBy = null, ?string $reason = null): array
     {
-        return DB::transaction(function () use ($adminId, $countries): array {
+        $whoAndWhy = $this->whoAndWhy(as: 'revoked_by', askedBy: $revokedBy, reason: $reason);
+
+        return DB::transaction(function () use ($adminId, $countries, $whoAndWhy): array {
             $held = DB::table(StaffCountryScope::TABLE)->where('admin_id', $adminId)->lockForUpdate()->pluck('country')->map(static fn ($country): string => (string) $country)->all();
             $removed = array_values(array_intersect($countries, $held));
 
@@ -152,7 +172,7 @@ final class StaffCountryAssignments
                     subject: ['type' => 'admin', 'id' => $adminId],
                     before: ['countries' => $held],
                     after: ['countries' => $left],
-                    context: ['revoked' => $removed, 'by' => 'console'],
+                    context: ['revoked' => $removed, 'by' => 'console'] + $whoAndWhy,
                 );
             }
 
@@ -163,10 +183,19 @@ final class StaffCountryAssignments
     /**
      * Takes back every country of an employee, or the rows an admin that was deleted left behind. The employee is unrestricted afterwards,
      * which is why this one is asked for by name -- and why its line names what it widened.
+     *
+     * @throws StaffCountryScopeRefusedException
      */
-    public function revokeAll(int $adminId): int
+    public function revokeAll(int $adminId, ?int $revokedBy = null, ?string $reason = null): int
     {
+        $whoAndWhy = $this->whoAndWhy(as: 'revoked_by', askedBy: $revokedBy, reason: $reason);
         $held = $this->scope->storedCountriesOf(adminId: $adminId);
+        $employee = $this->adminOf(adminId: $adminId);
+
+        if ($held !== [] && $employee !== null) {
+            $this->approval->required(operation: StaffCountryApproval::LIFTING, employee: $employee, countries: $held, askedBy: $revokedBy, reason: $reason);
+        }
+
         $removed = DB::table(StaffCountryScope::TABLE)->where('admin_id', $adminId)->delete();
 
         if ($removed > 0) {
@@ -175,7 +204,7 @@ final class StaffCountryAssignments
                 subject: ['type' => 'admin', 'id' => $adminId],
                 before: ['countries' => $held],
                 after: ['countries' => [], 'restricted' => false],
-                context: ['rows' => $removed, 'by' => 'console', 'widens' => 'the employee holds no country afterwards, which makes them unrestricted'],
+                context: ['rows' => $removed, 'by' => 'console', 'widens' => 'the employee holds no country afterwards, which makes them unrestricted'] + $whoAndWhy,
             );
         }
 

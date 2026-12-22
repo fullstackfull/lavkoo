@@ -184,6 +184,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'money.market' => \App\Http\Middleware\ScopeMoneyToMarket::class,
             // Asks an employee to type their own password again before an action that changes who may do what (G-14). Off by default.
             'admin_step_up' => \App\Http\Middleware\EnsureAdminStepUp::class,
+            // Asks a second administrator to approve a critical action before it changes anything, where the shop's policy says so (G-14).
+            // Named with the action it guards, `second_approver:role_change`, and always after `admin_step_up`. Every policy ships off.
+            'second_approver' => \App\Http\Middleware\EnsureSecondApprover::class,
             // The vendor panel's till, which two switches open: the platform's `seller_pos` and the seller's own `pos_status`.
             // Adopted by the whole `pos` route group, because the controller that read them only warned and served the till anyway.
             'vendor.till' => \App\Http\Middleware\EnsureTheTillIsOpenToThisSeller::class,
@@ -194,10 +197,14 @@ return Application::configure(basePath: dirname(__DIR__))
     // `Artisan::starting`, which a web request never reaches.
     ->withSchedule(fn (\Illuminate\Console\Scheduling\Schedule $schedule) => \App\Console\ScheduleDefinition::define($schedule))
     ->withExceptions(function (Exceptions $exceptions) {
-        // Provider credentials posted by the Integration Center and the sales-channel account form (its `secrets[...]` inputs). A failed
-        // validation flashes the submitted input to the session store; these must never be part of it. (The `app/Exceptions/Handler.php` that
-        // used to carry such a list was never the handler in use, and round 19 deleted it.)
-        $exceptions->dontFlash(['fulfillment_username', 'fulfillment_password', 'lastmile_email', 'lastmile_password', 'secrets']);
+        // Provider credentials posted by the Integration Center and the sales-channel account form (its `secrets[...]` inputs), and the
+        // employee's own password where a form asks for it again. A failed validation flashes the submitted input to the session store;
+        // these must never be part of it. (The `app/Exceptions/Handler.php` that used to carry such a list was never the handler in use,
+        // and round 19 deleted it.)
+        $exceptions->dontFlash([
+            'fulfillment_username', 'fulfillment_password', 'lastmile_email', 'lastmile_password', 'secrets',
+            \App\Services\Staff\AdminStepUp::PASSWORD_FIELD,
+        ]);
 
         // The broken-link log an operator reads, and the redirect they write on a line of it. The platform has had the screen, the
         // controller, the repository and the table since 2024 and NOTHING EVER WROTE A ROW: the only writer was

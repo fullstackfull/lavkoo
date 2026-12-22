@@ -525,6 +525,8 @@
                                     || empty($mtnTerminal->private_key)
                                 )
 
+                                    <x-k.step-up id="mtn-generate-keys" action="credential_change" form="mtn-generate-keys-form" />
+
                                     <button
                                         type="submit"
                                         form="mtn-generate-keys-form"
@@ -534,6 +536,21 @@
 
                                     </button>
 
+                                    @if($gateway['mtn_key_files_are_there'])
+
+                                        <x-k.step-up id="mtn-import-original-keys" action="credential_change" form="mtn-import-original-keys-form" />
+
+                                        <button
+                                            type="submit"
+                                            form="mtn-import-original-keys-form"
+                                            class="btn btn-outline-primary w-100 mt-3">
+
+                                            {{ translate('import_the_mtn_keys_kept_on_the_server') }}
+
+                                        </button>
+
+                                    @endif
+
                            @else
 
     <div class="alert alert-success mb-0">
@@ -541,6 +558,8 @@
     </div>
 
     @if($mtnTerminal && !$mtnTerminal->is_activated)
+
+        <x-k.step-up id="mtn-activate" action="credential_change" form="mtn-activate-form" />
 
         <button
             type="submit"
@@ -612,7 +631,7 @@
 
             {{-- G-14: this form writes the merchant credentials of every market at once, so it asks the employee to prove who they are
                  again. It renders nothing while step-up is not required, which is every installation today. --}}
-            <x-k.step-up id="payment-gateway-{{ $gateway->key_name }}" />
+            <x-k.step-up id="payment-gateway-{{ $gateway->key_name }}" action="credential_change" />
         </div>
 
     </div>
@@ -626,6 +645,20 @@
     <form
         id="mtn-generate-keys-form"
         action="{{ route('admin.third-party.payment-method.mtn-cash.generate-keys') }}"
+        method="POST"
+        class="d-none">
+
+        @csrf
+
+    </form>
+
+@endif
+
+@if($gateway->key_name === 'mtn_cash' && $gateway['mtn_key_files_are_there'])
+
+    <form
+        id="mtn-import-original-keys-form"
+        action="{{ route('admin.third-party.payment-method.mtn-cash.import-original-keys') }}"
         method="POST"
         class="d-none">
 

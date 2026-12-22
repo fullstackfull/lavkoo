@@ -73,7 +73,7 @@ class StaffGatewaySettingsTest extends TestCase
         'the activation precheck' => ['/admin/third-party/payment-method/mtn-cash/activation-precheck', 'GET', MtnCashPaymentController::class, 'activationPrecheck'],
         'activating the terminal' => ['/admin/third-party/payment-method/mtn-cash/activate', 'POST', MtnCashPaymentController::class, 'activate'],
         'the connection test' => ['/admin/third-party/payment-method/mtn-cash/auth-test', 'GET', MtnCashPaymentController::class, 'authTest'],
-        'importing the original keys' => ['/admin/third-party/payment-method/mtn-cash/import-original-keys', 'GET', MtnCashPaymentController::class, 'importOriginalKeys'],
+        'importing the original keys' => ['/admin/third-party/payment-method/mtn-cash/import-original-keys', 'POST', MtnCashPaymentController::class, 'importOriginalKeys'],
     ];
 
     protected function setUp(): void

@@ -150,6 +150,7 @@
                             </div>
                         </div>
                     </div>
+                    <x-k.step-up id="delivery-syria" action="credential_change" />
                     <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">
                         <button type="reset" class="btn btn-secondary w-120 px-4">{{ translate('reset') }}</button>
                         <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"

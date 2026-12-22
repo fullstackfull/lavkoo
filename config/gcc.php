@@ -101,6 +101,20 @@ return [
         ],
 
         /*
+        | How long, in hours, a change that waits for a second person waits, and how long that person's answer counts once it is given (G-14).
+        |
+        | WHICH actions wait is not decided here: it is the shop's own policy, on the operating-rules page under `second_approver`, with a
+        | switch for each action and an amount for each currency, all of them off as shipped. While they are off this number is not read.
+        |
+        | A request nobody answered in this time, or an approval nobody used in it, counts for nothing: the change is asked for again and a
+        | second person answers again. Anything under one hour is read as one hour. A shorter time forgets an unused approval sooner; the
+        | default, a day, is one working day of the person who has to answer.
+        */
+        'second_approver' => [
+            'hours' => (int) env('GCC_ADMIN_SECOND_APPROVER_HOURS', 24),
+        ],
+
+        /*
         | Recording an action that changes who may do what, and REFUSING to carry it out when the line cannot be written (G-14).
         |
         | Off by default: adding, rewriting or switching off an employee, adding, rewriting, switching off or deleting a role, and EMPTYING A

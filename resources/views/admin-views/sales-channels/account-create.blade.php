@@ -35,6 +35,7 @@
                 <x-k.card :title="translate($channel->labelKey())" class="mb-3">
                     @include('admin-views.sales-channels.partials._account-fields', ['creating' => true, 'account' => null, 'secretsSet' => [], 'carrierCodesText' => ''])
                 </x-k.card>
+                <x-k.step-up id="channel-account" action="credential_change" />
                 <button class="btn btn-primary" type="submit">{{ translate('create_account_disabled') }}</button>
                 <a class="btn btn-outline-secondary" href="{{ route('admin.sales-channels.accounts.create') }}">{{ translate('choose_another_channel') }}</a>
             </form>

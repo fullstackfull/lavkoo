@@ -8,6 +8,7 @@ use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\MyFatoorahRefund;
 use App\Models\MyFatoorahWebhookEvent;
+use App\Services\Approvals\RefundApproval;
 use App\Services\MyFatoorah\ConnectionTester;
 use App\Services\MyFatoorah\GatewayAvailability;
 use App\Services\MyFatoorah\GatewayConfigRepository;
@@ -54,6 +55,7 @@ class SettingsController extends Controller
         private readonly PaymentVerificationService $verification,
         private readonly PaymentSettlementService $settlement,
         private readonly GatewayAccountDirectory $accounts,
+        private readonly RefundApproval $approval,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a payment ATTEMPT names a payment request and not an order, so no row of this
         // monitor can be told apart by market, while its actions refund money and re-run webhooks. A restricted employee is answered like
@@ -92,6 +94,9 @@ class SettingsController extends Controller
             'gatewayAccounts' => $this->accounts->rows(gateway: GatewayConfigRepository::KEY),
             'callbackUrl' => route('myfatoorah.callback', ['reference' => '{reference}']),
             'attempts' => $attempts,
+            'asksASecondPerson' => $attempts->getCollection()->mapWithKeys(
+                fn (MyFatoorahPaymentAttempt $attempt): array => [$attempt->getKey() => $this->approval->aGatewayRefundMayWait(attempt: $attempt)],
+            )->all(),
             'attention' => $this->reconciliation->needsAttention(),
             'statuses' => array_map(static fn (AttemptStatus $case): string => $case->value, AttemptStatus::cases()),
             'recentEvents' => MyFatoorahWebhookEvent::query()->latest('id')->limit(15)->get(),
@@ -242,6 +247,13 @@ class SettingsController extends Controller
         // The order GROUP is the third link (decision 7A): where a multi-vendor basket makes `order_id` refuse, the group still says
         // which purchase the money went back for.
         $link = $gatewayRefundLink->of(attempt: $row, amount: $amount);
+        $waits = $this->approval->whyAGatewayRefundWaits(request: $request, attempt: $row, amount: $amount, orderId: $link['order_id']);
+
+        if ($waits !== null) {
+            ToastMagic::warning($waits);
+
+            return back();
+        }
 
         $result = $this->refunds->request(
             attempt: $row,

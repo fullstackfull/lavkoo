@@ -376,6 +376,16 @@
             "scope": "inherited",
             "why": "The scripts a page carries, platform-wide today. Whether a market has its own analytics property is a real question with a real answer either way, and nothing in the code or the decisions says which. Filing it `global` would claim there is nothing per country to carry, which nobody has established."
         },
+        "approval_decisions": {
+            "scope": "derived",
+            "by": "approval_request_id -> approval_requests.country",
+            "why": "Who agreed to or refused one request. It carries no owner of its own: it is read only with its request."
+        },
+        "approval_requests": {
+            "scope": "country",
+            "by": "country",
+            "why": "A change of the panel, or a shop's payout, that waits for a second person. `country` (2027_02_22_083100) is the market the change belongs to and is empty when it belongs to the whole platform, which only an administrator without a country restriction may decide. A payout names none and is read through the shop that asked for it, `requested_by`."
+        },
         "attachments": {
             "scope": "derived",
             "by": "attachable_type with attachable_id -> the row the file belongs to",

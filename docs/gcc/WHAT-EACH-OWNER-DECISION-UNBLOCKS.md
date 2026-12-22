@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**82 criteria hang off a decision: 74 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 47 questions, and every one of those is in the register today.**
+**81 criteria hang off a decision: 73 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 46 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -44,7 +44,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | PERM-05: the per-guest secret on every guest route | 0 |
 | 2 | The shape of an invoice number, and the moment it is issued | 1 |
 | 2 | One role plus a set of countries, or a role per country and company | 3 |
-| 2 | Which actions may not proceed without their audit line | 1 |
+| 2 | Which actions may not proceed without their audit line | 0 |
 | 2 | Which postal-code pattern to enforce per country | 1 |
 | 2 | K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one | 2 |
 | 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 2 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **82** |
+| | **total** | **81** |
 
 ## Criteria this page maps to no question — 0
 
@@ -257,12 +257,6 @@ Register section 2.
 - `g:254` — The same employee holds module permissions per country (role A in KW, role B in SA) and each request uses the ...
 - `g:255` — An employee is scoped by legal entity as well as by country and a request outside the entity is refused
 - `k:208` — A staff member can hold different permissions in different markets
-
-## Which actions may not proceed without their audit line — 1
-
-Register section 2.
-
-- `g:297` — A critical admin action (role or module change, staff-scope grant, credential change, store switch, large refu ...
 
 ## Which postal-code pattern to enforce per country — 1
 

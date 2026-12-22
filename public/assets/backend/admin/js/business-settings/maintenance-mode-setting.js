@@ -135,9 +135,11 @@ $(document).ready(function () {
                 }, 3000);
             } else {
                 let getConfirmAndCancelButtonText = $('#get-confirm-and-cancel-button-text');
+                const asked = PanelConfirmation.fieldsOf(document.getElementById('maintenance-mode-form'));
                 Swal.fire({
                     title: getConfirmAndCancelButtonText.data('sure'),
                     text: $(this).data('warning'),
+                    html: asked ? PanelConfirmation.under($(this).data('warning'), asked) : undefined,
                     type: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#1455AC',
@@ -152,10 +154,14 @@ $(document).ready(function () {
                                 'X-CSRF-TOKEN': $('meta[name="_token"]').attr('content')
                             }
                         });
+                        PanelConfirmation.shownAsMade = {
+                            address: $(this).data('route'),
+                            putBack: () => $('#maintenanceModeSwitch, #maintenance-mode-checkbox').prop('checked', true),
+                        };
                         $.ajax({
                             url: $(this).data('route'),
                             type: 'POST',
-                            data: $('#maintenance-mode-form').serialize(),
+                            data: PanelConfirmation.sentWith($('#maintenance-mode-form'), asked),
                             beforeSend: function () {
                                 $('#loading').show();
                             },

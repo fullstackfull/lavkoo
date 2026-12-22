@@ -55,6 +55,7 @@
                                     </small>
                                 </div>
                             @endforeach
+                            <x-k.step-up id="policies" :asks="$asksASecondPerson" class="col-12" />
                             <div class="col-12 d-flex justify-content-end">
                                 <button class="btn btn-primary px-4">{{ translate('save') }}</button>
                             </div>

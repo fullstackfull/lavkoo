@@ -148,7 +148,6 @@ const ANSWERED_BY = [
     'e:438' => 'list-a-market',
     'g:254' => 'roles-per-country',
     'g:255' => 'roles-per-country',
-    'g:297' => 'audit-line',
     'g:341' => 'credentials-at-rest',
     'h:484' => 'marketplace-listing-row',
     'g:342' => 'gateway-market',

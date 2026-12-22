@@ -393,9 +393,11 @@ function deleteDataWithoutForm() {
     $(".delete-data-without-form").on("click", function() {
         let getText = $("#get-confirm-and-cancel-button-text-for-delete");
         let dataFrom = $(this).data("from");
+        const asked = PanelConfirmation.fieldsOf(this);
         Swal.fire({
             title: getText.data("sure"),
             text: getText.data("text"),
+            html: asked ? PanelConfirmation.under(getText.data("text"), asked) : undefined,
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#1455AC",
@@ -414,7 +416,7 @@ function deleteDataWithoutForm() {
                 $.ajax({
                     url: $(this).data("action"),
                     method: "POST",
-                    data: { id: id },
+                    data: { id: id, ...PanelConfirmation.valuesOf(asked) },
                     success: function(response) {
                         if (dataFrom == "currency") {
                             if (response.status == 1) {

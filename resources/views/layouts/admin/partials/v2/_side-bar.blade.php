@@ -31,6 +31,13 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('dashboard') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="dashboard" aria-label="Pin"></button></div>
             </a>
+            {{-- The marketplace section lists the approvals. Somebody it is not drawn for can still have one to give, or be waiting for one (G-14). --}}
+            @if (app(\App\Services\Approvals\ApprovalInbox::class)->needsItsOwnEntry(admin: auth('admin')->user()))
+                <a class="v2-nav-item {{ Request::is('admin/marketplace/approvals*') ? 'v2-is-active' : '' }}" data-item="approvals" href="{{ route('admin.marketplace.approvals.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('approvals') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="approvals" aria-label="Pin"></button></div>
+                </a>
+            @endif
             @if (Helpers::module_permission_check('pos'))
                 <a class="v2-nav-item {{ Request::is('admin/pos*') ? 'v2-is-active' : '' }}" data-item="pos" href="{{ route('admin.pos.index') }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('POS') }}</span></span>

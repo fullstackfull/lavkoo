@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
+use App\Services\Approvals\SecondApproverSettings;
 use App\Services\Platform\PolicyRegistry;
 use App\Services\Platform\Policy;
 use App\Models\BusinessSetting;
@@ -37,6 +38,7 @@ class SettlementController extends BaseController
         private readonly SettlementEngine $engine,
         private readonly VendorLedger $ledger,
         private readonly SettlementCurrency $currency,
+        private readonly SecondApproverSettings $guardedSettings,
     ) {
         // Slice 5 of the staff country scopes (GCC-14c): a settlement is a seller's money across every market -- the vendor ledger is
         // keyed by seller, currency and legal entity and not by market -- and the two platform controls on this page, the separation of
@@ -69,16 +71,26 @@ class SettlementController extends BaseController
             // deploy.
             'terms' => app(Policy::class)->all('finance'),
             'termFields' => PolicyRegistry::GROUPS['finance']['policies'],
+            'termsAskASecondPerson' => $this->guardedSettings->oneIsOnAmong(keys: PolicyRegistry::keysIn('finance')),
         ]);
     }
 
     /**
      * Switch the approver≠payer separation-of-duties control on or off. Off by default so a
-     * single-admin shop can approve and pay; on, the two actions must be performed by different admins.
+     * single-admin shop can approve and pay; on, the two actions must be performed by different admins,
+     * and switching it off waits for one of the others (`SecondApproverSettings`).
      */
     public function toggleMakerChecker(Request $request): RedirectResponse
     {
         $enabled = $request->boolean('status');
+        $waits = $this->guardedSettings->whyTheMakerCheckerStays(request: $request, enabled: $enabled);
+
+        if ($waits !== null) {
+            ToastMagic::warning($waits);
+
+            return back();
+        }
+
         BusinessSetting::updateOrCreate(['type' => 'settlement_maker_checker'], ['value' => $enabled ? '1' : '0']);
         clearWebConfigCacheKeys();
 
@@ -90,7 +102,16 @@ class SettlementController extends BaseController
     /** The payment-terms block on this page, saved through the policy service so it is audited. */
     public function updateTerms(Request $request, Policy $policy): RedirectResponse
     {
-        $policy->save($request->validate($policy->rules('finance')));
+        $terms = $request->validate($policy->rules('finance'));
+        $waits = $this->guardedSettings->whyThePoliciesStay(request: $request, values: $terms);
+
+        if ($waits !== null) {
+            ToastMagic::warning($waits);
+
+            return back()->withInput($terms);
+        }
+
+        $policy->save($terms);
 
         ToastMagic::success(translate('the_payment_terms_were_saved'));
 

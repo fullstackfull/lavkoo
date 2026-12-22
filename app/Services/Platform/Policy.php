@@ -84,15 +84,13 @@ class Policy
     }
 
     /**
-     * Save a set of policies, recording what changed.
-     *
-     * Only declared keys are written and only changed ones are recorded, so an operator who opens the
-     * page and saves without editing leaves no audit noise behind.
+     * What saving these values would change, without saving anything. Read by whoever has to ask a question before the change is made, so
+     * that what they asked about and what is then written are worked out by one rule.
      *
      * @param array<string, mixed> $values
-     * @return array<string, array{from: mixed, to: mixed}> what actually changed
+     * @return array<string, array{from: mixed, to: mixed}>
      */
-    public function save(array $values): array
+    public function changesIn(array $values): array
     {
         $changes = [];
 
@@ -106,13 +104,29 @@ class Policy
             $before = $this->get($key);
             $after = $this->cast($value, $definition);
 
-            if ($before === $after) {
-                continue;
+            if ($before !== $after) {
+                $changes[$key] = ['from' => $before, 'to' => $after];
             }
+        }
 
-            BusinessSetting::updateOrCreate(['type' => $key], ['value' => $this->store($after, $definition)]);
-            unset($this->resolved[$key]);
-            $changes[$key] = ['from' => $before, 'to' => $after];
+        return $changes;
+    }
+
+    /**
+     * Save a set of policies, recording what changed.
+     *
+     * Only declared keys are written and only changed ones are recorded, so an operator who opens the
+     * page and saves without editing leaves no audit noise behind.
+     *
+     * @param array<string, mixed> $values
+     * @return array<string, array{from: mixed, to: mixed}> what actually changed
+     */
+    public function save(array $values): array
+    {
+        $changes = $this->changesIn($values);
+
+        foreach ($changes as $key => $change) {
+            BusinessSetting::updateOrCreate(['type' => $key], ['value' => $this->store($change['to'], PolicyRegistry::definition($key))]);
         }
 
         if ($changes !== []) {

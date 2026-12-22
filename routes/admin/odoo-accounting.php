@@ -32,8 +32,10 @@ Route::group([
     'middleware' => ['admin', 'actch:admin_panel', 'module:operational_costs', EnsureSalesChannelsMigrated::class, ScopeIntegrationsToStaffCountries::class],
 ], function () {
     Route::get('/', [OdooConnectionController::class, 'index'])->name('index');
-    Route::post('settings', [OdooConnectionController::class, 'settings'])->name('settings');
-    Route::post('key', [OdooConnectionController::class, 'key'])->name('key');
+    // Where the instance is and who signs in to it, and the key they sign in with. Both ask again (G-14): the stored key is sent to the
+    // address the first one names, so changing the address is as much a change of the credential as changing the key.
+    Route::post('settings', [OdooConnectionController::class, 'settings'])->middleware(['admin_step_up', 'second_approver:credential_change'])->name('settings');
+    Route::post('key', [OdooConnectionController::class, 'key'])->middleware(['admin_step_up', 'second_approver:credential_change'])->name('key');
     // Reads the instance: its version, its models, its journal-entry fields, its company. Rate limited because it is several
     // calls to somebody else's server.
     Route::post('test', [OdooConnectionController::class, 'test'])->middleware('throttle:10,1')->name('test');

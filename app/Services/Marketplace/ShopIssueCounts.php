@@ -22,10 +22,10 @@ use Illuminate\Support\Facades\Schema;
  * monitor reports apart. Putting them under the first market found would be a number somebody acts on.
  *
  * **Both figures are backlogs, not windows.** An SLA breach is open until somebody clears it and an approval is pending until somebody decides
- * it; neither stops being true because time passed, so neither is bounded by the window a monitor was asked for.
+ * it; neither is bounded by the window a monitor was asked for. The one request that stops waiting by itself is a change of the panel, which
+ * names the moment it lapses, and a lapsed one is no backlog because nobody can decide it any more.
  *
- * Neither table has a create migration in this repository -- both arrive with the installation dump -- so an installation without them reads
- * zero rather than failing, which is the truth about it.
+ * An installation may be without either table, and then reads zero rather than failing, which is the truth about it.
  */
 #[Scoped]
 final class ShopIssueCounts
@@ -87,10 +87,7 @@ final class ShopIssueCounts
 
         $counts = [];
 
-        $rows = DB::table(self::APPROVALS)
-            ->where('status', ApprovalRequest::STATUS_PENDING)
-            ->select(['requested_by', 'requested_by_type'])
-            ->get();
+        $rows = ApprovalRequest::query()->waiting()->toBase()->select(['requested_by', 'requested_by_type'])->get();
 
         foreach ($rows as $row) {
             $key = ($row->requested_by_type ?? null) === self::ASKED_BY_A_SHOP

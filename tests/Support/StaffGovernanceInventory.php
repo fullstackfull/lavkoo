@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use App\Http\Controllers\Admin\Employee\CustomRoleController;
 use App\Http\Controllers\Admin\Employee\EmployeeController;
+use App\Http\Controllers\Admin\Marketplace\ApprovalController;
 use App\Http\Controllers\Admin\Marketplace\AuditLogController;
 use App\Http\Controllers\Admin\OperationalCosts\ContractController;
 use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
@@ -62,6 +63,10 @@ final class StaffGovernanceInventory
         ChannelAccountController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Reads the admins table for the NAMES of the employees who approved each rung of an account\'s capability ladder and each extra scope, to print them beside the approvals (CapabilityLadder::adminNames). It reaches no employee\'s row as an employee: no role, no country, no switching off. The account screens themselves are scoped in slice 6 by the market the account sells in.',
+        ],
+        ApprovalController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Reads the admins table for the NAMES of the employees who asked for the changes that wait (ApprovalInbox::namesOfTheAskers), to print them beside each request. It reaches no employee\'s row as an employee. Which requests a restricted employee is shown and may decide is judged for the request itself, by ApprovalAccess: a module of theirs and a country of theirs, and what belongs to the whole platform only by an administrator without a restriction. AnApprovalIsAnsweredByItsOwnModuleAndCountryTest drives both.',
         ],
         ProductDestinationPermissionController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,

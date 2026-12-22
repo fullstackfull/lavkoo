@@ -65,12 +65,13 @@ class EveryRequiredAuditLineNamesItsMarketTest extends TestCase
      * countries are in the line's `before` and `after` where a reader can see all of them. The emptying of a table is the platform's own
      * maintenance and belongs to no market. A channel attention action is taken on a row that names a channel account and an operation; the
      * market that operation belongs to is not in hand at that seam, and filing it under the wrong one would be worse than filing it under
-     * none.
+     * none. A setting that asks for a second person is one policy of the whole platform, so switching it off on the server is about no one market.
      *
      * @var array<string, int>
      */
     private const LINES_WITH_NO_ONE_MARKET = [
         'app/Http/Controllers/Admin/Settings/DatabaseSettingController.php' => 1,
+        'app/Services/Approvals/SecondApproverRelease.php' => 1,
         'app/Services/SalesChannels/Attention/AttentionActions.php' => 1,
         'app/Services/Staff/StaffCountryAssignments.php' => 3,
     ];

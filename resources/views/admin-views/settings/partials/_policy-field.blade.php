@@ -34,5 +34,5 @@
 
     @default
         <input type="number" class="form-control" id="{{ $key }}" name="{{ $key }}" value="{{ $current }}" required
-               step="{{ $field['type'] === 'int' ? '1' : '0.01' }}" min="{{ $field['min'] }}" max="{{ $field['max'] }}">
+               step="{{ $field['step'] ?? ($field['type'] === 'int' ? '1' : '0.01') }}" min="{{ $field['min'] }}" max="{{ $field['max'] }}">
 @endswitch

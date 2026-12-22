@@ -598,10 +598,10 @@ holds no usable exchange rate.
 | `resources/lang/ks/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
 | `resources/lang/sa/new-messages.php` | `no_exchange_rate_is_recorded_for_this_store` | لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ |
 
-## Held by pull request 233, the base this branch stands on
+## Held by pull request 233, a base this branch stands on
 
 These 65 lines are not on `main`. They are the lines of pull request 233, which is open, and this branch is stacked on it. They stand above the
-open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed, and its base is 233's branch.
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
 No reader has been given them. **When 233 is merged, delete this part and extend the merged part's range over it.**
 
 | File | Key | Text |
@@ -672,105 +672,11 @@ No reader has been given them. **When 233 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `let_this_order_through` | السماح بمرور الطلب |
 | `resources/lang/sa/new-messages.php` | `dispatch_reason_placed_after_the_market_stopped` | طلب المشتري بعد إيقاف السوق. يسمح إنسان بمرور الطلب من صفحة «يحتاج إنسانًا»، أو يُلغى لدى القناة |
 
-## Open pull requests
+## Held by pull request 234, a base this branch stands on
 
-Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
-(`git fetch origin '+refs/pull/*/head:refs/remotes/pull/*'`). A line `main` already has is not on it, however a branch that has not been rebased reports it:
-that text is live and was read long ago. The thirteen pull requests of part 1 are therefore absent, and so are the two lines each of pull requests 218 and
-219, whose text reached `main` by a squash merge that left their heads off it. Pull request 229 stood here earlier today; round 20's merge took its six
-lines to `main`, so this run finds them on `main` and leaves them to the merged part above, which is the whole of what this regeneration changed. Its summary
-row read four while its own table listed six, so the figure to trust is the merged part's, measured from the merge itself.
-
-**This heading overstates one thing, checked on 2026-12-14: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`,
-head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on this repository at all. The tool reads
-`refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list -- deliberately:
-those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
-nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
-
-244 lines in 2 pull requests.
-
-| PR | Lines | Title |
-|---|---:|---|
-| 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 234 | 173 | stacked on 233: the payments, wallet and review work after it |
-
-## PR 220
-
-| File | Key | Text |
-|---|---|---|
-| `resources/lang/ae/new-messages.php` | `address_postal_code_invalid` | أدخل رمزًا بريديًا بالصيغة المستخدمة في هذا البلد. |
-| `resources/lang/ae/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
-| `resources/lang/ae/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/ae/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
-| `resources/lang/ae/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/ae/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
-| `resources/lang/ae/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
-| `resources/lang/ae/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
-| `resources/lang/ae/new-messages.php` | `wording_for` | صياغة الرسائل لـ |
-| `resources/lang/ae/new-messages.php` | `all_markets_platform_default` | كل الأسواق (صياغة المنصّة نفسها) |
-| `resources/lang/ae/new-messages.php` | `you_are_writing_the_wording_of_one_market` | أنت تكتب صياغة سوق واحد |
-| `resources/lang/ae/new-messages.php` | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` | الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي |
-| `resources/lang/ae/new-messages.php` | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` | يتبع هذا السوق قالب المنصّة حتى تحفظ له قالبًا خاصًا به |
-| `resources/lang/ae/new-messages.php` | `the_platforms_template_is_not_changed_by_anything_on_this_screen` | لا يُغيّر أي شيء في هذه الشاشة قالب المنصّة |
-| `resources/lang/ae/new-messages.php` | `send_this_market_its_own_template` | أرسل لهذا السوق قالبه الخاص |
-| `resources/lang/ae/new-messages.php` | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` | عند الإيقاف يتبع هذا السوق قالب المنصّة ويحتفظ بصياغته الخاصة |
-| `resources/lang/ae/new-messages.php` | `remove_this_markets_template` | حذف قالب هذا السوق |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_subtitle` | ما تُسمّى به تصنيفاتنا وعلاماتنا التجارية وأنواع منتجاتنا في كل قناة، لكل سوق |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_is_being_read` | تُقرأ هذه المطابقات حاليًا: يستخدم العرض المعرّف المسجّل بدلًا من البحث بالاسم |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_is_not_being_read` | تُسجّل هذه المطابقات ولا تُقرأ بعد: تعمل كل قناة كما تعمل اليوم إلى أن يُفعّل قراءتها |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_record_help` | يقول كل سطر شيئًا واحدًا: في هذه القناة، وفي هذا السوق، معرّفنا من هذا النوع يقابل معرّفهم. اترك السوق فارغًا ليكون الجواب لكل سوق لا سطر له. وإعادة تسجيل السطر نفسه تستبدله. |
-| `resources/lang/ae/new-messages.php` | `their_id` | معرّفهم |
-| `resources/lang/ae/new-messages.php` | `their_name_for_it` | اسمهم له |
-| `resources/lang/ae/new-messages.php` | `no_taxonomy_mappings_yet` | لا مطابقات مسجّلة بعد |
-| `resources/lang/ae/new-messages.php` | `no_taxonomy_mappings_yet_help` | إلى أن تُسجّل مطابقة، يُبحث عن العلامة التجارية بالاسم في كل عرض، ويُكتب نوع المنتج يدويًا لكل مسوّدة. |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_recorded` | سُجّلت المطابقة |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_not_recorded` | لم يُسجّل شيء: لم تُنفّذ هذه المنصّة ترحيل مطابقات التصنيفات |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_not_found` | لم تعد هذه المطابقة موجودة |
-| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_forgotten` | أُزيلت المطابقة |
-| `resources/lang/ae/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
-| `resources/lang/ae/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
-| `resources/lang/ae/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
-| `resources/lang/ks/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
-| `resources/lang/ks/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/ks/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
-| `resources/lang/ks/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/ks/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
-| `resources/lang/ks/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
-| `resources/lang/ks/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
-| `resources/lang/sa/new-messages.php` | `address_postal_code_invalid` | أدخل رمزًا بريديًا بالصيغة المستخدمة في هذا البلد. |
-| `resources/lang/sa/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
-| `resources/lang/sa/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/sa/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
-| `resources/lang/sa/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
-| `resources/lang/sa/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
-| `resources/lang/sa/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
-| `resources/lang/sa/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
-| `resources/lang/sa/new-messages.php` | `wording_for` | صياغة الرسائل لـ |
-| `resources/lang/sa/new-messages.php` | `all_markets_platform_default` | كل الأسواق (صياغة المنصّة نفسها) |
-| `resources/lang/sa/new-messages.php` | `you_are_writing_the_wording_of_one_market` | أنت تكتب صياغة سوق واحد |
-| `resources/lang/sa/new-messages.php` | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` | الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي |
-| `resources/lang/sa/new-messages.php` | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` | يتبع هذا السوق قالب المنصّة حتى تحفظ له قالبًا خاصًا به |
-| `resources/lang/sa/new-messages.php` | `the_platforms_template_is_not_changed_by_anything_on_this_screen` | لا يُغيّر أي شيء في هذه الشاشة قالب المنصّة |
-| `resources/lang/sa/new-messages.php` | `send_this_market_its_own_template` | أرسل لهذا السوق قالبه الخاص |
-| `resources/lang/sa/new-messages.php` | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` | عند الإيقاف يتبع هذا السوق قالب المنصّة ويحتفظ بصياغته الخاصة |
-| `resources/lang/sa/new-messages.php` | `remove_this_markets_template` | حذف قالب هذا السوق |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_subtitle` | ما تُسمّى به تصنيفاتنا وعلاماتنا التجارية وأنواع منتجاتنا في كل قناة، لكل سوق |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_is_being_read` | تُقرأ هذه المطابقات حاليًا: يستخدم العرض المعرّف المسجّل بدلًا من البحث بالاسم |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_is_not_being_read` | تُسجّل هذه المطابقات ولا تُقرأ بعد: تعمل كل قناة كما تعمل اليوم إلى أن يُفعّل قراءتها |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_record_help` | يقول كل سطر شيئًا واحدًا: في هذه القناة، وفي هذا السوق، معرّفنا من هذا النوع يقابل معرّفهم. اترك السوق فارغًا ليكون الجواب لكل سوق لا سطر له. وإعادة تسجيل السطر نفسه تستبدله. |
-| `resources/lang/sa/new-messages.php` | `their_id` | معرّفهم |
-| `resources/lang/sa/new-messages.php` | `their_name_for_it` | اسمهم له |
-| `resources/lang/sa/new-messages.php` | `no_taxonomy_mappings_yet` | لا مطابقات مسجّلة بعد |
-| `resources/lang/sa/new-messages.php` | `no_taxonomy_mappings_yet_help` | إلى أن تُسجّل مطابقة، يُبحث عن العلامة التجارية بالاسم في كل عرض، ويُكتب نوع المنتج يدويًا لكل مسوّدة. |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_recorded` | سُجّلت المطابقة |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_not_recorded` | لم يُسجّل شيء: لم تُنفّذ هذه المنصّة ترحيل مطابقات التصنيفات |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_not_found` | لم تعد هذه المطابقة موجودة |
-| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_forgotten` | أُزيلت المطابقة |
-| `resources/lang/sa/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
-| `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
-| `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
-
-## PR 234
+These 173 lines are not on `main`. They are the lines of pull request 234, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 234 is merged, delete this part and extend the merged part's range over it.**
 
 | File | Key | Text |
 |---|---|---|
@@ -947,6 +853,282 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
 | `resources/lang/sa/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
 | `resources/lang/sa/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
+
+## Open pull requests
+
+Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
+(`git fetch origin '+refs/pull/*/head:refs/remotes/pull/*'`). A line `main` already has is not on it, however a branch that has not been rebased reports it:
+that text is live and was read long ago. The thirteen pull requests of part 1 are therefore absent, and so are the two lines each of pull requests 218 and
+219, whose text reached `main` by a squash merge that left their heads off it. Pull request 229 stood here earlier today; round 20's merge took its six
+lines to `main`, so this run finds them on `main` and leaves them to the merged part above, which is the whole of what this regeneration changed. Its summary
+row read four while its own table listed six, so the figure to trust is the merged part's, measured from the merge itself.
+
+**This heading overstates one thing, checked on 2026-12-14: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`,
+head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on this repository at all. The tool reads
+`refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list -- deliberately:
+those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
+nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
+
+244 lines in 2 pull requests.
+
+| PR | Lines | Title |
+|---|---:|---|
+| 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
+| 235 | 173 | stacked on 234: who may do what in the panel, whose shop is whose, and the money of a sale |
+
+## PR 220
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `address_postal_code_invalid` | أدخل رمزًا بريديًا بالصيغة المستخدمة في هذا البلد. |
+| `resources/lang/ae/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
+| `resources/lang/ae/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/ae/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
+| `resources/lang/ae/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/ae/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
+| `resources/lang/ae/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
+| `resources/lang/ae/new-messages.php` | `wording_for` | صياغة الرسائل لـ |
+| `resources/lang/ae/new-messages.php` | `all_markets_platform_default` | كل الأسواق (صياغة المنصّة نفسها) |
+| `resources/lang/ae/new-messages.php` | `you_are_writing_the_wording_of_one_market` | أنت تكتب صياغة سوق واحد |
+| `resources/lang/ae/new-messages.php` | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` | الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي |
+| `resources/lang/ae/new-messages.php` | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` | يتبع هذا السوق قالب المنصّة حتى تحفظ له قالبًا خاصًا به |
+| `resources/lang/ae/new-messages.php` | `the_platforms_template_is_not_changed_by_anything_on_this_screen` | لا يُغيّر أي شيء في هذه الشاشة قالب المنصّة |
+| `resources/lang/ae/new-messages.php` | `send_this_market_its_own_template` | أرسل لهذا السوق قالبه الخاص |
+| `resources/lang/ae/new-messages.php` | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` | عند الإيقاف يتبع هذا السوق قالب المنصّة ويحتفظ بصياغته الخاصة |
+| `resources/lang/ae/new-messages.php` | `remove_this_markets_template` | حذف قالب هذا السوق |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_subtitle` | ما تُسمّى به تصنيفاتنا وعلاماتنا التجارية وأنواع منتجاتنا في كل قناة، لكل سوق |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_is_being_read` | تُقرأ هذه المطابقات حاليًا: يستخدم العرض المعرّف المسجّل بدلًا من البحث بالاسم |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_is_not_being_read` | تُسجّل هذه المطابقات ولا تُقرأ بعد: تعمل كل قناة كما تعمل اليوم إلى أن يُفعّل قراءتها |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_record_help` | يقول كل سطر شيئًا واحدًا: في هذه القناة، وفي هذا السوق، معرّفنا من هذا النوع يقابل معرّفهم. اترك السوق فارغًا ليكون الجواب لكل سوق لا سطر له. وإعادة تسجيل السطر نفسه تستبدله. |
+| `resources/lang/ae/new-messages.php` | `their_id` | معرّفهم |
+| `resources/lang/ae/new-messages.php` | `their_name_for_it` | اسمهم له |
+| `resources/lang/ae/new-messages.php` | `no_taxonomy_mappings_yet` | لا مطابقات مسجّلة بعد |
+| `resources/lang/ae/new-messages.php` | `no_taxonomy_mappings_yet_help` | إلى أن تُسجّل مطابقة، يُبحث عن العلامة التجارية بالاسم في كل عرض، ويُكتب نوع المنتج يدويًا لكل مسوّدة. |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_recorded` | سُجّلت المطابقة |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_not_recorded` | لم يُسجّل شيء: لم تُنفّذ هذه المنصّة ترحيل مطابقات التصنيفات |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_not_found` | لم تعد هذه المطابقة موجودة |
+| `resources/lang/ae/new-messages.php` | `channel_taxonomy_mapping_forgotten` | أُزيلت المطابقة |
+| `resources/lang/ae/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
+| `resources/lang/ae/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
+| `resources/lang/ae/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
+| `resources/lang/ks/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
+| `resources/lang/ks/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/ks/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
+| `resources/lang/ks/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/ks/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
+| `resources/lang/ks/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
+| `resources/lang/sa/new-messages.php` | `address_postal_code_invalid` | أدخل رمزًا بريديًا بالصيغة المستخدمة في هذا البلد. |
+| `resources/lang/sa/new-messages.php` | `this_store_cannot_tell_which_currency_to_charge_this_payment_in` | لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها |
+| `resources/lang/sa/new-messages.php` | `refuse_a_payment_in_a_currency_the_gateway_cannot_take` | رفض الدفع بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/sa/new-messages.php` | `with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose` | عند التفعيل يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل |
+| `resources/lang/sa/new-messages.php` | `want_to_refuse_payments_in_a_currency_the_gateway_cannot_take` | هل تريد رفض المدفوعات بعملة لا تقبلها وسيلة الدفع |
+| `resources/lang/sa/new-messages.php` | `want_to_allow_payments_to_be_charged_in_another_currency_again` | هل تريد السماح بتحصيل المدفوعات بعملة أخرى مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged` | سيتم رفض أي عملية دفع لا تقبل وسيلتها عملة السلة قبل تحصيل أي مبلغ |
+| `resources/lang/sa/new-messages.php` | `such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate` | سيتم تحصيل هذه العملية بعملة تقبلها وسيلة الدفع بعد التحويل بسعر الصرف المحفوظ |
+| `resources/lang/sa/new-messages.php` | `wording_for` | صياغة الرسائل لـ |
+| `resources/lang/sa/new-messages.php` | `all_markets_platform_default` | كل الأسواق (صياغة المنصّة نفسها) |
+| `resources/lang/sa/new-messages.php` | `you_are_writing_the_wording_of_one_market` | أنت تكتب صياغة سوق واحد |
+| `resources/lang/sa/new-messages.php` | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` | الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي |
+| `resources/lang/sa/new-messages.php` | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` | يتبع هذا السوق قالب المنصّة حتى تحفظ له قالبًا خاصًا به |
+| `resources/lang/sa/new-messages.php` | `the_platforms_template_is_not_changed_by_anything_on_this_screen` | لا يُغيّر أي شيء في هذه الشاشة قالب المنصّة |
+| `resources/lang/sa/new-messages.php` | `send_this_market_its_own_template` | أرسل لهذا السوق قالبه الخاص |
+| `resources/lang/sa/new-messages.php` | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` | عند الإيقاف يتبع هذا السوق قالب المنصّة ويحتفظ بصياغته الخاصة |
+| `resources/lang/sa/new-messages.php` | `remove_this_markets_template` | حذف قالب هذا السوق |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_subtitle` | ما تُسمّى به تصنيفاتنا وعلاماتنا التجارية وأنواع منتجاتنا في كل قناة، لكل سوق |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_is_being_read` | تُقرأ هذه المطابقات حاليًا: يستخدم العرض المعرّف المسجّل بدلًا من البحث بالاسم |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_is_not_being_read` | تُسجّل هذه المطابقات ولا تُقرأ بعد: تعمل كل قناة كما تعمل اليوم إلى أن يُفعّل قراءتها |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_record_help` | يقول كل سطر شيئًا واحدًا: في هذه القناة، وفي هذا السوق، معرّفنا من هذا النوع يقابل معرّفهم. اترك السوق فارغًا ليكون الجواب لكل سوق لا سطر له. وإعادة تسجيل السطر نفسه تستبدله. |
+| `resources/lang/sa/new-messages.php` | `their_id` | معرّفهم |
+| `resources/lang/sa/new-messages.php` | `their_name_for_it` | اسمهم له |
+| `resources/lang/sa/new-messages.php` | `no_taxonomy_mappings_yet` | لا مطابقات مسجّلة بعد |
+| `resources/lang/sa/new-messages.php` | `no_taxonomy_mappings_yet_help` | إلى أن تُسجّل مطابقة، يُبحث عن العلامة التجارية بالاسم في كل عرض، ويُكتب نوع المنتج يدويًا لكل مسوّدة. |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_recorded` | سُجّلت المطابقة |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_not_recorded` | لم يُسجّل شيء: لم تُنفّذ هذه المنصّة ترحيل مطابقات التصنيفات |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_not_found` | لم تعد هذه المطابقة موجودة |
+| `resources/lang/sa/new-messages.php` | `channel_taxonomy_mapping_forgotten` | أُزيلت المطابقة |
+| `resources/lang/sa/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
+| `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
+| `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
+
+## PR 235
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
+| `resources/lang/ae/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `this_change_still_waits_for_a_second_person_and_nothing_has_changed` | ما زال هذا التغيير بانتظار موافقة شخص ثانٍ، ولم يتغيّر شيء. |
+| `resources/lang/ae/new-messages.php` | `this_approval_has_already_been_used_and_nothing_more_has_changed` | استُخدمت هذه الموافقة من قبل، ولم يتغيّر شيء آخر. |
+| `resources/lang/ae/new-messages.php` | `no_other_administrator_could_approve_so_this_setting_stays_off` | يبقى هذا الإعداد معطّلاً: لا يوجد مسؤول آخر يمكنه الموافقة، ولن يتمكن أحد من إيقافه لاحقاً. |
+| `resources/lang/ae/new-messages.php` | `you_asked_for_this_so_another_administrator_answers` | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر |
+| `resources/lang/ae/new-messages.php` | `the_person_who_requested_cannot_approve` | لا يمكن لمن طلب التغيير أن يوافق عليه |
+| `resources/lang/ae/new-messages.php` | `the_request_has_lapsed` | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد |
+| `resources/lang/ae/new-messages.php` | `not_pending` | تمت الإجابة على هذا الطلب من قبل |
+| `resources/lang/ae/new-messages.php` | `this_request_belongs_to_a_module_you_do_not_manage` | يخص هذا الطلب قسماً لا تديره |
+| `resources/lang/ae/new-messages.php` | `this_request_belongs_to_a_market_you_do_not_manage` | يخص هذا الطلب سوقاً لا تديره |
+| `resources/lang/ae/new-messages.php` | `type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer` | اكتب سبب إلغاء هذا الطلب، فمبلغه يعود إلى العميل |
+| `resources/lang/ae/new-messages.php` | `a_second_person_for_critical_actions` | شخص ثانٍ للإجراءات الحساسة |
+| `resources/lang/ae/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها |
+| `resources/lang/ae/new-messages.php` | `a_role_or_an_employees_account_is_changed` | تغيير دور أو حساب موظف |
+| `resources/lang/ae/new-messages.php` | `closing_an_employees_account_never_waits_because_it_only_takes_access_away` | إيقاف حساب موظف لا ينتظر أبداً، لأنه يسحب الصلاحية فقط |
+| `resources/lang/ae/new-messages.php` | `an_employee_is_given_countries` | منح موظف صلاحية على دول |
+| `resources/lang/ae/new-messages.php` | `countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen` | تُمنح الدول وتُسحب بأمر على الخادم، وينتظر الأمر الموافقة كما تنتظرها الشاشة |
+| `resources/lang/ae/new-messages.php` | `a_key_or_a_password_of_an_outside_service_is_changed` | تغيير مفتاح أو كلمة مرور لخدمة خارجية |
+| `resources/lang/ae/new-messages.php` | `payment_sms_mail_storage_courier_marketplace_and_accounting_accounts` | حسابات الدفع والرسائل النصية والبريد والتخزين والشحن والأسواق والمحاسبة |
+| `resources/lang/ae/new-messages.php` | `a_store_is_opened_paused_or_closed` | فتح متجر أو إيقافه مؤقتاً أو إغلاقه |
+| `resources/lang/ae/new-messages.php` | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة |
+| `resources/lang/ae/new-messages.php` | `lapsed` | انتهت مدته |
+| `resources/lang/ae/new-messages.php` | `asked_by` | صاحب الطلب |
+| `resources/lang/ae/new-messages.php` | `who_or_what_it_changes` | مَن أو ما الذي يتغيّر |
+| `resources/lang/ae/new-messages.php` | `fields_filled_in_and_not_shown` | حقول معبَّأة لا تُعرض قيمها |
+| `resources/lang/ae/new-messages.php` | `where_it_is_done` | مكان التنفيذ |
+| `resources/lang/ae/new-messages.php` | `this_approval_was_used` | استُخدمت هذه الموافقة |
+| `resources/lang/ae/new-messages.php` | `it_counts_until` | سارٍ حتى |
+| `resources/lang/ae/new-messages.php` | `panel_role_change` | دور أو حساب موظف |
+| `resources/lang/ae/new-messages.php` | `panel_staff_countries` | الدول المتاحة لموظف |
+| `resources/lang/ae/new-messages.php` | `panel_credential_change` | مفتاح أو كلمة مرور لخدمة |
+| `resources/lang/ae/new-messages.php` | `panel_store_switch` | فتح متجر أو إيقافه |
+| `resources/lang/ae/new-messages.php` | `panel_refund` | استرداد لعميل |
+| `resources/lang/ae/new-messages.php` | `panel_second_approver_setting` | إعداد الموافق الثاني |
+| `resources/lang/ae/new-messages.php` | `why_you_ask_for_this_change` | سبب طلبك لهذا التغيير |
+| `resources/lang/ae/new-messages.php` | `if_another_administrator_has_to_approve_this_nothing_changes_until_they_do_then_make_the_same_change_again` | إذا كان هذا التغيير يحتاج إلى موافقة مسؤول آخر، فلن يتغيّر شيء حتى يوافق. بعد ذلك نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `import_the_mtn_keys_kept_on_the_server` | استيراد مفاتيح MTN المحفوظة على الخادم |
+| `resources/lang/ae/new-messages.php` | `all_system` | النظام بالكامل |
+| `resources/lang/ae/new-messages.php` | `maintenance_duration` | مدة الصيانة |
+| `resources/lang/ae/new-messages.php` | `maintenance_message` | رسالة الصيانة |
+| `resources/lang/ae/new-messages.php` | `until` | حتى |
+| `resources/lang/ae/new-messages.php` | `vacation_duration_type` | مدة الإجازة |
+| `resources/lang/ae/new-messages.php` | `vacation_start_date` | تاريخ بدء الإجازة |
+| `resources/lang/ae/new-messages.php` | `vacation_end_date` | تاريخ انتهاء الإجازة |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_sar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال سعودي) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_aed` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (درهم إماراتي) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_kwd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار كويتي) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_qar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال قطري) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_bhd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار بحريني) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_omr` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال عماني) |
+| `resources/lang/ae/new-messages.php` | `request_rejected` | تم رفض الطلب |
+| `resources/lang/ae/new-messages.php` | `this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed` | يحتوي هذا التغيير على أكثر مما يمكن عرضه على من يوافق عليه، لذلك لم يُطلب من أحد الموافقة ولم يتغيّر شيء. نفِّذه على أجزاء أصغر. |
+| `resources/lang/ae/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
+| `resources/lang/ae/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
+| `resources/lang/ae/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
+| `resources/lang/ks/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
+| `resources/lang/ks/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `this_change_still_waits_for_a_second_person_and_nothing_has_changed` | ما زال هذا التغيير بانتظار موافقة شخص ثانٍ، ولم يتغيّر شيء. |
+| `resources/lang/ks/new-messages.php` | `this_approval_has_already_been_used_and_nothing_more_has_changed` | استُخدمت هذه الموافقة من قبل، ولم يتغيّر شيء آخر. |
+| `resources/lang/ks/new-messages.php` | `no_other_administrator_could_approve_so_this_setting_stays_off` | يبقى هذا الإعداد معطّلاً: لا يوجد مسؤول آخر يمكنه الموافقة، ولن يتمكن أحد من إيقافه لاحقاً. |
+| `resources/lang/ks/new-messages.php` | `you_asked_for_this_so_another_administrator_answers` | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر |
+| `resources/lang/ks/new-messages.php` | `the_request_has_lapsed` | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد |
+| `resources/lang/ks/new-messages.php` | `this_request_belongs_to_a_module_you_do_not_manage` | يخص هذا الطلب قسماً لا تديره |
+| `resources/lang/ks/new-messages.php` | `this_request_belongs_to_a_market_you_do_not_manage` | يخص هذا الطلب سوقاً لا تديره |
+| `resources/lang/ks/new-messages.php` | `type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer` | اكتب سبب إلغاء هذا الطلب، فمبلغه يعود إلى العميل |
+| `resources/lang/ks/new-messages.php` | `a_second_person_for_critical_actions` | شخص ثانٍ للإجراءات الحساسة |
+| `resources/lang/ks/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها |
+| `resources/lang/ks/new-messages.php` | `a_role_or_an_employees_account_is_changed` | تغيير دور أو حساب موظف |
+| `resources/lang/ks/new-messages.php` | `closing_an_employees_account_never_waits_because_it_only_takes_access_away` | إيقاف حساب موظف لا ينتظر أبداً، لأنه يسحب الصلاحية فقط |
+| `resources/lang/ks/new-messages.php` | `an_employee_is_given_countries` | منح موظف صلاحية على دول |
+| `resources/lang/ks/new-messages.php` | `countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen` | تُمنح الدول وتُسحب بأمر على الخادم، وينتظر الأمر الموافقة كما تنتظرها الشاشة |
+| `resources/lang/ks/new-messages.php` | `a_key_or_a_password_of_an_outside_service_is_changed` | تغيير مفتاح أو كلمة مرور لخدمة خارجية |
+| `resources/lang/ks/new-messages.php` | `payment_sms_mail_storage_courier_marketplace_and_accounting_accounts` | حسابات الدفع والرسائل النصية والبريد والتخزين والشحن والأسواق والمحاسبة |
+| `resources/lang/ks/new-messages.php` | `a_store_is_opened_paused_or_closed` | فتح متجر أو إيقافه مؤقتاً أو إغلاقه |
+| `resources/lang/ks/new-messages.php` | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة |
+| `resources/lang/ks/new-messages.php` | `lapsed` | انتهت مدته |
+| `resources/lang/ks/new-messages.php` | `asked_by` | صاحب الطلب |
+| `resources/lang/ks/new-messages.php` | `who_or_what_it_changes` | مَن أو ما الذي يتغيّر |
+| `resources/lang/ks/new-messages.php` | `fields_filled_in_and_not_shown` | حقول معبَّأة لا تُعرض قيمها |
+| `resources/lang/ks/new-messages.php` | `where_it_is_done` | مكان التنفيذ |
+| `resources/lang/ks/new-messages.php` | `market` | السوق |
+| `resources/lang/ks/new-messages.php` | `every_market` | كل الأسواق |
+| `resources/lang/ks/new-messages.php` | `this_approval_was_used` | استُخدمت هذه الموافقة |
+| `resources/lang/ks/new-messages.php` | `it_counts_until` | سارٍ حتى |
+| `resources/lang/ks/new-messages.php` | `panel_role_change` | دور أو حساب موظف |
+| `resources/lang/ks/new-messages.php` | `panel_staff_countries` | الدول المتاحة لموظف |
+| `resources/lang/ks/new-messages.php` | `panel_credential_change` | مفتاح أو كلمة مرور لخدمة |
+| `resources/lang/ks/new-messages.php` | `panel_store_switch` | فتح متجر أو إيقافه |
+| `resources/lang/ks/new-messages.php` | `panel_refund` | استرداد لعميل |
+| `resources/lang/ks/new-messages.php` | `panel_second_approver_setting` | إعداد الموافق الثاني |
+| `resources/lang/ks/new-messages.php` | `confirm_your_password_to_continue` | أكِّد كلمة المرور للمتابعة |
+| `resources/lang/ks/new-messages.php` | `why_you_ask_for_this_change` | سبب طلبك لهذا التغيير |
+| `resources/lang/ks/new-messages.php` | `if_another_administrator_has_to_approve_this_nothing_changes_until_they_do_then_make_the_same_change_again` | إذا كان هذا التغيير يحتاج إلى موافقة مسؤول آخر، فلن يتغيّر شيء حتى يوافق. بعد ذلك نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `import_the_mtn_keys_kept_on_the_server` | استيراد مفاتيح MTN المحفوظة على الخادم |
+| `resources/lang/ks/new-messages.php` | `all_system` | النظام بالكامل |
+| `resources/lang/ks/new-messages.php` | `maintenance_duration` | مدة الصيانة |
+| `resources/lang/ks/new-messages.php` | `maintenance_message` | رسالة الصيانة |
+| `resources/lang/ks/new-messages.php` | `until` | حتى |
+| `resources/lang/ks/new-messages.php` | `vacation_duration_type` | مدة الإجازة |
+| `resources/lang/ks/new-messages.php` | `vacation_start_date` | تاريخ بدء الإجازة |
+| `resources/lang/ks/new-messages.php` | `vacation_end_date` | تاريخ انتهاء الإجازة |
+| `resources/lang/ks/new-messages.php` | `mode` | الوضع |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_sar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال سعودي) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_aed` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (درهم إماراتي) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_kwd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار كويتي) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_qar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال قطري) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_bhd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار بحريني) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_omr` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال عماني) |
+| `resources/lang/ks/new-messages.php` | `this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed` | يحتوي هذا التغيير على أكثر مما يمكن عرضه على من يوافق عليه، لذلك لم يُطلب من أحد الموافقة ولم يتغيّر شيء. نفِّذه على أجزاء أصغر. |
+| `resources/lang/ks/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
+| `resources/lang/ks/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
+| `resources/lang/ks/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
+| `resources/lang/sa/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
+| `resources/lang/sa/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `this_change_still_waits_for_a_second_person_and_nothing_has_changed` | ما زال هذا التغيير بانتظار موافقة شخص ثانٍ، ولم يتغيّر شيء. |
+| `resources/lang/sa/new-messages.php` | `this_approval_has_already_been_used_and_nothing_more_has_changed` | استُخدمت هذه الموافقة من قبل، ولم يتغيّر شيء آخر. |
+| `resources/lang/sa/new-messages.php` | `no_other_administrator_could_approve_so_this_setting_stays_off` | يبقى هذا الإعداد معطّلاً: لا يوجد مسؤول آخر يمكنه الموافقة، ولن يتمكن أحد من إيقافه لاحقاً. |
+| `resources/lang/sa/new-messages.php` | `you_asked_for_this_so_another_administrator_answers` | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر |
+| `resources/lang/sa/new-messages.php` | `the_person_who_requested_cannot_approve` | لا يمكن لمن طلب التغيير أن يوافق عليه |
+| `resources/lang/sa/new-messages.php` | `the_request_has_lapsed` | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد |
+| `resources/lang/sa/new-messages.php` | `not_pending` | تمت الإجابة على هذا الطلب من قبل |
+| `resources/lang/sa/new-messages.php` | `already_decided_by_this_actor` | سبق أن أجبت على هذا الطلب |
+| `resources/lang/sa/new-messages.php` | `this_request_belongs_to_a_module_you_do_not_manage` | يخص هذا الطلب قسماً لا تديره |
+| `resources/lang/sa/new-messages.php` | `this_request_belongs_to_a_market_you_do_not_manage` | يخص هذا الطلب سوقاً لا تديره |
+| `resources/lang/sa/new-messages.php` | `type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer` | اكتب سبب إلغاء هذا الطلب، فمبلغه يعود إلى العميل |
+| `resources/lang/sa/new-messages.php` | `a_second_person_for_critical_actions` | شخص ثانٍ للإجراءات الحساسة |
+| `resources/lang/sa/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها |
+| `resources/lang/sa/new-messages.php` | `a_role_or_an_employees_account_is_changed` | تغيير دور أو حساب موظف |
+| `resources/lang/sa/new-messages.php` | `closing_an_employees_account_never_waits_because_it_only_takes_access_away` | إيقاف حساب موظف لا ينتظر أبداً، لأنه يسحب الصلاحية فقط |
+| `resources/lang/sa/new-messages.php` | `an_employee_is_given_countries` | منح موظف صلاحية على دول |
+| `resources/lang/sa/new-messages.php` | `countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen` | تُمنح الدول وتُسحب بأمر على الخادم، وينتظر الأمر الموافقة كما تنتظرها الشاشة |
+| `resources/lang/sa/new-messages.php` | `a_key_or_a_password_of_an_outside_service_is_changed` | تغيير مفتاح أو كلمة مرور لخدمة خارجية |
+| `resources/lang/sa/new-messages.php` | `payment_sms_mail_storage_courier_marketplace_and_accounting_accounts` | حسابات الدفع والرسائل النصية والبريد والتخزين والشحن والأسواق والمحاسبة |
+| `resources/lang/sa/new-messages.php` | `a_store_is_opened_paused_or_closed` | فتح متجر أو إيقافه مؤقتاً أو إغلاقه |
+| `resources/lang/sa/new-messages.php` | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة |
+| `resources/lang/sa/new-messages.php` | `lapsed` | انتهت مدته |
+| `resources/lang/sa/new-messages.php` | `asked_by` | صاحب الطلب |
+| `resources/lang/sa/new-messages.php` | `who_or_what_it_changes` | مَن أو ما الذي يتغيّر |
+| `resources/lang/sa/new-messages.php` | `fields_filled_in_and_not_shown` | حقول معبَّأة لا تُعرض قيمها |
+| `resources/lang/sa/new-messages.php` | `where_it_is_done` | مكان التنفيذ |
+| `resources/lang/sa/new-messages.php` | `this_approval_was_used` | استُخدمت هذه الموافقة |
+| `resources/lang/sa/new-messages.php` | `it_counts_until` | سارٍ حتى |
+| `resources/lang/sa/new-messages.php` | `panel_role_change` | دور أو حساب موظف |
+| `resources/lang/sa/new-messages.php` | `panel_staff_countries` | الدول المتاحة لموظف |
+| `resources/lang/sa/new-messages.php` | `panel_credential_change` | مفتاح أو كلمة مرور لخدمة |
+| `resources/lang/sa/new-messages.php` | `panel_store_switch` | فتح متجر أو إيقافه |
+| `resources/lang/sa/new-messages.php` | `panel_refund` | استرداد لعميل |
+| `resources/lang/sa/new-messages.php` | `panel_second_approver_setting` | إعداد الموافق الثاني |
+| `resources/lang/sa/new-messages.php` | `why_you_ask_for_this_change` | سبب طلبك لهذا التغيير |
+| `resources/lang/sa/new-messages.php` | `if_another_administrator_has_to_approve_this_nothing_changes_until_they_do_then_make_the_same_change_again` | إذا كان هذا التغيير يحتاج إلى موافقة مسؤول آخر، فلن يتغيّر شيء حتى يوافق. بعد ذلك نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `import_the_mtn_keys_kept_on_the_server` | استيراد مفاتيح MTN المحفوظة على الخادم |
+| `resources/lang/sa/new-messages.php` | `all_system` | النظام بالكامل |
+| `resources/lang/sa/new-messages.php` | `maintenance_duration` | مدة الصيانة |
+| `resources/lang/sa/new-messages.php` | `maintenance_message` | رسالة الصيانة |
+| `resources/lang/sa/new-messages.php` | `until` | حتى |
+| `resources/lang/sa/new-messages.php` | `vacation_duration_type` | مدة الإجازة |
+| `resources/lang/sa/new-messages.php` | `vacation_start_date` | تاريخ بدء الإجازة |
+| `resources/lang/sa/new-messages.php` | `vacation_end_date` | تاريخ انتهاء الإجازة |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_sar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال سعودي) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_aed` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (درهم إماراتي) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_kwd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار كويتي) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_qar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال قطري) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_bhd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار بحريني) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_omr` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال عماني) |
+| `resources/lang/sa/new-messages.php` | `request_rejected` | تم رفض الطلب |
+| `resources/lang/sa/new-messages.php` | `this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed` | يحتوي هذا التغيير على أكثر مما يمكن عرضه على من يوافق عليه، لذلك لم يُطلب من أحد الموافقة ولم يتغيّر شيء. نفِّذه على أجزاء أصغر. |
+| `resources/lang/sa/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
+| `resources/lang/sa/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
+| `resources/lang/sa/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
 
 ## The Flutter apps
 

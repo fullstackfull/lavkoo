@@ -248,6 +248,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <x-k.step-up id="delivery-man-add" />
                             <div class="d-flex gap-3 justify-content-end">
                                 <button type="reset" id="reset" class="btn btn-secondary">{{ translate('reset') }}</button>
                                 <button type="button" class="btn btn-primary form-submit" data-form-id="add-delivery-man-form" data-redirect-route="{{route('admin.delivery-man.list') }}"

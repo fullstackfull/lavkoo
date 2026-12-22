@@ -19,6 +19,8 @@ use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
+use App\Services\Approvals\RefundApproval;
+use App\Services\Approvals\SecondApprover;
 use App\Services\CustomerWalletService;
 use App\Services\DigitalProductFileService;
 use App\Services\Loyalty\DeliveryEarnFacts;
@@ -284,6 +286,10 @@ class OrderController extends BaseController
              */
             if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
                 ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
+                return redirect()->back();
+            }
+            if ($waits = app(RefundApproval::class)->whyTheAmountOfAnEditedOrderWaits(request: $request, order: $order, stored: $returnAmount)) {
+                ToastMagic::warning($waits);
                 return redirect()->back();
             }
             DB::beginTransaction();
@@ -778,6 +784,9 @@ class OrderController extends BaseController
                 'message' => $blockedReason,
             ]);
         }
+        if ($waits = app(RefundApproval::class)->whyACancellationWaits(request: $request, order: $order)) {
+            return response()->json(['status' => 0, 'message' => $waits]);
+        }
         $this->orderRepo->updateStockOnOrderStatusChange($request['id'], $request['order_status']);
 
         // RF-04: the move to the status IS the claim on whatever that move pays for. A wallet-paid POS sale was debited at the counter and
@@ -958,7 +967,7 @@ class OrderController extends BaseController
         $skipped = [];
 
         foreach ($ids as $id) {
-            $single = new Request(['id' => $id, 'order_status' => $status]);
+            $single = new Request(['id' => $id, 'order_status' => $status, SecondApprover::REASON_FIELD => $request->input(SecondApprover::REASON_FIELD)]);
             $single->setUserResolver($request->getUserResolver());
 
             $result = $this->updateStatus(

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Concerns;
 
+use App\Exceptions\StaffCountryScopeRefusedException;
 use App\Services\Staff\StaffCountryAssignments;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontCatalog;
@@ -34,6 +35,34 @@ trait ChecksStaffCountryCommandInput
         }
 
         return (int) $given;
+    }
+
+    /**
+     * The admin who asked for the change. Nobody is signed in on the server, so this is the one name the trail can carry.
+     *
+     * @throws StaffCountryScopeRefusedException when it is left out or is not the id of an admin
+     */
+    private function whoAsked(string $option): int
+    {
+        $given = trim((string) $this->option($option));
+
+        if (!ctype_digit($given) || (int) $given < 1) {
+            throw new StaffCountryScopeRefusedException("Say who asked for this: --{$option} must be the id of an admin.");
+        }
+
+        return (int) $given;
+    }
+
+    /** @throws StaffCountryScopeRefusedException when it is left out */
+    private function reason(): string
+    {
+        $given = trim((string) $this->option('reason'));
+
+        if ($given === '') {
+            throw new StaffCountryScopeRefusedException('Say why: --reason is kept on the audit trail beside the change.');
+        }
+
+        return $given;
     }
 
     /** Says what keeps what the operator saved from being enforced, when something does. */

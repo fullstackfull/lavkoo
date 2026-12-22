@@ -30,6 +30,7 @@
             <div class="fs-12 text-muted">{{ translate('rehearsal_only_nothing_is_sent') }}</div>
         @endif
         @if ($errors->getBag('webhook')->any())<div class="text-danger fs-12" role="alert">{{ $errors->getBag('webhook')->first() }}</div>@endif
+        <x-k.step-up id="channel-webhook" action="credential_change" />
         <div><button class="btn btn-primary btn-sm" type="submit">{{ translate('register_webhook') }}</button></div>
     </form>
 

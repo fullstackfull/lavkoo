@@ -80,7 +80,7 @@ A higher count means more of the application is written against it.
 | `vendor_payout_requests` | 4 |
 | `vendor_settlements` | 4 |
 | `analytics_daily` | 3 |
-| `approval_requests` | 3 |
+| `approval_requests` | 3 (created since by `2027_02_22_083000`) |
 | `category_governance` | 3 |
 | `seller_automation_actions` | 3 |
 | `seller_automation_rules` | 3 |

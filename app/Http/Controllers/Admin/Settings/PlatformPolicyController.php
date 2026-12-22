@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
+use App\Services\Approvals\SecondApproverSettings;
 use App\Services\Platform\Policy;
 use App\Services\Platform\PolicyRegistry;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -19,10 +20,13 @@ use Illuminate\Http\Request;
  *
  * The form, its validation and its help text are all generated from the declarations, so a rule
  * added to the registry appears here correctly bounded without a line being written in this class.
+ *
+ * A form that changes a setting which asks for a second person is itself asked about, and until it is approved nothing on it is saved
+ * (`SecondApproverSettings`). The values come back to the form as they were typed.
  */
 class PlatformPolicyController extends BaseController
 {
-    public function __construct(private readonly Policy $policy)
+    public function __construct(private readonly Policy $policy, private readonly SecondApproverSettings $guardedSettings)
     {
     }
 
@@ -35,6 +39,7 @@ class PlatformPolicyController extends BaseController
             'group' => $group,
             'meta' => PolicyRegistry::GROUPS[$group],
             'values' => $this->policy->all($group),
+            'asksASecondPerson' => $this->guardedSettings->oneIsOnAmong(keys: PolicyRegistry::keysIn($group)),
         ]);
     }
 
@@ -45,6 +50,14 @@ class PlatformPolicyController extends BaseController
         }
 
         $validated = $request->validate($this->policy->rules($group));
+        $waits = $this->guardedSettings->whyThePoliciesStay(request: $request, values: $validated);
+
+        if ($waits !== null) {
+            ToastMagic::warning($waits);
+
+            return back()->withInput($validated);
+        }
+
         $changes = $this->policy->save($validated);
 
         ToastMagic::success(translate($changes === [] ? 'nothing_changed' : 'the_policy_was_updated'));

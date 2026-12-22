@@ -281,6 +281,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <x-k.step-up id="delivery-man-update" />
                             <div class="d-flex gap-3 justify-content-end">
                                 <button type="reset" id="reset"
                                     class="btn btn-secondary">{{ translate('reset') }}</button>

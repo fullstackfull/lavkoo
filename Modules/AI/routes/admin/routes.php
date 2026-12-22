@@ -55,7 +55,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::group(['prefix' => 'ai-setting', 'as' => 'ai-setting.', 'middleware' => ['module:3rd_party_setup']], function () {
             Route::controller(AISettingController::class)->group(function () {
                 Route::get('', 'index')->name('index');
-                Route::post('store', 'store')->name('store');
+                Route::post('store', 'store')->name('store')->middleware(['admin_step_up', 'second_approver:credential_change']);
 
                 Route::get('vendors-usage-limits', 'getVendorUsagesLimitView')->name('vendors-usage-limits');
                 Route::post('vendors-usage-limits/update', 'updateVendorUsagesLimit')->name('vendors-usage-limits-update');

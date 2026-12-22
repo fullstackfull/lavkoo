@@ -1318,7 +1318,7 @@ Each was decided on the safest reading that can be reversed (turning the staff s
 
 1. Deploy with both switches off. Nothing changes.
 2. Run the migrations of both features: the nine of this API (section 3), `2026_11_28_100000_create_admin_country_scopes_table` and the products migration of GCC-14a (`products.storefront_country`).
-3. Give the grants (`gcc:platform-admin:grant`) and the staff scopes (`gcc:staff-country:assign`), then read both back: `gcc:staff-country:list` says what is stored and whether it is enforced, and once the staff
+3. Give the grants (`gcc:platform-admin:grant`) and the staff scopes (`gcc:staff-country:assign`, with `--granted-by` and `--reason`), then read both back: `gcc:staff-country:list` says what is stored and whether it is enforced, and once the staff
    switch is on `gcc:platform-admin:list` says what each admin reaches.
 4. **Switch the staff scopes on before, or together with, this API** when employees hold grants: an employee whose grant names every market reaches every market through this API for as long as the staff
    switch is off.

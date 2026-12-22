@@ -307,6 +307,7 @@
                             </div>
                         </div>
                         <div class="col-12">
+                            <x-k.step-up id="storage-keys" action="credential_change" />
                             <div class="d-flex flex-wrap justify-content-end gap-3">
                                 <button type="reset" class="btn btn-secondary px-3 px-sm-4 w-120">
                                     {{ translate('reset') }}

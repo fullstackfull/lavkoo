@@ -135,6 +135,7 @@
                         </div>
                     </x-k.card>
 
+                    <x-k.step-up id="fulfillment-provider" action="credential_change" />
                     <div class="mb-3 d-flex gap-2">
                         <button class="btn btn-primary" type="submit">{{ translate('save_settings') }}</button>
                     </div>
@@ -158,6 +159,7 @@
                         @endforelse
                         <form method="POST" action="{{ $page->url('admin.fulfillment-providers.rotate-secret', [$card['slug']]) }}" onsubmit="return confirm(@js(translate('rotate_webhook_secret_confirm')))">
                             @csrf
+                            <x-k.step-up id="fulfillment-webhook-secret" action="credential_change" />
                             <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate($webhookUrls === [] ? 'generate_webhook_secret' : 'rotate_webhook_secret') }}</button>
                         </form>
                     </x-k.card>

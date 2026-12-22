@@ -224,6 +224,7 @@
 
                 {{-- Save --}}
                 <div class="mt-4">
+                    <x-k.step-up id="meta-app" action="credential_change" />
                     <button
                         type="submit"
                         class="btn btn-primary px-4"

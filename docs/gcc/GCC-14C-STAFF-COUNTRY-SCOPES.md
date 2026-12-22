@@ -82,8 +82,8 @@ only narrow an employee, never widen them. An employee is an employee even when 
 No HTTP route creates, widens or reads the table (a test reads the routes, the controllers, the modules and the views for it). Only an operator on the server can:
 
 ```
-php artisan gcc:staff-country:assign {admin_id} {countries}        e.g. 4 SA,KW   adds the countries named; running it again changes nothing
-php artisan gcc:staff-country:revoke {admin_id} {countries}        takes the countries named back
+php artisan gcc:staff-country:assign {admin_id} {countries}        e.g. 4 SA,KW   adds the countries named; running it again changes nothing; needs --granted-by={admin id} --reason="..."
+php artisan gcc:staff-country:revoke {admin_id} {countries}        takes the countries named back; needs --revoked-by={admin id} --reason="..."
 php artisan gcc:staff-country:revoke {admin_id} --all              takes every country back: the employee is unrestricted again
 php artisan gcc:staff-country:list [admin_id]                      read only; says what is stored, what it comes to, and whether it is enforced
 ```
@@ -1323,13 +1323,14 @@ These screens were in neither survey, so a screen that hands an employee the pow
 It walks the real route table and fails for an admin controller that reads any of those and is not in `tests/Support/StaffGovernanceInventory.php` with a reason. Writing an
 audit line is NOT part of it -- forty controllers record one, and that is G1-08's business rather than a screen that shows one.
 
-**13 controllers: 2 master-only, 1 scoped, 8 not needed, 2 out.**
+**14 controllers: 2 master-only, 1 scoped, 9 not needed, 2 out.**
 
 | Controller | Admin routes | Routes that read it | Status |
 |---|---:|---:|---|
 | `Admin\Employee\EmployeeController` | 8 | 8 | master only |
 | `Admin\Employee\CustomRoleController` | 7 | 7 | master only |
 | `Admin\Marketplace\AuditLogController` | 1 | 1 | scoped |
+| `Admin\Marketplace\ApprovalController` | 3 | 1 | not needed |
 | `Admin\ProfileController` | 3 | 3 | not needed |
 | `Admin\Vendor\VendorController` | 17 | 1 | not needed |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | not needed |
@@ -1593,7 +1594,7 @@ own, so `GCC_STAFF_COUNTRY_SCOPES` decides for both.
    `BIGINT UNSIGNED` on InnoDB, and otherwise the table is created without it and one warning says why) and the products migration of GCC-14a.
 3. Check that `order_details` has an index that starts with `order_id` (migration `2026_02_25_163645_add_indexes_to_order_details_table`), and that `products` has its primary key:
    the order scope probes both for every order of a list.
-4. Assign the countries: `gcc:staff-country:assign`, then check with `gcc:staff-country:list`. Nobody is restricted before then.
+4. Assign the countries: `gcc:staff-country:assign`, with `--granted-by` and `--reason`, then check with `gcc:staff-country:list`. Nobody is restricted before then.
 5. Read the surveys above and accept, per slice, what still shows every country, and the open decisions about wallets (13), the sales of a mixed order (14) and the customers' wallet
    reports (15).
 6. Set `GCC_STAFF_COUNTRY_SCOPES=true`, run `php artisan config:clear`.

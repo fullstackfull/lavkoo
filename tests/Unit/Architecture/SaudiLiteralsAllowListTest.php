@@ -194,6 +194,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Console/Commands/StorefrontSaudiLegalBaselineCommand.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M3-01 (the Saudi legal baseline)', 'why' => 'COUNTRY: the market this command exists for -- it writes the pages the Kingdom already requires as the baseline, and the other five markets each need their own documents before they open'],
         ],
+        'app/Services/Approvals/SecondApprover.php' => [
+            'SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'G-14 (a second approver of a refund)', 'why' => 'one row of REFUND_AMOUNTS, beside AED, KWD, QAR, BHD and OMR: the setting that holds each currency\'s own amount, because one figure is not the same money in six currencies'],
+        ],
         'app/Services/Address/AddressImporter.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the code the importer answers with for a Saudi region it seeds'],
         ],

@@ -63,6 +63,7 @@
                                 </select>
                             </x-k.field>
                         @endif
+                        <x-k.step-up id="odoo-connection" action="credential_change" />
                         <button class="btn btn-primary btn-sm" type="submit">{{ translate('save') }}</button>
                     </form>
                 </x-k.card>
@@ -75,6 +76,7 @@
                             {{-- Blank on every load: a stored secret is never sent back to a screen. --}}
                             <input class="form-control" type="password" id="api_key" name="api_key" autocomplete="new-password" required>
                         </x-k.field>
+                        <x-k.step-up id="odoo-key" action="credential_change" />
                         <button class="btn btn-primary btn-sm" type="submit">{{ translate($hasKey ? 'odoo_replace_the_key' : 'save') }}</button>
                         @if ($hasKey)
                             <span class="small text-muted ms-2">{{ translate('odoo_a_key_is_stored') }}</span>

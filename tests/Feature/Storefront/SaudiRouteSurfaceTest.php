@@ -54,10 +54,11 @@ use Tests\TestCase;
  *
  * ## The declared departures
  *
- * Nine addresses main serves are not served here, and every one is deliberate; they are in
- * DECLARED_DEPARTURES with the reason. None of the nine could ever be served at all -- a module
- * scaffold's resource routes and one blog POST, each naming a method or a view nobody wrote, so every
- * request to one of them answered 500 ({@see \Tests\Unit\Architecture\EveryRouteCanBeServedTest}).
+ * Ten lines of main are not served here, and every one is deliberate; they are in DECLARED_DEPARTURES
+ * with the reason. Nine of them could never be served at all -- a module scaffold's resource routes and
+ * one blog POST, each naming a method or a view nobody wrote, so every request to one of them answered
+ * 500 ({@see \Tests\Unit\Architecture\EveryRouteCanBeServedTest}). The tenth is still served at its
+ * own address and under its own name, by POST: it writes a private key, and a write is not a link.
  * The test still fails for any other one, which is the point: nothing may quietly stop being served.
  *
  * A route added or removed outside those lists fails this test, and the right answer is then to decide
@@ -95,7 +96,7 @@ class SaudiRouteSurfaceTest extends TestCase
      * Every route this branch adds, written out one by one. A prefix match would let a lane add anything under a folder it had already
      * opened, so each is named and the whole set is compared, which is what makes an undeclared one fail.
      *
-     * TWENTY-ONE. The first eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
+     * TWENTY-TWO. The first eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
      * alone: two addresses for each of five functions and one for the sixth, grouped below by the function they serve. Each is a read and
      * a write of one subject, behind its own capability key, its own `platform_admin_level:2` and its own step-up: a support assignment, a
      * stock review that writes no stock, an alert acknowledgement that silences nothing, a market note that changes no setting, three
@@ -103,7 +104,8 @@ class SaudiRouteSurfaceTest extends TestCase
      *
      * The twelfth is the panel till's question about one customer. The NINE after it are D2-09, paying later: two pages a customer is sent
      * to and seven addresses of the operator, for one order and for the payments that need a person. Every one is a 404 while
-     * `gcc.payments.bnpl.mode` is off, which is how it ships ({@see \Tests\Feature\Payments\Bnpl\BnplShipsClosedTest}).
+     * `gcc.payments.bnpl.mode` is off, which is how it ships ({@see \Tests\Feature\Payments\Bnpl\BnplShipsClosedTest}). The last is an
+     * address of the panel that main serves by GET and this branch by POST, and it is in DECLARED_DEPARTURES as well.
      *
      * A route that turns up here without being written into this list fails, and the answer then is to decide whether it belongs on the
      * list, not to widen the list to let it through. LEVEL THREE IS NOT AUTHORISED: an address for it would be undeclared here, and that
@@ -144,14 +146,16 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/orders/pay-later-promises/{attempt}/ask-again | admin.orders.pay-later-promises.ask-again',
         'POST admin/orders/pay-later-promises/{attempt}/cancel | admin.orders.pay-later-promises.cancel',
         'POST admin/orders/pay-later-promises/{attempt}/refund | admin.orders.pay-later-promises.refund',
+        // G-14, the import of the MTN Cash terminal's own keys: the address and the name are main's, the method is not.
+        'POST admin/third-party/payment-method/mtn-cash/import-original-keys | admin.third-party.payment-method.mtn-cash.import-original-keys',
     ];
 
     /**
-     * The nine addresses main serves that this branch does not, and why each one is allowed to go. Everything else main serves is still
+     * The ten lines of main that this branch does not serve, and why each one is allowed to go. Everything else main serves is still
      * served, which is what test_no_route_of_the_saudi_platform_has_disappeared asks.
      *
-     * Not one of the nine could ever be served: each names a controller method or a Blade view nobody wrote, so every request any of them
-     * could ever have taken answered 500. That is proved on this tree, before they were removed, by
+     * Not one of the first nine could ever be served: each names a controller method or a Blade view nobody wrote, so every request any of
+     * them could ever have taken answered 500. That is proved on this tree, before they were removed, by
      * {@see \Tests\Unit\Architecture\EveryRouteCanBeServedTest}; nothing in the application names one of these route names, which is proved
      * by {@see \Tests\Unit\Architecture\EveryRouteNameWrittenInThisApplicationIsRegisteredTest}.
      *
@@ -176,6 +180,11 @@ class SaudiRouteSurfaceTest extends TestCase
         // A POST of the blog module's admin routes to `BlogController::sectionView`, a method written nowhere in the module. No screen, no
         // script and no route() call of the panel names it, so every request it could ever have taken answered 500.
         'POST admin/blog/section-view | admin.blog.section-view' => 'removed: no such controller method (500), called by nothing',
+
+        // The import of the MTN Cash terminal's own keys. It stores a private key, so it asks for the password like every credential write of
+        // the panel, and it is sent by the form of its button: a write that answers a GET can be made by a link somebody else wrote.
+        'GET admin/third-party/payment-method/mtn-cash/import-original-keys | admin.third-party.payment-method.mtn-cash.import-original-keys'
+            => 'moved to POST, at the same address and under the same name',
     ];
 
     /** @return list<string> one line per route of this tree, as the fixture spells them */
@@ -228,7 +237,7 @@ class SaudiRouteSurfaceTest extends TestCase
         $this->assertSame(
             $declared,
             $gone,
-            "a route main serves is not served here and is not one of the three declared departures. Each line is 'METHOD uri | name': a URI change breaks a bookmark, a name change breaks every route() call that names it. "
+            "a route main serves is not served here and is not one of the declared departures. Each line is 'METHOD uri | name': a URI change breaks a bookmark, a name change breaks every route() call that names it. "
             . 'If it really should go, say why in DECLARED_DEPARTURES; three lines of reason are cheaper than a bookmark nobody can explain.',
         );
     }

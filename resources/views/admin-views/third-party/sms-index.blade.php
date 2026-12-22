@@ -81,6 +81,7 @@
                                                 <form action="{{ route('admin.third-party.firebase-configuration.update') }}" class=""
                                                       method="post" id="sms-configuration-third-party-form">
                                                     @csrf
+                                                    <x-k.step-up id="sms-third-party" action="credential_change" form="sms-configuration-third-party-form" dialog />
                                                     <input type="hidden" name="web_api_key" value="{{ $firebaseOtpVerification['web_api_key'] }}">
                                                     <input
                                                         class="form-check-input radio--input radio--input_lg custom-modal-plugin"
@@ -181,6 +182,7 @@
                                                 <form action="{{ route('admin.third-party.firebase-configuration.update') }}" class=""
                                                       method="post" id="sms-configuration-firebase-form">
                                                     @csrf
+                                                    <x-k.step-up id="sms-firebase" action="credential_change" form="sms-configuration-firebase-form" dialog />
                                                     <input type="hidden" name="web_api_key" value="{{ $firebaseOtpVerification['web_api_key'] }}">
                                                     <input
                                                         class="form-check-input radio--input radio--input_lg custom-modal-plugin"
@@ -246,6 +248,7 @@
                                                 {{ translate('View') }}
                                                 <i class="fi fi-rr-arrow-small-down fs-16 trans3"></i>
                                             </a>
+                                            <x-k.step-up :id="'sms-switch-' . $smsConfig['key_name']" action="credential_change" :form="'sms-' . $smsConfig['key_name'] . '-form'" dialog />
                                             <label class="switcher mx-auto" for="{{$smsConfig['key_name']}}">
                                                 <input
                                                     class="switcher_input custom-modal-plugin"
@@ -298,7 +301,7 @@
 
                                         {{-- G-14: the credentials of an SMS gateway are the platform's one account with it, so this form
                                              asks the employee to prove who they are again. Nothing renders until step-up is required. --}}
-                                        <x-k.step-up id="sms-gateway-{{ $smsConfig['key_name'] }}" />
+                                        <x-k.step-up id="sms-gateway-{{ $smsConfig['key_name'] }}" action="credential_change" />
                                     </div>
                                 </div>
                             </form>

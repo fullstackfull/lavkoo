@@ -40,9 +40,11 @@ Route::group([
 
     // ---- accounts -------------------------------------------------------------------------------------------------
     Route::get('accounts/create', [ChannelAccountController::class, 'create'])->name('accounts.create');
-    Route::post('accounts', [ChannelAccountController::class, 'store'])->name('accounts.store');
+    // An account is its credentials: the writes that store one ask again like every credential write of the panel (G-14).
+    Route::post('accounts', [ChannelAccountController::class, 'store'])->middleware(['admin_step_up', 'second_approver:credential_change'])->name('accounts.store');
     Route::get('accounts/{account}', [ChannelAccountController::class, 'show'])->whereNumber('account')->name('accounts.show');
-    Route::post('accounts/{account}', [ChannelAccountController::class, 'update'])->whereNumber('account')->name('accounts.update');
+    Route::post('accounts/{account}', [ChannelAccountController::class, 'update'])->whereNumber('account')
+        ->middleware(['admin_step_up', 'second_approver:credential_change'])->name('accounts.update');
     Route::post('accounts/{account}/toggle/{action}', [ChannelAccountController::class, 'toggle'])->whereNumber('account')->whereIn('action', ChannelAccountController::SWITCH_ACTIONS)->name('accounts.toggle');
     Route::post('accounts/{account}/capabilities/{capability}/{action}', [ChannelAccountController::class, 'capability'])->whereNumber('account')
         ->whereIn('capability', IntegrationCapability::values())->whereIn('action', ChannelAccountController::SWITCH_ACTIONS)->name('accounts.capability');
@@ -57,7 +59,9 @@ Route::group([
         ->whereIn('resource', SyncResources::all())->middleware('throttle:6,1')->name('accounts.sync');
     Route::post('accounts/{account}/publish/{kind}', [ChannelAccountOperationsController::class, 'publish'])->whereNumber('account')
         ->whereIn('kind', ChannelAccountOperationsController::PUBLISH_KINDS)->middleware('throttle:6,1')->name('accounts.publish');
-    Route::post('accounts/{account}/webhook', [ChannelAccountOperationsController::class, 'webhook'])->whereNumber('account')->middleware('throttle:6,1')->name('accounts.webhook');
+    // Registering a webhook stores the key its calls are checked with, so it is a credential write as well as a call.
+    Route::post('accounts/{account}/webhook', [ChannelAccountOperationsController::class, 'webhook'])->whereNumber('account')
+        ->middleware(['throttle:6,1', 'admin_step_up', 'second_approver:credential_change'])->name('accounts.webhook');
     Route::post('accounts/{account}/webhook/list', [ChannelAccountOperationsController::class, 'listWebhooks'])->whereNumber('account')->middleware('throttle:6,1')->name('accounts.webhook.list');
     Route::post('accounts/{account}/lookup/{kind}', [ChannelAccountOperationsController::class, 'lookup'])->whereNumber('account')
         ->whereIn('kind', array_keys(ChannelAccountOperationsController::LOOKUPS))->middleware('throttle:10,1')->name('accounts.lookup');

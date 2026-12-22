@@ -74,6 +74,7 @@
                                    value="{{ showDemoModeInputValue(value: $firebaseOTPVerification && $firebaseOTPVerification['web_api_key'] ? $firebaseOTPVerification['web_api_key'] : '') }}">
                         </div>
                     </div>
+                    <x-k.step-up id="firebase-authentication" action="credential_change" />
                     <div class="d-flex flex-wrap justify-content-end gap-3 mb-100">
                         <button type="reset" class="btn btn-secondary px-3 px-sm-4 w-120">
                             {{ translate('reset') }}

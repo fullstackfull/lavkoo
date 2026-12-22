@@ -1269,6 +1269,12 @@ public function authTest()
     ]);
 }
 
+/** Whether the two key files this import reads were put on the server, which is the only time its button is worth drawing. */
+public static function originalKeyFilesAreThere(): bool
+{
+    return file_exists(storage_path('app/mtn/private.pem')) && file_exists(storage_path('app/mtn/public.pem'));
+}
+
 public function importOriginalKeys()
 {
     $terminalId = trim($this->configValues['terminal_id'] ?? '');
@@ -1283,7 +1289,7 @@ public function importOriginalKeys()
     $privateKeyPath = storage_path('app/mtn/private.pem');
     $publicKeyPath = storage_path('app/mtn/public.pem');
 
-    if (!file_exists($privateKeyPath) || !file_exists($publicKeyPath)) {
+    if (!self::originalKeyFilesAreThere()) {
         return response()->json([
             'status' => false,
             'message' => 'Key files not found.',

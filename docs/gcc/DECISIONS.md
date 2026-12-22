@@ -357,7 +357,7 @@ it was counted. A reader counting the bolts on this door is entitled to the righ
 (`NOT_GIVEN_BY_DEFAULT`, already holding ten of fifteen keys, so only `overview, markets, alerts, audit, sessions` come
 by default), the market scope (`countryList()`, where a damaged value grants NO market), the fresh second factor
 (`platform_admin_step_up`, in use today on `GET exports/orders` alone) and the audit line (`AuditLogger`) all exist and
-would be reused. **Dual approval exists nowhere** — searched across `app/`, `database/` and `tests/`, the only hits
+would be reused. **Dual approval exists nowhere** (as measured then; since 2026-12-22 it exists in the panel, `g:297`, and still not in this API) — searched across `app/`, `database/` and `tests/`, the only hits
 being the sales-channel returns policy, a different thing. **Five of the seven level-3 rows name it as a safety they
 need, so those five carry a second piece of work that is not written in their row: building it.** It was not built
 speculatively here, because a mechanism with no caller is dead code and this programme does not ship that.
@@ -2202,3 +2202,23 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It completes bot
 **What stays open.** Which carriers serve the five other countries, and under which company (Q-33). A marketplace order reads the platform-wide account still. An account can be switched off and not removed.
 
 **Proof.** `EachCountrysParcelsTravelOnItsOwnAccountTest`, `ASaudiShipmentTravelsAsItDidTest`, `AWebhookSpeaksForOneAccountTest`, `EachAccountKeepsItsOwnListsTest`, `ACountrysAccountOnThePanelTest`, `AShipmentIsStampedWithItsOrdersCurrencyTest`, `TheAccountMigrationsForgetNoAccountTest`, `WhatACourierIsPaidInTest`, on SQLite and MariaDB, over faked HTTP.
+
+### A critical action of the panel asks again and, by the shop's policy, a second person approves it (`g:297`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It is the second half of question 43: which actions need a second approver, who may be one, and what a large refund is.
+
+**The option taken.** A setting for each of five actions, all OFF as shipped: role changes, staff countries, credentials, store switches, and for refunds an amount from which a second person approves, one for each currency, where empty or 0 is off. They stand on the page of the platform's policies. The approver is another administrator who holds the module and the country of the action; the person who asked never is. All five ask for step-up or a typed reason whatever the policy says. This is the panel only: the Super Admin's level 3 stays closed.
+
+**The options refused, and why.** An amount written into the code: what is large is a finance choice and one number cannot serve six currencies. A second approver on everything: a shop with one administrator could change nothing. The master role as the only approver: a shop with one master account would have no second person.
+
+**With a policy on.** The first attempt changes nothing and opens a request that says in words what would change, who asked and why. After another administrator approves it in the inbox, the person who asked makes the SAME change again and it goes through once; another value, file or person is another change. No secret is stored. A request lapses after `GCC_ADMIN_SECOND_APPROVER_HOURS` (24). Asked, approved, refused and used are lines of the audit trail. A refund counts together with what already went back for the same order or the same payment, in the currency of the order.
+
+**The smaller decisions.** A setting that is on guards itself, in either direction. It is not switched on while nobody else could approve switching it off, and `gcc:second-approver:switch-off` is the recorded way out for a shop left with one administrator. Where the approval tables are missing, the action is refused while its policy is on. Closing an employee's account and taking single countries back never wait, because they only take access away. A person's own password asks for the current password and for nobody else. Both staff-country commands need a name and a reason from now on, with no setting: a grant without an author is a gap in the record.
+
+**What changes in behaviour.** With `GCC_ADMIN_STEP_UP` off and every policy off, the panel does what it did, apart from the two commands. With step-up on, the critical writes of the panel ask for the password. **A stored `payout_dual_control_amount` applies from the moment the two migrations run**, because the setting had no tables to work with until now: a shop with one administrator looks at it before it migrates.
+
+**How to reverse it.** Each setting off, or the command above. The two migrations roll back while no request is kept, and refuse otherwise.
+
+**What stays open.** Which of the five to switch on and the six amounts are the owner's. A refund of a pay-later payment does not ask a second person yet; that mode ships closed.
+
+**Proof.** `ARoleOrModuleChangeWaitsForASecondPersonTest`, `AStaffCountryGrantWaitsForASecondPersonTest`, `ACredentialChangeWaitsForASecondPersonTest`, `EveryCredentialWriteOfThePanelAsksAgainTest`, `AStoreSwitchWaitsForASecondPersonTest`, `AStorefrontStepWaitsForASecondPersonTest`, `ARefundOfTheDeskWaitsForASecondPersonTest`, `AGatewayRefundWaitsForASecondPersonTest`, `ACancellationThatRefundsWaitsForASecondPersonTest`, `TheMoneyOfAnEditedOrderWaitsForASecondPersonTest`, `ASettingThatAsksForASecondPersonGuardsItselfTest`, `AnApprovalIsAnsweredByItsOwnModuleAndCountryTest`, and on MariaDB `AnApprovalCountsOnceConcurrencyTest`.
