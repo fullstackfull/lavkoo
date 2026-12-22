@@ -304,7 +304,7 @@ changed.
 | `a:779` | Retention versus anonymisation: does deleting an account have to weigh ORDERS? | Today a customer with a delivered order and no balance movement is removed outright and the order names a row that is gone |
 | `b:29` | Is the Auction add-on in scope for the six markets? | The module **is not in this repository**, so there is nothing to scope |
 | `b:404` | The chosen canonical URL form — does the Saudi root stay at `/` or redirect to `/sa`? | The per-storefront redirect rules are built, and found a real defect doing it |
-| `d:360` / PERM-05 | The per-guest secret on every guest route | Cannot be enforced before **both** apps are released |
+| `d:360` / PERM-05 | The per-guest secret on every guest route | **DECIDED 2026-12-22 under the delegation and BUILT, ships off** (`gcc.identity.guest_id.proof`, DECISIONS.md PERM-05). Only the customer app has guests, so only it needs a release |
 | `d:77` / GCC-13, D1-03 | **The shape of an invoice number, and the moment it is issued** | The format has NO default on purpose -- a made-up invoice number is a made-up identifier on a tax document -- so nothing is numbered until you choose one, and Saudi Arabia's invoice is unchanged byte for byte meanwhile. **2026-12-04 MEASURED the moment and did not decide it:** the number is allocated BY THE RENDER, so opening an invoice is what issues it -- a GET of the panel's `generate-invoice` or of the vendor's own copy, whichever operator gets there first. An invoice opened and never sent has therefore spent a number out of that company's series. Eight cases of `InvoiceSeriesNumberOnTheScreenTest` pin that behaviour on SQLite and on MariaDB 10.11.14 and NAME it rather than approve it; rule that assignment belongs at SENDING, or at payment, and that file is what changes. Every other clause of the criterion is now driven |
 | `g:254` `g:255` `g:298` / G-12, G-16 | One role plus a set of countries, or a role per country and company? And is an entity scope worth having while `legal_entities.country` is UNIQUE? | An entity scope selects exactly the rows a country scope already selects |
 | `g:299` | What counts as a **large** refund, and which action classes need a second approver | No code can pick a threshold |
@@ -791,7 +791,7 @@ currency its figures were converted into is HELD rather than sent, because a rig
 worse) · `WhenACancellationRefundsTheWallet` · `WhenARefundWouldTakePointsBelowZero` · the market accounts, backfill,
 shadow writer, read switch and per-market money and loyalty settings of GCC-15 (five of its six slices) ·
 `gcc.staff.money_actions.scoped` · `gcc.staff.credentials.masked` · `gcc.staff.gateway_settings.scoped` ·
-`gcc.identity.guest_id.unguessable` · `gcc.account_deletion.refuse_while_balance_remains` ·
+`gcc.identity.guest_id.unguessable` · `gcc.identity.guest_id.must_be_issued` · `gcc.identity.guest_id.proof` (`not_asked`) · `gcc.account_deletion.refuse_while_balance_remains` ·
 `gcc.coupons.percentage_of_the_eligible_total` · the audit chain, step-up, market scope and console grant path of
 GCC-20 · the BNPL capability register, listing both providers and confirming neither ·
 `gcc.seller.customers_served_only`, which is the whole of what `a:780` waits on: a seller's customer lookups answer only the

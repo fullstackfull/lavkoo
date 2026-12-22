@@ -64,7 +64,7 @@ None of these blocks other work; each is isolated and the project continues arou
 - **A2-04:** What proves an e-mail or phone at registration (product decision, PR 60 body); whether phone-only social accounts are supported; ship order lavkooapp PR 4 then PR 60.
 - **A2-05:** Code lifetime and which links may outlive it; whether a test phone or store-review account may keep fixed codes (plan decision 1).
 - **A2-06:** Whether users gets a country_code column (a migration on live data) and how existing numbers without a code are classified; trunk-zero countries to add need their numbering plans checked.
-- **A2-07:** Add a per-guest secret and ship an app release (PERM-05, docs/address decision 9)? Fix the customer app's guest due-payment flow, which does not work before or after PR 21?
+- **A2-07:** Add a per-guest secret and ship an app release (PERM-05, docs/address decision 9)? **ANSWERED 2026-12-22 under the delegation: yes, built on the server and in the customer app, ships off (DECISIONS.md, PERM-05).** Fix the customer app's guest due-payment flow, which does not work before or after PR 21?
 - **A2-08:** none (wishlist and compare per storefront is a product choice if wanted)
 - **A2-09:** Which legal entity each storefront sells under (GCC_LEGAL_ENTITY per storefront) and whether POS and marketplace orders count as storefront orders.
 - **A2-10:** Whether the history defaults to all markets or the current storefront, and how a market is named to the customer.

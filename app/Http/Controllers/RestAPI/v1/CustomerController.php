@@ -600,7 +600,10 @@ class CustomerController extends Controller
             }
             $query['product_details'] = Helpers::product_data_formatting_for_json_data($product);
 
-            $reviews = Review::where(['product_id' => $query['product_id'], 'customer_id' => $user->id])->whereNull('delivery_man_id')->get();
+            // Only a customer can review a product, so a guest's line has no review to look for.
+            $reviews = $user === 'offline'
+                ? []
+                : Review::where(['product_id' => $query['product_id'], 'customer_id' => $user->id])->whereNull('delivery_man_id')->get();
             $reviewData = null;
             foreach ($reviews as $review) {
                 if ($review->order_id == $query['order_id']) {
@@ -739,6 +742,11 @@ class CustomerController extends Controller
 
         if ($user == 'offline') {
             $guest = GuestUser::find($request->guest_id);
+
+            if ($guest === null) {
+                return response()->json(['errors' => [['code' => 'guest_id', 'message' => translate('not_found')]]], 404);
+            }
+
             $guest->fcm_token = $request['cm_firebase_token'];
             $guest->save();
         } else {

@@ -7,6 +7,7 @@ use App\Models\GuestUser;
 use App\Services\Identity\GuestIdentifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\BuildsGuestUsersTable;
 use Tests\TestCase;
 
 /**
@@ -28,16 +29,12 @@ use Tests\TestCase;
  */
 class AGuestIdIsOneTheShopIssuedTest extends TestCase
 {
+    use BuildsGuestUsersTable;
+
     protected function setUp(): void
     {
         parent::setUp();
-        // The REAL migration, so the primary key is the column production has. `class_exists` first because this is a NAMED migration
-        // class and PHP declares a name once per process.
-        Schema::dropIfExists('guest_users');
-        if (!class_exists(\CreateGuestUsersTable::class, false)) {
-            require database_path('migrations/2023_08_12_215346_create_guest_users_table.php');
-        }
-        (new \CreateGuestUsersTable())->up();
+        $this->createGuestUsersTable();
     }
 
     protected function tearDown(): void

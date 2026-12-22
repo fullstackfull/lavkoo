@@ -1805,3 +1805,43 @@ a customer below zero would start that market at 0 while the panel still shows t
 **How to reverse it.** Remove the include line from `admin-views/customer/loyalty/report.blade.php`, the conditional block from
 `customer-view.blade.php` and the storefront's `user-loyalty.blade.php`, and the service with its repository method and its controller
 argument. No data and no setting is involved.
+
+### Owner-register decision PERM-05 (`d:360`) — a guest of the customer app is asked for a secret of its own
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It is decision 9 of `docs/address/README.md` and A2-07.
+
+**The option taken.** A guest of the mobile API can hold a SECRET beside its id. The app says it can keep one when it asks for an id
+(`GET /api/v1/get-guest-id?keeps_a_secret=1`), is told 32 random bytes once, in an answer marked `no-store`, and sends them back in the header
+`X-Guest-Secret`. The server keeps their SHA-256 in `guest_users.secret_hash` (nullable, additive) and compares in constant time.
+`gcc.identity.guest_id.proof` (`GCC_GUEST_ID_PROOF`) says whom the shop asks: `not_asked`, **the shipped default**;
+`asked_of_guests_who_hold_one`; `asked_of_every_guest`. A value nobody wrote here reads as `not_asked`, and so does every value until the
+migration has run. One method asks, `GuestIdentifier::belongsToTheCaller()`, of every id a caller names. The website's visitor is proven by its
+session and is never asked; while the setting is on, a guest minted into a session holds a secret nobody is told, so its id opens nothing over
+the API.
+
+**The options refused, and why.** Asking everybody at once: the guests of today's builds would lose their carts. A signed id in place of the
+number: it is a bigint in every `customer_id` column and an integer in every app build. Telling builds apart by version number: a version is no
+promise to keep a secret. Giving a secret later to an id already issued: whoever names the id could then claim it, so a guest who should hold
+one is a new guest.
+
+**What changes in behaviour.** As shipped, nothing for a caller but three answers that were wrong: the lines of a guest's order are answered (a
+server error before), a push token for a guest who does not exist is a 404 (a server error before), and the parcels of an order answer a
+signed-in customer for orders of their own account only. With the second value, a guest who holds a secret is reached only with it, and a guest
+without one is served as today. With the third, an id without its secret is nobody. A signed-in customer who names a guest they cannot prove is
+served as though they had named nobody. The customer app keeps the secret with the id, sends it from the one place that builds headers, and is
+given a new guest once when the shop turns the old one away; that guest's cart is not carried over.
+
+**How to reverse it.** `GCC_GUEST_ID_PROOF=not_asked` restores today's answers at once, and the secrets already given stay good. The app needs no
+change either way. The migration's rollback refuses while a guest holds a secret, because dropping the column would leave that guest to whoever
+knows its id.
+
+**The order an operator turns it on in**, one step at a time, each undone by setting its value back:
+
+1. Deploy the server and run the migration. Nothing changes for anybody.
+2. Release the build of the customer app that keeps a secret. Only the customer app has guests, so the seller app needs no release for this.
+3. `GCC_UNGUESSABLE_GUEST_ID=true`, once nobody relies on a guest id being small: it protects the guests of every build.
+4. `GCC_GUEST_ID_MUST_BE_ISSUED=true`, once no older build still holds an id from a database that was restored.
+5. `GCC_GUEST_ID_PROOF=asked_of_guests_who_hold_one`, possible while older builds are in use, because they never hold a secret.
+6. `GCC_GUEST_ID_PROOF=asked_of_every_guest`, when the older builds are retired: the guests they still hold lose their cart and addresses.
+
+After step 5 the rule holds for every guest the new build and the website made from then on; after step 6 it holds for all.

@@ -1974,17 +1974,16 @@ return [
         // inserts a row and hands back `guest_users.id`, an auto-increment counter -- so a guest id is the number before it plus one, and
         // anybody can guess every guest the shop has ever had. That number is the whole of a guest's identity: it is what the mobile app
         // sends back, it is written into `carts.customer_id`, `orders.customer_id` and `shipping_addresses.customer_id` beside `is_guest`,
-        // and every guest route is scoped to it and to nothing else. So a guessed id lists, edits and deletes that guest's saved
-        // addresses -- including the region, city, district and National Address -- and a signed-in customer who names one in a request
-        // can have an order delivered to it (`docs/address/README.md` decision 9, which records it as the one hole that branch could not
-        // close).
+        // and every guest route is scoped to it. So a guest's orders, cart and addresses -- the region, city, district and National
+        // Address among them -- are as private as that number is, and `docs/address/README.md` decision 9 asks for two things: that it
+        // cannot be guessed, and that knowing it is not enough.
         //
         // With it on, `get-guest-id` mints a CRYPTOGRAPHICALLY RANDOM id instead of taking the counter's next value, and nothing else
         // changes: it is still one integer, still the primary key, still what every `customer_id` column holds, so no column, no payload
-        // and no app build has to change -- which is why this is the fix rather than the per-guest secret the address notes propose, and
-        // that secret would have needed a release of both apps before it could be enforced. `App\Services\Identity\GuestIdentifier`
-        // mints it, retries on the primary key rather than checking first, and gives up after a bounded number of attempts rather than
-        // handing out an id it could not prove free.
+        // and no app build has to change. It closes GUESSING for every build at once. It does nothing about KNOWING, because the id is
+        // still all a guest shows: `proof` below asks for the per-guest secret the address notes propose, and it can ask the guests who
+        // hold one while older builds are in use. `App\Services\Identity\GuestIdentifier` mints the id, retries on the primary key rather
+        // than checking first, and gives up after a bounded number of attempts rather than handing out an id it could not prove free.
         //
         // The ceiling is 2^52 and not PHP_INT_MAX on purpose: a JSON number above 2^53 cannot be read back exactly by a JavaScript
         // client, and the website's own scripts read this value, so a larger id would be silently rounded to a DIFFERENT guest's. 52 bits
@@ -2010,6 +2009,30 @@ return [
             // and not before the installation knows that no app build still holds an id from a database that was restored or re-seeded --
             // those callers would be refused a cart they are given today.
             'must_be_issued' => filter_var(env('GCC_GUEST_ID_MUST_BE_ISSUED', false), FILTER_VALIDATE_BOOLEAN),
+
+            // Whom the shop asks to PROVE that they are the guest they name (A2-07, `docs/address/README.md` decision 9). The two settings
+            // above are for an id that is guessed; this one is for an id that is KNOWN. With it an id says who the guest is, and no longer
+            // that the caller is that guest.
+            //
+            // The proof is a secret of 32 random bytes given once, beside the id, to an app that says it can keep one
+            // (`GET api/v1/get-guest-id?keeps_a_secret=1`) and sent back in the `X-Guest-Secret` header. The table holds its SHA-256 and
+            // nothing else. It is given whatever this setting says, so guests are ready before anybody is asked. The website's visitor is
+            // its session and is never asked; while this is on, a guest minted into a session holds a secret nobody was told, so that its
+            // id opens nothing over the API.
+            //
+            //   'not_asked'                    the default: every id works as it does today;
+            //   'asked_of_guests_who_hold_one' a guest who was given a secret is reached only with it, a guest without one as today. An
+            //                                  app build from before the secret never asks for one and so never holds one, which is why
+            //                                  this can be turned on while such builds are in use;
+            //   'asked_of_every_guest'         an id without its secret is nobody. For when those builds are retired: they lose the cart
+            //                                  and the addresses of the guest they hold, and the placeholder `guest_id=1` some of their
+            //                                  catalogue calls carry is refused with the rest.
+            //
+            // Turned on after `unguessable` and `must_be_issued`, and one reading at a time. A signed-in customer who names a guest they
+            // cannot prove is served as though they had named nobody, because older builds send a guest id with nearly every request.
+            // An unrecognised value is 'not_asked', and so is every value until the migration that adds `guest_users.secret_hash` has
+            // run. Setting it back to 'not_asked' restores today's answers at once, and the secrets already given stay good.
+            'proof' => env('GCC_GUEST_ID_PROOF', App\Services\Identity\GuestIdentifier::NOT_ASKED),
         ],
     ],
 

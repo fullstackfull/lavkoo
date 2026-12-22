@@ -94,9 +94,9 @@ class AGuestIdThatIsNotANumberTest extends ApiAddressTestCase
         $gate = (string) file_get_contents(base_path('app/Http/Middleware/APIGuestMiddleware.php'));
 
         $this->assertStringNotContainsString('if ($request->guest_id) {', $gate, 'presence is not identity');
-        $this->assertStringContainsString('$this->identifiers->isIssued($request->guest_id)', $gate);
+        $this->assertStringContainsString('$this->identifiers->belongsToTheCaller($request->guest_id)', $gate);
         $this->assertFalse(
-            app(GuestIdentifier::class)->isIssued('guest-1'),
+            app(GuestIdentifier::class)->belongsToTheCaller('guest-1'),
             'and what it asks refuses the value this file measures the column against',
         );
     }

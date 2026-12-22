@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Payments\CheckoutCurrency;
 use App\Enums\Address\AddressChannel;
@@ -69,6 +70,7 @@ class OrderController extends Controller
         private readonly DigitalProductFileService $digitalFiles,
         private readonly DigitalFileAddressService $digitalFileAddresses,
         private readonly StorefrontCurrency $storefrontCurrency,
+        private readonly GuestIdentifier $guests,
     )
     {
     }
@@ -525,6 +527,10 @@ class OrderController extends Controller
 
     public function placeOrderByWallet(Request $request): JsonResponse
     {
+        // This route asks for a customer's token and for no guest, so `APIGuestMiddleware` does not stand in front of it, and the address
+        // of a guest the request names is read below all the same.
+        $this->guests->forgetAGuestTheCallerCannotProve(request: $request);
+
         $cartGroupIds = CartManager::get_cart_group_ids(request: $request, type: 'checked');
         $carts = Cart::whereHas('product', function ($query) {
             return $query->active();

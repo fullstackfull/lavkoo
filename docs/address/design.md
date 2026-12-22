@@ -59,7 +59,7 @@ Server-side validation of country, region, city/region consistency, active flags
 
 **What "owner" means for a guest.** A registered customer is proved by the sign-in. The website's guest is proved by the server-side session (the guest id never leaves it). A guest of the **mobile API** is only the `guest_id` the app sends:
 `GET /api/v1/get-guest-id` hands out a sequential number and no secret, so the platform cannot tell the guest from anyone who guesses the number. Address lists, edits, deletes and a signed-in customer's "carry my guest address over" all trust that
-number. That predates this work and cannot be closed on the server alone: it needs a per-guest secret issued by `get-guest-id`, sent by the app and required on every guest route (decision 9 in the README).
+number. That predates this work. Since 2026-12-22 a guest can hold a secret, given once by `get-guest-id?keeps_a_secret=1` and sent back in `X-Guest-Secret`; `gcc.identity.guest_id.proof` says whom the shop asks for it and ships as `not_asked` (decision 9 in the README).
 
 ## Future integrations
 

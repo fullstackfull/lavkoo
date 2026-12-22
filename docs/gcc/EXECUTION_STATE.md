@@ -6194,7 +6194,7 @@ They are not minor. Between them they are the A2-10 family's last reads, and eac
 Each citation was written from the test, not from the task that produced it, and each went into the row whose own
 claim the defect broke rather than into a row that merely mentions the subject. `axis-d`:354 does **not** move: its
 remainder is the word KNOWING, and the census proves only that an id the shop never issued is refused -- a LEAKED id
-still works, which needs the per-guest secret and both app releases.
+still works, which needs the per-guest secret (built 2026-12-22, ships off: DECISIONS.md, PERM-05) and the customer app's release.
 
 **What this pass says about the method.** Two measurements were needed to see this, taken from opposite ends, and
 neither finds what the other does: a row citing nothing is invisible to a scan of test files, and a test nobody cites

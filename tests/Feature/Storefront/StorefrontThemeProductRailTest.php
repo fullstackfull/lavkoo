@@ -3,9 +3,12 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\ThemeSection;
+use App\Services\Identity\GuestIdentifier;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsGuestUsersTable;
 use Tests\Support\BuildsProductCatalog;
 use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\BuildsThemeWorld;
@@ -22,6 +25,7 @@ use Tests\TestCase;
  */
 class StorefrontThemeProductRailTest extends TestCase
 {
+    use BuildsGuestUsersTable;
     use BuildsProductCatalog;
     use BuildsStorefrontCatalog;
     use BuildsThemeWorld;
@@ -259,5 +263,36 @@ class StorefrontThemeProductRailTest extends TestCase
 
         $this->assertContains('product_slider', array_column($home->json('sections'), 'type'), 'the rail of the default storefront\'s theme is served');
         $this->assertSame([], $this->namesTheAppIsGivenFor(country: 'QA'));
+    }
+
+    /**
+     * Whomever the shop asks to prove which guest they are (A2-07), the home page is handed out as it always was: the payload names no guest
+     * of anybody's, only the id that stands for nobody in particular. The app fills the rail as its own guest, with its own secret; followed
+     * as given, the rail is refused only where an id without a secret is nobody.
+     */
+    public function test_the_home_page_and_its_rail_reach_an_app_whomever_the_shop_asks_for_the_secret_of_a_guest(): void
+    {
+        $this->createGuestUsersTable();
+        $this->giveEveryThemeTheRail(source: ['source' => 'new_arrival']);
+        $guest = $this->getJson('/api/v1/get-guest-id?keeps_a_secret=1')->assertOk()->json();
+        $asGiven = [GuestIdentifier::NOT_ASKED => 200, GuestIdentifier::ASKED_OF_GUESTS_WHO_HOLD_ONE => 200, GuestIdentifier::ASKED_OF_EVERY_GUEST => 401];
+        $homes = [];
+
+        foreach ($asGiven as $reading => $status) {
+            config(['gcc.identity.guest_id.proof' => $reading]);
+            $home = $this->getJson('/api/v1/theme/home', ['X-Storefront' => 'SA'])->assertOk();
+            $source = collect($home->json('sections'))->firstWhere('type', 'product_slider')['source'];
+            $rail = fn (array $caller, array $headers): TestResponse => $this->getJson(
+                uri: $source['endpoint'] . '?' . http_build_query($caller + $source['params']),
+                headers: $headers,
+            );
+
+            $homes[] = $home->getContent();
+            $this->assertSame($status, $rail([], ['X-Storefront' => 'SA'])->getStatusCode(), $reading);
+            $filled = $rail(['guest_id' => $guest['guest_id']], ['X-Storefront' => 'SA', GuestIdentifier::HEADER_OF_THE_PROOF => $guest['guest_secret']]);
+            $this->assertEqualsCanonicalizing(self::PRODUCTS_OF['SA'], array_column($filled->assertOk()->json('products'), 'name'), $reading);
+        }
+
+        $this->assertCount(1, array_unique($homes));
     }
 }
