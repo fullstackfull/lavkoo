@@ -34,8 +34,8 @@ use App\Services\Storefront\StorefrontCurrency;
  * comparing the places the arithmetic is actually counting in against the places the currency has. Today the list is empty, so this changes
  * no answer anywhere; what it changes is what happens on the day somebody fills it in.
  *
- * **IT DOES NOT ANSWER WHETHER THE GATEWAY'S OWN CODE WAS MOVED**, because no runtime check can: three gateway controllers still hold a
- * hardcoded hundred (Bkash, RazorPay and Stripe, six sites), and a gateway of that set put into the verified list would pass
+ * **IT DOES NOT ANSWER WHETHER THE GATEWAY'S OWN CODE WAS MOVED**, because no runtime check can: one gateway controller still holds a
+ * hardcoded hundred (Stripe, two sites), and that gateway put into the verified list would pass
  * everything here and still send a tenth. That half is held by
  * {@see \Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest}, which censuses those sites and fails on a
  * verified gateway that has one.

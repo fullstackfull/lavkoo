@@ -19,10 +19,11 @@ use Psr\Http\Message\UriInterface;
  *
  * WHAT IT CANNOT SEE, WHICH IS MUCH OF THIS SHOP. It sees what goes out through `Http::` and nothing
  * else: not the raw `curl_exec` sites, not the vendor SDKs that carry their own transport (Stripe,
- * RazorPay, MercadoPago, Twilio, openai-php), not the `GuzzleHttp\Client` instances built by hand in
+ * RazorPay, Twilio, openai-php), not the `GuzzleHttp\Client` instances built by hand in
  * SocialAuthController, CustomerAPIAuthController and SmsGateway, and not `Mail::`. By domain that is
- * five of the fourteen payment gateways (FlutterwaveV3, Paymera, PayPal, Paystack and PayTabs), one of
- * the twenty SMS send paths (global_sms), and the one courier. So a service with no row here means
+ * ten of the fourteen payment gateways (Bkash, FlutterwaveV3, LiqPay, MercadoPago, Paymera, PayPal,
+ * Paystack, PayTabs, Paytm and SslCommerz), one of the twenty SMS send paths (global_sms), and the
+ * one courier. So a service with no row here means
  * "nothing called it through the HTTP client" and never "the integration is healthy" — a page that
  * read the absence of rows as the absence of trouble would be describing the instrumentation and
  * calling it the shop.

@@ -523,8 +523,7 @@ return [
             // DECIMAL amount and shares none of that arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of
             // those, in one place.
             //
-            // And the gateway's OWN code must have been moved off its hardcoded hundred. Six sites still hold one, across three gateways, every one of
-            // them an OUTBOUND amount: Bkash, RazorPay and Stripe.
+            // And the gateway's OWN code must have been moved off its hardcoded hundred. Two sites still hold one, both in Stripe.
             // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],
