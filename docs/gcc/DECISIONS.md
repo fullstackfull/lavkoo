@@ -1143,8 +1143,33 @@ earning card, not two** -- `total_store_earning` is the whole of it, and there i
 the earlier note naming two was wrong and is corrected here. `RefundTransaction` carries `currency_code` and `currency_rate`, so all
 three aggregates group consistently.
 
-**What is still NOT built in this decision is the vendor earning page's CHART**, one series per currency. It is named here so the
-remainder is still not mistaken for finished.
+**THE CHART IS DECIDED AND DELIBERATELY NOT BUILT, 2026-12-22, and here is the whole of why.**
+
+*Measured first.* `_apexcharts.blade.php` hands the figures over as ONE attribute, `data-statistics-value`, and
+`public/assets/back-end/js/apexcharts-data-show.js:26` plots them as `series: [ { data: Object.values(statisticsValue) } ]` --
+**exactly one series, hard-coded**. That file is shared: `public/assets/back-end/js/admin/dashboard.js` and
+`public/assets/back-end/js/vendor/dashboard.js` both drive charts through the same partial and the same reader.
+
+*The option taken:* **leave the chart plotting one series, and say in this record that its line is a sum across currencies.** The
+figures BESIDE it -- the earning card and both summary documents -- are per-currency and correct; the chart's line is not, and
+a reader of this record now knows it.
+
+*The alternative rejected, and why:* giving the chart one line per currency means changing `apexcharts-data-show.js`, which
+every chart in both panels reads, so a defect in it reaches the admin dashboard and the vendor dashboard, neither of which this
+decision is about. It also means a legend and N lines where there was one -- a change to what the screen LOOKS like, not to a
+figure's truth. The repository's own standing rules reserve that: the frontend is "intentionally legacy, be conservative", and
+UI work is to "inject logic/conditional rendering only, never alter layout, structure, or design". Under the owner's rule of
+2026-12-20, where two options are close the less harmful if wrong is taken, and a wrong answer here is wrong on four screens.
+
+*What changes in behaviour:* nothing. The chart renders exactly as it did.
+
+*How it is reversed:* the executable step, for whoever takes it, is three parts in this order -- (1) `seller_report_chart_filter`
+returns a series per block key instead of one map, (2) `_apexcharts.blade.php` carries a list of series rather than one
+attribute, and (3) `apexcharts-data-show.js` maps that list into `series`, keeping the single-series shape when it is handed
+one, so the admin and vendor dashboards are untouched. It belongs behind the same `aBlockPerCurrency()` reading as the rest of
+this decision, shipped off.
+
+So §3.7 is **closed on its figures and open on one chart's appearance**, which is a design decision, not a technical one.
 
 **It ships OFF**, under the owner's rule of 2026-12-20 that new behaviour goes behind a switch shipped off and that Saudi behaviour stays
 as it is. On a Saudi-only platform there is one currency and therefore one block, so no figure moves -- but the symbol beside it would,
