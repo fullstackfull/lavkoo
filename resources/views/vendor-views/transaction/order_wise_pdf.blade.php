@@ -76,10 +76,10 @@
                             <tr>
                                 <th class="bold black p-0 text-left p-3">{{translate('customer_Info')}}</th>
                                 <td class="p-0 p-3">:
-                                    @if (isset($transaction->customer))
-                                        {{ $transaction->customer->f_name}} {{ $transaction->customer->l_name }}
-                                    @elseif($transaction->order->is_guest)
+                                    @if ($transaction->order?->is_guest)
                                         {{translate('guest_customer')}}
+                                    @elseif(isset($transaction->customer))
+                                        {{ $transaction->customer->f_name}} {{ $transaction->customer->l_name }}
                                     @else
                                         {{translate('not_found')}}
                                     @endif

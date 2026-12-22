@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\Coupon;
 use App\Services\Coupon\CouponFigures;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Storefront\CouponCountry;
 use Brian2694\Toastr\Facades\Toastr;
 
@@ -31,6 +33,20 @@ class CouponService
     public static function customerOfACouponOfType(object|array $request): mixed
     {
         return in_array($request['coupon_type'], self::TYPES_THAT_NAME_A_CUSTOMER, true) ? $request['customer_id'] : 0;
+    }
+
+    /**
+     * Whether a shop's coupon names a customer that shop may be shown ({@see CustomersASellerMayServe}), asked by the same four writers.
+     *
+     * A coupon for everybody names nobody. The customer a coupon names already may stay on it: the shop is told nothing by saving it again.
+     */
+    public static function namesACustomerOfTheShop(object|array $request, ?int $sellerId, ?Coupon $coupon = null): bool
+    {
+        $customerId = self::customerOfACouponOfType(request: $request);
+
+        return (is_scalar($customerId) && (int) $customerId === 0)
+            || ($coupon !== null && $coupon['customer_id'] == $customerId)
+            || app(CustomersASellerMayServe::class)->mayServe(customerId: $customerId, sellerId: $sellerId);
     }
 
     /**

@@ -131,7 +131,9 @@ function disableOrderPlaceButton() {
         $('.action-form-submit').attr('disabled', false);
     }
 }
-$(".action-customer-change").on("click", function () {
+$(".action-customer-change").on("click", changeTheCounterCustomer);
+
+function changeTheCounterCustomer() {
     $.post({
         url: $("#route-vendor-pos-change-customer").data("url"),
         data: {
@@ -154,7 +156,52 @@ $(".action-customer-change").on("click", function () {
             $("#loading").fadeOut();
         },
     });
-});
+}
+
+/*
+ * The customer list holds the shop's own customers. One more is asked of the server, by the full number the cashier was told, and only
+ * when nobody in the list answers it. The page names the address only while its till is limited to the shop's own customers.
+ */
+const elementCustomerByNumber = $("#route-vendor-pos-customer-by-number");
+const waitForTheListsOwnSearch = 400;
+let customerByNumberTimer = null;
+
+if (elementCustomerByNumber.length) {
+    $(".custom_dropdown_search").on("input", function () {
+        const wrapper = $(this).closest(".custom_dropdown_wrapper");
+        const number = $(this).val().trim();
+        clearTimeout(customerByNumberTimer);
+        wrapper.find(".customer-found-by-number").remove();
+        if (number.length >= 8 && !/\p{L}/u.test(number)) {
+            customerByNumberTimer = setTimeout(() => findTheCustomerByNumber(wrapper, number), waitForTheListsOwnSearch);
+        }
+    });
+}
+
+function findTheCustomerByNumber(wrapper, number) {
+    const nobodyInTheList = wrapper.find(".custom_dropdown_empty");
+    if (!nobodyInTheList.is(":visible")) {
+        return;
+    }
+    $.get(elementCustomerByNumber.data("url"), {number: number}, function (customers) {
+        if (!customers.length || wrapper.find(".custom_dropdown_search").val().trim() !== number) {
+            return;
+        }
+        customers.forEach((customer) => {
+            $('<div class="custom_dropdown_item customer-found-by-number fs-12 fw-medium"></div>')
+                .data("id", customer.id)
+                .text(customer.text)
+                .on("click", changeTheCounterCustomer)
+                .on("click", function () {
+                    wrapper.find(".selected_text").text($(this).text());
+                    wrapper.find(".custom_dropdown_menu").hide();
+                })
+                .appendTo(wrapper.find(".custom_dropdown_list"));
+        });
+        nobodyInTheList.hide();
+        wrapper.find(".custom_dropdown_list").show();
+    });
+}
 
 $(".action-view-all-hold-orders").on("click", () => viewAllHoldOrders());
 elementViewAllHoldOrdersSearch.on("input", () => viewAllHoldOrders("keyup"));

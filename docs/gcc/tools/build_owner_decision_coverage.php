@@ -101,7 +101,7 @@ const QUESTIONS = [
     'audit-branch' => ['4', "Whether the audit branch's documents reach `main` at all", "Whether the audit branch's documents reach `main` at all"],
     'merge-order' => ['4', 'The order in which the security set and the GCC chain are merged', 'The ORDER in which the security set and the GCC chain are merged'],
     'list-a-market' => ['6', 'Listing a market, which stays forbidden whatever else is answered', 'activating a market'],
-    'seller-customer-search' => ['5', "The switch that narrows a seller's customer lookups to the customers that shop has served", '`gcc.seller.customers_served_only`'],
+    'seller-customer-search' => ['5', "The switch that narrows a seller's customer lookups to the customers that shop has served or added", '`gcc.seller.customers_served_only`'],
 ];
 
 /** Where each criterion that hangs off a decision is answered, as `axis:line => the key of the question above`. */

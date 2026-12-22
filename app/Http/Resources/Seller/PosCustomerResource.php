@@ -25,6 +25,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * e-mail address is the owner's to decide (E-04's open decisions); until then this sends what the app has always been sent, and nothing it
  * has not.
  *
+ * A customer the shop knows by their number alone ({@see \App\Services\Pos\TillCustomers}) is a copy that no table holds, with an id and a
+ * masked name. Their other fields are null, the balance too: it is read by the id, so it has to be left out here and not only on the copy.
+ *
  * @mixin User
  */
 class PosCustomerResource extends JsonResource
@@ -39,10 +42,10 @@ class PosCustomerResource extends JsonResource
             'phone' => $this->phone,
             'image' => $this->image,
             'email' => $this->email,
-            'wallet_balance' => app(MarketBalanceReader::class)->wallet(
+            'wallet_balance' => $this->resource->exists ? app(MarketBalanceReader::class)->wallet(
                 $this->resource,
                 app(SellerMarketScope::class)->workingMarket(),
-            ),
+            ) : null,
         ];
     }
 }

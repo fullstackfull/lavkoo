@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Customer\Auth;
 
 use Carbon\Carbon;
+use App\Services\Identity\CustomerPhone;
+use App\Services\Identity\OneTimeCodeNumber;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
 use App\Utils\SMSModule;
@@ -26,6 +28,9 @@ use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\LoginSetupRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Models\PhoneOrEmailVerification;
+use App\Models\User;
+use App\Rules\OneAccountPerPhone;
+use Illuminate\Support\Arr;
 
 class CustomerAuthController extends Controller
 {
@@ -103,7 +108,7 @@ class CustomerAuthController extends Controller
         }
 
 
-        $phoneNumber = $request['phone'];
+        $phoneNumber = OneTimeCodeNumber::sentTo($request['phone']);
         $OTPVerificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $phoneNumber]);
 
         if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData['created_at'])) {
@@ -484,10 +489,11 @@ class CustomerAuthController extends Controller
                     return redirect()->back();
                 }
 
-                $this->customerRepo->updateWhere(params: ['phone' => $identity], data: [
+                $holder = OneTimeCodeNumber::accountItOpens(number: $identity);
+                $this->customerRepo->updateWhere(params: $holder?->only('id') ?? ['phone' => $identity], data: [
                     'is_phone_verified' => 1,
                 ]);
-                $user = $this->customerRepo->getByIdentity(filters: ['identity' => $identity]);
+                $user = $holder ?? $this->customerRepo->getByIdentity(filters: ['identity' => $identity]);
                 $this->phoneOrEmailVerificationRepo->delete(params: ['phone_or_email' => $identity]);
                 if (isset($request['type']) && $request['type'] == 'password-reset') {
                     auth('customer')->login($user);
@@ -532,7 +538,7 @@ class CustomerAuthController extends Controller
             return redirect()->route('customer.auth.login');
         }
 
-        $user = $this->customerRepo->getFirstWhere(params: ['phone' => $identity]);
+        $user = OneTimeCodeNumber::accountItOpens(number: $identity) ?? $this->customerRepo->getFirstWhere(params: ['phone' => $identity]);
         return view(VIEW_FILE_NAMES['customer_auth_verify_otp_update_info'], [
             'user' => $user,
             'tempUser' => session('tempCustomerInfo'),
@@ -555,8 +561,9 @@ class CustomerAuthController extends Controller
             return redirect()->route('customer.auth.login');
         }
 
+        $holder = OneTimeCodeNumber::accountItOpens(number: $identity);
         $checkEmail = $this->customerRepo->getFirstWhere(params: ['email' => $request['email']]);
-        if (!empty($request['email']) && $checkEmail) {
+        if (!empty($request['email']) && $checkEmail && $checkEmail['id'] !== $holder?->id) {
             Toastr::error(translate('Email_already_exists'));
             return back();
         }
@@ -568,7 +575,12 @@ class CustomerAuthController extends Controller
         }
         $authAttemptRedirectUrl = $this->customerAuthService->getCustomerAuthReturnURL();
 
-        $user = $this->customerRepo->getFirstWhere(params: ['phone' => $identity]);
+        $user = $holder ?? $this->customerRepo->getFirstWhere(params: ['phone' => $identity]);
+        if (CustomerPhone::takenBy($identity, exceptId: $user?->id) !== null) {
+            Toastr::error(OneAccountPerPhone::alreadyRegistered());
+            return back();
+        }
+
         if ($user || session()->has('tempCustomerInfo')) {
             // trim() and explode() both reject an array, and this is a public registration flow —
             // a name that is not a string is a name that was not given.
@@ -586,8 +598,12 @@ class CustomerAuthController extends Controller
             if (session()->has('tempCustomerInfo')) {
                 $data = array_merge($data, session('tempCustomerInfo'));
             }
-            $this->customerRepo->updateOrCreate(params: ['phone' => $identity], data: $data);
-            $user = $this->customerRepo->getFirstWhere(params: ['phone' => $identity]);
+            if ($holder) {
+                $this->completeTheProfileOf(holder: $holder, profile: $data);
+            } else {
+                $this->customerRepo->updateOrCreate(params: ['phone' => $identity], data: $data);
+                $user = $this->customerRepo->getFirstWhere(params: ['phone' => $identity]);
+            }
 
             $this->customerAuthService->forgetVerifiedPhone();
             session()->forget('tempCustomerInfo');
@@ -721,8 +737,9 @@ class CustomerAuthController extends Controller
         }
         $authAttemptRedirectUrl = $this->customerAuthService->getCustomerAuthReturnURL();
 
-        $this->customerRepo->updateWhere(params: ['phone' => $responseData['phoneNumber']], data: ['is_phone_verified' => 1]);
-        $user = $this->customerRepo->getByIdentity(filters: ['identity' => $responseData['phoneNumber']]);
+        $holder = OneTimeCodeNumber::accountItOpens(number: $responseData['phoneNumber']);
+        $this->customerRepo->updateWhere(params: $holder?->only('id') ?? ['phone' => $responseData['phoneNumber']], data: ['is_phone_verified' => 1]);
+        $user = $holder ?? $this->customerRepo->getByIdentity(filters: ['identity' => $responseData['phoneNumber']]);
         if ($user && ($user['name'] == null || $user['email'] == null)) {
             return redirect()->route('customer.auth.login.update-info', ['identity' => base64_encode($user['email'])]);
         } elseif ($user && $user['name'] && $user['email']) {
@@ -737,6 +754,23 @@ class CustomerAuthController extends Controller
             ]);
             return redirect()->route('customer.auth.login.update-info', ['identity' => base64_encode($responseData['phoneNumber'])]);
         }
+    }
+
+    /**
+     * The account was there before this sign-in and the code has proved that it is the visitor's own, so the form that follows only completes
+     * it. An account that has a name is left as it is. One without a name, which is how the shop's staff add a customer, is given the name:
+     * its number and its password stay, and an e-mail address left empty on the form is not taken away from it.
+     *
+     * @param array<string, mixed> $profile
+     */
+    private function completeTheProfileOf(User $holder, array $profile): void
+    {
+        if ($holder['name'] !== null) {
+            return;
+        }
+
+        $kept = array_filter(['email' => empty($profile['email']), 'referral_code' => !empty($holder['referral_code'])]);
+        $this->customerRepo->update(id: $holder['id'], data: Arr::except($profile, ['phone', 'password', ...array_keys($kept)]));
     }
 
     private function identityFrom(Request $request): string

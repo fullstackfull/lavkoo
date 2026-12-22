@@ -310,17 +310,26 @@ return [
         // docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md.
         'revenue_by_currency' => filter_var(env('GCC_SELLER_REVENUE_BY_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
 
-        // Whether a seller's customer lookups answer only with the customers that shop has SERVED (A2-10).
+        // Whether a seller's customer lookups answer only with the customers that shop has SERVED or ADDED (A2-10).
         //
-        // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker and the till each
-        // read the whole `users` table, so three letters typed into any of them returns the name, telephone number and e-mail address of
-        // every customer the platform has -- after the six markets open, five other countries' customers included.
+        // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker, the transaction
+        // report, the chat and the till each read the whole `users` table, so three letters typed into any of them returns the name,
+        // telephone number and e-mail address of every customer the platform has -- after the six markets open, five other countries'
+        // customers included.
         //
-        // With it on, each of those lookups is narrowed to the customers who have an order with this shop
-        // ({@see \App\Services\Marketplace\CustomersASellerMayServe}). It is a switch rather than a fix because it TAKES SOMETHING AWAY
-        // that the screens have always given: a seller cannot pick a customer they have never sold to, so a till customer who shopped
-        // elsewhere on the platform is added again instead of found. Whether that trade is right is the owner's decision, recorded against
-        // the A2 criterion and in PR 52's body; until it is made, nothing changes.
+        // With it on, each of those is narrowed to the customers who have an order of their own with this shop or whose account this shop
+        // opened ({@see \App\Services\Marketplace\CustomersASellerMayServe}), and an id outside them is answered as an id nobody has. A chat
+        // may also go on with a customer who wrote to the shop, and a till finds one person more: the customer at the counter who says the
+        // WHOLE of their number, under a masked name and nothing else until the first sale ({@see \App\Services\Pos\TillCustomers}). It is a
+        // switch rather than a fix because it TAKES SOMETHING AWAY that the screens have always given: a shop no longer reads the customers
+        // of the shops beside it. Setting it back to `false` gives all of that back at once.
+        //
+        // The seller apps' answers and every search of a shop's own orders follow it too: a GUEST's order holds a guest's id, which is also
+        // the id of some registered customer, and with it on that customer neither stands beside the order nor finds it.
+        //
+        // The shop that opens an account is recorded in `users.added_by_seller_id` whatever this says, so that on the day it is turned on a
+        // shop is not cut off from the customers it has added since the column exists. The accounts opened before that carry no shop, and are
+        // served by it once they have an order there or say their number at its till.
         //
         // It narrows WHICH customers and never which fields. What one row says is `PosCustomerResource`'s, and that is not switched.
         'customers_served_only' => filter_var(env('GCC_SELLER_CUSTOMERS_SERVED_ONLY', false), FILTER_VALIDATE_BOOLEAN),
@@ -1933,16 +1942,21 @@ return [
         // of today: `unique:users` compares the string that was typed, so `05XX XXX XXX`, `+9665XX XXX XXX` and `00966 5X XXX XXX` are three
         // customers with one phone, and whichever row a later sign-in finds first decides which account the person gets.
         //
-        // With it on, a creation path asks `App\Services\Identity\CustomerPhone` whether an account already holds the same NUMBER --
-        // the market's dialling code and the national digits, compared by `SaudiPhone::isSameNumber()` across any country code and one
-        // trunk zero -- and refuses a second one in the answer shape that path already refuses a taken number with. A number that carries
-        // no country code is attached to the market being served, and to the default storefront where a request names none, which is the
-        // same rule every market-owning row is read by; a number of a country the platform has no numbering plan for is judged by nobody
-        // and the path falls back to the string comparison it made before.
+        // With it on, every path that gives a customer a number asks `App\Services\Identity\CustomerPhone` whether an account already holds
+        // the same NUMBER -- the market's dialling code and the national digits without a trunk zero -- and refuses a second one in the
+        // answer shape that path already refuses a taken number with. Whose it is is said to the platform's own staff and to nobody else. A
+        // number that carries no country code is attached to the market being served, and to the default storefront where a request names
+        // none, which is the same rule every market-owning row is read by; a number of a country the platform has no numbering plan for is
+        // judged by nobody and the path falls back to the string comparison it made before.
         //
-        // It ships off because the duplicates it would refuse may already EXIST: whether `users` gets a canonical column, a country code
-        // or a unique key is the owner's decision and needs the live duplicates counted first (A2-06's own blocker). Nothing here writes
-        // a column or a key, so turning it on is reversible and turning it off restores today's behaviour exactly.
+        // Two paths do not refuse. A one-time code PROVES a number, so a sign-in by code opens the account that holds it whichever way it is
+        // spelled; a number typed beside a provider's sign-in or at a checkout is proved by nothing and opens no account. And an order that
+        // is already paid is filed under the account that holds the number, which signs nobody in and changes nothing about that account.
+        //
+        // The number is looked up in `users.canonical_phone` (D5), which is written on every save of a customer whatever this says, so that
+        // it is right before the switch is turned on; `gcc:identity:backfill-canonical-phone` fills it for the accounts that were there
+        // before it and says how many share one number. It ships off because those duplicates have to be counted and merged by hand first,
+        // and for the same reason the column has no unique key. Turning it off restores today's behaviour exactly, and the column stays.
         'canonical_phone' => [
             'checked' => filter_var(env('GCC_CANONICAL_PHONE', false), FILTER_VALIDATE_BOOLEAN),
         ],

@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Traits\HidesCustomerBalances;
 use App\Traits\StorageTrait;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -111,6 +113,21 @@ class Chatting extends Model
     {
         return $this->belongsTo(Admin::class, 'admin_id');
     }
+    /**
+     * A shop's conversations of one type, as the seller apps name it. With customers they are the ones it may open: the rule of the panel's
+     * list and of every door to one conversation ({@see CustomersASellerMayServe::mayWriteTo()}).
+     */
+    public function scopeOfSeller(Builder $query, int $sellerId, string $type): Builder
+    {
+        $query->where('seller_id', $sellerId);
+
+        if ($type === 'customer') {
+            app(CustomersASellerMayServe::class)->narrowConversations(chats: $query, sellerId: $sellerId);
+        }
+
+        return $query;
+    }
+
     public function getAttachmentFullUrlAttribute():array
     {
         $images = [];

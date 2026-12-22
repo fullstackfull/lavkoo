@@ -12,6 +12,7 @@ use App\Models\DeliveryMan;
 use App\Models\Seller;
 use App\Models\Shop;
 use App\Models\User;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\FileManagerLogic;
 use App\Utils\Helpers;
@@ -49,14 +50,14 @@ class ChatController extends Controller
             return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
-        $total_size = Chatting::where(['seller_id' => $seller['id']])
+        $total_size = Chatting::ofSeller(sellerId: $seller['id'], type: $type)
             ->whereNotNull($idParam)
             ->select($idParam)
             ->distinct()
             ->get()
             ->count();
 
-        $allChatIds = Chatting::where(['seller_id' => $seller['id']])
+        $allChatIds = Chatting::ofSeller(sellerId: $seller['id'], type: $type)
             ->whereNotNull($idParam)
             ->select('id', $idParam)
             ->latest()
@@ -121,7 +122,7 @@ class ChatController extends Controller
             return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
-        $unique_chat_ids = Chatting::where(['seller_id' => $seller['id']])
+        $unique_chat_ids = Chatting::ofSeller(sellerId: $seller['id'], type: $type)
             ->whereIn($id_param, $users)
             ->select($id_param)
             ->distinct()
@@ -169,7 +170,7 @@ class ChatController extends Controller
             return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
-        $query = Chatting::with($with)->where(['seller_id' => $seller['id'], $id_param => $id])->latest();
+        $query = Chatting::with($with)->ofSeller(sellerId: $seller['id'], type: $type)->where($id_param, $id)->latest();
 
         if (!empty($query->get())) {
             $message = $query->paginate($request->limit, ['*'], 'page', $request->offset);
@@ -208,6 +209,10 @@ class ChatController extends Controller
         $seller = $request->seller;
         if ($type == 'delivery-man' && !DeliveryMan::where(['id' => $request->id, 'seller_id' => $seller['id']])->exists()) {
             return $this->recordNotFound(code: 'delivery_man', message: 'delivery_man_not_found');
+        }
+
+        if ($type == 'customer' && !app(CustomersASellerMayServe::class)->mayWriteTo(customerId: $request->id, sellerId: (int) $seller['id'])) {
+            return $this->recordNotFound(code: 'customer', message: 'no_customer_found');
         }
 
         $attachment = [];

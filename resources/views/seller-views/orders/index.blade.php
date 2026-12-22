@@ -70,7 +70,7 @@
                     </x-sc.td>
                     <x-sc.td drop="sm" class="sc-muted sc-ts">{{ \App\Services\SellerCenter\Moment::stamp($order->created_at) }}</x-sc.td>
                     <x-sc.td :sub="$order->deliveryCity()">
-                        {{ $order->customer ? trim($order->customer->f_name . ' ' . $order->customer->l_name) : translate('walk_in_customer') }}
+                        {{ !$order->is_guest && $order->customer ? trim($order->customer->f_name . ' ' . $order->customer->l_name) : translate('walk_in_customer') }}
                     </x-sc.td>
                     <x-sc.td num drop="md">{{ $order->orderDetails->count() }}</x-sc.td>
                     <x-sc.td num><span class="sc-money">{{ number_format((float) $order->order_amount) }}</span></x-sc.td>

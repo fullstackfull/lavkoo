@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\RegistrationProof;
 use App\Services\SocialLoginConfirmationService;
 use App\Utils\CartManager;
@@ -202,6 +203,19 @@ class SocialAuthController extends Controller
         }
 
         $user = User::where(['temporary_token' => $request->temporary_token])->first();
+        if (!$user) {
+            return response()->json(['errors' => [
+                ['code' => 'temporary_token', 'message' => translate('invalid_request')]
+            ]], 403);
+        }
+
+        // An account is opened here with no phone at all, so this is where its number arrives, and nothing has proved it yet.
+        if (CustomerPhone::takenBy($request->phone, exceptId: $user->id) !== null) {
+            return response()->json(['errors' => [
+                ['code' => 'phone', 'message' => OneAccountPerPhone::alreadyRegistered()]
+            ]], 403);
+        }
+
         $user->phone = $request->phone;
         $user->save();
 
@@ -377,7 +391,7 @@ class SocialAuthController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', 'max:255', new OneAccountPerEmail()],
-            'phone' => ['required', 'min:6', 'max:20', new OneAccountPerPhone()],
+            'phone' => ['required', 'min:6', 'max:20', new OneAccountPerPhone(message: OneAccountPerPhone::ALREADY_REGISTERED)],
         ]);
 
         if ($validator->fails()) {

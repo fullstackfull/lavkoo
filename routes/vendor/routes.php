@@ -121,6 +121,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                 Route::controller(POSController::class)->group(function () {
                     Route::get(POS::INDEX[URI], 'index')->name('index');
                     Route::any(POS::CHANGE_CUSTOMER[URI], 'changeCustomer')->name('change-customer');
+                    Route::get('customer-by-number', 'getCustomerByNumber')->name('customer-by-number');
                     Route::post(POS::UPDATE_DISCOUNT[URI], 'updateDiscount')->name('update-discount');
                     Route::post(POS::COUPON_DISCOUNT[URI], 'getCouponDiscount')->name('coupon-discount');
                     Route::get(POS::QUICK_VIEW[URI], 'getQuickView')->name('quick-view');

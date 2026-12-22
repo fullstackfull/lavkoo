@@ -65,7 +65,12 @@ class CustomerController extends BaseController
 
         $token = Str::random(120);
         $this->passwordResetRepo->add($this->passwordResetService->getAddData(identity: $request['phone'], token: $token, userType: 'customer'));
-        $this->customerRepo->add(array_merge($customerService->getCustomerData(request: $request), Arr::only($addressData, ['city', 'country'])));
+        $mayServe = app(CustomersASellerMayServe::class);
+        $this->customerRepo->add(array_merge(
+            $customerService->getCustomerData(request: $request),
+            Arr::only($addressData, ['city', 'country']),
+            $mayServe->markOfTheShopThatAdds(sellerId: $mayServe->panelSeller()),
+        ));
         $customer = $this->customerRepo->getFirstWhere(params: ['email' => $request['email']]);
         $this->shippingAddressRepo->add(array_merge($addressData, ['customer_id' => $customer['id']]));
         $resetRoute = route('customer.auth.recover-password');

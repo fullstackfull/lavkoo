@@ -5,7 +5,6 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Enums\PagedList;
 use App\Exceptions\StorefrontNotSellableException;
 use App\Http\Resources\Seller\PosCustomerResource;
-use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DigitalProductVariationRepositoryInterface;
 use App\Contracts\Repositories\PasswordResetRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
@@ -22,12 +21,15 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\WalletTransaction;
+use App\Rules\OneAccountPerPhone;
 use App\Services\Address\CheckoutAddressGuard;
 use App\Services\Address\OrderAddressService;
+use App\Services\CustomerService;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
 use App\Services\Pos\SellerApiCartPrice;
+use App\Services\Pos\TillCustomers;
 use App\Services\Storefront\InvoiceNumberAllocator;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
@@ -70,7 +72,6 @@ class POSController extends Controller
      * @param ProductRepositoryInterface $productRepo
      * @param StorageRepositoryInterface $storageRepo
      * @param PasswordResetService $passwordResetService
-     * @param CustomerRepositoryInterface $customerRepo
      * @param OrderAddressService $orderAddresses
      * @param CheckoutAddressGuard $addressGuard
      */
@@ -81,11 +82,11 @@ class POSController extends Controller
         private readonly ProductRepositoryInterface                 $productRepo,
         private readonly StorageRepositoryInterface                 $storageRepo,
         private readonly PasswordResetService                       $passwordResetService,
-        private readonly CustomerRepositoryInterface                $customerRepo,
         private readonly OrderAddressService                        $orderAddresses,
         private readonly CheckoutAddressGuard                       $addressGuard,
         private readonly SellerMarketScope                          $markets,
         private readonly CustomersASellerMayServe                   $mayServe,
+        private readonly TillCustomers                              $tillCustomers,
     )
     {
     }
@@ -136,7 +137,7 @@ class POSController extends Controller
             'f_name' => 'required',
             'l_name' => 'required',
             'email' => 'required|email|unique:users',
-            'phone' => 'unique:users',
+            'phone' => (new OneAccountPerPhone(message: OneAccountPerPhone::ALREADY_REGISTERED))->before(['unique:users']),
             'country' => 'required',
             'city' => 'required',
             'zip_code' => 'required',
@@ -159,8 +160,8 @@ class POSController extends Controller
             'zip' => $request['zip_code'],
             'street_address' => $request['address'],
             'is_active' => 1,
-            'password' => bcrypt('password')
-        ]);
+            'password' => CustomerService::aPasswordNobodyKnows(),
+        ] + $this->mayServe->markOfTheShopThatAdds(sellerId: $this->mayServe->apiSeller($request)));
 
         $token = Str::random(120);
         $this->passwordResetRepo->add($this->passwordResetService->getAddData(identity: $request['phone'], token: $token, userType: 'customer'));
@@ -180,6 +181,7 @@ class POSController extends Controller
 
     public function customers(Request $request):JsonResponse
     {
+        $shopId = $this->mayServe->apiSeller($request);
         $customers = User::when(!empty($request['name']), function ($query) use ($request) {
             $search = $request['name'];
                 $query->where(function ($q) use ($search) {
@@ -188,18 +190,23 @@ class POSController extends Controller
                 });
             })
             ->whereNotNull(['f_name', 'l_name', 'phone'])
-            ->tap(fn (Builder $query) => $this->mayServe->narrow(customers: $query, sellerId: $this->mayServe->apiSeller($request)))
+            ->tap(fn (Builder $query) => $this->mayServe->narrow(customers: $query, sellerId: $shopId))
             ->take(10)
             ->get();
 
-        if ($request->type != 'all') {
+        // The walk-in customer is the first row of the whole table, and may not be a row at all of a shop's own customers.
+        $startsWithTheWalkIn = !$this->tillCustomers->isLimited(sellerId: $shopId) || $customers->first()?->id === 0;
+        if ($request->type != 'all' && $startsWithTheWalkIn) {
             $customers->shift();
         }
+
+        // A till that sells to the shop's own customers alone finds one more: whoever holds the full number that was typed.
+        $holder = $this->tillCustomers->withNumber(typed: $request['name'], sellerId: $shopId);
 
         // Seven named fields instead of every column of a customer the model does not hide, and the wallet of the market the seller works
         // in (E-04). The app reads exactly these seven, so nothing it uses is taken away.
         $data = array(
-            'customers' => PosCustomerResource::collection($customers)->resolve()
+            'customers' => PosCustomerResource::collection($holder === null ? $customers : $customers->push($holder)->unique('id'))->resolve()
         );
 
         return response()->json($data, 200);
@@ -356,6 +363,13 @@ class POSController extends Controller
             ]], 403);
         }
 
+        // A 200 with a message and no `order_id` is the refusal the app shows the cashier, with the cart kept. It takes any other status for a
+        // server it never reached: it puts the sale away to be sent again, and empties the cart.
+        $shopId = $this->mayServe->apiSeller($request);
+        if (!$this->tillCustomers->maySellTo(customerId: $customerId, sellerId: $shopId)) {
+            return response()->json(['message' => translate('no_customer_found')]);
+        }
+
         $taxConfig = self::getTaxSystemType();
 
         if ($customerId == 0 && $fulfillment == 'delivery') {
@@ -416,7 +430,7 @@ class POSController extends Controller
         }
         $payByWallet = $paymentMethod === 'wallet' && $customerId != 0;
         if ($payByWallet) {
-            $customerBalance = $this->customerRepo->getFirstWhere(params: ['id' => $customerId]) ?? 0;
+            $customerBalance = $this->tillCustomers->withId(customerId: $customerId, sellerId: $shopId) ?? 0;
             if ($customerBalance['wallet_balance'] < currencyConverter(amount: $orderTotal)) {
                 return $this->walletBalanceNeededResponse();
             }

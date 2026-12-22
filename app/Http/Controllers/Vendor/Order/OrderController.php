@@ -161,7 +161,7 @@ class OrderController extends BaseController
             $filterWhereIn['order_type'] = $orderTypes;
         }
 
-        $allOrders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: 'all');
+        $allOrders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: 'all', servedBySeller: $vendorId);
         $statusCounts = $this->orderRepo->getStatusCounts(
             filters: $filters,
             whereIn: $filterWhereIn,
@@ -179,12 +179,12 @@ class OrderController extends BaseController
         ];
 
 
-        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: PagedList::sizeOrTheShopsDefault());
+        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: PagedList::sizeOrTheShopsDefault(), servedBySeller: $vendorId);
         $sellers = $this->vendorRepo->getByStatusExcept(status: 'pending', relations: ['shop']);
 
         $customer = "all";
         if (isset($request['customer_id']) && $request['customer_id'] != 'all' && !is_null($request->customer_id) && $request->has('customer_id')) {
-            $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
+            $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']], servedBySeller: auth('seller')->id());
         }
 
         $vendorId = $request['seller_id'];
@@ -397,7 +397,7 @@ class OrderController extends BaseController
             $filters['order_type'] = $orderTypes;
         }
 
-        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop'], dataLimit: 'all');
+        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop'], dataLimit: 'all', servedBySeller: auth('seller')->id());
 
         /** order status count  */
         $status_array = [
@@ -442,7 +442,7 @@ class OrderController extends BaseController
         $seller = $this->vendorRepo->getFirstWhere(['id' => $vendorId]);
         $customer = [];
         if ($request['customer_id'] != 'all' && $request->has('customer_id')) {
-            $customer = $this->customerRepo->getFirstWhere(['id' => $request['customer_id']]);
+            $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']], servedBySeller: auth('seller')->id());
         }
 
         $data = [

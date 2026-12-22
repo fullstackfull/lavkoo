@@ -807,7 +807,7 @@ shadow writer, read switch and per-market money and loyalty settings of GCC-15 (
 `gcc.coupons.percentage_of_the_eligible_total` · the audit chain, step-up, market scope and console grant path of
 GCC-20 · the BNPL capability register, listing both providers and confirming neither ·
 `gcc.seller.customers_served_only`, which is the whole of what `a:780` waits on: a seller's customer lookups answer only the
-customers that shop has served, built and dormant, so the answer here is the switch and not a rewrite.
+customers that shop has served or added, built and dormant, so the answer here is the switch and not a rewrite.
 
 Beside each sits a characterisation test of what the platform does **today**, so an answer can be applied to a
 measured starting point rather than to a guess.

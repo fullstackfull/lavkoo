@@ -2,7 +2,6 @@
 
 namespace App\Services\Pos;
 
-use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Services\CartService;
@@ -29,7 +28,7 @@ final class TillCounter
 {
     public function __construct(
         private readonly ProductRepositoryInterface  $productRepo,
-        private readonly CustomerRepositoryInterface $customerRepo,
+        private readonly TillCustomers               $tillCustomers,
         private readonly CartService                 $cartService,
     ) {
     }
@@ -41,7 +40,7 @@ final class TillCounter
      */
     public function cart(string $cartName, LedgerActor $panel): array
     {
-        $customerCartData = $this->whoseCartThisIs(cartName: $cartName);
+        $customerCartData = $this->whoseCartThisIs(cartName: $cartName, panel: $panel);
 
         $cartItemData = $this->cartService->calculateCartItemsData(
             cartName: $cartName,
@@ -87,11 +86,13 @@ final class TillCounter
      *
      * @return array<string, array<string, mixed>>
      */
-    private function whoseCartThisIs(string $cartName): array
+    private function whoseCartThisIs(string $cartName, LedgerActor $panel): array
     {
+        $shop = $this->tillCustomers->shopOf(panel: $panel);
+
         return $this->cartService->customerOfTheCart(
             cartName: $cartName,
-            customerById: fn (mixed $customerId): mixed => $this->customerRepo->getFirstWhere(params: ['id' => $customerId]),
+            customerById: fn (mixed $customerId): mixed => $this->tillCustomers->withId(customerId: $customerId, sellerId: $shop),
         );
     }
 }

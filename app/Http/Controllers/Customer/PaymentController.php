@@ -11,6 +11,7 @@ use App\Events\OrderEditDuePaymentEvent;
 use App\Services\Address\OrderAddressService;
 use App\Services\Analytics\Analytics;
 use App\Services\Identity\GuestIdentifier;
+use App\Services\Identity\RegisteredCustomer;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
@@ -284,7 +285,7 @@ class PaymentController extends Controller
         $newCustomerRegister = [];
         $shippingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('address_id')])->first();
         if ($request->has('address_id') && $request['address_id'] && $shippingAddress) {
-            if (User::where(['email' => $shippingAddress['email']])->orWhere(['phone' => $shippingAddress['phone']])->first()) {
+            if (RegisteredCustomer::under(email: $shippingAddress['email'], phone: $shippingAddress['phone'])) {
                 return ['status' => 0];
             } else {
                 $newCustomerRegister = [
@@ -301,7 +302,7 @@ class PaymentController extends Controller
 
         $billingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('billing_address_id')])->first();
         if ($request['address_id'] == null && $request->has('billing_address_id') && $request['billing_address_id'] && $billingAddress) {
-            if (User::where(['email' => $billingAddress['email']])->orWhere(['phone' => $billingAddress['phone']])->first()) {
+            if (RegisteredCustomer::under(email: $billingAddress['email'], phone: $billingAddress['phone'])) {
                 return ['status' => 0];
             } else {
                 $newCustomerRegister = [

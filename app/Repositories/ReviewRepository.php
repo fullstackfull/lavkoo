@@ -112,14 +112,15 @@ class ReviewRepository implements ReviewRepositoryInterface
             ->when(isset($filters['customer_id']) && $filters['customer_id'] != 'all', function ($query) use ($filters) {
                 return $query->where('customer_id', $filters['customer_id']);
             })
-            ->when(isset($filters['product_user_id']) && $filters['product_user_id'] != '0', function ($query) use ($filters) {
-                return $query->whereHas('product', function ($query) use ($filters) {
-                    return $query->where('user_id', $filters['product_user_id'])->where('added_by', 'seller');
-                });
-            })
-            ->when(isset($filters['product_user_id']) && $filters['product_user_id'] == '0', function ($query) use ($filters) {
-                return $query->whereHas('product', function ($query) use ($filters) {
-                    return $query->where('added_by', 'admin');
+            ->when(isset($filters['product_user_id']), function ($query) use ($filters) {
+                // A scope of this one query and not a condition beside the others: the search below is a row of alternatives, and whose
+                // products they are has to hold for every one of them.
+                return $query->withGlobalScope('product_user_id', function ($query) use ($filters) {
+                    $query->whereHas('product', function ($query) use ($filters) {
+                        return $filters['product_user_id'] == '0'
+                            ? $query->where('added_by', 'admin')
+                            : $query->where('user_id', $filters['product_user_id'])->where('added_by', 'seller');
+                    });
                 });
             })
             ->when(isset($filters['status']), function ($query) use ($filters) {

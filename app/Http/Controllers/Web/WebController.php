@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Enums\PagedList;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Identity\OneTimeCodeResendInterval;
+use App\Services\Identity\RegisteredCustomer;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
@@ -746,7 +747,7 @@ class WebController extends Controller
 
         if (session('newCustomerRegister')) {
             $newCustomerRegister = session('newCustomerRegister');
-            if (User::where(['email' => $newCustomerRegister['email']])->orWhere(['phone' => $newCustomerRegister['phone']])->first()) {
+            if (RegisteredCustomer::under(email: $newCustomerRegister['email'], phone: $newCustomerRegister['phone'])) {
                 if ($request->ajax()) {
                     return response()->json([
                         'status' => 0,
@@ -930,7 +931,7 @@ class WebController extends Controller
 
         if (session('newCustomerRegister')) {
             $newCustomerRegister = session('newCustomerRegister');
-            if (User::where(['email' => $newCustomerRegister['email']])->orWhere(['phone' => $newCustomerRegister['phone']])->first()) {
+            if (RegisteredCustomer::under(email: $newCustomerRegister['email'], phone: $newCustomerRegister['phone'])) {
                 Toastr::error(translate('Already_registered'));
                 return back();
             }

@@ -108,6 +108,18 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'This programme\'s own rule, and it is the platform\'s coupons it protects: `Admin/Promotion/CouponController::getUpdateView` asks `CouponCountry::isInItsOwnMoney()` before it fills a form whose three figures were typed in one storefront\'s money. A seller\'s coupon is written in the single money their shop sells in, so `Vendor/Coupon/CouponController` has no second currency to lose.',
         "Promotion/CouponController.php::update\tleft only: the_currency_of_this_storefront_is_not_active_so_the_amounts_of_this_coupon_cannot_be_edited" =>
             'The same rule on the write: `Admin/Promotion/CouponController::update` asks `CouponCountry::isInItsOwnMoney()` again, because a form that was already open when the currency was switched off would otherwise save the platform\'s money over the storefront\'s. The vendor\'s twin has one money and nothing to re-read.',
+        "Promotion/CouponController.php::add\tright only: no_customer_found" =>
+            'Which customers a shop may be shown. `Vendor/Coupon/CouponController::add` asks `CouponService::namesACustomerOfTheShop()`, so a '
+            . 'shop\'s coupon names one of its own customers while `gcc.seller.customers_served_only` is on, and somebody else\'s is refused '
+            . 'as an id nobody has. Every customer is the platform\'s own to an operator, so the admin\'s twin has nobody to refuse.',
+        "Promotion/CouponController.php::update\tright only: no_customer_found" =>
+            'The same question on the write of `Vendor/Coupon/CouponController::update`. The customer the coupon already names may stay on it.',
+        "TransactionReportController.php::order_transaction_summary_pdf\tright only: no_customer_found" =>
+            'The same rule on a report, and a line of the document rather than a refusal: `Vendor/TransactionReportController::order_transaction_summary_pdf` '
+            . 'prints the name of the customer it was filtered by, and prints this instead for one the shop may not be shown. The admin\'s '
+            . 'document may name everybody.',
+        "Product/ReviewController.php::exportList\tright only: no_customer_found" =>
+            'The same line in the same place: the sheet of `Vendor/ReviewController::exportList` names the customer its reviews were filtered by.',
     ];
 
     /**

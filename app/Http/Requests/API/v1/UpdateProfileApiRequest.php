@@ -3,6 +3,7 @@
 namespace App\Http\Requests\API\v1;
 
 use App\Models\WithdrawalMethod;
+use App\Rules\OneAccountPerPhone;
 use App\Traits\ResponseHandler;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -38,6 +39,7 @@ class UpdateProfileApiRequest extends FormRequest
                 'required',
                 'string',
                 Rule::unique('users', 'phone')->ignore($userId),
+                new OneAccountPerPhone(exceptAccountId: $userId, message: 'Phone_already_exists'),
             ],
             'email' => [
                 'nullable',

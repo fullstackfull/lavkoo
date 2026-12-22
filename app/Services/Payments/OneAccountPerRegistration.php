@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Models\User;
+use App\Services\Identity\CustomerPhone;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -50,8 +51,8 @@ class OneAccountPerRegistration
      * The one account of this registration: the customer who already exists under the e-mail or the phone, or the one this
      * delivery creates.
      *
-     * @param Closure(): (User|Model|null) $find today's lookup, unchanged
-     * @param Closure(): (User|Model) $create today's insert, unchanged
+     * @param Closure(): (User|Model|null) $find the lookup of the account that is there already
+     * @param Closure(): (User|Model) $create the insert of a new one
      */
     public function registerOnce(?string $email, ?string $phone, Closure $find, Closure $create): User|Model
     {
@@ -118,12 +119,17 @@ class OneAccountPerRegistration
      * the same address to every mail server and the lookup this stands in for compares them in the engine's own
      * case-insensitive collation.
      *
+     * The phone is claimed as the NUMBER it is while the lookup compares numbers, so that two spellings of one number wait on
+     * one key; it is claimed as it was typed while the lookup compares strings, because a claim wider than its lookup would be
+     * lost to an account the lookup then cannot find. A number no market can judge is claimed as it was typed in either case.
+     *
      * @return list<string>
      */
     private function keysOf(?string $email, ?string $phone): array
     {
+        $number = CustomerPhone::isChecked() ? CustomerPhone::canonical($phone) : null;
         $keys = [];
-        foreach (['email' => $email, 'phone' => $phone] as $kind => $value) {
+        foreach (['email' => $email, 'phone' => $number ?? $phone] as $kind => $value) {
             $value = mb_strtolower(trim((string) $value));
 
             if ($value !== '') {

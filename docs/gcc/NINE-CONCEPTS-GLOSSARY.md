@@ -25,7 +25,7 @@ against the tree, so it cannot quietly stop being true.
 | 6 | **Warehouse / Inventory Location** | A place stock physically is | TWO tables, because there are two notions: `warehouses` (the marketplace's own) and `inventory_locations` (the integration's shelves, carrying `storefront_country` and `legal_entity_id` since `2026_12_27_100000_add_market_and_company_to_inventory_locations`) | `App\Services\SalesChannels\Inventory\InventoryLocationMarket`; `App\Services\Marketplace\WarehouseMarkets` derives a `warehouses` row's market from what is on it |
 | 7 | **Fulfillment Provider Account** | One carrier contract | `integration_settings`, unique on (provider, country) — so one carrier code holds one account per country | `App\Services\Fulfillment\ProviderStorefrontCountry` |
 | 8 | **Sales Channel Account** | One marketplace seller account | `sales_channel_accounts`, carrying its own `storefront_country` | `App\Services\SalesChannels\Support\ChannelAccountCountry` |
-| 9 | **Customer Identity** | One person, across all six markets | `users` — and the wallet and loyalty balances are COLUMNS of that row, which is why the customer row is the balance record and GCC-13 keeps it single across markets | `App\Services\Identity\CustomerPhone` and `CustomerEmail` canonicalise it |
+| 9 | **Customer Identity** | One person, across all six markets | `users` — and the wallet and loyalty balances are COLUMNS of that row, which is why the customer row is the balance record and GCC-13 keeps it single across markets | `App\Services\Identity\CustomerPhone` and `CustomerEmail` canonicalise it; the number is also stored in one spelling, `users.canonical_phone` |
 
 ## The ban
 

@@ -5,7 +5,6 @@ namespace App\Services\Pos;
 use App\Contracts\Repositories\AuthorRepositoryInterface;
 use App\Contracts\Repositories\ColorRepositoryInterface;
 use App\Contracts\Repositories\CouponRepositoryInterface;
-use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Enums\LedgerActor;
@@ -42,7 +41,7 @@ final class TillCart
     public function __construct(
         private readonly ProductRepositoryInterface  $productRepo,
         private readonly ColorRepositoryInterface    $colorRepo,
-        private readonly CustomerRepositoryInterface $customerRepo,
+        private readonly TillCustomers               $tillCustomers,
         private readonly CouponRepositoryInterface   $couponRepo,
         private readonly AuthorRepositoryInterface   $authorRepo,
         private readonly PublishingHouseRepositoryInterface $publishingHouseRepo,
@@ -129,7 +128,7 @@ final class TillCart
                     unset($cartData[$key]);
                     $cartData[] = $cartItem;
                     session([$cartId => $cartData]);
-                    $summaryData = array_merge($this->POSService->getSummaryData(), $this->whoseCounterThisIs());
+                    $summaryData = array_merge($this->POSService->getSummaryData(), $this->whoseCounterThisIs(panel: $panel));
                     $cartItems = $this->counter(cartId: $cartId, panel: $panel);
                     return response()->json([
                         'data' => 1,
@@ -709,18 +708,21 @@ final class TillCart
      * it is given, and a name already in use is a held order's goods replaced by this one's. See
      * {@see CartService::aWalkInCounterNameNoHeldCounterHolds()}.
      *
+     * A customer this till may not sell to gets a walk-in's counter too, with the goods still on it: {@see TillCustomers}.
+     *
      * @throws Throwable
      */
     public function changeTheCounterCustomer(Request $request, LedgerActor $panel): JsonResponse
     {
-        $cartId = $request['user_id'] != 0
+        $shop = $this->tillCustomers->shopOf(panel: $panel);
+        $cartId = $request['user_id'] != 0 && $this->tillCustomers->maySellTo(customerId: $request['user_id'], sellerId: $shop)
             ? 'saved-customer-' . $request['user_id']
             : $this->cartService->aWalkInCounterNameNoHeldCounterHolds();
 
         $this->POSService->UpdateSessionWhenCustomerChange(cartId: $cartId);
 
         $cartItems = $this->counter(cartId: $cartId, panel: $panel);
-        $summaryData = array_merge($this->POSService->getSummaryData(), $this->whoseCounterThisIs());
+        $summaryData = array_merge($this->POSService->getSummaryData(), $this->whoseCounterThisIs(panel: $panel));
 
         return response()->json([
             'view' => view(TillViews::customerHeaderOf(panel: $panel), [
@@ -900,10 +902,12 @@ final class TillCart
     }
 
     /** Whose counter it is, from the one customer reader. */
-    private function whoseCounterThisIs(): array
+    private function whoseCounterThisIs(LedgerActor $panel): array
     {
+        $shop = $this->tillCustomers->shopOf(panel: $panel);
+
         return $this->cartService->customerAtTheCounter(
-            customerById: fn (string $customerId): mixed => $this->customerRepo->getFirstWhere(params: ['id' => $customerId]),
+            customerById: fn (string $customerId): mixed => $this->tillCustomers->withId(customerId: $customerId, sellerId: $shop),
         );
     }
 

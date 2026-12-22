@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Customer\Auth;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Models\User;
+use App\Rules\OneAccountPerPhone;
 use App\Services\FirebaseService;
+use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\OAuthCallbackState;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\RecaptchaService;
@@ -274,6 +276,11 @@ class SocialAuthController extends Controller
             return back();
         }
 
+        if (CustomerPhone::takenBy($request['phone'], exceptId: $this->accountThisSignInHasOpened(email: $socialLoginNewCustomer['email'])) !== null) {
+            Toastr::error(OneAccountPerPhone::alreadyRegistered());
+            return back();
+        }
+
         $phoneCheck = $this->customerRepo->getFirstWhere(params: ['phone' => $request['phone']]);
         if ($phoneCheck && $phoneCheck['email'] != base64_decode($request['identity'])) {
             Toastr::error(translate('Phone_Number_Already_Exist'));
@@ -307,6 +314,15 @@ class SocialAuthController extends Controller
             return $this->loginByOTP(request: $request);
         }
         return self::actionCustomerLoginProcess($request, $user, $user['email']);
+    }
+
+    /**
+     * The account the first sending of this form has opened, which holds its own number when the form is sent again. Before that, whoever has
+     * the e-mail address is an earlier customer: the number of that account is taken like anybody's, and the customer connects to it instead.
+     */
+    private function accountThisSignInHasOpened(string $email): ?int
+    {
+        return session()->has('socialLoginEmailRemovedForOldUser') ? $this->customerRepo->getFirstWhere(params: ['email' => $email])?->id : null;
     }
 
     private function getPendingSocialLogin(mixed $identity): ?array

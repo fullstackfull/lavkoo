@@ -239,6 +239,16 @@ class SellerProductOwnershipTest extends TestCase
         $this->assertSame([1, 0, 0], $this->reviewStatuses());
     }
 
+    /** The list is searched by the name of a customer among every customer there is, and answers with reviews: the seller's own (A2-10). */
+    public function test_a_review_list_that_is_searched_by_a_customers_name_holds_the_sellers_own_reviews(): void
+    {
+        DB::table('users')->insert(['id' => 7, 'f_name' => 'Dana', 'l_name' => 'Khalil']);
+
+        $answer = $this->sellerApi('GET', 'shop-product-reviews?limit=50&offset=1&search=Dana')->assertOk();
+
+        $this->assertSame([self::OWN_REVIEW], array_column($answer->json('reviews'), 'id'));
+    }
+
     // ---- helpers ----
 
     private function attempt(string $handler, int $id, ?int $as = self::SELLER): TestResponse

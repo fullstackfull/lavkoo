@@ -12,6 +12,7 @@ use App\Events\ChattingEvent;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\ChattingRequest;
 use App\Services\ChattingService;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Traits\PushNotificationTrait;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -110,7 +111,8 @@ class ChattingController extends BaseController
                 filters: ['seller_id' => $vendorId],
                 whereNotNull: ['user_id', 'seller_id'],
                 relations: ['customer'],
-                dataLimit: 'all'
+                dataLimit: 'all',
+                servedBySeller: $vendorId,
             )->unique('user_id');
 
             if (count($allChattingUsers) > 0) {
@@ -136,7 +138,8 @@ class ChattingController extends BaseController
                     filters: ['seller_id' => $vendorId, 'user_id' => $lastChatUser->id],
                     whereNotNull: ['user_id', 'seller_id'],
                     relations: ['customer'],
-                    dataLimit: 'all'
+                    dataLimit: 'all',
+                    servedBySeller: $vendorId,
                 );
                 return view(Chatting::INDEX[VIEW], [
                     'userType' => $type,
@@ -173,6 +176,7 @@ class ChattingController extends BaseController
             );
             $data = self::getRenderMessagesView(user: $getUser, message: $chattingMessages, type: 'delivery_man');
         } elseif ($request->has(key: 'user_id')) {
+            abort_if(boolean: !$this->mayWriteTo(customerId: $request['user_id']), code: 404);
             $getUser = $this->customerRepo->getFirstWhere(params: ['id' => $request['user_id']]);
             $this->chattingRepo->updateAllWhere(
                 params: ['seller_id' => $vendorId, 'user_id' => $request['user_id']],
@@ -195,7 +199,9 @@ class ChattingController extends BaseController
      */
     public function addVendorMessage(ChattingRequest $request): JsonResponse
     {
+        $isToACustomer = !$request->has(key: 'delivery_man_id') && $request->has(key: 'user_id');
         abort_if(boolean: $request->has(key: 'delivery_man_id') && !$this->getOwnDeliveryMan(id: $request['delivery_man_id']), code: 404);
+        abort_if(boolean: $isToACustomer && !$this->mayWriteTo(customerId: $request['user_id']), code: 404);
         if($request->hasFile('file')){
             foreach ($request->file('file') as $file) {
                 $extension = strtolower($file->getClientOriginalExtension());
@@ -258,6 +264,11 @@ class ChattingController extends BaseController
             $data = self::getRenderMessagesView(user: $customer, message: $chattingMessages, type: 'customer');
         }
         return response()->json($data);
+    }
+
+    private function mayWriteTo(mixed $customerId): bool
+    {
+        return app(CustomersASellerMayServe::class)->mayWriteTo(customerId: $customerId, sellerId: auth('seller')->id());
     }
 
     private function getOwnDeliveryMan(string|int|null $id): ?Model

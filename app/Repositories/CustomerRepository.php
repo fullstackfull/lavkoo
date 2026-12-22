@@ -25,9 +25,13 @@ class CustomerRepository implements CustomerRepositoryInterface
         return $this->user->create($data);
     }
 
-    public function getFirstWhere(array $params, array $relations = []): ?Model
+    /** `$servedBySeller` is the shop whose own screen is asking: somebody else's customer is answered as an id nobody has. */
+    public function getFirstWhere(array $params, array $relations = [], ?int $servedBySeller = null): ?Model
     {
-        return $this->user->with($relations)->where($params)->first();
+        $customers = $this->user->with($relations)->where($params);
+        app(CustomersASellerMayServe::class)->narrow(customers: $customers, sellerId: $servedBySeller);
+
+        return $customers->first();
     }
 
     public function getByIdentity(array $filters = []): ?Model
@@ -155,9 +159,12 @@ class CustomerRepository implements CustomerRepositoryInterface
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($appends);
     }
 
-    public function getListWhereNotIn(array $ids = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
+    public function getListWhereNotIn(array $ids = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null, ?int $servedBySeller = null): Collection|LengthAwarePaginator
     {
-        return $this->user->whereNotIn('id', $ids)->get();
+        $customers = $this->user->whereNotIn('id', $ids);
+        app(CustomersASellerMayServe::class)->narrow(customers: $customers, sellerId: $servedBySeller);
+
+        return $customers->get();
     }
 
     public function update(string $id, array $data): bool
@@ -188,8 +195,8 @@ class CustomerRepository implements CustomerRepositoryInterface
      * The picker list of customers: id and a label, for the admin screens and for a seller's.
      *
      * `$servedBySeller` is the shop whose own screen is asking, and the seller screens are the only callers that pass one. Narrowing a
-     * SELLER's lookup to the customers that shop has served is {@see CustomersASellerMayServe}'s rule and its switch; while that switch is
-     * off, and for every admin caller, this reads the whole table exactly as it always has.
+     * SELLER's lookup to the customers that shop may be shown is {@see CustomersASellerMayServe}'s rule and its switch; while that switch
+     * is off, and for every admin caller, this reads the whole table exactly as it always has.
      */
     public function getCustomerNameList(object $request, array|object|null $skipIds = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $servedBySeller = null): object
     {

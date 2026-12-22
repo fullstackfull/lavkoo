@@ -72,7 +72,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | Whether the audit branch's documents reach `main` at all | 1 |
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
-| 5 | The switch that narrows a seller's customer lookups to the customers that shop has served | 1 |
+| 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
 | | **total** | **93** |
 
 ## Criteria this page maps to no question — 0
@@ -458,7 +458,7 @@ Register section 6.
 - `e:49` — Converting KW points credits only the KW wallet at the KW exchange rate
 - `e:438` — The credit goes to the wallet of the market where it was made
 
-## The switch that narrows a seller's customer lookups to the customers that shop has served — 1
+## The switch that narrows a seller's customer lookups to the customers that shop has served or added — 1
 
 Register section 5.
 

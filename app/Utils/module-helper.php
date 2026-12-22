@@ -10,6 +10,8 @@ use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\Address\OrderAddressService;
 use App\Services\Checkout\OrderRefused;
+use App\Services\Identity\CustomerPhone;
+use App\Services\Identity\RegisteredCustomer;
 use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
@@ -55,6 +57,7 @@ if (!function_exists('digital_payment_place_orders')) {
         $additionalData = json_decode($paymentData['additional_data'], true);
 
         $newCustomer = null;
+        $holder = null;
         $newCustomerInfo = $additionalData['new_customer_info'] ?? null;
 
         if ($newCustomerInfo) {
@@ -62,11 +65,11 @@ if (!function_exists('digital_payment_place_orders')) {
             // every transaction of the settlement, so two deliveries of one callback both missed the lookup and both
             // inserted: the orders of a payment were already single (App\Services\Payments\OneOrderPerPayment, claimed
             // inside the order's transaction) while the customer was still double. The claim is dormant until its own
-            // migration has run, and both closures below are the lookup and the insert exactly as they stood.
+            // migration has run.
             $newCustomer = app(OneAccountPerRegistration::class)->registerOnce(
                 email: $newCustomerInfo['email'] ?? null,
                 phone: $newCustomerInfo['phone'] ?? null,
-                find: static fn () => User::where(['email' => $newCustomerInfo['email']])->orWhere(['phone' => $newCustomerInfo['phone']])->first(),
+                find: static fn () => RegisteredCustomer::under(email: $newCustomerInfo['email'], phone: $newCustomerInfo['phone']),
                 create: static fn () => User::create([
                     'name' => $newCustomerInfo['name'],
                     'f_name' => $newCustomerInfo['name'],
@@ -79,7 +82,12 @@ if (!function_exists('digital_payment_place_orders')) {
                 ]),
             );
 
-            if ($additionalData['is_guest']) {
+            // An account that was there before this payment receives the order and nothing else. A number typed at a checkout does not prove whose
+            // it is, so the typed address does not join the account's address book, and what is written about the order goes to the e-mail address
+            // the ACCOUNT holds. Nobody is signed in by a settlement, whichever of the two it is.
+            $holder = CustomerPhone::isChecked() && !$newCustomer->wasRecentlyCreated ? $newCustomer : null;
+
+            if ($additionalData['is_guest'] && $holder === null) {
                 foreach ([$additionalData['address_id'] ?? null, $additionalData['billing_address_id'] ?? null] as $guestAddressId) {
                     ShippingAddress::where(['customer_id' => $additionalData['customer_id'], 'is_guest' => 1, 'id' => $guestAddressId])
                         ->update(['customer_id' => $newCustomer['id'], 'is_guest' => 0]);
@@ -124,11 +132,13 @@ if (!function_exists('digital_payment_place_orders')) {
             billingAddressId: $additionalData['billing_address_id'] ?? null,
             newCustomer: $newCustomer,
         );
-        $settlement->run(function () use ($additionalData, $paymentData, $newCustomer, $customerId, $isGuestInOrder, $requestObj) {
+        $settlement->run(function () use ($additionalData, $paymentData, $newCustomer, $holder, $customerId, $isGuestInOrder, $requestObj) {
             $orderIds = OrderManager::generateOrder(data: [
-                'is_guest' => $isGuestInOrder ? 1 : 0,
+                'is_guest' => $isGuestInOrder && $holder === null ? 1 : 0,
                 'guest_id' => $isGuestInOrder ? $customerId : null,
-                'customer_id' => $customerId,
+                // Somebody who asked for an account while paying was a guest, so the payment names them by a GUEST id. That id is never looked up
+                // among the customers, where the same number is another person's account: the new customer is named below.
+                'customer_id' => $newCustomer === null ? $customerId : $holder?->getKey(),
                 'order_status' => 'confirmed',
                 'payment_method' => $paymentData['payment_method'],
                 'payment_status' => 'paid',

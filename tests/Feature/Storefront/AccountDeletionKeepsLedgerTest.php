@@ -17,6 +17,7 @@ use App\Services\CustomerAccountDeletionGuardService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\AddsTheCustomerColumns;
 use Tests\Support\BuildsApiAddressSchema;
 use Tests\Support\BuildsWalletAndVendorLedgerSchema;
 use Tests\Support\RestoresLanguageFiles;
@@ -48,6 +49,7 @@ use Tests\TestCase;
  */
 class AccountDeletionKeepsLedgerTest extends TestCase
 {
+    use AddsTheCustomerColumns;
     use BuildsApiAddressSchema;
     use BuildsWalletAndVendorLedgerSchema;
     use RestoresLanguageFiles;
@@ -340,6 +342,19 @@ class AccountDeletionKeepsLedgerTest extends TestCase
         $this->websiteDeletes($customer)->assertRedirect(route('home'));
 
         $this->assertTheAccountIsClosed($customer);
+    }
+
+    /** The number of a customer is kept twice, as they typed it and in its one spelling, and a closed account keeps neither (A2-06). */
+    public function test_the_canonical_number_of_a_closed_account_is_gone_as_the_typed_one_is(): void
+    {
+        $this->addTheCustomerColumns();
+        $customer = $this->customerHolding(walletBalance: 120.5, loyaltyPoints: 0.0);
+        $this->assertDatabaseHas('users', ['id' => $customer->id, 'phone' => '0551234567', 'canonical_phone' => '+966551234567']);
+
+        $this->appDeletes($customer)->assertOk();
+
+        $this->assertTheAccountIsClosed($customer);
+        $this->assertDatabaseHas('users', ['id' => $customer->id, 'canonical_phone' => null]);
     }
 
     public function test_the_wallet_and_loyalty_rows_of_a_customer_who_held_no_balance_survive_the_closure_and_stay_readable(): void

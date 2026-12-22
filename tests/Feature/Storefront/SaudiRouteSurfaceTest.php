@@ -95,8 +95,9 @@ class SaudiRouteSurfaceTest extends TestCase
      * Every route this branch adds, written out one by one. A prefix match would let a lane add anything under a folder it had already
      * opened, so each is named and the whole set is compared, which is what makes an undeclared one fail.
      *
-     * ELEVEN, and all eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
-     * alone. Two addresses for each of five functions and one for the sixth, grouped below by the function they serve. Each is a read and
+     * TWELVE. Eleven of them are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
+     * alone, and the twelfth is the panel till's question about one customer. The eleven are two addresses for each of five functions and
+     * one for the sixth, grouped below by the function they serve. Each is a read and
      * a write of one subject, behind its own capability key, its own `platform_admin_level:2` and its own step-up: a support assignment, a
      * stock review that writes no stock, an alert acknowledgement that silences nothing, a market note that changes no setting, three
      * named operational settings, and the platform's decision about a shop's delegated tasks, which grants no permission.
@@ -125,6 +126,9 @@ class SaudiRouteSurfaceTest extends TestCase
         // L2-6, the platform's decision about a shop's DELEGATED tasks. It grants no permission.
         'GET api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.view',
         'POST api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.decide',
+        // A2-10, the panel's till finds a customer by the full number they give. It answers nobody while a shop is not held to its own
+        // customers (`GCC_SELLER_CUSTOMERS_SERVED_ONLY`), because the till's own list has everybody then.
+        'GET vendor/pos/customer-by-number | vendor.pos.customer-by-number',
     ];
 
     /**
