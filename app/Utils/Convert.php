@@ -4,6 +4,7 @@ namespace App\Utils;
 
 use App\Models\Currency;
 use App\Services\Payments\WhatAPaymentIsWorth;
+use App\Services\Storefront\StorefrontCurrency;
 
 class Convert
 {
@@ -69,16 +70,45 @@ class Convert
      */
     public static function default($amount): float|int
     {
-        $currency_model = getWebConfig(name: 'currency_model');
-        if ($currency_model == 'multi_currency') {
-            $default = Currency::find(getWebConfig(name: 'system_default_currency'));
+        $default = Currency::find(getWebConfig(name: 'system_default_currency'));
+
+        if (getWebConfig(name: 'currency_model') == 'multi_currency') {
             $usd = Currency::where('code', 'USD')->first()->exchange_rate ?? 1;
             $rate = $default['exchange_rate'] / $usd;
             $value = floatval($amount) * floatval($rate);
         } else {
             $value = floatval($amount);
         }
-        return round($value, 2);
+
+        return round($value, self::defaultCurrencyDecimals(currency: $default));
+    }
+
+    /**
+     * How many decimals a figure converted INTO the platform's default currency keeps: that currency's own decimals, and never fewer
+     * than the two this has always kept (`axis-d:146`).
+     *
+     * This function fed a `round($value, 2)` in both currency models, and the figures it feeds are money a caller then WRITES -- the
+     * loyalty credit above all. On a platform whose default currency is the riyal that round loses nothing, because the riyal has two
+     * decimals and `max(2, 2)` is 2, so every Saudi figure is the figure it was, to the byte. On one whose default currency is the
+     * dinar, the rial or the Bahraini dinar it was losing the THIRD decimal -- a tenth of a fils on every unit -- and ISO 4217 gives
+     * all three of those currencies three decimals, which is the owner's own rule that each currency's minor unit and decimals are
+     * respected.
+     *
+     * The decimals are read from `gcc.storefronts.currency.decimals`, by the same `decimalsOf()` the commission figure asks, so one
+     * table answers this question for the whole platform. The currency ROW is the one `default()` already had to load for its rate, so
+     * this costs no query where the conversion runs; in the single-currency model it costs the one primary-key read that model did not
+     * make before, and that is the price of the figure being right in a three-decimal market.
+     *
+     * The floor of two is deliberate and not a default: a currency the configuration names no decimals for keeps what the platform has
+     * always kept, so a market nobody has configured cannot quietly shorten a money figure.
+     */
+    private static function defaultCurrencyDecimals(?Currency $currency): int
+    {
+        $code = $currency?->code;
+
+        return is_string($code) && trim($code) !== ''
+            ? max(2, app(StorefrontCurrency::class)->decimalsOf(currencyCode: trim($code)))
+            : 2;
     }
 
     public static function bdtTousd($amount): float|int

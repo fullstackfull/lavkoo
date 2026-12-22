@@ -1268,6 +1268,46 @@ record now knows those two lines are sums across currencies while every figure p
 six keys. Two of them already come from a service (`$report['payments']`), which is where a shared fix would start. Same defect, same
 decision, five surfaces open.
 
+### axis-d:146's last clause — how many decimals a figure converted into the default currency keeps
+
+**The option taken: THE DEFAULT CURRENCY'S OWN DECIMALS, never fewer than two.** `Convert::default()` ended in `round($value, 2)` in
+both currency models, and `axis-d:146` names it as the one function left in that criterion: the commission half was fixed when
+`Helpers::seller_sales_commission()` learned to round to the decimals of the currency an order is priced in, and the order and wallet
+halves were already proved. This is the same rule applied to the same kind of figure by the same reader, `StorefrontCurrency::decimalsOf()`,
+so one table answers the question for the whole platform.
+
+**The option refused, and why: LEAVING IT AT TWO AND CALLING IT A DISPLAY ROUNDING.** It is not a display. The figures `Convert::default()`
+produces are money a caller then WRITES -- the loyalty credit above all -- and ISO 4217 gives the Kuwaiti dinar, the Bahraini dinar and the
+Omani rial three decimals. On such a platform the function discarded the third decimal of every amount it converted: a tenth of a fils per
+unit, silently, on a write. The owner's own reference principle is that each currency's minor unit and decimals are respected, so the
+refused option contradicts a principle already settled rather than a preference.
+
+**WHAT THIS IS NOT, and the distinction is the whole of why it is inside the delegation.** It is NOT open financial decision 1, *what a
+loyalty point is worth* (`OPEN-FINANCIAL-DECISIONS.md` section 1), which stays the owner's and is untouched here. How many decimals a
+conversion keeps and what a point buys are two questions: the first is arithmetic on a figure whose rate is already given, the second is a
+promise to a customer. The tracker's own sentence tied them together because the loyalty credit is the biggest caller of this function;
+reading them apart is what let the arithmetic half close.
+
+**What changes in behaviour.** On a platform whose default currency is the riyal -- which is every platform this programme has -- NOTHING
+changes, to the byte: the riyal has two decimals, `max(2, 2)` is 2, and the test asserts the figure with a third decimal in it comes back
+exactly as `round(x, 2)` would have given it. On a platform whose default currency has three decimals the third decimal survives. A
+currency the configuration names no decimals for keeps the two this has always kept, so an unconfigured market cannot quietly shorten a
+money figure, and the floor of two holds even where a configuration names fewer.
+
+**How to reverse it.** There is no setting to turn, because there is nothing to turn off on today's platform: the change is `round($value,
+2)` becoming `round($value, max(2, $decimalsOfTheDefaultCurrency))`, and on two-decimal money those are the same expression. To reverse it
+in full, put the literal 2 back in `Convert::default()` and delete `defaultCurrencyDecimals()`; nothing is written, no column is added, no
+stored figure is touched, and no caller's signature changes. The decimals table itself is `gcc.storefronts.currency.decimals`, which is the
+same list the commission figure and the three-decimal gateway guard already read.
+
+**The cost it adds, stated rather than hidden.** In the multi-currency model the default currency's row was already loaded for its rate, so
+this costs no query. In the single-currency model it costs the one primary-key read that model did not make before. That is the price of
+the figure being right in a three-decimal market, and it is paid once per conversion rather than per amount.
+
+**The proof.** `App\Utils\Convert::default()` and its new `defaultCurrencyDecimals()`.
+`Tests\Feature\Money\AConvertedFigureKeepsItsCurrencysDecimalsTest`, 8 cases on a two-table world, no settings cache and no HTTP, plus the three figures that MOVED in `Tests\Feature\Wallet\WalletCurrencyConsistencyTest`, which is where the change is visible on a real checkout: a 10.01 dollar order shown in Kuwaiti dinars at 0.307 is 3.073 and not 3.07, in Bahraini dinars at 0.376 is 3.764 and not 3.76, in Omani rials at 0.3845 is 3.849 and not 3.85. The riyal row of that same provider (37.54) and the dollar row (10.01) do NOT move, which is the measurement that says a Saudi platform sees what it saw, and the wallet DEBIT it asserts is 10.01 USD in all five either way. Teeth,
+each applied and restored: putting the literal 2 back -> 2 red; removing the floor of two -> 1 red.
+
 ### Owner-register decision §3.19 — whose coupon a `first_order` coupon is, when one write path left the column unanswered
 
 **The option taken: (أ), THE WRITE PATHS ANSWER THE COLUMN WITH 0** — the register's own recommendation
