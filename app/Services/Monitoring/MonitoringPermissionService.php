@@ -2,6 +2,8 @@
 
 namespace App\Services\Monitoring;
 
+use App\Services\Staff\StaffModuleAccess;
+
 /**
  * Who may see what inside Monitoring.
  *
@@ -83,29 +85,21 @@ class MonitoringPermissionService
         'monitoring.settings' => self::SETTINGS,
     ];
 
+    public function __construct(private readonly StaffModuleAccess $access)
+    {
+    }
+
+    /**
+     * The master admin (role 1) keeps full access, consistent with the rest of the panel. The server belongs
+     * to no country, so an employee whose countries name roles of their own (g:254) needs the
+     * capability in every one of them.
+     */
     public function can(string $capability): bool
     {
-        $admin = auth('admin')->user();
-        if (!$admin) {
-            return false;
-        }
-
-        // Master admin (role 1) keeps full access, consistent with the rest of the panel.
-        if ((int) ($admin->admin_role_id ?? 0) === 1) {
-            return true;
-        }
-
-        $granted = $this->grantedKeys($admin);
-
-        if (in_array($capability, $granted, true)) {
-            return true;
-        }
-
-        if (in_array(self::MODULE, $granted, true)) {
-            return in_array($capability, self::IMPLIED_BY_MODULE, true);
-        }
-
-        return false;
+        return $this->access->everywhere(
+            admin: auth('admin')->user(),
+            permissions: [static fn (array $granted): bool => self::roleHolds(capability: $capability, granted: $granted)],
+        );
     }
 
     public function canView(): bool
@@ -194,26 +188,16 @@ class MonitoringPermissionService
         ];
     }
 
-    /** @return array<int, string> */
-    private function grantedKeys(object $admin): array
+    /**
+     * Whether one role holds a capability: by its name in either spelling, or through the module.
+     *
+     * @param list<string> $granted
+     */
+    private static function roleHolds(string $capability, array $granted): bool
     {
-        $access = $admin->role->module_access ?? null;
-        if (is_string($access)) {
-            $decoded = json_decode($access, true);
-            $access = is_array($decoded) ? $decoded : [];
-        }
-        if (!is_array($access)) {
-            return [];
-        }
+        $keys = array_map(static fn (string $entry): string => self::ALIASES[$entry] ?? $entry, $granted);
 
-        $keys = [];
-        foreach ($access as $entry) {
-            if (!is_string($entry)) {
-                continue;
-            }
-            $keys[] = self::ALIASES[$entry] ?? $entry;
-        }
-
-        return $keys;
+        return in_array($capability, $keys, true)
+            || (in_array(self::MODULE, $keys, true) && in_array($capability, self::IMPLIED_BY_MODULE, true));
     }
 }

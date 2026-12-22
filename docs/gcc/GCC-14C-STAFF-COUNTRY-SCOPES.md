@@ -27,7 +27,7 @@ layer is a layer of its own rather than a consequence of the query layer.
 
 | # | Layer | The rule | Built by | Measured in |
 |---|-------|----------|----------|-------------|
-| 1 | **Backend authorization** | The existing role and module authorization stays, unchanged and FIRST; the country scope is an additional data and action scope that runs *after* the admin sign-in check and after the route's `module:` permission, never instead of either. An employee without the screen's permission is refused before the scope looks at any row. | GCC-14 (`docs/gcc/DECISIONS.md`); G-01, G-V2 | `StaffProductIdRoutesTest` and `StaffOrderRoutesTest` (the middleware order on every covered route, and the refusal before any row is read); `AdminRouteAuthenticationTest` (the admin guard on every admin route, and the sign-in throttle) |
+| 1 | **Backend authorization** | The existing role and module authorization stays, unchanged and FIRST; the country scope is an additional data and action scope that runs *after* the admin sign-in check and after the route's `module:` permission, never instead of either. An employee without the screen's permission is refused before the scope looks at any row. A row may name a role for its country (`gcc.staff.country_roles`, off as it ships): it is asked after the employee's own role and only takes away. | GCC-14 (`docs/gcc/DECISIONS.md`); G-01, G-V2 | `StaffProductIdRoutesTest` and `StaffOrderRoutesTest` (the middleware order on every covered route, and the refusal before any row is read); `AdminRouteAuthenticationTest` (the admin guard on every admin route, and the sign-in throttle) |
 | 2 | **API** | The panel's API consumer is the **platform admin API** (GCC-20), which reads the same scope rather than a second copy of it: a restricted employee is answered their own countries, their own orders and their own lines of the audit trail. The customer API is narrowed by the STOREFRONT of the request and not by an employee's countries, which is a different mechanism (axis B); the seller API staff (v2, v3) are **out** and are listed as out in the survey below, with the rule that would apply. | GCC-20; G-09 | the platform admin API's own tests under `tests/Feature/PlatformAdmin`; the section *The platform admin API is a consumer of the staff scope* below |
 | 3 | **Queries** | Every admin query over a row that belongs to a market carries the employee's countries as a condition, applied by one scope middleware per area rather than per controller: products, orders, promotions, marketplace, integrations, coupons, gateway settings, shipping and governance each have one (`App\Http\Middleware\Scope*ToStaffCountries`). A row that belongs to no market is not narrowed, and that is a recorded answer rather than an omission. | slices 1 to 6 of this document | the `tests/Feature/StaffScope` suite; the three surveys below, each with a scanner that fails the build for a route nobody has classified |
 | 4 | **Exports** | An export is a query and is narrowed by the same condition as the screen it exports, because an export that widened a scoped list would be the scope's simplest bypass. Every export route of the panel is classified. | slices 1 to 6 | `StaffExportRouteInventoryTest` over `Tests\Support\StaffExportInventory`; `StaffReportScreensTest`, `StaffPeopleScreensTest` (the export beside each screen) |
@@ -53,6 +53,12 @@ an employee a country.
   countries only in the layout of every admin page, the screens of customers, delivery men and vendors, the dashboard and the reports.
 - **On, and either is missing** (a migration has not run): the switch acts as off. Nothing mentions the missing table or column and nothing answers HTTP 500.
 
+A second switch, `gcc.staff.country_roles` (env `GCC_STAFF_COUNTRY_ROLES`, default `false`), needs the first. Off, no role on a row is asked. On:
+
+- a list keeps the countries whose role holds the module of its screen, and a record is judged by the role of its country, in every shop of that country;
+- a screen of no country, the customer pickers included, needs the role of every country in force; deals and banners follow their markets once they have some;
+- the customer filter of a list names the customers of the rows that list shows, and the approvals inbox shows what the role of the request's country may answer.
+
 The switch does **not** depend on `gcc.storefronts.enabled`: the staff scope narrows what an employee sees in the panel, whether or not a storefront of that country
 is open yet (a country's catalogue is prepared before its storefront opens, GCC-14a). While storefronts are off nothing offers a country when a product is added, so
 what a restricted employee can add is covered in the table of the add form below.
@@ -63,7 +69,7 @@ the next request of the same process, a queue worker and a console command start
 
 ## Who is restricted
 
-The scope of an employee is made of the rows of `admin_country_scopes` (`admin_id`, `country`, unique pair).
+The scope of an employee is made of the rows of `admin_country_scopes` (`admin_id`, `country`, unique pair). A row may name a role (`admin_role_id`): empty is the employee's own, and a role that is switched off or gone allows nothing in that country.
 
 | Employee | Rows | Scope |
 |---|---|---|
@@ -82,13 +88,16 @@ only narrow an employee, never widen them. An employee is an employee even when 
 No HTTP route creates, widens or reads the table (a test reads the routes, the controllers, the modules and the views for it). Only an operator on the server can:
 
 ```
-php artisan gcc:staff-country:assign {admin_id} {countries}        e.g. 4 SA,KW   adds the countries named; running it again changes nothing; needs --granted-by={admin id} --reason="..."
+php artisan gcc:staff-country:assign {admin_id} {countries}        e.g. 4 SA,KW   adds the countries named; running it again changes nothing; needs --granted-by={admin id} --reason="..."; --role={role id} names the role there
+php artisan gcc:staff-country:role {admin_id} {countries} --role={id} | --none   changes or empties the role of countries already held; needs --granted-by={admin id} --reason="..."
 php artisan gcc:staff-country:revoke {admin_id} {countries}        takes the countries named back; needs --revoked-by={admin id} --reason="..."
 php artisan gcc:staff-country:revoke {admin_id} --all              takes every country back: the employee is unrestricted again
 php artisan gcc:staff-country:list [admin_id]                      read only; says what is stored, what it comes to, and whether it is enforced
 ```
 
 - Codes are checked against `gcc.storefronts.countries` (case does not matter: `kw` is stored as `KW`). One unknown code refuses the whole command and writes nothing.
+- A role wider than the employee's own, the master role, and a missing or switched-off role are refused, and so is changing by `assign` the role of a country already held. Exchanging or emptying
+  a role waits for a second person where the second approver is switched on for staff countries.
 - `assign` refuses an admin that does not exist and the master admin. It says when `GCC_STAFF_COUNTRY_SCOPES` is off that nothing is enforced yet.
 - **`revoke` refuses to take back the last country**, because an employee with none is unrestricted: taking the last one back would widen them silently. `--all` says
   that is what the operator means. A damaged row stays (it keeps the employee restricted) until `--all`.
@@ -1449,7 +1458,7 @@ already inside really are inside, the six payout routes among them.
 | **Customers** | One identity across countries (GCC-13): a customer belongs to no country. What belongs to a country is their orders, wallets and addresses, which follow the rule above; a customer's list is not narrowed. Done in slice 3 for what a customer's screens say about orders; the wallet and loyalty reports carry no order and no country (open decisions). |
 | **Reports and the dashboard** | Done in slice 3: every figure counts the orders of the employee's countries, and what cannot be split (a wallet) is hidden or unavailable (above). |
 | **The vendor panel and seller API staff** | A different principal, with their own staff tables. Sellers have no markets yet (a seller product takes the default of the table), so there is nothing to scope until they do. |
-| **Legal entities** | GCC-14 asks for scopes by country **and entity**. Entities have no table yet; an entity scope is a second dimension beside the country and needs its own decision. |
+| **Legal entities** | GCC-14 asks for scopes by country **and entity**. `legal_entities` has one row per country, so the country scope is the company scope while `legal_entities.country` is unique (DECISIONS.md, `g:255`). |
 | **The platform admin (GCC-20)** | A separate principal with its own tables. **Owner decision recorded and built: a platform admin's grant country list is intersected with the staff scope**, so that an employee who holds both never sees more than the narrower of the two: see the next section. |
 
 ## The platform admin API is a consumer of the staff scope (GCC-20)

@@ -5,6 +5,7 @@ namespace App\Services\Staff;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\RefundRequest;
+use App\Services\AdvancedSearchPermissionFilter;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,9 @@ use Illuminate\Support\Facades\DB;
  * `recent_searches` holding what the employee's browser posted when they last clicked a hit -- so a hit saved BEFORE the employee was
  * restricted would otherwise keep naming, titling and linking another market's order for as long as the row lives (G-06, decision 17).
  * Filtering it can only ever narrow: a recent hit is kept when the search that produced it would produce it today, and dropped otherwise.
+ *
+ * The countries are the ones whose role may read the KIND of hit (g:254): the search sits on a route of no module and finds orders, refunds
+ * and products alike, so an employee who works with the orders of Kuwait and the reports of Saudi Arabia finds no Saudi order in it.
  */
 final class StaffSearchHits
 {
@@ -37,6 +41,16 @@ final class StaffSearchHits
         'refund_requests' => RefundRequest::class,
     ];
 
+    public function __construct(private readonly StaffModuleAccess $access)
+    {
+    }
+
+    /** Whether a kind of hit is a row of a market, which this class narrows, and not a page, a person or a coupon. */
+    public static function belongsToAMarket(string $type): bool
+    {
+        return isset(self::MARKET_OWNING_KINDS[$type]);
+    }
+
     /**
      * @param Collection<int, Model> $hits the models a search found in one table
      * @param list<string>|null $countries the employee's countries, or null when they are not restricted
@@ -44,18 +58,19 @@ final class StaffSearchHits
      */
     public function keep(Collection $hits, string $model, ?array $countries): Collection
     {
-        if ($countries === null || $hits->isEmpty()) {
+        $type = array_search($model, self::MARKET_OWNING_KINDS, true);
+        if ($countries === null || $type === false || $hits->isEmpty()) {
             return $hits;
         }
 
+        $countries = $this->countriesThatMayRead(type: $type, countries: $countries);
         $visible = match ($model) {
             Order::class => $this->visibleOrders(ids: $hits->pluck('id')->all(), countries: $countries),
             RefundRequest::class => $this->visibleRefunds(ids: $hits->pluck('id')->all(), countries: $countries),
             Product::class => $this->productsOf(ids: $hits->pluck('id')->all(), countries: $countries),
-            default => null,
         };
 
-        return $visible === null ? $hits : $hits->filter(static fn (Model $hit): bool => in_array((int) $hit->getKey(), $visible, true))->values();
+        return $hits->filter(static fn (Model $hit): bool => in_array((int) $hit->getKey(), $visible, true))->values();
     }
 
     /**
@@ -85,9 +100,10 @@ final class StaffSearchHits
                 continue;
             }
 
+            $ofTheKind = $this->countriesThatMayRead(type: (string) $type, countries: $countries);
             $kept = array_values(array_filter(
                 $items,
-                fn (mixed $item): bool => $this->recentHitIsVisible(type: (string) $type, item: $item, countries: $countries),
+                fn (mixed $item): bool => $this->recentHitIsVisible(type: (string) $type, item: $item, countries: $ofTheKind),
             ));
 
             if ($kept === []) {
@@ -100,6 +116,19 @@ final class StaffSearchHits
         }
 
         return $grouped;
+    }
+
+    /**
+     * @param list<string> $countries
+     * @return list<string>
+     */
+    private function countriesThatMayRead(string $type, array $countries): array
+    {
+        return $this->access->countriesHolding(
+            admin: auth('admin')->user(),
+            countries: $countries,
+            permissions: [(string) AdvancedSearchPermissionFilter::moduleOfType(type: $type)],
+        );
     }
 
     private function recentHitIsVisible(string $type, mixed $item, array $countries): bool

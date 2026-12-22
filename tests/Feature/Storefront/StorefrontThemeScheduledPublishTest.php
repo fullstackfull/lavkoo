@@ -153,7 +153,7 @@ class StorefrontThemeScheduledPublishTest extends TestCase
     /** An admin whose role holds the theme module, so that it may edit themes, and was never granted theme_publish. */
     private function adminWhoMayNotPublish(): Admin
     {
-        $role = (new AdminRole())->forceFill(['module_access' => json_encode(['themes_and_addons'])]);
+        $role = (new AdminRole())->forceFill(['module_access' => json_encode(['themes_and_addons']), 'status' => 1]);
 
         return (new Admin())->forceFill(['id' => self::ADMIN_ID, 'name' => 'Theme editor', 'admin_role_id' => 2])->setRelation('role', $role);
     }

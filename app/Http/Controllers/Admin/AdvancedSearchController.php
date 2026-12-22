@@ -71,7 +71,7 @@ class AdvancedSearchController extends BaseController
         // stored row, so one saved before the employee was restricted would otherwise keep naming another market's order (G-06).
         $finalData = app(StaffSearchHits::class)->keepRecent(
             grouped: $this->permissionFilter->filterByPermission(grouped: $this->advancedSearchService->getSortRecentSearchByType($recentSearches)),
-            countries: app(StaffCountryScope::class)->countriesOf(admin: auth('admin')->user()),
+            countries: app(StaffCountryScope::class)->countriesHeldBy(admin: auth('admin')->user()),
         );
         return response()->json([
             'keyword' => $keyword,

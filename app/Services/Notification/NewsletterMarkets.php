@@ -207,13 +207,15 @@ final class NewsletterMarkets
      * The markets this request's subscriber reads are narrowed to, or null when nothing bound any: a storefront page, a queue, a console
      * command, and every screen while the mechanism is dormant.
      *
+     * An operator who may reach no market is bound to an empty list, which reads no subscriber: it is not the same answer as null.
+     *
      * @return list<string>|null
      */
     public function boundMarkets(): ?array
     {
         $markets = request()->attributes->get(self::REQUEST_ATTRIBUTE);
 
-        return is_array($markets) && $markets !== [] ? array_values($markets) : null;
+        return is_array($markets) ? array_values($markets) : null;
     }
 
     /** Forgets what was read about the schema, for a test that adds the column after something has already asked. */

@@ -5,6 +5,7 @@ namespace App\Services\SalesChannels\Listings;
 use App\Models\Admin;
 use App\Models\ChannelListingDraft;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
+use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -94,22 +95,19 @@ class RegulatedProductGate
         return $account === null ? null : app(ChannelAccountCountry::class)->of($account);
     }
 
-    /** May this admin record a clearance? Their role has to carry the module; an id that is not an admin's never may. */
-    public function mayRecordClearance(?int $adminId): bool
+    /**
+     * May this admin record a clearance? Their role has to carry the module; an id that is not an admin's never may.
+     *
+     * The clearance is for one market's listing, so a role that belongs to one country of theirs (g:254) is asked for that market. A listing
+     * whose account names no market needs the module in every country of theirs.
+     */
+    public function mayRecordClearance(?int $adminId, ?string $market = null): bool
     {
         if ($adminId === null || $adminId < 1 || !Schema::hasTable('admins')) {
             return false;
         }
-        $admin = Admin::with('role')->find($adminId);
-        if ($admin === null) {
-            return false;
-        }
-        if ((int) $admin->admin_role_id === 1) {
-            return true;
-        }
-        $role = $admin->role;
 
-        return (int) ($role->status ?? 0) === 1 && in_array(self::MODULE, (array) json_decode((string) ($role->module_access ?? ''), true), true);
+        return app(StaffModuleAccess::class)->inCountry(admin: Admin::with('role')->find($adminId), country: $market === null ? null : StorefrontCountry::of($market), permissions: [self::MODULE]);
     }
 
     /**

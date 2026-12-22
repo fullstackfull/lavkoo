@@ -234,7 +234,7 @@ class AdvanceSearch
     private function staffCountries(): ?array
     {
         if (!$this->staffCountriesAreKnown) {
-            $this->staffCountries = $this->type === 'admin' ? app(StaffCountryScope::class)->countriesOf(admin: auth('admin')->user()) : null;
+            $this->staffCountries = $this->type === 'admin' ? app(StaffCountryScope::class)->countriesHeldBy(admin: auth('admin')->user()) : null;
             $this->staffCountriesAreKnown = true;
         }
 

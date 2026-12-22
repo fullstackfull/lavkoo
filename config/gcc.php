@@ -36,6 +36,29 @@ return [
         'off_is_one_market' => filter_var(env('GCC_STAFF_OFF_IS_ONE_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 
         /*
+        | Letting a country row of an employee carry a ROLE of its own (GCC-14, g:254).
+        |
+        | Off by default: a row says WHERE an employee works and the one role on the employee says WHAT they may do, in every country of
+        | theirs alike, exactly as today. A role saved on a row is then a note nobody reads, and not one extra query is made.
+        |
+        | With it on, and only for an employee `country_scopes` restricts (or `off_is_one_market` narrows) who holds at least one row that
+        | names a role, that row ONLY TAKES AWAY. In its country the employee may do what their own role AND the role of the row both allow;
+        | a row that names none is the employee's own role. So nothing written on a row can hand out a permission, and the console command
+        | that writes it asks for no password because it cannot be used to widen anybody:
+        |
+        |   - a screen that covers several countries shows the countries whose role holds its module, and no others;
+        |   - a record is judged by the role of ITS country, through the same finders the country scope uses;
+        |   - a screen that belongs to no country, and a record whose country cannot be told, open only when the role of EVERY country in
+        |     force holds the module. An employee whose rows have all ended keeps what they have today: their own role decides these screens,
+        |     and the screens of a market stay closed to them.
+        |
+        | A role that is switched off, or no longer there, grants nothing in the countries whose rows name it. The master admin is never
+        | restricted, by a row or by the role on it. Assign with `gcc:staff-country:assign --role=`, change or empty with
+        | `gcc:staff-country:role`. To reverse, set it back to false: the rows keep their roles and stop being asked.
+        */
+        'country_roles' => filter_var(env('GCC_STAFF_COUNTRY_ROLES', false), FILTER_VALIDATE_BOOLEAN),
+
+        /*
         | Asking an employee to prove who they are again before an action that changes who may do what (G-14).
         |
         | Off by default: the panel's sensitive actions are carried out on the strength of the session, exactly as they are today. With it

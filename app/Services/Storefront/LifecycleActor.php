@@ -17,8 +17,8 @@ use RuntimeException;
  *
  * So this is the one place that answers both questions, for the screens and for the command, because a rule in two places is a rule that
  * can disagree with itself. The permission is asked through `StorefrontPermissionService`, which reads the panel's own role access through
- * `Helpers::module_permission_check` -- the console signs the named employee in on the admin guard first, so the rule it meets is
- * literally the panel's and not a second implementation of it.
+ * `StaffModuleAccess` -- the console signs the named employee in on the admin guard first, so the rule it meets is literally the panel's and
+ * not a second implementation of it.
  *
  * **It ships OFF** (`gcc.storefronts.lifecycle.console_requires_an_employee`). With the switch closed the command behaves exactly as it
  * does today: the typed `--by` is the person recorded and no role is asked for. That is deliberate and it is the owner's to open, because
@@ -52,9 +52,10 @@ final class LifecycleActor
      *
      * @param string|null $named what `--as` carried: an admin's id or e-mail
      * @param string $typedBy what `--by` carried, which is the person recorded while the switch is closed
+     * @param string|null $country the storefront that is changed: an employee may hold the permission in one country and not in another (g:254)
      * @throws RuntimeException when the switch is open and the named employee is missing, suspended, or holds no lifecycle permission
      */
-    public function forTheConsole(?string $named, string $typedBy): string
+    public function forTheConsole(?string $named, string $typedBy, ?string $country = null): string
     {
         if (!$this->theConsoleAsksForAnEmployee()) {
             return $typedBy;
@@ -81,12 +82,12 @@ final class LifecycleActor
             throw new RuntimeException("Employee [{$named}] is not active, so they may not change a storefront's state.");
         }
 
-        // Signed in on the admin guard so the permission asked below is the PANEL'S own rule -- `Helpers::module_permission_check` reads
+        // Signed in on the admin guard so the permission asked below is the PANEL'S own rule -- `StorefrontPermissionService` asks about
         // `auth('admin')`, the master admin holds every permission, and a switched-off role holds none. Nothing of this reaches a request:
         // a console process has no session to leave it in.
         Auth::guard('admin')->setUser($admin);
 
-        if (!StorefrontPermissionService::can(permission: StorefrontPermissionService::LIFECYCLE)) {
+        if (!StorefrontPermissionService::canFor(permission: StorefrontPermissionService::LIFECYCLE, country: $country)) {
             throw new RuntimeException(
                 "Employee [{$named}] does not hold the " . StorefrontPermissionService::LIFECYCLE . ' permission, which is what the '
                 . 'admin panel asks for before the same step.',

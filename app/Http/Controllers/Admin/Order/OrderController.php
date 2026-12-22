@@ -28,6 +28,7 @@ use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
 use App\Services\Refund\RefundClaims;
+use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
@@ -124,6 +125,7 @@ class OrderController extends BaseController
         private readonly WalletTransactionRepositoryInterface            $walletTransactionRepo,
         private readonly OrderEditHistoryRepositoryInterface             $orderEditHistoryRepo,
         private readonly DigitalProductFileService                       $digitalFiles,
+        private readonly StaffCustomerPickers                            $customerPickers,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -226,7 +228,8 @@ class OrderController extends BaseController
         if (isset($customerId) && $customerId !== 'all' && !is_null($customerId)) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $customerId]);
         }
-        $customers = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')->toArray();
+        $everyCustomer = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all');
+        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $everyCustomer, list: Order::class)->toArray();
         array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
         $vendorId = $request['seller_id'];
 
@@ -1117,7 +1120,14 @@ class OrderController extends BaseController
     public function getCustomers(Request $request): JsonResponse
     {
         $allCustomer = ['id' => 'all', 'text' => 'All Customer'];
-        $customers = $this->customerRepo->getCustomerNameList(request: $request)->toArray();
+        // Narrowed before it is cut to one page of names, or a customer of the employee's orders would be cut for one who is not.
+        $found = $this->customerRepo->getCustomerNameList(
+            request: $request,
+            dataLimit: $this->customerPickers->areNarrowed(request: $request) ? 'all' : DEFAULT_DATA_LIMIT,
+        );
+        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $found, list: Order::class)
+            ->take(DEFAULT_DATA_LIMIT)
+            ->toArray();
         array_unshift($customers, $allCustomer);
 
         return response()->json($customers);

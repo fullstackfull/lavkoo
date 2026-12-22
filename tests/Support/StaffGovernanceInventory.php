@@ -70,7 +70,7 @@ final class StaffGovernanceInventory
         ],
         ProductDestinationPermissionController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
-            'reason' => 'Reads an employee\'s ROLE to answer one question: may this employee record a regulatory clearance (RegulatedShippingGate::mayRecordClearance). The screen asks it of the SIGNED-IN employee, to decide whether to offer the control, and of the `recorded_by` of a stored clearance, to decide whether that clearance still counts -- narrowing either by the reader\'s countries would change whether a parcel may cross a border, not hide anything. The two actions themselves are scoped in slice 1 by the product they name (H1-03, H1-04).',
+            'reason' => 'Reads an employee\'s ROLE to answer one question: may this employee record a regulatory clearance (RegulatedShippingGate::mayRecordClearance), with the role they hold in the country the product is sold from. The screen asks it of the SIGNED-IN employee, to decide whether to offer the control, and of the `recorded_by` of a stored clearance, to decide whether that clearance still counts -- narrowing either by the reader\'s countries would change whether a parcel may cross a border, not hide anything. The two actions themselves are scoped in slice 1 by the product they name (H1-03, H1-04).',
         ],
         ProfileController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,

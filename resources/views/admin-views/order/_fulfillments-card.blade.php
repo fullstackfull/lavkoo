@@ -6,7 +6,7 @@
     @endphp
     @if ($fulfillmentSummary->fulfillments->isNotEmpty())
         @php
-            $canManageFulfillments = \App\Utils\Helpers::module_permission_check('3rd_party_setup');
+            $canManageFulfillments = app(\App\Services\Staff\StaffModuleAccess::class)->inCountry(auth('admin')->user(), $order['storefront_country'] ?? null, ['3rd_party_setup']);
             $summaryTone = match ($fulfillmentSummary->status) {
                 $aggregator::DELIVERED => 'success',
                 $aggregator::ATTENTION_REQUIRED => 'danger',

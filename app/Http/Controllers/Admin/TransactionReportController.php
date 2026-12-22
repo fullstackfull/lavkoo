@@ -11,6 +11,7 @@ use App\Services\Admin\Reports\TransectionReportPdfService;
 use App\Services\Reports\HowTheOrdersWerePaid;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
+use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\Order;
@@ -34,6 +35,7 @@ class TransactionReportController extends Controller
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly TransactionReportService $transactionReportService,
         private readonly HowTheOrdersWerePaid $payments,
+        private readonly StaffCustomerPickers $customerPickers,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -61,7 +63,7 @@ class TransactionReportController extends Controller
 
         $order_transaction_chart = self::order_transaction_chart_filter($request);
 
-        $customers = User::whereNotIn('id', [0])->get();
+        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: User::whereNotIn('id', [0])->get(), list: OrderTransaction::class);
         $sellers = Seller::where(['status' => 'approved'])->get();
 
         $in_house_orders_query = Order::where(['seller_is' => 'admin']);

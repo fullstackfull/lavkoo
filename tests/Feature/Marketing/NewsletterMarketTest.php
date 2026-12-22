@@ -164,6 +164,17 @@ class NewsletterMarketTest extends TestCase
         $this->assertSame(['KW'], app(NewsletterMarkets::class)->inForce('SA'));
     }
 
+    /** An operator whose countries have all ended holds no market, which is an empty list and not the whole one. */
+    public function test_an_operator_who_may_reach_no_market_is_shown_no_subscriber(): void
+    {
+        $this->giveSubscriber('saudi@example.test', 'SA');
+        $this->giveSubscriber('kuwaiti@example.test', 'KW');
+        $this->restrictTo(admin: 2, countries: ['ZZ']);
+        $this->signInAsAdmin(2);
+
+        $this->assertSame([[], [], []], [$this->listedEmails(market: null), $this->listedEmails(market: 'KW'), Subscription::query()->pluck('email')->all()]);
+    }
+
     /**
      * The export is narrowed by the same rule, asserted through the model the exporter reads rather than by building a spreadsheet: what
      * must not happen is the QUERY reaching another market, and that is where it is decided.

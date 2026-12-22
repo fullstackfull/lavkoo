@@ -53,6 +53,26 @@ trait ChecksStaffCountryCommandInput
         return (int) $given;
     }
 
+    /**
+     * The id an option names, or null when it was left out.
+     *
+     * @throws StaffCountryScopeRefusedException when it is not a number
+     */
+    private function idOption(string $option, string $of): ?int
+    {
+        $given = trim((string) $this->option($option));
+
+        if ($given === '') {
+            return null;
+        }
+
+        if (!ctype_digit($given) || (int) $given < 1) {
+            throw new StaffCountryScopeRefusedException("--{$option} must be the id of {$of}.");
+        }
+
+        return (int) $given;
+    }
+
     /** @throws StaffCountryScopeRefusedException when it is left out */
     private function reason(): string
     {
@@ -63,6 +83,14 @@ trait ChecksStaffCountryCommandInput
         }
 
         return $given;
+    }
+
+    /** Says which role decides in each country that names one. A country it does not name follows the employee's own role. */
+    private function sayTheRolesOf(StaffCountryAssignments $assignments, int $adminId): void
+    {
+        foreach ($assignments->scopes(adminId: $adminId)[0]['roles'] ?? [] as $country => $role) {
+            $this->line("In {$country} admin {$adminId} works with {$role}.");
+        }
     }
 
     /** Says what keeps what the operator saved from being enforced, when something does. */
@@ -81,5 +109,9 @@ trait ChecksStaffCountryCommandInput
         }
 
         $this->info('Scopes are enforced.');
+
+        if ($scope->aRowNamesARole() && !$scope->rowsMayNameARole()) {
+            $this->warn('GCC_STAFF_COUNTRY_ROLES is off: the role of a country is saved and nobody asks it yet, so the own role decides in every country.');
+        }
     }
 }

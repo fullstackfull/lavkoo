@@ -65,8 +65,8 @@ final class PlatformMarketFigures
      * How an order is put under a COMPANY, which is a different question from which market it is in (L-13).
      *
      * A market records exactly ONE selling company -- `legal_entities.country` is unique, and that is the approved rule -- so a market that shows
-     * the figures of two companies is never two rows of the registry. It is an order whose own `legal_entity_id` is another country's company,
-     * which is what a cross-border sale is, and the partition is therefore the ORDER's own company and never the registry's
+     * the figures of two companies is never two rows of the registry. It would take an order that recorded another company than the one its market
+     * registers, which no code writes: the partition is the ORDER's own company because that is the one the sale recorded, and not the registry's
      * ({@see \Tests\Feature\PlatformAdmin\SalesByEntityAndCurrencyTest}). The sales and tax figures already group by it and the export already
      * writes it in every row; this is the same column read by the list under them, so the three cannot disagree about whose an order is.
      */

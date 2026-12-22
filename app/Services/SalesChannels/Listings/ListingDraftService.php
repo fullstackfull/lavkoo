@@ -86,7 +86,7 @@ class ListingDraftService
         if ($reference === '') {
             return ListingOutcome::refused('regulatory_clearance_needs_a_reference');
         }
-        if (!$this->regulated->mayRecordClearance($adminId)) {
+        if (!$this->regulated->mayRecordClearance(adminId: $adminId, market: $this->regulated->marketOf($draft))) {
             return ListingOutcome::refused(RegulatedProductGate::CLEARANCE_NOT_PERMITTED);
         }
 

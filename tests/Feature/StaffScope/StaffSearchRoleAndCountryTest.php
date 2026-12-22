@@ -11,6 +11,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
+use App\Services\Staff\StaffCountryScope;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -229,6 +230,66 @@ class StaffSearchRoleAndCountryTest extends TestCase
         $answer = $this->recentSearchesOf(employee: $employee, route: $route);
 
         $this->assertSame([], array_values((array) ($answer['orders'] ?? [])));
+    }
+
+    // ---- a role of its own for each country (GCC-14, g:254) -----------------------------------------------------------------------------
+
+    /**
+     * The search sits on a route of no module and finds orders, products and people alike, so what it answers is asked for the countries whose
+     * role may read each KIND of hit. An employee who works with the orders of Kuwait and the catalogue of Saudi Arabia finds no Saudi order
+     * and no Kuwaiti product, although their own role holds both and they hold both countries.
+     */
+    #[DataProvider('routes')]
+    public function test_each_kind_of_row_is_found_in_the_countries_whose_role_may_read_it(string $route): void
+    {
+        $employee = $this->employeeWithARoleForEachCountry(permissions: ['orders', 'catalog'], roles: ['KW' => ['orders'], 'SA' => ['catalog']]);
+
+        $answer = $this->search(employee: $employee, route: $route);
+        $this->assertSame(['admin/orders/details/6201'], $this->rowsIn($answer['orders'] ?? []));
+        $this->assertSame(['admin/products/update/7102'], $this->rowsIn($answer['products'] ?? []));
+
+        config([StaffCountryScope::COUNTRY_ROLES => false]);
+        $answer = $this->search(employee: $employee, route: $route);
+        $this->assertSame(
+            ['admin/orders/details/6201', 'admin/orders/details/6202'],
+            $this->rowsIn($answer['orders'] ?? []),
+            'the setting is off, so both countries are searched for both',
+        );
+        $this->assertSame(['admin/products/update/7101', 'admin/products/update/7102'], $this->rowsIn($answer['products'] ?? []));
+    }
+
+    /** The recent searches are stored rows and follow the same rule, and a customer, who belongs to no country, needs every country's role. */
+    #[DataProvider('routes')]
+    public function test_a_recent_search_is_offered_by_the_role_of_the_country_of_its_row(string $route): void
+    {
+        $employee = $this->employeeWithARoleForEachCountry(permissions: ['orders', 'catalog', 'people'], roles: ['KW' => ['orders', 'people'], 'SA' => ['catalog']]);
+        $this->rememberSearchesOf(employee: $employee);
+        $this->rememberOneSearch(employee: $employee, type: 'users', uri: 'admin/customer/view/4101', priority: 9);
+
+        $answer = $this->recentSearchesOf(employee: $employee, route: $route);
+        $this->assertSame(['admin/orders/details/6201'], $this->rowsIn($answer['orders'] ?? []));
+        $this->assertSame(['admin/products/update/7102'], $this->rowsIn($answer['products'] ?? []));
+        $this->assertSame([], $answer['users'] ?? [], 'the role of Saudi Arabia may not read a customer, and nobody can say which country this one is');
+
+        DB::table(StaffCountryScope::TABLE)->where(['admin_id' => $employee->getKey(), 'country' => 'SA'])->update([StaffCountryScope::ROLE => null]);
+        $this->assertSame(['admin/customer/view/4101'], $this->recentSearchesOf(employee: $employee, route: $route)['users'] ?? []);
+    }
+
+    /**
+     * @param list<string> $permissions what the employee's own role holds
+     * @param array<string, list<string>> $roles country => what the role of its row holds
+     */
+    private function employeeWithARoleForEachCountry(array $permissions, array $roles): Admin
+    {
+        $employee = $this->employeeHolding(permissions: $permissions, countries: []);
+        $this->switchCountryRolesOn();
+
+        foreach (array_values($roles) as $index => $modules) {
+            $this->insertStaffRole(id: 900 + $index, modules: $modules);
+            $this->giveCountryWithRole(adminId: (int) $employee->getKey(), country: array_keys($roles)[$index], roleId: 900 + $index);
+        }
+
+        return $employee;
     }
 
     /** The four rows an employee who had been unrestricted would have saved: both orders and both products. */

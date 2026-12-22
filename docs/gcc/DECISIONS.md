@@ -2386,3 +2386,27 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. The rule is the 
 **Before a shop relies on one of the seven.** One payment in the provider's test mode. senangPay's dashboard must send `status_id`, `order_id`, `transaction_id`, `msg` and `hash` to the return address, with SHA256 as the hash type. Paytm must be reachable from the server, because it is asked after every return. LiqPay must be switched to live before selling. A MercadoPago payment under review is settled by a person. The log lines that need a person are `gateway.outcome_is_not_known`, `gateway.confirmation_names_another_payment`, `gateway.confirmation_for_another_amount`, `gateway.confirmation_presented_again`, `gateway.payment_taken_by_a_second_transaction`, and any `return_does_not_hold`, which with real payments means that the saved key is the wrong one. RazorPay stays out of the verified three-decimal list: it asks for a last digit of zero there.
 
 **Proof.** One class for each gateway under `tests/Feature/Payments`, and `AnOutcomeThatIsNotKnownIsWrittenDownTest`. No provider was called.
+
+### An employee's role may differ by country and only ever takes away, and the country is the company (`g:254`, `g:255`)
+
+Decided under the delegation on 2026-12-22, and not by the owner. GCC-14 asks for one staff login with scopes of country and company, and for the existing role check to stay.
+
+**The option taken, for the role.** A row of `admin_country_scopes` may name a role. Empty is the employee's own role, as today. Where a row names one, the employee may do in that country what their own role AND that role both allow, so no row can hand out a permission.
+
+- A screen over several countries opens when one country's role holds the module, and shows the countries whose role does. A record is judged by the role of its country and answers 404 like one that does not exist.
+- A screen of no country, and a record whose country cannot be told, need the role of every country in force. A screen nobody has described counts as one of these.
+- The role of a country covers every shop of that country. The approvals inbox asks it too. Deals and banners follow their own markets once they have some.
+- A role that is switched off or gone allows nothing in the countries that name it. The master admin is not restricted, and the Super Admin app does not ask these roles.
+- Giving, exchanging or emptying a role needs a name and a reason and is written in the audit trail. Exchanging or emptying one also waits for the second approver where that is switched on. A role wider than the employee's own is refused.
+
+**The option taken, for the company.** One company stands in one country (`legal_entities.country` is unique), so the country scope is the company scope, in the reading decision 37 took for m:541. The row returns to MISSING the day a country may hold two companies.
+
+**The options refused, and why.** A country's role that replaces the employee's own, as it does for a seller's staff (K-09): there the shop owner writes the row, here a console command would be giving out permissions. One role for all countries: it cannot give role A in Kuwait and role B in Saudi Arabia. A company column on the scope row: it could only repeat the country or contradict it.
+
+**What changes in behaviour.** Nothing while `gcc.staff.country_roles` (`GCC_STAFF_COUNTRY_ROLES`) is off, and it ships switched off, or while no row names a role. It needs `gcc.staff.country_scopes`. Two defects are corrected without a setting: a role that is switched off no longer keeps its finer permissions (analytics, monitoring, developer portal, themes), and an operator who may reach no market reads no newsletter subscriber.
+
+**How to reverse it.** Set `GCC_STAFF_COUNTRY_ROLES=false`: the rows keep their roles and are not asked. The migration refuses to roll back while a row names a role; `gcc:staff-country:role {admin} {countries} --none` empties them.
+
+**What stays open.** The panel has no screen that gives an employee countries or roles; the console does.
+
+**Proof.** `AnEmployeeWorksWithTheRoleOfEachCountryTest`, `ARoleOfACountryNeverWidensWhatAnEmployeeMayDoTest`, `ACountryOfAnEmployeeNamesItsRoleTest`, `AFilterNamesTheCustomersOfTheRolesThatOpenItTest`, `AStaffCountryGrantWaitsForASecondPersonTest`, `AnApprovalIsAnsweredByItsOwnModuleAndCountryTest`, `AnEmployeeIsScopedByTheCompanyOfTheirCountryTest`, `ACompanyIsWrittenFromItsCountryTest`.

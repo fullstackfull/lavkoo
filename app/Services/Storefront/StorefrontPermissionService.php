@@ -2,6 +2,7 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Staff\StaffModuleAccess;
 use App\Utils\Helpers;
 
 /**
@@ -10,6 +11,9 @@ use App\Utils\Helpers;
  * It layers on the panel's role-based access exactly the way MonitoringPermissionService does: the keys are read from the `module_access` of the admin's role, the master
  * admin (the first role) holds all of them, and no existing role holds any until someone grants it in the role form. The legal texts are split in two so that a person who
  * writes a text cannot also approve and publish it: the service refuses the author as the approver, and the role refuses it before the request reaches the service.
+ *
+ * A step is about ONE storefront, so an employee whose countries name roles of their own (g:254) takes it with the role of that country: {@see canFor()}. Moving the default
+ * storefront is about none of them and needs the permission in every country they hold.
  */
 final class StorefrontPermissionService
 {
@@ -44,14 +48,33 @@ final class StorefrontPermissionService
         ];
     }
 
+    /** Whether the signed-in admin holds a permission for at least one storefront, which is what a menu and the list of storefronts ask. */
     public static function can(string $permission): bool
     {
-        return Helpers::module_permission_check(mod_name: $permission);
+        return $permission === self::DEFAULT_STOREFRONT
+            ? self::canFor(permission: $permission, country: null)
+            : Helpers::module_permission_check(mod_name: $permission);
+    }
+
+    /** Whether the signed-in admin holds a permission for one storefront; for one nobody can name (null) they need it in every country they hold. */
+    public static function canFor(string $permission, ?string $country): bool
+    {
+        return app(StaffModuleAccess::class)->inCountry(
+            admin: auth('admin')->user(),
+            country: $country === null || $permission === self::DEFAULT_STOREFRONT ? null : strtoupper($country),
+            permissions: [$permission],
+        );
     }
 
     /** Whether the signed-in admin may open the storefront screens at all: any one of the permissions is enough to read them. */
     public static function canOpenTheScreens(): bool
     {
         return collect(array_keys(self::all()))->contains(static fn (string $permission): bool => self::can(permission: $permission));
+    }
+
+    /** Whether the signed-in admin may read about one storefront: any one of the permissions there is enough. */
+    public static function canRead(string $country): bool
+    {
+        return collect(array_keys(self::all()))->contains(static fn (string $permission): bool => self::canFor(permission: $permission, country: $country));
     }
 }

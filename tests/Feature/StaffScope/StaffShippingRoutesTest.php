@@ -260,6 +260,22 @@ class StaffShippingRoutesTest extends TestCase
         $this->assertSame('KW', $scope->countryOfImportedRows(countriesAreTracked: true));
     }
 
+    /** A row may name a role of its own (g:254). One that takes a second country away does not choose the market of a new rule: they are still told to say which. */
+    public function test_a_role_that_takes_one_of_two_markets_away_does_not_make_the_other_the_only_one(): void
+    {
+        $scope = app(StaffCountryScope::class);
+        $this->boundStaffHolding('KW', 'SA');
+        $this->insertStaffRole(id: 90, modules: ['orders']);
+        DB::table(StaffCountryScope::TABLE)->where(['admin_id' => self::STAFF, 'country' => 'SA'])->update([StaffCountryScope::ROLE => 90]);
+        $this->switchCountryRolesOn();
+
+        $scope->readFor(request: request(), admin: Admin::query()->findOrFail(self::STAFF), module: 'catalog');
+
+        $this->assertSame(['KW'], $scope->boundCountries(), 'the premise: the role of Saudi Arabia holds no catalogue');
+        $this->assertNull($scope->countryOfNewShippingRow());
+        $this->assertSame('your_account_works_with_more_than_one_country_so_say_which_one_this_shipping_rule_is_for', $scope->whyItMayNotCreateAShippingRow());
+    }
+
     /**
      * The LISTING half of the criterion, and the half a refusal alone does not give: a screen that shows a restricted employee the rows it
      * will not let them touch is a screen that invites the refusal.

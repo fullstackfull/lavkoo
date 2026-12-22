@@ -17,18 +17,22 @@ use App\Services\Fulfillment\OrderEligibility;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProductFulfillmentPanel;
 use App\Services\Fulfillment\ProductProviderAssignmentService;
+use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use ReflectionClass;
 use ReflectionMethod;
+use Tests\Support\BuildsStaffScopeWorld;
 
 /**
  * The only door through which a product's fulfillment provider changes, and the form that knocks on it.
  */
 class ProductAssignmentTest extends FulfillmentTestCase
 {
+    use BuildsStaffScopeWorld;
+
     private function assignments(): ProductProviderAssignmentService
     {
         return app(ProductProviderAssignmentService::class);
@@ -518,6 +522,36 @@ class ProductAssignmentTest extends FulfillmentTestCase
 
         $this->actingAs(Admin::findOrFail(1), 'admin');
         $this->assertTrue(app(ProductFormProviderSelection::class)->apply(Request::create('/', 'POST', ['fulfillment_provider' => 'torod_point']), 2)->ok, 'a master admin has every module');
+    }
+
+    /** The product form is a catalogue screen and the field needs another permission, so it is asked where the product is sold (g:254). */
+    public function test_the_provider_is_chosen_with_the_role_of_the_country_the_product_is_sold_from(): void
+    {
+        foreach ([1 => 'SA', 2 => 'KW'] as $productId => $country) {
+            $this->makeProduct($productId);
+            $this->approveMapping($productId, ProviderCode::TorodPoint);
+        }
+        (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        StorefrontCatalog::flush();
+        DB::table('products')->where('id', 2)->update(['storefront_country' => 'KW']);
+        config(['fulfillment.providers.torod_point.routes' => ['SA:SA', 'KW:KW']]);
+        $this->runStaffScopeMigration();
+        $this->beforeApplicationDestroyed(fn () => $this->rollBackStaffScopeMigration());
+        $this->switchCountryRolesOn();
+        $this->giveCountryWithRole(adminId: 3, country: 'SA', roleId: 2);
+        $this->giveCountryWithRole(adminId: 3, country: 'KW', roleId: null);
+        $this->actingAs(Admin::findOrFail(3), 'admin');
+        $selection = app(ProductFormProviderSelection::class);
+        $choice = Request::create('/', 'POST', ['fulfillment_provider' => 'torod_point']);
+
+        $this->assertNull($selection->apply($choice, 1), 'the role of Saudi Arabia holds the catalogue and not the providers');
+        $this->assertTrue($selection->apply($choice, 2)->ok);
+        $this->assertSame([null, 'torod_point'], [$this->providerOf(1), $this->providerOf(2)]);
+        $this->assertSame(
+            [false, true, false],
+            [$selection->mayChoose('SA'), $selection->mayChoose('KW'), $selection->mayChoose(null)],
+            'and the form of a new product, sold nowhere yet, asks every country',
+        );
     }
 
     public function test_a_refused_choice_is_reported_not_thrown(): void

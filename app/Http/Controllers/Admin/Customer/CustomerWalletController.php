@@ -17,9 +17,11 @@ use App\Http\Requests\Admin\AddFundBonusCategoriesDeleteRequest;
 use App\Http\Requests\Admin\AddFundBonusCategoriesUpdateRequest;
 use App\Http\Requests\Admin\AddFundRequest;
 use App\Http\Requests\Admin\BonusSetupRequest;
+use App\Models\WalletTransaction;
 use App\Services\AuditLogger;
 use App\Services\CustomerWalletService;
 use App\Services\Staff\SensitiveAdminAction;
+use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Traits\PaginatorTrait;
@@ -45,6 +47,7 @@ class CustomerWalletController extends BaseController
         private readonly AddFundBonusCategoriesRepositoryInterface $addFundBonusCategoriesRepo,
         private readonly SensitiveAdminAction                      $sensitive,
         private readonly AuditLogger                               $audit,
+        private readonly StaffCustomerPickers                      $customerPickers,
     )
     {
         // A restricted employee reads this customer's ledger narrowed to their own markets, and is refused an action with no rule
@@ -90,12 +93,12 @@ class CustomerWalletController extends BaseController
         if (isset($request['customer_id']) && $request['customer_id'] != 'all' && !is_null($request['customer_id']) && $request->has('customer_id')) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
         }
-        $customers = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')
+        $everyCustomer = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')
             ->filter(function ($customer) {
                 return $customer['id'] != 0;
             })
-            ->values()
-            ->toArray();
+            ->values();
+        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $everyCustomer, list: WalletTransaction::class)->toArray();
 
         $sidebarCustomers = $customers;
         array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
@@ -203,7 +206,13 @@ class CustomerWalletController extends BaseController
             'transaction_type' => $request['transaction_type'],
             'to' => $request['to'],
             'from' => $request['from'],
-            'customer' => $request['customer_id'] ? $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]) : "all_customers",
+            'customer' => $request['customer_id']
+                ? $this->customerPickers->keepOneOf(
+                    request: $request,
+                    customer: $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]),
+                    list: WalletTransaction::class,
+                )
+                : "all_customers",
         ];
         return Excel::download(new CustomerTransactionsExport($data), 'Wallet-Transactions-Report.xlsx');
     }

@@ -11,8 +11,10 @@ use App\Models\ExternalOrderMapping;
 use App\Models\InventoryCostLayer;
 use App\Models\InventoryLocation;
 use App\Models\OperationalCostReturnDecision;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsAuditLogTable;
+use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\CreatesOperationalCostData;
 use Tests\Support\CreatesReturnableSales;
 
@@ -24,6 +26,7 @@ use Tests\Support\CreatesReturnableSales;
 class AdminReturnsTest extends AdminSalesChannelsTestCase
 {
     use BuildsAuditLogTable;
+    use BuildsStaffScopeWorld;
     use CreatesOperationalCostData;
     use CreatesReturnableSales;
 
@@ -333,6 +336,26 @@ class AdminReturnsTest extends AdminSalesChannelsTestCase
 
         $decision = OperationalCostReturnDecision::firstOrFail();
         $this->assertSame([5, false], [$decision->decided_by, $decision->automatic], 'The decision carries the admin who made it.');
+    }
+
+    /** The account sells in one market, so the form is offered with the role of THAT market when countries name roles of their own (g:254). */
+    public function test_the_form_is_offered_with_the_role_of_the_market_the_account_sells_in(): void
+    {
+        $line = $this->acceptedReturn($this->sale(), ['CLM-1' => 2]);
+        (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        $this->runStaffScopeMigration();
+        $this->beforeApplicationDestroyed(fn () => $this->rollBackStaffScopeMigration());
+        $this->switchCountryRolesOn();
+        $this->insertStaffRole(id: 90, modules: ['sales_channels', 'operational_costs']);
+        DB::table('admins')->where('id', 4)->update(['admin_role_id' => 90]);
+        $this->giveCountryWithRole(adminId: 4, country: 'SA', roleId: 4);
+        $this->giveCountryWithRole(adminId: 4, country: 'AE', roleId: null);
+
+        $this->actingAs(Admin::findOrFail(4), 'admin');
+        $this->assertStringNotContainsString('data-return-form', $this->orderPage($line), 'the role of Saudi Arabia, where the account sells, decides no return');
+
+        DB::table('admin_country_scopes')->update(['admin_role_id' => null]);
+        $this->assertStringContainsString('data-return-form', $this->orderPage($line));
     }
 
     public function test_the_master_admin_holds_both_permissions_and_decides(): void

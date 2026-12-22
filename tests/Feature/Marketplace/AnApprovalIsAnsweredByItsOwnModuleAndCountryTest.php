@@ -167,6 +167,21 @@ class AnApprovalIsAnsweredByItsOwnModuleAndCountryTest extends TestCase
         $this->isApproved(by: self::MARKETPLACE_OF_THE_DEFAULT_STORE, request: $payout);
     }
 
+    /** A country of an employee may name a role that takes away from their own (g:254): what that role does not hold, they do not answer for there. */
+    public function test_a_country_whose_role_lacks_the_module_is_not_answered_for(): void
+    {
+        (require database_path('migrations/2027_02_21_140700_let_a_staff_country_scope_name_a_role.php'))->up();
+        StaffCountryScope::forgetTheSchema();
+        config()->set(StaffCountryScope::COUNTRY_ROLES, true);
+        $this->anEmployee(30, role: 20, countries: ['AE', 'KW']);
+        DB::table(StaffCountryScope::TABLE)->where(['admin_id' => 30, 'country' => 'KW'])->update([StaffCountryScope::ROLE => 10]);
+        $requests = ['kuwait' => $this->aRefundWaits(country: 'KW'), 'emirates' => $this->aRefundWaits(country: 'AE')];
+
+        $this->assertSame(['emirates'], $this->shownTo(30, $requests));
+        $this->isRefused(by: 30, request: $requests['kuwait'], why: translate('this_request_belongs_to_a_module_you_do_not_manage'));
+        $this->isApproved(by: 30, request: $requests['emirates']);
+    }
+
     // ---- the person who asked, and one decision per request ----------------------------------------------------------------
 
     public function test_nobody_answers_what_they_asked_for_themselves_not_even_the_master_account(): void

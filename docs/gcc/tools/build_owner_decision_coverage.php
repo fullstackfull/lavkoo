@@ -142,8 +142,6 @@ const ANSWERED_BY = [
     // owner's delegation, the correction is the shipped default, and the criterion was raised to MET on run 50713690716. A criterion
     // that is MET waits on nobody, so leaving it here would say somebody still owes an answer for a row that is not waiting.
     'e:438' => 'list-a-market',
-    'g:254' => 'roles-per-country',
-    'g:255' => 'roles-per-country',
     'h:484' => 'marketplace-listing-row',
     'h:105' => 'postal-pattern',
     'h:189' => 'tax-regime',
@@ -163,7 +161,6 @@ const ANSWERED_BY = [
     'j:427' => 'd18',
     'k:206' => 'seller-vat-surface',
     'k:207' => 'seller-vat-surface',
-    'k:208' => 'roles-per-country',
     'k:318' => 'seller-version',
     'k:391' => 'staff-push-tokens',
     'k:451' => 'gateway-market',

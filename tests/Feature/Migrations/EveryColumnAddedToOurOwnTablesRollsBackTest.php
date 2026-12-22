@@ -81,6 +81,7 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2027_01_09_100000_add_idempotency_key_to_notification_send_attempts.php',
         '2027_01_22_100000_add_storefront_and_entity_to_sales_channel_accounts.php',
         '2027_01_22_100100_add_legal_entity_to_odoo_posting_queue.php',
+        '2027_02_21_140700_let_a_staff_country_scope_name_a_role.php',
         '2027_02_21_143700_add_connection_facts_to_payment_gateway_accounts_table.php',
         '2027_02_21_143800_number_myfatoorah_payments_per_merchant_account.php',
         '2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php',

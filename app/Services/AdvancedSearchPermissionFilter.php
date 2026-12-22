@@ -3,12 +3,17 @@
 namespace App\Services;
 
 use App\Packages\AdvanceSearch\AdvanceSearch;
-use App\Utils\Helpers;
+use App\Services\Staff\StaffModuleAccess;
+use App\Services\Staff\StaffSearchHits;
 
 /**
  * Drops from the header search what the signed-in employee's role does not hold. The search package filters only its menu hits by module;
  * the customers, vendors, orders, coupons and the rest it finds in the database come back for every employee, so both search controllers
  * (the classic header and the v2 sidebar modal) run what they answer, fresh results and recent searches alike, through here.
+ *
+ * An employee whose countries name roles of their own (g:254) is asked by WHAT WAS FOUND: an order, a refund or a product is a country's,
+ * so one country that may read it is enough here and `StaffSearchHits` keeps that country's rows alone; a customer, a seller or a coupon
+ * names no country in this search, so every country of theirs has to allow it; a page is a link, shown as the menu shows it.
  */
 class AdvancedSearchPermissionFilter
 {
@@ -45,6 +50,16 @@ class AdvancedSearchPermissionFilter
      */
     private ?array $uriToModuleCache = null;
 
+    public function __construct(private readonly StaffModuleAccess $access)
+    {
+    }
+
+    /** The permission a kind of hit is read with, or null for a page, whose own address decides it. */
+    public static function moduleOfType(string $type): ?string
+    {
+        return self::TYPE_TO_MODULE[$type] ?? null;
+    }
+
     /**
      * Drop items the current employee isn't permitted to see. Operates on
      * the grouped-by-type array shape used by both searchAllList() and
@@ -59,7 +74,7 @@ class AdvancedSearchPermissionFilter
                 $itemArr = is_array($item) ? $item : (array)$item;
                 $uri = (string)($itemArr['uri'] ?? $itemArr['route_uri'] ?? '');
                 $module = $this->resolveModule((string)$type, $uri);
-                if ($module === null || Helpers::module_permission_check($module)) {
+                if ($module === null || $this->mayRead(type: (string)$type, module: $module)) {
                     $kept[] = $item;
                 }
             }
@@ -71,6 +86,15 @@ class AdvancedSearchPermissionFilter
         }
 
         return $grouped;
+    }
+
+    private function mayRead(string $type, string $module): bool
+    {
+        $namesNoCountry = self::moduleOfType(type: $type) !== null && !StaffSearchHits::belongsToAMarket(type: $type);
+
+        return $namesNoCountry
+            ? $this->access->everywhere(admin: auth('admin')->user(), permissions: [$module])
+            : $this->access->somewhere(admin: auth('admin')->user(), permissions: [$module]);
     }
 
     /**

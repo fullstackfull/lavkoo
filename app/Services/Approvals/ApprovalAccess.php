@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\StorefrontMarketRows;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Route;
@@ -19,7 +20,8 @@ use LogicException;
  * Two questions, and both are the action's own. The MODULE is the one the route of the action asks for, so nobody decides about a part of
  * the panel they do not manage. The COUNTRY is the market the action belongs to, read by the rule every other screen reads it by: an
  * employee restricted to some countries decides what belongs to one of them, and what belongs to the whole platform waits for somebody who
- * is not restricted. The person who asked is never the one who decides, whatever they hold.
+ * is not restricted. Where a country of an employee names a role, that role has to hold the module as well, for that country (g:254). The
+ * person who asked is never the one who decides, whatever they hold.
  *
  * Staff management asks for the master role beside its module. That is asked of whoever MAKES the change; to agree to it the module is
  * enough, or a shop whose owner holds the only master account could never ask a second person about its roles.
@@ -40,12 +42,11 @@ final class ApprovalAccess
 
     private const ASKED_BY_A_SELLER = 'seller';
 
-    private const MASTER_ROLE_ID = 1;
-
     private const ACTIVE = 1;
 
     public function __construct(
         private readonly StaffCountryScope $scope,
+        private readonly StaffModuleAccess $modules,
         private readonly SellerMarketScope $sellerMarkets,
         private readonly StorefrontMarketRows $markets,
     ) {
@@ -78,10 +79,14 @@ final class ApprovalAccess
     /** Why this administrator may not decide the request, as the key of a sentence, or null when they may. */
     public function refusal(ApprovalRequest $request, Admin $admin): ?string
     {
+        $modules = $this->modulesThatDecide(permission: $request->permission);
+        $country = $this->countryOf(request: $request);
+
         return match (true) {
             $this->isTheirOwn(request: $request, admin: $admin) => 'the_person_who_requested_cannot_approve',
-            !$this->holdsAny(admin: $admin, modules: $this->modulesThatDecide(permission: $request->permission)) => 'this_request_belongs_to_a_module_you_do_not_manage',
-            !$this->covers(admin: $admin, country: $this->countryOf(request: $request)) => 'this_request_belongs_to_a_market_you_do_not_manage',
+            !$this->holdsAny(admin: $admin, modules: $modules) => 'this_request_belongs_to_a_module_you_do_not_manage',
+            !$this->covers(admin: $admin, country: $country) => 'this_request_belongs_to_a_market_you_do_not_manage',
+            !$this->modules->inCountry(admin: $admin, country: $country, permissions: $modules) => 'this_request_belongs_to_a_module_you_do_not_manage',
             default => null,
         };
     }
@@ -117,20 +122,24 @@ final class ApprovalAccess
     }
 
     /**
-     * The rule of the module middleware (`Helpers::module_permission_check`), asked of an administrator who need not be the one signed in.
+     * The rule of the module middleware (`Helpers::module_permission_check`), asked of an administrator who need not be the one signed in:
+     * whether they hold one of these modules at all, in any country of theirs.
      *
      * @param list<string> $modules
      */
     public function holdsAny(Admin $admin, array $modules): bool
     {
-        if ((int) $admin->admin_role_id === self::MASTER_ROLE_ID) {
-            return true;
-        }
+        return $this->modules->somewhere(admin: $admin, permissions: $modules);
+    }
 
-        $role = $admin->role;
-
-        return (int) ($role->status ?? 0) === self::ACTIVE
-            && array_intersect($modules, (array) json_decode((string) ($role->module_access ?? ''), true)) !== [];
+    /**
+     * Whether they may use a page that saves something for the whole platform: every country of theirs has to allow it.
+     *
+     * @param list<string> $modules
+     */
+    public function holdsAnyForThePlatform(Admin $admin, array $modules): bool
+    {
+        return $this->modules->everywhere(admin: $admin, permissions: $modules);
     }
 
     private function isTheirOwn(ApprovalRequest $request, Admin $admin): bool
@@ -140,7 +149,7 @@ final class ApprovalAccess
 
     private function covers(Admin $admin, ?string $country): bool
     {
-        $countries = $this->scope->countriesOf(admin: $admin);
+        $countries = $this->scope->countriesHeldBy(admin: $admin);
 
         return $countries === null || ($country !== null && in_array($country, $countries, true));
     }
@@ -174,7 +183,7 @@ final class ApprovalAccess
             return $requests->whereRaw('1 = 0');
         }
 
-        $countries = $this->scope->countriesOf(admin: $admin);
+        $countries = $this->countriesDecidedWith(admin: $admin, modules: [self::MODULE_OF_A_PAYOUT]);
 
         return $requests->whereNotNull('workflow')
             ->when(self::rowsNameTheirChange(), static fn (Builder $payouts): Builder => $payouts->whereNull('permission'))
@@ -188,12 +197,33 @@ final class ApprovalAccess
             return $requests->whereRaw('1 = 0');
         }
 
-        $countries = $this->scope->countriesOf(admin: $admin);
         $theirs = ApprovalRequest::query()->whereNotNull('permission')->distinct()->pluck('permission')
             ->filter(fn (string $permission): bool => $this->holdsAny(admin: $admin, modules: explode(',', $permission)));
 
-        return $requests->whereIn('permission', $theirs->values()->all())
-            ->when($countries !== null, static fn (Builder $scoped): Builder => $scoped->whereIn('country', $countries));
+        if ($this->scope->countriesHeldBy(admin: $admin) === null) {
+            return $requests->whereIn('permission', $theirs->values()->all());
+        }
+
+        return $requests->where(function (Builder $ofTheirCountries) use ($admin, $theirs): void {
+            $ofTheirCountries->whereRaw('1 = 0');
+            foreach ($theirs as $permission) {
+                $ofTheirCountries->orWhere(fn (Builder $ofOne): Builder => $ofOne->where('permission', $permission)
+                    ->whereIn('country', $this->countriesDecidedWith(admin: $admin, modules: explode(',', $permission)) ?? []));
+            }
+        });
+    }
+
+    /**
+     * The countries of an administrator whose role holds one of these modules, or null when they are restricted to none.
+     *
+     * @param list<string> $modules
+     * @return list<string>|null
+     */
+    private function countriesDecidedWith(Admin $admin, array $modules): ?array
+    {
+        $countries = $this->scope->countriesHeldBy(admin: $admin);
+
+        return $countries === null ? null : $this->modules->countriesHolding(admin: $admin, countries: $countries, permissions: $modules);
     }
 
     /**

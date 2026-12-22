@@ -2,6 +2,8 @@
 
 namespace App\Services\Analytics;
 
+use App\Services\Staff\StaffModuleAccess;
+
 /**
  * Who may see which analytics.
  *
@@ -77,6 +79,10 @@ class AnalyticsPermissionService
         'analytics.settings' => self::SETTINGS,
     ];
 
+    public function __construct(private readonly StaffModuleAccess $access)
+    {
+    }
+
     /**
      * Every capability, for the role editor, ordered least to most sensitive.
      *
@@ -93,33 +99,20 @@ class AnalyticsPermissionService
         ];
     }
 
+    /**
+     * The master administrator holds everything, including capabilities added after their role was
+     * created — otherwise every new capability would silently lock out the one account that is
+     * supposed to be able to grant it.
+     *
+     * The figures are the platform's and belong to no country, so an employee whose countries name
+     * roles of their own (g:254) needs the capability in every one of them.
+     */
     public function can(?string $capability): bool
     {
-        if ($capability === null) {
-            return false;
-        }
-
-        $admin = auth('admin')->user();
-
-        if ($admin === null) {
-            return false;
-        }
-
-        // The master administrator holds everything, including capabilities added after their role
-        // was created — otherwise every new capability would silently lock out the one account
-        // that is supposed to be able to grant it.
-        if ((int) ($admin->admin_role_id ?? 0) === 1) {
-            return true;
-        }
-
-        $granted = $this->grantedKeys($admin);
-
-        if (in_array($capability, $granted, true)) {
-            return true;
-        }
-
-        return in_array(self::MODULE, $granted, true)
-            && in_array($capability, self::IMPLIED_BY_MODULE, true);
+        return $capability !== null && $this->access->everywhere(
+            admin: auth('admin')->user(),
+            permissions: [static fn (array $granted): bool => self::roleHolds(capability: $capability, granted: $granted)],
+        );
     }
 
     /** Which capability a section of the Analytics area requires. */
@@ -140,24 +133,15 @@ class AnalyticsPermissionService
     }
 
     /**
-     * @return array<int, string>
+     * Whether one role holds a capability: by its name in either spelling, or through the module.
+     *
+     * @param list<string> $granted
      */
-    private function grantedKeys(object $admin): array
+    private static function roleHolds(string $capability, array $granted): bool
     {
-        $decoded = json_decode((string) ($admin->role->module_access ?? ''), true);
+        $keys = array_map(static fn (string $entry): string => self::ALIASES[$entry] ?? $entry, $granted);
 
-        if (!is_array($decoded)) {
-            return [];
-        }
-
-        $keys = [];
-
-        foreach ($decoded as $entry) {
-            if (is_string($entry)) {
-                $keys[] = self::ALIASES[$entry] ?? $entry;
-            }
-        }
-
-        return $keys;
+        return in_array($capability, $keys, true)
+            || (in_array(self::MODULE, $keys, true) && in_array($capability, self::IMPLIED_BY_MODULE, true));
     }
 }

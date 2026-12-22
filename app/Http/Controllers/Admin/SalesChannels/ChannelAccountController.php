@@ -68,7 +68,7 @@ class ChannelAccountController extends Controller
             'channel' => $channel,
             'channels' => SalesChannel::connectable(),
             'settings' => $channel === null ? [] : $this->form->settingsFor($channel, null),
-            'mayDecideReturns' => $this->form->mayChange('auto_restock_accepted_returns'),
+            'mayDecideReturns' => $this->form->mayChange(setting: 'auto_restock_accepted_returns'),
             'secretFields' => $channel === null ? [] : AccountForm::SECRET_FIELDS[$channel->value],
         ]);
     }
@@ -82,7 +82,7 @@ class ChannelAccountController extends Controller
         if ($validator->fails()) {
             return $this->rejected($request, $validator, route('admin.sales-channels.accounts.create', ['channel' => $channel->value]));
         }
-        $payload = $this->form->payload($validator->validated(), $channel, creating: true);
+        $payload = $this->form->payload($validator->validated(), $channel);
 
         try {
             $account = $this->accounts->create($payload['data'] + ['channel' => $channel->value], $payload['secrets'], auth('admin')->id());
@@ -116,7 +116,7 @@ class ChannelAccountController extends Controller
             'extraScopes' => $this->ladder->extraScopeApprovals($account),
             'settings' => $this->form->settingsFor($channel, $account),
             'sellingCompany' => $this->entities->forAccount($account),
-            'mayDecideReturns' => $this->form->mayChange('auto_restock_accepted_returns'),
+            'mayDecideReturns' => $this->form->mayChange(setting: 'auto_restock_accepted_returns', account: $account),
             'carrierCodesText' => $this->form->carrierCodesText($account->setting('carrier_codes', [])),
             'secretFields' => $secretFields,
             'secretsSet' => Arr::only($this->credentials->get($account)->presence(), [...$secretFields, 'webhook_api_key']),
@@ -140,7 +140,7 @@ class ChannelAccountController extends Controller
         if ($validator->fails()) {
             return $this->rejected($request, $validator, $back);
         }
-        $payload = $this->form->payload($validator->validated(), $channel, creating: false);
+        $payload = $this->form->payload($validator->validated(), $channel, account: $account);
         $identityBefore = $this->identity($account, $channel);
 
         try {

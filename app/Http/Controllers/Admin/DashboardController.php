@@ -28,6 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Staff\StaffModuleAccess;
 use Modules\Auction\app\Enums\OwnerType;
 use Modules\Auction\app\Enums\PaymentStatus;
 use Modules\Auction\app\Models\AuctionParticipant;
@@ -62,6 +63,10 @@ class DashboardController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
+        // The route names no module, so that an employee who is refused elsewhere has somewhere to land; the view asks for this one, and
+        // the figures are of the countries whose role holds it (g:254).
+        app(StaffCountryScope::class)->readFor(request: request(), admin: auth('admin')->user(), module: 'dashboard');
+
         $mostRatedProducts = $this->productRepo->getTopRatedList(filters: ['added_by' => 'admin'])->take(DASHBOARD_DATA_LIMIT);
         $topSellProduct = $this->productRepo->getTopSellList(filters: ['added_by' => 'in_house'], relations: ['orderDetails', 'refundRequest'])->take(DASHBOARD_TOP_SELL_DATA_LIMIT);
         $vendorMostRatedProducts = $this->productRepo->getTopRatedList(filters: ['added_by' => 'seller', 'request_status' => 1])->take(DASHBOARD_DATA_LIMIT);
@@ -367,9 +372,13 @@ class DashboardController extends BaseController
 
     public function getRealTimeActivities(): JsonResponse
     {
+        $admin = auth('admin')->user();
+        // Three kinds of news on one route of no module, so each is read for the countries whose role holds ITS module (g:254).
+        app(StaffCountryScope::class)->readFor(request: request(), admin: $admin, module: 'orders');
         $newOrder = Helpers::module_permission_check(mod_name: 'orders')
             ? $this->orderRepo->getListWhere(filters: ['checked' => 0], dataLimit: 'all')->count()
             : 0;
+        app(StaffCountryScope::class)->readFor(request: request(), admin: $admin, module: 'catalog');
         $restockProductList = Helpers::module_permission_check(mod_name: 'catalog')
             ? $this->restockProductRepo->getListWhere(filters: ['added_by' => 'in_house'], dataLimit: 'all')->groupBy('product_id')
             : collect();
@@ -393,7 +402,8 @@ class DashboardController extends BaseController
             ];
         }
         $chatting = 0;
-        if (Helpers::module_permission_check(mod_name: 'people')) {
+        // A chat belongs to no country, so every country of the employee has to hold the permission.
+        if (app(StaffModuleAccess::class)->everywhere(admin: $admin, permissions: ['people'])) {
             $chatting = $this->chattingRepo->getListWhereNotNull(
                 filters: ['admin_id' => 0, 'seen_by_admin' => 0, 'notification_receiver' => 'admin', 'seen_notification' => 0],
                 whereNotNull: ['admin_id'],

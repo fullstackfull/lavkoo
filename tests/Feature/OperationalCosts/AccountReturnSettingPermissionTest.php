@@ -5,15 +5,22 @@ namespace Tests\Feature\OperationalCosts;
 use App\Http\Middleware\ModulePermissionMiddleware;
 use App\Models\Admin;
 use App\Models\SalesChannelAccount;
+use App\Services\Storefront\StorefrontCatalog;
+use Illuminate\Support\Facades\DB;
 use Tests\Feature\SalesChannels\AdminSalesChannelsTestCase;
+use Tests\Support\BuildsStaffScopeWorld;
 
 /**
  * The account pages need the Sales channels permission, but the setting that makes the putting back of returned units automatic decides something the Operational costs module owns
  * (automatic cost layers and reversals of the cost of goods): a role that cannot decide a return by hand cannot switch it on, off or leave it changed. The permission middleware is
  * left on: admin 4 holds only Sales channels, the master admin holds both.
+ *
+ * An account sells in one market, so an employee whose countries name roles of their own (g:254) needs the permission in the market of the account.
  */
 class AccountReturnSettingPermissionTest extends AdminSalesChannelsTestCase
 {
+    use BuildsStaffScopeWorld;
+
     protected function middlewareToDisable(): array
     {
         return array_values(array_filter(parent::middlewareToDisable(), static fn (string $class): bool => $class !== ModulePermissionMiddleware::class));
@@ -35,6 +42,21 @@ class AccountReturnSettingPermissionTest extends AdminSalesChannelsTestCase
     private function autoRestock(SalesChannelAccount $account): bool
     {
         return (bool) $account->fresh()->setting('auto_restock_accepted_returns');
+    }
+
+    /** Admin 4, whose own role holds both permissions here: the role of their Saudi row holds the sales channels alone, the Emirati row names none. */
+    private function signInWithBothPermissionsAndTheRoleOfSaudiArabiaHoldingOne(): void
+    {
+        (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+        StorefrontCatalog::flush();
+        $this->runStaffScopeMigration();
+        $this->beforeApplicationDestroyed(fn () => $this->rollBackStaffScopeMigration());
+        $this->switchCountryRolesOn();
+        $this->insertStaffRole(id: 90, modules: ['sales_channels', 'operational_costs']);
+        DB::table('admins')->where('id', 4)->update(['admin_role_id' => 90]);
+        $this->giveCountryWithRole(adminId: 4, country: 'SA', roleId: 4);
+        $this->giveCountryWithRole(adminId: 4, country: 'AE', roleId: null);
+        $this->actingAs(Admin::findOrFail(4), 'admin');
     }
 
     public function test_a_role_without_operational_costs_cannot_switch_on_the_automatic_putting_back_of_units(): void
@@ -84,6 +106,55 @@ class AccountReturnSettingPermissionTest extends AdminSalesChannelsTestCase
         $this->assertStringContainsString(e(translate('needs_the_operational_costs_permission')), $restricted);
         $this->assertDoesNotMatchRegularExpression('/<input[^>]*id="trendyol-auto-restock"[^>]*disabled/', $master);
         $this->assertStringNotContainsString(e(translate('needs_the_operational_costs_permission')), $master);
+    }
+
+    public function test_the_switch_is_changed_with_the_role_of_the_market_the_account_sells_in(): void
+    {
+        $saudi = $this->trendyolAccount();
+        $emirati = $this->trendyolAccount(sellerId: '7654321');
+        $emirati->forceFill(['name' => 'Trendyol UAE', 'settings' => array_replace((array) $emirati->settings, ['storefront_code' => 'AE'])])->save();
+        $this->signInWithBothPermissionsAndTheRoleOfSaudiArabiaHoldingOne();
+
+        $this->post(route('admin.sales-channels.accounts.update', $saudi), $this->form(1, ['name' => 'Renamed in Saudi Arabia']))->assertRedirect();
+        $ofTheEmirates = $this->form(1, ['external_account_id' => '7654321', 'settings' => ['storefront_code' => 'AE']]);
+        $this->post(route('admin.sales-channels.accounts.update', $emirati), $ofTheEmirates)->assertRedirect();
+
+        $this->assertSame(['Renamed in Saudi Arabia', false], [$saudi->fresh()->name, $this->autoRestock($saudi)], 'the rest of the form is theirs, the switch is not');
+        $this->assertTrue($this->autoRestock($emirati), 'and in the Emirates it is');
+    }
+
+    /** A form that moves an account changes the one that stands in the market it leaves; one that says nothing of the market leaves it where it is. */
+    public function test_an_account_is_judged_where_it_stands_and_where_the_form_puts_it(): void
+    {
+        $saudi = $this->trendyolAccount();
+        $emirati = $this->trendyolAccount(sellerId: '7654321');
+        $emirati->forceFill(['settings' => array_replace((array) $emirati->settings, ['storefront_code' => 'AE', 'auto_restock_accepted_returns' => true])])->save();
+        $this->signInWithBothPermissionsAndTheRoleOfSaudiArabiaHoldingOne();
+
+        $this->post(route('admin.sales-channels.accounts.update', $saudi), $this->form(1, ['settings' => ['storefront_code' => 'AE']]))->assertRedirect();
+        $this->assertSame(['AE', false], [$saudi->fresh()->setting('storefront_code'), $this->autoRestock($saudi)], 'the account is moved, and its switch is not');
+
+        $silent = $this->form(0, ['external_account_id' => '7654321']);
+        unset($silent['settings']['storefront_code']);
+        $this->post(route('admin.sales-channels.accounts.update', $emirati), $silent)->assertRedirect();
+        $this->assertSame(['AE', false], [$emirati->fresh()->setting('storefront_code'), $this->autoRestock($emirati)], 'the market it stands in answers for it');
+    }
+
+    public function test_a_new_account_takes_the_switch_with_the_role_of_the_market_it_is_described_in(): void
+    {
+        $this->signInWithBothPermissionsAndTheRoleOfSaudiArabiaHoldingOne();
+        $new = ['channel' => 'trendyol', 'environment' => 'production', 'seller_id' => 0, 'secrets' => ['api_key' => 'key-abc-123', 'api_secret' => 'secret-xyz-789']];
+
+        foreach (['SA' => '1111111', 'AE' => '2222222'] as $market => $sellerId) {
+            $described = $this->form(1, $new + ['external_account_id' => $sellerId, 'settings' => ['storefront_code' => $market]]);
+            $this->post(route('admin.sales-channels.accounts.store'), $described)->assertRedirect();
+        }
+
+        $this->assertSame(
+            ['1111111' => false, '2222222' => true],
+            SalesChannelAccount::query()->orderBy('external_account_id')->get()
+                ->mapWithKeys(fn (SalesChannelAccount $account): array => [$account->external_account_id => $this->autoRestock($account)])->all(),
+        );
     }
 
     public function test_the_master_admin_holds_both_permissions_and_changes_the_switch(): void

@@ -33,6 +33,8 @@
             "e:48": "Points earned on a KW order leave the SA points balance unch",
             "e:49": "Converting KW points credits only the KW wallet at the KW ex",
             "f:47": "A publish in AE does not clear SA's cached theme, and does n",
+            "g:254": "The same employee holds module permissions per country (role",
+            "g:255": "An employee is scoped by legal entity as well as by country ",
             "g:297": "A critical admin action (role or module change, staff-scope ",
             "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
             "g:342": "A restricted employee reaches only the gateway, channel, pro",
@@ -85,6 +87,9 @@
             "m:353": "The register says no document or PR claims safety while a ri",
             "m:407": "The behaviour changes the release does make are listed for t",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
+        "docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md": {
+            "g:255": "An employee is scoped by legal entity as well as by country "
         },
         "docs/gcc/K-09-SELLER-MARKET-SCOPES.md": {
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, "
@@ -432,6 +437,8 @@
             "f:47": "A publish in AE does not clear SA's cached theme, and does n"
         },
         "docs/gcc/tracker/axis-g-admin-panel-and-staff-permissions.md": {
+            "g:254": "The same employee holds module permissions per country (role",
+            "g:255": "An employee is scoped by legal entity as well as by country ",
             "g:297": "A critical admin action (role or module change, staff-scope ",
             "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
             "g:342": "A restricted employee reaches only the gateway, channel, pro"
@@ -452,6 +459,7 @@
             "d:466": "A BNPL method is offered only where the storefront's account"
         },
         "docs/gcc/tracker/axis-k-flutter-seller-app.md": {
+            "g:254": "The same employee holds module permissions per country (role",
             "k:413": "Shop banner and logo rules in registration and shop update d",
             "k:484": "Pausing one market does not replace the whole seller app (By"
         },
@@ -481,6 +489,7 @@
         "docs/gcc/tracker/owner-decisions.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "d:812": "Amounts and fixed decimals follow the storefront's currency ",
+            "g:254": "The same employee holds module permissions per country (role",
             "i:656": "A storefront the server marks sellable may sell; a non-Saudi",
             "j:426": "Points are earned in the storefront the order was placed in,"
         }

@@ -1368,7 +1368,7 @@ refusal of a session without the factor), and the shape of every answer that cha
 
 An admin who signs in to this API may also be an employee of the admin panel whose work is limited to some countries (`gcc:staff-country:assign`,
 [GCC-14C-STAFF-COUNTRY-SCOPES.md](./GCC-14C-STAFF-COUNTRY-SCOPES.md)). The owner decided that the two lists are intersected: **through a platform token nobody reaches a market that their staff
-scope forbids them in the admin panel.** This section is the rule, what it does to each part of the principal, what the seller app sees, what the console says, what it costs, the decisions it
+scope forbids them in the admin panel.** The platform app reads the countries of a row and never its role: its own capabilities decide what may be done. This section is the rule, what it does to each part of the principal, what the seller app sees, what the console says, what it costs, the decisions it
 leaves and what must be true before both switches are on.
 
 **There is no switch of its own.** The staff switch (`GCC_STAFF_COUNTRY_SCOPES`, `gcc.staff.country_scopes`, default off) decides for both. The change adds no migration, no route, no setting, no

@@ -37,6 +37,10 @@ use Illuminate\Support\Facades\Schema;
  *
  * What a request is narrowed to lives on that request alone (never in the container, a static or the cache), so the next request of the same process, a queue
  * worker and a console command start unbound.
+ *
+ * A row may name the role the employee works with in its country (g:254, `gcc.staff.country_roles`, which ships off). This class says which role that is and holds no
+ * opinion of what a role allows: `StaffModuleAccess` does. A request is then narrowed to the countries whose role holds the module of its route, so every list, search,
+ * export and count that narrows by the employee's countries narrows by this as well, and a record of any other country answers like one that does not exist.
  */
 final class StaffCountryScope
 {
@@ -47,6 +51,9 @@ final class StaffCountryScope
 
     public const TABLE = 'admin_country_scopes';
 
+    /** The permission the orders and the refund requests are read with, wherever they are read. */
+    private const MODULE_OF_THE_ORDERS = 'orders';
+
     /** The country of a product no path gave one to: the default of the column. A bulk import without a country and a new product while countries are not tracked take it. */
     public const TABLE_DEFAULT_COUNTRY = 'SA';
 
@@ -56,8 +63,17 @@ final class StaffCountryScope
 
     public const EXPIRES_AT = 'expires_at';
 
+    /** The setting that lets a row carry a role of its own (g:254). Off as it ships: a role saved on a row is then asked by nobody. */
+    public const COUNTRY_ROLES = 'gcc.staff.country_roles';
+
+    /** The role a row names for its country; empty means the employee's own. */
+    public const ROLE = 'admin_role_id';
+
     /** Whether a scope row carries its grant trail. Asked once per process: every bind of a request asks it. */
     private static ?bool $rowsRecordTheirGrant = null;
+
+    /** Whether a scope row has the column of a role. Asked once per process, for the same reason. */
+    private static ?bool $rowsCanNameARole = null;
 
     /** The orders a request lists: their lists, counters and exports. */
     public const SUBJECT_ORDERS = 'orders';
@@ -99,6 +115,9 @@ final class StaffCountryScope
     public const SUBJECT_PROMOTIONS = 'promotions';
 
     private const REQUEST_ATTRIBUTE = 'staff_country_scope';
+
+    /** Every country the employee of a bound request holds, whatever the roles of the rows keep of them for this request. */
+    private const HELD_ATTRIBUTE = 'staff_country_scope_held';
 
     private const SUBJECTS_ATTRIBUTE = 'staff_country_scope_subjects';
 
@@ -172,25 +191,85 @@ final class StaffCountryScope
     }
 
     /**
-     * Resolves the employee of a request and binds the result to that request.
+     * Resolves the employee of a request and binds the result to that request: their countries, and once a row of theirs names a role the ones whose role holds the
+     * module of the route.
      *
      * @return list<string>|null the countries the request is narrowed to, or null when it is not narrowed
      */
     public function bind(Request $request, ?Admin $admin): ?array
     {
-        $countries = $this->countriesOf(admin: $admin);
+        return $this->bindForModules(request: $request, admin: $admin, modules: StaffModuleAccess::modulesOf(request: $request));
+    }
+
+    /**
+     * Narrows what the rest of a bound request reads by the module of WHAT IS READ instead of the module of its route: a screen that reads several kinds of things, or
+     * sits on a route that names no module, says before each read which permission that read is. Nothing changes for an employee whose rows name no role.
+     */
+    public function readFor(Request $request, ?Admin $admin, string $module): void
+    {
+        if ($this->restricts() && $this->rowsMayNameARole()) {
+            $this->bindForModules(request: $request, admin: $admin, modules: [[$module]]);
+        }
+    }
+
+    /**
+     * @param list<list<string>> $modules
+     * @return list<string>|null
+     */
+    private function bindForModules(Request $request, ?Admin $admin, array $modules): ?array
+    {
+        $held = $this->countriesHeldBy(admin: $admin);
+        $countries = $this->keepWhereTheRoleHolds(admin: $admin, countries: $held, modules: $modules);
+        $request->attributes->set(self::HELD_ATTRIBUTE, $held);
         $request->attributes->set(self::REQUEST_ATTRIBUTE, $countries);
 
         return $countries;
     }
 
     /**
-     * The countries an employee is restricted to, resolved without binding anything to the request: for what reads shared data that every employee is served from, such as the
-     * search of the header, which must not narrow the query that fills a cache everybody shares and narrows what it hands back instead.
+     * The countries an employee is restricted to for the module of the current route, resolved without binding anything to the request: for what reads shared data that every
+     * employee is served from, and for what narrows what it hands back itself. {@see countriesHeldBy} answers for the employee whatever their rows' roles hold.
      *
      * @return list<string>|null null when the employee is not restricted
      */
     public function countriesOf(?Admin $admin): ?array
+    {
+        return $this->keepWhereTheRoleHolds(
+            admin: $admin,
+            countries: $this->countriesHeldBy(admin: $admin),
+            modules: StaffModuleAccess::modulesOf(request: request()),
+        );
+    }
+
+    /**
+     * Keeps the countries whose role holds one of the modules of every list; all of them while no row in force names a role, and nothing is asked then.
+     *
+     * @param list<string>|null $countries
+     * @param list<list<string>> $modules
+     * @return list<string>|null
+     */
+    private function keepWhereTheRoleHolds(?Admin $admin, ?array $countries, array $modules): ?array
+    {
+        if ($countries === null || $countries === [] || $modules === [] || !$this->rowsMayNameARole()) {
+            return $countries;
+        }
+
+        $access = app(StaffModuleAccess::class);
+
+        return array_reduce(
+            $modules,
+            static fn (array $kept, array $anyOf): array => $access->countriesHolding(admin: $admin, countries: $kept, permissions: $anyOf),
+            $countries,
+        );
+    }
+
+    /**
+     * Every country an employee is restricted to, whatever the roles of their rows hold: for what asks each thing it reads for a permission of its own, such as the search of
+     * the header, whose hits are orders, products and customers alike.
+     *
+     * @return list<string>|null null when the employee is not restricted
+     */
+    public function countriesHeldBy(?Admin $admin): ?array
     {
         if ($admin === null || $this->isMasterAdmin(roleId: $admin->admin_role_id)) {
             return null;
@@ -204,6 +283,9 @@ final class StaffCountryScope
     /**
      * What the shared layout of every admin page reads of the orders (the counters of its sidebar and the latest pending orders of its header) is narrowed to the employee's
      * countries on the screens that no middleware bound: the layout is rendered after the screen, so it binds the request itself, once, when nothing has.
+     *
+     * Those figures are orders and refunds whatever screen they sit beside, so the countries are the ones whose role holds {@see MODULE_OF_THE_ORDERS} and not the ones of
+     * the screen: a page of the Saudi reports counts no Saudi order for an employee who works with the orders of Kuwait alone.
      */
     public function narrowLayout(Request $request, ?Admin $admin): void
     {
@@ -211,6 +293,7 @@ final class StaffCountryScope
             $this->bind(request: $request, admin: $admin);
         }
 
+        $this->readFor(request: $request, admin: $admin, module: self::MODULE_OF_THE_ORDERS);
         $this->narrowTo(request: $request, subjects: [self::SUBJECT_ORDERS, self::SUBJECT_REFUNDS]);
     }
 
@@ -275,6 +358,49 @@ final class StaffCountryScope
     public static function forgetTheSchema(): void
     {
         self::$rowsRecordTheirGrant = null;
+        self::$rowsCanNameARole = null;
+    }
+
+    /** Whether a role named on a row is asked: the setting is on and the migration has run. Nothing is read of the database while it is off. */
+    public function rowsMayNameARole(): bool
+    {
+        return filter_var(config(self::COUNTRY_ROLES, false), FILTER_VALIDATE_BOOLEAN) && $this->rowsCanNameARole();
+    }
+
+    /** Whether a scope row can record a role at all, for what writes and lists the rows whatever the setting says. */
+    public function rowsCanNameARole(): bool
+    {
+        return self::$rowsCanNameARole ??= Schema::hasTable(self::TABLE) && Schema::hasColumn(self::TABLE, self::ROLE);
+    }
+
+    /** Whether anybody's row names a role, for what tells the operator that nothing asks it yet. */
+    public function aRowNamesARole(): bool
+    {
+        return $this->rowsCanNameARole() && DB::table(self::TABLE)->whereNotNull(self::ROLE)->exists();
+    }
+
+    /**
+     * The role each country an employee holds names, for the countries still in force: null where the row names none, which is the employee's own role. Empty when roles are
+     * not asked, when the employee is not restricted and when no country is in force.
+     *
+     * A row names a country, so its role answers for every storefront that stands there: a second shop is not one the own role decides alone.
+     *
+     * @return array<string, int|null> by storefront
+     */
+    public function rolesByCountryOf(Admin $admin): array
+    {
+        $countries = $this->rowsMayNameARole() ? $this->countriesHeldBy(admin: $admin) : null;
+        if ($countries === null || $countries === []) {
+            return [];
+        }
+
+        $named = DB::table(self::TABLE)->where('admin_id', (int) $admin->getKey())->whereNotNull(self::ROLE)->pluck(self::ROLE, 'country');
+
+        return array_combine($countries, array_map(static function (string $storefront) use ($named): ?int {
+            $roleId = $named->get(StorefrontCountry::of($storefront));
+
+            return $roleId === null ? null : (int) $roleId;
+        }, $countries));
     }
 
     private function isMasterAdmin(?int $roleId): bool
@@ -431,9 +557,43 @@ final class StaffCountryScope
 
         return match (true) {
             $bound === null => null,
-            $countriesAreTracked => $this->theOnlyCountryOf(storefronts: $bound),
+            $countriesAreTracked => $this->theOnlyCountryHeld(),
             default => in_array(self::TABLE_DEFAULT_COUNTRY, $bound, true) ? self::TABLE_DEFAULT_COUNTRY : null,
         };
+    }
+
+    /**
+     * The one country the employee of this request holds, for what takes a country as understood because there is only one; null when there are several or none.
+     *
+     * Counted over every country they HOLD and not over the ones a role leaves them for this request: a role that takes the second country away must not turn "say which one"
+     * into an answer nobody gave, and what was refused before a row could name a role stays refused.
+     */
+    private function theOnlyCountryHeld(): ?string
+    {
+        $bound = $this->boundCountries();
+
+        return $bound === null || $this->countryAllStandIn(storefronts: $this->countriesHeldInThisRequest()) === null ? null : $this->countryAllStandIn(storefronts: $bound);
+    }
+
+    /**
+     * The one country these storefronts stand in, which is the key of its own shop, or null when they stand in several or there are none. A second shop in a
+     * country does not make somebody who works for that country alone one who works with two.
+     *
+     * @param list<string> $storefronts
+     */
+    private function countryAllStandIn(array $storefronts): ?string
+    {
+        $countries = array_values(array_unique(array_map(StorefrontCountry::of(...), $storefronts)));
+
+        return count($countries) === 1 ? $countries[0] : null;
+    }
+
+    /** @return list<string> */
+    private function countriesHeldInThisRequest(): array
+    {
+        $held = request()->attributes->get(self::HELD_ATTRIBUTE);
+
+        return is_array($held) ? $held : ($this->boundCountries() ?? []);
     }
 
     /** @return string|null the language key of why a narrowed request may not import a sheet, or null when it may or the request is not narrowed */
@@ -444,7 +604,7 @@ final class StaffCountryScope
             return null;
         }
 
-        return $countriesAreTracked && count($bound) > 1
+        return $countriesAreTracked && count($this->countriesHeldInThisRequest()) > 1
             ? 'the_import_sheet_has_no_country_and_your_account_works_with_more_than_one'
             : 'the_products_of_this_sheet_would_be_saved_in_a_country_your_account_does_not_work_with';
     }
@@ -677,22 +837,7 @@ final class StaffCountryScope
      */
     public function countryOfNewShippingRow(): ?string
     {
-        $bound = $this->boundCountries();
-
-        return $bound === null ? null : $this->theOnlyCountryOf(storefronts: $bound);
-    }
-
-    /**
-     * The one country these storefronts stand in, which is the key of its own shop, or null when they stand in several or there are none. A second shop in a
-     * country does not make somebody who works for that country alone one who works with two.
-     *
-     * @param list<string> $storefronts
-     */
-    private function theOnlyCountryOf(array $storefronts): ?string
-    {
-        $countries = array_values(array_unique(array_map(StorefrontCountry::of(...), $storefronts)));
-
-        return count($countries) === 1 ? $countries[0] : null;
+        return $this->theOnlyCountryHeld();
     }
 
     /** @return string|null the language key of why a narrowed request may not create a shipping row, or null when it may */
@@ -700,7 +845,7 @@ final class StaffCountryScope
     {
         $bound = $this->boundCountries();
 
-        if ($bound === null || $this->countryOfNewShippingRow() !== null) {
+        if ($bound === null || $this->theOnlyCountryHeld() !== null) {
             return null;
         }
 

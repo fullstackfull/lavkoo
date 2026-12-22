@@ -38,7 +38,7 @@ read through.
 | the market of a product | `products.storefront_country` | `char(2)`, default `SA`, `ascii_bin` on a real engine |
 | the market of an order and the money it was taken in | `orders.storefront_country`, `orders.currency_code`, `orders.currency_rate` | nullable: an order from before this says nothing rather than guessing Saudi Arabia |
 | the market of a coupon, a theme, a redirect, a shipping method, a category shipping cost | `coupons.storefront_country`, `themes.storefront_country`, `redirects.storefront_country`, `shipping_methods.storefront_country`, `category_shipping_costs.storefront_country` | each nullable or defaulted, each added by its own expand-only migration |
-| which markets an employee may act in | `admin_country_scopes.country` | with a grant trail (`granted_by`, `granted_at`) |
+| which markets an employee may act in | `admin_country_scopes.country`, and `admin_role_id` for the role there | with a grant trail (`granted_by`, `expires_at`) |
 | which markets a seller sells in | `seller_market_scopes.market` | |
 | the company a payment account belongs to | `payment_gateway_accounts.storefront_country` with `legal_entity_id` | |
 | which markets an entity is visible in | `storefront_entity_visibility.storefront_country` | |

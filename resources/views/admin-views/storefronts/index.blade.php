@@ -5,10 +5,6 @@
 @section('title', translate('storefronts'))
 
 @section('content')
-    @php
-        $canChangeTheLifecycle = StorefrontPermissionService::can(StorefrontPermissionService::LIFECYCLE);
-        $canOpenTheLegalTexts = StorefrontPermissionService::can(StorefrontPermissionService::LEGAL_WRITE) || StorefrontPermissionService::can(StorefrontPermissionService::LEGAL_APPROVE);
-    @endphp
     <div class="content container-fluid">
         <x-k.page-header :title="translate('storefronts')" :subtitle="translate('a_storefront_is_a_draft_until_a_person_says_it_is_ready_and_sells_only_while_it_is_active')" />
 
@@ -26,6 +22,11 @@
 
         <div class="row g-3">
             @foreach ($storefronts as $storefront)
+                @php
+                    $canChangeTheLifecycle = StorefrontPermissionService::canFor(StorefrontPermissionService::LIFECYCLE, $storefront['country']);
+                    $canOpenTheLegalTexts = StorefrontPermissionService::canFor(StorefrontPermissionService::LEGAL_WRITE, $storefront['country'])
+                        || StorefrontPermissionService::canFor(StorefrontPermissionService::LEGAL_APPROVE, $storefront['country']);
+                @endphp
                 <div class="col-xl-6">
                     @include('admin-views.storefronts.partials._storefront-card')
                 </div>

@@ -71,7 +71,7 @@ final class SecondApproverRelease
     /** @param list<Route> $doors the pages of the panel this setting is saved from */
     private function whyThePanelIsTheWay(Admin $asker, array $doors): ?string
     {
-        $theirs = array_filter($doors, fn (Route $door): bool => $this->access->holdsAny(admin: $asker, modules: ApprovalAccess::modulesOf(route: $door)));
+        $theirs = array_filter($doors, fn (Route $door): bool => $this->access->holdsAnyForThePlatform(admin: $asker, modules: ApprovalAccess::modulesOf(route: $door)));
 
         if ($theirs === []) {
             return "Admin {$asker->getKey()} ({$asker->name}) does not manage this setting in the panel, so they cannot be the one who asks.";

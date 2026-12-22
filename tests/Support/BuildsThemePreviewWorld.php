@@ -310,7 +310,7 @@ trait BuildsThemePreviewWorld
     protected function actingAsAdminWith(?array $modules, int $roleId = 2): void
     {
         $admin = (new Admin())->forceFill(['id' => 7, 'name' => 'Theme viewer', 'admin_role_id' => $roleId]);
-        $admin->setRelation('role', $modules === null ? null : (new AdminRole())->forceFill(['module_access' => json_encode($modules)]));
+        $admin->setRelation('role', $modules === null ? null : (new AdminRole())->forceFill(['module_access' => json_encode($modules), 'status' => 1]));
 
         $this->actingAs($admin, 'admin');
     }

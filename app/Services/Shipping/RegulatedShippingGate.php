@@ -4,6 +4,7 @@ namespace App\Services\Shipping;
 
 use App\Models\Admin;
 use App\Models\ProductDestinationPermission as PermissionRow;
+use App\Services\Staff\StaffModuleAccess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -46,7 +47,7 @@ final class RegulatedShippingGate
     /** Which admin module a person must hold to clear a regulated export. Part of Q-13, so it is a setting and not a constant. */
     private const DEFAULT_MODULE = 'catalog';
 
-    /** @var array<int, bool> whether an admin may clear, remembered per request so a cart of twenty lines asks once */
+    /** @var array<string, bool> whether an admin may clear for a country, remembered per request so a cart of twenty lines asks once */
     private static array $mayClear = [];
 
     /** @var bool|null whether the permission table exists */
@@ -77,7 +78,7 @@ final class RegulatedShippingGate
             return null;
         }
 
-        return $this->clearanceRefusal(productId: $productId, destination: $to);
+        return $this->clearanceRefusal(productId: $productId, source: $from, destination: $to);
     }
 
     /**
@@ -98,14 +99,23 @@ final class RegulatedShippingGate
         return $product === null || !$this->isClassified($product) || $this->matchesTheOwnersRules($product, $to);
     }
 
-    /** May this admin record a clearance? Their role has to carry the module; an id that belongs to no admin never may. */
-    public function mayRecordClearance(?int $adminId): bool
+    /**
+     * May this admin record a clearance? Their role has to carry the module; an id that belongs to no admin never may.
+     *
+     * A clearance is about a product, so a role that belongs to one country of theirs (g:254) is asked for the country the product is sold
+     * from. Where nobody can say which that is, every country of theirs has to carry the module.
+     */
+    public function mayRecordClearance(?int $adminId, ?string $country = null): bool
     {
         if ($adminId === null || $adminId < 1 || !Schema::hasTable('admins')) {
             return false;
         }
 
-        return self::$mayClear[$adminId] ??= $this->roleCarriesTheModule($adminId);
+        return self::$mayClear[$adminId . '|' . $country] ??= app(StaffModuleAccess::class)->inCountry(
+            admin: Admin::with('role')->find($adminId),
+            country: $country,
+            permissions: [(string) config('gcc.shipping.regulated.clearance_module', self::DEFAULT_MODULE)],
+        );
     }
 
     /** `off` or `strict`, the destination's own setting first. */
@@ -134,7 +144,7 @@ final class RegulatedShippingGate
      * Three things have to hold together: a row exists for this destination, it carries a reference, and the person who recorded it was
      * entitled to. Missing any of them, the product stays where it is.
      */
-    private function clearanceRefusal(int|string $productId, string $destination): ?string
+    private function clearanceRefusal(int|string $productId, string $source, string $destination): ?string
     {
         if (!self::tableReady()) {
             return self::NEEDS_CLEARANCE;
@@ -149,28 +159,9 @@ final class RegulatedShippingGate
             return self::NEEDS_CLEARANCE;
         }
 
-        return $this->mayRecordClearance($row->recorded_by === null ? null : (int) $row->recorded_by)
+        return $this->mayRecordClearance(adminId: $row->recorded_by === null ? null : (int) $row->recorded_by, country: $source)
             ? null
             : self::CLEARANCE_NOT_PERMITTED;
-    }
-
-    private function roleCarriesTheModule(int $adminId): bool
-    {
-        $admin = Admin::with('role')->find($adminId);
-
-        if ($admin === null) {
-            return false;
-        }
-
-        if ((int) $admin->admin_role_id === 1) {
-            return true;
-        }
-
-        $role = $admin->role;
-        $module = (string) config('gcc.shipping.regulated.clearance_module', self::DEFAULT_MODULE);
-
-        return (int) ($role->status ?? 0) === 1
-            && in_array($module, (array) json_decode((string) ($role->module_access ?? ''), true), true);
     }
 
     private function productOf(int|string $productId): ?object

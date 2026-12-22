@@ -15,6 +15,8 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Review as CustomerReview;
+use App\Services\Staff\StaffCustomerPickers;
 use App\Traits\InHouseTrait;
 use App\Utils\Helpers;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -38,6 +40,7 @@ class ReviewController extends BaseController
         private readonly ReviewReplyRepositoryInterface $reviewReplyRepo,
         private readonly VendorRepositoryInterface      $vendorRepo,
         private readonly ShopRepositoryInterface        $shopRepo,
+        private readonly StaffCustomerPickers           $customerPickers,
     )
     {
         // Slice 5 of the staff country scopes (GCC-14c): a review is about one product, so a restricted employee reads, exports,
@@ -56,12 +59,12 @@ class ReviewController extends BaseController
 
         $fromDateFinal = $request['from'];
         $toDateFinal = $request['to'];
-        $customers = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')
+        $everyCustomer = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')
             ->filter(function ($customer) {
                 return $customer['id'] != 0;
             })
-            ->values()
-            ->toArray();
+            ->values();
+        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $everyCustomer, list: CustomerReview::class)->toArray();
         array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
         if ($request->filled('searchValue')) {
             $productIds = $this->productRepo->getListWhere(

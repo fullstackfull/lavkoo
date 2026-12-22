@@ -173,6 +173,34 @@ class AStaffCountryGrantWaitsForASecondPersonTest extends TestCase
         $this->assertSame([], $this->countriesOfTheEmployee());
     }
 
+    /** The role of a country only takes away, so naming the first one never waits. Exchanging it, or emptying it, may give something back. */
+    public function test_exchanging_or_emptying_the_role_of_a_country_waits_and_naming_the_first_one_does_not(): void
+    {
+        (require database_path('migrations/2027_02_21_140700_let_a_staff_country_scope_name_a_role.php'))->up();
+        StaffCountryScope::forgetTheSchema();
+        $own = json_decode((string) DB::table('admin_roles')->where('id', DB::table('admins')->where('id', self::EMPLOYEE)->value('admin_role_id'))->value('module_access'), true);
+        foreach ([81 => 'Narrow', 82 => 'Narrower'] as $id => $name) {
+            DB::table('admin_roles')->insert(['id' => $id, 'name' => $name, 'module_access' => json_encode($own), 'status' => 1]);
+        }
+        $this->giveCountries(adminId: self::EMPLOYEE, countries: ['KW']);
+        $this->theShopAsksASecondPerson();
+        $changeTo = fn (array $role): int => Artisan::call('gcc:staff-country:role', ['admin_id' => self::EMPLOYEE, 'countries' => 'KW'] + $role + $this->theProof());
+        $role = static fn (): ?int => DB::table(StaffCountryScope::TABLE)->where('admin_id', self::EMPLOYEE)->value(StaffCountryScope::ROLE);
+
+        $this->assertSame(0, $changeTo(['--role' => 81]), Artisan::output());
+        $this->assertSame([81, 0], [$role(), $this->howManyRequests()], 'the first one is named at once');
+
+        $this->assertSame(1, $changeTo(['--role' => 82]));
+        $this->assertSame(81, $role());
+        $asked = $this->theLastRequest();
+        $this->assertSame(['KW', ['country' => 'KW', 'role' => 'role 82 (Narrower)']], [$asked->country, $asked->payload['shown']]);
+        $this->approvedBy($this->second);
+        $this->assertSame(1, $changeTo(['--none' => true]), 'what was agreed to is another role, and not none');
+        $this->assertSame(81, $role());
+        $this->assertSame(0, $changeTo(['--role' => 82]));
+        $this->assertSame(82, $role());
+    }
+
     /** Until when is part of what somebody agreed to. */
     public function test_the_same_country_for_longer_is_another_change(): void
     {

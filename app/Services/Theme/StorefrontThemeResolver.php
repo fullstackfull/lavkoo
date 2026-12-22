@@ -286,6 +286,12 @@ final class StorefrontThemeResolver
         return StorefrontResolver::fromConfig()->defaultCountry();
     }
 
+    /** The storefront whose themes a request of the shop is served: its own while themes are kept by storefront, and otherwise the default one, which every storefront shows. */
+    public function storefrontServedTo(): string
+    {
+        return $this->keepsThemesByStorefront() ? $this->requestStorefront() : $this->defaultStorefront();
+    }
+
     /** The storefront the request is served from. While storefronts are off the only storefront is the default one, whatever a payment callback bound the request to: the page caches key on it the same way. */
     private function requestStorefront(): string
     {

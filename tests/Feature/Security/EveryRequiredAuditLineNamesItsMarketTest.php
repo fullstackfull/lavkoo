@@ -61,8 +61,8 @@ class EveryRequiredAuditLineNamesItsMarketTest extends TestCase
      * The required lines that name no market, with why. **A line is listed here because its action is not about one market, never because
      * naming one would have been work.**
      *
-     * A scope grant and a revoke are about a SET of countries -- that is what a scope IS -- and `storefront_country` holds one, so the
-     * countries are in the line's `before` and `after` where a reader can see all of them. The emptying of a table is the platform's own
+     * A scope grant, a revoke and a change of the role a set of countries names are about a SET of countries -- that is what a scope IS --
+     * and `storefront_country` holds one, so the countries are in the line's `before` and `after` where a reader can see all of them. The emptying of a table is the platform's own
      * maintenance and belongs to no market. A channel attention action is taken on a row that names a channel account and an operation; the
      * market that operation belongs to is not in hand at that seam, and filing it under the wrong one would be worse than filing it under
      * none. A setting that asks for a second person is one policy of the whole platform, so switching it off on the server is about no one market.
@@ -73,7 +73,7 @@ class EveryRequiredAuditLineNamesItsMarketTest extends TestCase
         'app/Http/Controllers/Admin/Settings/DatabaseSettingController.php' => 1,
         'app/Services/Approvals/SecondApproverRelease.php' => 1,
         'app/Services/SalesChannels/Attention/AttentionActions.php' => 1,
-        'app/Services/Staff/StaffCountryAssignments.php' => 3,
+        'app/Services/Staff/StaffCountryAssignments.php' => 4,
     ];
 
     protected function setUp(): void

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\ThemeVersion;
+use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\StorefrontThemeRenderer;
@@ -11,6 +12,7 @@ use App\Services\Theme\ThemePreviewToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsThemePreviewWorld;
 use Tests\Support\BuildsThemeWorld;
 use Tests\Support\RestoresLanguageFiles;
@@ -26,6 +28,7 @@ use Tests\TestCase;
  */
 class StorefrontThemePreviewStorefrontTest extends TestCase
 {
+    use BuildsStaffScopeWorld;
     use BuildsThemePreviewWorld;
     use BuildsThemeWorld;
     use RestoresLanguageFiles;
@@ -149,6 +152,49 @@ class StorefrontThemePreviewStorefrontTest extends TestCase
         $this->startPreviewInTheSessionOf(version: $this->emiratiDraft);
 
         $this->assertWebsiteServes(height: self::SAUDI_DRAFT, response: $this->offersPage(token: $this->previewTokenOf(version: $this->saudiDraft), storefront: 'SA'));
+    }
+
+    // ---- who is shown the preview of the session (GCC-14, g:254) ---------------------------------------------------------------------------------
+
+    /** A page of the shop asks for no permission, so what is asked there is the role the employee holds in the country of the storefront it serves. */
+    public function test_a_draft_is_drawn_for_an_employee_whose_role_in_the_country_of_the_storefront_holds_the_themes(): void
+    {
+        $this->signInAnEmployeeOfTheThemes(rolesByCountry: ['SA' => ['orders'], 'AE' => ['themes_and_addons']]);
+
+        $this->withSession([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $this->emiratiDraft->id]);
+        $this->assertWebsiteServes(height: self::EMIRATI_DRAFT, response: $this->offersPage(storefront: 'AE'));
+
+        $this->withSession([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $this->saudiDraft->id]);
+        $this->assertWebsiteServes(height: self::SAUDI_PUBLISHED, response: $this->offersPage(storefront: 'SA'));
+
+        config([StaffCountryScope::COUNTRY_ROLES => false]);
+        $this->assertWebsiteServes(height: self::SAUDI_DRAFT, response: $this->offersPage(storefront: 'SA'));
+    }
+
+    /** A role that is switched off holds nothing, and its employee is shown what every customer is shown. */
+    public function test_no_draft_is_drawn_for_an_employee_whose_own_role_is_switched_off(): void
+    {
+        $this->signInAnEmployeeOfTheThemes(rolesByCountry: [], roleStatus: 0);
+
+        $this->withSession([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $this->saudiDraft->id]);
+
+        $this->assertWebsiteServes(height: self::SAUDI_PUBLISHED, response: $this->offersPage(storefront: 'SA'));
+    }
+
+    /** @param array<string, list<string>> $rolesByCountry country => what the role of its row holds; the employee's own role holds the themes and the orders */
+    private function signInAnEmployeeOfTheThemes(array $rolesByCountry, int $roleStatus = 1): void
+    {
+        $this->buildStaffAdminTables();
+        $this->buildStaffProductTables();
+        $this->runStaffScopeMigration();
+        $this->beforeApplicationDestroyed(fn () => $this->rollBackStaffScopeMigration());
+        $this->insertStaffEmployee(id: 30, modules: ['themes_and_addons', 'orders'], roleStatus: $roleStatus);
+        foreach (array_values($rolesByCountry) as $index => $modules) {
+            $this->insertStaffRole(id: 900 + $index, modules: $modules);
+            $this->giveCountryWithRole(adminId: 30, country: array_keys($rolesByCountry)[$index], roleId: 900 + $index);
+        }
+        $this->switchCountryRolesOn();
+        $this->signInAsStaff(adminId: 30);
     }
 
     // ---- which storefront a theme belongs to ---------------------------------------------------------------------------------------------------

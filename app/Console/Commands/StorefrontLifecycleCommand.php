@@ -61,7 +61,7 @@ class StorefrontLifecycleCommand extends Command
             // permission, and `--by` is then ignored exactly as the form's typed name is. With it closed -- how the platform ships -- this
             // answers `--by` and nothing else happens. The refusals arrive here as the same RuntimeException the steps themselves throw,
             // so a refused change prints one line and writes nothing.
-            $person = $actor->forTheConsole(named: $this->option('as'), typedBy: $this->text(option: 'by'));
+            $person = $actor->forTheConsole(named: $this->option('as'), typedBy: $this->text(option: 'by'), country: $country);
 
             $record = $this->change(lifecycle: $lifecycle, action: $action, country: $country, person: $person);
         } catch (InvalidArgumentException|RuntimeException $failure) {
