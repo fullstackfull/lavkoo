@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Services\AuditLogger;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\WalletPosting;
+use App\Services\Pos\HowATillCountsASale;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
@@ -124,8 +125,8 @@ final class CancellationRefund
      *
      * Exactly itself, for every order a checkout took: that is the figure that was taken. Two others are answered first. While both of the
      * payout's switches are on it decides what the original payment is worth, and it subtracts the desk's refunds itself, so it is handed
-     * the amount that is left and answers what is left of the payment. And a counter sale is converted the way the till that debited it
-     * converted it, which is the figure cancelling one has always credited.
+     * the amount that is left and answers what is left of the payment. And a counter sale is worth what its till debited for it, which is
+     * the figure cancelling one has always credited and is the till's to say ({@see HowATillCountsASale::takenFromTheWalletFor()}).
      */
     private function creditOf(Order $order, float $stored): ?WalletPosting
     {
@@ -136,15 +137,11 @@ final class CancellationRefund
             return $share > 0.0 ? WalletPosting::of(transactionType: WalletPosting::ORDER_REFUND, amount: $share, reference: $reference) : null;
         }
 
-        if (WhenACancellationRefundsTheWallet::isACounterSaleFromTheWallet($order)) {
-            return WalletPosting::of(
-                transactionType: WalletPosting::ORDER_REFUND,
-                amount: (float) usdToDefaultCurrency(amount: $stored),
-                reference: $reference,
-            );
-        }
+        $taken = WhenACancellationRefundsTheWallet::isACounterSaleFromTheWallet($order)
+            ? HowATillCountsASale::takenFromTheWalletFor(stored: $stored)
+            : $stored;
 
-        return WalletPosting::givingBackWhatWasTaken(amount: $stored, reference: $reference);
+        return WalletPosting::givingBackWhatWasTaken(amount: $taken, reference: $reference);
     }
 
     /**

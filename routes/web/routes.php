@@ -497,7 +497,7 @@ Route::controller(PaymentController::class)->group(function () {
 
 // Paying later (D2-09), the same two pages for every provider. Outside the group of gateways below because those are this platform's own and give
 // way to the Gateways add-on, which brings none of these. Both are a 404 while `gcc.payments.bnpl.mode` is off, which is how it ships.
-Route::group(['prefix' => 'payment/bnpl', 'as' => 'bnpl.', 'middleware' => ['throttle:public-payment-endpoints']], function () {
+Route::group(['prefix' => 'payment/bnpl', 'as' => 'bnpl.', 'middleware' => ['throttle:public-payment-endpoints', EnsureGatewayTakesThisPayment::class]], function () {
     Route::get('pay', [BnplPaymentController::class, 'pay'])->name('pay');
     Route::get('return', [BnplPaymentController::class, 'comeBack'])->name('return');
 });

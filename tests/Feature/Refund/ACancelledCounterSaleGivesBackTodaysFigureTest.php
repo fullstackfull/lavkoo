@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Refund;
 
+use App\Services\Customer\WalletMinorUnit;
+use App\Services\Pos\HowATillCountsASale;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use Generator;
 use Illuminate\Support\Facades\DB;
@@ -150,6 +152,32 @@ class ACancelledCounterSaleGivesBackTodaysFigureTest extends TestCase
     public function test_the_figure_does_not_depend_on_the_rule(string $rule): void
     {
         $this->underRule($rule);
+        $this->theShopKeepsDollarsAndShowsRiyals(decimals: 2);
+        $this->aSaleTheTillTookFromTheWallet(10.01);
+
+        RefundFlows::changeOrderStatus(status: 'canceled');
+
+        $this->assertSame([10.008], $this->cancellationCredits());
+    }
+
+    /** A till that counts a sale as the checkout does debits the stored figure as it stands, and that is what the wallet is short of there. */
+    #[DataProvider('everyRule')]
+    public function test_a_sale_of_a_till_that_follows_the_checkout_comes_back_as_it_was_taken(string $rule): void
+    {
+        config([HowATillCountsASale::SETTING => HowATillCountsASale::AS_THE_CHECKOUT_DOES]);
+        $this->underRule($rule);
+        $this->theShopKeepsDollarsAndShowsRiyals(decimals: 2);
+        $this->aSaleTheTillTookFromTheWallet(10.01);
+
+        RefundFlows::changeOrderStatus(status: 'canceled');
+
+        $this->assertSame([10.01], $this->cancellationCredits());
+    }
+
+    /** What a wallet is given back is not counted again in a market's smallest coin: it is the figure that was taken, whatever is counted today. */
+    public function test_the_figure_is_the_same_while_credits_are_counted_in_the_markets_smallest_coin(): void
+    {
+        config([WalletMinorUnit::CREDITS_SWITCH => true]);
         $this->theShopKeepsDollarsAndShowsRiyals(decimals: 2);
         $this->aSaleTheTillTookFromTheWallet(10.01);
 

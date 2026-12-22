@@ -49,4 +49,16 @@ final class HowATillCountsASale
     {
         return self::reading() === self::AS_THE_CHECKOUT_DOES;
     }
+
+    /**
+     * What a wallet was debited for a sale that is stored at this amount, in the unit the balance is kept in, for whoever gives the sale back.
+     *
+     * A till that follows the checkout debits the stored figure as it stands. A panel's own till takes the sale into the shop's money, cuts it
+     * at the decimals the shop shows and has the wallet's writer divide it back, so 10.01 at 3.75 is 10.008 -- and giving 10.01 back would
+     * hand out what was never taken.
+     */
+    public static function takenFromTheWalletFor(float $stored): float
+    {
+        return self::followsTheCheckout() ? $stored : (float) currencyConverter(amount: usdToDefaultCurrency(amount: $stored));
+    }
 }
