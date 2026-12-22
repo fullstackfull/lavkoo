@@ -43,7 +43,7 @@
                     </td>
                     <td class="p-2">
                         <input type="number" name="digital_product_price[{{ $combination['unique_key'] }}]"
-                            value="{{ usdToDefaultCurrency(amount: $combination['price']) }}" min="0" step="0.01"
+                            value="{{ usdToDefaultCurrency(amount: $combination['price']) }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                             class="form-control variation-price-input remove-symbol" required
                             placeholder="{{ translate('ex').': 100' }}">
                     </td>

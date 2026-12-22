@@ -56,7 +56,7 @@
                     <td>
                         <input type="number" name="price_{{ $combination['type'] }}"
                                value="{{ $prefill->amount($combination['price']) }}" min="0"
-                               step="0.01"
+                               step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                class="form-control min-w-max-content" required placeholder="{{ translate('ex').': 100'}}">
                     </td>
                     <td>

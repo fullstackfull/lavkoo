@@ -34,7 +34,7 @@
                     </td>
                         <input type="hidden" name="price_{{ $combination['type'] }}"
                                value="{{ usdToDefaultCurrency(amount: $combination['price']) }}" min="0"
-                               step="0.01"
+                               step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                class="form-control" required placeholder="{{ translate('ex').': 100'}}">
                         <input type="hidden" name="sku_{{ $combination['type'] }}" value="{{ $combination['sku'] }}"
                                class="form-control store-keeping-unit" required>

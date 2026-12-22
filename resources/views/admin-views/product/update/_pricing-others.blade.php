@@ -49,7 +49,7 @@
                                     </span>
                                 </label>
 
-                                <input type="number" min="0" step="0.01"
+                                <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                        placeholder="{{ translate('unit_price') }}" name="unit_price" id="unit_price"
                                        data-required-msg="{{ translate('unit_price_is_required') }}"
                                        value="{{ $prefill->amount($product->unit_price) }}" class="form-control" required>

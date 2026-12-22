@@ -40,25 +40,18 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'vendor-views/pos/partials/_cart.blade.php:1',
         // THREE TIMES in minutes, not sums: how soon a one-time code may be asked for again, and the two block periods.
         'admin-views/system-setup/login-settings/otp-setup.blade.php:3',
-        // THE PRODUCT PRICING FAMILY, and the reason it is not a mechanical change. A product's `discount` box is money
-        // when `discount_type` is `flat` and a PERCENTAGE when it is `percent`, decided by a control beside it, so one
-        // step attribute serves two kinds of figure and the right answer depends on the mode the form is in. `tax` is a
-        // percentage outright. The variation and SKU combination rows carry a price per row, written by javascript that
-        // also builds new rows, so the attribute is in two places at once. These need reading one at a time against the
-        // mode their own form is in, which is work of its own and is NOT done here.
-        'admin-views/product/add/_pricing-others.blade.php:2',
-        'admin-views/product/edit.blade.php:3',
-        'admin-views/product/partials/_digital-variation-combination-update.blade.php:1',
-        'admin-views/product/partials/_digital-variation-combination.blade.php:1',
-        'admin-views/product/partials/_edit-restock-combinations.blade.php:1',
-        'admin-views/product/partials/_edit-sku-combinations.blade.php:1',
-        'admin-views/product/partials/_sku-combinations.blade.php:1',
-        'admin-views/product/update/_pricing-others.blade.php:1',
-        'vendor-views/product/add/_pricing-others.blade.php:2',
-        'vendor-views/product/partials/_edit-restock-combinations.blade.php:1',
-        'vendor-views/product/partials/_edit-sku-combinations.blade.php:1',
-        'vendor-views/product/partials/_sku-combinations.blade.php:1',
-        'vendor-views/product/update/_pricing-others.blade.php:2',
+        // THE FOUR `discount` BOXES, and the ONE case in this family where leaving it is the better answer. A product's
+        // `discount` is MONEY when `discount_type` is `flat` and a PERCENTAGE when it is `percent`, chosen by a select beside
+        // it. Blade knows the stored type, so the first render could be made right -- but nothing updates the attribute when
+        // the select is TOGGLED, so a conditional render would be correct at load and wrong a click later, which is worse than
+        // one honest fixed value. Making the toggle update it means editing the panel's shared javascript, which is the same
+        // reason §3.7's chart was decided and not built. Left whole until that is decided.
+        'admin-views/product/add/_pricing-others.blade.php:1',
+        'admin-views/product/edit.blade.php:2',
+        'vendor-views/product/add/_pricing-others.blade.php:1',
+        'vendor-views/product/update/_pricing-others.blade.php:1',
+        // `edit.blade.php`'s second line here is `tax`, a PERCENTAGE outright and not money in any mode. It is counted in the
+        // two above because the file holds both.
     ];
 
     /** Every view moved onto the helper, so removing one is a failure here and not a silent regression. */
@@ -69,12 +62,25 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/marketplace/payment-routing.blade.php',
         'admin-views/marketplace/purchase-order-create.blade.php',
         'admin-views/marketplace/shipping-zones.blade.php',
+        'admin-views/product/add/_pricing-others.blade.php',
+        'admin-views/product/edit.blade.php',
+        'admin-views/product/partials/_digital-variation-combination-update.blade.php',
+        'admin-views/product/partials/_digital-variation-combination.blade.php',
+        'admin-views/product/partials/_edit-restock-combinations.blade.php',
+        'admin-views/product/partials/_edit-sku-combinations.blade.php',
+        'admin-views/product/partials/_sku-combinations.blade.php',
+        'admin-views/product/update/_pricing-others.blade.php',
         'admin-views/sales-channels/partials/_listing-actions.blade.php',
         'admin-views/sales-channels/partials/_rule-form.blade.php',
         'admin-views/shipping-method/index.blade.php',
         'admin-views/third-party/payment-method/myfatoorah.blade.php',
         'vendor-views/coupon/update-view.blade.php',
         'vendor-views/marketplace/payouts.blade.php',
+        'vendor-views/product/add/_pricing-others.blade.php',
+        'vendor-views/product/partials/_edit-restock-combinations.blade.php',
+        'vendor-views/product/partials/_edit-sku-combinations.blade.php',
+        'vendor-views/product/partials/_sku-combinations.blade.php',
+        'vendor-views/product/update/_pricing-others.blade.php',
         'vendor-views/shipping-method/index.blade.php',
     ];
 
