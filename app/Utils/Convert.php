@@ -70,9 +70,10 @@ class Convert
      */
     public static function default($amount): float|int
     {
-        $default = Currency::find(getWebConfig(name: 'system_default_currency'));
+        $default = null;
 
         if (getWebConfig(name: 'currency_model') == 'multi_currency') {
+            $default = Currency::find(getWebConfig(name: 'system_default_currency'));
             $usd = Currency::where('code', 'USD')->first()->exchange_rate ?? 1;
             $rate = $default['exchange_rate'] / $usd;
             $value = floatval($amount) * floatval($rate);
@@ -95,9 +96,17 @@ class Convert
      * respected.
      *
      * The decimals are read from `gcc.storefronts.currency.decimals`, by the same `decimalsOf()` the commission figure asks, so one
-     * table answers this question for the whole platform. The currency ROW is the one `default()` already had to load for its rate, so
-     * this costs no query where the conversion runs; in the single-currency model it costs the one primary-key read that model did not
-     * make before, and that is the price of the figure being right in a three-decimal market.
+     * table answers this question for the whole platform. The currency ROW is the one `default()` already had to load for its rate in
+     * the `multi_currency` branch, so this costs NO query and requires NO table that branch did not already require.
+     *
+     * **IT IS HANDED NULL IN THE SINGLE-CURRENCY MODEL.** A first draft of this read the
+     * currency row at the top of `default()`, outside the branch -- and CI run 51016242698 on MariaDB 11.4.2 answered with
+     * `Base table or view not found: pharmacy_testing.currencies` out of `WalletLedgerCharacterizationTest`, because that world builds
+     * no `currencies` table and the single-currency branch had never needed one. A local run had missed it: an earlier test in the same
+     * process had left the table behind, so the net was green for a reason that had nothing to do with this code. **What that leaves
+     * undone:** a SINGLE-currency store whose currency has three decimals still loses the third here, exactly as it always has. And this
+     * change carries no switch, though it moves what a loyalty point credits in a three-decimal multi-currency store, which the record
+     * of financial decision 1 reserves. Both are to be settled by one setting that ships off; until then this is the crash fix only.
      *
      * The floor of two is deliberate and not a default: a currency the configuration names no decimals for keeps what the platform has
      * always kept, so a market nobody has configured cannot quietly shorten a money figure.

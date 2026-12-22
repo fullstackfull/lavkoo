@@ -139,6 +139,22 @@ class AConvertedFigureKeepsItsCurrencysDecimalsTest extends TestCase
         );
     }
 
+    /**
+     * THE REGRESSION CI RUN 51016242698 FOUND, pinned so it cannot come back. A first draft read the currency row at the TOP of
+     * `default()`, outside the branch, and `WalletLedgerCharacterizationTest` answered on MariaDB 11.4.2 with
+     * `Base table or view not found: pharmacy_testing.currencies` -- a world that builds no such table, and never needed one, because
+     * the single-currency branch converts nothing. A local run had missed it: an earlier test in the same process had left the table
+     * behind. The single-currency model must therefore answer WITHOUT the table existing at all, not merely without a row in it.
+     */
+    public function test_the_single_currency_model_answers_where_the_currencies_table_does_not_exist(): void
+    {
+        DB::table('business_settings')->insert([['type' => 'currency_model', 'value' => 'single_currency']]);
+        Schema::dropIfExists('currencies');
+
+        self::assertSame(12.35, (float) Convert::default(12.345), 'This model converts nothing, so it must need no currency table.');
+        self::assertFalse(Schema::hasTable('currencies'), 'and it must not have created one on the way past.');
+    }
+
     public function test_a_platform_with_no_default_currency_row_answers_the_two_it_always_answered(): void
     {
         DB::table('currencies')->insert([['id' => 2, 'code' => 'USD', 'exchange_rate' => 1, 'status' => 1]]);
