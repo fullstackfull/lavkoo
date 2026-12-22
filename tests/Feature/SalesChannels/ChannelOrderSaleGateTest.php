@@ -10,10 +10,14 @@ use App\Services\Storefront\StorefrontSellingGate;
 use Illuminate\Support\Facades\DB;
 
 /**
- * I2-09.1: what the marketplace order materializer does while the storefront it runs in may not sell. The owner has recorded no rule for it: docs/gcc/DECISIONS.md is silent (it only says to keep
- * the marketplace integrations), and docs/gcc/STOREFRONT_FLAG_RUNBOOK.md names the materializer only among the paths that are not behind the sale gate. So the test pins what the code does today
- * under a name that says it is not a decision. The decision it needs is the owner's: whether a stopped storefront also stops the dispatch of a marketplace order to a provider (refused), or the
- * dispatch is exempt because the sale was made, and paid for, at the marketplace.
+ * I2-09.1: what the marketplace order materializer does while the storefront it runs in may not sell, in the DEFAULT reading of the setting
+ * that decides it.
+ *
+ * The sale gate refuses the start of an order and never an obligation, so a marketplace order placed before the stop is dispatched whatever
+ * state its market is in (I2-09, GCC-12). One whose buyer ordered after the stop has a rule of its own,
+ * {@see \App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop}: `held_for_a_person` keeps it from becoming a shipment until a person
+ * lets it through, and `dispatched_as_today`, which is how it ships, asks nobody. This class holds the default to that;
+ * {@see AnOrderPlacedAfterTheStopWaitsForAPersonTest} drives the other.
  */
 class ChannelOrderSaleGateTest extends DispatchTestCase
 {
@@ -40,7 +44,10 @@ class ChannelOrderSaleGateTest extends DispatchTestCase
         $this->assertSame([1, $outcome->internalOrderId], [DB::table('orders')->count(), $mapping->refresh()->order_id]);
     }
 
-    /** Not endorsed. The sale gate refuses a new sale of the stopped storefront; the dispatch of a channel order is not asked, and makes its internal order all the same. */
+    /**
+     * The default reading. The sale gate refuses a new sale of the stopped storefront; nobody asks when the buyer of a channel order ordered,
+     * and its internal order is made all the same.
+     */
     public function test_current_behaviour_a_channel_order_is_still_made_into_an_internal_order_while_the_storefront_may_not_sell(): void
     {
         $this->openStorefronts();

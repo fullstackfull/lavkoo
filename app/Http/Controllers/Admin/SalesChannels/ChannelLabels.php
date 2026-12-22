@@ -65,19 +65,20 @@ final class ChannelLabels
         */
         'attention_source_' => [
             'return_decisions', 'package_splits', 'shipment_sends', 'dispatches', 'stock_events',
-            'odoo_postings', 'amazon_reports', 'payment_mismatches', 'refunds', 'order_links',
+            'odoo_postings', 'amazon_reports', 'payment_mismatches', 'refunds', 'order_links', 'orders_after_a_stop',
         ],
         'attention_domain_' => ['returns', 'shipments', 'stock', 'accounting', 'finance', 'payments', 'orders'],
         // What a person SAW at the channel. A fixed vocabulary, never free text: a word nobody can group is not a record.
         'attention_outcome_' => ['confirmed_at_channel', 'not_done_at_channel', 'still_unknown', 'no_longer_relevant'],
         'attention_state_' => [
             'may_have_sent', 'needs_review', 'may_have_posted', 'dead', 'blocked', 'failed', 'unknown', 'mismatch', 'rejected',
+            'new', 'processing', 'awaiting_review',
         ],
         // Why a row cannot simply be sent again -- a fact about the integration, which is why it is a code and not a sentence
-        // in the view. Eight of the nine sources have one.
+        // in the view. Every source but the stock outbox has one.
         'attention_why_' => [
             'return_decisions', 'package_splits', 'shipment_sends', 'dispatches',
-            'odoo_postings', 'amazon_reports', 'payment_mismatches', 'refunds', 'order_links',
+            'odoo_postings', 'amazon_reports', 'payment_mismatches', 'refunds', 'order_links', 'orders_after_a_stop',
         ],
 
         'sync_resource_' => ['orders', 'returns', 'listings', 'inventory', 'finances', 'publish_stock', 'publish_price'],
@@ -110,7 +111,7 @@ final class ChannelLabels
         'approval_scope_' => ['product_writes', 'webhook_management', 'notification_management', 'buyer_data_transfer', 'return_decisions', 'accounting_posting'],
         'approval_scope_help_' => ['product_writes', 'webhook_management', 'notification_management', 'buyer_data_transfer', 'return_decisions', 'accounting_posting'],
         'dispatch_state_' => ['claimed', 'blocked', 'materialized', 'accepted', 'failed', 'cancelled'],
-        'dispatch_reason_' => ['payment_method_unknown', 'database_error', 'orders_table_not_supported', 'managed_dispatch_off', 'buyer_data_transfer_off', 'account_off', 'dispatch_capability_off', 'buyer_data_approval_missing', 'shipments_are_created_by_the_provider_directly', 'shipment_creation_not_declared', 'already_dispatched', 'shipment_already_known', 'order_not_open', 'fulfilment_not_ours', 'cash_on_delivery_not_supported', 'destination_not_supported', 'currency_not_supported', 'no_routing_decision_to_one_provider', 'no_active_lines', 'line_without_product', 'product_not_physical', 'product_owned_by_other_provider', 'provider_mapping_not_approved', 'claim_lost', 'provider_changed', 'recipient_incomplete', 'audit_not_written', 'order_number_busy', 'attempts_exhausted', 'channel_cannot_give_the_recipient', 'order_not_found_at_channel', 'not_shipped_by_the_seller', 'recipient_not_permitted', 'channel_error', 'channel_buyer_data_off', 'channel_not_approved', 'channel_account_off', 'channel_capability_off', 'channel_global_off', 'channel_auth_needed', 'buyer_data_expired'],
+        'dispatch_reason_' => ['payment_method_unknown', 'database_error', 'orders_table_not_supported', 'managed_dispatch_off', 'buyer_data_transfer_off', 'account_off', 'dispatch_capability_off', 'buyer_data_approval_missing', 'shipments_are_created_by_the_provider_directly', 'shipment_creation_not_declared', 'already_dispatched', 'shipment_already_known', 'order_not_open', 'fulfilment_not_ours', 'placed_after_the_market_stopped', 'cash_on_delivery_not_supported', 'destination_not_supported', 'currency_not_supported', 'no_routing_decision_to_one_provider', 'no_active_lines', 'line_without_product', 'product_not_physical', 'product_owned_by_other_provider', 'provider_mapping_not_approved', 'claim_lost', 'provider_changed', 'recipient_incomplete', 'audit_not_written', 'order_number_busy', 'attempts_exhausted', 'channel_cannot_give_the_recipient', 'order_not_found_at_channel', 'not_shipped_by_the_seller', 'recipient_not_permitted', 'channel_error', 'channel_buyer_data_off', 'channel_not_approved', 'channel_account_off', 'channel_capability_off', 'channel_global_off', 'channel_auth_needed', 'buyer_data_expired'],
         'dispatch_problem_' => ['name_missing', 'phone_missing', 'phone_not_a_saudi_mobile', 'address_missing', 'city_missing', 'country_not_supported'],
         'shipment_creation_' => ['unset', 'app', 'provider_direct'],
         'dispatch_mode_' => ['manual', 'auto'],
@@ -158,17 +159,17 @@ final class ChannelLabels
         // never simply sent again.
         'attention_source_return_decisions', 'attention_source_package_splits', 'attention_source_shipment_sends', 'attention_source_dispatches',
         'attention_source_stock_events', 'attention_source_odoo_postings', 'attention_source_amazon_reports', 'attention_source_payment_mismatches',
-        'attention_source_refunds', 'attention_source_order_links',
+        'attention_source_refunds', 'attention_source_order_links', 'attention_source_orders_after_a_stop',
         'attention_outcome_confirmed_at_channel', 'attention_outcome_not_done_at_channel', 'attention_outcome_still_unknown',
         'attention_outcome_no_longer_relevant',
         'attention_domain_returns', 'attention_domain_shipments', 'attention_domain_stock', 'attention_domain_accounting',
         'attention_domain_finance', 'attention_domain_payments', 'attention_domain_orders',
         'attention_state_may_have_sent', 'attention_state_needs_review', 'attention_state_may_have_posted', 'attention_state_dead',
         'attention_state_blocked', 'attention_state_failed', 'attention_state_unknown', 'attention_state_mismatch',
-        'attention_state_rejected',
+        'attention_state_rejected', 'attention_state_new', 'attention_state_processing', 'attention_state_awaiting_review',
         'attention_why_return_decisions', 'attention_why_package_splits', 'attention_why_shipment_sends', 'attention_why_dispatches',
         'attention_why_odoo_postings', 'attention_why_amazon_reports', 'attention_why_payment_mismatches', 'attention_why_refunds',
-        'attention_why_order_links',
+        'attention_why_order_links', 'attention_why_orders_after_a_stop',
         'sync_resource_orders', 'sync_resource_returns', 'sync_resource_listings', 'sync_resource_inventory', 'sync_resource_finances', 'sync_resource_publish_stock', 'sync_resource_publish_price',
         'run_stat_pages', 'run_stat_created', 'run_stat_updated', 'run_stat_unchanged', 'run_stat_stale', 'run_stat_needs_review', 'run_stat_skipped', 'run_stat_decisions',
         'run_stat_linked', 'run_stat_suggested', 'run_stat_conflicts', 'run_stat_unseen', 'run_stat_stored', 'run_stat_unlinked', 'run_stat_new', 'run_stat_duplicates',
@@ -217,6 +218,7 @@ final class ChannelLabels
         'dispatch_reason_shipment_already_known',
         'dispatch_reason_order_not_open',
         'dispatch_reason_fulfilment_not_ours',
+        'dispatch_reason_placed_after_the_market_stopped',
         'dispatch_reason_cash_on_delivery_not_supported',
         'dispatch_reason_destination_not_supported',
         'dispatch_reason_currency_not_supported',

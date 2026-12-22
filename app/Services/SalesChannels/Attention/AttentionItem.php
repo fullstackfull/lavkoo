@@ -15,6 +15,8 @@ final readonly class AttentionItem
 {
     /**
      * @param list<string> $actions the actions this row's source sanctions, and nothing beyond them
+     * @param array<string, string|CarbonInterface|null> $facts what a person needs to see beside these, by the code of its label; null
+     *     is "not recorded"
      */
     public function __construct(
         public string $source,
@@ -34,6 +36,7 @@ final readonly class AttentionItem
         // still waiting -- somebody is working on it -- and the screen says so instead of two people starting over.
         public ?int $reviewedBy = null,
         public ?string $reviewOutcome = null,
+        public array $facts = [],
     ) {
     }
 

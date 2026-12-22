@@ -25,7 +25,7 @@ docblock carries the same finding, and `tests/Feature/StaffScope/StaffSliceSixSc
 
 ## What is actually broken, in one paragraph
 
-`app/Services/SalesChannels/Attention/AttentionRegistry.php` declares eleven attention sources. `AttentionSource`
+`app/Services/SalesChannels/Attention/AttentionRegistry.php` declares twelve attention sources (eleven when this was written; the twelfth, `orders_after_a_stop`, is shown only while its setting is `held_for_a_person`). `AttentionSource`
 (`app/Services/SalesChannels/Attention/AttentionSource.php:69`) defaults `public string $stateColumn = 'state'`. Two
 sources take that default and must not: `payment_mismatches` (line ~182, `MyFatoorahPaymentAttempt`, `states:
 ['mismatch']`) and `refunds` (line ~192, `MyFatoorahRefund`, `states: [STATUS_FAILED, STATUS_REJECTED]`). **Neither

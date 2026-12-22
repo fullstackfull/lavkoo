@@ -215,7 +215,7 @@ None of these blocks other work; each is isolated and the project continues arou
 - **H2-09:** Which products are regulated in each market and what clearance a channel listing needs there; the launch value of the mode per country.
 - **H2-10:** How many Odoo databases and companies (one per legal entity?); which entity books each channel order; whether the Saudi company's posted references are frozen.
 - **H2-11:** Per-entity cost base currency and exchange-rate source; whether estimated costs may ever be posted (today only settled).
-- **H2-12:** What pausing a storefront does to its channel accounts (stock, prices, orders); orders and webhooks must keep being received (GCC-12).
+- **H2-12:** What pausing a storefront does to its channel accounts (stock, prices, orders); orders and webhooks must keep being received (GCC-12). **ANSWERED 2026-12-22 under the delegation (DECISIONS.md, d:383): prices, stock and listings stop, orders already placed are finished, an order placed after the stop follows a setting that ships as today.**
 - **H2-15:** DR-1 and DR-2 are decided: no rotation now, open and not remediated (DEFERRED_RISKS.md).
 - **H2-17:** Whether inventory locations are per country or global with a country filter (unit C's decision).
 
@@ -244,7 +244,7 @@ None of these blocks other work; each is isolated and the project continues arou
 - **I2-05:** Which document types need explicit acceptance (none today), whether identity is stored, the retention period, and the per-storefront legal entity (PR 43 body).
 - **I2-07:** Whether a recorded legal review is required by the system before a country can sell, who may record it, and which reviewer counts as independent.
 - **I2-08:** List non-sellable storefronts as browse-only or hide them (PR 39 body). How a web visitor chooses a storefront: path prefix or switcher (PR 49 body).
-- **I2-09:** Whether a point-of-sale or marketplace sale counts as a storefront sale (PR 49 body, runbook), and what happens to marketplace orders of a paused country.
+- **I2-09:** Whether a point-of-sale or marketplace sale counts as a storefront sale (PR 49 body, runbook), and what happens to marketplace orders of a paused country. **The second half ANSWERED 2026-12-22 under the delegation (DECISIONS.md, d:383); what storefront a marketplace sale is recorded under stays open (m:618).**
 - **I2-10:** Approve the Arabic notice wording; confirm the backend PRs are merged before the app flag is turned on anywhere (PR 5 body).
 - **I2-11:** The state model and who may change it; the default stop mode (Q-20); whether staff may preview a Draft country.
 - **I2-12:** Which items block and which are advisory per country, and whether the owner may override a blocking item (GoLiveOverride exists for fulfillment).

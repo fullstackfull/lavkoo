@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Everything waiting for a person, in one place — and only the two things they may do about it.
+ * Everything waiting for a person, in one place — and only the three things they may do about it.
  *
  * ## Why this screen exists
  *
@@ -35,11 +35,15 @@ use Illuminate\View\View;
  * with what it last wrote. `AttentionActions` enforces that, not this controller: a source declared with the wrong flag is
  * refused in the service, where the rule belongs.
  *
- * Permission is the module's own (`sales_channels`), and every action is a POST so that no link on another site can take it.
+ * A marketplace order placed after its market had stopped is here for another reason: nothing was sent for it, and a person
+ * decides whether it goes on. Letting it through sends nothing either; it takes the hold off, and the dispatcher does the rest.
+ *
+ * Permission is the module's own (`sales_channels`), the one a dispatch asks for, and every action is a POST so that no link on
+ * another site can take it.
  */
 class ChannelAttentionController extends Controller
 {
-    public const ACTIONS = [AttentionSource::REVIEW, AttentionSource::PUT_BACK];
+    public const ACTIONS = [AttentionSource::REVIEW, AttentionSource::PUT_BACK, AttentionSource::RELEASE];
 
     public function __construct(
         private readonly AttentionCollector $collector,
@@ -68,12 +72,12 @@ class ChannelAttentionController extends Controller
     }
 
     /**
-     * Records what a person found at the channel, or puts idempotent work back.
+     * Records what a person found at the channel, puts idempotent work back, or lets a held order go on.
      *
-     * The action comes from the route and is one of two; anything else never reaches here. The service checks that THIS
+     * The action comes from the route and is one of three; anything else never reaches here. The service checks that THIS
      * source sanctions it, so a mistake in the registry is a refusal rather than a second refund.
      *
-     * **Neither action settles an operation.** A review records who looked, what they saw and what they can show for it, and
+     * **No action settles an operation.** A review records who looked, what they saw and what they can show for it, and
      * may take the alert off the screen; the operation's own state is left as true as it was. That separation is the whole
      * point of the rewrite: a typed note used to move a return decision to `done`.
      */
@@ -82,9 +86,10 @@ class ChannelAttentionController extends Controller
         $note = (string) requestString('note');
         $adminId = (int) auth('admin')->id();
 
-        $result = $action === AttentionSource::PUT_BACK
-            ? $this->actions->putBack($source, $id, $adminId, $note)
-            : $this->actions->review(
+        $result = match ($action) {
+            AttentionSource::PUT_BACK => $this->actions->putBack($source, $id, $adminId, $note),
+            AttentionSource::RELEASE => $this->actions->release(sourceKey: $source, id: $id, adminId: $adminId, note: $note),
+            default => $this->actions->review(
                 sourceKey: $source,
                 id: $id,
                 adminId: $adminId,
@@ -94,7 +99,8 @@ class ChannelAttentionController extends Controller
                 // Closing is a separate tick, because "I looked" and "stop showing me this" are different things and a
                 // person who is still working on a refund should be able to say the first without the second.
                 closeTheAlert: $request->boolean('close'),
-            );
+            ),
+        };
 
         // The module's own toast, like every other screen here, so a refusal is read in the same place as a success. Through
         // `SafeToast` because a refusal code is dynamic text: an unknown code would otherwise print whatever it contained.

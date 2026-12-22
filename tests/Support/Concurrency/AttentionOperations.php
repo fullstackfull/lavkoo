@@ -5,6 +5,7 @@ namespace Tests\Support\Concurrency;
 use App\Models\ChannelAttentionReview;
 use App\Models\ChannelStockEvent;
 use App\Services\SalesChannels\Attention\AttentionActions;
+use App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop;
 
 /**
  * What a worker process does in the attention-screen concurrency tests.
@@ -69,5 +70,32 @@ final class AttentionOperations
             'state_when_read' => $seen?->state,
             'pid' => getmypid(),
         ];
+    }
+
+    /**
+     * Lets one held marketplace order through. The stop is in the database, where every process finds it; the switches are read from the
+     * worker's own configuration, so they are set here.
+     *
+     * @param array{row: int, admin: int} $args
+     * @return array{ok: bool, refusal: string|null, pid: int}
+     */
+    public static function release(array $args): array
+    {
+        config([
+            'sales_channels.enabled' => true,
+            'sales_channels.managed_dispatch_enabled' => true,
+            'sales_channels.buyer_data_transfer_enabled' => true,
+            'gcc.storefronts.enabled' => true,
+            OrderPlacedAfterTheStop::SETTING => OrderPlacedAfterTheStop::HELD_FOR_A_PERSON,
+        ]);
+
+        $result = app(AttentionActions::class)->release(
+            sourceKey: OrderPlacedAfterTheStop::ATTENTION_SOURCE,
+            id: (int) $args['row'],
+            adminId: (int) $args['admin'],
+            note: 'worker ' . getmypid() . ' says the company may finish this one',
+        );
+
+        return ['ok' => $result['ok'], 'refusal' => $result['refusal'], 'pid' => getmypid()];
     }
 }

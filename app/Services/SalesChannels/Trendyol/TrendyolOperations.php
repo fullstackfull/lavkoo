@@ -2,6 +2,7 @@
 
 namespace App\Services\SalesChannels\Trendyol;
 
+use App\Enums\SalesChannels\ChannelWriteSide as Side;
 use App\Enums\SalesChannels\IntegrationCapability as Capability;
 use App\Services\SalesChannels\Support\ChannelOperations as Ops;
 
@@ -34,12 +35,12 @@ final class TrendyolOperations
             'trendyol.products_inventory_price' => Ops::read(capabilities: $lookup),
             'trendyol.product_by_barcode' => Ops::read(capabilities: $lookup),
             'trendyol.batch_result' => Ops::read(capabilities: $catalog),
-            'trendyol.products_create' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES]),
-            'trendyol.products_update' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES]),
-            'trendyol.products_archive' => Ops::write(['PUT'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], retrySafe: true),
-            'trendyol.products_unlock' => Ops::write(['PUT'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], retrySafe: true),
+            'trendyol.products_create' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered),
+            'trendyol.products_update' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered),
+            'trendyol.products_archive' => Ops::write(['PUT'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered, retrySafe: true),
+            'trendyol.products_unlock' => Ops::write(['PUT'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered, retrySafe: true),
             // Sets absolute quantities and prices, so repeating it after a timeout is harmless (Trendyol itself refuses an identical body within 15 minutes).
-            'trendyol.price_inventory_update' => Ops::write(['POST'], [Capability::InventoryPublishing, Capability::PricePublishing], ['inventory_publishing', 'price_publishing'], retrySafe: true),
+            'trendyol.price_inventory_update' => Ops::write(['POST'], [Capability::InventoryPublishing, Capability::PricePublishing], ['inventory_publishing', 'price_publishing'], side: Side::ChangesWhatIsOffered, retrySafe: true),
 
             // ---- orders (V2) ----
             'trendyol.orders_list' => Ops::read(capabilities: $orders, people: true),
@@ -47,10 +48,10 @@ final class TrendyolOperations
             // The package's shipping address, only for an order we are about to ship through a provider (see the buyer-data gate in ChannelOperations).
             'trendyol.order_recipient' => Ops::read(capabilities: [Capability::FulfillmentDispatch], buyerData: true),
             'trendyol.probe_orders' => Ops::read(capabilities: [Capability::ConnectionTest], people: true),
-            'trendyol.orders_picking' => Ops::write(['PUT'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
-            'trendyol.orders_tracking' => Ops::write(['PUT'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
-            'trendyol.orders_invoice_link' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
-            'trendyol.orders_unsupplied' => Ops::write(['PUT'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
+            'trendyol.orders_picking' => Ops::write(['PUT'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
+            'trendyol.orders_tracking' => Ops::write(['PUT'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
+            'trendyol.orders_invoice_link' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
+            'trendyol.orders_unsupplied' => Ops::write(['PUT'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
 
             // ---- splitting a package ----
             // Four endpoints, four bodies, one meaning: this package becomes several. Trendyol documents **no response body**
@@ -58,10 +59,10 @@ final class TrendyolOperations
             // idempotency and nothing about what a repeated identical request does**. So not one of them is retry-safe: the
             // honest reading of silence is that a second call could cut the package again, and the new package ids are learned
             // by reading the order back, never from the answer. `ChannelPackageSplits` is what decides whether one may be sent.
-            'trendyol.package_split' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
-            'trendyol.package_multi_split' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
-            'trendyol.package_quantity_split' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
-            'trendyol.package_split_packages' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
+            'trendyol.package_split' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
+            'trendyol.package_multi_split' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
+            'trendyol.package_quantity_split' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
+            'trendyol.package_split_packages' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
 
             // ---- returns ----
             'trendyol.claims_list' => Ops::read(capabilities: $orders, people: true),
@@ -72,8 +73,9 @@ final class TrendyolOperations
             // approval on top of the capability -- and NEITHER is retry-safe: Trendyol documents no idempotency for them, so
             // whether a request may be sent again is for `ChannelReturnDecisions` to answer from what it recorded, never for
             // the transport to assume.
-            'trendyol.claims_approve' => Ops::write(['PUT'], [Capability::OrderImport], [Ops::SCOPE_RETURN_DECISIONS], people: true),
-            'trendyol.claims_reject' => Ops::write(['POST'], [Capability::OrderImport], [Ops::SCOPE_RETURN_DECISIONS], people: true),
+            // They finish an order: the buyer has sent the goods back and is owed the money, or an answer, whatever became of the market since.
+            'trendyol.claims_approve' => Ops::write(['PUT'], [Capability::OrderImport], [Ops::SCOPE_RETURN_DECISIONS], side: Side::FinishesAPlacedOrder, people: true),
+            'trendyol.claims_reject' => Ops::write(['POST'], [Capability::OrderImport], [Ops::SCOPE_RETURN_DECISIONS], side: Side::FinishesAPlacedOrder, people: true),
 
             // ---- finance (current account statement) ----
             'trendyol.probe_finance' => Ops::read(capabilities: [Capability::ConnectionTest]),
@@ -94,7 +96,8 @@ final class TrendyolOperations
 
             // ---- webhooks ----
             'trendyol.webhooks_list' => Ops::read(capabilities: [Capability::ReadOnlySync, Capability::OrderImport]),
-            'trendyol.webhooks_write' => Ops::write(['POST', 'PUT', 'DELETE'], [Capability::OrderImport], [Ops::SCOPE_WEBHOOK_MANAGEMENT]),
+            // Where Trendyol sends an order and each change to it. A stopped market goes on receiving both, so it may go on arranging for them.
+            'trendyol.webhooks_write' => Ops::write(['POST', 'PUT', 'DELETE'], [Capability::OrderImport], [Ops::SCOPE_WEBHOOK_MANAGEMENT], side: Side::FinishesAPlacedOrder),
         ];
     }
 }

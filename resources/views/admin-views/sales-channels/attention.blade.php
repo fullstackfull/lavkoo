@@ -90,6 +90,9 @@
                                     {{-- Printed as TEXT. A reason is a code this version may not know, and an unknown code is shown as it came rather than becoming a translation key. --}}
                                     <div class="fs-12">{{ $item->reason ?? '—' }}</div>
                                     @if ($item->detail)<div class="fs-12 text-muted">{{ str($item->detail)->limit(160) }}</div>@endif
+                                    @foreach (array_intersect_key(['market' => translate('attention_fact_market'), 'stopped_since' => translate('attention_fact_stopped_since'), 'ordered_at' => translate('attention_fact_ordered_at')], $item->facts) as $code => $word)
+                                        <div class="fs-12 text-muted">{{ $word }}: {{ $item->facts[$code] instanceof \DateTimeInterface ? $item->facts[$code]->format('Y-m-d H:i') : ($item->facts[$code] ?? translate('not_recorded')) }}</div>
+                                    @endforeach
                                 </td>
                                 <td class="fs-12">
                                     {{ $item->since ? $item->since->diffForHumans() : translate('not_recorded') }}
@@ -134,6 +137,17 @@
                                                    placeholder="{{ translate('why_is_it_safe_to_work_again') }}" aria-label="{{ translate('why_is_it_safe_to_work_again') }}">
                                             <button class="btn btn-outline-secondary btn-sm text-nowrap" type="submit">{{ translate('put_back_in_the_queue') }}</button>
                                         </form>
+                                    @endif
+
+                                    @if ($item->allows('release') && $reviewsReady)
+                                        <form method="POST" action="{{ route('admin.sales-channels.attention.act', ['source' => $item->source, 'id' => $item->id, 'action' => 'release']) }}" class="d-flex gap-1 mt-1">
+                                            @csrf
+                                            <input class="form-control form-control-sm" type="text" name="note" required maxlength="2000"
+                                                   placeholder="{{ translate('why_may_this_order_go_on') }}" aria-label="{{ translate('why_may_this_order_go_on') }}">
+                                            <button class="btn btn-outline-primary btn-sm text-nowrap" type="submit">{{ translate('let_this_order_through') }}</button>
+                                        </form>
+                                    @elseif ($item->allows('release'))
+                                        <div class="fs-12 text-muted">{{ translate('attention_reviews_table_not_migrated') }}</div>
                                     @endif
                                 </td>
                             </tr>

@@ -22,8 +22,9 @@ use Throwable;
  *
  * Before ANYTHING leaves the host it checks, in this order, that the call is one we know (registered, with an allowed method), that the global switch
  * is on, that the account (as it is stored at that moment, not as the run found it) is switched on and holds a capability the call belongs to, and, for a call that changes something at the channel: if the
- * account is in dry run the call is logged and nothing is sent; otherwise the environment must allow writes, the account must allow writes and a
- * person must have approved this kind of write. Each refusal is a ChannelUnavailableException with a stable reason.
+ * account is in dry run the call is logged and nothing is sent; otherwise the account's market must be selling (asked only of a call that changes
+ * what is offered for sale, never of one that finishes an order already placed), the environment must allow writes, the account must allow writes
+ * and a person must have approved this kind of write. Each refusal is a ChannelUnavailableException with a stable reason.
  *
  * Then it keeps to the channel's rate limit, sends, retries a call that is safe to repeat (reads, and writes that set an absolute value) on a
  * 429, a 5xx or a dropped connection with exponential back-off (the channel's own Retry-After when it sends one), never retries any other write,
@@ -337,16 +338,14 @@ class ChannelHttp
         if ($account->dry_run) {
             return true;
         }
-        // H2-12: a PER-MARKET stop, which the chain had no notion of -- the only stops were global and per account, so a paused country
-        // went on publishing prices, pushing stock and confirming shipments on three marketplaces. It belongs HERE, among the write
-        // gates, and not among the account's switches above, for a reason the owner has already written down: orders and webhooks must
-        // keep being RECEIVED while a market is paused (GCC-12), and an order is received by a READ. Stopping reads as well also stopped
-        // the dispatch of a marketplace order -- which reads the buyer's address from the channel -- and whether a stopped market stops
-        // that dispatch is the owner's own open question (I2-09's remainder, pinned by ChannelOrderSaleGateTest), not one to answer by
-        // where a guard was put. Read on every call because a run that has held the account for an hour must still stop at the next one.
-        $stopped = $this->marketStop->reasonFor($account);
-        if ($stopped !== null) {
-            throw new ChannelUnavailableException(ChannelUnavailableException::MARKET_STOPPED, $stopped);
+        // H2-12: the PER-MARKET stop. A market that has been stopped publishes no price, no quantity and no listing on any marketplace.
+        // It is asked here, among the write gates, because orders and webhooks must keep being RECEIVED while a market is paused (GCC-12)
+        // and an order is received by a read; and on every call, because a run that has held the account for an hour must still stop at the
+        // next one. A write that finishes an order a buyer has already placed is not asked: its shipment, its tracking and the decision on
+        // its return are owed whatever became of the market since (I2-09, GCC-12, A1-02), and which of the two a write is, the operation
+        // says of itself. Whether an order placed AFTER the stop is shipped at all is DispatchGate's question and not this one's.
+        if (!ChannelOperations::finishesAPlacedOrder($operation)) {
+            $this->assertMarketIsSelling($account);
         }
         if (!config($switches . '.external_writes_enabled', false)) {
             throw new ChannelUnavailableException(ChannelUnavailableException::WRITES_OFF_ENVIRONMENT, 'External writes are off on this host (SALES_CHANNELS_EXTERNAL_WRITES_ENABLED); this integration is read-only and nothing was sent.');
@@ -361,6 +360,15 @@ class ChannelHttp
         }
 
         return false;
+    }
+
+    /** @throws ChannelUnavailableException */
+    private function assertMarketIsSelling(SalesChannelAccount $account): void
+    {
+        $stopped = $this->marketStop->reasonFor($account);
+        if ($stopped !== null) {
+            throw new ChannelUnavailableException(ChannelUnavailableException::MARKET_STOPPED, $stopped);
+        }
     }
 
     /** @throws ChannelUnavailableException */

@@ -2077,6 +2077,24 @@ return [
         // exists to prevent. Inert as well while `orders` has no `storefront_country` column.
         'dispatch' => [
             'stamp_market' => filter_var(env('GCC_CHANNEL_DISPATCH_STAMP_MARKET', false), FILTER_VALIDATE_BOOLEAN),
+
+            // What becomes of a marketplace order whose buyer ordered AFTER our market had stopped (I2-09, GCC-12). A marketplace goes on
+            // selling what it last knew of us, so a stopped market goes on receiving orders. One placed BEFORE the stop is dispatched in
+            // both readings.
+            //
+            //  - `dispatched_as_today`, the default: nobody asks when the buyer ordered, and the order is dispatched like any other.
+            //  - `held_for_a_person`: the order is imported and reserved like any other, and no shipment is made of it by itself. It stands
+            //    in the list of what needs a person with its market, the time of the stop and the time the buyer ordered, until somebody
+            //    who may dispatch lets it through, saying why, or cancels it at the marketplace. When the market sells again the orders
+            //    still held go on by themselves. What is not known (a stop or an order without a time, a channel's clock) holds the order.
+            //
+            // Anything else is read as the default. To reverse it, name `dispatched_as_today`: every order still held goes on at the next
+            // run, and what people let through stays recorded. Inert while storefronts are off, and for an account that names no market,
+            // because neither has a market that can stop. `App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop` is the rule.
+            'an_order_placed_after_the_stop' => env(
+                'GCC_CHANNEL_ORDER_PLACED_AFTER_THE_STOP',
+                App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop::DISPATCHED_AS_TODAY,
+            ),
         ],
         'amazon' => [
             'marketplace_of_the_write' => filter_var(env('GCC_AMAZON_MARKETPLACE_OF_THE_WRITE', false), FILTER_VALIDATE_BOOLEAN),

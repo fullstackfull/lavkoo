@@ -5,6 +5,7 @@ namespace Tests\Feature\Storefront;
 use App\Services\Storefront\StorefrontLegalReview;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\Storefront\StorefrontSellingGate;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -28,6 +29,13 @@ class StorefrontLifecycleTest extends TestCase
     private const REASON = 'Decision of the launch meeting';
 
     private const REFERENCE = 'Minutes of the launch meeting, 2026-11-17';
+
+    /** A pause as it was recorded before a record remembered its stops. */
+    private const A_PAUSE_OF_BEFORE = [
+        'state' => StorefrontLifecycle::PAUSED,
+        'mode' => StorefrontLifecycle::BROWSE_ONLY,
+        'changed_at' => '2026-11-20T08:00:00+00:00',
+    ];
 
     protected function setUp(): void
     {
@@ -72,6 +80,30 @@ class StorefrontLifecycleTest extends TestCase
     private function pause(string $mode = StorefrontLifecycle::BROWSE_ONLY, string $country = 'KW', ?string $message = null, ?string $until = null): array
     {
         return $this->lifecycle()->pause(country: $country, mode: $mode, by: self::PERSON, reason: self::REASON, message: $message, until: $until);
+    }
+
+    private function resume(string $country = 'KW'): array
+    {
+        return $this->lifecycle()->resume(country: $country, by: self::PERSON, reason: self::REASON);
+    }
+
+    /** Sets the clock to a time of one day and gives it as a record writes it. */
+    private function at(string $time): string
+    {
+        $moment = CarbonImmutable::parse("2026-11-20 {$time}");
+        $this->travelTo($moment);
+
+        return $moment->toIso8601String();
+    }
+
+    /** Pauses the default storefront now and resumes it at a time of the same day, which it gives as a record writes it. */
+    private function pausedUntil(string $time): string
+    {
+        $this->pause(country: 'SA');
+        $resumed = $this->at($time);
+        $this->resume(country: 'SA');
+
+        return $resumed;
     }
 
     private function anActiveStorefront(string $country = 'KW'): void
@@ -428,6 +460,131 @@ class StorefrontLifecycleTest extends TestCase
 
         $this->assertStringContainsString('legal_review', $refusal);
         $this->assertSame(StorefrontLifecycle::PAUSED, $this->stateOf());
+    }
+
+    // ---- since when it does not sell ----------------------------------------------------------------------------------------------------------
+
+    public function test_a_storefront_remembers_each_period_in_which_it_did_not_sell(): void
+    {
+        $this->assertSame([['from' => null, 'to' => null]], $this->lifecycle()->stopsOf('KW'), 'one that nobody ever opened has not sold yet');
+
+        $this->at('07:00:00');
+        $this->meetThePrerequisitesOf('KW');
+        $this->markReady();
+        $this->assertSame([['from' => null, 'to' => null]], $this->lifecycle()->stopsOf('KW'), 'and being ready is not being open');
+
+        $opened = $this->at('08:00:00');
+        $this->activate();
+        $this->assertSame([['from' => null, 'to' => $opened]], $this->lifecycle()->stopsOf('KW'));
+
+        $stopped = $this->at('10:00:00');
+        $this->pause();
+        $this->at('11:00:00');
+        $this->pause(mode: StorefrontLifecycle::MAINTENANCE);
+        $this->assertSame(
+            [['from' => null, 'to' => $opened], ['from' => $stopped, 'to' => null]],
+            $this->lifecycle()->stopsOf('KW'),
+            'another mode of a pause is the same stop',
+        );
+
+        $resumed = $this->at('12:00:00');
+        $this->resume();
+        $again = $this->at('14:00:00');
+        $this->pause();
+        $this->assertSame(
+            [['from' => null, 'to' => $opened], ['from' => $stopped, 'to' => $resumed], ['from' => $again, 'to' => null]],
+            $this->lifecycle()->stopsOf(' kw '),
+        );
+    }
+
+    public function test_the_default_storefront_has_no_stop_until_it_is_paused(): void
+    {
+        $this->assertSame([], $this->lifecycle()->stopsOf('SA'));
+
+        $stopped = $this->at('10:00:00');
+        $this->pause(country: 'SA');
+        $resumed = $this->at('12:00:00');
+        $this->resume(country: 'SA');
+
+        $this->assertSame([['from' => $stopped, 'to' => $resumed]], $this->lifecycle()->stopsOf('SA'));
+    }
+
+    public function test_a_storefront_that_had_lost_what_it_needs_to_sell_was_stopped_before_it_was_paused(): void
+    {
+        $opened = $this->at('08:00:00');
+        $this->anActiveStorefront();
+        app(StorefrontLegalReview::class)->revoke(country: 'KW');
+
+        $this->at('10:00:00');
+        $this->pause();
+
+        $this->assertSame(
+            [['from' => null, 'to' => $opened], ['from' => null, 'to' => null]],
+            $this->lifecycle()->stopsOf('KW'),
+            'and nobody recorded since when',
+        );
+    }
+
+    /** @return array<string, array{array<string, mixed>, list<array{from: ?string, to: ?string}>}> what is stored, and the stops it is evidence of */
+    public static function recordsThatDoNotSaySinceWhen(): array
+    {
+        $changedAt = self::A_PAUSE_OF_BEFORE['changed_at'];
+        $unknown = ['from' => null, 'to' => null];
+
+        return [
+            'paused, before a record kept its stops' => [self::A_PAUSE_OF_BEFORE, [$unknown]],
+            'ready, before a record kept its stops' => [['state' => StorefrontLifecycle::READY, 'changed_at' => $changedAt], [$unknown]],
+            'active, before a record kept its stops' => [
+                ['state' => StorefrontLifecycle::ACTIVE, 'changed_at' => $changedAt],
+                [['from' => null, 'to' => $changedAt]],
+            ],
+            'active since a time that cannot be read' => [['state' => StorefrontLifecycle::ACTIVE, 'changed_at' => 'yesterday-ish'], [$unknown]],
+            'stops that are not a list' => [['state' => StorefrontLifecycle::PAUSED, 'changed_at' => $changedAt, 'stops' => 'several'], [$unknown]],
+            'a stop whose times cannot be read' => [
+                ['state' => StorefrontLifecycle::PAUSED, 'changed_at' => $changedAt, 'stops' => [['from' => 7, 'to' => ''], 'a word']],
+                [$unknown, $unknown],
+            ],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $record
+     * @param list<array{from: ?string, to: ?string}> $stops
+     */
+    #[DataProvider('recordsThatDoNotSaySinceWhen')]
+    public function test_what_a_record_does_not_say_is_unknown_and_never_read_as_selling(array $record, array $stops): void
+    {
+        DB::table('business_settings')->insert(['type' => StorefrontLifecycle::settingName('KW'), 'value' => json_encode($record)]);
+
+        $this->assertSame($stops, $this->lifecycle()->stopsOf('KW'));
+    }
+
+    public function test_a_pause_recorded_before_the_record_kept_its_stops_ends_when_it_is_resumed(): void
+    {
+        DB::table('business_settings')->insert([
+            'type' => StorefrontLifecycle::settingName('SA'),
+            'value' => json_encode(self::A_PAUSE_OF_BEFORE),
+        ]);
+
+        $resumed = $this->at('12:00:00');
+        $this->resume(country: 'SA');
+
+        $this->assertSame([['from' => null, 'to' => $resumed]], $this->lifecycle()->stopsOf('SA'));
+    }
+
+    /** What is forgotten is the time between two old stops, which then reads as stopped: never a stop, which would read as selling. */
+    public function test_a_record_keeps_its_last_twenty_stops_and_joins_the_ones_before_them(): void
+    {
+        $moments = [];
+        for ($number = 0; $number < 23; $number++) {
+            $moments[] = ['from' => $this->at(sprintf('%02d:00:00', $number)), 'to' => $this->pausedUntil(sprintf('%02d:30:00', $number))];
+        }
+
+        $stops = $this->lifecycle()->stopsOf('SA');
+
+        $this->assertCount(20, $stops);
+        $this->assertSame(['from' => $moments[0]['from'], 'to' => $moments[3]['to']], $stops[0]);
+        $this->assertSame(array_slice($moments, 4), array_slice($stops, 1));
     }
 
     // ---- what is kept -----------------------------------------------------------------------------------------------------------------------

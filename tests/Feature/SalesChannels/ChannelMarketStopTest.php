@@ -21,14 +21,16 @@ use Tests\TestCase;
  *
  * The locks a channel call passes were global (`SALES_CHANNELS_ENABLED`) and per account (the account's own five switches). Neither is
  * what an operator reaches for when ONE market has to stop: a country could be paused -- or never opened for sale at all -- and its
- * accounts went on publishing prices, pushing stock and confirming shipments on Amazon, Trendyol and noon. A pause that leaves three
- * marketplaces selling is not a pause.
+ * accounts went on publishing prices and pushing stock on Amazon, Trendyol and noon. A pause that leaves three marketplaces selling is
+ * not a pause.
  *
  * The market of an account is read from its own vendor settings (`ChannelAccountCountry`), and whether that market may sell is the SAME
  * answer the website's checkout asks (`StorefrontSellingGate`), so a market cannot be shut for a customer and open for a marketplace.
  *
- * It is a WRITE gate, deliberately and on the owner's own written instruction: orders and webhooks must keep being received while a market
- * is paused (GCC-12). A paused market publishes no price, pushes no stock and confirms no shipment, and goes on being told what it sold.
+ * It is a gate on what is OFFERED FOR SALE, deliberately and on the owner's own written instruction: orders and webhooks must keep being
+ * received while a market is paused (GCC-12), and an order placed before the stop is still finished (I2-09, A1-02). A paused market
+ * publishes no price and pushes no stock, goes on being told what it sold, and goes on shipping it: which write is which, and that each
+ * of them behaves so on all three marketplaces, is AStoppedMarketFinishesItsChannelOrdersTest's.
  *
  * An account whose market cannot be determined is NOT stopped, which is the opposite of the usual direction here and is deliberate: a
  * market nobody has identified has not been paused either, and stopping such an account would take every Turkish Trendyol account and
@@ -144,12 +146,12 @@ class ChannelMarketStopTest extends TestCase
     }
 
     /**
-     * And a paused market still RECEIVES: the owner has written that down (GCC-12, H2-12's open decision line), so the stop is a write
-     * gate and not a gate on every call.
+     * And a paused market still RECEIVES: the owner has written that down (GCC-12, H2-12's open decision line), so the stop is a gate on
+     * what is offered and not a gate on every call.
      *
-     * It is the half that is easy to get wrong and expensive to get wrong. Stopping reads as well stopped the dispatch of a marketplace
-     * order, which reads the buyer's address from the channel -- and whether a stopped market stops that dispatch is the owner's own open
-     * question (I2-09's remainder, pinned by ChannelOrderSaleGateTest). A guard's position must not answer a question nobody has asked.
+     * It is the half that is easy to get wrong and expensive to get wrong. Stopping reads as well would stop the dispatch of an order that
+     * was placed before the stop, which reads the buyer's address from the channel. Whether an order placed AFTER the stop is dispatched
+     * is a rule of its own, asked where an order becomes a shipment (DispatchGate) and not here.
      */
     public function test_a_paused_market_still_receives_its_orders(): void
     {

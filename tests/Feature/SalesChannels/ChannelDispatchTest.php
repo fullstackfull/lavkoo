@@ -383,22 +383,20 @@ class ChannelDispatchTest extends DispatchTestCase
 
     /**
      * A market a person has PAUSED still has its marketplace obligations materialised, where a NEW sale at a till of the same market is
-     * refused -- and that is what this platform does today rather than a ruling about what it ought to do.
+     * refused.
      *
      * The owner's I2-09 settled the tills: every new point-of-sale sale respects the market's state, and *orders placed before a stop keep
      * being processed, sales-channel obligations included*. {@see \App\Services\Checkout\OrderCreatorRegister} reads a channel order as one
      * of those obligations and exempts {@see ChannelOrderMaterializer} from the sale rule for it, so the register's census guard
      * ({@see \Tests\Feature\Checkout\OrderCreatorsAreAccountedForTest}) proves the exemption is DECLARED, and this proves it is what
-     * happens. Those were not the same thing: the materialiser asks the dispatch gate and the one-selling-company rule and no storefront
-     * gate at all, so between that declaration and the behaviour there stood nothing a later hand could trip over -- adding
+     * happens. Those were not the same thing: the materialiser asks the dispatch gate and the one-selling-company rule and never the sale
+     * gate, so between that declaration and the behaviour there stood nothing a later hand could trip over -- adding
      * `storefront.sellable` to this path would refuse an obligation the platform is already committed to, and every test here would stay
      * green.
      *
-     * **WHAT THIS DOES NOT DECIDE.** Whether a marketplace order of a paused country SHOULD still be materialised is the open half of
-     * D1-01, which the register records as still the owner's: *the gate refuses the START of an order, never an obligation* is the reading
-     * this platform acts on, and the owner has settled it for the tills alone. So this pins today's answer instead of approving it. If the
-     * ruling goes the other way this is the test that has to change, deliberately, with the decision named in the diff -- which is the
-     * point of pinning it rather than leaving the behaviour to be discovered.
+     * **IT HOLDS FOR THE DEFAULT READING.** The dispatch gate does ask one thing of a stopped market, of an order whose buyer ordered after
+     * the stop, and only where `gcc.sales_channels.dispatch.an_order_placed_after_the_stop` says `held_for_a_person`. The setting ships as
+     * `dispatched_as_today`, which is what this pins; the other reading has {@see AnOrderPlacedAfterTheStopWaitsForAPersonTest}.
      */
     public function test_an_obligation_of_a_market_a_person_has_paused_is_still_materialised_where_a_new_till_sale_is_refused(): void
     {
@@ -420,8 +418,8 @@ class ChannelDispatchTest extends DispatchTestCase
     }
 
     /**
-     * And the paused market is RECORDED on the obligation rather than refused for it, because the ruling D1-01 still owes is about the
-     * orders of a paused country and those orders have to be findable to be ruled on.
+     * And the paused market is RECORDED on the obligation rather than refused for it: whether a marketplace order is recorded as a sale of one
+     * of our storefronts is a question of its own (D1-01), and in the default reading the state of the market has no part in it.
      *
      * Both halves are off as the platform ships -- `stamp_market` defaults to false and no installation has the column -- so this builds
      * both rather than assuming them, and in doing so covers the stronger case: the materialiser is refusing nothing even when it has

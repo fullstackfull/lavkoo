@@ -31,10 +31,13 @@ use Tests\TestCase;
  *
  * ## And the rule it exists to enforce
  *
- * **Nothing on this screen sends anything.** Ten of the eleven sources are not retryable and the tests below are mostly about
- * that: the only sanctioned actions are to look and to record what was found at the channel. The ninth, the stock outbox, may
+ * **Nothing on this screen sends anything.** Eleven of the twelve sources are not retryable and the tests below are mostly about
+ * that: the only sanctioned actions are to look and to record what was found at the channel. The exception, the stock outbox, may
  * be put back because its publisher recomputes a quantity and compares it with what it last wrote — idempotent by
  * construction, which is a property that can be stated, not a hope.
+ *
+ * The twelfth, the orders placed after their market stopped, ships behind a setting and has a decision of its own, which
+ * {@see AnOrderPlacedAfterTheStopWaitsForAPersonTest} drives.
  */
 class AttentionCollectorTest extends TestCase
 {
@@ -172,7 +175,7 @@ class AttentionCollectorTest extends TestCase
     {
         // I wrote "nine sources" in six places and `declared()` has ten. A count in prose that nobody checks is a count that
         // drifts, so it is asserted here against the registry itself.
-        $this->assertCount(11, app(AttentionRegistry::class)->declared());
+        $this->assertCount(12, app(AttentionRegistry::class)->declared());
     }
 
     // ---- what it refuses -----------------------------------------------------------------------------------------

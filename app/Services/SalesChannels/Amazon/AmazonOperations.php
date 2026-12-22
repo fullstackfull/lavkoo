@@ -2,6 +2,7 @@
 
 namespace App\Services\SalesChannels\Amazon;
 
+use App\Enums\SalesChannels\ChannelWriteSide as Side;
 use App\Enums\SalesChannels\IntegrationCapability as Capability;
 use App\Services\SalesChannels\Support\ChannelOperations as Ops;
 
@@ -38,7 +39,7 @@ final class AmazonOperations
             // The buyer's delivery address, only for an order we are about to ship through a provider: needs the buyer-data switch and a master admin's approval on top of the capability.
             // The query is pinned so that this call can never ask for the buyer's own details, tax or payment data.
             'amazon.order_recipient' => Ops::read(capabilities: [Capability::FulfillmentDispatch], buyerData: true, requiredQuery: ['includedData' => 'RECIPIENT,FULFILLMENT']),
-            'amazon.order_confirm_shipment' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], people: true),
+            'amazon.order_confirm_shipment' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder, people: true),
 
             // ---- listings, catalog, product types ----
             'amazon.listings_search' => Ops::read(capabilities: $listings),
@@ -47,20 +48,22 @@ final class AmazonOperations
             'amazon.product_type_definition' => Ops::read(capabilities: $listings),
             // A PATCH that submits nothing: Amazon checks the patch and answers VALID or INVALID. It is still a PATCH with the real values in it, so every write gate applies to it (a
             // rehearsal logs it and sends nothing; without the switches and the approval it is never sent), and the transport refuses it without mode=VALIDATION_PREVIEW.
-            'amazon.listings_validate' => Ops::write(['PATCH'], $publishing, ['price_publishing', 'inventory_publishing'], retrySafe: true, requiredQuery: ['mode' => 'VALIDATION_PREVIEW']),
-            'amazon.listings_patch_price' => Ops::write(['PATCH'], [Capability::PricePublishing], ['price_publishing'], retrySafe: true),
-            'amazon.listings_patch_quantity' => Ops::write(['PATCH'], [Capability::InventoryPublishing], ['inventory_publishing'], retrySafe: true),
+            // It serves the price and quantity writes alone, so it is on their side of a market's stop.
+            'amazon.listings_validate' => Ops::write(['PATCH'], $publishing, ['price_publishing', 'inventory_publishing'], side: Side::ChangesWhatIsOffered, retrySafe: true, requiredQuery: ['mode' => 'VALIDATION_PREVIEW']),
+            'amazon.listings_patch_price' => Ops::write(['PATCH'], [Capability::PricePublishing], ['price_publishing'], side: Side::ChangesWhatIsOffered, retrySafe: true),
+            'amazon.listings_patch_quantity' => Ops::write(['PATCH'], [Capability::InventoryPublishing], ['inventory_publishing'], side: Side::ChangesWhatIsOffered, retrySafe: true),
             // Creating or replacing the whole listing of one of our SKUs (putListingsItem). It SETS the listing rather than adding one, and the SKU is ours, so repeating it after
             // a timeout cannot make a second listing at Amazon. It needs the product-sync capability and the product-writes approval, not the price or quantity ones.
-            'amazon.listings_put' => Ops::write(['PUT'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], retrySafe: true),
+            'amazon.listings_put' => Ops::write(['PUT'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered, retrySafe: true),
             // Changing the CONTENT of a listing that exists (title, brand, attributes): only the fields given, each replaced, nothing removed. A full PUT on an existing listing
             // would replace it and lose every attribute the draft does not name, so content changes come this way.
-            'amazon.listings_patch_content' => Ops::write(['PATCH'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], retrySafe: true),
+            'amazon.listings_patch_content' => Ops::write(['PATCH'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered, retrySafe: true),
 
             // ---- bulk updates (JSON_LISTINGS_FEED) ----
-            'amazon.feeds_create_document' => Ops::write(['POST'], $publishing, ['price_publishing', 'inventory_publishing'], retrySafe: true),
-            'amazon.feeds_upload' => Ops::write(['PUT'], $publishing, ['price_publishing', 'inventory_publishing'], retrySafe: true),
-            'amazon.feeds_create' => Ops::write(['POST'], $publishing, ['price_publishing', 'inventory_publishing']),
+            // The one feed sent here carries prices and quantities, so its three steps are on the same side as the single patches.
+            'amazon.feeds_create_document' => Ops::write(['POST'], $publishing, ['price_publishing', 'inventory_publishing'], side: Side::ChangesWhatIsOffered, retrySafe: true),
+            'amazon.feeds_upload' => Ops::write(['PUT'], $publishing, ['price_publishing', 'inventory_publishing'], side: Side::ChangesWhatIsOffered, retrySafe: true),
+            'amazon.feeds_create' => Ops::write(['POST'], $publishing, ['price_publishing', 'inventory_publishing'], side: Side::ChangesWhatIsOffered),
             'amazon.feeds_get' => Ops::read(capabilities: $publishing),
             'amazon.feeds_document' => Ops::read(capabilities: $publishing),
             // Listing Amazon's own feeds: the ONLY honest way back from the fence. A submission whose `createFeed` reply was
@@ -92,7 +95,8 @@ final class AmazonOperations
 
             // ---- notifications (delivered to the seller's own AWS queue, never to a URL here) ----
             'amazon.notifications_read' => Ops::read(capabilities: [Capability::ReadOnlySync, Capability::OrderImport]),
-            'amazon.notifications_write' => Ops::write(['POST', 'DELETE'], [Capability::OrderImport], [Ops::SCOPE_NOTIFICATION_MANAGEMENT]),
+            // How orders and their changes are announced to us, which a stopped market goes on needing: it sets no price and offers nothing.
+            'amazon.notifications_write' => Ops::write(['POST', 'DELETE'], [Capability::OrderImport], [Ops::SCOPE_NOTIFICATION_MANAGEMENT], side: Side::FinishesAPlacedOrder),
         ];
     }
 }

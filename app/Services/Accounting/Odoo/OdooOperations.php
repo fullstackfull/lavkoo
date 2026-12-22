@@ -2,6 +2,7 @@
 
 namespace App\Services\Accounting\Odoo;
 
+use App\Enums\SalesChannels\ChannelWriteSide as Side;
 use App\Enums\SalesChannels\IntegrationCapability as Capability;
 use App\Services\SalesChannels\Support\ChannelOperations as Ops;
 
@@ -72,8 +73,9 @@ final class OdooOperations
 
             // ---- writing ----------------------------------------------------------------------------------------
             // Creating the DRAFT journal entry. Behind `accounting_posting`, which a master admin records, because this is the
-            // one operation in this application that writes into somebody else's ledger.
-            'odoo.create_draft_entry' => Ops::write(['POST'], $read, [Ops::SCOPE_ACCOUNTING_POSTING], switches: Ops::SWITCHES_ODOO),
+            // one operation in this application that writes into somebody else's ledger. It records a cost that has been incurred and
+            // offers nothing for sale, so a market's stop is no reason to hold it back.
+            'odoo.create_draft_entry' => Ops::write(['POST'], $read, [Ops::SCOPE_ACCOUNTING_POSTING], side: Side::FinishesAPlacedOrder, switches: Ops::SWITCHES_ODOO),
         ];
     }
 

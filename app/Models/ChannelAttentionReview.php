@@ -33,6 +33,12 @@ class ChannelAttentionReview extends Model
     /** The order was cancelled, the account closed, the question moot. */
     public const NO_LONGER_RELEVANT = 'no_longer_relevant';
 
+    /**
+     * A person let an order go on that was held because its buyer ordered after the market had stopped. It is no finding about a channel, so it is
+     * not one of the outcomes a review may name.
+     */
+    public const LET_THROUGH = 'let_through';
+
     /** Looked at, and still shown: somebody is working on it. */
     public const REVIEWED = 'reviewed';
 

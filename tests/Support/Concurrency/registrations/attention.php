@@ -9,3 +9,4 @@ use Tests\Support\Concurrency\Operations;
 
 Operations::register('attention.review', [AttentionOperations::class, 'review']);
 Operations::register('attention.put_back_after_reading', [AttentionOperations::class, 'putBackAfterReading']);
+Operations::register('attention.release', [AttentionOperations::class, 'release']);

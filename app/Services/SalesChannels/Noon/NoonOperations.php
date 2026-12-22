@@ -2,6 +2,7 @@
 
 namespace App\Services\SalesChannels\Noon;
 
+use App\Enums\SalesChannels\ChannelWriteSide as Side;
 use App\Enums\SalesChannels\IntegrationCapability as Capability;
 use App\Services\SalesChannels\Support\ChannelOperations as Ops;
 
@@ -50,37 +51,37 @@ final class NoonOperations
             // ---- stock ------------------------------------------------------------------------------------------
             // `qty` is ABSOLUTE: it becomes the new available quantity and is not added to what noon holds.
             'noon.stock_list' => Ops::read(['POST'], capabilities: $read),
-            'noon.stock_update' => Ops::write(['POST'], [Capability::InventoryPublishing], ['inventory_publishing'], retrySafe: true),
+            'noon.stock_update' => Ops::write(['POST'], [Capability::InventoryPublishing], ['inventory_publishing'], side: Side::ChangesWhatIsOffered, retrySafe: true),
 
             // ---- price ------------------------------------------------------------------------------------------
             // Per (partner_sku, country_code). Omitting a field, or sending null, leaves the stored value as it is — null does NOT clear it.
             'noon.pricing_get' => Ops::read(['POST'], capabilities: $read),
-            'noon.pricing_upsert' => Ops::write(['POST'], [Capability::PricePublishing], ['price_publishing'], retrySafe: true),
+            'noon.pricing_upsert' => Ops::write(['POST'], [Capability::PricePublishing], ['price_publishing'], side: Side::ChangesWhatIsOffered, retrySafe: true),
 
             // ---- the catalogue ----------------------------------------------------------------------------------
             // The category codes, each a complete `family-product_type-product_subtype` path, and the attributes of one category with `is_mandatory` on each.
             'noon.categories_list' => Ops::read(['POST'], capabilities: $read),
             'noon.category_attributes_list' => Ops::read(['POST'], capabilities: $read),
             // Creates or amends a catalogue item, noon deciding which by our own `partner_sku`, and answers `sku_parent` plus a variant per size.
-            'noon.product_upsert' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], retrySafe: true),
+            'noon.product_upsert' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered, retrySafe: true),
             // What noon holds for a `sku_parent`: its completeness, the attributes it is still missing or rejects, and its quality-review state.
             'noon.product_content_get' => Ops::read(['POST'], capabilities: $read),
             // A group is the variants of one product shown together. **`attribute_codes` and `sku_parents` REPLACE rather
             // than merge** -- noon says "the list you send replaces the current one" of each -- so an upsert built from
             // today's products removes every other product from the group. `NoonProductGroups` will not send a partial list.
-            'noon.product_group_upsert' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], retrySafe: true),
+            'noon.product_group_upsert' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered, retrySafe: true),
             // Reading a group is how a member is added safely: the current membership plus the new one is the only way noon
             // offers, and `next_token` is opaque -- "a token you build yourself is not rejected, it simply returns the wrong page".
             'noon.product_group_get' => Ops::read(['POST'], capabilities: $read),
             // Deleting a group does NOT delete its products, and noon documents no undo.
-            'noon.product_group_delete' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], retrySafe: true),
+            'noon.product_group_delete' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered, retrySafe: true),
             // Ties one of our `partner_sku` values to a barcode, creating the barcode if noon does not hold it yet.
-            'noon.barcode_map' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], retrySafe: true),
+            'noon.barcode_map' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered, retrySafe: true),
 
             // Our `partner_sku` values tied to noon's `nsku_child` values, in bulk, with a status per item. It does NOT
             // resolve a `sku_parent`: whether an `nsku_child` is the same identifier is stated nowhere noon publishes. And
             // `#del#` in `nsku_child` DELETES a mapping, which is why it is refused unless a caller asks for a deletion.
-            'noon.sku_batch_map' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], retrySafe: true),
+            'noon.sku_batch_map' => Ops::write(['POST'], [Capability::ProductSync], [Ops::SCOPE_PRODUCT_WRITES], side: Side::ChangesWhatIsOffered, retrySafe: true),
 
             // ---- orders fulfilled from OUR warehouse (FBPI) -----------------------------------------------------
             // Pages of at most 50 for one warehouse, continued with `next_token` as a QUERY parameter, filtered by `created_after` / `created_before` in UTC.
@@ -92,17 +93,17 @@ final class NoonOperations
             'noon.fbpi_order_customer_data' => Ops::read(['GET'], capabilities: $orders, buyerData: true),
             // Marking items OUT_OF_STOCK before a shipment is made. noon CANCELS those items and the rest go on to fulfilment, so this is the only documented way to refuse
             // part of an order -- and it is irreversible from here.
-            'noon.fbpi_order_update' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], people: true),
+            'noon.fbpi_order_update' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder, people: true),
 
             // ---- shipments of an FBPI order ---------------------------------------------------------------------
-            'noon.shipment_create' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
+            'noon.shipment_create' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
             // Cancelling one cancels EVERY item in it, which is why it is a separate decision and never a retry.
-            'noon.shipment_cancel' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
+            'noon.shipment_cancel' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
             // What noon holds for a shipment: its order, its AWBs and its items. This is how a create whose 200 carries no body is verified.
             'noon.shipment_get' => Ops::read(['POST'], capabilities: $orders),
-            'noon.shipment_awbs_add' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
+            'noon.shipment_awbs_add' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
             // Asks noon's own logistics for AWB numbers: `country_code` and a `qty` of at most 1 000. It MINTS numbers, so it is never retried blindly.
-            'noon.noon_logistics_awbs_get' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch']),
+            'noon.noon_logistics_awbs_get' => Ops::write(['POST'], [Capability::FulfillmentDispatch], ['fulfillment_dispatch'], side: Side::FinishesAPlacedOrder),
 
             // ---- returns ----------------------------------------------------------------------------------------
             // noon's ONLY documented returns operation, and it is a lookup, not a sweep: a barcode in, the purchase items it belongs to out. There is no "list the returns

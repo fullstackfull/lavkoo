@@ -2,6 +2,7 @@
 
 namespace App\Services\SalesChannels\Support;
 
+use App\Enums\SalesChannels\ChannelWriteSide;
 use App\Enums\SalesChannels\IntegrationCapability as Capability;
 
 /**
@@ -17,6 +18,9 @@ use App\Enums\SalesChannels\IntegrationCapability as Capability;
  *
  * `capabilities`: the account must have AT LEAST ONE of these switched on for the call to be made.
  * `scopes`: for a WRITE, the approval that must have been given by a person (see ChannelAccountService) for this kind of write.
+ * `side`: for a WRITE, whether it finishes an order that was already placed or changes what is offered for sale. A stopped market refuses the
+ * second kind only (see ChannelHttp), so every write says which it is: there is no default, `ChannelOperationsTest` refuses a write that does
+ * not say it, and until it does a stopped market refuses that write.
  * `retrySafe`: repeating the same request after a timeout or 5xx cannot do harm, so the transport may retry it (reads, and writes that set an
  * absolute value). Everything else is sent once; whether it may be sent again is for the caller to decide from the state it can read.
  * `people`: whether what goes out or comes back may describe a person (an order, a buyer, an address); such logs are redacted strictly.
@@ -55,7 +59,7 @@ final class ChannelOperations
     private const READ_CAPABILITIES = [Capability::ReadOnlySync, Capability::ProductSync, Capability::OrderImport, Capability::FinancialReconciliation];
 
     /**
-     * @var array<string, array{kind: string, methods: list<string>, capabilities: list<Capability>, scopes: list<string>, retrySafe: bool, people: bool, requiredQuery?: array<string, string>}>
+     * @var array<string, array{kind: string, methods: list<string>, capabilities: list<Capability>, scopes: list<string>, side?: ChannelWriteSide, retrySafe: bool, people: bool, requiredQuery?: array<string, string>}>
      */
     private static array $registry = [];
 
@@ -102,11 +106,23 @@ final class ChannelOperations
     /**
      * @param list<Capability> $capabilities
      * @param list<string> $scopes
+     * @param ChannelWriteSide $side what the write does there: it finishes an order already placed, or it changes what is offered for sale
      * @param array<string, string> $requiredQuery query values that MUST be present (what keeps a validation preview from being sent as a real change)
      */
-    public static function write(array $methods, array $capabilities, array $scopes, bool $retrySafe = false, bool $people = false, array $requiredQuery = [], string $switches = self::SWITCHES_SALES_CHANNELS): array
-    {
-        return ['kind' => self::WRITE, 'methods' => $methods, 'capabilities' => $capabilities, 'scopes' => $scopes, 'retrySafe' => $retrySafe, 'people' => $people, 'requiredQuery' => $requiredQuery, 'switches' => $switches];
+    public static function write(
+        array $methods,
+        array $capabilities,
+        array $scopes,
+        ChannelWriteSide $side,
+        bool $retrySafe = false,
+        bool $people = false,
+        array $requiredQuery = [],
+        string $switches = self::SWITCHES_SALES_CHANNELS,
+    ): array {
+        return [
+            'kind' => self::WRITE, 'methods' => $methods, 'capabilities' => $capabilities, 'scopes' => $scopes, 'side' => $side,
+            'retrySafe' => $retrySafe, 'people' => $people, 'requiredQuery' => $requiredQuery, 'switches' => $switches,
+        ];
     }
 
     public static function isRegistered(string $operation): bool
@@ -139,6 +155,18 @@ final class ChannelOperations
     public static function scopes(string $operation): array
     {
         return self::entry($operation)['scopes'];
+    }
+
+    /** Which side of a market's stop a write is on, or null when it does not say (and for a call that changes nothing). */
+    public static function sideOf(string $operation): ?ChannelWriteSide
+    {
+        return self::entry($operation)['side'] ?? null;
+    }
+
+    /** Whether a write serves an order that was already placed. One that does not say so is not taken to: a stopped market then refuses it. */
+    public static function finishesAPlacedOrder(string $operation): bool
+    {
+        return self::sideOf($operation) === ChannelWriteSide::FinishesAPlacedOrder;
     }
 
     public static function isRetrySafe(string $operation): bool
@@ -196,7 +224,7 @@ final class ChannelOperations
         self::$loaded = false;
     }
 
-    /** @return array{kind: string, methods: list<string>, capabilities: list<Capability>, scopes: list<string>, retrySafe: bool, people: bool, buyerData: bool} */
+    /** @return array{kind: string, methods: list<string>, capabilities: list<Capability>, scopes: list<string>, side?: ChannelWriteSide, retrySafe: bool, people: bool, buyerData: bool} */
     private static function entry(string $operation): array
     {
         self::load();

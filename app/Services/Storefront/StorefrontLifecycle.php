@@ -20,6 +20,10 @@ use Throwable;
  * The default storefront has always been selling, so it is active without a record and needs none; it can only be paused browse-only, because a maintenance or a redirect of
  * the storefront everybody falls back to would strand its own visitors. This records what a person tells it and checks what it can: it approves nothing by itself, and a tool or
  * an assistant is refused as the person. Nothing reads any of it while storefronts are off (GCC_STOREFRONTS_ENABLED).
+ *
+ * The record also remembers the periods in which the storefront did not sell ({@see self::stopsOf()}). `changed_at` alone cannot say since when
+ * a storefront is stopped: a paused one that is paused in another mode has a later `changed_at` and the same stop, and one that was resumed
+ * and paused again has had two.
  */
 final class StorefrontLifecycle
 {
@@ -43,6 +47,9 @@ final class StorefrontLifecycle
     public const MAXIMUM_MESSAGE_LENGTH = 500;
 
     private const SETTING_PREFIX = 'storefront_lifecycle_';
+
+    /** How many stops a record remembers one by one. Beyond that the two oldest are joined, so what is forgotten is the time between them. */
+    private const STOPS_REMEMBERED = 20;
 
     /** The states a record can hold: a storefront with no record is a draft, or active when it is the default one. */
     private const RECORDED_STATES = [self::READY, self::ACTIVE, self::PAUSED];
@@ -161,6 +168,37 @@ final class StorefrontLifecycle
     }
 
     /**
+     * The periods in which this storefront did not sell, oldest first: what tells an order a buyer placed while the storefront was stopped from
+     * one placed before it (I2-09, {@see \App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop}).
+     *
+     * A period without `from` began at a time nobody recorded, and one without `to` is still going on. What is not known is never read as "it was
+     * selling": a storefront that was never opened has one stop without a beginning, and so has one whose record was written before it remembered
+     * any, up to the moment it was last opened.
+     *
+     * @return list<array{from: ?string, to: ?string}>
+     */
+    public function stopsOf(string $country): array
+    {
+        $code = $this->codeOf($country);
+        $status = $this->statusOf($code);
+
+        if ($status['implicit']) {
+            return $status['state'] === self::ACTIVE ? [] : [['from' => null, 'to' => null]];
+        }
+
+        $remembered = $this->decisions->of(setting: self::settingName($code))['stops'] ?? null;
+
+        if (!is_array($remembered)) {
+            return [['from' => null, 'to' => $status['state'] === self::ACTIVE ? $this->momentOf($status['changed_at']) : null]];
+        }
+
+        return array_map(
+            fn (mixed $stop): array => ['from' => $this->momentOf($stop['from'] ?? null), 'to' => $this->momentOf($stop['to'] ?? null)],
+            array_values($remembered),
+        );
+    }
+
+    /**
      * A draft becomes ready: its prerequisites are met and a person says so.
      *
      * @return array<string, mixed> the record that was written
@@ -256,6 +294,7 @@ final class StorefrontLifecycle
     private function change(string $code, string $from, string $state, string $by, string $reason, string $action, ?string $reference = null, ?string $mode = null, ?string $message = null, ?string $until = null): array
     {
         $wasInMaintenance = $this->statusOf($code)['mode'] === self::MAINTENANCE;
+        $now = CarbonImmutable::now()->toIso8601String();
 
         $record = [
             'state' => $state,
@@ -265,7 +304,8 @@ final class StorefrontLifecycle
             'until' => $until,
             'changed_by' => trim($by),
             'reference' => $reference ?? $this->statusOf($code)['reference'],
-            'changed_at' => CarbonImmutable::now()->toIso8601String(),
+            'changed_at' => $now,
+            'stops' => $this->stopsAfter(code: $code, state: $state, now: $now),
         ];
 
         $this->decisions->write(
@@ -279,6 +319,36 @@ final class StorefrontLifecycle
         $this->tellThisMarketItsMaintenanceBeganOrEnded(code: $code, wasInMaintenance: $wasInMaintenance, isInMaintenance: $mode === self::MAINTENANCE);
 
         return $record;
+    }
+
+    /**
+     * The stops of a storefront once it is put into this state: opening it ends the stop that was going on, and pausing it begins one unless one is
+     * going on already, because another mode of the same pause is the same stop. A storefront whose prerequisites had lapsed before it was paused
+     * had stopped selling at a time nobody recorded.
+     *
+     * @return list<array{from: ?string, to: ?string}>
+     */
+    private function stopsAfter(string $code, string $state, string $now): array
+    {
+        $stops = $this->stopsOf($code);
+        $last = array_key_last($stops);
+        $isGoingOn = $last !== null && $stops[$last]['to'] === null;
+
+        if ($state === self::ACTIVE && $isGoingOn) {
+            $stops[$last]['to'] = $now;
+        }
+
+        if ($state === self::PAUSED && !$isGoingOn) {
+            $wasSelling = $this->preflight->isMet(country: $code, currencyCode: StorefrontResolver::fromConfig()->currencyOf($code));
+            $stops[] = ['from' => $wasSelling ? $now : null, 'to' => null];
+        }
+
+        if (count($stops) > self::STOPS_REMEMBERED) {
+            $oldest = array_shift($stops);
+            $stops[0]['from'] = $oldest['from'];
+        }
+
+        return $stops;
     }
 
     /**
@@ -421,5 +491,13 @@ final class StorefrontLifecycle
     private function textOf(mixed $value): ?string
     {
         return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    /** A recorded moment, or null when what is stored cannot be read as one. */
+    private function momentOf(mixed $value): ?string
+    {
+        $text = $this->textOf($value);
+
+        return $text !== null && strtotime($text) !== false ? $text : null;
     }
 }
