@@ -92,7 +92,7 @@ const QUESTIONS = [
     'threat-model-packages' => ['2', "Whether report 10's proposed test packages B14 to B17 and A14 are approved", 'proposed test packages B14 to B17 and A14 are approved'],
     'credentials-at-rest' => ['3', 'Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2)', 'casts `live_values` to `array`, not `encrypted:array`'],
     'authorization-branches' => ['4', 'Which branch the charter and the D-01B authorization cover', 'Which branch the charter and the D-01B authorization cover'],
-    'hotfix-pull-request' => ['4', 'Whether a pull request is opened for the hotfix line, the only way its tip gets a run', 'A pull request for the hotfix line'],
+    'hotfix-engine-run' => ['4', "The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand", "The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2"],
     'seller-theme-scope' => ['2', 'K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own', 'Does the seller app follow a storefront'],
     'lost-verifiers' => ['4', 'Whether the two verifier passes a container restart lost are written off, or a fresh pass is commissioned', 'A second verifier pass a container restart lost'],
     'gcc-20-levels' => ['3', "GCC-20's write levels: only level 1 can be granted", "**GCC-20's write levels.**"],
@@ -187,7 +187,7 @@ const ANSWERED_BY = [
     'l:331' => 'gcc-20-levels',
     // `l:332` left on 2026-12-22: it says what a stop leaves working, which is no act of level 3, and the row is MET.
     'l:333' => 'gcc-20-levels',
-    'm:287' => 'hotfix-pull-request',
+    'm:287' => 'hotfix-engine-run',
     'm:310' => 'branch-protection',
     'm:313' => 'branch-protection',
     'm:376' => 'branch-protection',

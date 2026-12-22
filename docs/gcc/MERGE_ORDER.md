@@ -122,7 +122,13 @@ A stacked pull request has its base branch set to another pull request's branch,
 | 16 | [#82](https://github.com/fullstackfull/lavkoo/pull/82) | #77 | GCC storefronts and staff | GCC-14c slice 3: staff country scopes for the shared layout, the people, the dashboard, the repo |
 | 17 | [#84](https://github.com/fullstackfull/lavkoo/pull/84) | #80 | GCC storefronts and staff | GCC-20 x GCC-14c: the platform admin API reaches the markets of the grant that the staff country |
 
-## 3. Suggested waves
+## 3. Suggested waves (a plan no run tested, superseded)
+
+> **Superseded, 2026-12-22, and never tested.** The four waves below were a plan. No tree was ever built in this order, so no run tested it,
+> and `main` was not merged in it. **The merge order that was tested is the table
+> ["Merges in order"](audits/2026-11-18-all-in-one-integration/README.md#merges-in-order)**: the security set and the GCC chain joined first
+> (`f6fb03af`), then every other pull request one after another, and run 293 on the tree that made (`8598331b`). The two orders contradict each
+> other on the GCC chain, which this one puts last. Both sets have been in `main` since `ebe35e87` (2026-11-23), so nothing here is left to do.
 
 Each wave is dependency-valid in itself (merge its pull requests by depth, then number). The order between waves follows the owner guide: what closes a hole first, then money, then the storefronts.
 
@@ -209,12 +215,12 @@ Each app repository has its own stacks, read from the bases of its open pull req
 
 ## 8. Added after this list was generated (2026-11-18, afternoon)
 
-The lists above were made from the pull requests that existed then (up to #90). What was found since, by merging the heads into the all-in-one integration (`gcc/release/all-integration-ci`, never merged), and what the later pull requests (#91 to #103) are stacked on. [`PR_LEDGER.md`](PR_LEDGER.md) has the base and head of each.
+The lists above were made from the pull requests that existed then (up to #90). What was found since, by merging the heads into the all-in-one integration (`gcc/release/all-integration-ci`, a branch for CI that `main` was not built from: `a2a5293f` joined it to `main` on 2026-11-23 without changing a file), and what the later pull requests (#91 to #103) are stacked on. [`PR_LEDGER.md`](PR_LEDGER.md) has the base and head of each.
 
 | Pull request | Based on | Order |
 |---|---|---|
 | #98 (tax characterization) | `main` | before #102 |
-| #102 (the rows of `order_taxes` add up) | #98 | after #98; **awaits the finance review before any merge** ([R6](reviews/R6-legal-finance-gcc-money.md)) |
+| #102 (the rows of `order_taxes` add up) | #98 | after #98; **awaits the finance review before any merge** ([R6](reviews/R6-legal-finance-gcc-money.md)) (2026-12-22: it went into `main` on 2026-11-23 as `43abb9e4` without that review; the reading is still owed, R6) |
 | #99 (a storefront's own tax, approved before it sells) | #87 | after #87; see the conflict below |
 | #100 (a customer embedded in a payload carries no balances) | `main` | independent |
 | #101 (a refund names the money and company of its order) | #90 | after #90 |
@@ -225,7 +231,7 @@ The lists above were made from the pull requests that existed then (up to #90). 
 | #107 (each storefront serves its own active theme) | #87 | after #87; one migration (`themes.storefront_country`); conflicts with #90 and #105 only in the `gcc.storefronts` block of `config/gcc.php` |
 | #112 (publish per storefront, slice 1) | #107 | after #107; no conflict expected (touches `ThemeManager`, the two theme flushes, `StorefrontContext`) |
 | #108 (the seller app can ask who it is; the seller order list carries the market) | #87 | after #87; touches the constructor of the seller `OrderController` |
-| #109 (a wallet or loyalty ledger row says what stands behind it) | #90 | after #90; **awaits the finance review before any merge** ([R6](reviews/R6-legal-finance-gcc-money.md)); one migration; **conflicts with the wallet pull requests (#9 and #10) in 15 files**, see below |
+| #109 (a wallet or loyalty ledger row says what stands behind it) | #90 | after #90; **awaits the finance review before any merge** ([R6](reviews/R6-legal-finance-gcc-money.md)); one migration; **conflicts with the wallet pull requests (#9 and #10) in 15 files**, see below (2026-12-22: it went into `main` on 2026-11-23 as `32b90e98` without that review; the reading is still owed, R6) |
 | #110 (a storefront's business pages carry its own legal texts) | #87 | after #87; conflicts with #40 in `PageController::getPageView` |
 | #111 (a storefront is draft, ready, active or paused) | #105 | after #105; conflicts with #90 and #105 in `StorefrontSellingGate` and with the platform admin API (GCC-20) in the middleware aliases of `bootstrap/app.php` |
 

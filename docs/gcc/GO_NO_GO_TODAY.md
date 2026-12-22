@@ -64,7 +64,9 @@ authorise and not an engineer's to produce.
 ### Q5. What must be reviewed before implementation is allowed?
 
 `REVIEW_GATES.md` names the gates and records that **no review in it has been requested or done, and nobody is named for
-the security role.** Reviews that the work has already earned: the security review of GCC-20 (the platform-admin API,
+the security role.** The work they are about is in `main` all the same, and that document lists each step of `main`, and
+each pull request that went in inside one, with the gates that were open: a reading is still owed for every one of them.
+Reviews that the work has already earned: the security review of GCC-20 (the platform-admin API,
 which is read-only and ships off), a finance review of the wallet and loyalty ledger attribution, and a native-Arabic
 reading of the strings in `ARABIC_TEXT_FOR_REVIEW.md` — which, since 2026-12-08, covers this repository's `resources/lang`, the lines that merged after the
 first thirteen pull requests were frozen, and the two apps' own translation files: four parts, kept complete by
@@ -73,9 +75,11 @@ first thirteen pull requests were frozen, and the two apps' own translation file
 ### Q6. Which branches go first?
 
 One branch per repository, `gcc/development`, and that has not changed. What has changed is that the question report 12
-asked — in which order do 99 open pull requests merge — is history: every set is merged into `gcc/development`, and
-`MERGE_ORDER.md` is a record of how it was done rather than a plan. The order that matters now is a release order, which
-is `SECURITY_RELEASE_PLAN.md` stages 0 to 5, and no stage has been released.
+asked — in which order do 99 open pull requests merge — is history: every set is merged into `gcc/development`. The
+order that was tested is the table "Merges in order" of `audits/2026-11-18-all-in-one-integration/README.md` (run 293);
+`MERGE_ORDER.md` records which pull requests collided and where each pair was settled, and the waves it suggested were
+never built. The order that matters now is a release order, which is `SECURITY_RELEASE_PLAN.md` stages 0 to 5, and no
+stage has been released.
 
 ### Q7. What information is missing that blocks approval?
 
@@ -180,10 +184,19 @@ to; every card of this programme that would need it says so.
 
 ### C10 — the P0 security findings closed with the owner's signature
 
-**NOT MET.** The published triage carries 222 SEC rows and every one of them reads OPEN; 23 are explicit P0. Fixes exist
-for whole classes of them — identity, ownership, permissions — but the cards map pull requests and stages and never map
-SEC ids, so nobody can say which of the 23 a given stage closed (M1-V1). Nothing is recorded as accepted by the owner
-either: `DEFERRED_RISKS.md` holds five rows, DR-1 to DR-5, and none of them is a SEC id.
+**NOT MET.** The published triage carries 222 SEC rows and its own status column reads OPEN in every one, because closing a
+row there needs a signature nobody has given. *Re-read 2026-12-22:* what became of the P0 ids is no longer unknown. The
+closure map (`audits/2026-11-25-p0-security-id-closure-map.md`) covers 27 of them, 23 explicit and 4 conditional: 10 are
+CLOSED-WITH-TEST, 1 is OPEN for its wallet half only (SEC-E20-04), and 16 are NOT-RECOVERABLE, because nothing in the
+three repositories describes them. None is accepted: `DEFERRED_RISKS.md` holds the ones that are not closed (DR-7 and
+DR-8), says in one line who decided what, and records no P0 id as accepted by the owner or under his delegation. So this
+condition waits for his signature on the closed ones, for the annex or his own words on the unrecoverable ones, and for
+the one repair.
+
+One of the closed ones is a step of the rollout too. SEC-E11-17, the integration centre's country scope, becomes a P0 when
+a second country is activated before the scopes are applied, and the scopes ship off (`GCC_STAFF_COUNTRY_SCOPES`). Before a
+second country opens, a person assigns each employee's countries and switches the scopes on, in the order of
+`GCC-14C-STAFF-COUNTRY-SCOPES.md`, "Before the switch is turned on". An employee with no country assigned is not restricted.
 
 ---
 

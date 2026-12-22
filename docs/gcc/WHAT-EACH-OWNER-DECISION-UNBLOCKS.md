@@ -63,7 +63,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Whether report 10's proposed test packages B14 to B17 and A14 are approved | 1 |
 | 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 1 |
 | 4 | Which branch the charter and the D-01B authorization cover | 1 |
-| 4 | Whether a pull request is opened for the hotfix line, the only way its tip gets a run | 1 |
+| 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 1 |
 | 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 1 |
 | 4 | Whether the two verifier passes a container restart lost are written off, or a fresh pass is commissioned | 1 |
 | 3 | GCC-20's write levels: only level 1 can be granted | 5 |
@@ -180,7 +180,7 @@ Register section 1.
 Register section 1.
 
 - `d:144` — The unit of the stored amounts is explicit and equals the order currency
-- `d:614` — Amounts are stored and compared in each currency's minor unit (three decimals for KWD, BHD, OMR)
+- `d:614` — Amounts are stored and compared in each currency's minor unit
 - `e:257` — The admin and vendor POS charge the server-computed sale total in whole cents
 
 ## Financial decision 5: what happens when a refund takes back more points than are held — 1
@@ -212,7 +212,7 @@ Register section 1.
 - `e:397` — Points-to-wallet, refund and referral credits are computed with the same helper
 - `j:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `j:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
-- `m:930` — Integrations (Torod, M5AZN, MyFatoorah, channels, Odoo) keep the Saudi account and currency default while anot ...
+- `m:930` — Integrations
 
 ## Item 11: what a return naming no order line means — 1
 
@@ -397,7 +397,7 @@ Register section 4.
 
 - `m:1387` — Each owner approval precedes the work it enables
 
-## Whether a pull request is opened for the hotfix line, the only way its tip gets a run — 1
+## The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand — 1
 
 Register section 4.
 

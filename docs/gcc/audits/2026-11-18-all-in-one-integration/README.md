@@ -2,6 +2,19 @@
 
 **A CI-only branch, never merged, never deployed.** `gcc/release/all-integration-ci` holds every open main-based pull request of `fullstackfull/lavkoo` in one tree, so that the way they behave together is read from a test run and not guessed from their descriptions. It exists to find what breaks when the pull requests meet, before anyone merges one of them into `main`.
 
+> **What became of it, written 2026-12-22.** The sentence above says what was true on 2026-11-18. Three things a reader needs since:
+>
+> - **The order below is the tested merge order of the security set and the GCC chain together** (`axis-m`:1172). The table [Merges in
+>   order](#merges-in-order) starts from a base that already holds both sets, and run 293 (id 44277028272) ran on `8598331b`, the tree those
+>   merges made: 28 of its 29 jobs successful, one skipped by design. The waves of [`MERGE_ORDER.md`](../../MERGE_ORDER.md) section 3 were a
+>   plan and were never built.
+> - **`main` was not built by these merges.** Both sets reached it on 2026-11-23 inside one merge, `ebe35e87`, whose second parent is the
+>   integration head `05f8d250`. That tree is a later one: it stands on the commits tested here and has 381 more than the last head this
+>   branch had tested (`a5f7de59`, run 342). The full green run of `main` after it is run 648 (id 45389178742) on `287ae061`.
+> - **The branch itself was merged nine hours later**, by `a2a5293f`, and that merge changed no file, because `main` already carried the work.
+>
+> `tests/Unit/Ci/TheTestedMergeOrderHoldsBothSetsTest.php` reads the table against the history, wherever there is one.
+
 ## What it contains
 
 - **Base:** `gcc/release/security-gcc-integration-ci` (`f6fb03af`): the security set (PR 75, `47b78ab8`) and the GCC stack (PR 83, `8ff34109`) merged together, five files resolved by hand.

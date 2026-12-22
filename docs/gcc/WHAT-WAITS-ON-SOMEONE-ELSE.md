@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-24 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+25 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -123,7 +123,7 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
 - `axis-d-orders-checkout-and-payments.md:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment
 - `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
-- `axis-d-orders-checkout-and-payments.md:614` — Amounts are stored and compared in each currency's minor unit (three decimals for KWD, BHD, OMR)
+- `axis-d-orders-checkout-and-payments.md:614` — Amounts are stored and compared in each currency's minor unit
 - `axis-d-orders-checkout-and-payments.md:811` — No payment path falls back to USD or to the first active currency
 - `axis-e-wallets-loyalty-and-financial-records.md:257` — The admin and vendor POS charge the server-computed sale total in whole cents
 - `axis-e-wallets-loyalty-and-financial-records.md:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refunds and a non-POS cancel does not, and ...
@@ -181,7 +181,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:666` — No path restocks more than was sold (reopened line, partial then whole return, return above the line)
 - `axis-m-security-tests-and-deployment.md:688` — A cross-border order keeps source storefront inventory and seller; provider chosen by eligibility; tax, import and export applied
 - `axis-m-security-tests-and-deployment.md:780` — A queued e-mail, SMS, WhatsApp or push message uses its storefront's sender, language, currency and audience; push topics are per market
-- `axis-m-security-tests-and-deployment.md:930` — Integrations (Torod, M5AZN, MyFatoorah, channels, Odoo) keep the Saudi account and currency default while another storefront uses its own
+- `axis-m-security-tests-and-deployment.md:930` — Integrations
 - `axis-m-security-tests-and-deployment.md:1172` — A tested merge order covers the security set and the GCC chain together
 - `axis-m-security-tests-and-deployment.md:1193` — Test axes exist for the classes
 - `axis-m-security-tests-and-deployment.md:1259` — One register shows today's open questions with status and answer, and which entries the drafts close

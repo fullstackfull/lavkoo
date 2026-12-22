@@ -321,7 +321,7 @@ None of these blocks other work; each is isolated and the project continues arou
 - **M1-12:** Route A or B (decision 2); decisions 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 of plan section 6; when to deploy stage 1; who keeps the database dump and for how long.
 - **M1-13:** Who is the finance owner, the security reviewer and the Arabic reader; whether #52 waits for finance before stage 2 (decision 6); whether the Arabic text of the security PRs needs a reader.
 - **M1-14:** Whether to build a staging at all and where; confirm that only invented data is used; who may reach it.
-- **M1-15:** DR-3 (public repositories) and DR-4 (protect main) are undecided; DR-1 and DR-2 deferred on 2026-11-18; DR-5 is information for DR-3.
+- **M1-15:** DR-3 (public repositories) is undecided; DR-4 (protect main) was approved on 2026-12-19 and waits for an administrator; DR-1 and DR-2 deferred on 2026-11-18; DR-5 is information for DR-3.
 - **M1-16:** DR-4 (protect main); DR-3 and DR-5 (a private repository costs CI minutes); raise the 110-minute ceiling or split the group (the owner's call, handoff).
 - **M1-17:** None of its own; the seller app's production minimum version needs the owner's check (guide section 7).
 - **M1-18:** Whether a switch may be turned off again once a second country has data or must be refused; deactivating the country is the kill switch (storefront runbook).

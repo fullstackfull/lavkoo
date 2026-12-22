@@ -128,11 +128,14 @@ found. Each was a real defect with before/after figures on both engines:
 | `gcc/p1-pos-refuses-over-quantity` | `60f5a605` | 16 | **red on four Address tests** — see §8 |
 | `gcc/p1-pos-one-selling-company` | `9cb0fd84` | 11 | fixture contradiction, below |
 | `gcc/p0-wallet-one-locked-writer` | `095d537f` | 5 | would remove the overdraft guard, below |
-| hotfix deployment line | `0d3ab24d` (`gcc/release/security-hotfix-confirmations`) | 35 | excluded by design: a separate deployment line, far behind |
+| hotfix deployment line | `0d3ab24d` (`gcc/release/security-hotfix-confirmations`) | 35 | excluded by design: a separate deployment line, far behind (corrected 2026-12-22: the release ends at `fafa1a2e`, 26 commits; the nine commits after it are in no stage of it. Both are in `main`'s history since 2026-11-23, which deployed nothing) |
 
 `pasccp` and `till` are duplicate refs of two of the above (same SHAs). The six `excl-security-hotfix*` refs
 duplicate the six `gcc/release/security-hotfix*` refs. `claude/lucid-babbage-jiiim2` (307 commits outside
-main) and `claude/exciting-shannon-4mh2ok` (295) are documentation branches and are deliberately never merged.
+main) and `claude/exciting-shannon-4mh2ok` (295) are documentation branches.
+**Corrected, 2026-12-22:** this line went on to say that the two "are deliberately never merged". Both were merged
+into `main` that same evening, `claude/exciting-shannon-4mh2ok` by `fd4aaeb9` and `claude/lucid-babbage-jiiim2` by
+`ab1ff040`, and neither holds a commit that `main` has not got. Read their documents on `main`.
 
 **Why the five named ones are blocked** — these reasons are measured, not guessed:
 

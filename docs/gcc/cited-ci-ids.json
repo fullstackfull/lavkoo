@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-22 20:55 UTC",
-    "asked_of_github": 1,
-    "ids_cited": 390,
+    "measured": "2026-12-22 21:18 UTC",
+    "asked_of_github": 5,
+    "ids_cited": 395,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2556,6 +2556,17 @@
                 "axis-j-flutter-customer-app.md"
             ]
         },
+        "44277028272": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "8598331b",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
         "44311458038": {
             "kind": "run",
             "repository": "fullstackfull/lavkoo",
@@ -4334,6 +4345,50 @@
             "status": "completed",
             "conclusion": "success",
             "run": "44245189643",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "134602504178": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "44245246397",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "134602504192": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "44245246397",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "134602504271": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "44245246397",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "134602504342": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.2)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "44245246397",
             "cited_in": [
                 "axis-m-security-tests-and-deployment.md"
             ]

@@ -1,6 +1,6 @@
 # D1-07: the rows of `order_taxes` add up to the tax of the order
 
-Master tracker requirement D1-07 (tax by market), the order-record criterion. Execution and test on an isolated branch; **what a finished order recorded is not touched, and a change of what a report adds up awaits the finance review before it is merged.**
+Master tracker requirement D1-07 (tax by market), the order-record criterion. Execution and test on an isolated branch; **what a finished order recorded is not touched, and a change of what a report adds up awaits the finance review.** It was to have that review before it was merged and went into `main` on 2026-11-23 without it, so the reading is still owed ([R6](reviews/R6-legal-finance-gcc-money.md), [REVIEW_GATES.md](REVIEW_GATES.md#what-went-into-main-and-which-gate-was-open)).
 
 ## The defect
 

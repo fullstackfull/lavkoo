@@ -299,6 +299,7 @@ const READ_RATHER_THAN_MATCHED = [
         'a human reviewer (legal, accounting, translation)',
         "closing it is a pass over those reports with the author's agreement",
     ],
+    'm:452' => ["a decision that is the owner's", 'His answer on DR-7 and on DR-8 would settle it'],
     'm:1193' => ["a decision that is the owner's", "one waits on the owner's approval of B15"],
     'm:1303' => [
         "a decision that is the owner's",

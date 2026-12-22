@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\StaffScope;
 
+use App\Enums\Fulfillment\ProviderCode;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\ApplySeoRedirects;
 use App\Http\Middleware\DetectMobile;
@@ -12,14 +13,17 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\Admin;
+use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\OperationalCosts\ReportController;
 use App\Models\ChannelListingDraft;
+use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\OperationalCosts\Sales\SaleDocument;
 use App\Services\SalesChannels\ChannelAccountService;
 use App\Services\Staff\StaffCostRoutes;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffIntegrationRoutes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use ReflectionClass;
@@ -443,6 +447,93 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
         $shipments = $this->asKuwaitHand()->get(route('admin.fulfillment-providers.fulfillments.index'))->assertOk()->viewData('fulfillments');
 
         $this->assertSame([96], $shipments->pluck('id')->all());
+    }
+
+    /**
+     * Every action of the screen and not one of them: releasing, linking, marking delivered or cancelled and sending again all change the
+     * shipment, and `refresh` asks the provider about it. The form each needs is complete, so what refuses is the scope and not a validator.
+     */
+    public function test_no_action_on_a_provider_shipment_of_another_markets_order_reaches_it(): void
+    {
+        $completeForm = ['reason' => 'Checked with the provider', 'reference' => 'WH-97'];
+
+        foreach (ProviderFulfillmentController::ACTIONS as $action) {
+            $this->asKuwaitHand()
+                ->post(route('admin.fulfillment-providers.fulfillments.action', ['id' => 97, 'action' => $action]), $completeForm)
+                ->assertNotFound();
+        }
+
+        $this->assertSame('pending', $this->shipmentStatus(id: 97));
+        $this->assertSame(0, DB::table('provider_fulfillment_events')->count(), 'a refused action writes nothing into the history either');
+
+        $this->asUnrestrictedHand()
+            ->post(route('admin.fulfillment-providers.fulfillments.action', ['id' => 97, 'action' => 'cancel']))
+            ->assertRedirect();
+
+        $this->assertSame('cancelled', $this->shipmentStatus(id: 97));
+    }
+
+    public function test_the_provider_shipment_of_the_employees_own_order_is_theirs_to_act_on(): void
+    {
+        $this->asKuwaitHand()->post(route('admin.fulfillment-providers.fulfillments.action', ['id' => 96, 'action' => 'cancel']))->assertRedirect();
+
+        $this->assertSame('cancelled', $this->shipmentStatus(id: 96));
+        $this->assertSame('pending', $this->shipmentStatus(id: 97), 'and the shipment of the other market did not move with it');
+    }
+
+    /** A label is fetched with the platform's own credentials every time it is asked for, so the refusal comes before the provider is called. */
+    public function test_the_label_of_another_markets_shipment_is_refused_before_the_provider_is_asked(): void
+    {
+        $label = $this->torodHoldsALabelFor(shipmentId: 97);
+
+        $this->asKuwaitHand()->post(route('admin.fulfillment-providers.fulfillments.label', 97))->assertNotFound();
+        Http::assertNothingSent();
+
+        $this->asUnrestrictedHand()->post(route('admin.fulfillment-providers.fulfillments.label', 97))->assertRedirect($label);
+        Http::assertSentCount(1);
+    }
+
+    /**
+     * The callback log is the providers' traffic for the whole platform. It is refused and not narrowed, so holding the market of the row it
+     * shows (Kuwait, order 102) or the default storefront's own (Saudi Arabia) opens it to nobody.
+     */
+    public function test_the_provider_callback_log_is_refused_to_a_restricted_employee_whatever_their_market(): void
+    {
+        DB::table('provider_api_logs')->insert([
+            'provider' => 'torod_point', 'operation' => 'lastmile_status', 'provider_fulfillment_id' => 96, 'correlation_id' => 'slice-six-96',
+            'method' => 'GET', 'url' => 'https://provider.example.test/packages/96', 'response_status' => 200, 'success' => 1, 'created_at' => now(),
+        ]);
+
+        $this->asKuwaitHand()->get(route('admin.fulfillment-providers.logs'))->assertNotFound();
+        $this->asSaudiHand()->get(route('admin.fulfillment-providers.logs'))->assertNotFound();
+
+        $logs = $this->asUnrestrictedHand()->get(route('admin.fulfillment-providers.logs'))->assertOk()->viewData('logs');
+
+        $this->assertSame([96], $logs->pluck('provider_fulfillment_id')->all());
+    }
+
+    private function shipmentStatus(int $id): string
+    {
+        return (string) DB::table('provider_fulfillments')->where('id', $id)->value('status');
+    }
+
+    /** Torod Point switched on and faked, with one label ready for this shipment. */
+    private function torodHoldsALabelFor(int $shipmentId): string
+    {
+        config(['fulfillment.enabled' => true, 'fulfillment.external_writes_enabled' => true]);
+        app(ProviderConnectionManager::class)->save(
+            provider: ProviderCode::TorodPoint,
+            enabled: true,
+            baseUrl: null,
+            settings: ['company_id' => '714'],
+            secrets: ['lastmile_email' => 'lastmile@example.test', 'lastmile_password' => 'lastmile-pass-slice-six'],
+        );
+        DB::table('provider_fulfillments')->where('id', $shipmentId)->update(['provider_secondary_reference' => 'PKG-' . $shipmentId]);
+
+        $label = 'https://labels.s3.amazonaws.com/' . $shipmentId . '.pdf';
+        Http::fake(['https://apisv2.logestechs.com/api/guests/714/packages/pdf' => Http::response(['url' => $label])]);
+
+        return $label;
     }
 
     public function test_the_provider_hub_itself_is_refused_to_a_restricted_employee(): void

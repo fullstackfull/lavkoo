@@ -32,7 +32,7 @@ Ranked by what each unblocks, with the recommendation first.
 | 3 | **An authorised structure-only copy of the Saudi schema (P0-C)** | Grant it, read-only and data-free | **5 MISSING criteria** (`m:491` `m:860` `m:882` `m:997`, and `m:881`'s run) -- and, measured 2026-12-04, **`b:75` and `b:214` as well**, plus the ability of ANY clean environment to serve this application: 427 migrations create 146 tables while the code names 166, and **70 are created by no migration**, `users`, `products`, `orders`, `currencies`, `shops`, `sellers`, `admins` and `business_settings` among them. `installation/backup/database.sql`, which `CLAUDE.md` says to import before migrating, is in no ref this repository has ever held. See `audits/2026-12-04-the-schema-baseline-is-not-in-the-repository/` |
 | 4 | **Is there to be a staging server at all** | Yes, behind authentication with outbound channels at sinks | `m:332` `m:335`, the release rehearsal, and most of G0 |
 | 5 | **The restricted security annex, and the 222 SEC rows that all read OPEN** | Name a reader for the security role and record the P0 outcomes | `m:453` `m:452` `m:453` |
-| 6 | **Branch protection on `main` in all three repositories** — `rules/branches/main` answers **0 rules** for every one, and all three repositories are **public** | Require a pull request and the CI checks; forbid force-push | `m:310` `m:313` `m:376` |
+| 6 | **ANSWERED 2026-12-19 ([decision 40](DECISIONS.md)) — approved, and NOT applied.** It was: **Branch protection on `main` in all three repositories**. Read 2026-12-22, `rules/branches/main` still answers **0 rules** for every one, and all three repositories are **public** | Apply it in the order of [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md): pull request 233 is merged, then the pull request, the checks and no force push, then the approving review once a second person can give one. Put on in one go it stops every merge | `m:310` `m:313` `m:376` |
 | 7 | **The seller app's live `seller_app_version_control` value** | Read it and record it with a date; no version was changed either way | `k:318` `k:319`, and it is the oldest open item on the list |
 | 8 | **Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account, with the written confirmation** | Not an engineering answer | `d:466` `d:467` `d:468` |
 | 9 | **Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts and permitted classes** | Not an engineering answer; an export rule is a legal reading | `h:189` `m:688` |
@@ -63,6 +63,7 @@ without it. Before this entry the register held no pre-approval of any kind — 
 | "Green" means | Every job `success` or a deliberate `skipped`, EXCEPT `Deployment overlay (artifact, deploys nothing)`, which section 0 row 12 of this register records as unable to go green on ANY pull request and not a CI defect. No other red is tolerated |
 | NOT authorized | Any production deploy or release; advancing `PILOT_BASELINE`; any production DB access, migration, export or backup; real payments or shipping; credentials rotation; force-push or history rewrite; a seller app version change; opening G0 |
 | NOT authorized | Merging any LATER round. This answer names round 21. A future round asks again |
+| Review gates on the day it went in | It touched R1, R5 and R6, and each of them was open: no reviewer is named and no outcome is written ([REVIEW_GATES.md](REVIEW_GATES.md#what-went-into-main-and-which-gate-was-open)). The answer above is leave to merge; it is not the outcome of a review, and those readings are still owed |
 
 The general rule below — that an answer in this register answers its own question only and is never an approval to
 merge — stands for every other entry. **This entry is the exception, because the question it answers WAS the merge
@@ -113,6 +114,10 @@ or to merge it; each of those asks the owner again.
 draft: **"Merge round 22."** Then, asked whether to open a pull request for `claude/r22-merge-record`, the branch
 carrying this round's merge record: **"Leave the branch."**
 
+**Two records of one answer disagree on its day.** This heading says 2026-12-15. The merge's own message says "Merged on
+the owner's authorization of 2026-12-16". The message is the older record: it was written with the merge, at 05:59 UTC on
+2026-12-16, and this section about 18 hours later (`4b6dd846`). The history cannot say which day is right, so neither is changed.
+
 The first answer is the approval `AUTONOMOUS_DEVELOPMENT_CHARTER.md` line 45 requires. Section 0b above says in its own
 words that round 22 had no merge approval of any kind and that "Hold round 22 here" created none; this entry is that
 approval, given afterwards and separately.
@@ -125,6 +130,7 @@ approval, given afterwards and separately.
 | Authorized | Leaving `claude/r22-merge-record` on the remote as it is, with **no pull request**. The branch is not deleted and not merged; its content was rewritten into `EXECUTION_STATE.md` on a later branch instead |
 | NOT authorized | Any production deploy or release; advancing `PILOT_BASELINE`; any production DB access, migration, export or backup; real payments or shipping; credentials rotation; force-push or history rewrite; a seller app version change; opening G0 |
 | NOT authorized | Merging any LATER round, and opening a pull request for `claude/r22-merge-record` at any time |
+| Review gates on the day it went in | It touched R1 and R6, and each of them was open: no reviewer is named and no outcome is written ([REVIEW_GATES.md](REVIEW_GATES.md#what-went-into-main-and-which-gate-was-open)). The answer above is leave to merge; it is not the outcome of a review, and those readings are still owed |
 
 **The run the merge rested on.** [49679238590](https://github.com/fullstackfull/lavkoo/actions/runs/49679238590) on
 `1f05b277`, read at completion: **62 jobs `success`, 2 `skipped`, 1 `failure`**, the failure being `Deployment overlay
@@ -144,6 +150,11 @@ which row 12 measures and which a merge does not touch; what changed is only whi
 in their own language, was: *"هل أدمج الجولة 23 في `main` إذا جاء تشغيل CI أخضر؟"* — do I merge round 23 into `main` if
 the CI run comes back green?
 
+**Written down after the merge.** This section was first committed by `4b6dd846` at 23:52 UTC, 34 minutes after the merge, and
+nothing written before the merge says that it was allowed: not its message, and not the description of the pull request. So it is a
+COUNTER-EXAMPLE to the rule that an approval is committed first, and
+[`WHAT-EACH-MERGE-RESTS-ON.md`](WHAT-EACH-MERGE-RESTS-ON.md) lists it as one. A later confirmation would not change the order.
+
 **What it authorizes, and nothing wider:**
 
 | | |
@@ -152,6 +163,7 @@ the CI run comes back green?
 | "Green" means | Every job `success` or a deliberate `skipped`, EXCEPT the two deployment jobs — `Deployment overlay (artifact, deploys nothing)` and `What this change asks of a deployment` — which are red by design on this round because the release deletes `app/Traits/RecaptchaTrait.php`, a thing an overlay cannot do. **A THIRD red was NOT covered**: the rule stated back to the owner before the merge was that any other red is fixed and a new run read, not merged around |
 | NOT authorized | Any production deploy or release; advancing `PILOT_BASELINE`; any production DB access, migration, export or backup; real payments or shipping; credentials rotation; force-push or history rewrite; a seller app version change; opening G0 |
 | NOT authorized | Merging any LATER round. This answer names round 23. A future round asks again |
+| Review gates on the day it went in | It touched R1, R4 and R6, and each of them was open: no reviewer is named and no outcome is written ([REVIEW_GATES.md](REVIEW_GATES.md#what-went-into-main-and-which-gate-was-open)). The answer above is leave to merge; it is not the outcome of a review, and those readings are still owed |
 
 **The run the merge rested on, and why it took three attempts.**
 [49889156771](https://github.com/fullstackfull/lavkoo/actions/runs/49889156771) on `cdb194dc`. Attempt 1 completed **44
@@ -756,8 +768,8 @@ sites stop asking for the spelling this table says they ask for, or if a locale 
 |---|---|---|
 | An authorised structure-only copy of the Saudi schema (P0-C) | The charter forbids touching live data | `m:491` `m:860` `m:882` `m:997`, `m:881`'s run |
 | A staging environment | There is no staging server | `m:332` `m:335` |
-| Branch protection and a required review | A repository-admin action. **The ids were stale and are corrected, 2026-12-18:** `m:308` is a MET criterion about a review register, `m:311` is about Arabic strings and `m:374` is a prose bullet. A reading of 2026-12-01 found `rules/branches/main` answering 0 rules on all three repositories, and the classic endpoint unreadable from here (403, no admin), which is the one unverified part | `m:310` `m:313` `m:376` |
-| The restricted security annex, and an outcome per P0 | 222 SEC rows all read OPEN; the annex is at no path on any ref of the three repositories | `m:453` `m:452` `m:453` |
+| Branch protection and a required review | A repository-admin action, approved on 2026-12-19 (decision 40) and waiting. `BRANCH_PROTECTION.md` has the order that does not lock `main` and a body for each repository; `php docs/gcc/tools/compare_branch_protection.php` says what is in force and what would lock (read 2026-12-22: 0 rules on all three, and no branch is protected by a rule of the older kind either). **The review needs a second person**: one account is the only author and the only code owner, and GitHub does not take an author's own approval. **The ids were stale and are corrected, 2026-12-18:** `m:308` is a MET criterion about a review register, `m:311` is about Arabic strings and `m:374` is a prose bullet | `m:310` `m:313` `m:376` |
+| The restricted security annex, and an outcome per P0 | The annex is at no path on any ref of the three repositories. Of the 27 P0 ids the closure map covers, 16 cannot be described without it (DR-8 of `DEFERRED_RISKS.md`); the triage's own status column reads OPEN in all 222 rows, because closing one there needs a signature | `m:453` `m:452` `m:453` |
 | A native Arabic reader's approval | Asked for in the pull-request bodies; no answer on record | `i:412` `k:298` `k:299` |
 | Device runs, and CI on the app repositories' heads | `flutter test` there rewrites `pubspec.lock` in a tree this track does not own; the customer app has 1 head of 22 with no run, the seller app 7 of 22 | `f:144` `j:393` `k:318` `k:391` `m:712` `m:1412` |
 | The ALTER measured on **MariaDB 11.4.2** | It was measured on MySQL 8.0.46; the engine not measured is the one the pilot will run on | `m:996` |
@@ -765,10 +777,10 @@ sites stop asking for the spelling this table says they ask for, or if a locale 
 | An operation noon does not publish | noon has no operation that enumerates an account's listings | `h:365` |
 | A second verifier pass a container restart lost | Neither half can be re-run from here: the CI re-read needs the runs of heads that have since moved, and the completeness critic was a judgement over documents since superseded. So the question is whether this half is written off or a fresh pass is commissioned over today's heads. **The id was stale and is corrected, 2026-12-18:** `m:1298` is a prose bullet | `m:1303` |
 | Read access to `pharmacyksa98`, where the legacy pull requests live (Q-30) | Nine of the nineteen UNKNOWN rows of the preserve/extend matrix are this one grant: five `Dependent-On-PR` rows and the PR-state item | `m:427` |
-| Whether the audit branch's documents reach `main` at all | No suite reads a second branch: CI checks out one tree and a unit test reads the working copy, so "and the audit branch says the same" can be read by nothing until they land | `m:1389` |
-| The ORDER in which the security set and the GCC chain are merged | A clean dry-run merge is not a merge, and merging into `main` is yours | `m:1172` |
-| Which branch the charter and the D-01B authorization cover | Neither names a branch of its own, so the commits they authorise cannot be identified from history at all. The tool says so in its own output rather than guessing | `m:1387` |
-| A pull request for the hotfix line | `on: push` is limited to `main`, so the hotfix tip gets a run only if one is opened for it — a release decision. Its own rule (M-24) forbids re-running: each head is read from its check runs as they stand. Today SQLite is read on that tip and MySQL 8 and MariaDB 11.4.2 are not | `m:287` |
+| Whether the audit branch's documents reach `main` at all | **Nothing is left to answer (corrected 2026-12-22).** They did, on 2026-11-23, by `fd4aaeb9`; the branch holds no commit that `main` has not got. What is left is work and no decision: the branch stands where it was merged, so its own README and CLAUDE.md are the old ones. It is moved forward to the tip of `main`, without force, after a word with the account that keeps it | `m:1389` |
+| The ORDER in which the security set and the GCC chain are merged | **Nothing is left to answer (corrected 2026-12-22).** Both sets have been in `main` since `ebe35e87`, 2026-11-23. The order they were tested in is the table "Merges in order" of `audits/2026-11-18-all-in-one-integration/README.md`, run 293 on `8598331b`; the waves of `MERGE_ORDER.md` section 3 were a plan no run tested. Any new merge into `main` is still yours | `m:1172` |
+| Which branch the charter and the D-01B authorization cover | Settled under the delegation of 2026-12-20, with nothing for the owner to name: a branch chosen after the fact would be evidence made to fit. Each is placed by what its own text names. D-01B names its output directory (written at 10:55 UTC on 2026-11-12, first report at 11:35), and the charter names a kind of work, runtime code (13:40, first commit at 13:49). Both came first. What keeps the criterion open is in [`WHAT-EACH-MERGE-RESTS-ON.md`](WHAT-EACH-MERGE-RESTS-ON.md): merges for which no approval was written before them | `m:1387` |
+| The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2 | It is one run of *CI* started by hand with `run_hotfix_suite`, on a branch that holds the job (`hotfix-tip-whole-suite`), and starting it is the act of whoever merges that branch. No pull request is needed for it any more, and it is not a re-run (M-24 forbids those): it is a new job that checks out the tip `fafa1a2e`. Until it is green, the whole suite is read on that tip on SQLite, and four paths of it on the two engines (`SECURITY_RELEASE_PLAN.md`, section 7) | `m:287` |
 
 ### Four production reads, each one `select`, none of them attempted
 
@@ -825,6 +837,6 @@ An answer in this register is an answer to its question **only** — never an ap
 | `audits/2026-12-04-missing-triage/README.md` | all 95 MISSING criteria filed by what has to happen first |
 | `audits/2026-12-04-coded-triage/README.md` | all 134 CODED criteria and the clause each one leaves unproven |
 | `CONSOLE_IDENTITY_AND_THE_AS_FLAG.md` | the console state gate's examination |
-| `DEFERRED_RISKS.md` | DR-1 to DR-5, the risks recorded as deferred |
+| `DEFERRED_RISKS.md` | the open risks nobody has repaired, by who decided them: the owner himself, his delegation, or nobody |
 | `GO_NO_GO_TODAY.md`, `AUTONOMOUS_DEVELOPMENT_CHARTER.md` | the launch gates, and the boundary of section 6 |
 | `WALLET-DEBIT-WITHOUT-AN-ORDER-FIX-RECOMMENDATION.md` | a resolved money defect, kept as the record of how it was measured |

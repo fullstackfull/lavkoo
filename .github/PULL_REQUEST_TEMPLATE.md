@@ -28,6 +28,17 @@ Which of the six does this change work on? One box.
 
 <!-- Scope this change refuses: a switch left off, a migration not run, a decision reserved to the owner. -->
 
+## Review gates
+
+<!-- Requirement M1-13: which of the reviews R1 to R6 of docs/gcc/REVIEW_GATES.md does this change touch? The check "The review gates
+     this change touches are named" prints them and why. One row for each, or the word "none" in the first cell. Nobody named and nothing
+     read is an answer, and it is written down as it is: "not read, nobody is named". An outcome is written by the person who read the
+     head, here and in the review's pack; not by the author of the change, and not by a session or CI. -->
+
+| Review it touches | Head that was read | Reviewer and day | Outcome |
+|---|---|---|---|
+| | | | |
+
 ## Evidence
 
 <!-- The tests that were run and what they reported; the mutations that proved each new assertion bites. A

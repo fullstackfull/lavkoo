@@ -5,9 +5,9 @@ country's stock be read, taken, held, restocked or shown to another?* For every 
 decision it waits on — never a reassurance (C-17).
 
 **How it was made.** Re-derived from the code on branch `wt/acgh` at the commit this file was added in, hop by hop, rather than copied from
-the E11 discovery report: that report is on `claude/exciting-shannon-4mh2ok`, which is not in this tree, and it predates the row-per-country
-design (`products.storefront_country`) that changed the answer at four of the eight hops. Where a finding of E11 is named below, the name is
-kept so the two can be read together; the state beside it is this tree's.
+[the E11 discovery report](audits/2026-11-12-0115-discovery-01/evidence/E11-inventory-fulfillment-shipping.md): that report predates the
+row-per-country design (`products.storefront_country`) that changed the answer at four of the eight hops. Where a finding of E11 is named
+below, the name is kept so the two can be read together; the state beside it is this tree's.
 
 ## The design in one line
 

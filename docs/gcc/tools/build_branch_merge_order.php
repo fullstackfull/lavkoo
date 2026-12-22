@@ -18,7 +18,9 @@
  *
  * It is textual conflict only. A pair that merges cleanly here can still break a guard the other one wrote; those are the audits' business.
  *
- * usage: php docs/gcc/tools/build_branch_merge_order.php [--base=origin/main] [--pattern=gcc/] [--out=docs/gcc/MERGE_ORDER_BRANCHES.md]
+ * usage: php docs/gcc/tools/build_branch_merge_order.php [--base=origin/main] [--pattern=gcc/] [--out=docs/gcc/MERGE_ORDER_BRANCHES.md] [--check]
+ *   --check  write nothing; exit 1 when the committed page is not what a run of this moment gives. Until 2026-12-22 the word was not read,
+ *            and a caller who asked this tool what every other one here answers had the page rewritten instead.
  */
 
 const ROOT = __DIR__ . '/../../..';
@@ -254,7 +256,9 @@ memory, nothing is checked out, and no branch or remote is written. Textual conf
 break a guard the other one wrote, and those are the audits' business.
 
 `MERGE_ORDER.md` ordered the open PULL REQUESTS, and this orders BRANCHES, which is the question that survives either way: a branch is
-ahead of `main` whether or not a pull request is open for it, and most of the branches below never had one. (How many are open is counted
+ahead of `main` whether or not a pull request is open for it, and most of the branches below never had one. The security set and the GCC
+chain are in neither list, because both have been in `main` since `ebe35e87` (2026-11-23): the order those two were tested in together is
+["Merges in order"](audits/2026-11-18-all-in-one-integration/README.md#merges-in-order), run 293. (How many are open is counted
 here and not written: a hand-written sentence about it has gone false twice, once saying none were left while 46 were, and once the other
 way about. %s That is the STORED index, `docs/gcc/tools/tracker-generator/data/lavkoo-pulls.json`, which is as old as the last run of
 `fetch_lavkoo_pulls.py` -- on 2026-12-18 it was ten days old and called 46 open that the remote had already closed. Run that fetcher's
@@ -300,10 +304,21 @@ MARKDOWN,
     $pairRows === '' ? "| — | — | — | every pair merges cleanly |\n" : $pairRows,
 );
 
-file_put_contents(ROOT . '/' . $out, $table);
+$check = in_array('--check', $argv, true);
+$status = 0;
+
+if ($check) {
+    // The base's line carries the minute of the reading, which must differ between two runs, so it is not what --check compares.
+    $withoutTheMinute = static fn (string $page): string => (string) preg_replace('/, read at \*\*[^*]+\*\*/', '', $page);
+    $committed = is_file(ROOT . '/' . $out) ? (string) file_get_contents(ROOT . '/' . $out) : '';
+    $status = $withoutTheMinute($committed) === $withoutTheMinute($table) ? 0 : 1;
+} else {
+    file_put_contents(ROOT . '/' . $out, $table);
+}
 
 printf(
-    "wrote %s: %d branches ahead, %d contained, %d to merge, %d of those clean into %s\n",
+    "%s %s: %d branches ahead, %d contained, %d to merge, %d of those clean into %s\n",
+    $check ? ($status === 0 ? 'current' : 'out of date') : 'wrote',
     $out,
     count($ahead),
     count($ahead) - count($toMerge),
@@ -311,3 +326,5 @@ printf(
     $clean,
     $base,
 );
+
+exit($status);
