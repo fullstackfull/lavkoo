@@ -74,6 +74,9 @@ class ContractFixturesTest extends PlatformAdminTestCase
 
     private const EMPTY_MARKET = 'QA';
 
+    /** The Saudi order that has waited too long, as an alert. An alert's id is made of its code and its market, so it is the same on every run. */
+    private const SAUDI_ALERT = 'ec9a46872bbdb300';
+
     /**
      * Each refusal rendered by {@see test_the_refusals_of_the_api_answer_what_the_committed_fixtures_say}, against the code the contract says
      * that refusal carries (GCC-20-PLATFORM-ADMIN-API.md, the table of refusals). It is the whole set, so that
@@ -96,6 +99,7 @@ class ContractFixturesTest extends PlatformAdminTestCase
         'error_one_market_only' => 'one_market_only',
         'error_market_not_allowed' => 'market_not_allowed',
         'error_capability_not_allowed' => 'capability_not_allowed',
+        'error_alert_not_found' => 'alert_not_found',
         'error_step_up_required' => 'step_up_required',
         'error_order_market_not_recorded' => 'order_market_not_recorded',
         'error_order_legal_entity_not_recorded' => 'order_legal_entity_not_recorded',
@@ -252,6 +256,9 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $this->fixture('error_one_market_only', $this->getJson(self::PREFIX . '/orders?market=all', $this->bearer($this->ownerToken())));
         $this->fixture('error_market_not_allowed', $this->getJson(self::PREFIX . '/overview?market=SA', $this->bearer($this->mintToken($restricted))));
         $this->fixture('error_capability_not_allowed', $this->getJson(self::PREFIX . '/markets', $this->bearer($this->mintToken($this->platformAdmin(countries: null, grantOverrides: ['capabilities' => json_encode(['overview'])])))));
+
+        // An alert that is over, one of a market the grant does not hold and an id nobody ever made are one answer.
+        $this->fixture('error_alert_not_found', $this->getJson(self::PREFIX . '/alerts/0000000000000000', $this->bearer($this->ownerToken())));
 
         // The second factor is switched off for every test of this case (PlatformAdminTestCase::setUp), because a one-step sign-in is what a
         // staging server runs and otherwise every answer here would have to prove it. The export is the one route that asks for it again, so it
@@ -412,6 +419,7 @@ class ContractFixturesTest extends PlatformAdminTestCase
             'overview_all' => '/overview?market=all',
             'overview_sa' => '/overview?market=SA',
             'alerts' => '/alerts',
+            'alert_entities_sa' => '/alerts/' . self::SAUDI_ALERT,
             'audit_logs' => '/audit-logs',
             'health' => '/health',
             'devices' => '/devices',
@@ -435,6 +443,9 @@ class ContractFixturesTest extends PlatformAdminTestCase
             $reads[$read . '_sa'] = '/' . $read . '?market=' . self::SAUDI;
             $reads[$read . '_' . strtolower(self::EMPTY_MARKET)] = '/' . $read . '?market=' . self::EMPTY_MARKET;
         }
+
+        // Where the Saudi alert above leads: the same list under the alert's condition, over the days the condition counts and not the window.
+        $reads['orders_sa_pending_too_long'] = '/orders?market=' . self::SAUDI . '&condition=pending_too_long';
 
         return $reads;
     }

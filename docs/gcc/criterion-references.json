@@ -46,6 +46,10 @@
             "k:318": "The shipped version clears the live published minimum, so lo",
             "k:467": "How long a sale may wait before the app gives up on it (An o",
             "k:468": "Who may remove a failed sale (An open decision of the financ",
+            "l:231": "Alerts for payment, webhook, integration, oversell and appro",
+            "l:252": "The selected market propagates to exports, mutations and not",
+            "l:329": "A grant of level 2 or 3 can be made only by console with own",
+            "l:330": "Level 2 actions (assign a support issue, request a stock rev",
             "m:1172": "A tested merge order covers the security set and the GCC cha",
             "m:1236": "Document present with Saudi baseline packages and 13 axes wi",
             "m:1387": "Each owner approval precedes the work it enables (**RE-MEASU",
@@ -447,6 +451,10 @@
             "k:484": "Pausing one market does not replace the whole seller app (By"
         },
         "docs/gcc/tracker/axis-l-gcc-20-super-admin.md": {
+            "l:231": "Alerts for payment, webhook, integration, oversell and appro",
+            "l:252": "The selected market propagates to exports, mutations and not",
+            "l:329": "A grant of level 2 or 3 can be made only by console with own",
+            "l:330": "Level 2 actions (assign a support issue, request a stock rev",
             "l:331": "[GCC-20 AC5] A level 3 action (store status switch) needs ba"
         },
         "docs/gcc/tracker/axis-m-security-tests-and-deployment.md": {

@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**77 criteria hang off a decision: 70 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 43 questions, and every one of those is in the register today.**
+**73 criteria hang off a decision: 66 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 42 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -52,7 +52,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Q-15: the marketing consent model per channel and per market | 1 |
 | 2 | Q-16: which legal-document versions are approved, by whom and from what date | 4 |
 | 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 2 |
-| 2 | L-13: what personal data an alert body and a platform-admin list may show | 1 |
+| 2 | L-13: what personal data an alert body and a platform-admin list may show | 0 |
 | 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 2 |
 | 2 | Whether a shop's staff get push tokens of their own | 1 |
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
@@ -63,13 +63,13 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | Which branch the charter and the D-01B authorization cover | 1 |
 | 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 1 |
 | 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 1 |
-| 3 | GCC-20's write levels: only level 1 can be granted | 5 |
+| 3 | GCC-20's write levels: only level 1 can be granted | 2 |
 | 4 | An operation noon does not publish | 1 |
 | 4 | Whether the audit branch's documents reach `main` at all | 1 |
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **77** |
+| | **total** | **73** |
 
 ## Criteria this page maps to no question — 0
 
@@ -293,12 +293,6 @@ Register section 2.
 - `i:113` — The topics Saudi apps already hold keep receiving messages
 - `m:780` — A queued e-mail, SMS, WhatsApp or push message uses its storefront's sender, language, currency and audience; ...
 
-## L-13: what personal data an alert body and a platform-admin list may show — 1
-
-Register section 2.
-
-- `l:231` — Alerts for payment, webhook, integration, oversell and approval events, and a deep link to the entity (order, ...
-
 ## Whether the seller app's VAT and tax surface is bound to the granted markets, or retired — 2
 
 Register section 2.
@@ -348,13 +342,10 @@ Register section 2.
 
 - `k:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
 
-## GCC-20's write levels: only level 1 can be granted — 5
+## GCC-20's write levels: only level 1 can be granted — 2
 
 Register section 3.
 
-- `l:252` — The selected market propagates to exports, mutations and notifications
-- `l:329` — A grant of level 2 or 3 can be made only by console with owner confirmation (today any level but 1 is refused)
-- `l:330` — Level 2 actions (assign a support issue, request a stock review) are scoped by market and capability and audit ...
 - `l:331` — [GCC-20 AC5] A level 3 action (store status switch) needs backend scope check, readiness preflight, status pre ...
 - `l:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large ref ...
 

@@ -68,7 +68,9 @@
         "meta": {
             "page": 1,
             "per_page": 25,
-            "has_more": false
+            "has_more": false,
+            "condition": null,
+            "id": null
         }
     }
 }

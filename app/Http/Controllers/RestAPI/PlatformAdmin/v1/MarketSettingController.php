@@ -7,7 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\PlatformAdmin\MarketSelection;
 use App\Services\PlatformAdmin\MarketSelector;
-use App\Services\PlatformAdmin\PlatformAdminAudit;
+use App\Services\PlatformAdmin\PlatformAdminAct;
+use App\Services\PlatformAdmin\PlatformAdminActs;
 use App\Services\PlatformAdmin\PlatformAdminBody;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
@@ -15,6 +16,7 @@ use App\Services\PlatformAdmin\PlatformAdminResponses;
 use App\Services\PlatformAdmin\PlatformMarketOperationalSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 /**
  * One market's operational settings, and the changing of one (GCC-20 level 2, L2-5).
@@ -27,6 +29,7 @@ class MarketSettingController extends Controller
     public function __construct(
         private readonly MarketSelector $selector,
         private readonly PlatformMarketOperationalSettings $settings,
+        private readonly PlatformAdminActs $acts,
     ) {
     }
 
@@ -65,22 +68,23 @@ class MarketSettingController extends Controller
     )]
     public function write(Request $request): JsonResponse
     {
-        $selection = $this->oneMarket(request: $request);
+        $market = $this->oneMarket(request: $request)->requested;
+        $principal = PlatformAdminPrincipal::fromRequest(request: $request);
+        $setting = PlatformAdminBody::text(request: $request, field: 'setting', limit: 64);
+        $value = $this->valueOf(request: $request);
 
-        $changed = $this->settings->write(
-            principal: PlatformAdminPrincipal::fromRequest(request: $request),
-            market: $selection->requested,
-            setting: PlatformAdminBody::text(request: $request, field: 'setting', limit: 64),
-            value: $this->valueOf(request: $request),
-        );
+        return $this->acts->carryOut(request: $request, act: function () use ($principal, $market, $setting, $value): PlatformAdminAct {
+            $changed = $this->settings->write(principal: $principal, market: $market, setting: $setting, value: $value);
 
-        $request->attributes->set(PlatformAdminAudit::DETAIL_ATTRIBUTE, [
-            'change_id' => $changed['id'],
-            'setting' => $changed['setting'],
-            'cleared' => $changed['to'] === null,
-        ]);
-
-        return PlatformAdminResponses::data(data: $changed);
+            return new PlatformAdminAct(
+                market: $market,
+                answer: Arr::except($changed, ['replaces']),
+                // The two rows of the log and neither value: what each one says is read there.
+                before: ['change_id' => $changed['replaces']],
+                after: ['change_id' => $changed['id']],
+                detail: ['change_id' => $changed['id'], 'setting' => $changed['setting'], 'cleared' => $changed['to'] === null],
+            );
+        });
     }
 
     /**

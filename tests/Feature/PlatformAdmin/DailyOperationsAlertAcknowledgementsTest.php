@@ -60,7 +60,9 @@ class DailyOperationsAlertAcknowledgementsTest extends PlatformAdminTestCase
         $this->assertSame(
             [
                 'acknowledgement_id' => (int) $row->id,
+                'after' => ['acknowledgement_id' => (int) $row->id],
                 'alert_code' => $alert['code'],
+                'before' => ['acknowledgement_id' => null],
                 // The id the caller named, recorded by the trail as every route's path parameters are. It is the one place the id appears at all:
                 // the ROW keeps the condition, because an id is derived from the condition and could be derived differently tomorrow.
                 'params' => ['id' => $alert['id']],

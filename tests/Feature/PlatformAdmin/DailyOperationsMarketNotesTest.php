@@ -186,9 +186,12 @@ class DailyOperationsMarketNotesTest extends PlatformAdminTestCase
         $line = DB::table('platform_admin_audit_logs')->where('action', 'market_notes.write')->latest('id')->first();
         $this->assertNotNull($line, 'the act wrote a line of the trail');
         $this->assertSame('KW', $line->market);
+        $written = (int) DB::table(PlatformMarketNotes::TABLE)->latest('id')->value('id');
         $this->assertSame(
             [
-                'note_id' => (int) DB::table(PlatformMarketNotes::TABLE)->latest('id')->value('id'),
+                'after' => ['note_id' => $written],
+                'before' => ['note_id' => null],
+                'note_id' => $written,
                 'note_length' => mb_strlen($secret),
                 'params' => ['market' => 'KW'],
                 'status' => 200,

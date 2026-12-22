@@ -19,7 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
  * admin who is signed in to the panel: none of them is looked at, and none is sent here by the framework's guards. A token in the query
  * string, the body or a cookie is not a credential either.
  *
- * The principal is put on the request's attribute bag and every request it makes is written to the audit trail, with how it ended.
+ * The principal is put on the request's attribute bag and every request it makes is written to the audit trail, with how it ended. An act writes its own
+ * line, together with what it changed (see PlatformAdminActs), and gets no second one here.
  */
 class AuthenticatePlatformAdmin
 {
@@ -48,7 +49,10 @@ class AuthenticatePlatformAdmin
         $this->tokens->recordUse(token: $principal->token);
 
         $response = $next($request);
-        $this->audit->recordRequest(principal: $principal, request: $request, response: $response);
+
+        if (!$request->attributes->getBoolean(PlatformAdminAudit::RECORDED_ATTRIBUTE)) {
+            $this->audit->recordRequest(principal: $principal, request: $request, response: $response);
+        }
 
         return $response;
     }

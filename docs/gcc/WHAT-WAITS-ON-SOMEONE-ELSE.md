@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-33 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+37 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,10 +18,10 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 16 |
+| a CI run reading a test already written | 20 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 26 |
-| a decision that is the owner's | 70 |
+| a decision that is the owner's | 66 |
 | a human reviewer (legal, accounting, translation) | 14 |
 | a device, an app store or a signed build | 6 |
 | a staging or pilot environment | 5 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 16
+## a CI run reading a test already written — 20
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
@@ -75,6 +75,10 @@ its date.
 - `axis-g-admin-panel-and-staff-permissions.md:342` — A restricted employee reaches only the gateway, channel, provider and Odoo settings of their countries or companies
 - `axis-i-marketing-policies-and-operations.md:181` — A marketing send is skipped for a customer with no consent for that store and channel
 - `axis-i-marketing-policies-and-operations.md:184` — Withdrawing consent stops the next send of the same schedule
+- `axis-l-gcc-20-super-admin.md:231` — Alerts for payment, webhook, integration, oversell and approval events, and a deep link to the entity
+- `axis-l-gcc-20-super-admin.md:252` — The selected market propagates to exports, mutations and notifications
+- `axis-l-gcc-20-super-admin.md:329` — A grant of level 2 or 3 can be made only by console with owner confirmation
+- `axis-l-gcc-20-super-admin.md:330` — Level 2 actions
 - `axis-m-security-tests-and-deployment.md:427` — Each feature is classified
 - `axis-m-security-tests-and-deployment.md:618` — POS and marketplace-order sales follow the same storefront rule or are declared out of scope
 - `axis-m-security-tests-and-deployment.md:1193` — Test axes exist for the classes
@@ -119,7 +123,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 70
+## a decision that is the owner's — 66
 
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
 - `axis-a-six-country-base-and-customer-identity.md:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storefront and carry an unsubscribe link
@@ -172,10 +176,6 @@ its date.
 - `axis-k-flutter-seller-app.md:451` — Those actions are scoped by MARKET as well as by owner
 - `axis-k-flutter-seller-app.md:467` — How long a sale may wait before the app gives up on it
 - `axis-k-flutter-seller-app.md:468` — Who may remove a failed sale
-- `axis-l-gcc-20-super-admin.md:231` — Alerts for payment, webhook, integration, oversell and approval events, and a deep link to the entity (order, product, seller)
-- `axis-l-gcc-20-super-admin.md:252` — The selected market propagates to exports, mutations and notifications
-- `axis-l-gcc-20-super-admin.md:329` — A grant of level 2 or 3 can be made only by console with owner confirmation (today any level but 1 is refused)
-- `axis-l-gcc-20-super-admin.md:330` — Level 2 actions (assign a support issue, request a stock review) are scoped by market and capability and audited with before and after
 - `axis-l-gcc-20-super-admin.md:331` — [GCC-20 AC5] A level 3 action (store status switch) needs backend scope check, readiness preflight, status preconditions, confirmation and a fresh ...
 - `axis-l-gcc-20-super-admin.md:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large refund and integration toggle each need ...
 - `axis-m-security-tests-and-deployment.md:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2

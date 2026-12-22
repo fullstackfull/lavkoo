@@ -15,15 +15,26 @@ namespace App\Services\PlatformAdmin;
  * however many times a minute the figures are recomputed, and a new day's alert is a new notification.
  *
  * **Sent only to a topic the market belongs to.** A restricted viewer's device is subscribed to their markets alone
- * (PlatformAdminTopics::forPrincipal), so a market they may not see cannot reach their phone even by a channel that arrives without a request.
+ * (PlatformAdminTopics::forPrincipal), so a market they may not see cannot reach their phone even by a channel that arrives without a request. An alert
+ * raised from a health figure goes to the market's health topic, which only a grant that holds `health` is subscribed to: a code and a count of what the
+ * list withholds would say what the list withholds.
  */
 final class PlatformAlertPush
 {
     /** The alert fields that may be sent. Anything else of an alert stays on the server. */
     public const SENT = ['market', 'code', 'count'];
 
-    public function __construct(private readonly PlatformAdminTopics $topics, private readonly PlatformAdminPushTransport $transport)
+    public function __construct(
+        private readonly PlatformAdminTopics $topics,
+        private readonly PlatformAdminPushTransport $transport,
+        private readonly PlatformAlertService $alerts,
+    ) {
+    }
+
+    /** Whether a push reaches anybody: it does not while the transport is the one that ships, which speaks to no push service. */
+    public function reachesPhones(): bool
     {
+        return !$this->transport instanceof PlatformAdminPushIsNotConfigured;
     }
 
     /**
@@ -56,20 +67,30 @@ final class PlatformAlertPush
      */
     public function notify(array $alert, int $count = 1): ?string
     {
-        $payload = $this->payloadFor(alert: $alert, count: $count);
+        $topic = $this->topicOf(alert: $alert);
 
-        if ($payload['market'] === '' || $payload['code'] === '') {
-            return null;
+        if ($topic !== null) {
+            $this->transport->send($topic, $this->payloadFor(alert: $alert, count: $count), $this->dedupKeyFor(alert: $alert));
         }
-
-        $topic = PlatformAdminTopics::PREFIX . strtolower($payload['market']);
-
-        if (!$this->topics->isOurs(topic: $topic)) {
-            return null;
-        }
-
-        $this->transport->send($topic, $payload, $this->dedupKeyFor(alert: $alert));
 
         return $topic;
+    }
+
+    /**
+     * The topic an alert goes to, or null for one that goes nowhere.
+     *
+     * @param array<string, mixed> $alert
+     */
+    public function topicOf(array $alert): ?string
+    {
+        ['market' => $market, 'code' => $code] = $this->payloadFor(alert: $alert);
+
+        if ($market === '' || $code === '') {
+            return null;
+        }
+
+        $topic = PlatformAdminTopics::ofMarket(market: $market, health: in_array($code, $this->alerts->healthSignalCodes(), true));
+
+        return $this->topics->isOurs(topic: $topic) ? $topic : null;
     }
 }

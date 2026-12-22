@@ -166,7 +166,11 @@ final class StaffJobInventory
     // 48 since H2-04 put the Odoo outbox on the schedule: `odoo:enqueue`, `odoo:drain` and the reconciliation that was written and never
     // scheduled. All three are sweeps over every company's books, so they are the sentence above and not an exception to it -- a scheduled
     // run has no employee behind it and therefore runs for every country.
-    public const SCHEDULE_ENTRIES = 49;
+    //
+    // 50 since L-16 gave the platform's alerts a push (`gcc:platform-admin:alerts:push`, on the clock only while its switch is on). It reads every
+    // market, as the sentence above says. Who hears of which market is not decided by the run: a phone hears the topics its operator's grant gives, and
+    // an operator who is also an employee reaches no market through a grant that their staff scope withholds.
+    public const SCHEDULE_ENTRIES = 50;
 
     public const SCHEDULE_CLOSURE = 'call: scheduler-heartbeat';
 

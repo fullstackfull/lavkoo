@@ -86,13 +86,16 @@ final class PlatformSupportIssues
     /**
      * Assigns one issue to one employee, and answers what changed.
      *
+     * The issue's row is held before it is read, so that whoever it is taken from is who has it at that moment: another writer of the row either ended before
+     * this one read it or waits for it to end.
+     *
      * @return array{id: int, market: string, from: ?int, to: int}
      *
      * @throws PlatformAdminApiException
      */
     public function assign(PlatformAdminPrincipal $principal, int $issueId, int $assigneeId): array
     {
-        $issue = DB::table(self::TABLE)->where('id', $issueId)->first(['id', StorefrontMarketRows::COLUMN, self::ASSIGNEE]);
+        $issue = DB::table(self::TABLE)->where('id', $issueId)->lockForUpdate()->first(['id', StorefrontMarketRows::COLUMN, self::ASSIGNEE]);
 
         if ($issue === null) {
             throw PlatformAdminApiException::supportIssueNotFound();

@@ -51,9 +51,10 @@ class AuthorizationMatrixTest extends PlatformAdminTestCase
         $tokens = $this->tokensForEveryLevel();
         $reads = array_filter($this->platformRoutes(), static fn ($route): bool => in_array('GET', $route->methods(), true));
         $this->assertNotEmpty($reads);
+        $raised = $this->idOfAnAlertRaisedIn(market: 'SA');
 
         foreach ($reads as $route) {
-            [$method, $uri] = $this->requestTo($route);
+            [$method, $uri] = $this->requestTo($route, id: $raised);
             // A report and an export are of ONE market and refuse "every market at once", so they are asked about one. Every other read
             // answers about all of them and is asked as it always was, so the market is added rather than sent to everything.
             $asked = in_array($route->getName(), self::ONE_MARKET_ROUTES, true) ? $uri . '?market=SA' : $uri;

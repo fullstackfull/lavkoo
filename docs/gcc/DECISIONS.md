@@ -2286,3 +2286,19 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. DR-1 stands: no 
 **What stays open.** Only the operator's step: a backup of the settings table, a check of the application key (DR-2), the report, then `--apply`. Decrypt before publishing the paid Gateways add-on and before replacing the key without keeping the previous one.
 
 **Proof.** `TheStoredGatewayCredentialsAreEncryptedAndMaskedTest`, `CredentialsAreMaskedInTheAdminFormTest`.
+
+### An alert opens what it is about, an operator's phone hears of it once, and a grant above monitoring names the owner's approval (`l:231`, `l:252`, `l:329`, `l:330`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20, inside "GCC-20 level 2 only". Level 3 is not authorised and stays closed. Everything here is behind `GCC_PLATFORM_ADMIN_ENABLED`, which ships off.
+
+**The options taken.** (1) An alert carries how many it counted and which list it leads to. The rows themselves are asked for at `GET alerts/{id}`, and the lists take the alert's own `condition`; a health alert's rows ask for the `health` capability as the alert does. Failed webhook events are an eighth health signal, with counts of 5 and 20. (2) `gcc:platform-admin:alerts:push` tells each alert once while it stands, and `platform_alert_pushes` remembers what was told. Health alerts have a topic of their own. A phone counts as moved to its topics only when the push service has taken it, and while a phone may still be on a topic its grant does not allow, that topic is silent. (3) A grant above level 1 is made at the console alone and names where the owner's approval is written; level 3 is refused with or without one. (4) Each of the six acts is one transaction with its audit line, which says what was before and after.
+
+**The options refused, and why.** An id or a name in the push: it is read on a locked phone. Stopping at the market, which leaves the operator to search. Telling the phones that may hear while another may not: a push to a topic cannot leave one phone out. Asking for the approval in the command only: another caller of the service would not be asked. Writing the audit line after the act: an act could then stand without one. Five codes keep the market's link, because what they count has no list here.
+
+**What changes in behaviour.** Nothing while the area is off. Corrected without a setting: stuck payments were joined to orders by a time and so counted none; money received by method is the `order_amount` of paid orders, before refunds, per currency; a paid order of a wallet, a till or a marketplace is no longer listed as paid without a gateway record.
+
+**How to reverse it.** Leave the switches off, or revert the code. Both migrations (`2027_02_21_172600`, `2027_02_21_172700`) refuse to roll back while a row still says something: an alert told, or a phone still to be moved.
+
+**What stays open.** The push ships switched off by `GCC_PLATFORM_ADMIN_ALERT_PUSH`, and the owner still names its severities and its project. No transport that sends is built, and the app neither asks the phone's permission nor registers a token. A phone hears only while its session is open.
+
+**Proof.** `AnAlertLeadsToWhatItCountedTest`, `AWebhookThatCameToNothingIsCountedInItsMarketTest`, `AnAlertIsToldToThePhonesOnceTest`, `AGrantAboveMonitoringNamesTheOwnersApprovalTest`, `OnlyTheConsoleMakesAPlatformAdminGrantTest`, `EveryActIsScopedAndAuditedWithBeforeAndAfterTest`.

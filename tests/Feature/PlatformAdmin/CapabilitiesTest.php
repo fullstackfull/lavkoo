@@ -19,6 +19,8 @@ class CapabilitiesTest extends PlatformAdminTestCase
         'platform_admin.overview.view' => 'overview',
         'platform_admin.markets.view' => 'markets',
         'platform_admin.alerts.view' => 'alerts',
+        // Reaching the answer takes the alerts; an entity named in it takes that entity's own capability besides (AnAlertLeadsToWhatItCountedTest).
+        'platform_admin.alerts.entities' => 'alerts',
         // The devices alerts are sent to are part of the alerts: an operator who may not see them has no use for a phone that receives them.
         'platform_admin.devices.list' => 'alerts',
         'platform_admin.devices.register' => 'alerts',

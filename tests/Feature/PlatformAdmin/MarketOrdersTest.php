@@ -66,7 +66,7 @@ class MarketOrdersTest extends PlatformAdminTestCase
         ], $response->json('data.orders'), 'this world runs no legal entity migration, so every order records no company and says so');
         $this->assertSame('SA', $response->json('data.market'));
         $this->assertSame(PlatformMarketFigures::ORDER_ATTRIBUTION, $response->json('data.attribution'));
-        $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false], $response->json('meta'));
+        $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false, 'condition' => null, 'id' => null], $response->json('meta'));
     }
 
     public function test_the_list_of_a_market_is_exactly_as_long_as_the_overview_counts_it_for_the_same_window(): void
@@ -292,7 +292,7 @@ class MarketOrdersTest extends PlatformAdminTestCase
             $response = $this->orders('?market=SA&page=' . $asked . '&per_page=' . $asked);
 
             $response->assertOk();
-            $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false], $response->json('meta'), "[{$asked}]");
+            $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false, 'condition' => null, 'id' => null], $response->json('meta'), "[{$asked}]");
         }
     }
 

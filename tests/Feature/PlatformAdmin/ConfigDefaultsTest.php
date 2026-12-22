@@ -51,7 +51,11 @@ class ConfigDefaultsTest extends TestCase
                     'shop_issues_open_critical_count' => 20,
                     'approvals_pending_warning_count' => 5,
                     'approvals_pending_critical_count' => 20,
+                    'webhooks_failing_warning_count' => 5,
+                    'webhooks_failing_critical_count' => 20,
                 ],
+                // Nothing is told to a phone until the owner says so, names which severities, and names the project they go through (L-16).
+                'push' => ['enabled' => false, 'severities' => '', 'project' => ''],
             ],
             config('gcc.platform_admin.alerts'),
         );

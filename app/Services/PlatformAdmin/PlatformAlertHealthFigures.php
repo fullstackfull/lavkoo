@@ -21,6 +21,7 @@ final class PlatformAlertHealthFigures
     public function __construct(
         private readonly PlatformHealthService $health,
         private readonly PlatformAdminSettings $settings,
+        private readonly PlatformMarkets $markets,
     ) {
     }
 
@@ -38,13 +39,25 @@ final class PlatformAlertHealthFigures
 
         $selection ??= MarketSelection::everyMarketOf(principal: $principal);
 
-        $window = PlatformWindow::resolve(
-            from: null,
-            to: null,
-            defaultDays: $this->settings->windowDaysDefault(),
-            maxDays: $this->settings->windowDaysMax(),
-        );
+        return $this->health->build(selection: $selection, window: $this->window())['markets'];
+    }
 
-        return $this->health->build(selection: $selection, window: $window)['markets'];
+    /**
+     * The figures of every market, for the run that tells the operators' phones, which no principal starts. Who may be told of a health alert is decided by
+     * the topic it is sent to ({@see PlatformAdminTopics::forPrincipal()}).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function ofEveryMarket(): array
+    {
+        $everyMarket = new MarketSelection(requested: MarketSelection::ALL, markets: $this->markets->codes(), scope: 'all', includesUnattributed: false);
+
+        return $this->health->build(selection: $everyMarket, window: $this->window())['markets'];
+    }
+
+    /** The days the health alerts are counted over: the default length of a window. A list opened from one of them is read over the same days. */
+    public function window(): PlatformWindow
+    {
+        return PlatformWindow::lastDays(days: $this->settings->windowDaysDefault());
     }
 }

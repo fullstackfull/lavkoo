@@ -172,10 +172,6 @@ const ANSWERED_BY = [
     'k:413' => 'seller-theme-scope',
     'k:467' => 'offline-sale',
     'k:468' => 'offline-sale',
-    'l:231' => 'alert-personal-data',
-    'l:252' => 'gcc-20-levels',
-    'l:329' => 'gcc-20-levels',
-    'l:330' => 'gcc-20-levels',
     'l:331' => 'gcc-20-levels',
     // `l:332` left on 2026-12-22: it says what a stop leaves working, which is no act of level 3, and the row is MET.
     'l:333' => 'gcc-20-levels',

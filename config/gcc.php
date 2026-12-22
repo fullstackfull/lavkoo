@@ -966,10 +966,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Platform admin API (GCC-20, level 1: monitor)
+    | Platform admin API (GCC-20: level 1 monitors, level 2 does the six acts of daily operations)
     |--------------------------------------------------------------------------
     |
-    | Read-only monitoring of every market for the platform owner, signed in with the admin identity and a token of its own (docs/gcc/GCC-20-PLATFORM-ADMIN-API.md).
+    | Every market for the platform owner, signed in with the admin identity and a token of its own (docs/gcc/GCC-20-PLATFORM-ADMIN-API.md). A grant is of level 1, which
+    | reads, unless it was made at level 2 with the owner's approval named; level 3 is not authorised and no route of it exists.
     | Switched off by default: while `enabled` is false every route of the API answers 404 like a route that does not exist, and nothing is read or written.
     | Switched on before its migrations have run, it answers 503. Who may use it is decided by `gcc:platform-admin:grant` on the server, never by a request.
     |
@@ -1071,6 +1072,21 @@ return [
                 'shop_issues_open_critical_count' => 20,
                 'approvals_pending_warning_count' => 5,
                 'approvals_pending_critical_count' => 20,
+                'webhooks_failing_warning_count' => 5,
+                'webhooks_failing_critical_count' => 20,
+            ],
+            // Telling the operators' phones of an alert (L-16). Off by default and with nothing named, and off is the platform of today: the task that looks
+            // for alerts is not on the clock and no push is sent. Three things have to be said before one is, and all three are the owner's: `enabled`;
+            // `severities`, the ones that are sent, separated by commas (info, warning, critical -- any other word names nothing); and `project`, the push
+            // project they are sent through, which is what a transport that sends is built and bound for. The transport bound today sends nothing
+            // (App\Services\PlatformAdmin\PlatformAdminPushIsNotConfigured), so until another is bound nothing leaves this server whatever is written here.
+            // An alert is told once while it stands and not once per run; a push carries the market, the code and a count and nothing else. What was told is
+            // kept in `platform_alert_pushes`, so nothing is sent before `2027_02_21_172600_create_platform_alert_pushes_table` has run. To reverse: set
+            // `enabled` to false. The next run is not made, and an alert that still stands is not told again if it is switched on once more.
+            'push' => [
+                'enabled' => filter_var(env('GCC_PLATFORM_ADMIN_ALERT_PUSH', false), FILTER_VALIDATE_BOOLEAN),
+                'severities' => env('GCC_PLATFORM_ADMIN_ALERT_PUSH_SEVERITIES', ''),
+                'project' => env('GCC_PLATFORM_ADMIN_ALERT_PUSH_PROJECT', ''),
             ],
         ],
     ],

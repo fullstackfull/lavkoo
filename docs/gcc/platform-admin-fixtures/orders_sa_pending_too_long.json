@@ -1,0 +1,45 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "market": "SA",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "window": {
+                "from": "2026-08-18",
+                "to": "2026-11-17",
+                "days": 92,
+                "clamped": false,
+                "timezone": "Asia/Dhaka"
+            },
+            "orders": [
+                {
+                    "id": 12,
+                    "status": "pending",
+                    "placed_at": "2026-10-10T04:00:00Z",
+                    "lines": 1,
+                    "legal_entity_id": null
+                }
+            ],
+            "attribution": {
+                "rule": "all_lines_one_market",
+                "via": "order_details.product_id > products.storefront_country"
+            },
+            "legal_entity": {
+                "id": null,
+                "name": null,
+                "recorded": false,
+                "attribution": {
+                    "rule": "order_legal_entity",
+                    "via": "orders.legal_entity_id"
+                }
+            }
+        },
+        "meta": {
+            "page": 1,
+            "per_page": 25,
+            "has_more": false,
+            "condition": "pending_too_long",
+            "id": null
+        }
+    }
+}

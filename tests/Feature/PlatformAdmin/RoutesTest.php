@@ -120,14 +120,16 @@ class RoutesTest extends PlatformAdminTestCase
         // ALL the markets the grant allows, every time: there is no parameter to validate because the answer is not of one market. It filters on
         // the principal (`PlatformAdminPrincipal::canSee`) rather than on a request value.
         'platform_admin.markets.view' => 'answers every market the grant allows, so there is nothing to select',
+        // The alert's market is the ALERT'S, and the id in the path is resolved against the live list for the markets the grant allows, so there is
+        // nothing for a caller to claim and nothing for a selector to validate: the resolution IS the market check.
+        'platform_admin.alerts.entities' => "the market is the alert's own, resolved from the live list for this grant",
         // The trail is of the API and not of a market; narrowing it by one would hide the lines that matter most.
         'platform_admin.audit_logs.view' => 'the trail is of the API and not of a market, by design',
         // The SERVER names a device's topics from the grant and the role, so a device cannot ask for a market at all (L-16).
         'platform_admin.devices.list' => 'the server names the topics from the grant, never from a parameter',
         'platform_admin.devices.register' => 'the server names the topics from the grant, never from a parameter',
         'platform_admin.device.forget' => 'the server names the topics from the grant, never from a parameter',
-        // The alert's market is the ALERT'S, and the id in the path is resolved against the live list for the markets the grant allows, so there is
-        // nothing for a caller to claim and nothing for a selector to validate: the resolution IS the market check (L2-3).
+        // The alert's market again, resolved in the same way (L2-3).
         'platform_admin.alerts.acknowledge' => "the market is the alert's own, resolved from the live list for this grant",
     ];
 

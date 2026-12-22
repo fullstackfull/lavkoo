@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AlertAcknowledgementController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AlertController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AlertEntityController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MarketNoteController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MarketSettingController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AuditLogController;
@@ -27,7 +28,8 @@ use App\Http\Controllers\RestAPI\PlatformAdmin\v1\VendorController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Platform admin API, level 1: read-only monitoring for the platform owner (GCC-20).
+| Platform admin API for the platform owner (GCC-20): level 1 monitors the markets, level 2 does the six acts of daily operations in them, and
+| level 3 is not authorised and is not here.
 |
 | Mapped under the `api` prefix by RouteServiceProvider, so the URLs are /api/platform-admin/v1/...
 |
@@ -38,13 +40,12 @@ use Illuminate\Support\Facades\Route;
 |
 | Every route but the sign-in, the sign-out and `me` carries `platform_admin_can:<capability>`: the part of the API a grant must include to reach it.
 |
-| Every route is named `platform_admin.<action>`, and the action is what the audit trail records. The only routes that are not reads are the
-| sign-in (two steps), the step-up, the sign-out, the ending of sessions (one, or all but the one in use) and the registering and forgetting of a
-| device of this session; no route changes business data: a step-up stamps the session's own row, a device is this session's own phone, and
-| nothing else is written.
+| Every route is named `platform_admin.<action>`, and the action is what the audit trail records. The routes of level 1 change no business data:
+| the ones among them that are not reads are the sign-in (two steps), the step-up, the sign-out, the ending of sessions (one, or all but the one
+| in use) and the registering and forgetting of a device of this session. What level 2 writes is said over its own routes, at the end.
 |
-| The export is the one route that also carries `platform_admin_step_up`: it takes a market's rows OFF the platform, so the second factor is proved
-| again within minutes of the request and not merely at some point in the last eight hours.
+| The export and the six acts also carry `platform_admin_step_up`: an export takes a market's rows OFF the platform and an act changes something in
+| it, so the second factor is proved again within minutes of the request and not merely at some point in the last eight hours.
 */
 Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform_admin.')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
@@ -60,6 +61,7 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::get('markets', MarketController::class)->middleware('platform_admin_can:markets')->name('markets.view');
         Route::get('overview', OverviewController::class)->middleware('platform_admin_can:overview')->name('overview.view');
         Route::get('alerts', AlertController::class)->middleware('platform_admin_can:alerts')->name('alerts.view');
+        Route::get('alerts/{id}', AlertEntityController::class)->middleware('platform_admin_can:alerts')->name('alerts.entities');
         Route::get('audit-logs', AuditLogController::class)->middleware('platform_admin_can:audit')->name('audit_logs.view');
         Route::get('health', HealthController::class)->middleware('platform_admin_can:health')->name('health.view');
         Route::get('devices', [DeviceController::class, 'index'])->middleware('platform_admin_can:alerts')->name('devices.list');

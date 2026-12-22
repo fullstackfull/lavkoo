@@ -65,7 +65,7 @@ its own docblock says *"None of this decides anything the owner is owed: it hold
 
 | | what it pins | what a ticked row must do to it |
 |---|---|---|
-| 1 | **Only level 1 can be granted.** The console refuses any other level, and so does the service it calls, whoever calls it | a level-2 or level-3 row needs the grant path to make a row the console today refuses — which is its own question: *who may hold level 2, and how is that row made* |
+| 1 | **Only level 1 can be granted** (until 2026-12-20; levels 1 and 2 can be granted now, level 2 with the place where the owner's approval is written, and level 3 cannot). The console refuses any other level, and so does the service it calls, whoever calls it | a level-2 or level-3 row needs the grant path to make a row the console today refuses — which is its own question: *who may hold level 2, and how is that row made* |
 | 2 | **A grant row carrying a higher level opens nothing more.** A row written straight into the table — a restored dump, a SQL client — buys nothing, because no route and no answer reads the level as a permission. `GET /me` reports what the row says, which is the truth, and it buys nothing | the day a route reads `level >= 2`, this test fails. That failure is the point: it forces question 1 to be answered first |
 | 3 | **A write route added later must carry the step-up.** **Eight** routes change anything today and every one changes a session, a sign-in or this phone — never business data. A ninth that changed business data with no fresh second factor is refused here rather than noticed in review | every row of sections 2 and 3 adds exactly such a route, so each must either carry `platform_admin_step_up` or be added to that test's own list **on purpose, with a reason** |
 

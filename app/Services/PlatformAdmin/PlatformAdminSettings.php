@@ -240,6 +240,29 @@ final class PlatformAdminSettings
         );
     }
 
+    /**
+     * Whether the operators' phones are told of alerts: the API itself is on, this is on, and the owner has named both what is sent and the push project it
+     * is sent through. It ships off with nothing named, and any one of the three left out sends nothing.
+     */
+    public function alertPushIsOn(): bool
+    {
+        return $this->enabled() && config('gcc.platform_admin.alerts.push.enabled') === true && $this->alertPushSeverities() !== [] && $this->alertPushProject() !== '';
+    }
+
+    /** @return list<string> the severities that are sent, of the ones there are: a word that is none of them names nothing */
+    public function alertPushSeverities(): array
+    {
+        $named = array_map(static fn (string $word): string => strtolower(trim($word)), explode(',', (string) config('gcc.platform_admin.alerts.push.severities')));
+
+        return array_values(array_intersect(PlatformAlertService::SEVERITIES, $named));
+    }
+
+    /** The push project the owner approved for this, or an empty text while there is none. */
+    public function alertPushProject(): string
+    {
+        return trim((string) config('gcc.platform_admin.alerts.push.project'));
+    }
+
     private function positiveInteger(string $key, int $default): int
     {
         $configured = (int) config("gcc.platform_admin.{$key}");

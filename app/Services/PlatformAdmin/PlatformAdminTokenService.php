@@ -100,7 +100,7 @@ final class PlatformAdminTokenService
 
         $token = PlatformAdminToken::query()->where('token_hash', hash('sha256', $candidate))->first();
 
-        if ($token === null || !$token->isActive() || ($this->settings->mfaRequired() && $token->mfaMethod() === null)) {
+        if ($token === null || !$this->mayBeUsed(token: $token)) {
             return null;
         }
 
@@ -110,33 +110,32 @@ final class PlatformAdminTokenService
             return null;
         }
 
-        $admin = Admin::query()->select($this->effectiveMarkets->columnsToRead(columns: ['id', 'name', 'status', 'password', 'created_at']))->find($token->admin_id);
+        $admin = $this->adminOf(token: $token);
+        $grant = $admin === null ? null : $this->grantOf(token: $token, admin: $admin);
 
-        if ($admin === null || (int) $admin->getRawOriginal('status') !== 1) {
-            return null;
-        }
-
-        $grant = PlatformAdminGrant::query()->find($token->grant_id);
-
-        if ($grant === null || $grant->admin_id !== $token->admin_id || !$grant->isMadeFor(admin: $admin)) {
-            return null;
-        }
-
-        if ($grant->hasExpired() && !$grant->isWithdrawn()) {
+        if ($grant !== null && $grant->hasExpired() && !$grant->isWithdrawn()) {
             $this->endSessionsOfAnExpiredGrant(token: $token, grant: $grant, ip: $ip, userAgent: $userAgent);
 
             return null;
         }
 
-        if (!$grant->isActive()) {
+        return $this->principalWhileItStands(admin: $admin, grant: $grant, token: $token);
+    }
+
+    /**
+     * Who holds this session, by the checks a request made with it meets, or null where that request would be refused. It ends nothing and writes nothing:
+     * it is for what reaches an operator without their asking for it, a push, where there is no request to make the checks.
+     */
+    public function holderOf(PlatformAdminToken $token): ?PlatformAdminPrincipal
+    {
+        if (!$this->mayBeUsed(token: $token) || $token->isIdle(idleMinutes: $this->settings->sessionIdleMinutes())) {
             return null;
         }
 
-        if (!hash_equals($token->password_fingerprint, self::fingerprintOf(passwordHash: (string) $admin->getAuthPassword()))) {
-            return null;
-        }
+        $admin = $this->adminOf(token: $token);
+        $grant = $admin === null ? null : $this->grantOf(token: $token, admin: $admin);
 
-        return $this->principalOf(admin: $admin, grant: $grant, token: $token);
+        return $this->principalWhileItStands(admin: $admin, grant: $grant, token: $token);
     }
 
     public function recordUse(PlatformAdminToken $token): void
@@ -193,6 +192,39 @@ final class PlatformAdminTokenService
     public static function fingerprintOf(string $passwordHash): string
     {
         return hash('sha256', $passwordHash);
+    }
+
+    private function mayBeUsed(PlatformAdminToken $token): bool
+    {
+        return $token->isActive() && (!$this->settings->mfaRequired() || $token->mfaMethod() !== null);
+    }
+
+    /** The admin a session belongs to, or null when there is none any more or they are not active. */
+    private function adminOf(PlatformAdminToken $token): ?Admin
+    {
+        $admin = Admin::query()->select($this->effectiveMarkets->columnsToRead(columns: ['id', 'name', 'status', 'password', 'created_at']))->find($token->admin_id);
+
+        return $admin === null || (int) $admin->getRawOriginal('status') !== 1 ? null : $admin;
+    }
+
+    /** The grant a session was opened on, or null when it is gone or was made for another admin row. */
+    private function grantOf(PlatformAdminToken $token, Admin $admin): ?PlatformAdminGrant
+    {
+        $grant = PlatformAdminGrant::query()->find($token->grant_id);
+
+        return $grant === null || $grant->admin_id !== $token->admin_id || !$grant->isMadeFor(admin: $admin) ? null : $grant;
+    }
+
+    /** The principal of a session, while its grant is good and the password is still the one it was opened with. */
+    private function principalWhileItStands(?Admin $admin, ?PlatformAdminGrant $grant, PlatformAdminToken $token): ?PlatformAdminPrincipal
+    {
+        if ($admin === null || $grant === null || !$grant->isActive()) {
+            return null;
+        }
+
+        return hash_equals($token->password_fingerprint, self::fingerprintOf(passwordHash: (string) $admin->getAuthPassword()))
+            ? $this->principalOf(admin: $admin, grant: $grant, token: $token)
+            : null;
     }
 
     private function principalOf(Admin $admin, PlatformAdminGrant $grant, PlatformAdminToken $token): PlatformAdminPrincipal

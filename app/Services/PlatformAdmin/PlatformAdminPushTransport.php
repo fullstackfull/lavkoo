@@ -9,6 +9,9 @@ namespace App\Services\PlatformAdmin;
  * {@see PlatformAdminPushIsNotConfigured}: every call succeeds and sends nothing. A device can therefore be registered, its topics named and
  * its row removed when the session ends -- all of which is testable -- without this platform sending a single notification to anybody before
  * that decision is taken.
+ *
+ * Whatever could not be done is said by throwing, and only that: the caller then keeps what is still to be done and asks again. A phone the service no
+ * longer knows is on no topic, so taking it off one is done.
  */
 interface PlatformAdminPushTransport
 {

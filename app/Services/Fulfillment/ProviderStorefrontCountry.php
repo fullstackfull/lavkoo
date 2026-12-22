@@ -106,6 +106,18 @@ final class ProviderStorefrontCountry
         return ['', ...$countries->values()->all()];
     }
 
+    /**
+     * The country the connection's own settings name, or null when they name none the platform has a storefront for.
+     *
+     * For what happened on the connection and belongs to no order: `of()` answers the default storefront for a connection that names nothing, which
+     * narrows a product lookup safely and would be a guess about whose event it was. It does not wait for the country-scoped codes either: what a
+     * connection serves is a fact about the connection.
+     */
+    public function namedBy(?string $provider): ?string
+    {
+        return self::configuredCountryOf($this->settingsOf($provider));
+    }
+
     /** @param array<string, mixed> $settings */
     private static function configuredCountryOf(array $settings): ?string
     {

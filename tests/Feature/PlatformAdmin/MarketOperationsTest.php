@@ -73,7 +73,7 @@ class MarketOperationsTest extends PlatformAdminTestCase
         );
         $this->assertSame(4, $response->json('data.in_house_products'), 'the platform sells four of the market itself, and is not a shop of it');
         $this->assertSame(['SA', PlatformMarketFigures::PRODUCT_ATTRIBUTION], [$response->json('data.market'), $response->json('data.attribution')]);
-        $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false], $response->json('meta'));
+        $this->assertSame(['page' => 1, 'per_page' => 25, 'has_more' => false, 'condition' => null, 'id' => null], $response->json('meta'));
     }
 
     public function test_a_shop_whose_products_are_not_live_sells_in_no_market(): void

@@ -20,6 +20,8 @@ final readonly class PlatformAlertAcknowledgement
         public int $by,
         public ?string $at,
         public ?string $note,
+        /** The acknowledgement the list showed until this one, or null when nobody had said they had seen this condition. */
+        public ?int $previousId,
     ) {
     }
 

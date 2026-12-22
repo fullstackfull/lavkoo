@@ -25,9 +25,10 @@ class PlatformAdminGrantCommand extends Command
         {--capabilities= : Comma-separated parts of the API the grant includes: overview, markets, alerts, audit, sessions, health, reports, export, orders, returns, products, inventory, sellers, logistics, configuration, support_assignment, stock_reviews, alert_acknowledgement, market_notes, market_settings, seller_task_approvals. Leave it out for every one a grant holds by default (not health, reports, export, orders, returns, products, inventory, sellers, logistics, configuration, support_assignment, stock_reviews, alert_acknowledgement, market_notes, market_settings or seller_task_approvals)}
         {--expires= : The last day the grant is good for, written YYYY-MM-DD. Leave it out for no end}
         {--confirm-owner : Says that a grant for every market, the platform owner\'s, is what is meant. Refused beside --countries}
-        {--level=1 : 1 is monitor, the only level there is}';
+        {--level=1 : 1 is monitor, which reads; 2 is daily operations, which also reaches the acts its capabilities name, and needs --owner-approval. There is no other}
+        {--owner-approval= : Where the owner\'s approval of a level above 1 is written: a document and its heading, a ticket, a dated message. Needed for every such grant, whatever the countries, and kept on the audit trail}';
 
-    protected $description = 'Make the whole grant of an admin to use the platform admin API: the markets, the parts of the API and the day it ends. Only an operator on the server can do this; no request can';
+    protected $description = 'Make the whole grant of an admin to use the platform admin API: the markets, the level, the parts of the API and the day it ends. Only an operator on the server can do this; no request can';
 
     public function handle(PlatformAdminGrantService $grants, PlatformAdminSchema $schema, PlatformAdminSettings $settings, PlatformAdminMfaFactors $factors, PlatformEffectiveMarkets $effectiveMarkets): int
     {
@@ -44,14 +45,21 @@ class PlatformAdminGrantCommand extends Command
         try {
             $countries = $this->countriesOption();
             $this->requireTheOwnerToBeConfirmedForEveryMarket(countries: $countries);
-            $grant = $grants->grant(adminId: $adminId, countries: $countries, level: $level, capabilities: $this->capabilitiesOption(), expiresAt: $this->expiresOption());
+            $grant = $grants->grant(
+                adminId: $adminId,
+                countries: $countries,
+                level: $level,
+                capabilities: $this->capabilitiesOption(),
+                expiresAt: $this->expiresOption(),
+                ownerApproval: $this->option('owner-approval'),
+            );
         } catch (PlatformAdminGrantRefusedException $refusal) {
             $this->error($refusal->getMessage());
 
             return self::FAILURE;
         }
 
-        $named = $level === PlatformAdminGrant::LEVEL_DAILY_OPERATIONS ? 'daily operations, which buys what monitor buys until an action reads it' : 'monitor';
+        $named = $level === PlatformAdminGrant::LEVEL_DAILY_OPERATIONS ? 'daily operations, which reads what monitor reads and reaches the acts its capabilities name' : 'monitor';
         $this->info(sprintf('Admin %d may use the platform admin API at level %d (%s) for %s.', $adminId, $level, $named, $this->describedGrant(grant: $grant)));
 
         if ($grant->wasChanged('admin_fingerprint')) {
@@ -183,7 +191,7 @@ class PlatformAdminGrantCommand extends Command
         $given = (string) $this->option('level');
 
         if (preg_match('/^[0-9]+$/', $given) !== 1) {
-            $this->error('The level must be a whole number: 1 (monitor) or 2 (daily operations, which buys what 1 buys until an action reads it).');
+            $this->error('The level must be a whole number: 1 (monitor) or 2 (daily operations).');
 
             return null;
         }

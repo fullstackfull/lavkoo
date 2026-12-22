@@ -118,6 +118,9 @@ final class PlatformReportService
      * A method of its own for a method the order does not record, and no amount at all on a row whose currency is not the market's own money: the
      * figures say both rather than making one number out of orders that cannot be added.
      *
+     * `marketplace_orders_counted` is false while an order a marketplace sends records no market (`gcc.sales_channels.dispatch.stamp_market` ships off):
+     * such an order is then in no market's rows, and a reader who compares them with a marketplace's own statement has to know it.
+     *
      * @return array<string, mixed>
      */
     private function paymentsOf(string $market, PlatformWindow $window): array
@@ -128,6 +131,7 @@ final class PlatformReportService
 
         return [
             'by_method' => $this->figures->paymentsOfMarket(market: $market, from: $window->startsAt(), before: $window->endsBefore()),
+            'marketplace_orders_counted' => (bool) config('gcc.sales_channels.dispatch.stamp_market', false),
             'reason' => null,
         ];
     }

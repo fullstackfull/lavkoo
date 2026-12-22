@@ -920,6 +920,11 @@
             "by": "storefront_country (2027_02_20_100200), taken from the ALERT the id resolves to",
             "why": "GCC-20 level 2, L2-3: an operator records having SEEN one of a market's alerts. The alerts of this platform are DERIVED and not stored, so the row is keyed by `alert_code` and the market the alert was raised in, resolved from the live list for the asking grant -- there is no parent row to inherit from. Acknowledging silences nothing: the alert keeps its severity and its place in the list."
         },
+        "platform_alert_pushes": {
+            "scope": "country",
+            "by": "storefront_country (2027_02_21_172600), taken from the ALERT the push is about",
+            "why": "L-16: which alerts the operators' phones have been told of, one row per condition -- an alert's code and the market it was raised in -- so that each is told once while it stands. The alerts are DERIVED and not stored, so there is no parent row to inherit the market from. It names no person and no phone: a push goes to a topic, and which phones are on a topic is `platform_admin_devices`."
+        },
         "platform_market_notes": {
             "scope": "country",
             "by": "storefront_country (2027_02_20_100300), named with `market` and validated by MarketSelector",

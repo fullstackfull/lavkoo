@@ -96,13 +96,14 @@ class SaudiRouteSurfaceTest extends TestCase
      * Every route this branch adds, written out one by one. A prefix match would let a lane add anything under a folder it had already
      * opened, so each is named and the whole set is compared, which is what makes an undeclared one fail.
      *
-     * TWENTY-SIX. The first eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
+     * TWENTY-SEVEN. The first eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
      * alone: two addresses for each of five functions and one for the sixth, grouped below by the function they serve. Each is a read and
      * a write of one subject, behind its own capability key, its own `platform_admin_level:2` and its own step-up: a support assignment, a
      * stock review that writes no stock, an alert acknowledgement that silences nothing, a market note that changes no setting, three
-     * named operational settings, and the platform's decision about a shop's delegated tasks, which grants no permission.
+     * named operational settings, and the platform's decision about a shop's delegated tasks, which grants no permission. The twelfth is a
+     * READ of level one: the orders, products or shops behind one alert, named to a grant that holds that list's own capability.
      *
-     * The twelfth is the panel till's question about one customer. The NINE after it are D2-09, paying later: two pages a customer is sent
+     * The thirteenth is the panel till's question about one customer. The NINE after it are D2-09, paying later: two pages a customer is sent
      * to and seven addresses of the operator, for one order and for the payments that need a person. Every one is a 404 while
      * `gcc.payments.bnpl.mode` is off, which is how it ships ({@see \Tests\Feature\Payments\Bnpl\BnplShipsClosedTest}). The next is an
      * address of the panel that main serves by GET and this branch by POST, and it is in DECLARED_DEPARTURES as well. The last FOUR are the
@@ -115,6 +116,8 @@ class SaudiRouteSurfaceTest extends TestCase
      * @var list<string>
      */
     private const DECLARED_ADDITIONS = [
+        // L-10, what one alert is about. It changes nothing.
+        'GET api/platform-admin/v1/alerts/{id} | platform_admin.alerts.entities',
         // L2-1, a support issue assigned to a person who answers for it.
         'GET api/platform-admin/v1/support-issues | platform_admin.support_issues.view',
         'POST api/platform-admin/v1/support-issues/{id}/assignee | platform_admin.support_issues.assign',
@@ -293,7 +296,7 @@ class SaudiRouteSurfaceTest extends TestCase
      * It asked for identity with main until level two was built. Identity is no longer the truth -- eleven addresses were added under the
      * owner's authorisation -- so asking for it would have meant either a red that is not a defect or a list widened to a prefix. It asks
      * instead for main's surface plus the platform-administrator members of DECLARED_ADDITIONS, which keeps every tooth: an address nobody
-     * declared still fails, a declared one that stops being served still fails, and the eleven are written out in one place rather than
+     * declared still fails, a declared one that stops being served still fails, and the twelve are written out in one place rather than
      * matched by a pattern that would let level three through the same door.
      */
     public function test_the_platform_admin_api_is_mains_plus_what_this_branch_declares(): void
@@ -309,7 +312,7 @@ class SaudiRouteSurfaceTest extends TestCase
         $this->assertSame(
             $expected,
             $here,
-            'the platform administrator API of this branch is neither main\'s nor main\'s plus the level-two addresses declared in '
+            'the platform administrator API of this branch is neither main\'s nor main\'s plus the addresses declared in '
             . 'DECLARED_ADDITIONS. An address missing from that list is the thing this asks about: decide whether it belongs there, and '
             . 'remember that level three is not authorised.',
         );

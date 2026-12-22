@@ -363,7 +363,9 @@ class DailyOperationsSellerTaskApprovalsTest extends PlatformAdminTestCase
         $this->assertSame('SA', $line->market);
         $this->assertSame(
             [
+                'after' => ['decision' => 'withheld'],
                 'approval_id' => (int) DB::table(PlatformSellerTaskApprovals::TABLE)->latest('id')->value('id'),
+                'before' => ['decision' => null],
                 'decision' => 'withheld',
                 'params' => ['market' => 'SA'],
                 'seller_id' => self::SAUDI_SHOP,
