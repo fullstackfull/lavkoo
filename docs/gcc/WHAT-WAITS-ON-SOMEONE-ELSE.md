@@ -14,11 +14,11 @@ MET. Each carries that sentence as its evidence in the tool, and a guard holds i
 9 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `d:238`, `e:28`, `e:48`, `e:49`, `e:375`, `e:438`, `g:341`, `j:426`, `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**161 criteria are not MET.**
+**160 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 1 |
+| a CI run reading a test already written | 0 |
 | the source of an add-on this repository does not hold | 6 |
 | production data, or a schema only the deployed install has | 29 |
 | a decision that is the owner's | 87 |
@@ -29,7 +29,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 12 |
 | nothing of the kinds above | 0 |
-| **total** | **161** |
+| **total** | **160** |
 
 ## Of those, closable by code — 0
 
@@ -39,7 +39,7 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **101** name a criterion that is still open, **16** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **100** name a criterion that is still open, **17** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -59,12 +59,8 @@ while the DECISION is not -- what a large refund is, whether deleting an account
 The 155 references in the dated records under `audits/` and the one handoff are left exactly as written: each says what was true on
 its date.
 
-- names a criterion now MET: `a:779` `d:424` `e:437` `f:47` `g:299` `i:137` `i:589` `i:660` `i:683` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
+- names a criterion now MET: `a:779` `d:424` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
-
-## a CI run reading a test already written — 1
-
-- `axis-i-marketing-policies-and-operations.md:285` — A coupon created for the KW store is stored, shown and redeemed in KWD with no Saudi conversion
 
 ## the source of an add-on this repository does not hold — 6
 

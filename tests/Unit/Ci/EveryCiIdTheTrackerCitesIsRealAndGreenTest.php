@@ -106,7 +106,10 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * each recorded `success`. They are what the criterion now cites. No conclusion of the 362 already held changed between the two
      * collections.
      */
-    private const IDS_COLLECTED = 366;
+    // 2026-12-22: 366 -> 371. Five ids joined when axis-i:285 was raised to MET on the branch's first SETTLED run: the four green jobs
+     // that read its three tests (157297956016, 157297956017, 157297956087, 157297956303) and run 50953227333 itself, whose own
+     // conclusion is `failure` and is cited as such, because the two by-design deployment jobs fail on every pull request here.
+     private const IDS_COLLECTED = 371;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 
