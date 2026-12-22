@@ -38,7 +38,6 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Fluent;
 use App\Services\Customer\CustomerWalletWriter;
-use App\Utils\CustomerManager;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
@@ -285,7 +284,15 @@ class DeliveryManController extends Controller
                     refereeId: $customer->id,
                     beneficiaryId: $referredByUser->id,
                     orderId: $order->id,
-                    credit: fn () => CustomerManager::create_wallet_transaction($referredByUser->id, WhatAReferralRewardPays::amountFor(site: WhatAReferralRewardPays::DELIVERY_MAN_APP, setting: $refEarningExchangeRate), 'add_fund_by_admin', 'earned_by_referral', origin: LedgerOrigin::order(id: $order->id)),
+                    credit: fn () => CustomerWalletWriter::write(
+                        customerId: $referredByUser->id,
+                        posting: WhatAReferralRewardPays::postingFor(
+                            site: WhatAReferralRewardPays::DELIVERY_MAN_APP,
+                            setting: $refEarningExchangeRate,
+                            reference: 'earned_by_referral',
+                        ),
+                        origin: LedgerOrigin::order(id: $order->id),
+                    ),
                 );
             }
         }

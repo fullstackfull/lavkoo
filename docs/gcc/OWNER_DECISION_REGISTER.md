@@ -232,9 +232,9 @@ state they have always been in.
 ### Three measured arithmetic defects, which are not preferences
 
 These are the rows to read before the rest, because each is wrong at a reachable setting rather than merely
-undecided. All three sit behind financial decision 1 and the E-01 family, which is why none was repaired.
+undecided. All three sat behind financial decision 1 and the E-01 family, which is why none was repaired at first.
 
-- **`e:396` — the top-up's double conversion.** The gateway top-up converts the payment into the default currency
+- **`e:396` — the top-up's double conversion. DECIDED AND BUILT ON 2026-12-22 under the delegation (DECISIONS.md, financial decision 12); nothing here is asked of you.** As it was written: The gateway top-up converts the payment into the default currency
   and the writer converts it straight back. The card records that this **loses money at a setting the admin field
   allows**, and that conversions two and three cancel exactly, so the stored figure is `Convert::usdPaymentModule`'s
   answer and nothing else.
@@ -256,7 +256,7 @@ undecided. All three sit behind financial decision 1 and the E-01 family, which 
 ### Reserved money rules (D18 and its family)
 
 `e:377` (who earns, across four delivery paths), `e:353` (per-line recorded points), `e:395` (the cent the three POS
-paths and checkout disagree on), `e:397` (one arithmetic helper across three credits), `d:144` (the stored unit — a
+paths and checkout disagree on), `e:397` (one arithmetic helper across three credits: built on 2026-12-22 behind a setting, financial decision 12), `d:144` (the stored unit — a
 data migration over every order, payment and ledger row), `d:614`, `c:353` (per-account fulfilment currency),
 `j:109` (Saudi whole numbers), `j:427` (a per-market points rate), `b:363` (a fixed-amount deal has no minor-unit
 field anywhere in the codebase), `m:930` (provider defaults). Each is pinned by a characterisation test; none was

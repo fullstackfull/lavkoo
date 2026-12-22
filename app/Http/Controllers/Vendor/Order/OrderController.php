@@ -29,7 +29,6 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderEditHistory;
 use App\Models\ReferralCustomer;
-use App\Repositories\WalletTransactionRepository;
 use App\Services\CustomerWalletService;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Referral\WhatAReferralRewardPays;
@@ -67,8 +66,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Services\Marketplace\SellerOrderBreakdownService;
 use App\Services\Marketplace\SellerOrderTimelineService;
 use App\Services\Storefront\StorefrontCurrency;
-use App\Utils\CustomerManager;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
@@ -93,7 +92,6 @@ class OrderController extends BaseController
         private readonly DeliveryCountryCodeRepositoryInterface     $deliveryCountryCodeRepo,
         private readonly DeliveryZipCodeRepositoryInterface         $deliveryZipCodeRepo,
         private readonly OrderDetailRepositoryInterface             $orderDetailRepo,
-        private readonly WalletTransactionRepository                $walletTransactionRepo,
         private readonly OrderStatusHistoryRepositoryInterface      $orderStatusHistoryRepo,
         private readonly OrderTransactionRepositoryInterface        $orderTransactionRepo,
         private readonly LoyaltyPointTransactionRepositoryInterface $loyaltyPointTransactionRepo,
@@ -280,7 +278,17 @@ class OrderController extends BaseController
                 $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
                 $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $returnAmount]);
 
-                $walletCredit = CustomerManager::create_wallet_transaction($order['customer_id'], $returnAmount, 'return_order_amount_by_admin', 'add_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller));
+                $walletCredit = CustomerWalletWriter::write(
+                    customerId: $order['customer_id'],
+                    posting: HowAStoredFigureReachesTheWallet::posting(
+                        path: HowAStoredFigureReachesTheWallet::ORDER_EDIT_RETURN,
+                        transactionType: 'return_order_amount_by_admin',
+                        storedFigure: (float) $returnAmount,
+                        reference: 'add_wallet_amount',
+                        paymentData: ['payment_method' => 'wallet'],
+                    ),
+                    origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller),
+                );
                 if ($walletCredit === false) {
                     throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $returnAmount);
                 }
@@ -812,18 +820,17 @@ class OrderController extends BaseController
                     refereeId: $customer['id'],
                     beneficiaryId: $referredByUser['id'],
                     orderId: $order['id'],
-                    credit: fn () => $this->walletTransactionRepo->addWalletTransaction(
-                        user_id: $referredByUser['id'],
-                        // Asked of the one rule, whose default is this site's own figure: the stored setting, which the writer then
-                        // divides by the default currency's rate, leaving a quarter of what the shared writer leaves on a SAR store
-                        // (E-16, open financial decision 11).
-                        amount: WhatAReferralRewardPays::amountFor(
+                    credit: fn () => CustomerWalletWriter::write(
+                        customerId: $referredByUser['id'],
+                        // Asked of the one rule. This site's own figure, which that rule can still be told to keep, is a quarter of what
+                        // the shared writer leaves on a SAR store (E-16, financial decision 11).
+                        posting: WhatAReferralRewardPays::postingFor(
                             site: WhatAReferralRewardPays::VENDOR_PANEL,
                             setting: $refEarningExchangeRate,
+                            reference: 'earned_by_referral',
                         ),
-                        transactionType: 'add_fund_by_admin',
-                        reference: 'earned_by_referral',
-                        origin: LedgerOrigin::order(id: $order['id'])),
+                        origin: LedgerOrigin::order(id: $order['id']),
+                    ),
                 );
             }
         }

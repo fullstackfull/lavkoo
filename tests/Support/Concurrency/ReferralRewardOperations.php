@@ -7,8 +7,9 @@ use App\Utils\CustomerManager;
 use App\Utils\OrderManager;
 
 /**
- * What a worker process does in the referral reward concurrency tests: one referral writer, exactly as its delivery path calls
- * it, through ReferralRewardService::creditOnce(). The wallet ledger has no unique key, so a second credit is a second row.
+ * What a worker process does in the referral reward concurrency tests: one credit through ReferralRewardService::creditOnce(), by one of
+ * two entry points that end in the writer the delivery paths call themselves, CustomerWalletWriter::write(). The wallet ledger has no
+ * unique key, so a second credit is a second row.
  */
 final class ReferralRewardOperations
 {

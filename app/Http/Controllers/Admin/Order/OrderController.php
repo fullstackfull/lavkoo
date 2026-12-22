@@ -79,8 +79,8 @@ use App\Contracts\Repositories\DeliveryCountryCodeRepositoryInterface;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Contracts\Repositories\OrderExpectedDeliveryHistoryRepositoryInterface;
 use App\Services\Storefront\StorefrontCurrency;
-use App\Utils\CustomerManager;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
@@ -300,10 +300,23 @@ class OrderController extends BaseController
 
             if ($validated['order_return_payment_method'] == "wallet" && $order['is_guest'] != 1) {
                 if (getWebConfig(name: 'wallet_status') != 1) {
+                    // The amount was claimed above, inside this transaction. Leaving it open kept the order's row locked, and everything the
+                    // request wrote after it uncommitted, until the connection closed.
+                    DB::rollBack();
                     ToastMagic::error(translate('Amount_returned_currently_not_possible_to_wallet'));
                     return redirect()->back();
                 }
-                $walletCredit = CustomerManager::create_wallet_transaction($order['customer_id'], $returnAmount, 'return_order_amount_by_admin', 'add_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Admin));
+                $walletCredit = CustomerWalletWriter::write(
+                    customerId: $order['customer_id'],
+                    posting: HowAStoredFigureReachesTheWallet::posting(
+                        path: HowAStoredFigureReachesTheWallet::ORDER_EDIT_RETURN,
+                        transactionType: 'return_order_amount_by_admin',
+                        storedFigure: (float) $returnAmount,
+                        reference: 'add_wallet_amount',
+                        paymentData: ['payment_method' => 'wallet'],
+                    ),
+                    origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Admin),
+                );
                 if ($walletCredit === false) {
                     throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $returnAmount);
                 }

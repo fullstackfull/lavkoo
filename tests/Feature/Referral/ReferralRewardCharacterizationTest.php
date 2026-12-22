@@ -30,15 +30,15 @@ use Tests\TestCase;
  * The referral setting `ref_earning_exchange_rate` is stored in USD: the admin save converts the amount the admin enters,
  * in the default currency, with currencyConverter().
  *
- * Three wallet writers pay it:
- *  - OrderManager::generateReferBonusForFirstOrder(), called from the admin panel, seller API v2 and v3, and the delivery-man app.
- *    It passes usdToDefaultCurrency(setting) to OrderManager::createWalletTransaction(), so the ledger receives the stored USD amount.
- *  - The inline vendor-panel block in Vendor\Order\OrderController::updateStatus(), which passes floatval(setting) to
- *    WalletTransactionRepository::addWalletTransaction(). That divides by the default-currency rate again, and credits the
- *    ordering customer (the referee) instead of the referrer.
- *  - CustomerManager::create_wallet_transaction(), called inline from the delivery-man app and from seller API v3
- *    (order_detail_status and updateOrderDetails). It passes floatval(setting), which Convert::usd() divides by the
- *    default-currency rate again.
+ * Five sites pay it, and each hands CustomerWalletWriter::write() the posting WhatAReferralRewardPays::postingFor() shapes for it:
+ *  - OrderManager::generateReferBonusForFirstOrder(), called from the admin panel, seller API v2 and v3, and the delivery-man app;
+ *  - inline, the vendor panel (Vendor\Order\OrderController::updateStatus()), the delivery-man app, and seller API v3 twice
+ *    (order_detail_status and updateOrderDetails).
+ * All five leave the stored USD amount on the ledger. The four inline ones used to have the setting divided by the default-currency
+ * rate once more, and do so now only under `as_each_writer_does_today`, which the tests named "put_back_the_split" turn on.
+ *
+ * The tests named after the customer manager's and the repository's writer call those two entry points directly. No referral site goes
+ * through them any more: what they pin is the division a caller gets who hands either one a stored figure.
  *
  * Tests whose name contains "currently" pin a defect or a disagreement between writers: they assert today's value so that a fix flips them.
  * The referral_reward_grants migration is applied, so every writer goes through ReferralRewardService::creditOnce(); the double-credit

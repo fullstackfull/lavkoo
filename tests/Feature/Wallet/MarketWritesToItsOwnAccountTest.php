@@ -40,8 +40,9 @@ use Tests\TestCase;
  *  - **a market with no open account is refused and NOTHING is written**: not the account, not the column, not the ledger. An account is
  *    opened by the backfill, never from inside a writer's transaction, which is where this platform's one documented deadlock lives.
  *
- * Both wallet writers are driven, because both still exist: `App\Services\Customer\CustomerWalletWriter`, which six callers come through,
- * and `App\Utils\CustomerManager::create_wallet_transaction`, which the gateway top-up itself calls through `WalletTopUpRegister`.
+ * Both ways into the ledger are driven, because both still exist: `App\Services\Customer\CustomerWalletWriter`, which the gateway top-up
+ * and most other callers use directly, and `App\Utils\CustomerManager::create_wallet_transaction`, which the checkout's debit and the
+ * app's points conversion still call.
  */
 class MarketWritesToItsOwnAccountTest extends TestCase
 {
@@ -359,9 +360,9 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->assertSame(0, DB::table(MarketBalanceKind::Wallet->ledgerTable())->count(), 'and no ledger row claims a movement that did not happen');
     }
 
-    // ---- the older writer, which is the one the gateway top-up itself calls ----------------------------------------------------
+    // ---- the older entry point, which the checkout's debit and the app's points conversion call --------------------------------
 
-    public function test_the_gateway_top_ups_own_writer_also_credits_the_markets_account(): void
+    public function test_the_older_entry_point_also_credits_the_markets_account(): void
     {
         $this->theAccountOf('KW', wallet: self::IN_THE_KUWAITI_ACCOUNT);
         $this->marketsWritingToTheirAccount('KW');
@@ -378,7 +379,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP, $this->theOneColumn());
     }
 
-    public function test_the_gateway_top_ups_own_writer_refuses_a_market_with_no_open_account(): void
+    public function test_the_older_entry_point_refuses_a_market_with_no_open_account(): void
     {
         $this->marketsWritingToTheirAccount('KW');
 
@@ -394,7 +395,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->assertSame(0, DB::table(MarketBalanceKind::Wallet->ledgerTable())->count());
     }
 
-    public function test_the_gateway_top_ups_own_writer_also_reads_the_market_off_the_row(): void
+    public function test_the_older_entry_point_also_reads_the_market_off_the_row(): void
     {
         $this->theGatewayLedgerExists();
         $this->theAccountOf('KW', wallet: self::IN_THE_KUWAITI_ACCOUNT);
@@ -415,7 +416,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP, $this->theOneColumn());
     }
 
-    public function test_the_gateway_top_ups_own_writer_judges_a_debit_against_that_account_too(): void
+    public function test_the_older_entry_point_judges_a_debit_against_that_account_too(): void
     {
         DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 10.0]);
         $this->theGatewayLedgerExists();

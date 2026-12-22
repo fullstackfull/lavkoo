@@ -2,6 +2,7 @@
 
 namespace App\Services\Loyalty;
 
+use App\Services\Customer\WalletPosting;
 use App\Utils\Convert;
 
 /**
@@ -31,7 +32,8 @@ use App\Utils\Convert;
  * copy of `loyaltyPointToLocalCurrency()`'s MULTI-CURRENCY branch, applied whatever the currency model is. So on a single-currency store
  * the screen quoted 4 SAR for 100 points while the wallet received 1 SAR -- the same 3.75 factor, this time between what a customer is
  * promised and what they get. {@see quoteInTheCurrencyInForce} is now the one place that answers it, and under the default rule it
- * answers exactly what that screen has always shown: no figure a customer reads moves until the owner names a rule.
+ * answers exactly what that screen has always shown: no figure a customer reads moves until the owner names a rule. The legend printed
+ * beside the box has a figure of its own under that default, and {@see legendInTheCurrencyInForce} is the one place that answers it.
  *
  * Every formula here divides by `loyalty_point_exchange_rate`, and the admin field that writes it is `nullable`, so an admin who clears
  * it used to make the quote, the website conversion and the API conversion all raise `TypeError: Unsupported operand types: float /
@@ -79,8 +81,12 @@ final class WhatAPointIsWorth
      * What the website's loyalty screen quotes for these points, with its currency symbol, in the currency in force.
      *
      * Under the default rule this is the formula that screen has always used, to the digit, including the session rate it applies whatever
-     * the currency model is. Under either named rule it is the credit that rule would pay, shown in the same currency -- so the promise
-     * and the payment agree the moment the owner answers section 1.
+     * the currency model is. Under either named rule it is the credit the website's own conversion writes into the wallet, shown in the
+     * same currency -- so the promise and the payment agree the moment the owner answers section 1.
+     *
+     * The credit is read off the posting and not off {@see creditFor()}, which answers in the store's own currency: what is shown is
+     * converted from the stored unit, so in a store of several currencies a figure that had not been stored yet was multiplied by the rate
+     * once too often, and 100 points worth a dollar were quoted at 14.06 riyals while the wallet received 3.75.
      */
     public static function quoteInTheCurrencyInForce(float $points): string
     {
@@ -97,11 +103,49 @@ final class WhatAPointIsWorth
             );
         }
 
-        return (string) webCurrencyConverter(self::creditFor($points, self::WEB));
+        return (string) webCurrencyConverter(WalletPosting::loyaltyPointsConvertedOnTheWeb(points: $points)->credit);
     }
 
     /**
-     * The wallet credit these points buy, in the unit the balance is stored in.
+     * What the loyalty page's legend says these points are worth: `{rate} point = {money}`, beside the box, with its currency symbol.
+     *
+     * Under either named rule it is {@see quoteInTheCurrencyInForce()}, so the page has one promise and the wallet pays it. Under the
+     * default rule it keeps the display helper's figure, which is the one the page has always printed: on a store of one currency that is
+     * not the quote's, and which of the two is right is what naming a rule answers.
+     */
+    public static function legendInTheCurrencyInForce(float $points): string
+    {
+        return self::rule() === self::AS_EACH_PATH_DOES_TODAY
+            ? loyaltyPointToLocalCurrency(amount: $points, type: 'web')
+            : self::quoteInTheCurrencyInForce(points: $points);
+    }
+
+    /**
+     * What these points are worth in the unit the balance is stored in, or null where the rule in force names no figure in that unit.
+     *
+     * Only {@see ONE_DOLLAR_PER_RATE} names one: the stored unit is the dollar, so the points over the rate are the stored figure and there
+     * is nothing left to convert. {@see ONE_UNIT_IN_FORCE_PER_RATE} counts in the money in force, which is not the stored unit until the
+     * wallet's writer has divided it. And while each path keeps its own formula, the apps' takes the dollar into the store's money at the
+     * rate as the currency's own places round it -- 3.67 for a dirham at 3.6725, which pays 333 points 3.3277 and not 3.33 -- so naming
+     * the figure before that step would change what the path pays, which is what this rule promises not to do.
+     */
+    public static function storedFigureOf(float $points): ?float
+    {
+        return self::rule() === self::ONE_DOLLAR_PER_RATE ? self::pointsOverTheRate($points) : null;
+    }
+
+    /**
+     * Dollars in the store's own currency, at the rate as that currency's places round it: the step the apps' formula has always taken.
+     *
+     * Nothing is nothing in any currency, so a shop that has not said what a point is worth is not asked for a rate either.
+     */
+    public static function dollarsInTheStoresMoney(float $dollars): float
+    {
+        return $dollars === 0.0 ? 0.0 : $dollars * Convert::default(1);
+    }
+
+    /**
+     * What these points are worth in the store's own currency, which the wallet's writer divides by the rate to reach the stored unit.
      *
      * @param string $path self::WEB or self::API -- which formula the caller has always used
      */
@@ -120,21 +164,22 @@ final class WhatAPointIsWorth
         return $path === self::API ? self::oneDollarPerRate($points) : self::oneUnitInForcePerRate($points);
     }
 
-    /**
-     * The API's formula: the points over the rate, in dollars, converted to the store's default currency and stored.
-     *
-     * `Convert::default(1)` is one dollar in the store's currency, so this is "points / rate dollars' worth".
-     */
+    /** The API's formula: the points over the rate, in dollars, converted to the store's default currency. */
     private static function oneDollarPerRate(float $points): float
+    {
+        return self::dollarsInTheStoresMoney(self::pointsOverTheRate($points));
+    }
+
+    private static function pointsOverTheRate(float $points): float
     {
         // pointsPerUnit reads it with getWebConfig, so a market with its own rate converts at ITS rate (E-02) and everything else reads
         // the platform's -- and answers null rather than dividing when the shop has not set one.
         $rate = self::pointsPerUnit();
 
-        return $rate === null ? 0.0 : ($points / $rate) * Convert::default(1);
+        return $rate === null ? 0.0 : $points / $rate;
     }
 
-    /** The website's formula: the points over the rate in the currency in force, taken back to the unit the balance is stored in. */
+    /** The website's formula: the points over the rate in the currency in force, taken back to the store's default currency. */
     private static function oneUnitInForcePerRate(float $points): float
     {
         if (self::pointsPerUnit() === null) {

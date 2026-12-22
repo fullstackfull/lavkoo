@@ -1213,9 +1213,9 @@ return [
         // never from `decimal_point_settings`: that is a display choice whose own admin field allows 0, and reading it as a money unit is
         // the defect `ATopUpCreditsWhatWasPaidTest` already measures on the top-up path.
         //
-        // What this does NOT reach, each because it is the owner's: the point-of-sale tills, which debit unrounded (half of D18); the four
-        // writers of the one balance and the top-up's double conversion (open financial decision 1); and the points, refund and referral
-        // CREDITS (LF-1, LF-2, RF-10).
+        // What this does NOT reach: the point-of-sale tills, which debit unrounded (half of D18, the owner's); what a point is worth (LF-1,
+        // LF-2, `loyalty.point_value`); and how the order edits, the refund desk, the referral reward and the points reach the wallet, which
+        // is `how_a_stored_figure_reaches_the_wallet` below.
         'debit_in_the_markets_minor_unit' => filter_var(env('GCC_WALLET_DEBIT_IN_THE_MARKETS_MINOR_UNIT', false), FILTER_VALIDATE_BOOLEAN),
 
         // The same question on the CREDIT side (E-16). There are FIVE writers of a wallet balance -- CustomerWalletWriter,
@@ -1231,11 +1231,34 @@ return [
         // every other request -- a panel, a queue worker, a console command, and every request while the storefronts are off -- rounds at
         // two, which is Saudi Arabia, the United Arab Emirates and Qatar whatever this says.
         //
-        // What it does NOT settle, each because it is the owner's: WHAT a point is worth, which is still two formulas and is LF-1 and LF-2
-        // of open financial decision 1 -- this rounds whatever they answer; the add-fund BONUS, which is added to the balance beside the
-        // credit and keeps its own double conversion; and the DEBIT of any writer that does not come through WalletOrderDebit, the
-        // point-of-sale tills among them (half of D18).
+        // What it does NOT settle: WHAT a point is worth, which is still two formulas and is LF-1 and LF-2 of open financial decision 1 --
+        // this rounds whatever they answer; the add-fund BONUS, which is added to the balance beside the credit and is not rounded here; and
+        // the DEBIT of any writer that does not come through WalletOrderDebit, the point-of-sale tills among them (half of D18).
         'credits_in_the_markets_minor_unit' => filter_var(env('GCC_WALLET_CREDITS_IN_THE_MARKETS_MINOR_UNIT', false), FILTER_VALIDATE_BOOLEAN),
+
+        // How a figure the platform STORES reaches the wallet (e:396, e:397). The balance is kept in the platform's own money, and so are the
+        // two amounts an order edit leaves behind, a refund request's amount, the referral reward, and points while the rule in force counts
+        // them in dollars. The writer divides what it is handed by the default currency's rate, and each path answered that in its own way.
+        // The measured table is in `App\Services\Customer\HowAStoredFigureReachesTheWallet`: in a store of several currencies with the riyal
+        // at 3.75, an edit that gave 40 back credited the customer 10.67 while the seller's earning fell by 40, and a due of 60 took 16 out of
+        // the wallet while the platform booked 60. The refund desk and the referral reward multiplied by the rate first, through a floor at
+        // the decimals the shop SHOWS, so a refund of 33.3355 credited 33.33 in a riyal store that shows two.
+        //
+        //   'order_edits_as_stored'    the default: the two movements of an order edit go in as stored, every other path as today
+        //   'as_each_path_does_today'  every path exactly as before, to the digit
+        //   'every_path_as_stored'     every path goes in as stored, and the points, refund and referral credits come out of one helper
+        //
+        // IN FORCE for the reason decisions 4 and 11 are: on a store that sells in one currency the rate is 1, so the default and today are
+        // one figure there, which `HowAStoredFigureReachesTheWalletTest` measures over a spread of amounts and displayed decimals. No Saudi
+        // wallet moves. `every_path_as_stored` does not ship, because the floor it ends is taken in a store of one currency too: it moves an
+        // amount finer than the decimals shown by less than one unit of the last of them.
+        //
+        // An UNRECOGNISED value is read as `as_each_path_does_today`: a typo must not carry a decision. To reverse:
+        // GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET=as_each_path_does_today. The record is docs/gcc/DECISIONS.md.
+        'how_a_stored_figure_reaches_the_wallet' => env(
+            'GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET',
+            App\Services\Customer\HowAStoredFigureReachesTheWallet::ORDER_EDITS_AS_STORED,
+        ),
     ],
 
     'refunds' => [
@@ -1339,11 +1362,13 @@ return [
         //   'as_each_writer_does_today'    the table as it runs, site by site: 10.00 or 2.67 by which surface delivered
         //
         // DECIDED 2026-12-21, under the owner's delegation of the open decisions, and it changes nothing on this platform as it is
-        // configured: on a single-currency store the rate is 1 and all five writers already agree, which
-        // `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures at every site. No
-        // Saudi referrer's wallet moves. What it ends is a referrer being paid 10.00 or 2.67 for the same order, the same referrer and
-        // the same setting, according to which surface marked the order delivered -- and in the two routes that call BOTH writers, by
-        // which call happens to come first.
+        // configured: on a single-currency store the rate is 1 and all five writers agree on every reward the decimals it shows can
+        // hold, which `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures at every
+        // site. A reward typed finer than that is the one exception: the shared writer's figure is cut at those decimals and the raw
+        // setting is not (33.33 against 33.3355), until `gcc.wallet.how_a_stored_figure_reaches_the_wallet` says every path goes in as
+        // stored. What it ends is a referrer being paid 10.00 or 2.67 for the same order, the same referrer and the same setting,
+        // according to which surface marked the order delivered -- and in the two routes that call BOTH writers, by which call happens
+        // to come first.
         //
         // An UNRECOGNISED value is still read as `as_each_writer_does_today`, deliberately: a typo must not carry a decision. Here that
         // costs consistency rather than money -- the fallback pays LESS, never more. To reverse:

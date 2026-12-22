@@ -971,17 +971,16 @@ class OrderManager
                     refereeId: $customer['id'],
                     beneficiaryId: $referredByUser['id'],
                     orderId: $order['id'],
-                    credit: fn () => self::createWalletTransaction(
-                        user_id: $referredByUser['id'],
-                        // The one place the figure this reward pays is decided, because five sites hand their wallet writer two
-                        // different amounts for it (E-16). This site's own figure is the rule's default, to the halalah.
-                        amount: WhatAReferralRewardPays::amountFor(
+                    credit: fn () => CustomerWalletWriter::write(
+                        customerId: $referredByUser['id'],
+                        // The one place the figure this reward pays is decided, because five sites handed their wallet writer two
+                        // different amounts for it (E-16). This site's own figure is the one every site pays as the rule ships.
+                        posting: WhatAReferralRewardPays::postingFor(
                             site: WhatAReferralRewardPays::SHARED_WRITER,
                             setting: $refEarningExchangeRate,
+                            reference: 'earned_by_referral',
                         ),
-                        transaction_type: 'add_fund_by_admin',
-                        reference: 'earned_by_referral',
-                        origin: LedgerOrigin::order(id: $orderId)
+                        origin: LedgerOrigin::order(id: $orderId),
                     ),
                 );
             }
@@ -2832,10 +2831,10 @@ Log::warning('Delivery Syria: parcel saved successfully', [
      * Moves money into or out of a customer's wallet and records it, through the one locked writer.
      *
      * The copy of that write this held is gone: {@see CustomerWalletWriter} reads and writes the balance with the customer's row
-     * locked, and {@see WalletPosting} shapes the amount. One live caller reaches it -- the referral credit below -- and the copy's
-     * own loyalty arithmetic was the APPS' reading of what a point is worth, so that is the reading named here. It now comes from
-     * {@see \App\Services\Loyalty\WhatAPointIsWorth}, which reads the rate through `getWebConfig`, so a market with its own
-     * exchange rate converts at ITS rate (E-02) where this copy read the platform's; no live path converts points here.
+     * locked, and {@see WalletPosting} shapes the amount. No live caller reaches it since the referral credit above hands the writer
+     * its own posting (e:396). The copy's own loyalty arithmetic was the APPS' reading of what a point is worth, so that is the reading
+     * named here. It now comes from {@see \App\Services\Loyalty\WhatAPointIsWorth}, which reads the rate through `getWebConfig`, so a
+     * market with its own exchange rate converts at ITS rate (E-02) where this copy read the platform's.
      *
      * @param array<string, mixed> $payment_data
      * @return bool|WalletTransaction the row for the types {@see CustomerWalletWriter::RETURNS_THE_ROW} names, `true` for the rest, and

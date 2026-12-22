@@ -151,7 +151,7 @@ None of these blocks other work; each is isolated and the project continues arou
 - **E-08:** Anonymise, or refuse deletion while a balance exists; ledger retention period (legal).
 - **E-09:** D5: whether a lock timeout needs retries or a clean answer (today HTTP 500, no money lost); financial-owner review of PR 9 and PR 10.
 - **E-10:** D6: whether every writer refuses overdraft for every caller (PR 11 does it for order and due debits); a dedicated message when the wallet is off.
-- **E-11:** DC-06/DC-07: the debit amount source and the double conversion; whether POS paths lock products up front; D18 rounding; which key the seller app sends.
+- **E-11:** DC-06/DC-07: the debit amount source and the double conversion; whether POS paths lock products up front; D18 rounding; which key the seller app sends. **2026-12-22:** the double conversion is answered by DECISIONS.md, financial decision 12.
 - **E-12:** The fix for the stale-cache conversion defect and the v2 close amount skew (D18); the no-USD-row case; whether the legacy withdraw stays beside the ledger payouts.
 - **E-13:** RF-01 to RF-11 (claims, refund-id reference, one transaction, rounding); the points floor LO-04; the vendor-panel return credit; automatic refund of cancelled wallet-paid orders (E04-F10).
 - **E-14:** What loyalty_point_exchange_rate means (LF-1); the rounding rule (LF-4); recorded per-line points as the source (LF-6); the refund floor (LO-04); whether points depend on the wallet being on (LO-08).
