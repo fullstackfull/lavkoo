@@ -432,6 +432,16 @@ return [
             'enabled' => filter_var(env('GCC_STOREFRONT_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
             // The currencies that do not use two decimals (ISO 4217). Every other currency uses two.
             'decimals' => ['KWD' => 3, 'BHD' => 3, 'OMR' => 3],
+            // How many decimals Convert::default() keeps of a figure it converts into the platform's default currency. It moves money: in a
+            // multi_currency store whose default currency has three decimals it also moves what a loyalty point credits (at 0.307 a dollar's
+            // worth of points goes from 0.31 dinars to 0.307), so it is part of the same question as financial decision 1 (docs/gcc/DECISIONS.md)
+            // and it ships off. Where the default currency has two decimals, as the riyal has, nothing moves.
+            //
+            //   'two_as_today'        the default: two decimals, whatever the currency
+            //   'the_currencys_own'   the default currency's own decimals from the list above, and never fewer than two
+            //
+            // An unrecognised value is read as the default.
+            'how_many_decimals_a_conversion_keeps' => env('GCC_HOW_MANY_DECIMALS_A_CONVERSION_KEEPS', App\Services\Money\HowManyDecimalsAConversionKeeps::TWO_AS_TODAY),
             // A payment gateway takes the amount of a storefront with its own currency only when that currency exists in the gateway's list of currencies
             // (App\Traits\PaymentGatewayTrait) and has two decimals. A currency with three (KWD, BHD, OMR) goes only to a gateway listed here, after
             // somebody has read what that gateway does with a third decimal. Empty until then: a payment in such a currency is refused before it starts.

@@ -189,16 +189,17 @@ what is already done, and what is prepared and dormant.
 | 6 | What happens to the market accounts stamped with the wrong company | — |
 | 7 | Which sale a gateway refund of a multi-vendor payment belongs to (D2-15) | — |
 | 8 | Which date the dashboard's chart of a MONTH credits a day's takings to | 8A recommended; today's answer pinned |
-| 9 | How a figure summed over SIX currencies is displayed, where no table row can carry it | **DECIDED 2026-12-21 under the delegation — a BLOCK PER CURRENCY, shipped off. The transaction-report summary documents are built (27 of the 32 cells); the other four surfaces are not. `DECISIONS.md`, "Owner-register decision §3.7"** |
+| 9 | How a figure summed over SIX currencies is displayed, where no table row can carry it | **DECIDED 2026-12-21 under the delegation — a BLOCK PER CURRENCY, shipped off. Built: the transaction-report and expense summary documents, the store's earning card, and the admin earning page's cards and payment panel. Not built: the four payment panels of the order and transaction reports, the vendor earning page and the charts. `DECISIONS.md`, "Owner-register decision §3.7" and "sixth surface"** |
 
 ### Item 9, which is a LAYOUT question and the last thing holding the currency lane
 
 > **DECIDED 2026-12-21 under the owner's delegation of 2026-12-20: a BLOCK PER CURRENCY, shipped off.** The recommendation below was
 > taken as written. Its code half is built for the FOURTH of the five surfaces — the two transaction-report summary documents, 27 of the
-> 32 cells — and the full record, with what reverses it, is in `docs/gcc/DECISIONS.md` under "Owner-register decision §3.7". **The other
-> four surfaces are NOT built and are not to be read as finished**: the expense summary document (5 cells), the vendor earning page's
-> chart, the `total_earning` card and `total_store_earning`. The sentence below that the data side "has NOT been written" is now out of
-> date for the fourth surface only; everything else here is kept as it stood.
+> 32 cells — and the full record, with what reverses it, is in `docs/gcc/DECISIONS.md` under "Owner-register decision §3.7". **Since then
+> (2026-12-22) the expense summary document, `total_store_earning`, and the cards and payment panel of the admin earning page are built
+> too.** The vendor earning page's `total_earning` card and the payment panels of the order and transaction reports are not, and the charts
+> were decided to stay one series. The sentence below that the data side "has NOT been written" is out of date for what is built; everything
+> else here is kept as it stood.
 
 Everything in the money-labelling lane that is a table has been put right: a table row can carry a currency, so
 the order reports, the transaction reports, the product sheets, the admin earning report and the four per-order

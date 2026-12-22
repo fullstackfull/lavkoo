@@ -24,10 +24,6 @@ use Tests\TestCase;
  * cent behind. The admin POS is not changed here; its tests pin what it does today.
  *
  * The rates are fixtures (SAR 3.75, KWD 0.307, BHD 0.376, OMR 0.3845 to the dollar), each currency with its own decimal_point_settings.
- *
- * The `decimals` each row carries is that operator DISPLAY preference and not the currency's own decimals, which come from
- * `gcc.storefronts.currency.decimals`: the two are deliberately different questions, and the shown-amount provider below says which of
- * its figures moved when the second of them started deciding how many decimals a conversion keeps.
  */
 class WalletCurrencyConsistencyTest extends TestCase
 {
@@ -68,15 +64,9 @@ class WalletCurrencyConsistencyTest extends TestCase
         return [
             'SAR' => ['code' => 'SAR', 'rate' => '3.75', 'decimals' => 2, 'shownAmount' => 37.54],
             'USD' => ['code' => 'USD', 'rate' => '1', 'decimals' => 2, 'shownAmount' => 10.01],
-            // THESE THREE MOVED ON 2026-12-22, and the move is the point: `Convert::default()` used to end in `round($value, 2)` and
-            // cut the third decimal off every three-decimal currency -- 3.07307 shown as 3.07, 3.76376 as 3.76, 3.848845 as 3.85 --
-            // which is `axis-d:146`'s last clause. It now rounds to the DEFAULT CURRENCY's own decimals, never fewer than two, and
-            // ISO 4217 gives the Kuwaiti dinar, the Bahraini dinar and the Omani rial three. The two rows above do NOT move, because
-            // the riyal and the dollar have two decimals and `max(2, 2)` is 2: that is the measurement that says a Saudi platform sees
-            // what it saw. The debit asserted below is 10.01 USD in every one of the five, which this change does not touch.
-            'KWD' => ['code' => 'KWD', 'rate' => '0.307', 'decimals' => 3, 'shownAmount' => 3.073],
-            'BHD' => ['code' => 'BHD', 'rate' => '0.376', 'decimals' => 3, 'shownAmount' => 3.764],
-            'OMR' => ['code' => 'OMR', 'rate' => '0.3845', 'decimals' => 3, 'shownAmount' => 3.849],
+            'KWD' => ['code' => 'KWD', 'rate' => '0.307', 'decimals' => 3, 'shownAmount' => 3.07],
+            'BHD' => ['code' => 'BHD', 'rate' => '0.376', 'decimals' => 3, 'shownAmount' => 3.76],
+            'OMR' => ['code' => 'OMR', 'rate' => '0.3845', 'decimals' => 3, 'shownAmount' => 3.85],
         ];
     }
 

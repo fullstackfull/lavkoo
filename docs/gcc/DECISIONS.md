@@ -1208,9 +1208,10 @@ grouped and that the four parts of each block sum to that block's own total. **T
 `WhatTheStoreEarnedInBlocks`, the third service in this family and deliberately the same shape as the other two: it groups by the same
 block key and totals each block with the same four sums, and the controller hands it three builders carrying the date and seller filters
 and no select of their own, so the sums live in one place. Proven by `tests/Feature/Reports/WhatTheShopEarnedIsTotalledOneCurrencyAtATimeTest`,
-7 cases on `blocksFromRows()`, the grouping and arithmetic with no database in them. **MEASURED while building it: the report holds ONE
-earning card, not two** -- `total_store_earning` is the whole of it, and there is no separate `total_earning` scalar on this screen, so
-the earlier note naming two was wrong and is corrected here. `RefundTransaction` carries `currency_code` and `currency_rate`, so all
+7 cases on `blocksFromRows()`, the grouping and arithmetic with no database in them. **MEASURED while building it: this report, `seller-product-sale`,
+holds ONE earning card** -- `total_store_earning` is the whole of it. *Corrected 2026-12-22:* the sentence that stood here said that the
+earlier note naming two cards was therefore wrong. It was not: the vendor EARNING page is another screen, and it does print a
+`total_earning` card, added across currencies (`seller-earning.blade.php:101`). That card is part of what `axis-d:145` still has open. `RefundTransaction` carries `currency_code` and `currency_rate`, so all
 three aggregates group consistently.
 
 **THE CHART IS DECIDED AND DELIBERATELY NOT BUILT, 2026-12-22, and here is the whole of why.**
@@ -1323,53 +1324,64 @@ legend with N series is a change to what four screens LOOK like, not to a figure
 and the five `data-text` spans at the foot of `admin-earning.blade.php` that feed the pie still read `$payment_data`. A reader of this
 record now knows those two lines are sums across currencies while every figure printed as text beside them is not.
 
-**MEASURED AND NOT BUILT, so the family is not mistaken for closed: `$payment_data` HAS SIX PRODUCERS, and this record settles ONE.**
-`Admin/ReportController:65` is this one. The other five are `Admin/ReportController:1176` (the vendor earning page),
-`Admin/OrderReportController:103`, `Admin/TransactionReportController:108`, `Vendor/OrderReportController:53` and
-`Vendor/TransactionReportController:98`; the six views that read the array are `admin-views/report/{admin-earning,seller-earning,order-index}`,
-`admin-views/transaction/order-list`, `vendor-views/report/order-report` and `vendor-views/transaction/order-list`. All six build the same
-six keys. Two of them already come from a service (`$report['payments']`), which is where a shared fix would start. Same defect, same
-decision, five surfaces open.
+**CORRECTED 2026-12-22: as it was first pushed (`23b230fe`), this panel did NOT look the same with the setting off.** The total inside the
+ring had always been abbreviated from a thousand, with two decimals and the symbol on the left; the change printed it in full, with the store's
+own decimals and its symbol position, so that a long total ran over the ring on a narrow screen. It also read the panel once per currency and
+added the passes, and that sum is not always the figure of one read: an order recorded under an oddly spelled currency code, and one inside a
+custom window longer than the 1,096 days the list of currencies is looked up over, were in none of the passes. With the setting off the panel
+is again the single read and the text it has always been. `ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest` (39 cases, SQLite and MariaDB 10.11 strict) holds the
+panel to the markup `067d255b` printed, byte for byte. An independent review of the repair then found three more faults of the reading with one
+block per currency, each corrected with a case that fails without it: the ring cut a dinar total to two decimals beside a legend with three; a
+currency code with an unusual spelling could be in no block or in two, because PHP named the blocks and the database's collation filled them (the
+recorded spellings are compared as bytes now); and a currency that is in the period only through a tax or a refund row was printed as riyals.
+That last one was older, and the in-house table and its export are corrected with the setting off as well.
+
+**THE FAMILY IS NOT CLOSED, and the first count of it here was wrong.** It said that `$payment_data` has six producers, that all six build the
+same six keys and that two of them come from a service. Read again: `Admin/ReportController:1176`, the vendor earning page, builds FOUR OTHER
+keys from `seller_wallets`, a table that carries no currency at all (E-01), so a block per currency cannot be made from it; only
+`Vendor/OrderReportController:53` comes from a service; and the four panels that do share these six keys are `Admin/OrderReportController:103`,
+`Admin/TransactionReportController:108`, `Vendor/OrderReportController:53` and `Vendor/TransactionReportController:98`. Beside the panels stand
+more cards that add currencies than this record named. They are the remaining work of `axis-d:145`.
 
 ### axis-d:146's last clause — how many decimals a figure converted into the default currency keeps
 
-**The option taken: THE DEFAULT CURRENCY'S OWN DECIMALS, never fewer than two.** `Convert::default()` ended in `round($value, 2)` in
-both currency models, and `axis-d:146` names it as the one function left in that criterion: the commission half was fixed when
-`Helpers::seller_sales_commission()` learned to round to the decimals of the currency an order is priced in, and the order and wallet
-halves were already proved. This is the same rule applied to the same kind of figure by the same reader, `StorefrontCurrency::decimalsOf()`,
-so one table answers the question for the whole platform.
+**The option taken: THE DEFAULT CURRENCY'S OWN DECIMALS, never fewer than two, behind a setting that ships at the two of today.**
+`Convert::default()` ends in a rounding to two decimals in both currency models. `gcc.storefronts.currency.how_many_decimals_a_conversion_keeps`
+now says how many: `two_as_today`, which is what ships, or `the_currencys_own`, read from `gcc.storefronts.currency.decimals` by the same
+`StorefrontCurrency::decimalsOf()` the commission figure asks, so one table answers for the whole platform.
 
-**The option refused, and why: LEAVING IT AT TWO AND CALLING IT A DISPLAY ROUNDING.** It is not a display. The figures `Convert::default()`
-produces are money a caller then WRITES -- the loyalty credit above all -- and ISO 4217 gives the Kuwaiti dinar, the Bahraini dinar and the
-Omani rial three decimals. On such a platform the function discarded the third decimal of every amount it converted: a tenth of a fils per
-unit, silently, on a write. The owner's own reference principle is that each currency's minor unit and decimals are respected, so the
-refused option contradicts a principle already settled rather than a preference.
+**The options refused, and why.** LEAVING IT AT TWO FOR EVER: the owner's own principle is that each currency's minor unit and decimals are
+respected, and ISO 4217 gives the Kuwaiti dinar, the Bahraini dinar and the Omani rial three. CHANGING IT WITHOUT A SETTING: this is what the
+first version of this record did, and it was wrong; the correction below says how.
 
-**WHAT THIS IS NOT, and the distinction is the whole of why it is inside the delegation.** It is NOT open financial decision 1, *what a
-loyalty point is worth* (`OPEN-FINANCIAL-DECISIONS.md` section 1), which stays the owner's and is untouched here. How many decimals a
-conversion keeps and what a point buys are two questions: the first is arithmetic on a figure whose rate is already given, the second is a
-promise to a customer. The tracker's own sentence tied them together because the loyalty credit is the biggest caller of this function;
-reading them apart is what let the arithmetic half close.
+**What changes in behaviour: nothing, as this ships.** With the setting on, a store whose default currency has three decimals keeps the third:
+at 0.307 a dollar's worth of points credits 0.307 dinars instead of 0.31. Where the default currency has two decimals, as the riyal has, nothing
+moves under either reading. A currency the configuration names no decimals for keeps the two this has always kept.
 
-**What changes in behaviour.** On a platform whose default currency is the riyal -- which is every platform this programme has -- NOTHING
-changes, to the byte: the riyal has two decimals, `max(2, 2)` is 2, and the test asserts the figure with a third decimal in it comes back
-exactly as `round(x, 2)` would have given it. On a platform whose default currency has three decimals the third decimal survives. A
-currency the configuration names no decimals for keeps the two this has always kept, so an unconfigured market cannot quietly shorten a
-money figure, and the floor of two holds even where a configuration names fewer.
+**It moves money, so it is part of the question financial decision 1 answers.** That decision is RECORDED above (option A,
+`one_dollar_per_rate`, shipped off), and its arithmetic runs through this function: `WhatAPointIsWorth` multiplies by `Convert::default(1)`. The
+two settings are therefore turned on together, after a finance reading, in a market whose currency has three decimals.
 
-**How to reverse it.** There is no setting to turn, because there is nothing to turn off on today's platform: the change is `round($value,
-2)` becoming `round($value, max(2, $decimalsOfTheDefaultCurrency))`, and on two-decimal money those are the same expression. To reverse it
-in full, put the literal 2 back in `Convert::default()` and delete `defaultCurrencyDecimals()`; nothing is written, no column is added, no
-stored figure is touched, and no caller's signature changes. The decimals table itself is `gcc.storefronts.currency.decimals`, which is the
-same list the commission figure and the three-decimal gateway guard already read.
+**CORRECTED 2026-12-22, the day it was written.** The change was first pushed without a setting, in `e1059a24`, on the reasoning that on
+riyals it is the same expression. Three things in that reasoning were false, and they are kept here because a reader should know how they were
+found:
 
-**The cost it adds, stated rather than hidden.** In the multi-currency model the default currency's row was already loaded for its rate, so
-this costs no query. In the single-currency model it costs the one primary-key read that model did not make before. That is the price of
-the figure being right in a three-decimal market, and it is paid once per conversion rather than per amount.
+1. *"It is not financial decision 1, which stays the owner's."* Decision 1 had already been taken, and it says that what a point credits does
+   not move until its setting is turned on. The unswitched change moved it in every three-decimal multi-currency store. It moved four more kinds
+   of figure beside it: the money a delivery's points are counted from, the check of a refund request against the customer's points, two
+   thresholds the seller app is told, and what the admin's customer-settings form shows.
+2. *"In the single-currency model it costs one primary-key read."* It cost more than that: a store that has no `currencies` table at all, which
+   that branch had never needed, answered with an error. CI run 51016242698 on MariaDB 11.4.2 found it, and `510baca6` took the read out.
+3. *"There is no setting to turn, because there is nothing to turn off on today's platform."* The rule of 2026-12-20 is that new behaviour ships
+   behind a switch that ships off, and it does not ask whether anybody would notice.
 
-**The proof.** `App\Utils\Convert::default()` and its new `defaultCurrencyDecimals()`.
-`Tests\Feature\Money\AConvertedFigureKeepsItsCurrencysDecimalsTest`, 8 cases on a two-table world, no settings cache and no HTTP, plus the three figures that MOVED in `Tests\Feature\Wallet\WalletCurrencyConsistencyTest`, which is where the change is visible on a real checkout: a 10.01 dollar order shown in Kuwaiti dinars at 0.307 is 3.073 and not 3.07, in Bahraini dinars at 0.376 is 3.764 and not 3.76, in Omani rials at 0.3845 is 3.849 and not 3.85. The riyal row of that same provider (37.54) and the dollar row (10.01) do NOT move, which is the measurement that says a Saudi platform sees what it saw, and the wallet DEBIT it asserts is 10.01 USD in all five either way. Teeth,
-each applied and restored: putting the literal 2 back -> 2 red; removing the floor of two -> 1 red.
+**How to reverse it.** `GCC_HOW_MANY_DECIMALS_A_CONVERSION_KEEPS=two_as_today`, or no such variable at all, which is what ships. Nothing is
+written, no column is added, and an unrecognised value is read as today's two.
+
+**The proof.** `App\Services\Money\HowManyDecimalsAConversionKeeps`, `App\Utils\Convert::default()`, whose body is again the one it had before
+`e1059a24`. `AConvertedFigureKeepsItsCurrencysDecimalsTest` (27 cases: both currency models, both readings, a store with
+no `currencies` table) and `WalletCurrencyConsistencyTest` (62) on SQLite and on MariaDB 10.11 in strict mode. An independent reviewer compared
+every answer of `Convert::default()` with `067d255b`'s, and found no difference with the setting as it ships.
 
 ### Owner-register decision §3.19 — whose coupon a `first_order` coupon is, when one write path left the column unanswered
 
@@ -1685,7 +1697,8 @@ whose referral bonus never ran — and whose retry the delivery claim then refus
 
 **FIVE channels credit points, and they convert through TWO different helpers.** Found while this was being settled and not known
 before: the three seller-API sites convert with `Convert::default()` (rounds to two decimals) and the admin and vendor panels convert
-with `usdToDefaultCurrency()` (multiplies by `defaultCurrencyRate()` and FLOORS at the default currency's own decimals). The panels
+with `usdToDefaultCurrency()` (multiplies by `defaultCurrencyRate()` and FLOORS at the default currency's own decimals). *(How many decimals
+`Convert::default()` keeps is since 2026-12-22 a setting of its own, shipped at two: "axis-d:146's last clause" above.)* The panels
 never threw — `defaultCurrencyRate()` falls back to `1.0` where the USD rate is zero and to `?? 1` where the default row is absent — so
 a panel credited at a factor the store does not hold in all four stores, quietly, measured at **37 points for a 100-riyal order where
 10 were meant**. Worse, `defaultCurrencyRate()` reads the USD row through `exchangeRate(USD)` with the LOWERCASE `const USD = 'usd'`
