@@ -4,19 +4,25 @@ namespace App\Services\Marketing;
 
 use App\Models\ShippingAddress;
 use App\Services\Address\AddressCountry;
+use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Which market a consent decision belongs to.
+ * Which market a marketing message, or an answer about one, belongs to.
  *
- * THE HONEST LIMIT: main has no storefront layer, so this is NOT the storefront a person was standing in. What main
- * can answer is the MARKET: a customer's own address names a country, and AddressCountry turns every spelling of it
- * into an ISO code. A subject with no address at all is filed under the home market, which is the one market the store
- * sells in today.
+ * IT IS THE MARKET OF THE SHOP THAT SPEAKS, and one shop is one market. A person agrees to be written to by a shop, so a
+ * reminder about a Kuwaiti cart is the Kuwaiti shop's message whatever country the person last had something delivered
+ * to: it needs the consent given to that shop, and its unsubscribe link withdraws that consent and no other. The senders
+ * name the shop of what they write about (the products of a cart, the storefront a sign-up came through) and the forms
+ * name the shop being served, so the writer and the reader of a decision always file it under the same key.
  *
- * When a storefront layer lands, the storefront it names belongs on the consent row's own `storefront` column and this
- * resolver becomes the fallback for a subject that has no storefront.
+ * WHILE STOREFRONTS ARE OFF THERE IS ONE SHOP, the home market's, and every message and every answer is its own.
+ *
+ * THE ADDRESS IS THE LAST FALLBACK, and only while storefronts are on: a cart whose products belong to no shop, or an
+ * answer recorded where no shop is being served. A person's newest address then names the market, and the home market
+ * answers for a person who has none.
  */
 final class MarketingMarket
 {
@@ -33,6 +39,40 @@ final class MarketingMarket
         $configured = Config::get('marketing.consent.home_market');
 
         return is_string($configured) && MarketingConsent::isMarket($configured) ? MarketingConsent::market($configured) : 'SA';
+    }
+
+    /**
+     * The market of the shop a message or an answer is about: the country that shop stands in.
+     *
+     * Null, an empty value and one that names none of the six markets name no shop.
+     */
+    public static function ofTheShop(?string $country, ?int $customerId = null, bool $isGuest = false): string
+    {
+        $storefronts = StorefrontResolver::fromConfig();
+
+        if (!$storefronts->isEnabled()) {
+            return self::homeMarket();
+        }
+
+        $market = (string) $storefronts->contextOfRecordedCountry(countryCode: $country)?->country;
+
+        return MarketingConsent::isMarket($market) ? $market : self::forCustomer(customerId: $customerId, isGuest: $isGuest);
+    }
+
+    /** The market of the shop this request is served from: where a form is filled in, a box is ticked or an account is opened. */
+    public static function ofTheShopBeingServed(?int $customerId = null): string
+    {
+        return self::ofTheShop(country: StorefrontCatalog::country(), customerId: $customerId);
+    }
+
+    /**
+     * The market of every shop this platform has or may open, for an answer that says no to a shop it cannot name.
+     *
+     * @return list<string>
+     */
+    public static function ofEveryShop(): array
+    {
+        return StorefrontResolver::fromConfig()->isEnabled() ? MarketingConsent::MARKETS : [self::homeMarket()];
     }
 
     /** The market of a customer's newest address, or the home market when they have none that names a market. */

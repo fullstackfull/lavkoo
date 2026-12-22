@@ -9,6 +9,7 @@ use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -158,6 +159,23 @@ final class NewsletterMarkets
                 $scoped->orWhereNull(self::COLUMN);
             }
         });
+    }
+
+    /**
+     * Every address on the list of one market, in the order they signed up, for the one sender that writes to them
+     * ({@see \App\Services\Marketing\Newsletter}). While the mechanism is dormant there is one list and this is the whole of it.
+     *
+     * @return Collection<int, string>
+     */
+    public function addressesOf(string $market): Collection
+    {
+        return $this->onlyTheseMarkets(Subscription::query(), [$market])
+            ->toBase()
+            ->orderBy('id')
+            ->pluck('email')
+            ->map(static fn (?string $email): string => trim((string) $email))
+            ->filter(static fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) !== false)
+            ->values();
     }
 
     /** The market a stored row belongs to, for a screen that prints it: the default storefront's for a row that names none. */

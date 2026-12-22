@@ -87,9 +87,9 @@ class CustomerAPIAuthController extends Controller
         ]);
 
         // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
-        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
-        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
-        // forms switch is off, which is every installation today.
+        // rule and not a second for the app (I1-05, A1-V6): a yes per ticked channel, a no per box that was shown and left empty, and
+        // nothing for a channel whose field was not posted. It answers 0 before reading anything while the consent gate or the forms
+        // switch is off, which is every installation today.
         app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $referralData = getWebConfig(name: 'ref_earning_customer');
@@ -521,9 +521,9 @@ class CustomerAPIAuthController extends Controller
         ]);
 
         // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
-        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
-        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
-        // forms switch is off, which is every installation today.
+        // rule and not a second for the app (I1-05, A1-V6): a yes per ticked channel, a no per box that was shown and left empty, and
+        // nothing for a channel whose field was not posted. It answers 0 before reading anything while the consent gate or the forms
+        // switch is off, which is every installation today.
         app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $emailVerification = getLoginConfig(key: 'email_verification') ?? 0;
@@ -709,9 +709,9 @@ class CustomerAPIAuthController extends Controller
         ]);
 
         // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
-        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
-        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
-        // forms switch is off, which is every installation today.
+        // rule and not a second for the app (I1-05, A1-V6): a yes per ticked channel, a no per box that was shown and left empty, and
+        // nothing for a channel whose field was not posted. It answers 0 before reading anything while the consent gate or the forms
+        // switch is off, which is every installation today.
         app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $token = $user->createToken('LaravelAuthApp')->accessToken;
@@ -855,9 +855,9 @@ class CustomerAPIAuthController extends Controller
         ]);
 
         // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
-        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
-        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
-        // forms switch is off, which is every installation today.
+        // rule and not a second for the app (I1-05, A1-V6): a yes per ticked channel, a no per box that was shown and left empty, and
+        // nothing for a channel whose field was not posted. It answers 0 before reading anything while the consent gate or the forms
+        // switch is off, which is every installation today.
         app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $phoneVerificationStatus = getLoginConfig(key: 'phone_verification') ?? 0;

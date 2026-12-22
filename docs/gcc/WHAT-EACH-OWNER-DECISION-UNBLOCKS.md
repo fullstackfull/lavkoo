@@ -38,7 +38,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 2 |
 | 1 | Whose money is a rider's cash-in-hand figure | 1 |
-| 2 | Does a storefront need an identity distinct from its country | 3 |
+| 2 | Does a storefront need an identity distinct from its country | 1 |
 | 2 | The canonical phone column, or a suffix scan | 1 |
 | 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 1 |
 | 2 | PERM-05: the per-guest secret on every guest route | 0 |
@@ -69,14 +69,15 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **89** |
+| | **total** | **87** |
 
-## Criteria this page maps to no question — 0
+## Criteria this page maps to no question — 2
 
 Every criterion above has to be answerable from the register. One here is a criterion whose own words say it waits on a decision
 and which the register does not ask about: read it, and either cite it under a question that already covers it or add the question.
 
-_None._
+- `i:181` — A marketing send is skipped for a customer with no consent for that store and channel
+- `i:184` — Withdrawing consent stops the next send of the same schedule
 
 ## Questions whose phrase is no longer in the register — 0
 
@@ -89,7 +90,7 @@ be removed rather than left standing as a question somebody still owes an answer
 
 _None._
 
-## Where the decision is only part of what the row waits on — 7
+## Where the decision is only part of what the row waits on — 5
 
 Read these before reading the rest as "nothing to do until an answer comes". A class name answers "what has to move FIRST", and on
 these rows something else has to move as well.
@@ -98,8 +99,6 @@ these rows something else has to move as well.
 - `d:238` — the payout it would use ships behind two switches, both off
 - `g:341` — the cast change rewrites every stored live credential, which is a migration over production secrets and an act nobody here may perform
 - `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
-- `i:181` — the push channel has no per-customer recipient to ask about, and SMS has no marketing sender to gate
-- `i:184` — the push broadcast has no consent-aware schedule, so one marketing path's next send a withdrawal does not reach
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
 
 ## E-01: which balance is the authority, the customer row or the per-market account — 2
@@ -235,13 +234,11 @@ Register section 1.
 
 - `i:140` — Amounts shown in a push
 
-## Does a storefront need an identity distinct from its country — 3
+## Does a storefront need an identity distinct from its country — 1
 
 Register section 2.
 
 - `a:211` — A Storefront has an identity distinct from its Country
-- `i:181` — A marketing send is skipped for a customer with no consent for that store and channel
-- `i:184` — Withdrawing consent stops the next send of the same schedule
 
 ## The canonical phone column, or a suffix scan — 1
 

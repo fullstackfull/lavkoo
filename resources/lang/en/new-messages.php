@@ -11951,4 +11951,8 @@ return [
 	'this_payment_belongs_to_an_account_of_another_gateway' => 'This payment belongs to an account of another payment gateway',
 	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'No MyFatoorah address is listed for the country and environment of this gateway account, so nothing is sent for it',
 	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'This currency has three decimals: switch on exact gateway refunds (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) before refunding it',
+	'stop_offers_and_news_by_email' => 'Stop offers and news by e-mail',
+	'this_store_will_no_longer_send_you_offers_and_news_this_way' => 'This store will no longer send you offers and news this way',
+	'you_receive_this_newsletter_because_you_signed_up_for_it' => 'You are receiving this newsletter because you signed up for it at our store',
+	'this_whatsapp_template_has_no_unsubscribe_link' => 'This WhatsApp template has no unsubscribe link, and marketing is not sent without one. Choose a template that has it, or map one of the template variables to Marketing Unsubscribe Link (marketing.unsubscribe_url)',
 ];

@@ -21,15 +21,17 @@ use Tests\Support\FakesThePushService;
  * asks whether that person agreed to be marketed to -- the same question the e-mail and WhatsApp senders already ask, on the one channel the
  * criterion recorded as "not gated at all".
  *
- * IT IS THE ONLY PUSH THERE IS TO ASK ABOUT. `NotificationTypeRegistry` classifies two push types as marketing: `notification`, the admin's
+ * IT IS THE ONLY PUSH TO ONE PERSON THERE IS TO ASK ABOUT. `NotificationTypeRegistry` classifies two push types as marketing: `notification`, the admin's
  * topic broadcast, which has no per-customer recipient to ask the gate about, and `referral_code_used`, which goes to one device belonging to
  * one account. So the criterion's second half stands and its first half does not.
  *
- * THE CONSENT IS THE REFERRER'S, IN THE REFERRER'S OWN MARKET. The market STOP beside it asks about the market the REGISTRATION happened in,
- * because that question is whether that storefront may sell at all; this question is whether this PERSON agreed, and their decision was filed
- * under the market of their own address ({@see \App\Services\Marketing\MarketingMarket::forCustomer}), which is the market the two gated
- * senders ask under. Asking under the registration's market instead would look a referrer up under a market they may hold no row in, so a
- * recorded withdrawal would not be found -- the defect shape AbandonedCartService's own docblock records being measured twice.
+ * THE CONSENT IS THE REFERRER'S, AT THE SHOP THE REGISTRATION CAME THROUGH, because that is the shop the message speaks for: the same one the
+ * market stop beside it asks about. The two shops of one platform, both ways round, are in
+ * {@see AMarketingMessageNeedsTheConsentOfItsOwnShopTest}. Here no shop is being served, so what answers is the one shop of a platform that has
+ * one, and the referrer's own address where the platform has several.
+ *
+ * A PUSH CARRIES NO LINK, so its way out is the box for notifications on the account page, and nobody is sent one while the store shows no such
+ * box.
  *
  * Driven through the real event, the real listener, the real gate and the real push trait, with Firebase and Google's token endpoint faked at
  * the HTTP boundary ({@see FakesThePushService}), so what is asserted is the request that would have left the server.
@@ -163,7 +165,7 @@ class ReferralPushConsentTest extends ApiAddressTestCase
     public function test_an_opt_out_market_tells_a_referrer_who_has_never_answered(): void
     {
         $this->switchConsentOn();
-        $this->setMarketPolicy(market: 'KW', policy: MarketingConsent::POLICY_OPT_OUT);
+        $this->setMarketPolicy(market: 'SA', policy: MarketingConsent::POLICY_OPT_OUT);
 
         $referral = $this->theCodeIsUsedBy($this->aReferrerIn(market: 'Kuwait'));
 
@@ -171,10 +173,31 @@ class ReferralPushConsentTest extends ApiAddressTestCase
         $this->assertSame(1, (int) $referral->registered_notify);
     }
 
+    /** A push has no line to print a link on, so where the account page shows no box for notifications there is no way to stop it, and it is not sent. */
+    public function test_nobody_is_told_while_the_account_page_shows_no_box_to_stop_it_with(): void
+    {
+        $this->switchConsentOn();
+        $referrer = $this->aReferrerIn(market: 'Saudi Arabia');
+        $this->grantTheReferralPush(customerId: (int) $referrer->id, market: 'SA');
+
+        Config::set('marketing.consent.channels_on_the_forms', ['email', 'whatsapp']);
+        $this->assertSame(0, (int) $this->theCodeIsUsedBy($referrer)->registered_notify);
+
+        Config::set('marketing.consent.channels_on_the_forms', ['email', 'whatsapp', 'push']);
+        Config::set('marketing.consent.ask_on_the_forms', false);
+        $this->assertSame(0, (int) $this->theCodeIsUsedBy($referrer)->registered_notify);
+        $this->assertSame([], $this->referralPushesSent());
+
+        Config::set('marketing.consent.ask_on_the_forms', true);
+        $this->assertSame(1, (int) $this->theCodeIsUsedBy($referrer)->registered_notify);
+        $this->assertCount(1, $this->referralPushesSent());
+    }
+
     // ---- consent for something else is not consent for this ------------------------------------------------------------------------
 
     public function test_consent_for_another_market_does_not_let_the_push_through(): void
     {
+        config(['gcc.storefronts.enabled' => true]);
         $this->switchConsentOn();
         $referrer = $this->aReferrerIn(market: 'Kuwait');
         $this->grantTheReferralPush(customerId: (int) $referrer->id, market: 'SA');
@@ -211,7 +234,7 @@ class ReferralPushConsentTest extends ApiAddressTestCase
 
     // ---- the world -----------------------------------------------------------------------------------------------------------------
 
-    /** A referrer with a device and an address naming the market their consent is filed under. */
+    /** A referrer with a device and an address in this country. */
     private function aReferrerIn(string $market): User
     {
         $registration = ++$this->registrations;
@@ -252,9 +275,11 @@ class ReferralPushConsentTest extends ApiAddressTestCase
         );
     }
 
+    /** The gate, and the boxes of the account page, which are the way out of a push. */
     private function switchConsentOn(): void
     {
         Config::set('marketing.consent.enabled', true);
+        Config::set('marketing.consent.ask_on_the_forms', true);
     }
 
     private function setMarketPolicy(string $market, string $policy): void

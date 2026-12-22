@@ -1459,11 +1459,20 @@ return [
         // migrated every non-default market reads as a DRAFT -- so switching this on before that migration would withhold every
         // market-targeted broadcast. Turning it on is the operator's decision, taken once their markets carry real lifecycle records.
         //
-        // An UNMARKED broadcast is never narrowed by this, whatever the switch says. It goes to the one platform-wide topic it has always
-        // gone to, which is also what a customer app older than the market topics subscribes to, so there is no per-market topic to drop;
-        // filtering it could only mean suppressing the broadcast for everybody because one market is paused, which would change the
-        // behaviour of a Saudi installation, where every broadcast is unmarked.
+        // An UNMARKED broadcast goes to the platform-wide topic and, while storefronts are on, to the own topic of each market that may sell:
+        // a market that may not is left out of it whatever this switch says. The platform-wide topic belongs to the default market, so it is
+        // withheld only while this is on AND the default market may not sell; another market that is paused never keeps a broadcast from it.
         'broadcast_asks_the_marketing_stop' => filter_var(env('GCC_NOTIFICATION_BROADCAST_ASKS_THE_MARKETING_STOP', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether a broadcast of the DEFAULT market goes to the platform's old topic (`sixvalley`) as well as to that market's own
+        // (`sixvalley_SA`), i:113. It says something only while storefronts are on. OFF, which is how it ships: the broadcast goes to the
+        // market's own topic alone, and an app build older than the market topics, which holds only the old one, does not hear it.
+        //
+        // On, both are told, and a device that holds both is told once. A build that holds only the old topic shows only the default shop,
+        // so no other market's broadcast ever goes there. IT IS A TRANSITION: switch it on together with storefronts, and off again when
+        // the oldest build still supported subscribes to its market's topic. Devices on the old topic were never asked whether they want
+        // offers, so it is not the place to keep sending from.
+        'default_market_also_on_the_platform_topic' => filter_var(env('GCC_NOTIFICATION_DEFAULT_MARKET_ALSO_ON_THE_PLATFORM_TOPIC', false), FILTER_VALIDATE_BOOLEAN),
 
         // How many attempts ONE message gets (I1-09). It ships at 1 -- one attempt, no retry, which is exactly what this platform does
         // today: `PushNotificationTrait::sendNotificationToHttp()` catches and returns false, and `EmailTemplateTrait`'s catch block is

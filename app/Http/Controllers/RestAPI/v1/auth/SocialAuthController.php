@@ -432,8 +432,8 @@ class SocialAuthController extends Controller
             'login_medium' => 'social',
         ]);
 
-        // The marketing choice this form offered, through the one service the website's registration uses (I1-05, A1-V6):
-        // a grant per ticked channel, nothing for a box left unticked, and 0 before anything is read while the gate or the
+        // The marketing choice this form offered, through the one service the website's registration uses (I1-05, A1-V6): a yes
+        // per ticked channel, a no per box that was shown and left empty, and 0 before anything is read while the gate or the
         // forms switch is off. A SOCIAL LOGIN that creates an account is not this: it shows no boxes, so it files no choice.
         app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 

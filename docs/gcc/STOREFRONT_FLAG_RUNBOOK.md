@@ -49,6 +49,9 @@ seller APIs (`api/v2`, `api/v3`), queues and the console are never narrowed and 
    legal company in the `legal_entities` table, which ships empty, and an order of a storefront is stamped with that company and a frozen copy of its
    identity. Fill it with `php artisan gcc:legal-entity:upsert` from the facts the owner supplies, check it with `php artisan gcc:legal-entity:list`, and
    read `docs/gcc/GCC-13-LEGAL-ENTITIES.md` (the invoice does not print it yet; `GCC_LEGAL_ENTITIES_REQUIRED` makes a missing company stop a storefront from selling).
+8. **Push topics.** Ask which build of the customer app is the oldest supported one. While it still holds only the old topic, switch
+   `GCC_NOTIFICATION_DEFAULT_MARKET_ALSO_ON_THE_PLATFORM_TOPIC` on together with storefronts, or Saudi customers on that build stop hearing
+   Saudi broadcasts; switch it off when no supported build does. A build from before December 2026 does not hear its market's own topic.
 
 ## What the ALTER costs on each engine in use
 

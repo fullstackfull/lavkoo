@@ -3,7 +3,7 @@
 **Opened** 2026-12-01, round 10, track H/A/C, branch `gcc/r10-hac`.
 **Severity** a market's marketing push reaches nobody, and nothing reports it.
 **Status** **REPAIRED 2026-12-04 in the customer app**, under the standing development delegation, in
-`fullstackfull/lavkooapp` [PR 23](https://github.com/fullstackfull/lavkooapp/pull/23) (draft; nothing merged).
+`fullstackfull/lavkooapp` [PR 23](https://github.com/fullstackfull/lavkooapp/pull/23) (on the app's `main` since 2026-12-06, `92ebd6d`).
 **The recommendation this document carried was wrong and would have broken a pair that agrees** -- see *What the
 census found that the options did not*, below. The original measurement and reasoning are kept verbatim; the verdict
 is corrected at the end.
@@ -128,7 +128,7 @@ makes it a test of the contract rather than a restatement of the code.
 
 ## What this does NOT settle
 
-**I1-05 is untouched.** Whether Saudi Arabia gets `sixvalley_SA` like the others or keeps bare `sixvalley` is still
+**I1-05 was untouched here and is settled since 2026-12-22 (DECISIONS.md, `i:113`): Saudi Arabia has `sixvalley_SA` like the others, and its broadcasts may go to `sixvalley` as well during a transition.** As it stood: Whether Saudi Arabia gets `sixvalley_SA` like the others or keeps bare `sixvalley` is still
 the owner's, and the code continues to answer it the way both sides already do: every market suffixed, `sixvalley`
 left as the legacy global topic the app leaves when storefronts are on.
 

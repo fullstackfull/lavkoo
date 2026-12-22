@@ -3,6 +3,7 @@
 namespace App\Services\Marketing;
 
 use App\Models\CustomerMarketingConsent;
+use App\Models\User;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 
@@ -17,11 +18,13 @@ use Illuminate\Support\Facades\Schema;
  * before this class existed. That is what keeps Saudi behaviour where it is today, and it is what
  * MarketingConsentDormancyTest measures.
  *
- * With the feature on, the answer is the NEWEST decision for that subject, market, channel and purpose. ONE PERSON
+ * With the feature on, the answer is the NEWEST decision for that subject, shop, channel and purpose, and the market a
+ * sender passes is the market of the shop it writes for ({@see MarketingMarket}). ONE PERSON
  * MAY BE KNOWN BY MORE THAN ONE SUBJECT — a registered customer who checks out as a guest is a customer subject and an
  * address subject — so `allowsPerson` asks about every subject the sender knows, and a recorded NO on any of them
  * wins. Asking only one of them let a withdrawal recorded through an unsubscribe link be bypassed by the same person's
- * next cart on the other side of the login, which two independent reviews measured on both engines. When there is
+ * next cart on the other side of the login, which two independent reviews measured on both engines. The one way past the
+ * no of an address is a newer yes in the account it is shown to belong to ({@see MarketingAddressRefusal}). When there is
  * no decision on any subject, the market's policy answers:
  *
  *   opt_in   no record means no send (the shipped default, for every market)
@@ -90,6 +93,7 @@ final class MarketingConsentGate
 
         return $this->decide(
             subjectHashes: $this->subjectHashesFor(customerId: $customerId, email: $email),
+            customerId: $customerId,
             market: $market,
             channel: $channel,
             purpose: $purpose,
@@ -122,7 +126,8 @@ final class MarketingConsentGate
      * Not the same question as allowsPerson: that one answers the market's policy when nobody has said anything, so in
      * an opt_out market it says yes to somebody who has never answered. This one looks only at what is written, and it
      * counts an unverified claim, so typing an address into the newsletter box twice records once. A WITHDRAWAL does
-     * not count: after one, saying yes again is a new answer and has to be recorded.
+     * not count: after one, saying yes again is a new answer and has to be recorded. Nor does a yes older than a no
+     * the customer's address said since, for the same reason.
      */
     public function choiceAlreadyRecorded(?int $customerId, ?string $email, string $market, string $channel, string $purpose): bool
     {
@@ -134,11 +139,40 @@ final class MarketingConsentGate
             $latest = CustomerMarketingConsent::latestRecord(subjectHash: $subjectHash, market: $market, channel: $channel, purpose: $purpose);
 
             if ($latest !== null && $latest->decision !== CustomerMarketingConsent::DECISION_WITHDRAWN) {
-                return true;
+                return !$customerId || !$this->addressHasRefusedSince(customerId: $customerId, market: $market, channel: $channel, purpose: $purpose);
             }
         }
 
         return false;
+    }
+
+    private function addressHasRefusedSince(int $customerId, string $market, string $channel, string $purpose): bool
+    {
+        $customer = User::query()->find($customerId);
+
+        return $customer !== null
+            && MarketingAddressRefusal::unanswered(customer: $customer, market: $market, channel: $channel, purpose: $purpose) !== null;
+    }
+
+    /**
+     * Whether this customer's newest answer about a WHOLE channel, at the shop of this market, is a yes: what the box of the channel shows.
+     *
+     * Not the question a sender asks. A newsletter sign-up lets the newsletter through and leaves the box empty, because the box says more than
+     * the newsletter, and a customer nobody asked holds nothing even where the market's policy lets a message go out.
+     *
+     * A yes that the no of the customer's own address still overrules is not shown as one: the box says what is in force.
+     */
+    public function saidYesToTheChannel(int $customerId, string $market, string $channel): bool
+    {
+        $saidYes = $this->enabled() && CustomerMarketingConsent::latestAnswerAboutTheChannel(
+            subjectHash: MarketingSubject::forCustomer(customerId: $customerId),
+            market: $market,
+            channel: $channel,
+        )?->granted() === true;
+        $customer = $saidYes ? User::query()->find($customerId) : null;
+
+        return $saidYes
+            && ($customer === null || !MarketingAddressRefusal::standsAgainstTheChannel(customer: $customer, market: $market, channel: $channel));
     }
 
     /** The policy in force for a market: what an unanswered question means there. */
@@ -151,29 +185,34 @@ final class MarketingConsentGate
     }
 
     /**
-     * A recorded NO wins; otherwise a recorded YES allows; otherwise the market's policy answers.
+     * A recorded NO wins, unless it was an address's and its account has taken it back; otherwise a recorded YES allows; otherwise the market's
+     * policy answers.
      *
      * In that order on purpose. Requiring every subject to say yes would have stopped reminding a customer who agreed
      * by account but whose address has no row of its own, which is most of them.
      *
+     * A PURPOSE NOBODY ANSWERED ABOUT IS NOT UNANSWERED BY SOMEBODY WHO REFUSED THE WHOLE CHANNEL. Their refusal was
+     * filed for the purposes of its day, and a purpose without a row of its own is a no as well: one that was added
+     * later, or one that a refusal recorded for a single purpose left out. What they agreed to by name stands.
+     *
      * @param array<int, string> $subjectHashes
      */
-    private function decide(array $subjectHashes, string $market, string $channel, string $purpose): bool
+    private function decide(array $subjectHashes, ?int $customerId, string $market, string $channel, string $purpose): bool
     {
         $granted = false;
 
         foreach ($subjectHashes as $subjectHash) {
-            $latest = CustomerMarketingConsent::latestDecision(subjectHash: $subjectHash, market: $market, channel: $channel, purpose: $purpose);
+            $answer = CustomerMarketingConsent::answerInForce(subjectHash: $subjectHash, market: $market, channel: $channel, purpose: $purpose);
+            $refused = $answer?->granted() === false;
+            $isTakenBack = $refused && $customerId
+                && MarketingAddressRefusal::isTakenBack(refusal: $answer, customerId: $customerId, market: $market, purpose: $purpose);
 
-            if ($latest === null) {
-                continue;
-            }
-
-            if (!$latest->granted()) {
+            if ($refused && !$isTakenBack) {
                 return false;
             }
 
-            $granted = true;
+            // A yes counts for the purpose it was filed for and for no other.
+            $granted = $granted || (!$refused && $answer?->purpose === $purpose);
         }
 
         return $granted || $this->policyFor(market: $market) === MarketingConsent::POLICY_OPT_OUT;

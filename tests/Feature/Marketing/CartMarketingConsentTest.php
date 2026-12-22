@@ -8,6 +8,7 @@ use App\Services\ChatwootService;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingConsentRecorder;
 use App\Services\Marketing\MarketingSubject;
+use App\Services\Marketing\MarketingUnsubscribeLink;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,9 @@ use Tests\Support\RecordingChatwootService;
  * behind the admin guard, the admin-panel activation check and the `module:3rd_party_setup` switch, none of which this
  * branch touches and none of which has a fixture in this repository. ChatwootService is replaced by a double that
  * writes down what it was asked to send, because the real one cannot be constructed without live credentials.
+ *
+ * EVERY TEMPLATE SENT WITH THE GATE ON HAS A PLACE FOR THE UNSUBSCRIBE LINK, because one without is refused. The link itself, and
+ * the refusal, are in {@see AWhatsAppMarketingMessageCarriesAWayOutTest}.
  */
 class CartMarketingConsentTest extends MarketingConsentTestCase
 {
@@ -146,7 +150,7 @@ class CartMarketingConsentTest extends MarketingConsentTestCase
 
         $this->assertSame(0, DB::table('customer_marketing_consents')->count());
 
-        $response = $this->send(customerIds: [(int) $one->id, (int) $other->id]);
+        $response = $this->send(customerIds: [(int) $one->id, (int) $other->id], withTheLink: false);
 
         $this->assertEqualsCanonicalizing(['+966500000007', '+966500000008'], $this->chatwoot->phonesSentTo());
         // The message an administrator reads is the message they read before this branch.
@@ -173,7 +177,7 @@ class CartMarketingConsentTest extends MarketingConsentTestCase
             $statements[] = $query->sql;
         });
 
-        $this->send(customerIds: [(int) $one->id]);
+        $this->send(customerIds: [(int) $one->id], withTheLink: false);
 
         $this->assertNotEmpty($statements, 'The send made no queries at all, so this measures nothing.');
         foreach ($statements as $statement) {
@@ -183,15 +187,17 @@ class CartMarketingConsentTest extends MarketingConsentTestCase
     }
 
     /** @param array<int, int> $customerIds */
-    private function send(array $customerIds): RedirectResponse
+    private function send(array $customerIds, bool $withTheLink = true): RedirectResponse
     {
+        $this->chatwoot->approvedText = 'Your cart is waiting, {{1}}.' . ($withTheLink ? ' To stop these messages: {{2}}' : '');
+
         $mapping = NotificationTemplateMapping::create([
             'provider' => 'chatwoot',
             'template_name' => 'cart_marketing_v1',
             'template_language' => 'en',
             'template_category' => 'MARKETING',
             'event' => 'cart_marketing',
-            'variable_mapping' => ['1' => 'customer_name'],
+            'variable_mapping' => ['1' => 'customer_name'] + ($withTheLink ? ['2' => MarketingUnsubscribeLink::TEMPLATE_FIELD] : []),
             'enabled' => true,
         ]);
 

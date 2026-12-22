@@ -7,15 +7,14 @@ use Tests\TestCase;
 /**
  * EVERY MARKETING E-MAIL THIS APPLICATION SENDS CARRIES A SIGNED UNSUBSCRIBE LINK (I1-09, axis-i:187).
  *
- * The criterion is universally quantified, and until this file existed the word `every` was carried by a count. Main
- * sends exactly ONE marketing e-mail, the abandoned-cart reminder; `MarketingUnsubscribeLinkTest` drives its link over
- * real HTTP, and the criterion's own note then said that `the caller-list scan would turn red if a second one were
- * added`. **That was measured on 2026-12-18 and it is not so.** The scan in question,
- * `NecessaryNotificationsTest::test_only_the_marketing_senders_consult_the_consent_gate`, pins the files that mention
- * `MarketingConsentGate` to an exact list -- so it turns red for a new sender that ASKS THE GATE, and stays green for
- * a new marketing e-mail that asks nothing and carries no unsubscribe link, which is the failure the criterion is
- * about. A second marketing e-mail is the likeliest thing to be added to this application next, so `every` is held
- * here by a census instead of by arithmetic.
+ * The criterion is universally quantified, and until this file existed the word `every` was carried by a count: there
+ * was exactly ONE marketing e-mail, the abandoned-cart reminder, and the criterion's own note said that `the
+ * caller-list scan would turn red if a second one were added`. **That was measured on 2026-12-18 and it is not so.**
+ * The scan in question, `NecessaryNotificationsTest::test_only_the_marketing_senders_consult_the_consent_gate`, pins
+ * the files that mention `MarketingConsentGate` to an exact list -- so it turns red for a new sender that ASKS THE
+ * GATE, and stays green for a new marketing e-mail that asks nothing and carries no unsubscribe link, which is the
+ * failure the criterion is about. So `every` is held here by a census instead of by arithmetic, and the second
+ * marketing e-mail, the newsletter, was added to it with the sender.
  *
  * HOW A MARKETING E-MAIL IS TOLD FROM A NECESSARY ONE. Not mechanically: it is a judgement about what the message is
  * for, and a wrong one is the way round this file, so each mailable carries the reason it was classified by and a new
@@ -26,8 +25,9 @@ use Tests\TestCase;
  *
  * WHAT THIS DOES NOT COVER, and both are covered elsewhere: that the link WORKS (`MarketingUnsubscribeLinkTest`, 20
  * cases over the real route, the signature, the purpose and the market), and that the message is not sent at all to
- * somebody who has withdrawn (`AbandonedCartConsentTest`, `CartMarketingConsentTest`). A send over WhatsApp carries no
- * unsubscribe link and is not an e-mail: the admin cart-marketing screen sends through Chatwoot and is outside this.
+ * somebody who has withdrawn (`AbandonedCartConsentTest`, `CartMarketingConsentTest`, `TheNewsletterSenderTest`). A send
+ * over WhatsApp is not an e-mail and is outside this: it is refused without the link, which
+ * `AWhatsAppMarketingMessageCarriesAWayOutTest` drives.
  */
 class EveryMarketingEmailCarriesAnUnsubscribeLinkTest extends TestCase
 {
@@ -43,7 +43,7 @@ class EveryMarketingEmailCarriesAnUnsubscribeLinkTest extends TestCase
     private const MAILABLES = [
         'AbandonedCartReminderMail' => [
             self::MARKETING,
-            'A cart nobody paid for, reminded on a schedule the customer did not ask for. The one marketing e-mail main sends.',
+            'A cart nobody paid for, reminded on a schedule the customer did not ask for.',
         ],
         'AddFundToWallet' => [
             self::NECESSARY,
@@ -76,6 +76,10 @@ class EveryMarketingEmailCarriesAnUnsubscribeLinkTest extends TestCase
         'MaintenanceModeStartEmail' => [
             self::NECESSARY,
             'A service notice that the shop is going down, sent because the reader is about to find the site shut rather than to sell them anything.',
+        ],
+        'NewsletterMail' => [
+            self::MARKETING,
+            "An issue of a shop's newsletter, sent to its list to bring the reader back to the shop.",
         ],
         'OrderPlaced' => [
             self::NECESSARY,

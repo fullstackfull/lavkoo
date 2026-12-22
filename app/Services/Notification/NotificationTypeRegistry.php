@@ -8,11 +8,11 @@ use InvalidArgumentException;
  * Every notification the platform sends, as necessary or marketing (I1-07). A necessary notification reports the state of something its recipient is part of or asked for: an order and
  * its refund, edit, due payment or delivery, a payment, wallet or withdrawal, an account, a chat the recipient takes part in, a code that proves who is asking, an alert the recipient
  * requested, and what only the platform or a seller reads. A marketing notification is one nobody asked for that invites a purchase or a visit: a reminder of a cart, a broadcast, a
- * template that offers something. This is the list the stop of a storefront that may not sell reads, and it never holds back a necessary one, so an order placed before a stop is still
- * told how it goes. THREE of the four marketing types ask the stop: the reminder of a cart (AbandonedCartService), the WhatsApp cart template (CartMarketingController) and, since
- * 2026-12-07, the referral push (SendReferralRegistrationNotificationListener), which asks for the market the registration happened in. Only the admin's broadcast (push
- * `notification`) does not, and it cannot be stopped from here: it is sent to ONE FCM topic that every app subscribes to before login, so narrowing it needs a topic per market and
- * matching subscriptions in both Flutter applications, which is an app release (A1-17, Q-18, Q-32). So listing a type here still does not by itself stop it.
+ * template that offers something, a newsletter. This is the list the stop of a storefront that may not sell reads, and it never holds back a necessary one, so an order placed before a
+ * stop is still told how it goes. ALL FIVE marketing types ask the stop: the reminder of a cart (AbandonedCartService), the WhatsApp cart template (CartMarketingController), the
+ * referral push (SendReferralRegistrationNotificationListener), which asks for the market the registration happened in, an issue of the newsletter (Newsletter), and the admin's
+ * broadcast (push `notification`), which leaves out the topic of a stopped market once `gcc.notifications.broadcast_asks_the_marketing_stop` is on (BroadcastMarkets). Listing a type
+ * here still does not by itself stop it: its sender has to ask.
  *
  * A type is named by what the code already names it by. A push is its message key (the messages the admin edits, PushNotificationService) or, when it has none, the `type` it carries to the
  * app; an e-mail is its EmailTemplate key or, when it is sent without a template, the Mailable or the view it is sent with; a WhatsApp message is its automation event or the one-time code.
@@ -34,6 +34,8 @@ final class NotificationTypeRegistry
     public const ABANDONED_CART_REMINDER = 'AbandonedCartReminderMail';
 
     public const CART_MARKETING = 'cart_marketing';
+
+    public const NEWSLETTER = 'NewsletterMail';
 
     /** @var array<string, array<string, string>> channel => type => classification */
     private const TYPES = [
@@ -140,6 +142,7 @@ final class NotificationTypeRegistry
             'TestEmailSender' => self::NECESSARY,
             'email-templates.customer-message' => self::NECESSARY,
             self::ABANDONED_CART_REMINDER => self::MARKETING,
+            self::NEWSLETTER => self::MARKETING,
         ],
 
         self::WHATSAPP => [

@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\URL;
  *
  * Every request here is made WITHOUT A LOGIN, because that is the only way the link is ever used: the person is in
  * their mail client.
+ *
+ * The link of any marketing message stops EVERY marketing message of its channel at its shop, so opening one records one
+ * withdrawal for each marketing purpose, and none for another channel or another shop.
  */
 class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
 {
@@ -33,9 +36,9 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
         $this->assertGuest();
 
         $withdrawals = DB::table('customer_marketing_consents')->where('decision', CustomerMarketingConsent::DECISION_WITHDRAWN)->get();
-        $this->assertCount(1, $withdrawals);
-        $this->assertSame(MarketingSubject::forCustomer(customerId: (int) $customer->id), $withdrawals->first()->subject_hash);
-        $this->assertSame(MarketingConsent::SOURCE_UNSUBSCRIBE_LINK, $withdrawals->first()->source);
+        $this->assertEqualsCanonicalizing(MarketingConsent::PURPOSES, $withdrawals->pluck('purpose')->all());
+        $this->assertSame([MarketingSubject::forCustomer(customerId: (int) $customer->id)], $withdrawals->pluck('subject_hash')->unique()->all());
+        $this->assertSame([MarketingConsent::SOURCE_UNSUBSCRIBE_LINK], $withdrawals->pluck('source')->unique()->all());
 
         $this->assertFalse(app(MarketingConsentGate::class)->allowsCustomer(
             customerId: (int) $customer->id,
@@ -56,11 +59,11 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
         $this->get($this->linkFor(customerId: (int) $customer->id))->assertOk();
 
         $this->assertEquals($grantAsStored, DB::table('customer_marketing_consents')->where('id', $grant->id)->first());
-        $this->assertSame(2, DB::table('customer_marketing_consents')->count());
+        $this->assertSame(1 + count(MarketingConsent::PURPOSES), DB::table('customer_marketing_consents')->count());
     }
 
-    /** Opening it twice writes ONE withdrawal and raises nothing: mail clients prefetch, and people click again. */
-    public function test_opening_the_link_twice_writes_one_withdrawal_and_does_not_error(): void
+    /** Opening it again writes NOTHING and raises nothing: mail clients prefetch, and people click again. */
+    public function test_opening_the_link_twice_withdraws_once_and_does_not_error(): void
     {
         $this->switchConsentOn();
         $customer = $this->makeCustomer(email: 'twice@example.test');
@@ -71,8 +74,8 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
         $this->get($link)->assertOk();
         $this->get($link)->assertOk();
 
-        $this->assertSame(1, DB::table('customer_marketing_consents')->where('decision', CustomerMarketingConsent::DECISION_WITHDRAWN)->count());
-        $this->assertSame(2, DB::table('customer_marketing_consents')->count());
+        $this->assertSame(count(MarketingConsent::PURPOSES), $this->withdrawalsRecorded());
+        $this->assertSame(1 + count(MarketingConsent::PURPOSES), DB::table('customer_marketing_consents')->count());
     }
 
     /** It works for somebody who never agreed in the first place (an opt-out market), and is still idempotent. */
@@ -86,7 +89,7 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
         $this->get($link)->assertOk();
         $this->get($link)->assertOk();
 
-        $this->assertSame(1, DB::table('customer_marketing_consents')->count());
+        $this->assertSame(count(MarketingConsent::PURPOSES), DB::table('customer_marketing_consents')->count());
         $this->assertFalse(app(MarketingConsentGate::class)->allowsCustomer(
             customerId: (int) $customer->id,
             market: 'SA',
@@ -156,25 +159,35 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
         );
     }
 
-    /** And the other half: the link holder can only reach the channel and purpose their own link names. */
-    public function test_a_link_for_one_purpose_does_not_unsubscribe_another_purpose(): void
+    /**
+     * "Stop these messages" on one channel, at one shop: the link of a newsletter stops the cart reminder that would have come next, and leaves
+     * alone what the customer agreed to on another channel and at another shop.
+     */
+    public function test_a_link_stops_every_marketing_message_of_its_channel_at_its_shop_and_nothing_else(): void
     {
+        Config::set('gcc.storefronts.enabled', true);
         $this->switchConsentOn();
-        $customer = $this->makeCustomer(email: 'onepurpose@example.test');
-        $this->grantNewsletterConsent(customerId: (int) $customer->id);
-        app(MarketingConsentRecorder::class)->grantForCustomer(
+        $customer = $this->makeCustomer(email: 'onechannel@example.test');
+        $recorder = app(MarketingConsentRecorder::class);
+        $gate = app(MarketingConsentGate::class);
+        $mayBeSent = fn (string $market, string $channel, string $purpose): bool => $gate->allowsCustomer(
             customerId: (int) $customer->id,
-            market: 'SA',
-            channel: MarketingConsent::CHANNEL_EMAIL,
-            purpose: MarketingConsent::PURPOSE_ABANDONED_CART,
-            source: MarketingConsent::SOURCE_ACCOUNT_PAGE,
+            market: $market,
+            channel: $channel,
+            purpose: $purpose,
         );
+
+        foreach ([['SA', MarketingConsent::CHANNEL_EMAIL], ['SA', MarketingConsent::CHANNEL_WHATSAPP], ['KW', MarketingConsent::CHANNEL_EMAIL]] as [$market, $channel]) {
+            $recorder->grantTheChannel(customerId: (int) $customer->id, market: $market, channel: $channel, source: MarketingConsent::SOURCE_ACCOUNT_PAGE);
+        }
 
         $this->get($this->linkFor(customerId: (int) $customer->id))->assertOk();
 
-        $gate = app(MarketingConsentGate::class);
-        $this->assertFalse($gate->allowsCustomer(customerId: (int) $customer->id, market: 'SA', channel: MarketingConsent::CHANNEL_EMAIL, purpose: MarketingConsent::PURPOSE_NEWSLETTER));
-        $this->assertTrue($gate->allowsCustomer(customerId: (int) $customer->id, market: 'SA', channel: MarketingConsent::CHANNEL_EMAIL, purpose: MarketingConsent::PURPOSE_ABANDONED_CART));
+        foreach (MarketingConsent::PURPOSES as $purpose) {
+            $this->assertFalse($mayBeSent('SA', MarketingConsent::CHANNEL_EMAIL, $purpose), "the next {$purpose} e-mail would still go out");
+            $this->assertTrue($mayBeSent('SA', MarketingConsent::CHANNEL_WHATSAPP, $purpose), 'the link of an e-mail reached another channel');
+            $this->assertTrue($mayBeSent('KW', MarketingConsent::CHANNEL_EMAIL, $purpose), 'the link of one shop reached another shop');
+        }
     }
 
     /** The token holds no account id and no address: nothing in the URL names the person in the clear. */
@@ -233,21 +246,58 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
      * into it left all 90 tests green, because the assertions run against the ciphertext. So the payload itself is
      * pinned here, key by key, and anything new in it has to be argued for in a diff.
      */
-    public function test_the_token_carries_exactly_the_five_things_the_route_needs(): void
+    public function test_the_token_carries_exactly_the_things_the_route_needs(): void
     {
         $this->switchConsentOn();
         $customer = $this->makeCustomer(email: 'payload@example.test');
 
-        $token = $this->tokenOf(url: $this->linkFor(customerId: (int) $customer->id));
-        $padded = strtr($token, '-_', '+/');
-        $padded .= str_repeat('=', (4 - strlen($padded) % 4) % 4);
-        $payload = json_decode(Crypt::decryptString($padded), true);
+        $message = ['market' => 'SA', 'channel' => MarketingConsent::CHANNEL_EMAIL, 'purpose' => MarketingConsent::PURPOSE_NEWSLETTER];
+        $payload = $this->payloadOf(url: $this->linkFor(customerId: (int) $customer->id));
 
-        $this->assertSame(['subject_hash', 'customer_id', 'market', 'channel', 'purpose'], array_keys($payload));
+        $this->assertSame(['version', 'subject_hash', 'customer_id', 'market', 'channel', 'purpose'], array_keys($payload));
         $this->assertSame(MarketingSubject::forCustomer(customerId: (int) $customer->id), $payload['subject_hash']);
         $this->assertSame((int) $customer->id, $payload['customer_id']);
         $this->assertSame('SA', $payload['market']);
-        $this->assertStringNotContainsString('payload@example.test', (string) json_encode($payload));
+
+        // An e-mail to an account goes to an address too, and names it by its hash.
+        $ofAnEmail = $this->payloadOf(
+            url: MarketingUnsubscribeLink::forCustomer(...$message, customerId: (int) $customer->id, sentTo: 'Payload@example.test'),
+        );
+        $this->assertSame(['address_hash' => MarketingSubject::forEmail(email: 'payload@example.test')], array_diff_key($ofAnEmail, $payload));
+        $this->assertSame($payload, array_diff_key($ofAnEmail, ['address_hash' => true]));
+        $this->assertStringNotContainsStringIgnoringCase('payload@example.test', (string) json_encode($ofAnEmail));
+    }
+
+    /**
+     * A link from before a shop was the key names the country of its reader's address. While there is one shop it is that shop that wrote, so
+     * the no is said to it, after a yes that came between two openings of the link as well.
+     */
+    public function test_an_older_link_that_names_another_country_stops_the_one_shop_there_is(): void
+    {
+        $this->switchConsentOn();
+        $customer = $this->makeCustomer(email: 'older-link@example.test', country: 'Kuwait');
+        $this->grantNewsletterConsent(customerId: (int) $customer->id);
+        $older = URL::signedRoute(MarketingUnsubscribeLink::ROUTE, ['token' => $this->forgedToken(
+            market: 'KW',
+            channel: MarketingConsent::CHANNEL_EMAIL,
+            purpose: MarketingConsent::PURPOSE_NEWSLETTER,
+            subjectHash: MarketingSubject::forCustomer(customerId: (int) $customer->id),
+            customerId: (int) $customer->id,
+        )]);
+        $mayBeSent = static fn (): bool => app(MarketingConsentGate::class)->allowsCustomer(
+            customerId: (int) $customer->id,
+            market: 'SA',
+            channel: MarketingConsent::CHANNEL_EMAIL,
+            purpose: MarketingConsent::PURPOSE_NEWSLETTER,
+        );
+
+        $this->get($older)->assertOk();
+        $this->assertFalse($mayBeSent());
+
+        $this->grantNewsletterConsent(customerId: (int) $customer->id);
+        $this->assertTrue($mayBeSent());
+        $this->get($older)->assertOk();
+        $this->assertFalse($mayBeSent(), 'the no said by the same link after a new yes was not written down');
     }
 
     /**
@@ -265,9 +315,12 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
 
         $this->get($this->linkFor(customerId: (int) $customer->id))->assertOk();
 
-        $withdrawal = CustomerMarketingConsent::query()->sole();
-        $this->assertSame(CustomerMarketingConsent::DECISION_WITHDRAWN, $withdrawal->decision);
-        $this->assertSame((int) $customer->id, $withdrawal->customer_id, 'A withdrawal that names nobody cannot be shown to be about this customer.');
+        $this->assertSame(count(MarketingConsent::PURPOSES), $this->withdrawalsRecorded());
+        $this->assertSame(
+            [(int) $customer->id],
+            CustomerMarketingConsent::query()->pluck('customer_id')->unique()->all(),
+            'A withdrawal that names nobody cannot be shown to be about this customer.',
+        );
     }
 
     /**
@@ -288,7 +341,7 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
         $this->travel(5)->years();
 
         $this->get($link)->assertOk();
-        $this->assertSame(1, DB::table('customer_marketing_consents')->where('decision', CustomerMarketingConsent::DECISION_WITHDRAWN)->count());
+        $this->assertSame(count(MarketingConsent::PURPOSES), $this->withdrawalsRecorded());
     }
 
     /**
@@ -329,7 +382,7 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
         Config::set('marketing.consent.enabled', false);
         $this->get($link)->assertOk();
 
-        $this->assertSame(1, DB::table('customer_marketing_consents')->where('decision', CustomerMarketingConsent::DECISION_WITHDRAWN)->count());
+        $this->assertSame(count(MarketingConsent::PURPOSES), $this->withdrawalsRecorded());
     }
 
     /** The page's own URL is a token, so it must not travel to the next site the visitor opens. */
@@ -422,6 +475,19 @@ class MarketingUnsubscribeLinkTest extends MarketingConsentTestCase
             channel: MarketingConsent::CHANNEL_EMAIL,
             purpose: MarketingConsent::PURPOSE_NEWSLETTER,
         ));
+    }
+
+    /** @return array<string, mixed> what the token of a link says, read with the application's own key */
+    private function payloadOf(string $url): array
+    {
+        $token = strtr($this->tokenOf(url: $url), '-_', '+/');
+
+        return json_decode(Crypt::decryptString($token . str_repeat('=', (4 - strlen($token) % 4) % 4)), true);
+    }
+
+    private function withdrawalsRecorded(): int
+    {
+        return DB::table('customer_marketing_consents')->where('decision', CustomerMarketingConsent::DECISION_WITHDRAWN)->count();
     }
 
     /** A token this application did not write, built with its key, so the route lets it through to `read`. */

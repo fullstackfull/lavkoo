@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\Marketing\MarketingConsent;
+use App\Services\Marketing\MarketingConsentScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use RuntimeException;
@@ -15,7 +16,8 @@ use RuntimeException;
  * independent review found in the legal-acceptance receipt (tracker A2-16). So the two model events that could
  * change history REFUSE instead: an update or a delete raises, and the caller has to write a new decision.
  *
- * `decision` is the answer; the answer in force is the newest row for a subject, market, channel and purpose.
+ * `decision` is the answer; the answer in force is the newest row about a subject, a shop, a channel and a purpose. Which
+ * rows are about a shop is one rule, and MarketingConsentScope states it.
  */
 class CustomerMarketingConsent extends Model
 {
@@ -29,6 +31,9 @@ class CustomerMarketingConsent extends Model
      * A CLAIM, not a decision: somebody typed an address into the newsletter box without being signed in, so nobody
      * has shown they own it. Kept because it is what happened, and because the carry-over question A2-13 records as
      * open needs to know who asked; never treated as permission to send.
+     *
+     * An ACCOUNT's yes is a claim about the address it is registered with, when that address holds a refusal of its own:
+     * MarketingAddressRefusal says when such a claim takes the refusal back.
      */
     public const DECISION_PENDING = 'pending';
 
@@ -100,14 +105,57 @@ class CustomerMarketingConsent extends Model
             ->first();
     }
 
-    /** The rows about one subject, market, channel and purpose. One place, so the two reads above cannot drift. */
+    /**
+     * The newest answer this subject gave about a WHOLE channel at one shop, or null when they never gave one: the box of a form, or the
+     * unsubscribe link of a message. A newsletter sign-up is an answer about the newsletter alone, so it is not one of these.
+     */
+    public static function latestAnswerAboutTheChannel(string $subjectHash, string $market, string $channel): ?self
+    {
+        return static::ofSubject(subjectHash: $subjectHash, market: $market, channel: $channel)
+            ->whereIn('source', MarketingConsent::SOURCES_THAT_SPEAK_FOR_A_CHANNEL)
+            ->whereIn('decision', self::DECISIONS_IN_FORCE)
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
+     * The answer a sender of this purpose reads: what the subject said about the purpose or, where they said nothing about it, about the whole
+     * channel. A refusal counts either way; a yes counts for the purpose it was filed for and for no other.
+     */
+    public static function answerInForce(string $subjectHash, string $market, string $channel, string $purpose): ?self
+    {
+        return static::latestDecision(subjectHash: $subjectHash, market: $market, channel: $channel, purpose: $purpose)
+            ?? static::latestAnswerAboutTheChannel(subjectHash: $subjectHash, market: $market, channel: $channel);
+    }
+
+    /**
+     * Whether an account has claimed this row's subject for a purpose at one shop since the row was written: the account named, or any account.
+     */
+    public function wasClaimedSince(string $market, string $purpose, ?int $customerId = null): bool
+    {
+        return static::forSubject(subjectHash: $this->subject_hash, market: $market, channel: $this->channel, purpose: $purpose)
+            ->where('decision', self::DECISION_PENDING)
+            ->where('id', '>', $this->id)
+            ->when(
+                $customerId === null,
+                static fn (Builder $claims) => $claims->whereNotNull('customer_id'),
+                static fn (Builder $claims) => $claims->where('customer_id', $customerId),
+            )
+            ->exists();
+    }
+
+    /** The rows about one subject, shop, channel and purpose. One place, so the reads by purpose cannot drift. */
     private static function forSubject(string $subjectHash, string $market, string $channel, string $purpose): Builder
     {
-        return static::query()
-            ->where('subject_hash', $subjectHash)
-            ->where('market', MarketingConsent::market($market))
-            ->where('channel', $channel)
-            ->where('purpose', $purpose);
+        return static::ofSubject(subjectHash: $subjectHash, market: $market, channel: $channel)->where('purpose', $purpose);
+    }
+
+    private static function ofSubject(string $subjectHash, string $market, string $channel): Builder
+    {
+        return MarketingConsentScope::aboutTheShop(
+            consents: static::query()->where('subject_hash', $subjectHash),
+            market: $market,
+        )->where('channel', $channel);
     }
 
     public function granted(): bool

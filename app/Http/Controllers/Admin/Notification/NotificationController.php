@@ -87,14 +87,14 @@ class NotificationController extends BaseController
             // for every market it names, so it stays in those customers' in-app list and is theirs to read once the market sells again --
             // only the push is withheld. An operator whose markets are all stopped is told the send failed rather than left to read
             // "sent successfully" about a message that reached nobody.
-            $topics = $this->markets->topicsToPublish(markets: $markets);
+            $messages = $this->markets->messagesToPublish(markets: $markets);
 
-            if ($topics === []) {
+            if ($messages === []) {
                 ToastMagic::warning(translate('push_notification_failed'));
             }
 
-            foreach ($topics as $topic) {
-                $this->sendPushNotificationToTopic(data: $notification, topic: $topic);
+            foreach ($messages as $audience) {
+                $this->sendPushNotificationToTopic(...$audience, data: $notification);
             }
         } catch (\Exception $e) {
             ToastMagic::warning(translate('push_notification_failed'));
@@ -195,9 +195,9 @@ class NotificationController extends BaseController
             // The markets the broadcast was SENT with, not the ones the person resending it happens to be able to choose: a resend repeats
             // a message, it does not re-target it. Publishability is asked afresh, because a market that was selling when the broadcast
             // first went out may be paused now (I1-07).
-            $topics = $this->markets->topicsToPublish(markets: $this->markets->of(stored: $notification[BroadcastMarkets::COLUMN] ?? null));
+            $messages = $this->markets->messagesToPublish(markets: $this->markets->of(stored: $notification[BroadcastMarkets::COLUMN] ?? null));
 
-            if ($topics === []) {
+            if ($messages === []) {
                 // Nothing was published, so nothing is counted as a resend: the count is what a reader uses to tell how many times this
                 // message actually went out.
                 $data['success'] = false;
@@ -206,8 +206,8 @@ class NotificationController extends BaseController
                 return response()->json($data);
             }
 
-            foreach ($topics as $topic) {
-                $this->sendPushNotificationToTopic(data: $notification, topic: $topic);
+            foreach ($messages as $audience) {
+                $this->sendPushNotificationToTopic(...$audience, data: $notification);
             }
             $count = $notification['notification_count'] += 1;
             $this->notificationRepo->update(id: $notification['id'], data: ['notification_count' => $count]);

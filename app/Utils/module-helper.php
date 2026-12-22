@@ -12,6 +12,7 @@ use App\Services\Address\OrderAddressService;
 use App\Services\Checkout\OrderRefused;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Notification\MessageLanguage;
 use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
@@ -33,12 +34,7 @@ if (!function_exists('digital_payment_success')) {
     /** The gateway reports back in a request that names no storefront, so the order is built in the storefront the payment was started in. */
     function digital_payment_success($paymentData): void
     {
-        $additionalData = json_decode((string) ($paymentData['additional_data'] ?? ''), true);
-
-        PaymentStorefront::within(
-            additionalData: is_array($additionalData) ? $additionalData : [],
-            callback: static fn () => digital_payment_place_orders($paymentData),
-        );
+        PaymentStorefront::ofThePayment(payment: $paymentData, callback: static fn () => digital_payment_place_orders($paymentData));
     }
 }
 
@@ -237,9 +233,21 @@ if (!function_exists('digital_payment_fail')) {
 }
 if (!function_exists('customer_order_edit_pay_due_amount_success')) {
     /**
+     * The customer paid what an edit of their order added: the order is written and the seller is told, in the storefront the payment was
+     * started in.
+     *
      * @throws Throwable
      */
     function customer_order_edit_pay_due_amount_success($payment_data): void
+    {
+        PaymentStorefront::ofThePayment(payment: $payment_data, callback: static fn () => customer_order_edit_record_due_payment($payment_data));
+    }
+}
+if (!function_exists('customer_order_edit_record_due_payment')) {
+    /**
+     * @throws Throwable
+     */
+    function customer_order_edit_record_due_payment($payment_data): void
     {
         if (!isset($payment_data) || ($payment_data['is_paid'] ?? 0) != 1) {
             return;
@@ -291,7 +299,15 @@ if (!function_exists('customer_order_edit_pay_due_amount_failed')) {
 
 // Add Fund To Wallet - Success
 if (!function_exists('add_fund_to_wallet_success')) {
+    /** The credit, its ledger row and the customer's e-mail are written in the storefront the top-up was started in. */
     function add_fund_to_wallet_success($payment_data): void
+    {
+        PaymentStorefront::ofThePayment(payment: $payment_data, callback: static fn () => add_fund_to_wallet_credit($payment_data));
+    }
+}
+
+if (!function_exists('add_fund_to_wallet_credit')) {
+    function add_fund_to_wallet_credit($payment_data): void
     {
         if (isset($payment_data) && $payment_data['is_paid'] == 1) {
             $additional_data = json_decode($payment_data['additional_data'], true);
@@ -335,15 +351,23 @@ if (!function_exists('add_fund_to_wallet_success')) {
 
             if ($wallet_transaction) {
                 try {
+                    $email = $wallet_transaction->user['email'];
+                    // The two lines written here travel with the event, so they are written as the customer reads: the request belongs to
+                    // the gateway, and its language is nobody's choice.
+                    $title = app(MessageLanguage::class)->asTheRecipientReads(
+                        userType: 'customer',
+                        sentTo: $email,
+                        callback: static fn (): string => translate('add_fund_to_wallet'),
+                    );
                     $data = [
                         'walletTransaction' => $wallet_transaction,
                         'userName' => $wallet_transaction->user['f_name'],
                         'userType' => 'customer',
                         'templateName' => 'add-fund-to-wallet',
-                        'subject' => translate('add_fund_to_wallet'),
-                        'title' => translate('add_fund_to_wallet'),
+                        'subject' => $title,
+                        'title' => $title,
                     ];
-                    event(new AddFundToWalletEvent(email: $wallet_transaction->user['email'], data: $data));
+                    event(new AddFundToWalletEvent(email: $email, data: $data));
                 } catch (Exception $ex) {
                     info($ex);
                 }
@@ -362,7 +386,15 @@ if (!function_exists('add_fund_to_wallet_fail')) {
 
 // Auction Entry Fee - Success
 if (!function_exists('auction_entry_fee_success')) {
+    /** The entry fee of a bidder, recorded in the storefront it was paid in. */
     function auction_entry_fee_success($payment_data): void
+    {
+        PaymentStorefront::ofThePayment(payment: $payment_data, callback: static fn () => auction_entry_fee_record($payment_data));
+    }
+}
+
+if (!function_exists('auction_entry_fee_record')) {
+    function auction_entry_fee_record($payment_data): void
     {
         if (!getCheckAddonPublishedStatus(moduleName: 'Auction')) {
             return;
@@ -457,7 +489,15 @@ if (!function_exists('auction_address_snapshot')) {
 
 // Auction Claim Payment - Success
 if (!function_exists('auction_claim_payment_success')) {
+    /** What the winner of an auction paid, recorded in the storefront it was paid in. */
     function auction_claim_payment_success($payment_data): void
+    {
+        PaymentStorefront::ofThePayment(payment: $payment_data, callback: static fn () => auction_claim_payment_record($payment_data));
+    }
+}
+
+if (!function_exists('auction_claim_payment_record')) {
+    function auction_claim_payment_record($payment_data): void
     {
         if (!getCheckAddonPublishedStatus(moduleName: 'Auction')) {
             return;
@@ -558,7 +598,15 @@ if (!function_exists('auction_claim_payment_fail')) {
 
 // Auction COD Commission Payment - Success (digital gateway callback)
 if (!function_exists('auction_cod_commission_success')) {
+    /** The commission an auction's owner paid, recorded in the storefront it was paid in. */
     function auction_cod_commission_success($payment_data): void
+    {
+        PaymentStorefront::ofThePayment(payment: $payment_data, callback: static fn () => auction_cod_commission_record($payment_data));
+    }
+}
+
+if (!function_exists('auction_cod_commission_record')) {
+    function auction_cod_commission_record($payment_data): void
     {
         if (!getCheckAddonPublishedStatus(moduleName: 'Auction')) {
             return;

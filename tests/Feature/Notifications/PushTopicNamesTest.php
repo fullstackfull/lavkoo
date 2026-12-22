@@ -54,7 +54,7 @@ class PushTopicNamesTest extends ApiAddressTestCase
      * @var list<array{name: string, use: string, file: string, text: string}> every topic, the file that uses it and the text of that file that proves it
      */
     public const TOPICS = [
-        ['name' => 'sixvalley', 'use' => 'the topic of every campaign push (the admin campaign and its resend name no other)', 'file' => self::TRAIT, 'text' => 'string $topic = \'sixvalley\''],
+        ['name' => 'sixvalley', 'use' => 'the platform-wide topic of a campaign push, and the only one of the admin campaign and its resend while there is one shop', 'file' => self::TRAIT, 'text' => 'string $topic = \'sixvalley\''],
         ['name' => 'sixvalley', 'use' => 'subscribed to by the website, the admin panel and the vendor panel', 'file' => self::SETTINGS_HELPER, 'text' => '$topics = [\'sixvalley\', \'maintenance_mode_start_user_app\']'],
         ['name' => 'maintenance_mode_start_user_app', 'use' => 'published to when the maintenance switch of the customer apps changes', 'file' => self::CONTROLLER, 'text' => 'topic: \'maintenance_mode_start_user_app\''],
         ['name' => 'maintenance_mode_start_user_app', 'use' => 'subscribed to by the website, the admin panel and the vendor panel', 'file' => self::SETTINGS_HELPER, 'text' => '$topics = [\'sixvalley\', \'maintenance_mode_start_user_app\']'],
@@ -146,12 +146,12 @@ class PushTopicNamesTest extends ApiAddressTestCase
     ];
 
     /**
-     * @var array<string, list<string>> the arguments of every call of the campaign push: the admin broadcast and its resend each name the
-     * topic of ONE market they are for (I1-04), which is the platform-wide `sixvalley` when the broadcast names no market -- see
-     * BroadcastMarkets::topicsFor(); the demo reset names its own
+     * @var array<string, list<string>> the arguments of every call of the campaign push: the admin broadcast and its resend each publish the
+     * messages of BroadcastMarkets::messagesToPublish() (I1-04), each addressed to a topic or to a condition over several, and to the
+     * platform-wide `sixvalley` alone while there is one shop; the demo reset names its own
      */
     private const CAMPAIGN_CALLS = [
-        self::CAMPAIGN_CONTROLLER => ['data: $notification, topic: $topic', 'data: $notification, topic: $topic'],
+        self::CAMPAIGN_CONTROLLER => ['...$audience, data: $notification', '...$audience, data: $notification'],
         self::TRAIT => ['data: $data, topic: $data[\'type\']'],
     ];
 

@@ -155,8 +155,6 @@ const ANSWERED_BY = [
     'g:297' => 'audit-line',
     'g:341' => 'credentials-at-rest',
     'h:484' => 'marketplace-listing-row',
-    'i:181' => 'gcc-01',
-    'i:184' => 'gcc-01',
     'g:342' => 'gateway-market',
     'h:105' => 'postal-pattern',
     'h:189' => 'tax-regime',
@@ -217,8 +215,6 @@ const THE_DECISION_IS_NOT_THE_WHOLE_OF_IT = [
     'd:238' => 'the payout it would use ships behind two switches, both off',
     'g:341' => 'the cast change rewrites every stored live credential, which is a migration over production secrets and an act nobody here may perform',
     'i:588' => 'the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it',
-    'i:181' => 'the push channel has no per-customer recipient to ask about, and SMS has no marketing sender to gate',
-    'i:184' => 'the push broadcast has no consent-aware schedule, so one marketing path\'s next send a withdrawal does not reach',
     'k:318' => 'reading the live `seller_app_version_control`, and the store build numbers, are production reads',
 ];
 

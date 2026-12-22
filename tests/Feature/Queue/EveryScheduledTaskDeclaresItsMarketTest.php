@@ -269,7 +269,7 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
     private const MUST_NAME_THE_MECHANISM = [
         'cart:remind-abandoned' => [\App\Services\Retention\AbandonedCartService::class, 'withoutStoppedStorefronts'],
         'cart:remind-abandoned --stage=2' => [\App\Services\Retention\AbandonedCartService::class, 'withoutStoppedStorefronts'],
-        'myfatoorah:reconcile' => ['app/Utils/module-helper.php', 'PaymentStorefront::within('],
+        'myfatoorah:reconcile' => ['app/Utils/module-helper.php', 'PaymentStorefront::ofThePayment('],
         'commerce:campaigns-tick' => [\App\Services\Commerce\CampaignResolver::class, 'cacheKeysForEveryStorefront'],
         'theme:publish-due' => [\App\Console\Commands\ThemePublishDue::class, 'keepsThemesByStorefront'],
         'search:reindex-products' => [\App\Services\Search\ProductSearchService::class, 'StorefrontCatalog::restrictProductIds'],

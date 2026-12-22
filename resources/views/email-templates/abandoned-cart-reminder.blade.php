@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <?php
-$companyName = getWebConfig(name: 'company_name');
+$companyName = $shopName ?? getWebConfig(name: 'company_name');
 $companyLogo = getWebConfig(name: 'company_web_logo');
 $companyEmail = getWebConfig(name: 'company_email');
 $lang = \App\Utils\Helpers::default_lang();
@@ -82,7 +82,7 @@ $opposite = $direction === 'rtl' ? 'left' : 'right';
             <tr class="total">
                 <td colspan="3">{{ translate('total') }}</td>
                 <td style="text-align: {{ $opposite }};">
-                    {{ webCurrencyConverter(amount: $reminder->cart_value) }}
+                    {{ webCurrencyConverter(amount: $cartValue) }}
                 </td>
             </tr>
         </table>
@@ -101,7 +101,7 @@ $opposite = $direction === 'rtl' ? 'left' : 'right';
         {{ translate('you_are_receiving_this_because_you_left_items_in_your_cart_on_our_store') }}
 @if (!empty($unsubscribeUrl))
         <br>
-        <a href="{{ $unsubscribeUrl }}">{{ translate('unsubscribe_from_these_reminders') }}</a>
+        <a href="{{ $unsubscribeUrl }}">{{ translate('stop_offers_and_news_by_email') }}</a>
 @endif
     </div>
 </div>

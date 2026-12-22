@@ -2966,4 +2966,12 @@ return [
 	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'لا يوجد عنوان لماي فاتورة مدرج لدولة حساب البوابة هذا وبيئته، لذلك لا يُرسل أي طلب باسمه',
 	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'لهذه العملة ثلاث خانات عشرية: فعّل الاسترداد الدقيق عبر البوابة (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) قبل رد المبلغ',
 	'this_payment_method_is_not_available_for_this_order' => 'وسيلة الدفع هذه غير متاحة لهذا الطلب',
+	'send_me_offers_and_news_by_email' => 'أرسلوا لي العروض والأخبار بالبريد الإلكتروني',
+	'send_me_offers_and_news_by_sms' => 'أرسلوا لي العروض والأخبار برسالة نصية',
+	'send_me_offers_and_news_by_whatsapp' => 'أرسلوا لي العروض والأخبار على واتساب',
+	'send_me_offers_and_news_by_push' => 'أرسلوا لي العروض والأخبار كإشعارات',
+	'stop_offers_and_news_by_email' => 'أوقفوا العروض والأخبار بالبريد الإلكتروني',
+	'this_store_will_no_longer_send_you_offers_and_news_this_way' => 'لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن',
+	'you_receive_this_newsletter_because_you_signed_up_for_it' => 'تصلك هذه النشرة لأنك اشتركت فيها في متجرنا',
+	'this_whatsapp_template_has_no_unsubscribe_link' => 'لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url)',
 ];

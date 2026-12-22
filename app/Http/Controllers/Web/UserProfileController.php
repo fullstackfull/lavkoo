@@ -111,8 +111,8 @@ class UserProfileController extends Controller
             'password' => strlen($request['password']) > 5 ? bcrypt($request['password']) : auth('customer')->user()->password,
         ]);
 
-        // The marketing choice of the account page: a grant per ticked channel, a withdrawal per channel unticked that held one (A2-13).
-        // It writes nothing while `marketing.consent.ask_on_the_forms` is off, which is how it ships.
+        // The answers to the marketing boxes of the account page, a yes or a no per channel (A2-13). It writes nothing while
+        // `marketing.consent.ask_on_the_forms` is off, which is how it ships.
         app(MarketingConsentChoice::class)->recordOnTheAccountPage(customerId: (int) $user['id'], input: $request->all());
 
         Toastr::info(translate('updated_successfully'));

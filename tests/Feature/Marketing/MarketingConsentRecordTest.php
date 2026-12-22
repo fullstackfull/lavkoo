@@ -219,12 +219,13 @@ class MarketingConsentRecordTest extends MarketingConsentTestCase
     }
 
     /**
-     * A2-13 criterion 2, as far as this head can prove it: withdrawing in ONE MARKET leaves the other markets alone.
+     * A2-13 criterion 2: withdrawing on ONE STOREFRONT leaves the consents given to the others alone.
      *
-     * The criterion's word is "storefront". What is proved here is "market", because that is what main can resolve.
+     * Asked while storefronts are on, which is when there is more than one shop to hear from.
      */
     public function test_withdrawing_in_one_market_leaves_the_other_markets_consents_untouched(): void
     {
+        config(['gcc.storefronts.enabled' => true]);
         $this->switchConsentOn();
         $customer = $this->makeCustomer(email: 'twomarkets@example.test');
         $recorder = app(MarketingConsentRecorder::class);

@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\User;
 use App\Models\NotificationTemplateMapping;
+use App\Services\ChatwootService;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingMarket;
+use App\Services\Marketing\MarketingStorefront;
+use App\Services\Marketing\MarketingUnsubscribeLink;
 use App\Services\Notification\CartMarketingMarkets;
 use App\Services\Notification\NotificationTypeRegistry;
 use App\Services\Storefront\StorefrontCatalog;
@@ -24,6 +27,7 @@ class CartMarketingController extends Controller
         private readonly StorefrontMarketingStop $marketingStop,
         private readonly StorefrontCurrency $storefrontCurrency,
         private readonly CartMarketingMarkets $markets,
+        private readonly MarketingConsentGate $consentGate,
     ) {
     }
 
@@ -146,10 +150,17 @@ if (!$mapping) {
     // posting the form by hand. The chooser's value travels with the form for exactly this.
     $marketsInForce = $this->markets->inForce($request->get('market'));
 
-    $chatwoot = app(\App\Services\ChatwootService::class);
-    $consentGate = app(MarketingConsentGate::class);
     // Asked once: with the gate off no consent row is read and this send is what it has always been.
-    $consentRequired = $consentGate->enabled();
+    $consentRequired = $this->consentGate->enabled();
+
+    if ($consentRequired && !MarketingUnsubscribeLink::hasAPlaceIn(variableMapping: $mapping->variable_mapping)) {
+        return redirect()
+            ->route('admin.integrations.cart-marketing.index')
+            ->with('error', translate('this_whatsapp_template_has_no_unsubscribe_link'));
+    }
+
+    // The platform's one account. Where a cart can be placed in a market, the account is the one of the shop each message speaks for instead.
+    $chatwoot = $this->markets->applies() ? null : app(ChatwootService::class);
 
     $sent = 0;
     $failed = 0;
@@ -157,18 +168,6 @@ if (!$mapping) {
     $errors = [];
 
     foreach ($validated['customer_ids'] as $customerId) {
-
-        if ($consentRequired && !$consentGate->allowsPerson(
-            customerId: (int) $customerId,
-            email: User::where('id', $customerId)->value('email'),
-            market: MarketingMarket::forCustomer(customerId: (int) $customerId),
-            channel: MarketingConsent::CHANNEL_WHATSAPP,
-            purpose: MarketingConsent::PURPOSE_CART_MARKETING,
-        )) {
-            // Not an error: an administrator picking a customer who has not agreed is told, and nothing is sent.
-            $skipped++;
-            continue;
-        }
 
         try {
 
@@ -207,86 +206,35 @@ if (!$mapping) {
                 );
             }
 
-            if (!$this->holdsTheMoneyOfOneStorefront(carts: $carts)) {
+            $shops = MarketingStorefront::linesOfEachShop(cartLines: $carts);
+
+            if ($consentRequired) {
+                $shops = $this->theFirstShopThatMayWriteTo(customer: $customer, shops: $shops);
+            }
+
+            if ($shops === []) {
+                // Not an error: an administrator picking a customer who has not agreed is told, and nothing is sent.
+                $skipped++;
+                continue;
+            }
+
+            // A message about the carts of one shop is that shop's. One about several, or about products of none, is the platform's own.
+            $shop = count($shops) === 1 ? (array_key_first($shops) ?: null) : null;
+            $carts = $shop === null ? $carts : $shops[$shop];
+
+            if ($shop === null && !$this->holdsTheMoneyOfOneStorefront(carts: $carts)) {
                 throw new \RuntimeException(
                     'Customer carts are in two storefronts, each with its own money.'
                 );
             }
 
-            $itemsCount = $carts->sum('quantity');
-
-            $cartTotal = $carts->sum(function ($cart) {
-                return (float) $cart->price
-                    * (int) $cart->quantity;
-            });
-
-            /*
-             * Get real WhatsApp template
-             */
-            $template = $chatwoot->getWhatsAppTemplate(
-                $mapping->template_name,
-                $mapping->template_language
-            );
-
-            if (!$template) {
-                throw new \RuntimeException(
-                    'WhatsApp template not found in Chatwoot.'
-                );
-            }
-
-            /*
-             * Resolve template variables
-             */
-            $bodyParams = [];
-
-            foreach ($mapping->variable_mapping ?? [] as $variable => $field) {
-
-              $value = $this->resolveMarketingField(
-    field: $field,
-    customer: $customer,
-    carts: $carts
-);
-                $bodyParams[(string) $variable] =
-                    (string) ($value ?? '');
-            }
-
-            /*
-             * Build readable content
-             */
-            $content = '';
-
-            foreach ($template['components'] ?? [] as $component) {
-
-                if (($component['type'] ?? null) === 'BODY') {
-                    $content = $component['text'] ?? '';
-                    break;
-                }
-            }
-
-            foreach ($bodyParams as $variable => $value) {
-
-                $content = str_replace(
-                    '{{' . $variable . '}}',
-                    $value,
-                    $content
-                );
-            }
-
-            /*
-             * Send
-             */
-            $chatwoot->sendWhatsAppTemplate(
-                phone: $customer->phone,
-                templateName: $mapping->template_name,
-                content: $content,
-                bodyParams: $bodyParams,
-                language: $mapping->template_language,
-                category: $mapping->template_category ?? 'MARKETING',
-                name: trim(
-                    ($customer->f_name ?? '') . ' ' .
-                    ($customer->l_name ?? '')
-                ) ?: null,
-            );
+            MarketingStorefront::speakingFor(country: $shop, callback: fn () => $this->sendTemplate(
+                chatwoot: $chatwoot ?? app(ChatwootService::class),
+                mapping: $mapping,
+                customer: $customer,
+                carts: $carts,
+                shop: $shop,
+            ));
 
             $sent++;
 
@@ -335,6 +283,76 @@ return redirect()
 
 
 
+/** Sends one customer the approved template, filled in about these carts, through this account. */
+private function sendTemplate(ChatwootService $chatwoot, NotificationTemplateMapping $mapping, User $customer, Collection $carts, ?string $shop): void
+{
+    $template = $chatwoot->getWhatsAppTemplate($mapping->template_name, $mapping->template_language);
+
+    if (!$template) {
+        throw new \RuntimeException('WhatsApp template not found in Chatwoot.');
+    }
+
+    // The readable text of the message, which is what the conversation shows.
+    $content = '';
+
+    foreach ($template['components'] ?? [] as $component) {
+        if (($component['type'] ?? null) === 'BODY') {
+            $content = $component['text'] ?? '';
+            break;
+        }
+    }
+
+    if ($this->consentGate->enabled() && !MarketingUnsubscribeLink::hasAPlaceIn(variableMapping: $mapping->variable_mapping, templateText: $content)) {
+        throw new \RuntimeException(translate('this_whatsapp_template_has_no_unsubscribe_link'));
+    }
+
+    $bodyParams = [];
+
+    foreach ($mapping->variable_mapping ?? [] as $variable => $field) {
+        $bodyParams[(string) $variable] = (string) ($this->resolveMarketingField(field: $field, customer: $customer, carts: $carts, shop: $shop) ?? '');
+    }
+
+    foreach ($bodyParams as $variable => $value) {
+        $content = str_replace('{{' . $variable . '}}', $value, $content);
+    }
+
+    $chatwoot->sendWhatsAppTemplate(
+        phone: $customer->phone,
+        templateName: $mapping->template_name,
+        content: $content,
+        bodyParams: $bodyParams,
+        language: $mapping->template_language,
+        category: $mapping->template_category ?? 'MARKETING',
+        name: trim(($customer->f_name ?? '') . ' ' . ($customer->l_name ?? '')) ?: null,
+    );
+}
+
+/**
+ * The first of these shops, in the order the customer filled their carts, that this customer agreed to hear from on WhatsApp, or none.
+ *
+ * A message speaks for one shop (MarketingStorefront). A customer whose carts are in two of them is written to about the carts of the one they
+ * agreed to, and is not written to by either when they agreed to neither.
+ *
+ * @param array<string, Collection<int, Cart>> $shops
+ * @return array<string, Collection<int, Cart>>
+ */
+private function theFirstShopThatMayWriteTo(User $customer, array $shops): array
+{
+    foreach ($shops as $country => $carts) {
+        if ($this->consentGate->allowsPerson(
+            customerId: (int) $customer->id,
+            email: $customer->email,
+            market: MarketingMarket::ofTheShop(country: $country, customerId: (int) $customer->id),
+            channel: MarketingConsent::CHANNEL_WHATSAPP,
+            purpose: MarketingConsent::PURPOSE_CART_MARKETING,
+        )) {
+            return [$country => $carts];
+        }
+    }
+
+    return [];
+}
+
 /**
  * The carts a template may be sent about: a message that invites a purchase does not go about a storefront that may not sell.
  */
@@ -373,8 +391,18 @@ private function holdsTheMoneyOfOneStorefront(Collection $carts): bool
 protected function resolveMarketingField(
     string $field,
     $customer,
-    $carts
+    $carts,
+    ?string $shop
 ): mixed {
+    if ($field === MarketingUnsubscribeLink::TEMPLATE_FIELD) {
+        return MarketingUnsubscribeLink::forCustomer(
+            customerId: (int) $customer->id,
+            market: MarketingMarket::ofTheShop(country: $shop, customerId: (int) $customer->id),
+            channel: MarketingConsent::CHANNEL_WHATSAPP,
+            purpose: MarketingConsent::PURPOSE_CART_MARKETING,
+        );
+    }
+
     if (str_starts_with($field, 'customer.')) {
 
         $key = substr(

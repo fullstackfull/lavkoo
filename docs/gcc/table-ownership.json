@@ -542,6 +542,11 @@
             "by": "external_identifier -> myfatoorah_payment_attempts",
             "why": "an inbound event is stored before its owner is known; the attempt it dedupes to carries the storefront"
         },
+        "newsletter_deliveries": {
+            "scope": "storefront",
+            "by": "market",
+            "why": "Who was sent which issue of a shop's newsletter, one row per shop, issue and person, written before the message leaves so that nobody gets an issue twice, and completed with whether it was sent or failed. The market is the shop's: an address on the lists of two shops is a reader of both. It names no customer, only a keyed digest of the address. A platform of one shop files it under the home market."
+        },
         "notification_channel_profiles": {
             "scope": "storefront",
             "by": "country, '' being the shared row every market falls back to",

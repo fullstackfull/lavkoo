@@ -11,13 +11,16 @@ use Illuminate\Container\Attributes\Singleton;
  * customer could make one was the newsletter box. Registration asked nothing, and an account page showed nothing, so a customer who had
  * ticked nothing could not be told apart from a customer nobody had asked.
  *
- * This is the one place that reads a form's answer and files it:
+ * This is the one place that reads a form's answer and files it, for the shop the form was filled in at ({@see MarketingMarket}):
  *
- *  - **Registration files a GRANT and never a refusal.** A box left unticked is not a decision -- the customer may not have read it -- and
- *    an `opt_in` market needs no row to withhold a send. Writing "withdrawn" for an untouched box would claim a decision nobody made.
- *  - **The account page files BOTH.** A customer who unticks a box there is deciding, and that is a withdrawal of the grant they hold; one
- *    who ticks it grants. Nothing is written where the answer is already what is recorded, because the store is append-only and a row per
- *    page save would turn a trail into noise.
+ *  - **One box is every marketing message of its channel.** It says "Send me offers and news by e-mail", so a tick files a grant for each
+ *    marketing purpose of that channel and an empty box a refusal for each, a newsletter signed up for by name included. Every sender asks
+ *    under a purpose of its own, and an answer filed under one of them alone would be an answer to one sender.
+ *  - **A box that was SHOWN and left empty is a no, and it is written down.** In a market whose policy is opt-out, a purpose without a row is a
+ *    purpose that is sent, so a customer who saw the question and did not tick it would be written to all the same.
+ *  - **A box that was NOT shown is no answer.** A form that draws the box posts its field either way, `0` for an empty one; a page or an app
+ *    that asked nothing posts no field, and what the customer said elsewhere stands.
+ *  - **A save that changes nothing writes nothing**, because the store is append-only and a row per page save would turn a trail into noise.
  *  - **Every row is scoped** by {@see MarketingConsentRecorder}, so the storefront and the selling company are on it without this having
  *    to pass them.
  *
@@ -55,12 +58,18 @@ final class MarketingConsentChoice
      */
     public function channels(): array
     {
-        $configured = (array) config('marketing.consent.channels_on_the_forms', [MarketingConsent::CHANNEL_EMAIL]);
+        $configured = (array) config('marketing.consent.channels_on_the_forms', []);
 
         return array_values(array_intersect(
             array_map(static fn (mixed $channel): string => strtolower(trim((string) $channel)), $configured),
             MarketingConsent::CHANNELS,
         ));
+    }
+
+    /** Whether the forms show the box of this channel now, which is where a message that carries no link is refused. */
+    public function asksAbout(string $channel): bool
+    {
+        return $this->offered() && in_array($channel, $this->channels(), true);
     }
 
     /**
@@ -70,11 +79,14 @@ final class MarketingConsentChoice
      * the field it posts. The third is the one a build must not invent: the field name is this service's own
      * ({@see fieldFor()}), so an app that reads it here cannot drift from the server that reads the answer.
      *
+     * `purposes` is what the answer in a box is filed for, which is every marketing purpose. `purpose` is the single name the builds in use
+     * read, and it keeps the value they were built against.
+     *
      * ABSENT, not false, while the forms switch or the consent gate is off -- which is every installation today. The config answer of
      * such a platform is byte for byte the answer it gives now, and the recorded shape of that answer
      * (`docs/gcc/customer-v1-shapes/config.json`) does not move.
      *
-     * @return array{marketing_consent?: array{ask: bool, purpose: string, channels: list<string>, fields: array<string, string>}}
+     * @return array{marketing_consent?: array{ask: bool, purpose: string, purposes: list<string>, channels: list<string>, fields: array<string, string>}}
      */
     public function apiAsk(): array
     {
@@ -86,7 +98,8 @@ final class MarketingConsentChoice
 
         return ['marketing_consent' => [
             'ask' => true,
-            'purpose' => $this->purpose(),
+            'purpose' => MarketingConsent::PURPOSE_NEWSLETTER,
+            'purposes' => MarketingConsent::PURPOSES,
             'channels' => $channels,
             'fields' => array_combine($channels, array_map($this->fieldFor(...), $channels)),
         ]];
@@ -120,41 +133,24 @@ final class MarketingConsentChoice
         return ['marketing_consent' => $held];
     }
 
-    /** The purpose the forms ask about: one choice a customer can understand, and the purpose the newsletter already uses. */
-    public function purpose(): string
-    {
-        return MarketingConsent::PURPOSE_NEWSLETTER;
-    }
-
     /** The name of the form field for a channel. */
     public function fieldFor(string $channel): string
     {
         return self::FIELD_PREFIX . strtolower(trim($channel));
     }
 
-    /** Whether this customer holds a grant for a channel now, which is what the account page shows ticked. */
+    /** Whether this customer said yes to a channel at the shop being served, which is what the account page shows ticked. */
     public function holdsAGrant(int $customerId, string $channel): bool
     {
-        if (!$this->offered()) {
-            return false;
-        }
-
-        return $this->gate->allowsCustomer(
+        return $this->offered() && $this->gate->saidYesToTheChannel(
             customerId: $customerId,
-            market: MarketingMarket::forCustomer(customerId: $customerId),
+            market: MarketingMarket::ofTheShopBeingServed(customerId: $customerId),
             channel: $channel,
-            purpose: $this->purpose(),
-        ) && $this->gate->choiceAlreadyRecorded(
-            customerId: $customerId,
-            email: null,
-            market: MarketingMarket::forCustomer(customerId: $customerId),
-            channel: $channel,
-            purpose: $this->purpose(),
         );
     }
 
     /**
-     * Files the answers of the registration form: a grant per ticked channel, nothing for the rest.
+     * Files the answers of the registration form.
      *
      * @param array<string, mixed> $input
      *
@@ -162,11 +158,11 @@ final class MarketingConsentChoice
      */
     public function recordAtRegistration(int $customerId, array $input): int
     {
-        return $this->record(customerId: $customerId, input: $input, source: MarketingConsent::SOURCE_REGISTRATION, mayWithdraw: false);
+        return $this->record(customerId: $customerId, input: $input, source: MarketingConsent::SOURCE_REGISTRATION);
     }
 
     /**
-     * Files the answers of the account page: a grant per ticked channel, a withdrawal per channel unticked that held a grant.
+     * Files the answers of the account page.
      *
      * @param array<string, mixed> $input
      *
@@ -174,53 +170,45 @@ final class MarketingConsentChoice
      */
     public function recordOnTheAccountPage(int $customerId, array $input): int
     {
-        return $this->record(customerId: $customerId, input: $input, source: MarketingConsent::SOURCE_ACCOUNT_PAGE, mayWithdraw: true);
+        return $this->record(customerId: $customerId, input: $input, source: MarketingConsent::SOURCE_ACCOUNT_PAGE);
     }
 
     /** @param array<string, mixed> $input */
-    private function record(int $customerId, array $input, string $source, bool $mayWithdraw): int
+    private function record(int $customerId, array $input, string $source): int
     {
         if (!$this->offered()) {
             return 0;
         }
 
-        $market = MarketingMarket::forCustomer(customerId: $customerId);
+        $market = MarketingMarket::ofTheShopBeingServed(customerId: $customerId);
         $written = 0;
 
         foreach ($this->channels() as $channel) {
-            $ticked = filter_var($input[$this->fieldFor($channel)] ?? false, FILTER_VALIDATE_BOOLEAN);
-            $holds = $this->holdsAGrant(customerId: $customerId, channel: $channel);
-
-            if ($ticked === $holds) {
-                continue;
-            }
-
-            if ($ticked) {
-                $this->recorder->grantForCustomer(
-                    customerId: $customerId,
-                    market: $market,
-                    channel: $channel,
-                    purpose: $this->purpose(),
-                    source: $source,
-                );
-                $written++;
-
-                continue;
-            }
-
-            if ($mayWithdraw) {
-                $this->recorder->withdraw(
+            $written += match ($this->answerIn(input: $input, channel: $channel)) {
+                true => $this->recorder->grantTheChannel(customerId: $customerId, market: $market, channel: $channel, source: $source),
+                false => $this->recorder->withdrawFromTheChannel(
                     subjectHash: MarketingSubject::forCustomer(customerId: $customerId),
-                    customerId: $customerId,
                     market: $market,
                     channel: $channel,
-                    purpose: $this->purpose(),
                     source: $source,
-                );
-                $written++;
-            }
+                    customerId: $customerId,
+                ),
+                null => 0,
+            };
         }
 
         return $written;
+    }
+
+    /**
+     * What the customer answered in the box of a channel: ticked, shown and left empty, or null when the form showed no such box.
+     *
+     * @param array<string, mixed> $input
+     */
+    private function answerIn(array $input, string $channel): ?bool
+    {
+        $posted = $input[$this->fieldFor(channel: $channel)] ?? null;
+
+        return is_scalar($posted) ? filter_var($posted, FILTER_VALIDATE_BOOLEAN) : null;
     }
 }

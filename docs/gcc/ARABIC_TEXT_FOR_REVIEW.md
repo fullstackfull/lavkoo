@@ -687,12 +687,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-87 lines in 2 pull requests.
+103 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 234 | 16 | stacked on 233: the payments, wallet and review work after it |
+| 234 | 32 | stacked on 233: the payments, wallet and review work after it |
 
 ## PR 220
 
@@ -779,17 +779,33 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ae/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
 | `resources/lang/ae/new-messages.php` | `no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account` | لا يوجد عنوان لماي فاتورة مدرج لدولة حساب البوابة هذا وبيئته، لذلك لا يُرسل أي طلب باسمه |
 | `resources/lang/ae/new-messages.php` | `switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals` | لهذه العملة ثلاث خانات عشرية: فعّل الاسترداد الدقيق عبر البوابة (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) قبل رد المبلغ |
+| `resources/lang/ae/new-messages.php` | `stop_offers_and_news_by_email` | أوقفوا العروض والأخبار بالبريد الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `this_store_will_no_longer_send_you_offers_and_news_this_way` | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن |
+| `resources/lang/ae/new-messages.php` | `you_receive_this_newsletter_because_you_signed_up_for_it` | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا |
+| `resources/lang/ae/new-messages.php` | `this_whatsapp_template_has_no_unsubscribe_link` | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) |
 | `resources/lang/ks/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
 | `resources/lang/ks/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
 | `resources/lang/ks/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
 | `resources/lang/ks/new-messages.php` | `no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account` | لا يوجد عنوان لماي فاتورة مدرج لدولة حساب البوابة هذا وبيئته، لذلك لا يُرسل أي طلب باسمه |
 | `resources/lang/ks/new-messages.php` | `switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals` | لهذه العملة ثلاث خانات عشرية: فعّل الاسترداد الدقيق عبر البوابة (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) قبل رد المبلغ |
 | `resources/lang/ks/new-messages.php` | `this_payment_method_is_not_available_for_this_order` | وسيلة الدفع هذه غير متاحة لهذا الطلب |
+| `resources/lang/ks/new-messages.php` | `send_me_offers_and_news_by_email` | أرسلوا لي العروض والأخبار بالبريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `send_me_offers_and_news_by_sms` | أرسلوا لي العروض والأخبار برسالة نصية |
+| `resources/lang/ks/new-messages.php` | `send_me_offers_and_news_by_whatsapp` | أرسلوا لي العروض والأخبار على واتساب |
+| `resources/lang/ks/new-messages.php` | `send_me_offers_and_news_by_push` | أرسلوا لي العروض والأخبار كإشعارات |
+| `resources/lang/ks/new-messages.php` | `stop_offers_and_news_by_email` | أوقفوا العروض والأخبار بالبريد الإلكتروني |
+| `resources/lang/ks/new-messages.php` | `this_store_will_no_longer_send_you_offers_and_news_this_way` | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن |
+| `resources/lang/ks/new-messages.php` | `you_receive_this_newsletter_because_you_signed_up_for_it` | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا |
+| `resources/lang/ks/new-messages.php` | `this_whatsapp_template_has_no_unsubscribe_link` | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) |
 | `resources/lang/sa/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
 | `resources/lang/sa/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
 | `resources/lang/sa/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
 | `resources/lang/sa/new-messages.php` | `no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account` | لا يوجد عنوان لماي فاتورة مدرج لدولة حساب البوابة هذا وبيئته، لذلك لا يُرسل أي طلب باسمه |
 | `resources/lang/sa/new-messages.php` | `switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals` | لهذه العملة ثلاث خانات عشرية: فعّل الاسترداد الدقيق عبر البوابة (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) قبل رد المبلغ |
+| `resources/lang/sa/new-messages.php` | `stop_offers_and_news_by_email` | أوقفوا العروض والأخبار بالبريد الإلكتروني |
+| `resources/lang/sa/new-messages.php` | `this_store_will_no_longer_send_you_offers_and_news_this_way` | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن |
+| `resources/lang/sa/new-messages.php` | `you_receive_this_newsletter_because_you_signed_up_for_it` | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا |
+| `resources/lang/sa/new-messages.php` | `this_whatsapp_template_has_no_unsubscribe_link` | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) |
 
 ## The Flutter apps
 

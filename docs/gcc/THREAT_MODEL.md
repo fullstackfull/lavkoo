@@ -205,7 +205,7 @@ control is behind a switch, the line says so, because the day the switch goes on
   order it reads carries the market, not because the job does (M2-13, M2-18). A market that has stopped selling still has
   to notify the orders it already took, and that is proved for the stop path only.
 - **Owner.** Engineering; the per-market topics and the separation of marketing are a decision the owner has already taken (A1-17).
-- **Risks the Discovery register already recorded.** R-058 (05 §3: notifications are not isolated by market -- one platform-wide `sixvalley` topic and a platform-wide notifications table)
+- **Risks the Discovery register already recorded.** R-058 (05 §3: notifications are not isolated by market -- one platform-wide `sixvalley` topic and a platform-wide notifications table; since then each market has its own topic and a broadcast row names its markets)
 - **Test axis in the Discovery test strategy.** **A10** (09 §3, notifications: isolation of sender, audience and template): defined, beside package **B10**.
 
 ## 9. mixed-webhooks-and-historical-orders

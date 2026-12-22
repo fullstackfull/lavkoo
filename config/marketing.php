@@ -59,8 +59,10 @@ return [
         ],
 
         /*
-        | The market a subject is filed under when nothing says otherwise: the one market the store sells in today.
-        | A customer with no address is a Saudi customer until a storefront layer says which store they came from.
+        | The market of the one shop while storefronts are off, and of a subject nothing names a shop for while they are on.
+        |
+        | A decision recorded while storefronts were off names no shop, and is read as an answer to the shop of THIS market. So it is the
+        | market the store sold in before it became six, and it is not a switch to turn once customers have answered.
         */
         'home_market' => env('GCC_MARKETING_CONSENT_HOME_MARKET', 'SA'),
 
@@ -71,19 +73,31 @@ return [
         | experience of signing up and of their account page is unchanged. It is inert as well while `enabled` is false or the consent
         | table does not exist, so it cannot be switched on into a store that has nowhere to file the answer.
         |
-        | What a tick means differs by form, deliberately: on registration a ticked box is a GRANT and an unticked box is nothing at all
-        | (a box the customer never read is not a refusal, and an opt_in market needs no row to withhold a send), while on the account
-        | page unticking a box the customer holds a grant for IS a withdrawal, because there they are deciding.
+        | A box speaks for every marketing message of its channel, at the shop the form was filled in at. Ticked is a yes to all of them, and
+        | shown and left empty is a no to all of them, on both forms: in a market whose policy is opt_out nothing else would stop a send.
         */
         'ask_on_the_forms' => filter_var(env('GCC_MARKETING_CONSENT_ASK_ON_THE_FORMS', false), FILTER_VALIDATE_BOOLEAN),
 
         /*
-        | Which channels those two forms ask about, in the order they are shown. Email alone by default: it is the channel every marketing
-        | sender on this platform uses today, and a box for a channel nothing sends on would ask a customer a question with no consequence.
+        | Which channels those two forms ask about, in the order they are shown: by default every channel this platform has a marketing sender
+        | on. Without a box nobody can agree to what is sent on a channel, and nobody can refuse it before the first message. SMS has no
+        | sender, and a box for it would ask a question with no consequence.
         */
         'channels_on_the_forms' => array_values(array_filter(array_map(
             'trim',
-            explode(',', (string) env('GCC_MARKETING_CONSENT_FORM_CHANNELS', 'email')),
+            explode(',', (string) env('GCC_MARKETING_CONSENT_FORM_CHANNELS', 'email,whatsapp,push')),
         ))),
+    ],
+
+    'newsletter' => [
+
+        /*
+        | Whether `php artisan newsletter:send` may send an issue of a shop's newsletter to the people on its list. Off by default, and
+        | nothing else sends one and nothing schedules it.
+        |
+        | It needs `consent.enabled` as well: every issue carries a link that stops the next one, and while consent is not asked for nothing
+        | reads what that link records. Off again is the whole reversal; the record of who was sent which issue stays.
+        */
+        'enabled' => filter_var(env('GCC_MARKETING_NEWSLETTER', false), FILTER_VALIDATE_BOOLEAN),
     ],
 ];

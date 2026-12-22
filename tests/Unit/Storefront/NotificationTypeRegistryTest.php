@@ -119,7 +119,7 @@ class NotificationTypeRegistryTest extends TestCase
 
         $this->assertSame([
             NotificationTypeRegistry::PUSH => ['notification', 'referral_code_used'],
-            NotificationTypeRegistry::EMAIL => ['AbandonedCartReminderMail'],
+            NotificationTypeRegistry::EMAIL => ['AbandonedCartReminderMail', 'NewsletterMail'],
             NotificationTypeRegistry::WHATSAPP => ['cart_marketing'],
         ], $marketing);
     }
@@ -164,6 +164,7 @@ class NotificationTypeRegistryTest extends TestCase
         $this->assertSame([
             'app/Http/Controllers/Admin/CartMarketingController.php',
             'app/Listeners/SendReferralRegistrationNotificationListener.php',
+            'app/Services/Marketing/Newsletter.php',
             // The admin broadcast's own marketing question (push/notification), asked in the service that answers every market question
             // a broadcast has rather than in the controller, so the send and the resend cannot disagree about it (I1-07).
             'app/Services/Notification/BroadcastMarkets.php',
@@ -178,7 +179,7 @@ class NotificationTypeRegistryTest extends TestCase
      * The admin broadcast (NotificationController::add) sends its customer push to FCM topics and one push to every approved seller.
      *
      * **This docblock said until 2026-12-08 that the stop is never asked, and that is no longer true.** The broadcast now asks it, through
-     * BroadcastMarkets::topicsToPublish(), which is the last of the four marketing types to do so (I1-07). What is pinned here is what the
+     * BroadcastMarkets::messagesToPublish(), as every marketing type does (I1-07). What is pinned here is what the
      * platform does AS SHIPPED: the switch is off, so the broadcast is published to every market it names exactly as before, and the
      * controller still reads nothing of the storefront system itself -- every market question a broadcast has is answered in one service,
      * which is what keeps the send and the resend from disagreeing. BroadcastMarketTest drives both sides of the switch.

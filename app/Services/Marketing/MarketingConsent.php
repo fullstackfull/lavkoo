@@ -9,11 +9,11 @@ namespace App\Services\Marketing;
  * agreeing to a newsletter is not agreeing to a WhatsApp template, and agreeing to be reminded about a cart is not
  * agreeing to a campaign.
  *
- * All four channels are listed, not only the three that have a gated sender today: a decision is stored against the
+ * All four channels are listed, not only the three that have a sender today: a decision is stored against the
  * channel it was given for, and MarketingUnsubscribeLink refuses a token naming anything outside these lists. SMS has
- * no marketing sender on main at all, so it is listed and ungated. PUSH has exactly one send with a person to ask
- * about -- the referral notice, gated by SendReferralRegistrationNotificationListener -- and one without: the admin's
- * topic broadcast goes to a global topic, so there is no recipient to look a decision up for (tracker I1-05).
+ * no marketing sender at all, so it is listed and asked by nobody. PUSH has one send with a person to ask about -- the
+ * referral notice, gated by SendReferralRegistrationNotificationListener -- and one without: the admin's broadcast goes
+ * to a topic, so it is the device that joins the topic, or does not, that asks for its owner's consent.
  */
 final class MarketingConsent
 {
@@ -42,6 +42,14 @@ final class MarketingConsent
      */
     public const PURPOSE_REFERRAL = 'referral';
 
+    /**
+     * Every marketing purpose there is, in the ONE list a whole channel is answered with.
+     *
+     * A box on a form ("Send me offers and news by e-mail") and the unsubscribe link of any marketing message speak for every one of these on
+     * their channel ({@see MarketingConsentRecorder::grantTheChannel()}, {@see MarketingConsentRecorder::withdrawFromTheChannel()}), so a
+     * purpose is on this list from the day a sender asks for it. All of them are filed whether or not the channel has a sender for each today:
+     * the person answered about the channel, and that answer has to be on record before a new kind of message is sent on it.
+     */
     public const PURPOSES = [
         self::PURPOSE_NEWSLETTER,
         self::PURPOSE_ABANDONED_CART,
@@ -70,6 +78,9 @@ final class MarketingConsent
     public const SOURCE_NEWSLETTER_FORM = 'newsletter_form';
 
     public const SOURCE_UNSUBSCRIBE_LINK = 'unsubscribe_link';
+
+    /** The doors where a person answers for a whole channel. The newsletter form is not one of them: signing up there is a yes to the newsletter alone. */
+    public const SOURCES_THAT_SPEAK_FOR_A_CHANNEL = [self::SOURCE_REGISTRATION, self::SOURCE_ACCOUNT_PAGE, self::SOURCE_UNSUBSCRIBE_LINK];
 
     /**
      * A market spelled the one way it is stored and compared: an upper-case ISO code.

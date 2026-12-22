@@ -121,6 +121,9 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
             [
                 // The two senders that ask it directly, on the screen and in the web action.
                 'app/Http/Controllers/Admin/CartMarketingController.php',
+                // Not a sender: the screen where a WhatsApp template is given its fields refuses a marketing one with no place for the
+                // unsubscribe link, while consent is asked for.
+                'app/Http/Controllers/Admin/IntegrationTemplateController.php',
                 // Not a sender: it asks `recordable()` so that a link already in an inbox neither raises before the
                 // migration has run nor stops working when an operator switches the feature off. Added in this round
                 // after a review measured a QueryException out of this route on both engines.
@@ -131,6 +134,11 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
                 'app/Services/Marketing/MarketingConsentChoice.php',
                 // The gate itself, and the selection that asks it for the abandoned-cart run.
                 'app/Services/Marketing/MarketingConsentGate.php',
+                // A sender: an issue of a shop's newsletter, sent by hand to the people on its list who agreed to it.
+                'app/Services/Marketing/Newsletter.php',
+                // Not a sender: it decides which marketing topic a BROWSER may hold, which is where a broadcast to a topic, having no
+                // recipient to look a decision up for, is made to ask (i:113).
+                'app/Services/Notification/BrowserPushTopics.php',
                 'app/Services/Retention/AbandonedCartService.php',
                 // A SENDER, and the third one: the push that tells a referrer their code was used is marketing to one
                 // known person, so it asks the gate like the other two. It is the only per-customer marketing push

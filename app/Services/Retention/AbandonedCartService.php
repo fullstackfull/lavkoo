@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingMarket;
+use App\Services\Marketing\MarketingStorefront;
 use App\Services\Notification\NotificationTypeRegistry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontMarketingStop;
@@ -46,6 +47,11 @@ use Illuminate\Support\Facades\URL;
  *  8. **Allowed to be written to.** Only while the marketing consent gate is switched on. With it off this rule is
  *     not applied and not even asked about: no consent row is read and no market is resolved, so the recipients and
  *     the queries are exactly what they were before the gate existed.
+ *
+ * A reminder speaks for ONE shop. While storefronts are on, a cart that holds the products of two of them is reminded
+ * about the products of the first one that is worth a reminder and, with the consent gate on, whose shop the person
+ * agreed to hear from. It is one message and not one per shop because the ledger allows one row per cart and stage,
+ * and that key is what keeps a second run from writing to anybody twice.
  */
 class AbandonedCartService
 {
@@ -85,13 +91,14 @@ class AbandonedCartService
     /**
      * A signed link, so the recovery endpoint can trust the reminder id it is handed without anybody being able to walk the sequence and
      * mark other people's reminders as clicked. The job runs in the console, where every country's carts are seen, so the link carries the
-     * storefront the cart was made in: the website serves the default storefront otherwise, and the cart would open empty.
+     * storefront the message speaks for, or the one the cart was made in when the caller names none: the website serves the default
+     * storefront otherwise, and the cart would open empty.
      */
-    public function recoveryUrl(AbandonedCartReminder $reminder): string
+    public function recoveryUrl(AbandonedCartReminder $reminder, ?string $storefront = null): string
     {
         $parameters = array_filter([
             'reminder' => $reminder->id,
-            'storefront' => StorefrontCatalog::countryOfCartGroup(cartGroupId: $reminder->cart_group_id),
+            'storefront' => $storefront ?? StorefrontCatalog::countryOfCartGroup(cartGroupId: $reminder->cart_group_id),
         ]);
 
         return URL::signedRoute('cart.recover', $parameters, now()->addDays(30));
@@ -120,7 +127,7 @@ class AbandonedCartService
     /**
      * The cart groups eligible for a reminder at the given stage, newest abandonment first.
      *
-     * @return Collection<int, array{cart_group_id: string, customer_id: int|null, is_guest: bool, email: string, market: string|null, cart_value: float, item_count: int, last_activity: Carbon}>
+     * @return Collection<int, array{cart_group_id: string, customer_id: int|null, is_guest: bool, email: string, storefront: string|null, market: string|null, cart_value: float, item_count: int, last_activity: Carbon}>
      */
     public function findAbandoned(int $stage = 1, ?Carbon $now = null): Collection
     {
@@ -152,12 +159,13 @@ class AbandonedCartService
 
         $minimum = $this->minimumCartValue();
         $includeGuests = $this->includesGuests();
+        $countries = StorefrontCatalog::countriesOfProducts(productIds: $rows->pluck('product_id')->all());
 
         // Asked once, not once per cart: with the gate off the closure below never touches consent at all.
         $consentRequired = $this->consentGate->enabled();
 
         $candidates = $rows->groupBy('cart_group_id')
-            ->map(function (Collection $lines, string $groupId) use ($alreadySent, $minimum, $includeGuests, $consentRequired) {
+            ->map(function (Collection $lines, string $groupId) use ($alreadySent, $minimum, $includeGuests, $countries, $consentRequired) {
                 if ($alreadySent->has($groupId)) {
                     return null;
                 }
@@ -179,32 +187,37 @@ class AbandonedCartService
                     return null;
                 }
 
-                // The cart's own stored price, not a live recomputation: the email quotes what the
-                // customer saw, and the checkout will price it again for real anyway.
-                $value = (float) $lines->sum(fn ($line) => ((float) $line->price - (float) $line->discount) * (int) $line->quantity);
-                if ($value <= 0 || $value < $minimum) {
-                    return null;
+                foreach (MarketingStorefront::linesOfEachShop(cartLines: $lines, countries: $countries) as $country => $ownLines) {
+                    // The cart's own stored price, not a live recomputation: the email quotes what the
+                    // customer saw, and the checkout will price it again for real anyway.
+                    $value = (float) $ownLines->sum(fn ($line) => ((float) $line->price - (float) $line->discount) * (int) $line->quantity);
+                    if ($value <= 0 || $value < $minimum) {
+                        continue;
+                    }
+
+                    // The market is resolved ONCE, here, and travels with the row: the gate's answer and the unsubscribe
+                    // link in the message have to be about the same market, and the reminder row cannot resolve it again
+                    // because it does not keep a guest's id. Null while the switch is off, where nothing resolves one.
+                    $market = $consentRequired ? $this->marketOf(country: $country, customerId: $first->customer_id, isGuest: $isGuest) : null;
+
+                    if ($market !== null && !$this->mayRemind(market: $market, customerId: $first->customer_id, isGuest: $isGuest, email: $email)) {
+                        continue;
+                    }
+
+                    return [
+                        'cart_group_id' => $groupId,
+                        'customer_id' => $isGuest ? null : (int) $first->customer_id,
+                        'is_guest' => $isGuest,
+                        'email' => $email,
+                        'storefront' => $country === '' ? null : $country,
+                        'market' => $market,
+                        'cart_value' => round($value, 2),
+                        'item_count' => (int) $ownLines->sum('quantity'),
+                        'last_activity' => $lastActivity,
+                    ];
                 }
 
-                // The market is resolved ONCE, here, and travels with the row: the gate's answer and the unsubscribe
-                // link in the message have to be about the same market, and the reminder row cannot resolve it again
-                // because it does not keep a guest's id. Null while the switch is off, where nothing resolves one.
-                $market = $consentRequired ? $this->marketOf(customerId: $first->customer_id, isGuest: $isGuest) : null;
-
-                if ($market !== null && !$this->mayRemind(market: $market, customerId: $first->customer_id, isGuest: $isGuest, email: $email)) {
-                    return null;
-                }
-
-                return [
-                    'cart_group_id' => $groupId,
-                    'customer_id' => $isGuest ? null : (int) $first->customer_id,
-                    'is_guest' => $isGuest,
-                    'email' => $email,
-                    'market' => $market,
-                    'cart_value' => round($value, 2),
-                    'item_count' => (int) $lines->sum('quantity'),
-                    'last_activity' => $lastActivity,
-                ];
+                return null;
             })
             ->filter()
             ->sortByDesc('last_activity')
@@ -245,10 +258,14 @@ class AbandonedCartService
         );
     }
 
-    /** The market this cart's owner belongs to: a guest's own typed address counts as much as a customer's. */
-    private function marketOf($customerId, bool $isGuest): string
+    /**
+     * The market of the shop these products belong to. Where they belong to none, the address of the cart's owner names it, and a guest's own
+     * typed address counts as much as a customer's.
+     */
+    private function marketOf(string $country, $customerId, bool $isGuest): string
     {
-        return MarketingMarket::forCustomer(
+        return MarketingMarket::ofTheShop(
+            country: $country,
             customerId: $customerId ? (int) $customerId : null,
             isGuest: $isGuest,
         );

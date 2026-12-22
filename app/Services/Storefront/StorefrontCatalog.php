@@ -57,8 +57,8 @@ final class StorefrontCatalog
     /** How long a "no" is remembered, so a worker started before the migration notices it without a restart. A "yes" lasts for the process. */
     private const NEGATIVE_ANSWER_SECONDS = 30;
 
-    /** How many cart groups one country lookup asks for: every engine has a cap on the placeholders of a single statement. */
-    private const CART_GROUPS_PER_QUERY = 500;
+    /** How many cart groups, or products, one country lookup asks for: every engine has a cap on the placeholders of a single statement. */
+    private const KEYS_PER_QUERY = 500;
 
     /** @var array{value: bool, at: int}|null */
     private static ?array $columnAnswer = null;
@@ -273,7 +273,7 @@ final class StorefrontCatalog
 
         $countries = [];
 
-        foreach (array_chunk($ids, self::CART_GROUPS_PER_QUERY) as $chunk) {
+        foreach (array_chunk($ids, self::KEYS_PER_QUERY) as $chunk) {
             $rows = DB::table('carts')
                 ->join(self::TABLE, self::TABLE . '.id', '=', 'carts.product_id')
                 ->whereIn('carts.cart_group_id', $chunk)
@@ -288,6 +288,30 @@ final class StorefrontCatalog
                 if (!in_array($country, $countries[$cartGroupId], true)) {
                     $countries[$cartGroupId][] = $country;
                 }
+            }
+        }
+
+        return $countries;
+    }
+
+    /**
+     * The country each of these products belongs to, for a caller that holds the lines of a cart and has to tell one storefront's from another's.
+     * A product that belongs to no country is the empty string. Empty while storefronts are off.
+     *
+     * @param list<int|string> $productIds
+     * @return array<int, string> product id => country
+     */
+    public static function countriesOfProducts(array $productIds): array
+    {
+        if (!self::tracksProductCountry()) {
+            return [];
+        }
+
+        $countries = [];
+
+        foreach (array_chunk(array_values(array_unique($productIds)), self::KEYS_PER_QUERY) as $chunk) {
+            foreach (DB::table(self::TABLE)->whereIn('id', $chunk)->pluck(self::COLUMN, 'id') as $productId => $country) {
+                $countries[(int) $productId] = (string) $country;
             }
         }
 

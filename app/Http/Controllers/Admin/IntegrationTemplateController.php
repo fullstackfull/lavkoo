@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\NotificationTemplateMapping;
 use App\Services\ChatwootService;
+use App\Services\Marketing\MarketingConsentGate;
+use App\Services\Marketing\MarketingUnsubscribeLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -188,6 +190,18 @@ class IntegrationTemplateController extends Controller
             ],
         ]);
 
+        // A marketing message carries its own way out while consent is asked for, so a template with no place for the link cannot be switched on.
+        if (
+            $request->boolean('enabled')
+            && ($validated['event'] ?? null) === 'cart_marketing'
+            && app(MarketingConsentGate::class)->enabled()
+            && !MarketingUnsubscribeLink::hasAPlaceIn(variableMapping: $validated['variable_mapping'] ?? [])
+        ) {
+            return redirect()
+                ->route('admin.integrations.templates.index')
+                ->with('error', translate('this_whatsapp_template_has_no_unsubscribe_link'));
+        }
+
         NotificationTemplateMapping::updateOrCreate(
             [
                 'provider' => 'chatwoot',
@@ -320,6 +334,12 @@ protected function orderStatuses(): array
 
             'vendor.phone' =>
                 'Vendor Phone',
+
+            /*
+             * Marketing
+             */
+            MarketingUnsubscribeLink::TEMPLATE_FIELD =>
+                'Marketing Unsubscribe Link',
         ];
     }
 }

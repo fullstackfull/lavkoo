@@ -3,26 +3,24 @@
 namespace Tests\Feature\Marketing;
 
 use App\Models\CustomerMarketingConsent;
+use App\Services\Address\AddressCountry;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingSubject;
 use App\Services\Marketing\MarketingUnsubscribeLink;
+use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 
 /**
  * The newsletter box, driven through its real route (`POST subscription`), with the gate ON.
  *
- * This is the ONE place on main where a customer states a marketing choice of their own, which is why it is the only
- * part of A2-13 criterion 4 ("registration and the account page show and store the choices in the website and the
- * app") that this branch can touch at all. It stores a choice made on the website. It does NOT put a choice on the
- * registration form, it does NOT put one on the account page, and it does NOT touch either Flutter app — those are
- * form and layout changes in three repositories, and this branch's scope forbids altering a layout.
+ * A sign-up is a yes to the newsletter and to nothing else, which is what sets this door apart from the boxes of the
+ * registration form and the account page: those answer for a whole channel (`TheFormsAskForTheMarketingChoiceTest`).
  *
- * THERE IS ALSO NO NEWSLETTER SEND ON main TO GATE. `subscriptions` is read in exactly one place in the whole
- * application (WebController::subscription, to check for a duplicate address) and written in that same place; no
- * command, job, listener or controller sends anything to the people in it. So "a newsletter send skips a customer
- * without consent" has no sender to prove it against on this head: what is proved is that the CHOICE is recorded, and
- * that the gate refuses the newsletter purpose for somebody who has not made it.
+ * What is proved here is that the CHOICE is recorded, and that the gate refuses the newsletter for somebody who has not
+ * made it. The one sender that reads the list is `newsletter:send`, and it is driven in `TheNewsletterSenderTest`; the
+ * last test of this file is what keeps it the only one.
  */
 class NewsletterConsentTest extends MarketingConsentTestCase
 {
@@ -126,29 +124,50 @@ class NewsletterConsentTest extends MarketingConsentTestCase
         $this->assertTrue($gate->allowsCustomer(...$question), 'There is no way back from an unsubscribe.');
         $this->assertSame(
             ['granted', 'withdrawn', 'granted'],
-            CustomerMarketingConsent::query()->orderBy('id')->pluck('decision')->all(),
+            CustomerMarketingConsent::query()->where('purpose', MarketingConsent::PURPOSE_NEWSLETTER)->orderBy('id')->pluck('decision')->all(),
             'Every step has to be kept: the history is the evidence.'
+        );
+        $this->assertFalse(
+            $gate->allowsCustomer(...['purpose' => MarketingConsent::PURPOSE_ABANDONED_CART] + $question),
+            'Signing up for the newsletter again took back a refusal of the other messages as well.'
         );
         $this->assertSame(1, DB::table('subscriptions')->where('email', 'news-again@example.test')->count());
     }
 
     /**
-     * THE MARKET OF THE SENDER THAT WRITES, which nothing checked.
-     *
-     * A mutation filing every signed-in customer's newsletter choice under the home market instead of their own stayed
-     * GREEN across all 90 tests, because no test here ever subscribed a customer whose address is outside Saudi
-     * Arabia. A2-13's rulings rest on "per market", and this is the one sender on main that WRITES a market.
+     * The newsletter somebody signs up for is the newsletter of the shop they are looking at, whatever country they last had something
+     * delivered to: a Saudi address on the Kuwaiti shop is a yes to the Kuwaiti one, and a Kuwaiti address on the Saudi shop to the Saudi one.
      */
-    public function test_a_kuwaiti_customers_newsletter_choice_is_filed_under_kuwait(): void
+    public function test_a_customers_newsletter_choice_is_filed_under_the_shop_they_made_it_on(): void
+    {
+        Config::set(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
+        $this->switchConsentOn();
+
+        foreach (['KW' => AddressCountry::LEGACY_NAME, 'SA' => 'Kuwait'] as $shop => $addressCountry) {
+            $customer = $this->makeCustomer(email: "news-on-{$shop}@example.test", country: $addressCountry);
+
+            $this->actingAs($customer, 'customer')
+                ->withHeader(StorefrontResolver::HEADER, $shop)
+                ->post(route('subscription'), ['subscription_email' => $customer->email])
+                ->assertRedirect();
+
+            $this->assertSame(
+                $shop,
+                CustomerMarketingConsent::query()->where('customer_id', $customer->id)->sole()->market,
+                "a customer with an address in {$addressCountry} signed up on the {$shop} shop",
+            );
+        }
+    }
+
+    /** While storefronts are off there is one shop, so a customer's Kuwaiti address does not hide their yes from the one sender there is. */
+    public function test_on_a_platform_of_one_shop_every_choice_is_a_choice_about_that_shop(): void
     {
         $this->switchConsentOn();
-        $customer = $this->makeCustomer(email: 'news-kw@example.test', country: 'Kuwait');
+        $customer = $this->makeCustomer(email: 'news-one-shop@example.test', country: 'Kuwait');
 
-        $this->actingAs($customer, 'customer')
-            ->post(route('subscription'), ['subscription_email' => 'news-kw@example.test'])
-            ->assertRedirect();
+        $this->actingAs($customer, 'customer')->post(route('subscription'), ['subscription_email' => $customer->email])->assertRedirect();
 
-        $this->assertSame('KW', CustomerMarketingConsent::query()->sole()->market);
+        $this->assertSame('SA', CustomerMarketingConsent::query()->sole()->market);
     }
 
     /**
@@ -173,7 +192,10 @@ class NewsletterConsentTest extends MarketingConsentTestCase
             purpose: MarketingConsent::PURPOSE_NEWSLETTER,
         ))->assertOk();
 
-        $this->assertSame(['pending', 'withdrawn'], CustomerMarketingConsent::query()->orderBy('id')->pluck('decision')->all());
+        $this->assertSame(
+            ['pending', 'withdrawn'],
+            CustomerMarketingConsent::query()->where('purpose', MarketingConsent::PURPOSE_NEWSLETTER)->orderBy('id')->pluck('decision')->all(),
+        );
 
         // THE LOAD-BEARING ASSERTION. The decisions above are written whatever the spelling does — withdraw() writes
         // a withdrawal for a subject it has never seen — so asserting them proves nothing on its own, which is how my
@@ -243,17 +265,27 @@ class NewsletterConsentTest extends MarketingConsentTestCase
     }
 
     /**
-     * The honest record of what is NOT here: nothing in the application sends to the newsletter list.
+     * One class reads the newsletter list, one sender asks it for the list, and that sender asks the consent gate.
      *
-     * If a newsletter sender is ever added, this test turns red and whoever adds it has to gate it.
+     * If a second sender is ever added, this test turns red and whoever adds it has to gate it.
      *
      * The ONE reader moved on 2026-11-25 and is worth the note. It used to be `WebController`, which read
      * `Subscription::where('email', ...)` for its duplicate check; that check is now per MARKET (I1-04), so the read moved into
-     * `App\Services\Notification\NewsletterMarkets`, which is the market rule for the signup and for the admin list. It is not a
-     * sender -- it reads the table and writes a market onto a row, and the assertion below pins that it carries no send.
+     * `App\Services\Notification\NewsletterMarkets`, which is the market rule for the signup, for the admin list and for the sender.
+     * It is not a sender itself, and the assertion below pins that it carries no send.
      */
-    public function test_no_sender_in_the_application_reads_the_newsletter_list(): void
+    public function test_one_sender_in_the_application_reads_the_newsletter_list_and_it_asks_the_gate(): void
     {
+        $this->assertSame(
+            ['app/Services/Marketing/Newsletter.php'],
+            $this->filesOfTheApplicationNaming('->addressesOf('),
+            'Something new asks for the addresses of the newsletter list. If it SENDS to them, it must ask MarketingConsentGate first.'
+        );
+        $this->assertStringContainsString(
+            '$this->consentGate->allowsPerson(',
+            (string) file_get_contents(base_path('app/Services/Marketing/Newsletter.php')),
+        );
+
         $readers = [];
         foreach ($this->phpFilesOf(directories: ['app', 'Modules', 'routes']) as $file) {
             $contents = (string) file_get_contents($file);
@@ -273,6 +305,17 @@ class NewsletterConsentTest extends MarketingConsentTestCase
         foreach (['Mail::', 'Notification::', 'Http::', 'dispatch(', '->send('] as $send) {
             $this->assertStringNotContainsString($send, $rule, "the newsletter market rule has started sending ({$send})");
         }
+    }
+
+    /** @return array<int, string> */
+    private function filesOfTheApplicationNaming(string $text): array
+    {
+        $naming = array_filter(
+            $this->phpFilesOf(directories: ['app', 'Modules', 'routes']),
+            static fn (string $file): bool => str_contains((string) file_get_contents($file), $text),
+        );
+
+        return array_values(array_map(static fn (string $file): string => str_replace(base_path() . '/', '', $file), $naming));
     }
 
     /**

@@ -1841,7 +1841,7 @@ class WebController extends Controller
 
         $customer = auth('customer')->user();
         $customerId = $customer ? (int) $customer->id : null;
-        $market = $customerId ? MarketingMarket::forCustomer(customerId: $customerId) : MarketingMarket::homeMarket();
+        $market = MarketingMarket::ofTheShopBeingServed(customerId: $customerId);
 
         $alreadyAnswered = $gate->choiceAlreadyRecorded(
             customerId: $customerId,

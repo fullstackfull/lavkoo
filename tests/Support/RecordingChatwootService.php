@@ -16,9 +16,18 @@ class RecordingChatwootService extends ChatwootService
     /** @var array<int, array<string, mixed>> */
     public array $sent = [];
 
+    /** The text of the template as the provider approved it. */
+    public string $approvedText = 'Your cart is waiting, {{1}}.';
+
     public function __construct()
     {
         // Deliberately does not call parent::__construct(): no integration row, no credentials, no HTTP client.
+    }
+
+    /** @return list<array<string, mixed>> the one template the provider has approved */
+    public function getWhatsAppTemplates(bool $approvedOnly = true): array
+    {
+        return [$this->getWhatsAppTemplate(templateName: 'cart_offer')];
     }
 
     public function getWhatsAppTemplate(string $templateName, ?string $language = null): ?array
@@ -26,7 +35,7 @@ class RecordingChatwootService extends ChatwootService
         return [
             'name' => $templateName,
             'language' => $language ?? 'en',
-            'components' => [['type' => 'BODY', 'text' => 'Your cart is waiting, {{1}}.']],
+            'components' => [['type' => 'BODY', 'text' => $this->approvedText]],
         ];
     }
 

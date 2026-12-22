@@ -5,6 +5,7 @@ namespace App\Services\Notification;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontMarketingStop;
 use App\Services\Storefront\StorefrontPushTopics;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Schema;
@@ -21,15 +22,22 @@ use JsonException;
  * why that is the opposite of the convention the configuration tables use. A market chosen means that market and no other.
  *
  * **The topic a market's broadcast is published to is the market's own**, built by {@see StorefrontPushTopics} so that the server and the
- * app build one name in one place; the platform-wide topic is still what an unmarked broadcast goes to, so a device of an app build older
- * than the market topics is not cut off.
+ * app build one name in one place. A broadcast that names no market goes to the platform-wide topic, as it always has, AND to each market's
+ * own: a device of a build older than the market topics holds only the first, and a device of a newer one only the second.
+ *
+ * **The platform-wide topic is the default market's**, because a build that holds nothing else shows nothing but the default shop. No other
+ * market's broadcast ever goes to it. The default market's own goes to it as well while {@see SETTING_ON_BOTH_TOPICS} is on.
+ *
+ * **A device that holds several of these topics is told once** ({@see OnePushPerDevice}), so what this class hands out is a list of
+ * messages and not a list of topics: published topic by topic, one broadcast would ring a phone twice.
  *
  * **A market that may not sell is not published to** (I1-07). A broadcast is classified `push`/`notification` = MARKETING by
  * {@see NotificationTypeRegistry}, and a marketing message to a market that cannot take an order invites a purchase nobody can make --
  * which is the whole reason {@see StorefrontMarketingStop} exists. That makes FIVE questions, not four, and the fifth is deliberately a
- * separate method: {@see topicsFor()} answers who a broadcast is AIMED at and {@see topicsToPublish()} answers where it may be published
- * TODAY. They are not the same question -- a broadcast's audience does not change because a market is paused for an afternoon -- and the
- * stop is asked in the second, which both controller call sites use, so it cannot be applied on one send path and not the other.
+ * separate one: who a broadcast is AIMED at is what is stored, and {@see topicsToPublish()} answers where it may be published TODAY. They
+ * are not the same question -- a broadcast's audience does not change because a market is paused for an afternoon -- and
+ * {@see messagesToPublish()} is the one way out of this class, for the send and for the resend, so the stop cannot be asked on one and not
+ * on the other.
  */
 #[Singleton]
 final class BroadcastMarkets
@@ -45,6 +53,9 @@ final class BroadcastMarkets
 
     /** The switch that decides whether a broadcast asks the stop. Off as shipped; `config/gcc.php` says at length why it is its own. */
     private const SETTING = 'gcc.notifications.broadcast_asks_the_marketing_stop';
+
+    /** The switch that keeps the default market's broadcasts on the platform-wide topic too. Off as shipped; `config/gcc.php` says until when. */
+    private const SETTING_ON_BOTH_TOPICS = 'gcc.notifications.default_market_also_on_the_platform_topic';
 
     private ?bool $columnReady = null;
 
@@ -152,62 +163,96 @@ final class BroadcastMarkets
     }
 
     /**
-     * The push topics one broadcast is AIMED at: one per market it names, else the platform-wide topic it has always gone to.
+     * What is sent for one broadcast NOW, addressed so that a device holding several of its topics is told once.
      *
-     * This is the targeting answer and it does not ask whether a market may sell today, because who a broadcast is for does not change when
-     * a market is paused for an afternoon. It is PRIVATE for that reason: {@see topicsToPublish()} is the one way out of this class to a
-     * list of topics, so no future caller can reach the aim and send to it without the stop having been asked.
+     * Both the send and the resend publish exactly this. An empty list is a fact the operator needs, not a quiet success: nobody may be
+     * told, and the caller is expected to say so.
      *
      * @param list<string> $markets
-     * @return list<string>
+     * @return list<array{topic: string}|array{condition: string}>
      */
-    private function topicsFor(array $markets): array
+    public function messagesToPublish(array $markets): array
     {
-        if ($markets === []) {
-            return [StorefrontPushTopics::CUSTOMER_MARKETING];
-        }
-
-        return array_values(array_filter(array_map(
-            static fn (string $market): ?string => StorefrontPushTopics::customerMarketing(country: $market),
-            $markets,
-        )));
+        return OnePushPerDevice::over(topics: $this->topicsToPublish(markets: $markets));
     }
 
     /**
-     * The topics a broadcast may be published to NOW: the ones it is aimed at, less the markets that may not sell (I1-07).
+     * The topics a broadcast may be published to NOW. Private, so that nobody publishes to them one by one ({@see messagesToPublish()}).
      *
-     * Both the send and the resend call this, so the rule is asked once and a broadcast cannot be stopped on one path and published on the
-     * other. It is a filter over {@see topicsFor()} rather than a second rule: aim and publishability are two different questions, and the
-     * one place that answers each is here.
-     *
-     * A broadcast naming only stopped markets is publishable to NOTHING, and the caller is expected to say so rather than report a send --
-     * which is why this returns the list and does not send: an empty list is a fact the operator needs, not a quiet success.
-     *
-     * An UNMARKED broadcast is deliberately NOT narrowed. It goes to the one platform-wide topic it has always gone to, which is also what a
-     * customer app older than the market topics subscribes to, so there is no per-market topic to drop; filtering it could only mean
-     * suppressing the broadcast for EVERYBODY because one market is paused. That is a change to the behaviour of a Saudi installation, where
-     * every broadcast is unmarked, and this criterion is not a licence to make one. The stop reaches an unmarked broadcast the day its
-     * audience is per market, and not before.
+     * While storefronts are off there is one shop, the default market's, and every device that hears it holds the platform-wide topic. A
+     * broadcast that names no market is that shop's, and so is one that was sent for its market while there were several: sending it again
+     * reaches the people it was for. One that names only other markets is for people the platform does not serve now.
      *
      * @param list<string> $markets
      * @return list<string>
      */
-    public function topicsToPublish(array $markets): array
+    private function topicsToPublish(array $markets): array
     {
-        if ($markets === [] || !$this->asksTheMarketingStop()) {
-            return $this->topicsFor(markets: $markets);
+        if (!(bool) config('gcc.storefronts.enabled', false)) {
+            return $markets === [] || $this->namesTheDefaultMarket(markets: $markets) ? [StorefrontPushTopics::CUSTOMER_MARKETING] : [];
         }
 
-        $publishable = array_values(array_filter(
-            $markets,
-            fn (string $market): bool => !$this->marketingStop->skips(channel: self::CHANNEL, type: self::TYPE, country: $market),
-        ));
+        return $markets === [] ? $this->topicsOfEveryMarket() : $this->topicsOfTheMarketsNamed(markets: $markets);
+    }
 
-        // EVERY market this broadcast names is stopped, so there is nothing to publish to -- and that is emphatically not what
-        // `topicsFor([])` answers. An empty list means "every market" THERE, because a broadcast that names no market has always gone to
-        // every device; here it means "no market of the ones named may be published to". Handing the filtered list straight back would turn
-        // a broadcast aimed at a single paused market into the one message that reaches the whole platform.
-        return $publishable === [] ? [] : $this->topicsFor(markets: $publishable);
+    /**
+     * A broadcast that names no market: the platform-wide topic it has always gone to, and every market's own.
+     *
+     * The way to a market's own topic asks the stop whatever {@see SETTING} says: that way is new, and a market that cannot take an order
+     * is better not told about offers. The platform-wide topic is asked about only once the operator has switched the stop on, and then for
+     * the market it belongs to, the default one: another market that is paused is no reason to keep a broadcast from it.
+     *
+     * @return list<string>
+     */
+    private function topicsOfEveryMarket(): array
+    {
+        $selling = array_values(array_filter(StorefrontResolver::fromConfig()->configuredCountries(), $this->maySellNow(...)));
+
+        return $this->topicsOf(
+            markets: $selling,
+            andThePlatformTopic: !$this->asksTheMarketingStop() || $this->namesTheDefaultMarket(markets: $selling),
+        );
+    }
+
+    /**
+     * A broadcast for these markets: their own topics, less the markets that may not sell while the stop is on (I1-07).
+     *
+     * When every market it names is stopped it goes NOWHERE, which is not what an empty list of markets means on the way in.
+     *
+     * @param list<string> $markets
+     * @return list<string>
+     */
+    private function topicsOfTheMarketsNamed(array $markets): array
+    {
+        $publishable = $this->asksTheMarketingStop() ? array_values(array_filter($markets, $this->maySellNow(...))) : $markets;
+
+        return $this->topicsOf(
+            markets: $publishable,
+            andThePlatformTopic: (bool) config(self::SETTING_ON_BOTH_TOPICS, false) && $this->namesTheDefaultMarket(markets: $publishable),
+        );
+    }
+
+    /**
+     * @param list<string> $markets
+     * @return list<string> the platform-wide topic first, because it is the one a device that holds several is told through
+     */
+    private function topicsOf(array $markets, bool $andThePlatformTopic): array
+    {
+        return array_values(array_filter([
+            $andThePlatformTopic ? StorefrontPushTopics::CUSTOMER_MARKETING : null,
+            ...array_map(static fn (string $market): ?string => StorefrontPushTopics::customerMarketing(country: $market), $markets),
+        ]));
+    }
+
+    /** @param list<string> $markets */
+    private function namesTheDefaultMarket(array $markets): bool
+    {
+        return in_array(StorefrontResolver::fromConfig()->defaultCountry(), $markets, true);
+    }
+
+    private function maySellNow(string $market): bool
+    {
+        return !$this->marketingStop->skips(channel: self::CHANNEL, type: self::TYPE, country: $market);
     }
 
     /** Whether a broadcast asks the marketing stop at all. Off as shipped, which is the platform of today; see the setting for why. */

@@ -27,17 +27,12 @@ namespace App\Services\Storefront;
  * `git show origin/main:lib/notification/seller_push_topics.dart` builds `'${AppConstants.maintenanceModeTopic}_$code'` from
  * `MarketScope.countryCode` (`'SA'`) and lower-cases nothing, on `origin/main` and `origin/gcc/development` alike.
  *
- * **THE CUSTOMER APP AGREES ONLY ON A BRANCH, and an earlier version of this comment said otherwise.** It claimed both apps append the code
- * upper case and that "the app moved instead (`lavkooapp` PR 23)", which read as done. PR 23 is NOT merged: the one-line change is on
- * `origin/gcc/r13-customer-topic-case` alone, and `origin/main`, `origin/gcc/development` and `origin/gcc/integration` each still build the
- * suffix with `.toLowerCase()` -- measured 2026-12-04, one `git show <ref>:lib/push_notification/storefront_topics.dart` per ref. PR 23's
- * own base is `gcc/r12-customer-app`, so merging it does not change the released line either; that waits on the chain reaching `main`.
- * Until it does, turning `gcc.storefronts.enabled` on against a released customer build publishes every market broadcast to a topic with no
- * subscribers.
+ * THE CUSTOMER APP AGREES ON ITS RELEASED LINE TOO: `git show origin/main:lib/push_notification/storefront_topics.dart` builds
+ * `'${AppConstants.topic}_${_suffix(storefront)}'` from the code trimmed and upper-cased. It lower-cased the code until December 2026, and
+ * what a device subscribes to is its BUILD's rule and not the released line's, so a market whose customers still run an older build is told
+ * nothing on its own topic: ask which build is the oldest supported one before storefronts are switched on.
  *
- * Do not lower-case this to close that gap. `ofMarket()` serves all three families, and `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md`
- * recommended lower-casing HERE on the belief that it was one line: it would break the seller-maintenance pair, which agrees on both sides
- * today.
+ * `ofMarket()` serves all three families: a change to how it spells a market breaks every one of them at once.
  * `tests/Feature/Notifications/MarketPushTopicCaseMismatchTest` pins the agreement, the seller pair, and -- where both repositories are
  * checked out side by side -- the app's own rule read from its source.
  */
@@ -84,6 +79,19 @@ final class StorefrontPushTopics
     public static function customerMarketing(?string $country): ?string
     {
         return self::ofMarket(base: self::CUSTOMER_MARKETING, country: $country);
+    }
+
+    /**
+     * The market a marketing topic speaks for, or null for any other topic. The platform-wide topic is the default market's: a build or a
+     * browser that holds nothing else has only ever been shown that shop.
+     */
+    public static function marketOfCustomerMarketing(string $topic): ?string
+    {
+        if ($topic === self::CUSTOMER_MARKETING) {
+            return StorefrontResolver::fromConfig()->defaultCountry();
+        }
+
+        return preg_match('/^' . self::CUSTOMER_MARKETING . '_([A-Z]{2})$/', $topic, $found) === 1 ? $found[1] : null;
     }
 
     private static function ofMarket(string $base, ?string $country): ?string

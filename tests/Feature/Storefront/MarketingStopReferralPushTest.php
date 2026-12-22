@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Events\CustomerRegisteredViaReferralEvent;
 use App\Models\ReferralCustomer;
+use App\Models\User;
 use App\Services\Notification\NotificationTypeRegistry;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontLifecycle;
@@ -29,7 +30,8 @@ use Tests\Support\StopsAStorefront;
  * are off or while the configuration serves the market.
  *
  * The market asked for is the one the REGISTRATION happened in: `users` carries no `storefront_country`, and both callers of the event are controllers
- * whose request carries the storefront, so the context is bound here the way the middleware binds it ({@see StorefrontContext::serve()}).
+ * whose request carries the storefront. The website's is bound by its middleware, and is bound here the same way ({@see StorefrontContext::serve()});
+ * the app's registration route binds none, so its request is read for the shop it names.
  *
  * Driven through the real event, the real listener and the real push trait, with Firebase and Google's token endpoint faked at the HTTP boundary
  * ({@see FakesThePushService}), so what is asserted is the request that would have left the server.
@@ -117,6 +119,23 @@ class MarketingStopReferralPushTest extends ApiAddressTestCase
         $this->assertSame(0, (int) $referral->registered_notify);
     }
 
+    /** The app registers through a route that binds no storefront, and the shop its header names is the one that is asked. */
+    public function test_a_registration_through_the_app_asks_about_the_shop_the_app_was_in(): void
+    {
+        $this->pause(mode: StorefrontLifecycle::MAINTENANCE);
+        $referral = $this->aCodeUsed();
+        $referrer = User::findOrFail($referral->ref_by);
+        $register = static fn () => event(new CustomerRegisteredViaReferralEvent(referralCustomer: $referral, referredBy: $referrer));
+
+        $this->serveAsHttpRequest(uri: '/api/v1/auth/register', headers: ['X-Storefront' => 'AE']);
+        $register();
+        $this->assertSame([], $this->referralPushesSent(), 'the Emirati shop is paused');
+
+        $this->serveAsHttpRequest(uri: '/api/v1/auth/register', headers: ['X-Storefront' => 'SA']);
+        $register();
+        $this->assertCount(1, $this->referralPushesSent(), 'and the Saudi one sells');
+    }
+
     /** The stop is per market: one storefront paused does not silence the referrals of another. */
     public function test_a_referral_of_a_storefront_that_sells_is_told_while_another_storefront_is_paused(): void
     {
@@ -175,21 +194,28 @@ class MarketingStopReferralPushTest extends ApiAddressTestCase
      */
     private function theCodeIsUsedIn(string $country): ReferralCustomer
     {
+        $referral = $this->aCodeUsed();
+
+        $this->storefrontOf($country)->serve(static fn () => event(new CustomerRegisteredViaReferralEvent(
+            referralCustomer: $referral,
+            referredBy: User::findOrFail($referral->ref_by),
+        )));
+
+        return $referral->refresh();
+    }
+
+    /** Somebody whose code a new customer has used, and who has not been told of it. */
+    private function aCodeUsed(): ReferralCustomer
+    {
         $registration = ++$this->registrations;
         $referrer = $this->makeCustomer(['email' => "referrer-{$registration}@example.test", 'cm_firebase_token' => self::DEVICE]);
         $newCustomer = $this->makeCustomer(['email' => "referred-{$registration}@example.test"]);
-        $referral = ReferralCustomer::unguarded(static fn (): ReferralCustomer => ReferralCustomer::create([
+
+        return ReferralCustomer::unguarded(static fn (): ReferralCustomer => ReferralCustomer::create([
             'user_id' => $newCustomer->id,
             'ref_by' => $referrer->id,
             'registered_notify' => 0,
         ]));
-
-        $this->storefrontOf($country)->serve(static fn () => event(new CustomerRegisteredViaReferralEvent(
-            referralCustomer: $referral,
-            referredBy: $referrer,
-        )));
-
-        return $referral->refresh();
     }
 
     /** The context the middleware would have bound for a request served from this market. */

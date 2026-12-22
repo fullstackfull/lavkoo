@@ -6,6 +6,7 @@ use App\Models\LoginSetup;
 use App\Models\Shop;
 use App\Models\User;
 use App\Services\Storefront\CurrenciesReadForAMarket;
+use App\Services\Notification\BrowserPushTopics;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLegalPages;
@@ -360,25 +361,29 @@ if (!function_exists('getCustomerFromQuery')) {
 
 if (!function_exists('getFCMTopicListToSubscribe')) {
     /**
-     * The topics a browser is subscribed to: the two platform-wide ones, the restock topics of whoever is signed in, and -- while
-     * storefronts are on and the page is being served from a market -- that market's own marketing topic (I1-04).
+     * The topics a browser is subscribed to: the marketing and the maintenance one, and the restock topics of whoever is signed in.
      *
-     * The platform-wide topics stay on the list and are not replaced: they carry what is true of the whole platform, and a broadcast that
-     * names no market still goes to them. The market topic is built by StorefrontPushTopics so that the publisher and the subscriber build
-     * one name in one place; a mismatch between them is silent, which is the worst kind.
+     * While storefronts are on, the marketing one is that of the shop this page is served from and no other (I1-04): the platform-wide
+     * `sixvalley` is then what the default shop's old app builds hold, a browser that already holds it is taken off it, and a page of no
+     * shop, such as a panel's, names none. While marketing needs consent, it is on the list only for a person who may be sent it. Which of
+     * these topics a browser may hold is one rule, asked here and where it joins ({@see BrowserPushTopics}); the names are built by
+     * StorefrontPushTopics, so that the publisher and the subscriber build one name in one place: a mismatch between them is silent, which
+     * is the worst kind.
      */
     function getFCMTopicListToSubscribe(): array
     {
         $topics = ['sixvalley', 'maintenance_mode_start_user_app'];
-        $market = \App\Services\Storefront\StorefrontPushTopics::customerMarketing(
-            country: \App\Services\Storefront\StorefrontContext::current()->country,
-        );
+        $browser = app(BrowserPushTopics::class);
+        $ofThisShop = $browser->ofTheShopBeingServed();
 
-        return array_values(array_unique(array_merge(
-            (session('customer_fcm_topic') ?? []),
-            $topics,
-            $market === null ? [] : [$market],
-        )));
+        return array_values(array_filter(
+            array_unique(array_merge(
+                (session('customer_fcm_topic') ?? []),
+                $topics,
+                $ofThisShop === null ? [] : [$ofThisShop],
+            )),
+            $browser->mayHold(...),
+        ));
     }
 }
 
