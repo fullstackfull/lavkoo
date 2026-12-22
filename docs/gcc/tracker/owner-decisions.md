@@ -1139,7 +1139,7 @@ precisely the one whose amounts it compares to the nearest ten fils.
 was moved. Changing how a payment is accepted is a financial change, and `CLAUDE.md` reserves it. What exists is the
 measurement, the census entry that names the site and the line, and the guard that refuses the list.
 
-**Where this is recorded in the tracker.** `axis-d` `d:812` (the three-decimal criterion), beside the four gateways
+**Where this is recorded in the tracker.** `axis-d` `d:812` (the three-decimal criterion), beside the three gateways
 that still multiply an outbound amount by a hardcoded hundred.
 
 ---

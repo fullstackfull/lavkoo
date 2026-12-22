@@ -450,13 +450,13 @@ return [
             // than trusted. THE ARITHMETIC THAT WILL HANDLE THAT GATEWAY'S AMOUNTS must ALSO be counting the currency in its own places, because while
             // it is counting in hundredths every amount is `round($amount * 100)` whatever the currency -- so a gateway verified here is handed a tenth
             // of the price, which is the one failure this list exists to prevent. Which switch answers depends on the gateway:
-            // `payments.amount_in_the_currencys_minor_unit` for every gateway sent a COUNT OF COINS, and
-            // `payments.myfatoorah_amounts_in_the_currencys_minor_unit` for MyFatoorah, which is sent a DECIMAL amount and shares none of that
-            // arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of those, in one place.
+            // `payments.amount_in_the_currencys_minor_unit` for every gateway sent a COUNT OF COINS, or the same count written as a decimal
+            // (PayTabs, PayPal and Flutterwave), and `payments.myfatoorah_amounts_in_the_currencys_minor_unit` for MyFatoorah, which is sent a
+            // DECIMAL amount and shares none of that arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of
+            // those, in one place.
             //
-            // And the gateway's OWN code must have been moved off its hardcoded hundred. Seven sites still hold one, across four gateways, every one of
-            // them an OUTBOUND amount: Bkash, Paystack, RazorPay and Stripe. (Eight until 2026-12-04: Paystack had a second, unrouted
-            // controller under `app/Packages`, deleted that day because its only substantive difference from the routed one was a defect.)
+            // And the gateway's OWN code must have been moved off its hardcoded hundred. Six sites still hold one, across three gateways, every one of
+            // them an OUTBOUND amount: Bkash, RazorPay and Stripe.
             // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],
@@ -1641,8 +1641,12 @@ return [
         // What it does NOT reach: `App\Services\MyFatoorah\Money` and the MyFatoorah initiation and verification paths that read it.
         // That class decides what a MyFatoorah invoice is created for and whether a captured payment is ACCEPTED, and it has a switch of
         // its own below (`myfatoorah_amounts_in_the_currencys_minor_unit`). The two are deliberately NOT one row: approving a change to
-        // what a customer is charged is not approving a change to what is accepted as payment, and a gateway handed a DECIMAL amount
-        // (MyFatoorah is) shares none of the arithmetic this row governs.
+        // what a customer is charged is not approving a change to what is accepted as payment, and MyFatoorah's DECIMAL amount
+        // shares none of the arithmetic this row governs. PayTabs, PayPal and Flutterwave are handed a decimal as well and do share it:
+        // theirs is the count of coins written in whole units.
+        //
+        // Turn it on while no payment in a three-decimal currency is under way: one that was started before was asked for at the old figure
+        // and would be checked at the new one.
         //
         // A second gate stands in front of this one either way: `App\Services\Storefront\GatewayCurrencyPolicy` lets a three-decimal
         // currency reach only a gateway named in `storefronts.currency.verified_three_decimal_gateways`, which is empty.

@@ -90,6 +90,18 @@ final class CurrencyMinorUnit
             ->toInt();
     }
 
+    /**
+     * The same figure written in whole units of the currency, for a gateway that is handed a decimal rather than a count of coins.
+     *
+     * It is the count of coins divided back and never the stored amount rounded a second way: what a gateway is asked for and what its
+     * confirmation is checked against then come from one figure, so a payment cannot be refused over a rounding only one of the two saw.
+     * While the switch is off that is two places for every currency, which is what these gateways have always been handed.
+     */
+    public static function inWholeUnits(float|int|string|null $amount, ?string $currencyCode): float
+    {
+        return self::of(amount: $amount, currencyCode: $currencyCode) / self::inOneUnitOf($currencyCode);
+    }
+
     /** The places this currency is counted at: its own while the switch is on, two otherwise. */
     public static function places(?string $currencyCode): int
     {

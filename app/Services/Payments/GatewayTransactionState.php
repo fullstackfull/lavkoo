@@ -14,6 +14,9 @@ namespace App\Services\Payments;
  * `merchantReference` is what the gateway says OUR reference for it was -- the payment the money was taken for -- and it is null for a gateway
  * or an endpoint that does not say. Whether an answer may settle a given payment is not decided here but by
  * App\Services\Payments\GatewayReturnVerification, which is the class that holds the payment.
+ *
+ * `said` and `saysTaken` decide nothing. They are for the person who looks into an unknown outcome: the gateway's own word for it, and whether
+ * that word was that it took the money, in an answer that does not say which payment, how much or of what.
  */
 final readonly class GatewayTransactionState
 {
@@ -27,6 +30,8 @@ final readonly class GatewayTransactionState
         public mixed $minorUnits = null,
         public ?string $currency = null,
         public ?string $merchantReference = null,
+        public ?string $said = null,
+        public bool $saysTaken = false,
     ) {
     }
 
@@ -40,9 +45,9 @@ final readonly class GatewayTransactionState
         return new self(outcome: self::REFUSED, reference: $reference, merchantReference: $merchantReference);
     }
 
-    public static function unknown(): self
+    public static function unknown(?string $reference = null, ?string $said = null, bool $saysTaken = false): self
     {
-        return new self(outcome: self::UNKNOWN);
+        return new self(outcome: self::UNKNOWN, reference: $reference, said: $said, saysTaken: $saysTaken);
     }
 
     public function isPaid(): bool

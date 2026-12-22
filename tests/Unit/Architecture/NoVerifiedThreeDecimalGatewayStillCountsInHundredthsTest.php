@@ -19,21 +19,22 @@ use PHPUnit\Framework\TestCase;
  * 1,023 fils, which is 1.023 dinars. `ThreeDecimalGateways` asks whether the shared arithmetic is counting in the currency's own places; it
  * cannot ask whether a particular gateway is using that arithmetic. This test is that half, and it reads text, so it proves nothing about
  * what the code DOES -- {@see \Tests\Feature\Payments\AGatewayIsToldTheAmountInItsCurrencysMinorUnitTest} and
- * {@see \Tests\Feature\MyFatoorah\TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest} are what do that, for the two gateways that have
- * been moved.
+ * {@see \Tests\Feature\MyFatoorah\TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest} are what do that, for the first two gateways that
+ * were moved.
  *
  * **"THE SHARED ARITHMETIC" IS NOT ONE SWITCH FOR EVERY GATEWAY, and that is why the question is asked per gateway.** A gateway sent a
- * COUNT OF COINS reads {@see \App\Services\Payments\CurrencyMinorUnit}; MyFatoorah is sent a DECIMAL amount and reads
- * {@see \App\Services\MyFatoorah\Money}, which has its own switch over the same `StorefrontCurrency::decimalsOf()` authority. Asking
- * the count-of-coins switch about MyFatoorah would answer for code it does not run, and would make approving one gateway's scale cost an
- * approval of another's.
+ * COUNT OF COINS reads {@see \App\Services\Payments\CurrencyMinorUnit}, and so does one that is sent the same count written as a DECIMAL
+ * (PayTabs, PayPal and Flutterwave); MyFatoorah is sent a decimal too and reads {@see \App\Services\MyFatoorah\Money}, which has its own
+ * switch over the same `StorefrontCurrency::decimalsOf()` authority. Asking the count-of-coins switch about MyFatoorah would answer for code
+ * it does not run, and would make approving one gateway's scale cost an approval of another's.
  *
  * **THE SCOPE IS STATED BECAUSE A CENSUS OF ONE DIRECTORY IS NOT A CENSUS OF THE PLATFORM'S GATEWAY MONEY.** An earlier version of this test
  * scanned `app/Http/Controllers/Payment_Methods` alone and reported four gateways at seven sites. Widening it to the whole gateway money
  * surface found two more sites that the controller directory does not hold: a SECOND Paystack controller in `app/Packages`, and the
  * acceptance comparison of MyFatoorah -- a different failure from an undercharge, which is why it is named rather than counted. Both have
  * since left this list by different doors: MyFatoorah's arithmetic moved behind its own switch, and the duplicate controller was deleted.
- * **Seven sites across four gateways remain**, and the surface is still scanned whole, because what made the narrow census wrong was its
+ * The first Paystack controller left it when its confirmation was moved onto {@see \App\Services\Payments\ConcludesAGatewayReturn}.
+ * **Six sites across three gateways remain**, and the surface is still scanned whole, because what made the narrow census wrong was its
  * scope and not its arithmetic.
  *
  * **Stripe is the measured reason the list is a list and not a rule.** Its three-decimal currencies must be sent in the smallest unit
@@ -65,6 +66,26 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
      */
     private const COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT = [
         'paymob_accept' => 'app/Http/Controllers/Payment_Methods/PaymobController.php',
+        'paystack' => 'app/Http/Controllers/Payment_Methods/PaystackController.php',
+    ];
+
+    /**
+     * The gateways that are handed a DECIMAL, and read the shared arithmetic for it all the same.
+     *
+     * A separate const, because the PROOF is different: such a gateway multiplies nothing, so the census below finds no hundred in it whether
+     * it was moved or not, and what it held before was a `round($amount, 2)` or the stored text. What is asserted of it is that the figure it
+     * is asked for is the count of coins written in whole units, that the figure it answers with goes back into coins by the same class, and
+     * that it rounds nothing of its own.
+     *
+     * Being here says that our code counts right, and nothing about the provider. Of the three, `App\Traits\PaymentGatewayTrait` lists a
+     * three-decimal currency for PayTabs alone.
+     *
+     * @var array<string, string> gateway key => the controller file that must read it
+     */
+    private const COUNTS_IN_ITS_CURRENCYS_OWN_COIN_AND_IS_HANDED_A_DECIMAL = [
+        'flutterwave' => 'app/Http/Controllers/Payment_Methods/FlutterwaveV3Controller.php',
+        'paypal' => 'app/Http/Controllers/Payment_Methods/PaypalPaymentController.php',
+        'paytabs' => 'app/Http/Controllers/Payment_Methods/PaytabsController.php',
     ];
 
     /**
@@ -77,15 +98,11 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
      */
     private const STILL_COUNTS_IN_HUNDREDTHS = [
         'bkash' => ['app/Http/Controllers/Payment_Methods/BkashPaymentController.php' => [217, 218]],
-// One Paystack controller since 2026-12-04, and there were two. `app/Packages/PaystackGateway/NewPaystackController.php` held a
-        // hundred of its own at line 71 and was DELETED rather than recorded. That was not tidying: it was the routed controller above with
-        // four differences, and the only substantive one was a DEFECT -- it read `$data['currency']` where the routed one reads
-        // `$data['currency_code']`, the column `payment_requests` actually has, so every payment through it would have taken the `'XOF'`
-        // fallback. XOF has NO minor unit, so its hundred was a 100x OVERCHARGE rather than the undercharge of a tenth this census is about.
-        // `test_the_deleted_second_paystack_controller_has_not_come_back` is the tripwire now, and it asserts both halves.
-        'paystack' => ['app/Http/Controllers/Payment_Methods/PaystackController.php' => [69]],
+        // `paystack` WAS HERE with two controllers. The routed one reads the shared arithmetic now. The other, in `app/Packages/PaystackGateway`,
+        // was a defective copy of it and was DELETED on 2026-12-04 rather than recorded:
+        // `test_the_deleted_second_paystack_controller_has_not_come_back` says why and is the tripwire.
         'razor_pay' => ['app/Http/Controllers/Payment_Methods/RazorPayController.php' => [191, 237]],
-        'stripe' => ['app/Http/Controllers/Payment_Methods/StripePaymentController.php' => [80, 158]],
+        'stripe' => ['app/Http/Controllers/Payment_Methods/StripePaymentController.php' => [81, 159]],
         // `fatoorah` WAS HERE until 2026-12-04, at `app/Services/MyFatoorah/Money.php:49`, and it was never an outbound amount: MyFatoorah is
         // handed a DECIMAL amount, so no undercharge of a tenth was ever possible on that path. What counted in hundredths was the INVOICE
         // AMOUNT and the ACCEPTANCE COMPARISON -- a basket of 10.234 KWD invoiced as 10.230, and both sides of the check converted to whole
@@ -171,11 +188,13 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
     {
         return [
             'the shipped list, which is empty' => [[], []],
-            'the one gateway whose arithmetic was moved' => [['paymob_accept'], []],
+            'the first gateway whose arithmetic was moved' => [['paymob_accept'], []],
             'Stripe, whose own three-decimal rule is not even a thousand' => [['stripe'], ['stripe']],
             'Bkash, right for the taka and wrong for the dinar' => [['bkash'], ['bkash']],
             'RazorPay' => [['razor_pay'], ['razor_pay']],
-            'Paystack, whose one remaining controller still holds a hundred' => [['paystack'], ['paystack']],
+            'Paystack, whose one remaining controller reads the shared arithmetic' => [['paystack'], []],
+            'PayTabs, which is handed a decimal and listed with three such currencies' => [['paytabs'], []],
+            'the other two that are handed a decimal' => [['paypal', 'flutterwave'], []],
             // Not refused here any more, and this is the only entry that changed on 2026-12-04. What this rule asks is whether a gateway's
             // arithmetic was ever moved; MyFatoorah's was. What it does NOT say is that a dinar payment would now go through: at runtime
             // `ThreeDecimalGateways` also asks whether that arithmetic is counting in the currency's own places right now, which for this
@@ -192,16 +211,58 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
             $source = file_get_contents($this->pathOf($file));
 
             $this->assertIsString($source, $file);
+            $reads = preg_match_all('/CurrencyMinorUnit::/', $source);
+            // A gateway that hands its answer over is compared for, and App\Services\Payments\GatewayConfirmations compares in the same arithmetic.
+            $isComparedFor = str_contains($source, 'app(ConcludesAGatewayReturn::class)->pageFor(');
+
             $this->assertGreaterThanOrEqual(
-                2,
-                preg_match_all('/CurrencyMinorUnit::/', $source),
-                "$gateway reads CurrencyMinorUnit fewer than twice in $file: the outbound amount and the confirmation comparison are one "
+                $isComparedFor ? 1 : 2,
+                $reads,
+                "$gateway does not read CurrencyMinorUnit on both halves in $file: the outbound amount and the confirmation comparison are one "
                 . 'rule and a gateway that moved only one of them never settles a dinar payment at all.',
             );
             $this->assertSame(
                 0,
                 preg_match('/\*\s*100\b/', $source),
                 "$gateway is recorded as moved and $file still holds a hardcoded hundred.",
+            );
+        }
+    }
+
+    /**
+     * A gateway handed a decimal is asked for one figure and checked at the same one.
+     *
+     * Read as text, like the rest of this file. That a basket of 10.234 KWD is asked for as 10.234 and that an answer of 10.23 does not settle
+     * it is run in `Tests\Feature\Payments\PaytabsSettlesItsOwnPaymentTest`, in both states of the switch.
+     */
+    public function test_a_gateway_that_is_handed_a_decimal_is_asked_and_checked_in_the_shared_arithmetic(): void
+    {
+        $this->assertStringContainsString(
+            'minorUnits: CurrencyMinorUnit::of(',
+            (string) file_get_contents($this->pathOf('app/Services/Payments/GatewayAnswer.php')),
+            'GatewayAnswer::paidInWholeUnits() is how these gateways turn what they were answered into coins, and it no longer asks CurrencyMinorUnit.',
+        );
+
+        foreach (self::COUNTS_IN_ITS_CURRENCYS_OWN_COIN_AND_IS_HANDED_A_DECIMAL as $gateway => $file) {
+            $source = (string) file_get_contents($this->pathOf($file));
+
+            $this->assertStringContainsString(
+                'CurrencyMinorUnit::inWholeUnits(',
+                $source,
+                "$gateway is recorded as moved, and $file does not take the figure it asks for from CurrencyMinorUnit::inWholeUnits().",
+            );
+            foreach (['->paidInWholeUnits(', 'app(ConcludesAGatewayReturn::class)->pageFor('] as $half) {
+                $this->assertStringContainsString(
+                    $half,
+                    $source,
+                    "$gateway is recorded as moved, and $file does not hand on what the gateway says it took ($half), so nothing compares it with "
+                    . 'the figure it was asked for.',
+                );
+            }
+            $this->assertSame(
+                0,
+                preg_match('/\bround\s*\(/', $source),
+                "$gateway is recorded as moved and $file rounds an amount itself, to a number of places nobody asked the currency for.",
             );
         }
     }
@@ -304,6 +365,7 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
             $key = (string) $gateway;
             if (
                 !array_key_exists($key, self::COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT)
+                && !array_key_exists($key, self::COUNTS_IN_ITS_CURRENCYS_OWN_COIN_AND_IS_HANDED_A_DECIMAL)
                 && !array_key_exists($key, self::COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT_THROUGH_ITS_OWN_CLASS)
             ) {
                 $refused[] = $key;

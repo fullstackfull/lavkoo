@@ -1937,3 +1937,19 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It carries out w
 **What stays open beside it.** The production hosts, accounts and keys of the five other companies (Q-33): each host has to be read in the company's own agreement or portal. An account whose key is replaced by the key of ANOTHER merchant while its payments are unsettled: that edit needs a rule of its own, for this gateway and for Paymob. Nothing was sent to the provider, its sandbox included.
 
 **Proof.** `EveryCallOfAPaymentIsMadeAsTheAccountItIsStampedWithTest`, `TwoMerchantsMayNumberTwoPaymentsAlikeTest`, `ACompanysKeyGoesOnlyToTheHostListedForItsCountryTest`, `ACompanysMoneyIsCountedToItsSmallestCoinTest`, `AStorefrontIsJudgedByTheAccountItsPaymentsGoThroughTest`, `WhatIsLearnedOfOneAccountSaysNothingOfAnotherTest`, `WhatAnInvoiceSaysIsOfTheMarketThatSoldTest`.
+
+### PayTabs, PayPal, Paystack and Flutterwave settle a payment only on their own answer about that payment (`d:614`, D2-11)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. The rule is the one recorded for Paymob (R-071, D2-11) and is applied as written; no setting is added.
+
+**The option taken.** The server asks the provider over its own connection, or checks the provider's signature and then asks. `ConcludesAGatewayReturn` is the one place that decides: the answer is about this payment, at its amount and in its currency, and one transaction settles one payment. The provider's own refusal fails the payment. Any other outcome settles nothing, fails nothing, runs no hook, and leaves one line in the log that names the payment. An amount is asked for in the payment's own currency or the payment is not started: no currency is put in the place of a missing one, and Flutterwave is not asked for a currency outside its list.
+
+**The option refused, and why.** Asking for the same figure in another currency, as Flutterwave's start did: 49.95 riyals are not 49.95 naira, and what is paid in one currency cannot settle a payment in another. Reading an unknown outcome as a refusal: the customer would pay twice.
+
+**What changes in behaviour.** Amounts of up to two decimals are asked for as before. At PayTabs a customer who closes the page is still settled, by its notification. At PayPal the order is read before its money is taken, and a refusal lets the customer pay again. A payment left open at PayPal, Paystack or Flutterwave is settled when the customer opens the return page again; otherwise a person compares it with the provider's dashboard. Failed attempts are counted only on the provider's refusal, so that figure in the analytics goes down.
+
+**How to reverse it.** Revert the change; there is no migration and no switch.
+
+**Before a shop relies on one of the four.** One payment in the provider's test mode: paid, declined, left open. PayTabs' server must reach the shop over HTTPS. A shop that prices in one currency Flutterwave does not list should switch Flutterwave off, and any unsettled payment already sent there in another currency needs a person. The log lines that need a person are `gateway.confirmation_names_another_payment`, `gateway.confirmation_for_another_amount`, `gateway.confirmation_presented_again`, `gateway.payment_taken_by_a_second_transaction`, and `gateway.outcome_not_known` when it is critical. The list of gateways verified for three decimals stays empty.
+
+**Proof.** `PaytabsSettlesItsOwnPaymentTest`, `PaypalSettlesItsOwnPaymentTest`, `PaystackSettlesItsOwnPaymentTest`, `FlutterwaveSettlesItsOwnPaymentTest`, `AGatewaysAnswerConcludesOnlyItsOwnPaymentTest`, `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest`. No provider was called.
