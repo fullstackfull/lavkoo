@@ -320,6 +320,17 @@ there in those words.
 MISSING. What they waited on was *permission for the rehearsal*; now they wait on *the rehearsal's report*, which is a
 different sentence and not a smaller one. The rows are updated to say exactly that.
 
+**Corrected on 2026-12-22, on the owner's instruction of that day that MET keeps its definition of 2026-11-22 and no other.** The
+rehearsal's report is a condition for LISTING A REAL MARKET, which is step 7, and never for a mark: by that definition a behaviour that
+ships switched off is proved by a named test on a named commit. So the paragraph above gives the wrong reason for all six. `e:375` waits on
+nobody: its rule is decided and its test passes (financial decision 11, below). `e:28`, `e:48`, `e:49`, `e:377` and `e:438` stay CODED because
+CODE is missing, and it was measured: a listed market's wallet does not open, a market that is not listed still reads the whole column, and
+no writer opens an account for a customer's first credit. Their rows name it. Nothing else moves: `writes_for` ships empty, and step 7 is
+still a decision of its own.
+
+**And the runbook itself could not be followed as printed**, which was found the same day by walking it: the command that fills the accounts
+checked the database it was given and wrote through the application's own connection. Both are corrected, with the date, in the runbook.
+
 ---
 
 ## 2026-12-20 — GCC-20's write levels: the groundwork is done and NO CLASS WAS NAMED
@@ -675,6 +686,12 @@ act is to turn the setting on. For each of the three, turning it on **changes wh
 shipment is stamped with**. So: the ruling is recorded and binding, the setting stays at its shipped default, and the one-line step
 that adopts it is written out exactly. **Each criterion therefore stays not-MET**, because MET means the behaviour is in force, and
 putting it in force is the part his own rules reserve to him. Saying the criteria moved would be false.
+
+**Corrected on 2026-12-22: the last two sentences contradict the definition of MET of 2026-11-22, which the owner confirmed that day, and
+they do not stand, here or in any record below that keeps a criterion not-MET because its setting ships off.** MET does not mean that a
+behaviour is in force; it means that a named test of the criterion's whole wording passed on a named commit, shipped off or not. What this
+paragraph settles does stand: the rulings bind, every setting stays at its shipped default, and adopting one on the live shop is the owner's
+act. What holds a criterion of these decisions at CODED or MISSING is a test or a piece of code that is missing, and its own row names it.
 
 ### Financial decision 1 — what a loyalty point is worth (E-14, findings LF-1 and LF-2)
 
