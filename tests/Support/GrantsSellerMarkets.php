@@ -526,6 +526,14 @@ trait GrantsSellerMarkets
         ]);
     }
 
+    /** A sale in a market whose money is not the store's own: the earning, and the record of its commission, by which the ledger believes the label. */
+    protected function insertASaleOnTheLedger(int $sellerId, string $currency, float $credit): void
+    {
+        $this->createTheCommissionLedgerTable(fresh: false);
+        $this->recordTheCommissionOf(sellerId: $sellerId, orderId: 0, orderLine: 0, currency: $currency, sale: $credit, commission: 0);
+        $this->insertLedgerEntry(sellerId: $sellerId, currency: $currency, credit: $credit, debit: 0);
+    }
+
     /**
      * The review tables, as production declares them.
      *
@@ -908,6 +916,7 @@ trait GrantsSellerMarkets
     {
         Schema::dropIfExists(SellerMarketScope::TABLE);
         Schema::dropIfExists('vendor_ledger_entries');
+        Schema::dropIfExists('order_item_commissions');
         foreach ([
             'digital_product_authors', 'digital_product_publishing_houses', 'product_seos', 'product_tag', 'tags', 'translations',
             'system_tax_setups', 'product_vat_taxes', 'reviews', 'review_replies', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',

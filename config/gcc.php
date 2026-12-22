@@ -1111,10 +1111,10 @@ return [
         // live one came from the installation dump), so an installation without the column keys its chains by seller and currency alone — and no writer in the application
         // passes a company yet, so on a live ledger the key is the seller and the currency whatever the column holds.
         //
-        // IT IS NOT YET SAFE TO THROW ON A LEDGER THAT ALREADY HOLDS TWO CURRENCIES. A payout is still drawn on the seller's whole withdrawable amount and its reserve names
-        // no currency, so on a two-currency ledger the reserve lands in the base-currency chain and takes that chain's running balance negative by the amount paid out of the
-        // other, which still advertises money that has gone. A payout drawn per chain, or one that refuses while a seller holds more than one, is the owner's decision and the
-        // gate on throwing this where a second currency is already on the ledger (docs/gcc: E-17.2).
+        // IT IS NOT YET SAFE TO THROW ON A LEDGER THAT ALREADY HOLDS TWO CURRENCIES. A payout is still drawn on the seller's whole withdrawable amount and its reserve names a
+        // currency only while the account holds one, so on a two-currency ledger the reserve lands in the base-currency chain and takes that chain's running balance negative by
+        // the amount paid out of the other, which still advertises money that has gone. A payout drawn per chain, or one that refuses while a seller holds more than one, is the
+        // owner's decision and the gate on throwing this where a second currency is already on the ledger (docs/gcc: E-17.2).
         //
         // AND THE REVERSALS ALREADY ON THE LEDGER HAVE TO BE CHECKED BEFORE IT IS THROWN, which needs only the switch and not two currencies: a refund and the commission
         // reversed with it were labelled with the currency of the ORDER's commission snapshot, which is stamped when the order is placed and falls back to the currency the

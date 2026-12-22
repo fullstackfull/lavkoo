@@ -188,16 +188,24 @@ class Analytics
     /**
      * An order was placed. The single most important event in the system: it is what every
      * conversion rate, every attribution figure and every campaign's revenue is computed from.
+     *
+     * @param  ?string  $currency  the currency the order's own record names, or null for an order that names none
      */
-    public function orderPlaced(int $orderId, float $amount, ?int $vendorId = null, ?int $items = null, array $properties = []): void
-    {
+    public function orderPlaced(
+        int $orderId,
+        float $amount,
+        ?int $vendorId = null,
+        ?int $items = null,
+        array $properties = [],
+        ?string $currency = null,
+    ): void {
         $this->recorder->record(new AnalyticsEvent(
             name: AnalyticsEvent::ORDER_PLACED,
             entityType: 'order',
             entityId: (string) $orderId,
             vendorId: $vendorId,
             value: $amount,
-            currency: $this->currency(),
+            currency: $currency ?? $this->currency(),
             quantity: $items,
             properties: $properties,
             // The order id IS the identity: however many times the confirmation page is reloaded,

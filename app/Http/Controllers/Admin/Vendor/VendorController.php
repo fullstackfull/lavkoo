@@ -812,8 +812,10 @@ class VendorController extends BaseController
             if ($request['approved'] == 1) {
                 // A legacy withdraw names no order, so it carries the company of the ledger rows it is mirrored against, and none
                 // while they name more than one. Read before the payout row is written, and inside this transaction, so the company
-                // the entry is filed under is the one the seller's own rows agreed on when the money moved.
+                // the entry is filed under is the one the seller's own rows agreed on when the money moved. The currency is theirs for the same
+                // reason: an account of dinars paid out in riyals held two currencies from then on, and its statement added up no more.
                 $company = $ledger->companyOfSeller(sellerId: $withdraw['seller_id']);
+                $currency = $ledger->currencyOfSeller(sellerId: $withdraw['seller_id']);
 
                 $wallet->withdrawn += $pendingRequest['amount'];
                 $wallet->pending_withdraw -= $pendingRequest['amount'];
@@ -822,17 +824,19 @@ class VendorController extends BaseController
                 // Consolidation bridge: mirror the legacy payout into the vendor ledger so the ledger is the
                 // single record of ALL money that has left, and its withdrawable() accounts for legacy
                 // withdrawals too — closing the double-withdraw gap between the two channels. The legacy
-                // amount is stored in USD; the ledger is in base currency, so convert. Idempotent on the
+                // amount is stored in USD; the ledger is in base currency, so convert, unless the account
+                // is in a currency of its own, whose amounts are stored as they are. Idempotent on the
                 // withdraw-request id (VendorLedger::record dedupes on entry+reference). This can only lower
                 // ledger withdrawable, never raise it, so it can never enable an over-payment.
                 $ledger->record(
                     sellerId: $withdraw['seller_id'],
                     entryType: VendorLedgerEntry::TYPE_PAYOUT,
-                    debit: (float) usdToDefaultCurrency($pendingRequest['amount']),
+                    debit: (float) withinTheCurrencyOf($currency, fn () => usdToDefaultCurrency($pendingRequest['amount'])),
                     status: VendorLedgerEntry::STATUS_PAID,
                     referenceType: 'legacy_withdraw',
                     referenceId: $id,
                     description: 'Legacy withdraw request #' . $id . ' paid',
+                    currency: $currency,
                     legalEntityId: $company,
                 );
             } else {

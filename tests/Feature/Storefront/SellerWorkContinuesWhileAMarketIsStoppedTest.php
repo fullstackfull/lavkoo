@@ -314,7 +314,7 @@ class SellerWorkContinuesWhileAMarketIsStoppedTest extends TestCase
     private function theShopHasEarnedSomethingInEveryMarket(): void
     {
         foreach (['SAR' => 300.0, 'AED' => 200.0, 'KWD' => 100.0] as $currency => $credit) {
-            $this->insertLedgerEntry(sellerId: self::SELLER, currency: $currency, credit: $credit, debit: 0);
+            $this->insertASaleOnTheLedger(sellerId: self::SELLER, currency: $currency, credit: $credit);
         }
     }
 

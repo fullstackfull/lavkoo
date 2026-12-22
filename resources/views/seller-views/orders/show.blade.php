@@ -6,7 +6,7 @@
     use App\Services\SellerCenter\Status;
 
     $isCod = ($order->payment_method ?? '') === 'cash_on_delivery';
-    $currency = $breakdown['currency'] ?? 'SYP';
+    $currency = $breakdown === null ? orderCurrencyCode($order) : (string) $breakdown['currency'];
     $cancelled = in_array($order->order_status, ['canceled', 'failed'], true);
 
     $slaText = \App\Services\SellerCenter\Copy::sla($sla);
@@ -72,9 +72,9 @@
                                         <td>{{ $line->product?->getRawOriginal('name') ?: ('#' . $line->product_id) }}</td>
                                         <td class="sc-code sc-muted">{{ $line->product?->code ?: '—' }}</td>
                                         <td class="sc-cell--num">{{ (int) $line->qty }}</td>
-                                        <td class="sc-cell--num sc-money">{{ number_format((float) $line->price) }}</td>
+                                        <td class="sc-cell--num sc-money">{{ amountInWholeUnits($line->price, $currency) }}</td>
                                         <td class="sc-cell--num sc-money">
-                                            {{ number_format((float) $line->price * (int) $line->qty - (float) $line->discount) }}
+                                            {{ amountInWholeUnits((float) $line->price * (int) $line->qty - (float) $line->discount, $currency) }}
                                         </td>
                                     </tr>
                                 @endforeach
@@ -86,18 +86,18 @@
                         <div style="width:260px" class="sc-stack--tight">
                             <div class="sc-row">
                                 <span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('items_subtotal') }}</span>
-                                <span class="sc-money">{{ number_format((float) $order->orderDetails->sum(fn ($line) => $line->price * $line->qty - $line->discount)) }}</span>
+                                <span class="sc-money">{{ amountInWholeUnits($order->orderDetails->sum(fn ($line) => $line->price * $line->qty - $line->discount), $currency) }}</span>
                             </div>
                             <div class="sc-row">
                                 <span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('shipping_charged') }}</span>
-                                <span class="sc-money">{{ number_format((float) $order->shipping_cost) }}</span>
+                                <span class="sc-money">{{ amountInWholeUnits($order->shipping_cost, $currency) }}</span>
                             </div>
                             @if ((float) $order->discount_amount > 0)
                                 <div class="sc-row">
                                     <span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('discount') }}</span>
                                     {{-- Deductions carry a leading minus and stay text-coloured;
                                          colour in finance is reserved for a status (handoff 06 §4). --}}
-                                    <span class="sc-money">−{{ number_format((float) $order->discount_amount) }}</span>
+                                    <span class="sc-money">−{{ amountInWholeUnits($order->discount_amount, $currency) }}</span>
                                 </div>
                             @endif
                             <div style="height:1px;background:var(--sc-line-soft);margin:2px 0"></div>
@@ -105,7 +105,7 @@
                                 <span style="flex:1 1 auto;font-size:12.5px">
                                     {{ $isCod ? translate('customer_pays_cod') : translate('order_total') }}
                                 </span>
-                                <span class="sc-money" style="font-size:14px">{{ number_format((float) $order->order_amount) }} {{ $currency }}</span>
+                                <span class="sc-money" style="font-size:14px">{{ amountInWholeUnits($order->order_amount, $currency) }} {{ $currency }}</span>
                             </div>
                         </div>
                     </div>
@@ -152,22 +152,22 @@
                         <div class="sc-stack--tight">
                             <div class="sc-row">
                                 <span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('gross') }}</span>
-                                <span class="sc-money">{{ number_format((float) $breakdown['commissionable_amount']) }}</span>
+                                <span class="sc-money">{{ amountInWholeUnits($breakdown['commissionable_amount'], $currency) }}</span>
                             </div>
                             <div class="sc-row">
                                 <span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('commission') }}</span>
-                                <span class="sc-money">−{{ number_format((float) $breakdown['commission_amount']) }}</span>
+                                <span class="sc-money">−{{ amountInWholeUnits($breakdown['commission_amount'], $currency) }}</span>
                             </div>
                             @if ((float) ($breakdown['reversed_amount'] ?? 0) > 0)
                                 <div class="sc-row">
                                     <span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('reversed') }}</span>
-                                    <span class="sc-money">−{{ number_format((float) $breakdown['reversed_amount']) }}</span>
+                                    <span class="sc-money">−{{ amountInWholeUnits($breakdown['reversed_amount'], $currency) }}</span>
                                 </div>
                             @endif
                             <div style="height:1px;background:var(--sc-line-soft);margin:2px 0"></div>
                             <div class="sc-row">
                                 <span style="flex:1 1 auto;font-size:12.5px">{{ translate('net_to_balance') }}</span>
-                                <span class="sc-money" style="font-size:14px">{{ number_format((float) $breakdown['seller_receives']) }}</span>
+                                <span class="sc-money" style="font-size:14px">{{ amountInWholeUnits($breakdown['seller_receives'], $currency) }}</span>
                             </div>
                         </div>
                         {{-- "Not settled yet" is a real answer; a blank where a number belongs is not. --}}

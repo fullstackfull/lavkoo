@@ -52,6 +52,7 @@ use App\Models\DeliverySyriaGovernorateRate;
 use App\Models\DeliverySyriaParcel;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
+use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\Storefront\LedgerOrigin;
@@ -1272,9 +1273,17 @@ class OrderManager
      *
      * The unique key on order_details_id makes this idempotent, so the order transaction retrying
      * on a deadlock or an id collision cannot double-charge commission.
+     *
+     * An order hands every one of its lines the same `$linesOfTheOrder`, so that what is charged on them adds up to what the order itself says (d:146).
      */
-    public static function recordOrderItemCommission(int|string $orderId, int|string $orderDetailsId, $cartItem, $product, float $netLineAmount): void
-    {
+    public static function recordOrderItemCommission(
+        int|string $orderId,
+        int|string $orderDetailsId,
+        $cartItem,
+        $product,
+        float $netLineAmount,
+        ?LinesOfOneOrder $linesOfTheOrder = null,
+    ): void {
         try {
             if (!\Illuminate\Support\Facades\Schema::hasTable('order_item_commissions')) {
                 return;
@@ -1286,27 +1295,35 @@ class OrderManager
             // `products.category_id` is the leaf category; category rules are matched against it.
             $categoryId = $product['category_id'] ?? null;
 
+            // What money this line's three rows are in (D1-06). Read ONCE and handed to the snapshot and to both ledger entries below, so the
+            // commission charged on a line and the earning it is charged against cannot carry two different currencies -- the reason the company
+            // beside it is read once too. Read before the commission is worked out, because it also says how many decimals the amounts keep.
+            //
+            // The order's own record comes FIRST, because a line is not always written while its order's storefront is being served: an order made
+            // when a gateway confirms its payment, and one made by a queue worker, have no storefront settings in force, and the saved record is
+            // the only thing that still knows what the figures are counted in. The snapshot alone asked it, so the ledger called such an order's
+            // dinars riyals. An order that records none is answered as before: the amounts are the line's own, and the setting is the storefront's
+            // while one is served (StorefrontCurrency::override()).
+            //
+            // The viewer's display currency is NOT a fallback here, and that is the change: this row took `session('currency_code')` whenever the
+            // default currency could not be found, which labelled a stored amount with the money the CUSTOMER happened to be browsing in -- the
+            // same defect VendorLedger::baseCurrency() records having fixed on the ledger's side, where a payout reads the code. The ledger
+            // answers null in that case and now so does this row: an unknown currency reads as unknown, and the three rows still agree.
+            $currency = app(OrderStorefrontSnapshot::class)->currencyOfRecord(orderId: $orderId)
+                ?? app(StorefrontCurrency::class)->purchaseCurrencyCode(
+                    picked: Currency::find(getWebConfig(name: 'system_default_currency'))?->code,
+                );
+
             $calculated = app(\App\Services\Marketplace\CommissionEngine::class)->calculate(
                 line: [
                     'product_id' => $cartItem['product_id'] ?? ($product['id'] ?? null),
                     'category_id' => $categoryId,
                     'seller_id' => $sellerId,
                     'seller_is' => $sellerIs,
+                    'currency' => $currency,
                 ],
                 commissionableAmount: $netLineAmount,
-            );
-
-            // What money this line's three rows are in (D1-06). Read ONCE and handed to the snapshot and to both ledger entries below, so the
-            // commission charged on a line and the earning it is charged against cannot carry two different currencies -- the reason the company
-            // beside it is read once too. The amounts are the line's own, and the setting is the storefront's while one is served
-            // (StorefrontCurrency::override()), so a Kuwaiti line is labelled in dinars without this method knowing what a storefront is.
-            //
-            // The viewer's display currency is NOT a fallback here, and that is the change: this row took `session('currency_code')` whenever the
-            // default currency could not be found, which labelled a stored amount with the money the CUSTOMER happened to be browsing in -- the
-            // same defect VendorLedger::baseCurrency() records having fixed on the ledger's side, where a payout reads the code. The ledger
-            // answers null in that case and now so does this row: an unknown currency reads as unknown, and the three rows still agree.
-            $currency = app(StorefrontCurrency::class)->purchaseCurrencyCode(
-                picked: Currency::find(getWebConfig(name: 'system_default_currency'))?->code,
+                order: $linesOfTheOrder,
             );
 
             $snapshot = \App\Models\OrderItemCommission::updateOrCreate(
@@ -1317,20 +1334,7 @@ class OrderManager
                     'seller_id' => $sellerId,
                     'seller_is' => $sellerIs,
                     'commission_rule_id' => $calculated['rule_id'],
-                    // The currency the ORDER's own record says its amounts are in, and then the one answer read once above; never the money the
-                    // viewer happens to be browsing in.
-                    //
-                    // The order's record comes FIRST because a line is not always written while its order's storefront is being served: an edit
-                    // that adds a line, and a queue worker, have no storefront settings in force, and the order's saved record is the only thing
-                    // that still knows what its figures are counted in. `$currency` is the answer for every line written at placement, read once
-                    // and handed to the two ledger entries below as well, so the commission charged on a line and the earning it is charged
-                    // against cannot disagree.
-                    //
-                    // What is NOT here is the old third step, `session('currency_code')`, which labelled a stored amount with the money the
-                    // CUSTOMER was looking at whenever the default currency row could not be found -- the defect VendorLedger::baseCurrency()
-                    // records having fixed on the ledger's side, where a payout reads the code. An unknown currency now reads as unknown on all
-                    // three rows, which is the answer the ledger already gave.
-                    'currency' => app(OrderStorefrontSnapshot::class)->currencyOfRecord(orderId: $orderId) ?? $currency,
+                    'currency' => $currency,
                 ])
             );
 
@@ -1648,6 +1652,8 @@ class OrderManager
         // discount is re-summed from the group each time rather than added to. Silent while the coupon ledger is off.
         CouponRedemption::record($orderId);
 
+        $linesOfTheOrder = app(LinesOfOneOrder::class);
+
         foreach ($savedLines as $savedLine) {
             // Freeze the commission for this line, here, inside the order transaction.
             //
@@ -1664,6 +1670,7 @@ class OrderManager
                 cartItem: $savedLine['cart_item'],
                 product: $savedLine['product'],
                 netLineAmount: $savedLine['net_amount'],
+                linesOfTheOrder: $linesOfTheOrder,
             );
 
             self::addOrderLineTaxDetails(orderId: $orderId, taxConfig: $taxConfig, vendorCart: $vendorCart, savedLine: $savedLine);
@@ -2128,6 +2135,8 @@ class OrderManager
                             'is_guest' => (bool) ($ordersData['is_guest'] ?? false),
                             'shipping_cost' => (float) ($ordersData['shipping_cost'] ?? 0),
                         ], static fn ($value) => $value !== null && $value !== ''),
+                        // An order sold in dinars says so, or the seller's analytics read its 12.831 as riyals and cut it to 12.83.
+                        currency: data_get($order, 'currency_code'),
                     );
 
                     // A paid-on-placement order is a completed payment. Counting only gateway
@@ -3258,13 +3267,14 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         $orderDetails = OrderDetail::where(['id' => $orderDetailsId])->first();
         $order = Order::where(['id' => $orderDetails['order_id']])->with('details')->first();
 
+        // A line stores the discount of all its units, so it comes off once and not once per unit.
         $totalProductPriceWithOutDiscount = 0;
         foreach ($order->details as $key => $details) {
-            $totalProductPriceWithOutDiscount += ($details['price'] - $details->discount) * $details['qty'];
+            $totalProductPriceWithOutDiscount += $details['price'] * $details['qty'] - $details->discount;
         }
         $rate = 0;
         if ($totalProductPriceWithOutDiscount > 0) {
-            $rate = (($orderDetails['price'] - $orderDetails->discount) * $orderDetails['qty'] * 100) / $totalProductPriceWithOutDiscount;
+            $rate = (($orderDetails['price'] * $orderDetails['qty'] - $orderDetails->discount) * 100) / $totalProductPriceWithOutDiscount;
         }
         $orderReferralDiscount = ($order?->refer_and_earn_discount ?? 0);
         return $orderReferralDiscount > 0 ? ($rate * $orderReferralDiscount) / 100 : 0;

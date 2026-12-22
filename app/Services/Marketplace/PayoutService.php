@@ -35,8 +35,20 @@ use Illuminate\Support\Facades\Schema;
  */
 class PayoutService
 {
-    public function __construct(private readonly VendorLedger $ledger, private readonly SensitiveAdminAction $sensitive)
-    {
+    private const REFERENCE_OF_A_RESERVATION = 'payout_reserve';
+
+    private const REFERENCE_OF_A_FAILED_TRANSFER = 'payout_failed';
+
+    private const REFERENCE_OF_A_RELEASE = 'payout_release';
+
+    /** What the entries of a payout say they are: the amount taken off the account, and the same amount given back to it. */
+    public const REFERENCES_OF_A_PAYOUT = [self::REFERENCE_OF_A_RESERVATION, self::REFERENCE_OF_A_FAILED_TRANSFER, self::REFERENCE_OF_A_RELEASE];
+
+    public function __construct(
+        private readonly VendorLedger $ledger,
+        private readonly SensitiveAdminAction $sensitive,
+        private readonly SellerMoney $money,
+    ) {
     }
 
     /**
@@ -50,7 +62,9 @@ class PayoutService
             return ['ok' => false, 'reason' => 'payouts_unavailable'];
         }
 
-        $amount = round($amount, 4);
+        // The money the account is in. An account of two currencies has no one answer, and is drawn on in the store's own as it always was (E-17.2).
+        $accountCurrency = $this->ledger->currencyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs);
+        $amount = $this->money->kept(amount: $amount, currency: $accountCurrency);
         if ($amount <= 0) {
             return ['ok' => false, 'reason' => 'amount_must_be_positive'];
         }
@@ -67,7 +81,7 @@ class PayoutService
             return ['ok' => false, 'reason' => 'kyc_verification_required'];
         }
 
-        return DB::transaction(function () use ($sellerId, $sellerIs, $amount, $method, $methodDetails, $payoutCurrency) {
+        return DB::transaction(function () use ($sellerId, $sellerIs, $amount, $method, $methodDetails, $payoutCurrency, $accountCurrency) {
             // Withdrawable, not the raw available bucket: a payout already in flight is held as a
             // reserved debit, and withdrawable() nets those holds out. Read inside the transaction;
             // the reserve written below is what stops two concurrent requests both passing here.
@@ -84,22 +98,23 @@ class PayoutService
                 entryType: VendorLedgerEntry::TYPE_PAYOUT,
                 debit: $amount,
                 status: VendorLedgerEntry::STATUS_RESERVED,
-                referenceType: 'payout_reserve',
+                referenceType: self::REFERENCE_OF_A_RESERVATION,
                 referenceId: 'pending-' . uniqid(),
                 description: 'Reserved for payout request',
+                currency: $accountCurrency,
                 sellerIs: $sellerIs,
                 // A reserve has no order to read, so it carries the company of the entries it draws on: the one company of this seller's
                 // ledger, and none while the ledger holds more than one, because a reserve made of two companies' money names neither.
                 legalEntityId: $this->ledger->companyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs),
             );
 
-            // Multi-currency: the reserve stays in the ledger base currency (the unit of account); we
+            // Multi-currency: the reserve stays in the currency of the account (the unit of account); we
             // additionally snapshot how much to pay in the seller's chosen currency and the rate used,
             // so the actual bank transfer amount is fixed at request time and the ledger math is untouched.
-            $baseCurrency = $reserve?->currency;
+            $reservedCurrency = $reserve?->currency;
             $conversion = null;
-            if ($payoutCurrency && $baseCurrency && strtoupper($payoutCurrency) !== strtoupper($baseCurrency)) {
-                $conversion = app(ExchangeRateService::class)->convert($amount, $baseCurrency, $payoutCurrency);
+            if ($payoutCurrency && $reservedCurrency && strtoupper($payoutCurrency) !== strtoupper($reservedCurrency)) {
+                $conversion = app(ExchangeRateService::class)->convert($amount, $reservedCurrency, $payoutCurrency);
             }
 
             $request = VendorPayoutRequest::create([
@@ -107,7 +122,7 @@ class PayoutService
                 'seller_id' => $sellerId,
                 'seller_is' => $sellerIs,
                 'amount' => $amount,
-                'currency' => $baseCurrency,
+                'currency' => $reservedCurrency,
                 'payout_currency' => $conversion['to'] ?? null,
                 'payout_amount' => $conversion['amount'] ?? null,
                 'exchange_rate' => $conversion['rate'] ?? null,
@@ -295,9 +310,11 @@ class PayoutService
                     entryType: VendorLedgerEntry::TYPE_MANUAL_ADJUSTMENT,
                     credit: $locked->amount,
                     status: VendorLedgerEntry::STATUS_AVAILABLE,
-                    referenceType: 'payout_failed',
+                    referenceType: self::REFERENCE_OF_A_FAILED_TRANSFER,
                     referenceId: $locked->id,
                     description: 'Transfer failed for payout ' . $locked->reference,
+                    // In the money it was held in, which the request copied from its reservation.
+                    currency: $locked->currency,
                     sellerIs: $locked->seller_is,
                     // Money that never left comes back to the company it was held out of: the reservation's own company, not a fresh lookup.
                     legalEntityId: $this->ledger->companyOfEntry(entryId: $locked->reserve_entry_id),
@@ -392,9 +409,11 @@ class PayoutService
                     entryType: VendorLedgerEntry::TYPE_MANUAL_ADJUSTMENT,
                     credit: $locked->amount,
                     status: VendorLedgerEntry::STATUS_AVAILABLE,
-                    referenceType: 'payout_release',
+                    referenceType: self::REFERENCE_OF_A_RELEASE,
                     referenceId: $locked->id,
                     description: 'Released reservation for ' . $toStatus . ' payout ' . $locked->reference,
+                    // In the money it was held in, which the request copied from its reservation.
+                    currency: $locked->currency,
                     sellerIs: $locked->seller_is,
                     // A released reservation goes back to the company it was held out of: the reservation's own company.
                     legalEntityId: $this->ledger->companyOfEntry(entryId: $locked->reserve_entry_id),

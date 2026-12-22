@@ -82,12 +82,16 @@ class SellerStatementController extends Controller
             $this->statements->statement($sellerId, $filters, perPage: 5000, page: 1)->items()
         );
 
-        return response()->streamDownload(function () use ($rows) {
+        // Only the lines of an account in two currencies say which one they are in, so only its file has the column.
+        $namesTheCurrency = isset($rows[0]['currency_code']);
+
+        return response()->streamDownload(function () use ($rows, $namesTheCurrency) {
             $handle = fopen('php://output', 'w');
             fputcsv($handle, [
                 translate('date'), translate('type'), translate('description'), translate('order'),
                 translate('credit'), translate('debit'), translate('balance'), translate('status'),
                 translate('payout'), translate('settlement'),
+                ...($namesTheCurrency ? [translate('Currency')] : []),
             ]);
 
             foreach ($rows as $row) {
@@ -102,6 +106,7 @@ class SellerStatementController extends Controller
                     $row['status'],
                     $row['payout_reference'],
                     $row['settlement_reference'],
+                    ...($namesTheCurrency ? [$row['currency_code']] : []),
                 ]);
             }
 

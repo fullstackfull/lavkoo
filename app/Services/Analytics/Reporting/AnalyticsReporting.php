@@ -5,6 +5,7 @@ namespace App\Services\Analytics\Reporting;
 use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Marketplace\SellerMarketTotals;
+use App\Services\Marketplace\SellerMoney;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Telemetry\ClientIdentity;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -36,6 +37,7 @@ class AnalyticsReporting
     public function __construct(
         private readonly SellerMarketTotals $totals,
         private readonly VendorLedger $ledger,
+        private readonly SellerMoney $money,
     ) {
     }
 
@@ -720,6 +722,9 @@ class AnalyticsReporting
 
         $money = $this->revenueByCurrency(clone $events);
         $refused = $money['refused_because'];
+        $currency = $refused === null ? ($money['by_currency'][0]['currency_code'] ?? null) : null;
+        // Withheld, not zeroed, where the window's sales were taken in more than one currency: see revenueByCurrency().
+        $revenue = $refused === null ? $this->money->shown(amount: $summary->revenue ?? 0, currency: $currency) : null;
 
         return [
             'state' => ($summary->sessions ?? 0) > 0 ? 'ok' : $this->emptyReason($window),
@@ -729,12 +734,15 @@ class AnalyticsReporting
                 'product_views' => (int) ($summary->product_views ?? 0),
                 'cart_adds' => (int) ($summary->cart_adds ?? 0),
                 'orders' => (int) ($summary->orders ?? 0),
-                // Withheld, not zeroed, where the window's sales were taken in more than one currency: see revenueByCurrency().
-                'revenue' => $refused === null ? round((float) ($summary->revenue ?? 0), 2) : null,
+                'revenue' => $revenue,
             ] + ($refused === null ? [] : [
                 'revenue_by_currency' => $money['by_currency'],
                 'revenue_refused_because' => $refused,
             ]),
+            // What the panel's page prints: the same figures under the code of the currency each is in. The app reads the summary.
+            'earned' => $refused === null
+                ? [(string) $currency => ['revenue' => $revenue]]
+                : array_column($money['by_currency'], null, 'currency_code'),
             'products' => $products->all(),
         ];
     }
@@ -755,11 +763,11 @@ class AnalyticsReporting
      *
      * A value that is not a three-letter code is read as the store's base currency, the same reading `SellerReportService` takes of an
      * order recorded before the storefront snapshot: rows that never recorded a currency do not become a currency of their own and do not,
-     * by themselves, withhold a figure that was always right. **That is also why this refuses nothing on today's data**, and the reason is
-     * a defect of the WRITER, recorded rather than fixed here: `Analytics::currency()` answers
-     * `config('currency_code') ?? getWebConfig(name: 'currency_model')`, and `currency_model` is `single_currency` or `multi_currency` --
-     * the currency MODEL, not a currency code -- so every event of an installation that sets no `currency_code` is stamped with a word
-     * that is no currency. No reader of the column existed before this one, so the mislabelling has cost nothing yet.
+     * by themselves, withhold a figure that was always right. That reading is needed for a defect of the WRITER, recorded rather than fixed
+     * here: `Analytics::currency()` answers `config('currency_code') ?? getWebConfig(name: 'currency_model')`, and `currency_model` is
+     * `single_currency` or `multi_currency` -- the currency MODEL, not a currency code -- so an event of an installation that sets no
+     * `currency_code` is stamped with a word that is no currency. An order that records the currency it was sold in is the exception
+     * (d:146): `Analytics::orderPlaced()` is handed that code, so a dinar sale is counted in dinars and to the fils.
      *
      * @param  QueryBuilder  $events  the vendor's real events of the window
      * @return array{by_currency: list<array<string, mixed>>, combined: array<string, float|int>|null, refused_because: string|null}
@@ -778,7 +786,10 @@ class AnalyticsReporting
 
         foreach ($rows as $row) {
             $code = self::currencyCodeOf($row->currency ?? null, $base);
-            $byCurrency[$code]['revenue'] = round((float) ($byCurrency[$code]['revenue'] ?? 0) + (float) $row->revenue, 2);
+            $byCurrency[$code]['revenue'] = $this->money->shown(
+                amount: ($byCurrency[$code]['revenue'] ?? 0) + (float) $row->revenue,
+                currency: $code,
+            );
         }
 
         ksort($byCurrency);

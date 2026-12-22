@@ -10,6 +10,7 @@ use App\Services\Platform\Policy;
 use App\Models\BusinessSetting;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorSettlement;
+use App\Services\Marketplace\SellerLedgerStatementService;
 use App\Services\Marketplace\SettlementCurrency;
 use App\Services\Marketplace\SettlementEngine;
 use App\Services\Marketplace\VendorLedger;
@@ -39,6 +40,7 @@ class SettlementController extends BaseController
         private readonly VendorLedger $ledger,
         private readonly SettlementCurrency $currency,
         private readonly SecondApproverSettings $guardedSettings,
+        private readonly SellerLedgerStatementService $statements,
     ) {
         // Slice 5 of the staff country scopes (GCC-14c): a settlement is a seller's money across every market -- the vendor ledger is
         // keyed by seller, currency and legal entity and not by market -- and the two platform controls on this page, the separation of
@@ -216,19 +218,23 @@ class SettlementController extends BaseController
         return back();
     }
 
-    /** The vendor's ledger, which is where every figure above comes from. */
+    /** The vendor's ledger, which is where every figure above comes from. Each amount is in the currency of its entry, and no two are added. */
     public function ledger(Request $request, int $sellerId): View
     {
+        $entries = VendorLedgerEntry::query()
+            ->forSeller($sellerId)
+            ->when($request->get('entry_type'), fn ($q) => $q->where('entry_type', $request->get('entry_type')))
+            ->when($request->get('status'), fn ($q) => $q->where('status', $request->get('status')))
+            ->latest('id')
+            ->paginate(30)
+            ->appends($request->all());
+
         return view('admin-views.marketplace.settlements.ledger', [
             'sellerId' => $sellerId,
-            'balances' => $this->ledger->balances($sellerId),
-            'entries' => VendorLedgerEntry::query()
-                ->forSeller($sellerId)
-                ->when($request->get('entry_type'), fn ($q) => $q->where('entry_type', $request->get('entry_type')))
-                ->when($request->get('status'), fn ($q) => $q->where('status', $request->get('status')))
-                ->latest('id')
-                ->paginate(30)
-                ->appends($request->all()),
+            'account' => $this->ledger->account($sellerId),
+            'entries' => $entries,
+            'currencies' => $this->statements->currenciesOf($entries->getCollection()),
+            'ownBalances' => $this->statements->balancesOfTheirOwnCurrency($entries->getCollection()),
         ]);
     }
 

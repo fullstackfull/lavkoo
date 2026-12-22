@@ -2,13 +2,17 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Http\Controllers\Vendor\AnalyticsController;
+use App\Models\Seller;
 use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Marketplace\SellerMarketTotals;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
@@ -112,6 +116,18 @@ class SellerAnalyticsRevenueIsNotAMixedSumTest extends TestCase
         $this->assertArrayNotHasKey('revenue_refused_because', $summary);
     }
 
+    /** A shop that sells only in Kuwait: the third decimal of its sales is money, and two orders of 12.831 and 0.335 came to "13.17" (d:146). */
+    public function test_a_seller_trading_in_dinars_alone_is_given_the_figure_to_the_fils(): void
+    {
+        $this->aSale(amount: 12.831, currency: 'KWD');
+        $this->aSale(amount: 0.335, currency: 'KWD');
+
+        $summary = $this->theAnalytics()->json('summary');
+
+        $this->assertSame(13.166, $summary['revenue']);
+        $this->assertArrayNotHasKey('revenue_refused_because', $summary);
+    }
+
     // ---- two currencies: the sum is refused and each currency keeps its own figure -----------------------------------
 
     public function test_a_seller_trading_in_two_currencies_is_given_no_single_revenue_figure(): void
@@ -141,6 +157,19 @@ class SellerAnalyticsRevenueIsNotAMixedSumTest extends TestCase
                 static fn (array $row): array => ['currency_code' => $row['currency_code'], 'revenue' => (float) $row['revenue']],
                 (array) $this->theAnalytics()->json('summary.revenue_by_currency'),
             ),
+        );
+    }
+
+    /** And its own decimals: a cent in riyals, a fils in dinars. */
+    public function test_each_currency_keeps_its_own_decimals(): void
+    {
+        $this->aSale(amount: 100.555, currency: 'SAR');
+        $this->aSale(amount: 12.831, currency: 'KWD');
+        $this->aSale(amount: 0.335, currency: 'KWD');
+
+        $this->assertSame(
+            [['currency_code' => 'KWD', 'revenue' => 13.166], ['currency_code' => 'SAR', 'revenue' => 100.56]],
+            $this->theAnalytics()->json('summary.revenue_by_currency'),
         );
     }
 
@@ -208,6 +237,37 @@ class SellerAnalyticsRevenueIsNotAMixedSumTest extends TestCase
 
         $this->assertSame(100.0, (float) $summary['revenue']);
         $this->assertSame(1, $summary['orders']);
+    }
+
+    // ---- the same figures on the vendor panel's own page -------------------------------------------------------------
+
+    /**
+     * The page read `summary.revenue` alone, so a window of two currencies was a zero on it, in the store's own money, where the app says why there is no
+     * figure and gives each. It prints the figure of each now, and a window of the store's own money as it was: a bare amount.
+     *
+     * @return iterable<string, array{array<string, float>, string}>
+     */
+    public static function windowsOfTheVendorPanel(): iterable
+    {
+        yield 'riyals' => [['SAR' => 1100.555], '1,100.56'];
+        yield 'dinars' => [['KWD' => 12.831], '12.831 KWD'];
+        yield 'both' => [['SAR' => 1100.555, 'KWD' => 12.831], '12.831 KWD · 1,100.56 SAR'];
+    }
+
+    /** @param array<string, float> $sales */
+    #[DataProvider('windowsOfTheVendorPanel')]
+    public function test_the_vendor_panel_prints_the_figure_of_each_currency(array $sales, string $printed): void
+    {
+        foreach ($sales as $currency => $amount) {
+            $this->aSale(amount: $amount, currency: $currency);
+        }
+        config(['analytics.enabled' => false]);
+        View::getFinder()->prependLocation(base_path('tests/Support/panel-views'));
+        $this->actingAs(Seller::findOrFail(self::SELLER), 'seller');
+
+        $page = app(AnalyticsController::class)->index(request())->render();
+
+        $this->assertStringContainsString('<small>' . translate('revenue') . '</small><span class="k-num">' . $printed . '</span>', $page);
     }
 
     // ---- what the tests build and read -----------------------------------------------------------------------------

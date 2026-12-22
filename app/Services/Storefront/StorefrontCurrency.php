@@ -203,6 +203,15 @@ final class StorefrontCurrency
     }
 
     /**
+     * Runs the callback in one named currency, for amounts that are kept in it and belong to no order: what is on a seller's account. They stand in it as
+     * the amounts of an order stand in the order's, so it is put in force the same way, whatever the switch says and whether or not it may still be sold in.
+     */
+    public function withinCurrency(string $currencyCode, Closure $callback): mixed
+    {
+        return $this->withinOrderCurrency(order: ['currency_code' => $currencyCode, 'currency_rate' => 1], callback: $callback);
+    }
+
+    /**
      * The currency an order's own figures are in, from the order's record, or null when that record cannot be honoured.
      *
      * currency_rate is the rate that turns a stored amount into that currency. Every order recorded so far holds its amounts in its own
@@ -549,6 +558,18 @@ final class StorefrontCurrency
     public function decimalsOf(string $currencyCode): int
     {
         return $this->configuredDecimalsOf($currencyCode) ?? self::DEFAULT_DECIMALS;
+    }
+
+    /**
+     * How many decimals a figure WORKED OUT in a currency keeps: a commission, a line of a statement, a total. The currency's own, and never fewer
+     * than the two the platform has always kept (C-15, d:146).
+     *
+     * `decimalsOf()` says how small the coin of a currency is. This says where a figure may be cut, and the floor is what leaves every figure of a
+     * two-decimal currency the figure it is, whatever the configuration names. A code nobody names answers two.
+     */
+    public function decimalsKeptIn(?string $currencyCode): int
+    {
+        return max(self::DEFAULT_DECIMALS, $this->decimalsOf(trim((string) $currencyCode)));
     }
 
     /** The decimals the configuration names for a currency (ISO 4217 gives the dinar and the rial three), or null where it names none. */

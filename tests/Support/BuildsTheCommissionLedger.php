@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Models\OrderItemCommission;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
@@ -43,5 +44,14 @@ trait BuildsTheCommissionLedger
             $table->decimal('reversed_amount', 24, 4)->default(0);
             $table->timestamps();
         });
+    }
+
+    /** What the checkout records of one sale beside its two ledger entries, which is also what the ledger believes the currency on an entry by. */
+    protected function recordTheCommissionOf(int $sellerId, int $orderId, int $orderLine, ?string $currency, float $sale, float $commission): void
+    {
+        OrderItemCommission::create([
+            'order_id' => $orderId, 'order_details_id' => $orderLine, 'seller_id' => $sellerId, 'seller_is' => 'seller', 'currency' => $currency,
+            'commissionable_amount' => $sale, 'commission_amount' => $commission, 'seller_net_amount' => round($sale - $commission, 4),
+        ]);
     }
 }
