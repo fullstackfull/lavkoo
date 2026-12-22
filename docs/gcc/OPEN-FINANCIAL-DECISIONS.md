@@ -399,8 +399,9 @@ if ($transactionType == 'point_to_wallet' && $currentBalance < 0) {
 }
 ```
 
-It is a reachable state and not a theoretical one: a customer earns points on an order, converts them to wallet money, and the
-order is then refunded. The points are already spent and the refund reclaims them anyway.
+It is a reachable state, by a narrower path than this section said until 2026-12-22. All four refund doors compare the points first
+and refuse the whole refund when the customer holds fewer than it would take back, so the balance goes below zero when points are used
+between that check and the write, or it is a balance older than the check.
 
 The criterion itself was written with the three answers in it -- *"refuse, clamp or allow and report: owner choice"* -- so this
 section is the costing of those three rather than a new question.
@@ -409,8 +410,8 @@ section is the costing of those three rather than a new question.
 
 | | What it means | What it costs |
 |---|---|---|
-| **A. Allow and report** | Today's behaviour, kept on purpose, with the negative balance made visible to an operator rather than left to be discovered. | No money and no points move. But a customer with a negative balance earns nothing from their next orders until it is paid off, which no screen explains to them, and nothing distinguishes a balance that went negative from one that was never earned. |
-| **B. Refuse** | The points row is refused and nothing is written. The refund's **money** is unaffected -- only the points side is refused. | The customer keeps points they were paid for goods they returned, which is a cost to the platform and the one case where it cannot reclaim them. It is also the shape the conversion guard already has, so the code is consistent with itself. The refund's money still moves, so an operator never sees a refund blocked by this. |
+| **A. Allow and report** | Today's behaviour, kept on purpose, with the negative balance made visible to an operator rather than left to be discovered. | No money and no points move. But a customer with a negative balance earns nothing from their next orders until it is paid off, which the website's loyalty page explains to them since 2026-12-22, when the operator's two screens were built as well. |
+| **B. Refuse** | The points row is refused and nothing is written. The refund's **money** is unaffected -- only the points side is refused. | The customer keeps points they were paid for goods they returned, which is a cost to the platform and the one case where it cannot reclaim them. It is also the shape the conversion guard already has, so the code is consistent with itself. This rule leaves the refund's money alone; the check at each refund door, which is older, already refuses the whole refund, money included, when the customer holds fewer points. |
 | **C. Clamp to zero** (recommended) | The refund takes what is there and no more; the balance lands on zero and the row records the debit that was **actually taken**. | The platform reclaims everything it still can, no customer is ever in debt for points, and the ledger still adds up to the balance -- which a negative balance does too, but only if every reader expects one. The cost is that the figure on the points row is no longer the figure the refund asked for, so a reconciliation between a refund and its points has to read the row rather than recompute it. |
 
 ### What is blocked until it is answered
@@ -440,8 +441,8 @@ unrecognised value reads as today's behaviour.
 A refund the customer **can** afford behaves identically under all three, which is asserted rather than assumed, and the
 conversion guard is unreachable from this setting, which is asserted too.
 
-**What is deliberately NOT done, and is part of adopting an option:** the "report" half of option A -- no screen shows an
-operator that a balance is negative -- and nothing restates a balance that is negative already.
+**What is deliberately NOT done, and is part of adopting an option:** nothing restates a balance that is negative already. The "report"
+half of option A is built since 2026-12-22: the operator sees it on the customer page and in a panel of the loyalty report.
 
 ---
 

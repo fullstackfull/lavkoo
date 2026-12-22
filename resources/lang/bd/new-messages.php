@@ -563,4 +563,11 @@ return [
 	'the_apps_only' => 'The apps only',
 	'address_postal_code_invalid' => 'This postal code is not valid for the selected country',
 	'no_exchange_rate_is_recorded_for_this_store' => 'No exchange rate is recorded for this store, so an amount cannot be converted',
+	'customers_with_points_below_zero' => 'যেসব গ্রাহকের পয়েন্ট শূন্যের নিচে',
+	'one_customer_has_a_points_balance_below_zero' => ':count জন গ্রাহকের পয়েন্ট ব্যালেন্স শূন্যের নিচে, :points পয়েন্ট কম।',
+	'n_customers_have_a_points_balance_below_zero' => ':count জন গ্রাহকের পয়েন্ট ব্যালেন্স শূন্যের নিচে, সব মিলিয়ে :points পয়েন্ট কম।',
+	'a_refund_took_back_more_points_than_the_customer_still_had' => 'একটি রিফান্ডে গ্রাহকের কাছে থাকা পয়েন্টের চেয়ে বেশি পয়েন্ট ফেরত নেওয়া হয়েছে। নতুন পয়েন্ট আগে এই ঘাটতি পূরণ করবে।',
+	'one_more_customer_is_below_zero' => 'আরও :count জন গ্রাহকের পয়েন্ট শূন্যের নিচে।',
+	'n_more_customers_are_below_zero' => 'আরও :count জন গ্রাহকের পয়েন্ট শূন্যের নিচে।',
+	'your_points_balance_is_below_zero_because_an_order_was_refunded' => 'আপনার পয়েন্ট ব্যালেন্স শূন্যের নিচে, কারণ একটি অর্ডারের পয়েন্ট ব্যবহার হওয়ার পর সেই অর্ডারটি রিফান্ড করা হয়েছে। আপনার পরের অর্ডারগুলোর পয়েন্ট আগে এই ব্যালেন্স শূন্যে ফিরিয়ে আনবে।',
 ];

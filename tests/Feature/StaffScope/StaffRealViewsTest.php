@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use ReflectionProperty;
 use Tests\Support\BuildsStaffReportWorld;
 use Tests\Support\BuildsStaffScopeWorld;
+use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\StaffProbe\LayoutProbeController;
 use Tests\TestCase;
@@ -64,6 +65,9 @@ class StaffRealViewsTest extends TestCase
 
     /** Holds `pos` only: the same request, refused the order figure by the ROLE rather than by the country. */
     private const EMPLOYEE_WITHOUT_ORDERS = 8;
+
+    /** Holds `people`, which is the module the customer screens ask for. */
+    private const EMPLOYEE_WITH_PEOPLE = 60;
 
     private const MASTER_ADMIN = 1;
 
@@ -494,10 +498,59 @@ class StaffRealViewsTest extends TestCase
      */
     public function test_the_real_customer_list_compiles_for_a_restricted_employee(): void
     {
-        DB::table('admin_roles')->insert(['id' => 60, 'name' => 'People', 'module_access' => json_encode(['people']), 'status' => 1]);
-        DB::table('admins')->insert(['id' => 60, 'name' => 'People', 'email' => 'sixty@example.test', 'admin_role_id' => 60]);
-        $this->signInAsKuwaitEmployee(adminId: 60);
+        $this->thePeopleEmployee();
+        $this->signInAsKuwaitEmployee(adminId: self::EMPLOYEE_WITH_PEOPLE);
 
         $this->get('/admin/customer/list')->assertOk();
+    }
+
+    /**
+     * The points of a customer are one figure for every market together, so a restricted employee is shown neither the figure nor the line
+     * that says why it is below zero: the line alone would tell them the sign of a balance they are not shown.
+     */
+    public function test_the_real_customer_page_tells_a_restricted_employee_nothing_about_points_below_zero(): void
+    {
+        $this->thePeopleEmployee();
+        // The page names the in-house shop beside its orders, and every installation holds that row.
+        DB::table('shops')->insert(['seller_id' => 0, 'author_type' => 'admin', 'name' => 'In-house shop']);
+        DB::table('users')->where('id', 1)->update(['loyalty_point' => -20]);
+        $reason = 'A refund took back more points than the customer still had. New points pay it off first.';
+
+        $this->signInAsKuwaitEmployee(adminId: self::EMPLOYEE_WITH_PEOPLE);
+        $restricted = (string) $this->get('/admin/customer/view/1')->assertOk()->getContent();
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        $master = (string) $this->get('/admin/customer/view/1')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Customer One', $restricted, 'the page itself is theirs to read');
+        $this->assertStringNotContainsString('>-20<', $restricted);
+        $this->assertStringNotContainsString($reason, $restricted);
+        $this->assertStringContainsString('>-20<', $master);
+        $this->assertStringContainsString($reason, $master);
+    }
+
+    /** The same figure on the loyalty report, where it is a panel of names: a restricted employee is shown the report without it. */
+    public function test_the_real_loyalty_report_names_nobody_below_zero_to_a_restricted_employee(): void
+    {
+        $this->thePeopleEmployee();
+        $this->answerNoCustomers();
+        LoyaltyTables::create();
+        DB::table('users')->where('id', 1)->update(['loyalty_point' => -20]);
+
+        $this->signInAsKuwaitEmployee(adminId: self::EMPLOYEE_WITH_PEOPLE);
+        $restricted = (string) $this->get('/admin/customer/loyalty/report')->assertOk()->getContent();
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        $master = (string) $this->get('/admin/customer/loyalty/report')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Loyalty Point Report', $restricted, 'the report itself is theirs to read');
+        foreach (['Customers with points below zero', 'Customer One', '>-20<'] as $toldToTheMasterAdminOnly) {
+            $this->assertStringNotContainsString($toldToTheMasterAdminOnly, $restricted);
+            $this->assertStringContainsString($toldToTheMasterAdminOnly, $master);
+        }
+    }
+
+    private function thePeopleEmployee(): void
+    {
+        DB::table('admin_roles')->insert(['id' => 60, 'name' => 'People', 'module_access' => json_encode(['people']), 'status' => 1]);
+        DB::table('admins')->insert(['id' => self::EMPLOYEE_WITH_PEOPLE, 'name' => 'People', 'email' => 'sixty@example.test', 'admin_role_id' => 60]);
     }
 }

@@ -6583,4 +6583,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'verification_is_not_available_on_this_installation' => 'التحقق من المستندات غير متاح على هذا التثبيت',
 	'Ready_product_upload_is_required!' => 'مطلوب رفع المنتج الجاهز!',
 	'no_exchange_rate_is_recorded_for_this_store' => 'لا يوجد سعر صرف مسجّل لهذا المتجر، فلا يمكن تحويل المبالغ',
+	'customers_with_points_below_zero' => 'عملاء رصيد نقاطهم أقل من الصفر',
+	'one_customer_has_a_points_balance_below_zero' => 'لدى عميل واحد رصيد نقاط أقل من الصفر، بمقدار :points من النقاط.',
+	'n_customers_have_a_points_balance_below_zero' => 'لدى :count من العملاء رصيد نقاط أقل من الصفر، بمجموع :points من النقاط.',
+	'a_refund_took_back_more_points_than_the_customer_still_had' => 'سُحبت من العميل عند استرداد أحد طلباته نقاط أكثر مما بقي لديه، والنقاط الجديدة تسدّد هذا الفرق أولًا.',
+	'one_more_customer_is_below_zero' => 'وهناك عميل واحد آخر رصيده أقل من الصفر.',
+	'n_more_customers_are_below_zero' => 'وهناك :count من العملاء الآخرين رصيدهم أقل من الصفر.',
+	'your_points_balance_is_below_zero_because_an_order_was_refunded' => 'رصيد نقاطك أقل من الصفر لأن مبلغ أحد طلباتك استُرد بعد استخدام نقاطه. النقاط من طلباتك القادمة تعيد الرصيد إلى الصفر أولًا.',
 ];

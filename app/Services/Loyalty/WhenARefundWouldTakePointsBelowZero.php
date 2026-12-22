@@ -13,8 +13,9 @@ namespace App\Services\Loyalty;
  * a customer holding 10 points whose order is refunded for 30 ends on **-20**, and the next order they place starts by
  * paying that off.
  *
- * It is a reachable state and not a theoretical one. A customer earns points on an order, converts them, and the order is
- * then refunded: the points are gone and the refund takes them anyway. Whether that is right is a decision about what the
+ * It is a reachable state. Every refund door compares the points first and refuses the whole refund when the customer holds
+ * fewer, but it does so before the balance lock: points used between that check and the write are taken all the same, and a
+ * balance may be older than the check. Whether that is right is a decision about what the
  * platform is owed by a customer who has already spent what it is reclaiming, which is why the criterion was written with
  * three answers in it and why this class does not pick one:
  *

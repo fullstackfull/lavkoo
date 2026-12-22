@@ -11926,4 +11926,11 @@ return [
 	'The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes' => 'The languages a product is posted in must be a list of language codes',
 	'verification_is_not_available_on_this_installation' => 'Document verification is not available on this installation',
 	'no_exchange_rate_is_recorded_for_this_store' => 'No exchange rate is recorded for this store, so an amount cannot be converted',
+	'customers_with_points_below_zero' => 'Customers with points below zero',
+	'one_customer_has_a_points_balance_below_zero' => ':count customer has a points balance below zero, by :points.',
+	'n_customers_have_a_points_balance_below_zero' => ':count customers have a points balance below zero, by :points in all.',
+	'a_refund_took_back_more_points_than_the_customer_still_had' => 'A refund took back more points than the customer still had. New points pay it off first.',
+	'one_more_customer_is_below_zero' => ':count more customer is below zero.',
+	'n_more_customers_are_below_zero' => ':count more customers are below zero.',
+	'your_points_balance_is_below_zero_because_an_order_was_refunded' => 'Your points balance is below zero because an order was refunded after its points had been used. Points from your next orders bring it back to zero first.',
 ];

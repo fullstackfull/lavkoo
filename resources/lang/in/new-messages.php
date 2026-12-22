@@ -402,4 +402,11 @@ return [
 	'the_apps_only' => 'The apps only',
 	'address_postal_code_invalid' => 'This postal code is not valid for the selected country',
 	'no_exchange_rate_is_recorded_for_this_store' => 'No exchange rate is recorded for this store, so an amount cannot be converted',
+	'customers_with_points_below_zero' => 'शून्य से नीचे पॉइंट वाले ग्राहक',
+	'one_customer_has_a_points_balance_below_zero' => ':count ग्राहक का पॉइंट बैलेंस शून्य से :points पॉइंट नीचे है।',
+	'n_customers_have_a_points_balance_below_zero' => ':count ग्राहकों का पॉइंट बैलेंस शून्य से नीचे है, कुल मिलाकर :points पॉइंट।',
+	'a_refund_took_back_more_points_than_the_customer_still_had' => 'एक रिफंड में ग्राहक के पास बचे पॉइंट से अधिक पॉइंट वापस ले लिए गए। नए पॉइंट पहले इस कमी को पूरा करेंगे।',
+	'one_more_customer_is_below_zero' => ':count और ग्राहक का पॉइंट बैलेंस शून्य से नीचे है।',
+	'n_more_customers_are_below_zero' => ':count और ग्राहकों का पॉइंट बैलेंस शून्य से नीचे है।',
+	'your_points_balance_is_below_zero_because_an_order_was_refunded' => 'आपका पॉइंट बैलेंस शून्य से नीचे है, क्योंकि एक ऑर्डर के पॉइंट इस्तेमाल हो जाने के बाद उस ऑर्डर का रिफंड हुआ। आपके अगले ऑर्डर के पॉइंट पहले इस बैलेंस को वापस शून्य पर लाएँगे।',
 ];

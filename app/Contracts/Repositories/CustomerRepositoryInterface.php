@@ -26,6 +26,15 @@ interface CustomerRepositoryInterface extends RepositoryInterface
      */
     public function getCustomerNameList(object $request, array|object|null $skipIds = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $servedBySeller = null): object;
 
+    /**
+     * The customers whose points are below zero, the furthest below first, at most `$dataLimit` of them. Each row also carries
+     * `customers_below_zero` and `points_below_zero`: how many such customers there are in all, and the sum of their balances.
+     *
+     * @param int $dataLimit
+     * @return Collection
+     */
+    public function getListWithPointsBelowZero(int $dataLimit): Collection;
+
     public function updateWhere(array $params, array $data): bool;
 
     /**

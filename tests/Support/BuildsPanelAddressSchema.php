@@ -34,6 +34,7 @@ trait BuildsPanelAddressSchema
             $table->string('zip')->nullable();
             $table->string('country')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->decimal('loyalty_point', 40, 20)->nullable()->default(0);
             $table->timestamps();
         });
 

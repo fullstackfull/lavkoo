@@ -881,8 +881,8 @@ row records the debit that was actually taken.
 because it is not a rule — it is an unguarded fall-through. Both writers carry the same two lines, which check `point_to_wallet` and let
 `refund_order` fall straight through, so a customer cannot convert points they have not got and CAN be put into debt for them. And the
 state it creates is invisible: a customer with a negative balance earns nothing from their next orders, no screen explains that to them,
-and nothing distinguishes a balance that went negative from one that was never earned. Option A is also not available as described — its
-"report" half does not exist, so adopting it would mean building a screen before it is even the option the register offers. B (refuse the
+and nothing distinguishes a balance that went negative from one that was never earned. (The screens exist since 2026-12-22, see the record
+"Financial decision 5, carried out" below; what refuses A is that it is not a rule, and that stands.) B (refuse the
 points row outright) is refused because it throws away a partial reclaim that costs nothing: where the customer still holds some of the
 points, B lets them keep all of them. C is also the least harmful if wrong, which is rule 3: if C is wrong the platform reclaimed fewer
 points than the refund asked for — a few points in the customer's favour, undone by a manual adjustment — where if A is wrong a customer
@@ -899,10 +899,10 @@ customer cannot both clamp against the same figure. Adopting it also means flipp
 change, and deciding separately what happens to balances that are negative **already** — that last is a write to live balance rows, so
 rule 4: recorded, not done.
 
-**Two things that are NOT blocked by this decision and are named so they are not lost.** Nothing shows an operator that a points balance
-is negative, under any of the three options: under A it is the whole of the "report" half, and under C it is still needed for the
-balances that went negative before C. And no screen tells a customer why they are earning nothing. Both are a screen each, both are
-code this track may write, and neither waits on the ruling.
+**Two things that were NOT blocked by this decision, and are built since 2026-12-22.** The operator is shown that a points balance is
+negative, on the customer page and in a panel of the loyalty report; under C it is still needed for the balances that went negative before
+C. And the website's loyalty page tells the customer why new points are not adding up yet. The record is "Financial decision 5, carried
+out" below.
 
 **How to reverse it.** Set the value back to `allow_as_today`; an unrecognised value also reads as today's behaviour. To take B instead,
 `refuse`.
@@ -1763,3 +1763,45 @@ its order and its surface; all three seller-API sites and both panels delivering
 their usual figure where the store converts; the refund gate at zero and at 75. Teeth, each applied and restored: the question made to
 answer yes always → **6 errors and 4 failures**; the v2 site's null check dropped → 2 red; the admin panel's dropped → 1 red; the refund
 gate ignoring the answer → 1 red; the log line removed → 1 red.
+
+### Financial decision 5, carried out — the two screens it named (E-14)
+
+**This carries out what financial decision 5 already recorded and decides nothing new.** That record named two screens that wait on no
+ruling: one that shows an operator that a points balance is negative, and one that tells a customer why. Both are built. The rule is
+untouched: `clamp_to_zero` is still the option taken, and `gcc.loyalty.when_a_refund_would_take_points_below_zero` still ships as
+`allow_as_today`.
+
+**The option taken.** Three places, all silent unless a balance is below zero:
+
+- The admin customer page says under the points figure that a refund took back more points than the customer still had, and that new points
+  pay it off first.
+- The admin loyalty report has a panel with the number of customers below zero, the points that is in all, and at most ten of them by name,
+  the furthest below first, each with a link to their page, and a line for how many more there are
+  (`App\Services\Loyalty\CustomersWhosePointsAreBelowZero`).
+- The website's loyalty page tells the customer why the balance is below zero and that points from the next orders bring it back to zero
+  first.
+
+An employee restricted to some countries sees neither operator text and nothing is read for them, because the balance is one figure for
+every market. That includes a finance reader who holds the every-country transactions permission.
+
+**The options refused, and why.** A screen of its own: the report already is the place for points, and a panel that is absent when there is
+nobody costs an ordinary shop nothing. An index on `users.loyalty_point`: it would take the panel's statement from 1.0 to 1.5 seconds to
+about 8 ms on 1,000,000 customers, but it alters the largest table, and the page's own customer picker already costs as much. Following the
+report's date and type filters: a balance is how things stand now. A new API field: both API answers already carry the negative number.
+
+**What changes in behaviour.** At zero or above nothing: the three pages are byte for byte what they were. Below zero the three texts
+appear. There is no setting, no migration and no write. It restates no balance that is already below zero, and the customer app says
+nothing yet: it holds the figure already and needs a release.
+
+**A correction this work found.** Decision 5 and OPEN-FINANCIAL-DECISIONS.md call below zero a state the ordinary path reaches: earn points,
+use them, be refunded. All four refund doors (admin panel, vendor panel, seller API v2 and v3) compare the points first and refuse the
+WHOLE refund, money included, when the customer holds fewer than it would take back. That check runs before the balance lock, so below zero
+is reached when points are used between the check and the write, or it is a balance older than the check. Measured through the admin route:
+5 points held and 20 wanted back is refused; 50 points that fall to 5 during the request end at -15.
+
+**One thing to look at before a market is given its own points account.** The backfill of market accounts carries positive balances only, so
+a customer below zero would start that market at 0 while the panel still shows the old figure. No market is listed today.
+
+**How to reverse it.** Remove the include line from `admin-views/customer/loyalty/report.blade.php`, the conditional block from
+`customer-view.blade.php` and the storefront's `user-loyalty.blade.php`, and the service with its repository method and its controller
+argument. No data and no setting is involved.

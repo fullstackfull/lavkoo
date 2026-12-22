@@ -84,6 +84,12 @@
                             <div class="bg-F0FFF3 p-3 rounded-10 h-100">
                                 <h2 class="text-warning mb-2 fw-bold">{{$customer['loyalty_point']}}</h2>
                                 <p class="fs-12 mb-0">{{ translate('Loyalty point') }}</p>
+@if (app(\App\Services\Wallet\MarketBalanceReader::class)->points(customer: $customer) < 0)
+                                <p class="fs-12 mb-0 mt-2 d-flex gap-2">
+                                    <i class="fi fi-sr-info text-warning"></i>
+                                    <span>{{ translate('a_refund_took_back_more_points_than_the_customer_still_had') }}</span>
+                                </p>
+@endif
                             </div>
                         </div>
                         @endunless

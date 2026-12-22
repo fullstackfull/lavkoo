@@ -7832,4 +7832,11 @@ return [
 	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',
 	'offline_payment_method_not_found' => 'Offline payment method not found',
 	'no_exchange_rate_is_recorded_for_this_store' => 'No exchange rate is recorded for this store, so an amount cannot be converted',
+	'customers_with_points_below_zero' => 'Clientes con puntos por debajo de cero',
+	'one_customer_has_a_points_balance_below_zero' => ':count cliente tiene un saldo de puntos por debajo de cero. Puntos que faltan para volver a cero: :points.',
+	'n_customers_have_a_points_balance_below_zero' => ':count clientes tienen un saldo de puntos por debajo de cero. Puntos que faltan en total para volver a cero: :points.',
+	'a_refund_took_back_more_points_than_the_customer_still_had' => 'Un reembolso retiró más puntos de los que le quedaban al cliente. Los puntos nuevos cubren primero esa diferencia.',
+	'one_more_customer_is_below_zero' => 'Hay :count cliente más por debajo de cero.',
+	'n_more_customers_are_below_zero' => 'Hay :count clientes más por debajo de cero.',
+	'your_points_balance_is_below_zero_because_an_order_was_refunded' => 'Tu saldo de puntos está por debajo de cero porque un pedido se reembolsó después de que se usaran sus puntos. Los puntos de tus próximos pedidos lo llevarán primero de vuelta a cero.',
 ];
