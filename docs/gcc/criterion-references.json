@@ -196,6 +196,22 @@
             "m:946": "Every subsystem component of the reuse matrix carries a clas",
             "m:963": "The overlay path is the supported path by which a change rea"
         },
+        "docs/gcc/WHAT-WAITS-ON-A-HUMAN-REVIEWER.md": {
+            "a:737": "Registration and the account page show and store the choices",
+            "e:119": "Each row carries storefront, legal entity and currency (PR 1",
+            "h:483": "The markets each channel serves are data verified against ve",
+            "i:412": "The Arabic wording of the GCC strings is approved by a nativ",
+            "i:590": "Each non-default country has a recorded independent legal re",
+            "i:857": "It is where the people who need it can find it (**THE FIGURE",
+            "k:298": "A native Arabic reader has approved the 11 scan strings, inc",
+            "k:299": "A native Arabic reader has approved the two server messages ",
+            "m:1015": "All of it is audited for SIX markets, not one (None of M2-18",
+            "m:1090": "Each finding names a file, a line and VERIFIED or INFERRED (",
+            "m:311": "Every Arabic string a pull request of lavkoo adds is on a na",
+            "m:451": "The mapping from SEC id to the thing that closed it exists (",
+            "m:453": "The restricted annex is read by someone (The public triage (",
+            "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
         "docs/gcc/tracker/axis-a-six-country-base-and-customer-identity.md": {
             "a:232": "Cart rows derive their market from the product and show only",
             "i:237": "The push payload per order-status key and user type, the adm",

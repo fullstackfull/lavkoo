@@ -97,8 +97,16 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * read per job before it was cited. It is cited by axis-k:318 and axis-k:413, where the proof of the version fix rested until now on
      * the merged tree being byte for byte the tree an earlier branch run went green on. It no longer has to. No conclusion of the 355
      * already held changed between the two collections.
+     *
+     * 366 on 2026-12-22: four added, none removed, and the four are a correction this guard itself forced. axis-m:949 said its
+     * classification gate "has never run on a real event"; it has, four times, on pull request 233's heads. A first draft cited the four
+     * RUNS -- 50925060472, 50925410862, 50931656614, 50932025496 -- and this guard refused them, rightly: three of the four runs were
+     * CANCELLED by the next push, and a cancelled run is not proof of anything. What was measured was one JOB of each run, "The pull
+     * request says which reuse class it works on", and those four job ids (157203030600, 157204604743, 157225525565, 157226873127) are
+     * each recorded `success`. They are what the criterion now cites. No conclusion of the 362 already held changed between the two
+     * collections.
      */
-    private const IDS_COLLECTED = 362;
+    private const IDS_COLLECTED = 366;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

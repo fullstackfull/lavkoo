@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-21 05:32 UTC",
-    "asked_of_github": 362,
-    "ids_cited": 362,
+    "measured": "2026-12-22 00:39 UTC",
+    "asked_of_github": 4,
+    "ids_cited": 366,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -6508,6 +6508,50 @@
             "run": "50713690716",
             "cited_in": [
                 "axis-e-wallets-loyalty-and-financial-records.md"
+            ]
+        },
+        "157203030600": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "The pull request says which reuse class it works on",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50925060472",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "157204604743": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "The pull request says which reuse class it works on",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50925410862",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "157225525565": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "The pull request says which reuse class it works on",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50931656614",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "157226873127": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "The pull request says which reuse class it works on",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "50932025496",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
             ]
         }
     }

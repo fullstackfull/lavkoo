@@ -29,6 +29,7 @@
  * Usage: php docs/gcc/tools/build_blocked_list.php [--check|--closable-by-code]
  *   --check             write nothing, exit 1 when the committed list is not what this would write
  *   --closable-by-code  print the CLOSABLE_BY_CODE table as JSON, for the guard to read exactly
+ *   --of-class=<name>   print the criteria of one class as JSON, for a generator that writes about that class alone
  *   --read-rather-than-matched  print the READ_RATHER_THAN_MATCHED table as JSON, for the same reason
  *   --also-waits-on-an-owner-decision  print the rows whose class is right and whose first dependency is a decision
  *   --emptied-on        print the day a reading emptied that table, or nothing while it still has entries
@@ -690,6 +691,35 @@ if (in_array('--also-waits-on-an-owner-decision', $argv, true)) {
     }
 
     echo json_encode($table, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
+
+    exit(0);
+}
+
+foreach ($argv as $argument) {
+    if (!str_starts_with($argument, '--of-class=')) {
+        continue;
+    }
+
+    // For another generator that writes about ONE of these classes, so that it holds no second copy of the patterns: a copy would be
+    // free to disagree with this file, and the row it then wrote about would be a row this list does not hold. Prints the criteria of
+    // the named class as `axis-file.md:line` => headline, in this list's own order, and exits 1 on a class name that is not declared.
+    $name = substr($argument, strlen('--of-class='));
+
+    if (!array_key_exists($name, CLASSES) && $name !== UNCLASSIFIED) {
+        fwrite(STDERR, "no such class: {$name}\n");
+
+        exit(1);
+    }
+
+    $ofClass = [];
+
+    foreach (unmetCriteria() as $where => $criterion) {
+        if (classOf($where, $criterion) === $name) {
+            $ofClass[$where] = headlineOf($criterion);
+        }
+    }
+
+    echo json_encode($ofClass, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";
 
     exit(0);
 }
