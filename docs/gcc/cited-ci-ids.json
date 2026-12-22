@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-22 05:01 UTC",
-    "asked_of_github": 5,
-    "ids_cited": 371,
+    "measured": "2026-12-22 20:55 UTC",
+    "asked_of_github": 1,
+    "ids_cited": 390,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2331,6 +2331,38 @@
                 }
             ]
         },
+        "51020544869": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "157519484871",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "157519485059",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                }
+            ]
+        },
+        "51138791200": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "157928993359",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "157928993466",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                }
+            ]
+        },
         "131221083251": {
             "conclusion": "failure",
             "kind": "job",
@@ -4131,6 +4163,41 @@
             "head_sha": "98106faa",
             "cited_in": [
                 "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "51020544869": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "510baca6",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md",
+                "axis-h-shipping-and-integrations.md",
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "51138791200": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "9ff06571",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "51149338439": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkooapp",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "dabe4f8a",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
             ]
         },
         "131221083251": {
@@ -6623,6 +6690,185 @@
             "run": "50953227333",
             "cited_in": [
                 "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "157519484728": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md",
+                "axis-h-shipping-and-integrations.md",
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "157519484823": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.2, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-h-shipping-and-integrations.md",
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "157519484833": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.2, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "157519484887": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "157519742265": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Strict-mode storefront tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "157519743867": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Address tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-h-shipping-and-integrations.md"
+            ]
+        },
+        "157519743947": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "157519744359": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Address tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-h-shipping-and-integrations.md"
+            ]
+        },
+        "157519744386": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
+            ]
+        },
+        "157519744433": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51020544869",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
+            ]
+        },
+        "157928993220": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.2, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51138791200",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "157928993559": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51138791200",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "157929746277": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51138791200",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "157965413255": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkooapp",
+            "name": "test-whole-suite (on)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51149338439",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "157965413352": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkooapp",
+            "name": "storefront-header",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51149338439",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "157965413506": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkooapp",
+            "name": "test-whole-suite (off)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51149338439",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
             ]
         }
     }

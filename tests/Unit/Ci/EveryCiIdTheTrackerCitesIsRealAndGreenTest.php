@@ -109,7 +109,11 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
     // 2026-12-22: 366 -> 371. Five ids joined when axis-i:285 was raised to MET on the branch's first SETTLED run: the four green jobs
      // that read its three tests (157297956016, 157297956017, 157297956087, 157297956303) and run 50953227333 itself, whose own
      // conclusion is `failure` and is cited as such, because the two by-design deployment jobs fail on every pull request here.
-     private const IDS_COLLECTED = 371;
+     // 2026-12-22, later: 371 -> 390. Nineteen ids joined and none left when axis-e:375, axis-l:332, axis-h:213, axis-d:382 and axis-d:360
+    // were raised to MET: thirteen jobs of runs 51020544869 and 51138791200 of this repository, three jobs of run 51149338439 of the
+    // customer app, and the three runs themselves. Every one of the sixteen jobs is recorded `success`. The two runs of this repository
+    // are cited beside their jobs and are not proof by themselves: the two by-design deployment jobs make them conclude `failure`.
+    private const IDS_COLLECTED = 390;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

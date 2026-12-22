@@ -123,7 +123,7 @@ const ANSWERED_BY = [
     'd:146' => 'point-worth',
     'd:238' => 'order-edit-return',
     'd:241' => 'order-edit-return',
-    'd:360' => 'guest-secret',
+    // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
     'd:383' => 'pos-marketplace',
     'd:466' => 'bnpl',
     'd:467' => 'bnpl',
@@ -139,7 +139,7 @@ const ANSWERED_BY = [
     'e:351' => 'points-below-zero',
     'e:352' => 'd18',
     'e:353' => 'd18',
-    'e:375' => 'e-01',
+    // `e:375` left on 2026-12-22: financial decision 11 answered it and the row is MET.
     'e:395' => 'd18',
     'e:396' => 'arithmetic-defects',
     'e:397' => 'd18',
@@ -185,7 +185,7 @@ const ANSWERED_BY = [
     'l:329' => 'gcc-20-levels',
     'l:330' => 'gcc-20-levels',
     'l:331' => 'gcc-20-levels',
-    'l:332' => 'gcc-20-levels',
+    // `l:332` left on 2026-12-22: it says what a stop leaves working, which is no act of level 3, and the row is MET.
     'l:333' => 'gcc-20-levels',
     'm:287' => 'hotfix-pull-request',
     'm:310' => 'branch-protection',

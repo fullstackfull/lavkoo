@@ -222,7 +222,7 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *  - `b:214`'s two halves are each built and tested; what the row waits on is proving them against each other end to end on one running
  *    pair, and its own words say why that cannot happen here: 70 of the 166 tables the code names are created by no migration and the
  *    baseline dump is in no ref.
- *  - `d:382` is down to ONE clause in its own words, and the clause is that nothing ran on a device.
+ *  - `d:382` was filed as a device because nothing had run on one. It left on 2026-12-22, raised to MET: its sentence asks for no device.
  *  - `i:660` is a wording question whose measurement is already taken: on the narrow reading the clause is true and proven, on the
  *    literal one it is false AND contradicts a criterion this tracker holds as MET. It is the tenth row of the register's
  *    restatements table.
@@ -257,10 +257,6 @@ const READ_RATHER_THAN_MATCHED = [
     'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
     'd:238' => ['a switch that ships off, or a migration not run', 'the payout ships behind two switches, both off'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
-    'd:382' => [
-        'a device, an app store or a signed build',
-        'STILL CODED, on ONE clause and no longer two: nothing ran on a device',
-    ],
     'g:297' => ["a decision that is the owner's", "WHAT IS LEFT IS NOT CODE: 'large refund' needs the owner's THRESHOLD"],
     'g:341' => [
         'production data, or a schema only the deployed install has',
@@ -331,7 +327,6 @@ const ALSO_WAITS_ON_AN_OWNER_DECISION = [
     'e:28' => "neither of which a run touches: `writes_for` ships EMPTY, and listing a market needs the backfill rehearsed on a disposable copy of the real database, which is the owner's separate authorisation",
     'e:48' => "`writes_for` ships EMPTY, and listing a market needs the backfill rehearsal, which is the owner's separate authorisation. No CI job has read this head yet",
     'e:49' => "listing a market is the owner",
-    'e:375' => "It is a financial decision with three costed options, not a coding task, and no session will choose it",
     'e:438' => "which is the owner's separate authorisation",
     'g:341' => "which is a migration over production secrets and therefore the owner's",
     'j:426' => "the thing to put to the owner is E-07, not a branch",

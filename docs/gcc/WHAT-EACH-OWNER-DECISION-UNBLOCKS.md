@@ -15,11 +15,11 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**96 criteria hang off a decision: 87 filed under the owner class and 9 filed elsewhere while waiting on one first. They are answered by 54 questions, and every one of those is in the register today.**
+**93 criteria hang off a decision: 85 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 53 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
-| 0 | E-01: which balance is the authority, the customer row or the per-market account | 3 |
+| 0 | E-01: which balance is the authority, the customer row or the per-market account | 2 |
 | 0 | The restricted security annex, and an outcome per P0 | 2 |
 | 0 | Branch protection on `main` in all three repositories | 3 |
 | 0 | The seller app's live `seller_app_version_control` value | 1 |
@@ -41,7 +41,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Does a storefront need an identity distinct from its country | 3 |
 | 2 | The canonical phone column, or a suffix scan | 1 |
 | 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 1 |
-| 2 | PERM-05: the per-guest secret on every guest route | 1 |
+| 2 | PERM-05: the per-guest secret on every guest route | 0 |
 | 2 | The shape of an invoice number, and the moment it is issued | 1 |
 | 2 | One role plus a set of countries, or a role per country and company | 3 |
 | 2 | Which actions may not proceed without their audit line | 1 |
@@ -66,14 +66,14 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | Whether a pull request is opened for the hotfix line, the only way its tip gets a run | 1 |
 | 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 1 |
 | 4 | Whether the two verifier passes a container restart lost are written off, or a fresh pass is commissioned | 1 |
-| 3 | GCC-20's write levels: only level 1 can be granted | 6 |
+| 3 | GCC-20's write levels: only level 1 can be granted | 5 |
 | 4 | An operation noon does not publish | 1 |
 | 4 | Read access to `pharmacyksa98`, where the legacy pull requests live (Q-30) | 1 |
 | 4 | Whether the audit branch's documents reach `main` at all | 1 |
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served | 1 |
-| | **total** | **96** |
+| | **total** | **93** |
 
 ## Criteria this page maps to no question — 0
 
@@ -106,12 +106,11 @@ these rows something else has to move as well.
 - `i:184` — the push broadcast has no consent-aware schedule, so one marketing path's next send a withdrawal does not reach
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
 
-## E-01: which balance is the authority, the customer row or the per-market account — 3
+## E-01: which balance is the authority, the customer row or the per-market account — 2
 
 Register section 0.
 
 - `e:350` — REST and web conversions credit the same wallet amount for the same points under multi_currency
-- `e:375` — One reward is one amount on a multi-currency store
 - `j:426` — Points are earned in the storefront the order was placed in, at that storefront's rate
 
 ## The restricted security annex, and an outcome per P0 — 2
@@ -259,12 +258,6 @@ Register section 2.
 Register section 2.
 
 - `b:404` — Old Saudi URLs resolve to the chosen canonical form (301 or stay) with redirect rules per storefront
-
-## PERM-05: the per-guest secret on every guest route — 1
-
-Register section 2.
-
-- `d:360` — A guest order, cart or address cannot be reached by knowing or guessing the guest id
 
 ## The shape of an invoice number, and the moment it is issued — 1
 
@@ -422,7 +415,7 @@ Register section 4.
 
 - `m:1303` — The lost verifiers finished and the checker is in the repository
 
-## GCC-20's write levels: only level 1 can be granted — 6
+## GCC-20's write levels: only level 1 can be granted — 5
 
 Register section 3.
 
@@ -430,7 +423,6 @@ Register section 3.
 - `l:329` — A grant of level 2 or 3 can be made only by console with owner confirmation (today any level but 1 is refused)
 - `l:330` — Level 2 actions (assign a support issue, request a stock review) are scoped by market and capability and audit ...
 - `l:331` — [GCC-20 AC5] A level 3 action (store status switch) needs backend scope check, readiness preflight, status pre ...
-- `l:332` — [GCC-20 AC5] Pausing a store leaves earlier orders, payment webhooks, refunds and support working
 - `l:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large ref ...
 
 ## An operation noon does not publish — 1

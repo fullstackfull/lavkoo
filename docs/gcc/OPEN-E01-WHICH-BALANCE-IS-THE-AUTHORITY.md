@@ -97,7 +97,7 @@ authorised — so these rows now wait on the rehearsal's report rather than on p
 | E-47 | `e:49` converting KW points credits only the KW wallet at the KW exchange rate | CODED | the same |
 | E-352 | `e:377` the reward is credited to the wallet of the market where the order was placed | CODED | the same |
 | E-413 | `e:438` the credit goes to the wallet of the market where it was made | CODED | the same |
-| E-350 | `e:375` one reward is one amount on a multi-currency store | MISSING | **its stated blocker is answered** — it named this very decision — and it now waits on the same two things as the five, plus whether the unlisted path's 10.0-against-2.67 split is accepted as it stands |
+| E-350 | `e:375` one reward is one amount on a multi-currency store | MET, 2026-12-22 | financial decision 11 (`one_figure_for_every_writer`, in force) ended the 10.0-against-2.67 split, and `EveryReferralWriterPaysOneFigureTest` holds every writer to one figure |
 
 ---
 
