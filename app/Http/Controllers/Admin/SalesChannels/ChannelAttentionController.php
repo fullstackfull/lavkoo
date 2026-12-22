@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\SalesChannels;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\ChannelAttentionReview;
 use App\Models\SalesChannelAccount;
 use App\Services\SalesChannels\Attention\AttentionActions;
@@ -51,6 +52,8 @@ class ChannelAttentionController extends Controller
         private readonly AttentionActions $actions,
         private readonly ChannelLabels $labels,
     ) {
+        // G1-12: the list holds the rows of the employee's own channel accounts, and an action is judged by the account its row names.
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View

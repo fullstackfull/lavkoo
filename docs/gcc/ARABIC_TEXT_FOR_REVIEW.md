@@ -869,12 +869,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-244 lines in 2 pull requests.
+279 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 235 | 173 | stacked on 234: who may do what in the panel, whose shop is whose, and the money of a sale |
+| 235 | 208 | stacked on 234: who may do what in the panel, whose shop is whose, and the money of a sale |
 
 ## PR 220
 
@@ -1013,6 +1013,17 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ae/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
 | `resources/lang/ae/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
 | `resources/lang/ae/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
+| `resources/lang/ae/new-messages.php` | `gateway_accounts_of_the_companies` | حسابات الشركات لدى بوابات الدفع |
+| `resources/lang/ae/new-messages.php` | `gateway_accounts_of_the_companies_are_switched_off` | حسابات بوابات الدفع الخاصة بكل شركة متوقفة في هذا النظام. تستقبل كل الدول مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة، ولا يمكن فتح حساب أو تعديله من هنا |
+| `resources/lang/ae/new-messages.php` | `an_account_belongs_to_the_company_of_its_country_and_a_country_with_no_active_account_uses_the_platforms_own` | حساب بوابة الدفع يخص شركة الدولة نفسها. والدولة التي ليس لها حساب نشط هنا تستقبل مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة |
+| `resources/lang/ae/new-messages.php` | `a_new_account_is_switched_off_until_somebody_turns_it_on` | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله |
+| `resources/lang/ae/new-messages.php` | `these_credentials_are_those_of_the_company_of_this_country_so_file_the_account_under_it` | بيانات الاعتماد هذه تخص شركة هذه الدولة، لذلك سجّل الحساب باسمها |
+| `resources/lang/ae/new-messages.php` | `a_gateway_account_belongs_to_the_company_registered_for_its_country` | حساب بوابة الدفع يخص الشركة المسجلة لدولته، ولا يمكن اختيار شركة أخرى |
+| `resources/lang/ae/new-messages.php` | `this_gateway_account_is_filed_under_the_company_of_another_country` | هذا الحساب مسجل باسم شركة دولة أخرى. وإلى أن يُسجل باسم شركة دولته لا يمكن إلا إيقافه |
+| `resources/lang/ae/new-messages.php` | `this_account_was_not_turned_on_because_a_payment_needs_credentials_it_does_not_hold` | لم يتم تشغيل هذا الحساب لأن استقبال أي دفعة يحتاج إلى بيانات اعتماد غير محفوظة فيه بعد |
+| `resources/lang/ae/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
+| `resources/lang/ae/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
+| `resources/lang/ae/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
 | `resources/lang/ks/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
 | `resources/lang/ks/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
 | `resources/lang/ks/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
@@ -1071,6 +1082,19 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ks/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
 | `resources/lang/ks/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
 | `resources/lang/ks/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
+| `resources/lang/ks/new-messages.php` | `gateway_accounts_of_the_companies` | حسابات الشركات لدى بوابات الدفع |
+| `resources/lang/ks/new-messages.php` | `gateway_accounts_of_the_companies_are_switched_off` | حسابات بوابات الدفع الخاصة بكل شركة متوقفة في هذا النظام. تستقبل كل الدول مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة، ولا يمكن فتح حساب أو تعديله من هنا |
+| `resources/lang/ks/new-messages.php` | `an_account_belongs_to_the_company_of_its_country_and_a_country_with_no_active_account_uses_the_platforms_own` | حساب بوابة الدفع يخص شركة الدولة نفسها. والدولة التي ليس لها حساب نشط هنا تستقبل مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة |
+| `resources/lang/ks/new-messages.php` | `a_new_account_is_switched_off_until_somebody_turns_it_on` | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله |
+| `resources/lang/ks/new-messages.php` | `these_credentials_are_those_of_the_company_of_this_country_so_file_the_account_under_it` | بيانات الاعتماد هذه تخص شركة هذه الدولة، لذلك سجّل الحساب باسمها |
+| `resources/lang/ks/new-messages.php` | `a_gateway_account_belongs_to_the_company_registered_for_its_country` | حساب بوابة الدفع يخص الشركة المسجلة لدولته، ولا يمكن اختيار شركة أخرى |
+| `resources/lang/ks/new-messages.php` | `this_gateway_account_is_filed_under_the_company_of_another_country` | هذا الحساب مسجل باسم شركة دولة أخرى. وإلى أن يُسجل باسم شركة دولته لا يمكن إلا إيقافه |
+| `resources/lang/ks/new-messages.php` | `this_account_was_not_turned_on_because_a_payment_needs_credentials_it_does_not_hold` | لم يتم تشغيل هذا الحساب لأن استقبال أي دفعة يحتاج إلى بيانات اعتماد غير محفوظة فيه بعد |
+| `resources/lang/ks/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
+| `resources/lang/ks/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
+| `resources/lang/ks/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
+| `resources/lang/ks/new-messages.php` | `environment` | البيئة |
+| `resources/lang/ks/new-messages.php` | `company` | الشركة |
 | `resources/lang/sa/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
 | `resources/lang/sa/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
 | `resources/lang/sa/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
@@ -1129,6 +1153,17 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
 | `resources/lang/sa/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
 | `resources/lang/sa/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
+| `resources/lang/sa/new-messages.php` | `gateway_accounts_of_the_companies` | حسابات الشركات لدى بوابات الدفع |
+| `resources/lang/sa/new-messages.php` | `gateway_accounts_of_the_companies_are_switched_off` | حسابات بوابات الدفع الخاصة بكل شركة متوقفة في هذا النظام. تستقبل كل الدول مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة، ولا يمكن فتح حساب أو تعديله من هنا |
+| `resources/lang/sa/new-messages.php` | `an_account_belongs_to_the_company_of_its_country_and_a_country_with_no_active_account_uses_the_platforms_own` | حساب بوابة الدفع يخص شركة الدولة نفسها. والدولة التي ليس لها حساب نشط هنا تستقبل مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة |
+| `resources/lang/sa/new-messages.php` | `a_new_account_is_switched_off_until_somebody_turns_it_on` | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله |
+| `resources/lang/sa/new-messages.php` | `these_credentials_are_those_of_the_company_of_this_country_so_file_the_account_under_it` | بيانات الاعتماد هذه تخص شركة هذه الدولة، لذلك سجّل الحساب باسمها |
+| `resources/lang/sa/new-messages.php` | `a_gateway_account_belongs_to_the_company_registered_for_its_country` | حساب بوابة الدفع يخص الشركة المسجلة لدولته، ولا يمكن اختيار شركة أخرى |
+| `resources/lang/sa/new-messages.php` | `this_gateway_account_is_filed_under_the_company_of_another_country` | هذا الحساب مسجل باسم شركة دولة أخرى. وإلى أن يُسجل باسم شركة دولته لا يمكن إلا إيقافه |
+| `resources/lang/sa/new-messages.php` | `this_account_was_not_turned_on_because_a_payment_needs_credentials_it_does_not_hold` | لم يتم تشغيل هذا الحساب لأن استقبال أي دفعة يحتاج إلى بيانات اعتماد غير محفوظة فيه بعد |
+| `resources/lang/sa/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
+| `resources/lang/sa/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
+| `resources/lang/sa/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
 
 ## The Flutter apps
 

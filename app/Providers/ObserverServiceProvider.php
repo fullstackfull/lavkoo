@@ -12,6 +12,7 @@ use App\Models\FlashDeal;
 use App\Models\MostDemanded;
 use App\Models\OfflinePaymentMethod;
 use App\Models\Order;
+use App\Models\PaymentGatewayAccount;
 use App\Models\Product;
 use App\Models\RefundRequest;
 use App\Models\StockClearanceSetup;
@@ -84,7 +85,7 @@ class ObserverServiceProvider extends ServiceProvider
         foreach ([
             Coupon::class, FlashDeal::class, DealOfTheDay::class, FeatureDeal::class,
             Banner::class, MostDemanded::class, StockClearanceSetup::class,
-            OfflinePaymentMethod::class, WithdrawalMethod::class,
+            OfflinePaymentMethod::class, WithdrawalMethod::class, PaymentGatewayAccount::class,
             AdminRole::class, Admin::class,
         ] as $audited) {
             $audited::observe(AuditTrailObserver::class);

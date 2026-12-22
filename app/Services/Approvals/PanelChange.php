@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\AccountOfThePage;
+use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Staff\AdminStepUp;
 use Illuminate\Database\Eloquent\Model;
@@ -30,7 +31,7 @@ final class PanelChange
     /** @var array<string, list<string>> the fields whose VALUE the person who decides may read, by action */
     private const READABLE = [
         'role_change' => ['name', 'modules', 'role_id', 'status', 'email'],
-        'credential_change' => ['gateway', 'mode', 'status', 'channel', 'name', 'country', 'active', 'driver', AccountOfThePage::FIELD],
+        'credential_change' => ['gateway', 'mode', 'status', 'channel', 'name', 'country', 'active', 'driver', AccountOfThePage::FIELD, 'environment', 'label', 'company'],
         'store_switch' => [
             'maintenance_mode', 'all_system', 'user_app', 'user_website', 'vendor_app', 'deliveryman_app', 'vendor_panel', 'maintenance_duration',
             'start_date', 'end_date', 'maintenance_message', 'status', 'vacation_duration_type', 'vacation_start_date', 'vacation_end_date',
@@ -42,6 +43,7 @@ final class PanelChange
     private const SWITCHES = [
         'admin.custom-role.employee-role-status' => 'status',
         self::EMPLOYEE_SWITCH => 'status',
+        'admin.third-party.payment-method.accounts.status' => 'status',
         'admin.business-settings.maintenance-mode' => 'maintenance_mode',
         'admin.business-settings.inhouse-shop-temporary-close' => 'status',
         'admin.business-settings.inhouse-shop-vacation-update' => 'status',
@@ -73,6 +75,9 @@ final class PanelChange
     /** The screens of a carrier's accounts: one country's, which the page names, or the platform-wide one, which belongs to no market. */
     private const CARRIER_ACCOUNTS = 'admin.fulfillment-providers.*';
 
+    /** The page of the companies' own gateway accounts: a new one names its country, and a change is of the account its address names. */
+    private const GATEWAY_ACCOUNTS = 'admin.third-party.payment-method.accounts.*';
+
     private const EMPLOYEE_SWITCH = 'admin.employee.status';
 
     private const EMPLOYEE_SCREENS = 'admin/employee/*';
@@ -80,8 +85,10 @@ final class PanelChange
     /** The most of a change, in bytes as the request keeps it, that a person is asked to read. A role that holds every module there is takes a twentieth. */
     private const MOST_SHOWN = 20000;
 
-    public function __construct(private readonly ChannelAccountCountry $channelCountries)
-    {
+    public function __construct(
+        private readonly ChannelAccountCountry $channelCountries,
+        private readonly GatewayAccountRegistry $gatewayAccounts,
+    ) {
     }
 
     public function of(Request $request, GuardedAction $action): GuardedChange
@@ -301,6 +308,8 @@ final class PanelChange
             $account instanceof SalesChannelAccount => $this->channelCountries->of($account),
             $request->routeIs(self::STEPS_OF_ONE_MARKET) => strtoupper((string) $request->route('country')),
             $request->routeIs(self::MAIL_ACCOUNT_OF_ONE_MARKET) => strtoupper(trim((string) $request->input('country'))),
+            $request->routeIs(self::GATEWAY_ACCOUNTS) => $this->gatewayAccounts->ofRecord(id: (int) $account)?->storefront_country
+                ?? (strtoupper(trim((string) $request->input('country'))) ?: null),
             $request->routeIs(self::CARRIER_ACCOUNTS) => AccountOfThePage::in($request)?->country ?: null,
             default => null,
         };

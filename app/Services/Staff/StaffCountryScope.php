@@ -892,9 +892,11 @@ final class StaffCountryScope
             ->when($onlyIds !== null, static fn ($query) => $query->whereIn('id', (array) $onlyIds))
             ->get();
         $market = app(ChannelAccountCountry::class);
+        // An Odoo connection lives in this table and sells nowhere, so it is its company's country's (G1-12).
+        $companies = app(StaffCompanyScope::class);
 
         return $accounts
-            ->filter(static fn (SalesChannelAccount $account): bool => in_array($market->of($account), $countries, true))
+            ->filter(static fn (SalesChannelAccount $account): bool => in_array($companies->countryOfTheBooks($account) ?? $market->of($account), $countries, true))
             ->map(static fn (SalesChannelAccount $account): int => (int) $account->getKey())
             ->values()
             ->all();

@@ -133,6 +133,13 @@ class GccMigrationsContractTest extends TestCase
             . 'spellings of its cities and when it was last heard from. Two accounts number their items from the same beginning, so the '
             . 'narrow keys would let one overwrite the other. Wide key added BEFORE the narrow one is dropped, each step asks hasIndex() '
             . "first, and the country defaults to '', under which every row that older code writes still collides as it did",
+        '2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php'
+            => 'the same shape, on two tables of the books. It puts legal_entity_id in front of the keys of odoo_account_mappings and '
+            . 'odoo_reconciliations, so two companies whose Odoo servers both number their first company 1 may each map one fact and close one '
+            . 'period (G1-12, g:342) -- which the narrow keys refuse, so the drop cannot be left out of the plan. Each wide key is added BEFORE '
+            . 'its narrow one is dropped and every step asks hasIndex() first, as the entries above do. Code running before the deploy finds a '
+            . 'row by the columns it always asked, which are all still there, and what it creates gets the default 0 and collides on the wide key '
+            . 'as it did on the narrow one. The column is 0 and not NULL for the reason the inventory-pool entry records',
     ];
 
     /**

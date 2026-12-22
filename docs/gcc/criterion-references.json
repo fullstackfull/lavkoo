@@ -423,7 +423,9 @@
             "f:47": "A publish in AE does not clear SA's cached theme, and does n"
         },
         "docs/gcc/tracker/axis-g-admin-panel-and-staff-permissions.md": {
-            "g:297": "A critical admin action (role or module change, staff-scope "
+            "g:297": "A critical admin action (role or module change, staff-scope ",
+            "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
+            "g:342": "A restricted employee reaches only the gateway, channel, pro"
         },
         "docs/gcc/tracker/axis-h-shipping-and-integrations.md": {
             "c:350": "The currency stamped on a provider fulfillment is the order'"
@@ -452,6 +454,7 @@
             "c:350": "The currency stamped on a provider fulfillment is the order'",
             "d:143": "Orders, order lines and money rows store the currency code i",
             "d:466": "A BNPL method is offered only where the storefront's account",
+            "g:342": "A restricted employee reaches only the gateway, channel, pro",
             "m:24": "The ledger gives the CI of each head per job as a dated read",
             "m:308": "A register exists in which the outcome of a review is writte",
             "m:310": "An outcome is recorded where merges are decided (every Reque",

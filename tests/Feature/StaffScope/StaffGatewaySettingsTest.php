@@ -2,8 +2,18 @@
 
 namespace Tests\Feature\StaffScope;
 
+use App\Http\Controllers\Admin\Notification\PushNotificationSettingsController;
 use App\Http\Controllers\Admin\Payment\OfflinePaymentMethodController;
+use App\Http\Controllers\Admin\Settings\FirebaseOTPVerificationController;
+use App\Http\Controllers\Admin\Settings\StorageConnectionSettingsController;
+use App\Http\Controllers\Admin\ThirdParty\GatewayAccountController;
+use App\Http\Controllers\Admin\ThirdParty\GoogleMapAPIController;
+use App\Http\Controllers\Admin\ThirdParty\MailController;
+use App\Http\Controllers\Admin\ThirdParty\MetaAppIntegrationController;
 use App\Http\Controllers\Admin\ThirdParty\PaymentMethodController;
+use App\Http\Controllers\Admin\ThirdParty\SMSModuleController;
+use App\Http\Controllers\Admin\ThirdParty\SocialLoginSettingsController;
+use App\Http\Controllers\Admin\ZenderSettingController;
 use App\Http\Controllers\Payment_Methods\MtnCashPaymentController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Services\Staff\StaffGatewayRoutes;
@@ -11,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Modules\AI\app\Http\Controllers\Admin\AISettingController;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\BuildsStaffScopeWorld;
@@ -33,8 +44,12 @@ use Tests\TestCase;
  * its own reads the platform row. So a write here is a write to every market's merchant account at once, and its gentlest form stops the shop
  * taking money in five countries the employee was never given. A read is no better: the page prints the secret with which somebody else's
  * payment can be accepted. `unavailable` is the same answer slice 6 already gives the MyFatoorah settings screen
- * ({@see \App\Services\Staff\StaffIntegrationRoutes}) and `StaffOrderRoutes` gives a hand-made wallet credit, and it does NOT answer the
- * owner's open question of whether a gateway belongs to a market at all (G1-13): a refusal needs no answer to that, a narrowing would.
+ * ({@see \App\Services\Staff\StaffIntegrationRoutes}) and `StaffOrderRoutes` gives a hand-made wallet credit. What does belong to a country is
+ * the gateway ACCOUNT of its company (docs/gcc/DECISIONS.md), on a page of its own that is judged account by account:
+ * {@see TheGatewayAccountsOfTheCompaniesTest}.
+ *
+ * The SMS providers, Zender, the mail servers, Firebase, the social sign-ins, the storage, the map key, the AI provider and the Meta app are
+ * here for the same reason and behind the same switch: each is one set of credentials for the whole installation.
  *
  * **The first test is the dormancy.** `gcc.staff.gateway_settings.scoped` ships off, and with it off a restricted employee reaches every one
  * of these actions exactly as today -- the rules all read `none`, which is asserted as the registry's answer and then driven through the real
@@ -74,6 +89,49 @@ class StaffGatewaySettingsTest extends TestCase
         'activating the terminal' => ['/admin/third-party/payment-method/mtn-cash/activate', 'POST', MtnCashPaymentController::class, 'activate'],
         'the connection test' => ['/admin/third-party/payment-method/mtn-cash/auth-test', 'GET', MtnCashPaymentController::class, 'authTest'],
         'importing the original keys' => ['/admin/third-party/payment-method/mtn-cash/import-original-keys', 'POST', MtnCashPaymentController::class, 'importOriginalKeys'],
+        'the SMS providers' => ['/admin/third-party/sms-module', 'GET', SMSModuleController::class, 'index'],
+        'writing an SMS provider' => ['/admin/third-party/addon-sms-set', 'PUT', SMSModuleController::class, 'update'],
+        'sending a test SMS' => ['/admin/third-party/send-test-sms', 'POST', SMSModuleController::class, 'sendSMS'],
+        'the Zender settings' => ['/admin/otp/settings', 'GET', ZenderSettingController::class, 'show'],
+        'writing the Zender settings' => ['/admin/zender/settings', 'PUT', ZenderSettingController::class, 'update'],
+        'sending a test through Zender' => ['/admin/zender/test', 'POST', ZenderSettingController::class, 'test'],
+        'switching Zender on or off' => ['/admin/zender/toggle', 'POST', ZenderSettingController::class, 'toggleStatus'],
+        'the mail servers' => ['/admin/third-party/mail', 'GET', MailController::class, 'index'],
+        'writing the mail server' => ['/admin/third-party/mail/update', 'POST', MailController::class, 'update'],
+        'writing the SendGrid account' => ['/admin/third-party/mail/update-sendgrid', 'POST', MailController::class, 'updateSendGrid'],
+        'sending a test e-mail' => ['/admin/third-party/mail/send', 'POST', MailController::class, 'send'],
+        'the Firebase configuration' => ['/admin/third-party/firebase-configuration/setup', 'GET', PushNotificationSettingsController::class, 'getFirebaseConfigurationView'],
+        'writing the Firebase configuration' => ['/admin/third-party/firebase-configuration/setup', 'POST', PushNotificationSettingsController::class, 'getFirebaseConfigurationUpdate'],
+        'the Firebase sign-in' => ['/admin/third-party/firebase-configuration/authentication', 'GET', FirebaseOTPVerificationController::class, 'index'],
+        'writing the Firebase sign-in' => ['/admin/third-party/firebase-configuration/update', 'POST', FirebaseOTPVerificationController::class, 'updateAuthentication'],
+        'checking the Firebase configuration' => ['/admin/third-party/firebase-configuration/firebase-config-validation', 'POST', FirebaseOTPVerificationController::class, 'getConfigValidation'],
+        'the social sign-ins' => ['/admin/third-party/social-login/view', 'GET', SocialLoginSettingsController::class, 'index'],
+        'writing a social sign-in' => ['/admin/third-party/social-login/update/google', 'POST', SocialLoginSettingsController::class, 'update'],
+        'writing the Apple sign-in' => ['/admin/third-party/social-login/update-apple/apple', 'POST', SocialLoginSettingsController::class, 'updateAppleLogin'],
+        'the file storage' => ['/admin/third-party/storage-connection-settings/index', 'GET', StorageConnectionSettingsController::class, 'index'],
+        'choosing the file storage' => ['/admin/third-party/storage-connection-settings/update-storage-type', 'POST', StorageConnectionSettingsController::class, 'updateStorageType'],
+        'writing the storage credentials' => ['/admin/third-party/storage-connection-settings/s3-credential', 'POST', StorageConnectionSettingsController::class, 'updateS3Credential'],
+        'the map key' => ['/admin/third-party/map-api', 'GET', GoogleMapAPIController::class, 'index'],
+        'writing the map key' => ['/admin/third-party/map-api', 'POST', GoogleMapAPIController::class, 'update'],
+        'the AI provider' => ['/admin/third-party/ai-setting', 'GET', AISettingController::class, 'index'],
+        'writing the AI provider' => ['/admin/third-party/ai-setting/store', 'POST', AISettingController::class, 'store'],
+        'the sellers\' AI limits' => ['/admin/third-party/ai-setting/vendors-usage-limits', 'GET', AISettingController::class, 'getVendorUsagesLimitView'],
+        'writing the sellers\' AI limits' => ['/admin/third-party/ai-setting/vendors-usage-limits/update', 'POST', AISettingController::class, 'updateVendorUsagesLimit'],
+        'the customers\' AI limits' => ['/admin/third-party/ai-setting/customers-usage-limits', 'GET', AISettingController::class, 'getCustomerUsagesLimitView'],
+        'writing the customers\' AI limits' => ['/admin/third-party/ai-setting/customers-usage-limits/update', 'POST', AISettingController::class, 'updateCustomerUsagesLimit'],
+        'the Meta app' => ['/admin/meta-app', 'GET', MetaAppIntegrationController::class, 'index'],
+        'writing the Meta app' => ['/admin/meta-app/store', 'POST', MetaAppIntegrationController::class, 'store'],
+    ];
+
+    /** The rules that hold whatever the switch says: the companies' own accounts, and the one action of the shared page that had no rule. */
+    private const STANDING_RULES = [
+        GatewayAccountController::class => [
+            'index' => StaffGatewayRoutes::OWN_ACCOUNTS,
+            'store' => StaffGatewayRoutes::POSTED_COUNTRY,
+            'update' => StaffGatewayRoutes::NAMED_ACCOUNT,
+            'updateStatus' => StaffGatewayRoutes::NAMED_ACCOUNT,
+        ],
+        PaymentMethodController::class => ['UpdateCurrencyRefusal' => StaffGatewayRoutes::UNAVAILABLE],
     ];
 
     protected function setUp(): void
@@ -107,7 +165,7 @@ class StaffGatewaySettingsTest extends TestCase
 
     /* ---------------------------------------------------------------- dormancy */
 
-    /** Off, which is how it ships: every action's rule is `none` -- the registry says nothing belongs to a market. */
+    /** Off, which is how it ships: every rule that waits for the switch is `none`, and the ones that do not wait for it are named here. */
     public function test_with_the_switch_off_every_gateway_action_keeps_the_rule_it_has_always_had(): void
     {
         $this->assertFalse(StaffGatewayRoutes::areScoped(), 'the switch does not ship off');
@@ -115,11 +173,33 @@ class StaffGatewaySettingsTest extends TestCase
         foreach (StaffGatewayRoutes::controllers() as $controller) {
             $rules = StaffGatewayRoutes::rulesOf(controller: $controller);
             $this->assertNotSame([], $rules, $controller . ' is covered by the registry');
-            $this->assertSame(
-                array_fill_keys(array_keys($rules), StaffGatewayRoutes::NONE),
+            $this->assertEquals(
+                (self::STANDING_RULES[$controller] ?? []) + array_fill_keys(array_keys($rules), StaffGatewayRoutes::NONE),
                 $rules,
                 $controller . ' takes a rule while the switch is off',
             );
+        }
+    }
+
+    /**
+     * Whether a payment is refused in a currency its gateway cannot take is one answer for every market, and an employee of one market has never
+     * been able to give it: the action had no rule, which is a refusal. It has a rule now, and the same answer, with the switch on and off.
+     */
+    public function test_the_currency_refusal_of_every_market_is_no_one_markets_to_switch(): void
+    {
+        foreach ([false, true] as $scoped) {
+            config([StaffGatewayRoutes::SWITCH => $scoped]);
+
+            foreach ([self::KUWAITI_STAFF => false, self::UNRESTRICTED_STAFF => true] as $adminId => $reached) {
+                $this->signInAsStaff(adminId: $adminId);
+
+                $this->assertSame($reached, $this->reaches(
+                    uri: '/admin/third-party/payment-method/currency-refusal',
+                    method: 'POST',
+                    controller: PaymentMethodController::class,
+                    action: 'UpdateCurrencyRefusal',
+                ), $adminId . ' with the switch ' . ($scoped ? 'on' : 'off'));
+            }
         }
     }
 
@@ -249,12 +329,39 @@ class StaffGatewaySettingsTest extends TestCase
     }
 
     /** The vocabulary, so a rule nobody understands cannot be written into the registry unnoticed. */
-    public function test_the_registry_knows_only_the_two_rules_it_has(): void
+    public function test_the_registry_knows_only_the_rules_it_has(): void
     {
+        config([StaffGatewayRoutes::SWITCH => true]);
+
+        foreach (StaffGatewayRoutes::controllers() as $controller) {
+            foreach (StaffGatewayRoutes::rulesOf(controller: $controller) as $action => $rule) {
+                $this->assertTrue(StaffGatewayRoutes::isKnown($rule), $controller . '@' . $action . ': ' . $rule);
+            }
+        }
+
         $this->assertTrue(StaffGatewayRoutes::isKnown(StaffGatewayRoutes::NONE));
-        $this->assertTrue(StaffGatewayRoutes::isKnown(StaffGatewayRoutes::UNAVAILABLE));
         $this->assertFalse(StaffGatewayRoutes::isKnown(''));
         $this->assertFalse(StaffGatewayRoutes::isKnown('list'));
+    }
+
+    /**
+     * Every action of a covered screen that a route reaches is driven by one of the cases above or is a standing rule. Without this a screen could be
+     * added to the registry, or an action to a screen, and never be asked anything here.
+     */
+    public function test_every_covered_action_is_driven_above(): void
+    {
+        $driven = [];
+        foreach (self::ACTIONS as [, , $controller, $action]) {
+            $driven[$controller][] = $action;
+        }
+
+        foreach (StaffGatewayRoutes::controllers() as $controller) {
+            $this->assertEqualsCanonicalizing(
+                array_keys(StaffGatewayRoutes::rulesOf(controller: $controller)),
+                [...($driven[$controller] ?? []), ...array_keys(self::STANDING_RULES[$controller] ?? [])],
+                $controller,
+            );
+        }
     }
 
     /**

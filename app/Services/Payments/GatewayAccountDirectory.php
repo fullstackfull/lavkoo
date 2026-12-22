@@ -38,7 +38,9 @@ final class GatewayAccountDirectory
     /**
      * One row per configured account, ordered so the same list reads the same way twice.
      *
-     * @return list<array{id: int, market: string, gateway: string, environment: string, company: ?string, active: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool}>
+     * `company_to_file_under` is the company registered for the account's market, and is given only where the account is filed under another one.
+     *
+     * @return list<array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool}>
      */
     public function rows(?string $gateway = null): array
     {
@@ -95,7 +97,7 @@ final class GatewayAccountDirectory
         return $token === '' ? null : route('payments.account.webhook', ['account' => $token]);
     }
 
-    /** @return array{id: int, market: string, gateway: string, environment: string, company: ?string, active: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool} */
+    /** @return array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool} */
     private function rowOf(PaymentGatewayAccount $account): array
     {
         $held = $this->secrets->namesHeld(account: $account);
@@ -106,6 +108,9 @@ final class GatewayAccountDirectory
             'gateway' => (string) $account->gateway,
             'environment' => (string) $account->environment,
             'company' => $this->companyNameOf(account: $account),
+            'company_id' => $account->legal_entity_id,
+            'company_to_file_under' => $this->companyToFileUnder(account: $account),
+            'label' => $account->label,
             'active' => (bool) $account->status,
             'webhook_url' => $this->webhookUrlOf(account: $account),
             'secrets_held' => array_values(array_diff($held, [GatewayAccountSecrets::WEBHOOK_SECRET])),
@@ -120,5 +125,12 @@ final class GatewayAccountDirectory
             : $this->companies->byId($account->legal_entity_id);
 
         return $entity?->legal_name;
+    }
+
+    private function companyToFileUnder(PaymentGatewayAccount $account): ?int
+    {
+        $own = $this->companies->forCountry((string) $account->storefront_country)?->id;
+
+        return in_array($account->legal_entity_id, [null, $own], true) ? null : $own;
     }
 }

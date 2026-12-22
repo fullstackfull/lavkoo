@@ -80,6 +80,7 @@ use App\Http\Controllers\Admin\Report\RefundTransactionController;
 use App\Http\Controllers\Admin\Settings\DatabaseSettingController;
 use App\Http\Controllers\Admin\Settings\FeaturesSectionController;
 use App\Http\Controllers\Admin\Settings\InvoiceSettingsController;
+use App\Http\Controllers\Admin\ThirdParty\GatewayAccountController;
 use App\Http\Controllers\Admin\ThirdParty\PaymentMethodController;
 use App\Http\Controllers\Admin\Notification\NotificationController;
 use App\Http\Controllers\Admin\Settings\BusinessSettingsController;
@@ -1398,6 +1399,17 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                     // D2-V1: the refusal of a currency a gateway cannot take, which had no screen and so could only be
                     // switched on by a hand-written settings row.
                     Route::post('currency-refusal', 'UpdateCurrencyRefusal')->name('currency-refusal');
+                });
+
+                // D2-08: each company's own account at a gateway. The controller judges every action by the account's country and company, and a
+                // write asks the employee to prove who they are again, as the platform's own gateway credentials above do.
+                Route::group(['prefix' => 'accounts', 'as' => 'accounts.'], function () {
+                    Route::controller(GatewayAccountController::class)->group(function () {
+                        Route::get('/', 'index')->name('index');
+                        Route::post('/', 'store')->name('store')->middleware(['admin_step_up', 'second_approver:credential_change']);
+                        Route::put('{account}', 'update')->name('update')->whereNumber('account')->middleware(['admin_step_up', 'second_approver:credential_change']);
+                        Route::put('{account}/status', 'updateStatus')->name('status')->whereNumber('account')->middleware(['admin_step_up', 'second_approver:credential_change']);
+                    });
                 });
 
                 /*

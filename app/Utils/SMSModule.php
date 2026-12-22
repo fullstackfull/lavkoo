@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\Notification\NotificationProfiles;
+use App\Services\Settings\StoredCredentials;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Twilio\Rest\Client;
@@ -271,6 +272,6 @@ class SMSModule
             return null;
         }
 
-        return (isset($config)) ? json_decode($config->live_values, true) : null;
+        return (isset($config)) ? json_decode(app(StoredCredentials::class)->row(row: $config)->live_values, true) : null;
     }
 }

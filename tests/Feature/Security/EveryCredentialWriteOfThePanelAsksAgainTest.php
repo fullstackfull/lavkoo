@@ -57,6 +57,10 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
         'POST admin/third-party/mail/update' => ['/admin/third-party/mail/update', self::A_MAIL_ACCOUNT],
         'POST admin/third-party/mail/update-sendgrid' => ['/admin/third-party/mail/update-sendgrid', self::A_MAIL_ACCOUNT],
         'POST admin/third-party/map-api' => ['/admin/third-party/map-api', ['map_api_key' => 'placeholder']],
+        'POST admin/third-party/payment-method/accounts' => [
+            '/admin/third-party/payment-method/accounts',
+            ['country' => 'KW', 'gateway' => 'paymob_accept', 'environment' => 'test', 'secrets' => ['secret_key' => 'placeholder']],
+        ],
         'POST admin/third-party/payment-method/mtn-cash/activate' => ['/admin/third-party/payment-method/mtn-cash/activate', []],
         'POST admin/third-party/payment-method/mtn-cash/generate-keys' => ['/admin/third-party/payment-method/mtn-cash/generate-keys', []],
         'POST admin/third-party/payment-method/mtn-cash/import-original-keys' => ['/admin/third-party/payment-method/mtn-cash/import-original-keys', []],
@@ -71,6 +75,8 @@ class EveryCredentialWriteOfThePanelAsksAgainTest extends TestCase
             ['gateway' => 'twilio', 'mode' => 'live', 'status' => 1, 'sid' => 'placeholder', 'messaging_service_sid' => 'placeholder', 'token' => 'placeholder',
                 'from' => 'Shop', 'otp_template' => 'Your code is #OTP#'],
         ],
+        'PUT admin/third-party/payment-method/accounts/{account}' => ['/admin/third-party/payment-method/accounts/1', ['secrets' => ['secret_key' => 'placeholder']]],
+        'PUT admin/third-party/payment-method/accounts/{account}/status' => ['/admin/third-party/payment-method/accounts/1/status', ['status' => 1]],
         'PUT admin/third-party/payment-method/addon-payment-set' => [
             '/admin/third-party/payment-method/addon-payment-set',
             ['gateway' => 'stripe', 'mode' => 'test', 'status' => 1, 'api_key' => 'placeholder', 'published_key' => 'placeholder', 'gateway_title' => 'Stripe'],

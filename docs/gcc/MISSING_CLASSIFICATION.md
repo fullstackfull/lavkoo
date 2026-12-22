@@ -61,7 +61,7 @@ work:
 
 | axis | MISSING | what the re-read found |
 |---|---|---|
-| **G** (admin panel and staff permissions) | 7 | every one owner-blocked, and none of them vaguely: one role per country versus one role plus a set of countries (#74 decision 6); whether a legal-entity scope that selects exactly the same rows as a country scope is worth having while `legal_entities.country` is UNIQUE; which actions may not proceed without a second approver; production secrets (DR-1, DR-2); and the G1-13 answer about whether a gateway belongs to a market |
+| **G** (admin panel and staff permissions) | 7 | every one owner-blocked, and none of them vaguely: one role per country versus one role plus a set of countries (#74 decision 6); whether a legal-entity scope that selects exactly the same rows as a country scope is worth having while `legal_entities.country` is UNIQUE; which actions may not proceed without a second approver; production secrets (DR-1, DR-2); and the G1-13 answer about whether a gateway belongs to a market The encryption and the gateway half of G1-13 were answered and built on 2026-12-22 |
 | **K** (seller Flutter) | 8 | a native Arabic reader (×2, asked on the PR, no answer on record), a device run, the live version-control values nobody has read off production, the owner's choice on staff push tokens, G1-13 again, and two finance decisions about a sale that cannot be sent |
 | **E** (wallets, loyalty, financial records) | 15 | every one inside E-01's reservation — which wallet a market's money lands in, the points rules, the refund behaviour, the conversion rules. Several are refactors (four wallet writers applying one conversion) that are only safe to do once the balance question is answered, which is precisely what the owner reserved |
 

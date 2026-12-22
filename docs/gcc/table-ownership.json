@@ -23,7 +23,7 @@
         "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today.",
         "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates.",
         "A market or selling-company column this programme adds to a table it DOES create is named in that table's `by`, or recorded in `also_owned_by` as an owner axis of its own with the migration that adds it. Neither scan above could see that case: one skips the tables a migration creates, the other reads only the scope.",
-        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Five do, and without them the two scans above are blind to seventeen owner columns on eleven tables.",
+        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Six do, and without them the two scans above are blind to nineteen owner columns on thirteen tables.",
         "A table left in `inherited` says in `why` which question is open about it. The bucket is a record of undecided ownership, and a bare name is not a record: a reader choosing the next table to classify needs to know what makes it hard.",
         "A table whose market is kept in `storefront_entity_visibility` is recorded in `owned_through_the_visibility_mapping`, one entry for every entity type of the mapping, whether or not a migration creates the table. The entry names the entity type in `by`, what a row of the mapping means for it in `a_row_means`, and in `read_through` the model whose every read is narrowed by it. None of them may gain a market column beside the mapping, with one exception that says why: a coupon also carries the market whose money it is typed in.",
         "`enforced_on_a_read` names, for each of the six kinds the plan asks an owner of -- ledgers, coupons, banners, shipping methods, flash deals and theme versions -- the table, and the method that narrows a read to the owner recorded above. A method that is gone, that does not ask about the owner, or that nothing calls fails the guard."
@@ -69,6 +69,14 @@
             ],
             "provider_cities": [
                 "country"
+            ]
+        },
+        "2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php": {
+            "odoo_account_mappings": [
+                "legal_entity_id"
+            ],
+            "odoo_reconciliations": [
+                "legal_entity_id"
             ]
         },
         "2027_02_22_100100_keep_each_accounts_lists_apart.php": {
@@ -745,7 +753,15 @@
         "odoo_account_mappings": {
             "scope": "seller",
             "by": "seller_id with odoo_company_id",
-            "why": "H2-10: the entity that should own the mapping has no column; odoo_company_id is a number in a config, not a legal_entities reference"
+            "why": "A row says which account of an Odoo company one kind of cost goes to, for the platform's own shop or for a seller's. odoo_company_id is a number Odoo gives out and no reference to legal_entities, so whose books they are is an axis of its own.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php",
+                    "why": "Whose books the mapping is of (H2-10, G1-12). Every Odoo server numbers its first company 1, so with two servers one company's approved mapping answered for the other's costs. The company is part of the unique key; 0 means that no company of ours is known, which is the platform-wide connection's row."
+                }
+            ]
         },
         "odoo_posting_queue": {
             "scope": "derived",
@@ -761,11 +777,19 @@
         },
         "odoo_reconciliations": {
             "scope": "seller",
-            "by": "seller_id"
+            "by": "seller_id",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_02_21_151900_add_legal_entity_to_odoo_mappings_and_reconciliations.php",
+                    "why": "Whose books the report compares (H2-10, G1-12). Two companies may close one period under one Odoo number, and the later report replaced the earlier one. The company is part of the unique key; 0 is a report over the whole ledger: the one the platform-wide connection keeps, and every report stored before a company had one of its own."
+                }
+            ]
         },
         "offline_payment_methods": {
             "scope": "inherited",
-            "why": "The methods a customer may pay by outside a gateway, with the fields each asks for. A market has its own banks and its own transfer rules, so a per-market list is likely right -- and D2-08 and G1-13, which decide whose the payment configuration is, are open."
+            "why": "The methods a customer may pay by outside a gateway, with the fields each asks for. A market has its own banks and its own transfer rules, so a per-market list is likely right. A gateway ACCOUNT belongs to its country's company (DECISIONS.md, D2-08); nobody has yet said the same of the ways to pay outside a gateway."
         },
         "offline_payments": {
             "scope": "derived",

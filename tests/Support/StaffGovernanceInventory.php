@@ -43,7 +43,7 @@ final class StaffGovernanceInventory
     /** The slices and open questions that take what is still out. */
     public const SLICES = [
         'slice 6' => 'integrations and costs: sales channels, fulfilment providers and the operational costs',
-        'owner' => 'who may hold a credential of one market, which needs the owner to say whether a gateway is per market at all (G1-13)',
+        'owner' => 'the settings the whole installation shares, which the owner\'s switch gcc.staff.gateway_settings.scoped refuses to an employee of some countries: what belongs to a country is the gateway ACCOUNT of its company, on a screen of its own (docs/gcc/DECISIONS.md)',
     ];
 
     /** @var array<class-string, array{class: string, slice: string|null, reason: string}> */
@@ -98,11 +98,11 @@ final class StaffGovernanceInventory
         ],
         PaymentMethodController::class => [
             'class' => self::OUT, 'slice' => 'owner',
-            'reason' => 'The credentials of every payment gateway, in one global settings row each (`live_values`). A restricted employee with the third-party setup module reads and writes every market\'s. Whether a gateway belongs to a market at all is the owner\'s to say (G1-13); the gateway ACCOUNTS of GCC-06 are the per-market design, and this screen is the legacy global one. D2-08 has since built the REFUSAL, which needs no answer to G1-13 where a narrowing would: `App\\Services\\Staff\\StaffGatewayRoutes` gives every action of this screen the rule `unavailable` and `ScopeGatewaySettingsToStaffCountries` enforces it, behind `gcc.staff.gateway_settings.scoped`. The status here stays `out` because that switch ships OFF, so the screen a restricted employee reaches today is still every market\'s.',
+            'reason' => 'The credentials of every payment gateway, in one global settings row each (`live_values`). A restricted employee with the third-party setup module reads and writes every market\'s. What belongs to a country is the gateway ACCOUNT of its company (docs/gcc/DECISIONS.md), which has a screen of its own judged by the account\'s country and company; this screen is the global one, and nothing on it can be narrowed to a market. So it is REFUSED (D2-08): `App\\Services\\Staff\\StaffGatewayRoutes` gives every action of this screen the rule `unavailable` and `ScopeGatewaySettingsToStaffCountries` enforces it, behind `gcc.staff.gateway_settings.scoped`. The status here stays `out` because that switch ships OFF, so the screen a restricted employee reaches today is still every market\'s.',
         ],
         SMSModuleController::class => [
             'class' => self::OUT, 'slice' => 'owner',
-            'reason' => 'The credentials of every SMS gateway, the same global settings rows, and the same open question.',
+            'reason' => 'The credentials of every SMS gateway, in the same global settings rows. Refused by the same registry behind the same switch, `gcc.staff.gateway_settings.scoped`, and out here for the same reason: the switch ships OFF.',
         ],
     ];
 

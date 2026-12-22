@@ -1067,6 +1067,12 @@
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Payment_Methods') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="payment-methods" aria-label="Pin"></button></div>
                     </a>
+                    @if (app(\App\Services\Payments\GatewayAccountRegistry::class)->isEnabled())
+                        <a class="v2-nav-item {{ Request::is('admin/third-party/payment-method/accounts') ? 'v2-is-active' : '' }}" data-item="gateway-accounts" href="{{ route('admin.third-party.payment-method.accounts.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('gateway_accounts_of_the_companies') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="gateway-accounts" aria-label="Pin"></button></div>
+                        </a>
+                    @endif
                     <a class="v2-nav-item {{ (Request::is('admin/third-party/firebase-configuration/setup') || Request::is('admin/third-party/firebase-configuration/authentication')) ? 'v2-is-active' : '' }}" data-item="firebase" href="{{ route('admin.third-party.firebase-configuration.setup') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Firebase') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="firebase" aria-label="Pin"></button></div>

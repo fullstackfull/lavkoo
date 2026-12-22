@@ -907,9 +907,9 @@ is offered reads every rule exactly as before -- the scope asks the REQUEST, not
 is what every market's prices convert THROUGH -- so there is no row there that belongs to one market and nothing a country scope could
 narrow. Its bulk write is already recorded as one of the three `not yet scoped` routes of `Tests\Support\StaffJobInventory`
 (`POST admin/marketplace/exchange-rates/bulk-update`, G-11's open half), and the answer it waits on is the owner's rather than this slice's:
-it is the question the gateway settings screen waits on too -- whether money set up once for the whole installation may be changed by an
-employee who works with one market (G1-13). Narrowing it would mean deciding that a currency belongs to a market, which no table says and no
-criterion asks for.
+whether money set up once for the whole installation may be changed by an employee who works with one market. For the payment gateways that
+is answered: the shared settings are refused and each country's own account is narrowed (`StaffGatewayRoutes`). Narrowing the rates would
+mean deciding that a currency belongs to a market, which no table says and no criterion asks for.
 
 ## What slice 6 enforces (the integrations and the operational costs)
 
@@ -917,7 +917,7 @@ The sales channels, the fulfilment providers, the payment-gateway monitor, Odoo 
 `ScopeIntegrationsToStaffCountries` is registered by the constructors of the sales-channel, provider, gateway and cost controllers and, for
 Odoo, by its route group in `routes/admin/odoo-accounting.php` -- after the sign-in check and the module permission of the route -- and two
 registries hold the rules. `App\Services\Staff\StaffIntegrationRoutes` holds
-the rule of each of their 109 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+the rule of each of their 115 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
 
 **The channel taxonomy map (H2-08, H2-09, H2-10).** What our categories, brands and product types are called on a channel is recorded per
 market, so a row is judged by the market it names: `store` by the posted market and `forget` by the market of the row it names, read from
@@ -926,11 +926,16 @@ means it decides what every market's listings are sent as -- so it resolves to n
 restricted employee, the reading a routing rule that names neither a product nor a country already gets. The LIST is not narrowed, like the
 routing rules list beside it: a mapping is nobody's personal data, and the writes are what this scope is here for.
 
-**Odoo (G1-12).** The cost ledger's settled figures go to ONE Odoo instance: one connection, one chart of accounts, one posting outbox, one
-reconciliation. None of it can be told apart by market -- there is no per-market connection to narrow to -- so every one of its sixteen
-actions is `unavailable` and a restricted employee is REFUSED them, exactly as the payment-gateway monitor already answers. An unrestricted
-employee reaches every Odoo screen as before. Until round 10 these routes were in no staff route map and carried no scope middleware at
-all, so an employee of one market reached the platform's Odoo connection, its API key form and its posting outbox.
+**Odoo (G1-12).** The cost ledger's settled figures go to a set of books, a set of books belongs to a company, and a company sells in one
+country. So each of the sixteen actions is judged by the company the request names (`entity`, and `legal_entity_id` on the connection form)
+or, for a mapping and a queued entry, by the company the ROW names. An employee of a country works with the books of that country's company;
+another company's, the platform-wide connection and a row that names no company answer 404. A page that names no company opens on the
+employee's own books, and what changes something has to name the company. The three lists are narrowed by one model scope
+(`StaffCountryCompanyRowScope`). An unrestricted employee reaches every Odoo screen as before.
+
+**What waits for a person, the channel logs and Delivery Syria.** The rows and the counts of the attention page, and each action on a row, are
+judged by the channel account or the company the row names; a row that names neither is shown to unrestricted employees only. The calls and
+events of the channels are narrowed by their account. The Delivery Syria settings are one account for the installation and are REFUSED.
 A route of one of them without a rule is
 REFUSED to a restricted employee, so an action added to one of these screens is unreachable to such an employee until somebody decides what
 market it belongs to.
@@ -1363,9 +1368,9 @@ table needs a middleware of its own, and a narrowing that reads the bound countr
 A line that names no market is nobody's: `AuditLogger` refuses to file a panel action as the default market's, so a reading that handed those lines to whoever holds the
 default market would invent the same fact at the other end. Every line written before `2026_12_29_100000` names no market, so a restricted employee sees none of them.
 
-**What is still out, and the question it waits on.** The payment-gateway and SMS credentials live in one global settings row each (`live_values`), so a restricted employee
-with the third-party setup module reads and writes every market's. Whether a gateway belongs to a market at all is the owner's to say (G1-13); the gateway ACCOUNTS of
-GCC-06 are the per-market design and these two screens are the legacy global ones.
+**The shared settings and the accounts.** The payment-gateway and SMS credentials live in one settings row each for the whole installation (`live_values`), so those screens, and
+every other that holds one set of credentials for the installation, are REFUSED to a restricted employee behind `gcc.staff.gateway_settings.scoped`, which ships off. What belongs
+to a country is the gateway ACCOUNT of its company (DECISIONS.md): `admin/third-party/payment-method/accounts` is judged by the account's country and company, whatever that switch says.
 
 ## The panel's money actions, behind a switch of their own (G-14, second criterion)
 
@@ -1578,7 +1583,7 @@ own, so `GCC_STAFF_COUNTRY_SCOPES` decides for both.
 18. **The exchange rates** (`admin/marketplace/exchange-rates`) are out of the marketplace regime, by the decision recorded in the slice 5
     section above: `currencies` is one table for the installation and a rate converts every market's prices, so there is nothing a country
     scope could narrow until the owner says whether money set up once for the whole installation may be changed by an employee who works
-    with one market -- the gateway settings question (G1-13).
+    with one market. For the shared gateway settings the answer is a refusal; for a rate nobody has given one.
 19. **The address catalogue** (`admin/address-system`: the regions, the cities, the review of the old free-text cities and the import)
     is NOT narrowed by the reader's markets, and that is a decision rather than an omission: `address_regions.country_code`
     is a DESTINATION, not a market, and a shop delivers to destinations outside its own market -- the cross-border pairs screen of

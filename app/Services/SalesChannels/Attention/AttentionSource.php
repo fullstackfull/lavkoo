@@ -61,7 +61,8 @@ final readonly class AttentionSource
      * @param string $domain which part of the business this belongs to, for grouping on the screen
      * @param class-string $model the Eloquent model
      * @param list<string> $states the states that mean a person is needed
-     * @param array<string, string> $columns where to find each of: reference, account, reason, detail, since
+     * @param array<string, string> $columns where to find each of: reference, account, reason, detail, since, order, and
+     *     company for a row that belongs to a selling company and to no channel account
      * @param list<string> $actions what a person may do, from the constants above
      * @param bool $retryable whether the underlying operation is idempotent by construction
      * @param string $stateColumn which column holds the state -- not every table calls it `state`

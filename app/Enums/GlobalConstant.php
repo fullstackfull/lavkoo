@@ -1161,6 +1161,14 @@ enum GlobalConstant
         'digital_payment',
     ];
 
+    /**
+     * The gateways the shared payment-method form does not configure, because each has a page and a writer of its own.
+     *
+     * MyFatoorah's row is written by `App\Services\MyFatoorah\GatewayConfigRepository` alone, which encrypts its credentials and keeps
+     * fields the shared form knows nothing of. A save of the shared form would replace that row with one its own readers cannot use.
+     */
+    const PAYMENT_GATEWAYS_WITH_A_FORM_OF_THEIR_OWN = ['fatoorah'];
+
     const DEFAULT_SMS_GATEWAYS = [
         'twilio',
         'nexmo',
@@ -1301,15 +1309,15 @@ enum GlobalConstant
      * Every key the payment-method screen may write a `payment_config` row for.
      *
      * Derived from `GATEWAYS_PAYMENT_METHODS`, the list the screen itself reads, so a gateway added there is configurable without a
-     * second list being remembered. `DEFAULT_PAYMENT_GATEWAYS` is a subset of it and needs no mention.
+     * second list being remembered, less the gateways that have a form of their own.
      *
      * @return array<int, string>
      */
     public static function configurablePaymentGateways(): array
     {
-        return array_values(array_unique(array_merge(
-            array_column(GATEWAYS_PAYMENT_METHODS, 'key'),
-            self::PAYMENT_CONFIG_KEYS_THAT_ARE_NOT_GATEWAYS,
-        )));
+        return array_values(array_diff(
+            array_unique(array_merge(array_column(GATEWAYS_PAYMENT_METHODS, 'key'), self::PAYMENT_CONFIG_KEYS_THAT_ARE_NOT_GATEWAYS)),
+            self::PAYMENT_GATEWAYS_WITH_A_FORM_OF_THEIR_OWN,
+        ));
     }
 }

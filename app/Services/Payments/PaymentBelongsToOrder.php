@@ -19,8 +19,10 @@ use Illuminate\Support\Facades\Schema;
  * has always used.
  *
  * The first is the payment's own: the market it was started for (PaymentTransactionRecord, written by PaymentAccountBinding when the payment starts) must
- * be the market the order was sold from. The company is deliberately NOT compared: a market's gateway account may belong to another country's company,
- * which is why the refund keeps the selling company and the paying company as two columns rather than one.
+ * be the market the order was sold from. The company is deliberately NOT compared. A gateway account belongs to the company of its country
+ * (docs/gcc/DECISIONS.md) and GatewayAccountWriter files it nowhere else, but a payment keeps the company its account was filed under on the day it was
+ * taken, whatever has been put right since. Money that went to another company is still what this buyer paid for this order, and it has to go back from
+ * where it went — which is why the refund keeps the selling company and the paying company as two columns rather than one.
  *
  * The second is the orders': the rows carrying the reference must be one cart, still describing what that payment covered — one selling company, one
  * market and one order group among them, and none of them edited since (`edited_status`). An edit moves the amounts the share is taken of and leaves the

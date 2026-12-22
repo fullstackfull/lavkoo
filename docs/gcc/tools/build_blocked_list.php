@@ -276,10 +276,8 @@ const READ_RATHER_THAN_MATCHED = [
     'd:238' => ['a switch that ships off, or a migration not run', 'the payout ships behind two switches, both off'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],
     'g:297' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'g:341' => [
-        'production data, or a schema only the deployed install has',
-        "which is a migration over production secrets and therefore the owner's",
-    ],
+    'g:341' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'g:342' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:484' => ["a decision that is the owner's", 'is one decision the owner has to make'],
     'i:181' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'i:184' => ['a CI run reading a test already written', 'What is left is a CI run reading that test.'],
@@ -344,7 +342,6 @@ const ALSO_WAITS_ON_AN_OWNER_DECISION = [
     'e:48' => "`writes_for` ships EMPTY, and listing a market needs the backfill rehearsal, which is the owner's separate authorisation. No CI job has read this head yet",
     'e:49' => "listing a market is the owner",
     'e:438' => "which is the owner's separate authorisation",
-    'g:341' => "which is a migration over production secrets and therefore the owner's",
     'j:426' => "the thing to put to the owner is E-07, not a branch",
     'k:318' => 'That is a production read, which the charter reserves to the owner',
 ];

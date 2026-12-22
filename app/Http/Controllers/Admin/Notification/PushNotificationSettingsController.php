@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\NotificationMessageRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MarketWording;
 use App\Services\PushNotificationService;
@@ -34,6 +35,10 @@ class PushNotificationSettingsController extends BaseController
         private readonly MarketWording                          $marketWording,
     )
     {
+        // D2-08: the Firebase credentials are one configuration for the whole installation, so an employee the country scopes restrict is answered
+        // like for a page that does not exist (StaffGatewayRoutes). The push texts of this controller are another screen with another permission
+        // and are not listed. Inert while `gcc.staff.gateway_settings.scoped` is off.
+        $this->middleware(ScopeGatewaySettingsToStaffCountries::class)->only(['getFirebaseConfigurationView', 'getFirebaseConfigurationUpdate']);
     }
 
     /**

@@ -71,9 +71,11 @@ return [
         ],
 
         /*
-        | Putting the payment-GATEWAY SETTINGS screens inside the employee's country scope (D2-08).
+        | Putting the payment-GATEWAY SETTINGS screens inside the employee's country scope (D2-08), and with them every other screen that
+        | holds ONE set of credentials for the whole installation: the SMS providers, Zender, the mail servers, Firebase, the social
+        | sign-ins, the file storage, the map key, the AI provider and the Meta app.
         |
-        | Off by default: the shared gateway page, the offline payment methods and the MTN Cash terminal actions are reached on the
+        | Off by default: they, the shared gateway page, the offline payment methods and the MTN Cash terminal actions are reached on the
         | strength of the `3rd_party_setup` module alone, exactly as today -- every action's rule reads `none` and not one extra query is
         | made.
         |
@@ -84,9 +86,11 @@ return [
         | gentlest form (pointing a gateway at the sandbox, switching it off) stops the shop taking money in countries that employee has
         | no standing in. A read is no better: the screens print the secret key and the webhook secret.
         |
-        | It deliberately does NOT answer the owner's open question of whether a gateway belongs to a market at all (G1-13). A refusal
-        | needs no answer to that; a narrowing would. The same refusal already applies to the MyFatoorah settings screen, decided in
-        | slice 6 (`StaffIntegrationRoutes`), and to a hand-made wallet credit (`StaffOrderRoutes`).
+        | What an employee of a country does reach is that country's own gateway ACCOUNT. An account belongs to the company of its country
+        | (docs/gcc/DECISIONS.md), so the page of the companies' accounts is judged row by row, by the account's country and its company --
+        | whatever this switch says, because that page has no older behaviour to keep. The refusal here is about the settings that are
+        | shared by every market, and it is the one the MyFatoorah settings screen (`StaffIntegrationRoutes`) and a hand-made wallet
+        | credit (`StaffOrderRoutes`) already get.
         |
         | An employee the scopes do not restrict is unaffected either way, which is every employee while `country_scopes` is off.
         */
@@ -165,17 +169,39 @@ return [
         | submitted set into `live_values` and `test_values`, so masking alone would replace every secret the first time anybody pressed
         | Save. A credential the row does not hold is restored as empty and never as the mask.
         |
-        | What stays open: the values are still PLAINTEXT in `addon_settings`. Encrypting them at rest is the other half of G-16 and is a
-        | migration with an owner's decision in it, not a switch -- the column holds live credentials on every existing installation, and a
-        | rewrite that goes wrong, or an `APP_KEY` that later changes, locks an operator out of their own payment gateway. The per-company
-        | accounts of `payment_gateway_accounts` already store ciphertext only (App\Services\Payments\GatewayAccountSecrets).
+        | This is about the PAGE. What the values are at rest is the switch below it, and either works without the other.
         |
         | The rule for what is a credential is a name rule and it is deliberately the permissive way round
         | (App\Services\Settings\MaskedCredentials): an unknown gateway's secret is masked, and only a name that is plainly not a secret
         | -- a gateway title, a publishable key, an identifier a support call quotes -- is shown.
+        |
+        | ENCRYPTING THE SAME VALUES AT REST in `addon_settings` (G-16), the second switch of this group.
+        |
+        | Off by default: a save stores exactly the text it stores today. With it on, a save encrypts the values that rule calls credentials,
+        | one by one inside the stored set, and leaves the mode, the title and the rest of the set readable
+        | (App\Services\Settings\StoredCredentials). Every writer of the two columns goes through it: both forms, the SMS request, the access
+        | key the 019 provider renews by itself, and the software update. The MyFatoorah row is not touched by any of this: it has its own
+        | writer, which has always encrypted it.
+        |
+        | READING asks no switch. Every reader accepts a plain credential and an encrypted one, so turning this on changes nothing until a form
+        | is saved, and turning it off again strands nothing. A credential that will not open is an EMPTY one to its gateway, with a warning in
+        | the log that names the gateway and the field and never the value.
+        |
+        | The rows an installation already holds are converted by `php artisan gcc:gateway-credentials:convert encrypt`, which only reports
+        | until it is given `--apply`. That is an operator's step, in this order: a backup of `addon_settings`; the application-key check of
+        | docs/gcc/SERVER_PREFLIGHT.md section E (DR-2); the report; the same command with `--apply`.
+        |
+        | A save is stored as it is today, with a warning in the log that says why, and the command refuses to encrypt, while
+        |   - `APP_KEY` is the example key published in .env.example. It protects nothing, and replacing it afterwards -- which is the right
+        |     thing to do with it -- would make every credential encrypted with it unreadable; or
+        |   - the paid Gateways add-on is published. It reads the two columns with code of its own, which knows only plain values.
+        |
+        | To reverse it: turn this off and run the command with `decrypt --apply`, which puts every credential back in plain text. Do that
+        | BEFORE publishing the add-on, and before replacing the application key unless the old one stays in APP_PREVIOUS_KEYS.
         */
         'credentials' => [
             'masked' => filter_var(env('GCC_ADMIN_CREDENTIALS_MASKED', false), FILTER_VALIDATE_BOOLEAN),
+            'encrypted' => filter_var(env('GCC_ADMIN_CREDENTIALS_ENCRYPTED', false), FILTER_VALIDATE_BOOLEAN),
         ],
     ],
 
@@ -854,11 +880,11 @@ return [
             // company (D1-03). Off by default, and the default is the whole point: the account the registry holds for a market takes the
             // payment whichever company it is filed under, which is what every payment on this platform does today.
             //
-            // It is off rather than on because the repository answers the question twice, in opposite directions, and neither answer is
-            // the owner's. `App\Services\Payments\PaymentBelongsToOrder` records in as many words that a market's gateway account MAY
-            // belong to another country's company, and refuses to compare the two at refund time; criterion M2-06 says the selling entity
-            // is what picks the account. Until the owner settles it (Q-D1-1) the switch ships off and nothing changes, because the
-            // alternative is a settlement rule nobody approved deciding where a market's money lands.
+            // Whose account it is, is decided: a separate selling company per country, with its own gateway accounts (docs/gcc/DECISIONS.md).
+            // So `App\Services\Payments\GatewayAccountWriter` files an account under its country's company and under no other, and an account
+            // that was filed elsewhere before that is left where it is until somebody puts it right. The switch is what becomes of the SALES
+            // of such a market in the meantime. It is off because turning it on moves where a running market's money is taken, which follows
+            // an operator reading `gcc:payment-account:list` and is not something a release does by itself.
             //
             // `filter_var` rather than a bare `env()`, like every switch in this section: `env('X', false)` hands back the STRING "false"
             // when somebody writes `GCC_...=false` in an environment file, and a non-empty string is truthy, so a bare read would turn the

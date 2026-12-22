@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin\ThirdParty;
 use App\Contracts\Repositories\SettingRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\SMSModuleUpdateRequest;
 use App\Services\FirebaseService;
 use App\Services\RecaptchaService;
 use App\Services\SettingService;
 use App\Services\Settings\MaskedCredentials;
+use App\Services\Settings\StoredCredentials;
 use App\Utils\SMSModule;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -26,6 +28,9 @@ class SMSModuleController extends BaseController
         private readonly FirebaseService            $firebaseService,
     )
     {
+        // D2-08: one configuration for the whole installation, so an employee the country scopes restrict is answered like for a page that does
+        // not exist (StaffGatewayRoutes). Inert while `gcc.staff.gateway_settings.scoped` is off.
+        $this->middleware(ScopeGatewaySettingsToStaffCountries::class);
     }
 
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
@@ -69,7 +74,8 @@ class SMSModuleController extends BaseController
             foreach (['releans', 'twilio', 'nexmo', '2factor', 'msg91', 'hubtel', 'paradox', 'signal_wire', '019_sms', 'viatech', 'global_sms', 'akandit_sms', 'sms_to', 'alphanet_sms'] as $gateway) {
                 $keep = $this->settingRepo->getFirstWhere(params: ['key_name' => $gateway, 'settings_type' => 'sms_config']);
                 if (isset($keep)) {
-                    $hold = $keep['live_values'];
+                    // Only this gateway's switch changes here, so its credentials are put back as they stand in the row and are not opened.
+                    $hold = app(StoredCredentials::class)->asStored(text: $keep->getRawOriginal('live_values'));
                     if ($request['gateway'] != $gateway) {
                         $hold['status'] = 0;
                         $this->settingRepo->updateWhere(params: ['key_name' => $gateway, 'settings_type' => 'sms_config'], data: [

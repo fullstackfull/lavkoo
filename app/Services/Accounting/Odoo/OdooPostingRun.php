@@ -147,7 +147,7 @@ class OdooPostingRun
             return;
         }
 
-        $result = $this->builder->forCostEntry($entry, $preflight, (int) $row->seller_id);
+        $result = $this->builder->forCostEntry($entry, $preflight, (int) $row->seller_id, $connection->legal_entity_id);
         if (!$result->isReady()) {
             $this->settleRefusal($row, (string) $result->firstRefusal(), $result->refusals, $stats);
 

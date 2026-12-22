@@ -2254,3 +2254,35 @@ Built on 2026-12-22. It is the code half of D2 in the delegated decisions above,
 **How to reverse it.** Turn the paths off. Storefronts and paths are switched on together.
 
 **Proof.** `AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest`, `StorefrontPathRoutingTest`.
+
+### A company's gateway accounts, channels and books are reached by the employees of its country (`g:342`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. "Separate legal selling company per country" already gives each company its own gateway accounts; what was missing is who may open them, and how an account is filed.
+
+**The options taken.** (1) A gateway account belongs to the company registered for its country, and one writer serves the panel's page and `gcc:payment-account:upsert`. (2) A new account is born switched off, and is switched on only when it holds every credential a payment is started and proved with; the refusal names what is missing. A gateway nobody listed needs them all. (3) Every change asks for the password again and, by the shop's policy, for a second person of the account's country. (4) A screen that holds one set of credentials for the whole installation is refused to an employee restricted to countries, behind `gcc.staff.gateway_settings.scoped`. (5) Odoo is judged by the company a request or a row names. A company posts through its own mappings and is reconciled over its own accounts, in one money.
+
+**The options refused, and why.** A free choice of company: it would let one company's money arrive at another's account. Falling back to the platform's row when an account is incomplete, for the same reason. Moving accounts that were stored under another country's company: nobody here can say whose credentials they are, so such an account can only be switched off until its own company is named. Filing old reconciliation reports under a company: each adds up everybody's costs, so it stays at no company, where only an unrestricted employee reads it.
+
+**What changes in behaviour.** Nothing on the pages while `GCC_PAYMENT_ACCOUNTS` and the staff scopes are off, as shipped. Corrected without a setting: a typed password is no longer kept in the session after a refused form; a reconciliation reads the ledger and Odoo in the currency it is labelled with; an Odoo connection whose company is refused leaves nothing behind.
+
+**How to reverse it.** Switch the account off. `down()` of `2027_02_21_151900` restores the two Odoo keys.
+
+**What stays open.** In which currency a company keeps its Odoo books when it is not the platform's (H2-11).
+
+**Proof.** `TheGatewayAccountsOfTheCompaniesTest`, `AGatewayAccountBelongsToTheCompanyOfItsCountryTest`, `ARestrictedEmployeeReachesOnlyTheirCountrysIntegrationSettingsTest`, `EveryIntegrationSettingsRouteSaysWhoseItIsTest`, `AnOdooRowBelongsToTheCompanyOfItsBooksTest`.
+
+### A stored gateway or SMS credential is encrypted value by value, behind a switch (`g:341`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. DR-1 stands: no key is rotated here.
+
+**The option taken.** One rule says what a credential is, for the mask, the encryption and the audit trail. Each is encrypted on its own, together with the name of its field, and every reader takes a plain and an encrypted value. A save encrypts while `GCC_ADMIN_CREDENTIALS_ENCRYPTED` is on. `gcc:gateway-credentials:convert encrypt` or `decrypt` only reports until `--apply`.
+
+**The options refused, and why.** A cast over the whole column: the monitoring pages, the paid add-on and older code read the row's other values. A migration that converts live rows: that is an operator's act, after a backup. Refusing a save that cannot be encrypted safely: a shop would be unable to change a key, so it is stored plain and logged.
+
+**What changes in behaviour.** Nothing while the switch is off, and it ships switched off: what is stored is byte for byte what it was.
+
+**How to reverse it.** Switch it off, then `gcc:gateway-credentials:convert decrypt --apply`.
+
+**What stays open.** Only the operator's step: a backup of the settings table, a check of the application key (DR-2), the report, then `--apply`. Decrypt before publishing the paid Gateways add-on and before replacing the key without keeping the previous one.
+
+**Proof.** `TheStoredGatewayCredentialsAreEncryptedAndMaskedTest`, `CredentialsAreMaskedInTheAdminFormTest`.

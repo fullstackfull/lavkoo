@@ -30,6 +30,17 @@ final class GatewayAccountSecrets
     /** The credential names a gateway account may hold. A name not listed is not stored, so a stray form field cannot become a credential. */
     public const NAMES = ['api_key', 'secret_key', 'public_key', 'hmac', 'integration_id', 'merchant_id'];
 
+    /**
+     * What a payment is started and proved with, per gateway. A payment stamped with an account is taken with the account's own credentials and with no
+     * others, so one that lacks any of these takes no payment ({@see GatewayAccountWriter} does not switch it on). Paymob starts one with the first
+     * three and signs its answer with `hmac`; MyFatoorah starts and confirms one with the API key alone. A gateway that is not listed here needs every
+     * name above, until somebody writes down what it does need.
+     */
+    public const NEEDED_FOR_A_PAYMENT = [
+        'paymob_accept' => ['secret_key', 'public_key', 'integration_id', 'hmac'],
+        'fatoorah' => ['api_key'],
+    ];
+
     /** The webhook signing secret, which lives in its own column because a webhook address resolves it without reading the credentials. */
     public const WEBHOOK_SECRET = 'webhook_secret';
 

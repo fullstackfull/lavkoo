@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\StaffCountryCompanyRowScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -80,6 +81,12 @@ class OdooPosting extends Model
         'needs_review_since' => 'datetime',
         'reviewed_at' => 'datetime',
     ];
+
+    /** A restricted employee reads only the rows of their own companies (G1-12). Inert for every request that binds no country, and for every run. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new StaffCountryCompanyRowScope());
+    }
 
     /**
      * Rows a run may take: due, not owned by a live run, and in a state that still has something to do.

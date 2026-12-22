@@ -12,6 +12,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
+use App\Services\Accounting\Odoo\OdooBooksOfTheRequest;
+use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\ChannelAccountService;
 use App\Services\SalesChannels\ChannelConnectorRegistry;
@@ -93,8 +95,13 @@ class ChannelAccountController extends Controller
         return redirect()->route('admin.sales-channels.accounts.show', $account);
     }
 
-    public function show(SalesChannelAccount $account): View
+    public function show(SalesChannelAccount $account): View|RedirectResponse
     {
+        if ($account->channel === OdooConnections::CHANNEL) {
+            // An accounting connection is kept in this table and is no channel, so the page of its account is the Odoo screen.
+            return redirect()->route('admin.accounting.odoo.index', array_filter([OdooBooksOfTheRequest::COMPANY => $account->legal_entity_id]));
+        }
+
         $channel = $account->channelCode();
         $secretFields = AccountForm::SECRET_FIELDS[$channel->value];
 
@@ -126,6 +133,7 @@ class ChannelAccountController extends Controller
     public function update(Request $request, SalesChannelAccount $account): RedirectResponse
     {
         $channel = $account->channelCode();
+        abort_if($channel === null, 404);
         $back = route('admin.sales-channels.accounts.show', $account);
 
         $validator = $this->form->validator($request, $channel, $account);

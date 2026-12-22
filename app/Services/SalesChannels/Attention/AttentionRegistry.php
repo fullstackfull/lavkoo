@@ -149,7 +149,7 @@ class AttentionRegistry
                 domain: 'accounting',
                 model: OdooPosting::class,
                 states: [OdooPosting::MAY_HAVE_POSTED, OdooPosting::NEEDS_REVIEW],
-                columns: ['reference' => 'odoo_ref', 'reason' => 'failure_code', 'detail' => 'failure_detail', 'since' => 'needs_review_since', 'order' => 'source_id'],
+                columns: ['reference' => 'odoo_ref', 'reason' => 'failure_code', 'detail' => 'failure_detail', 'since' => 'needs_review_since', 'order' => 'source_id', 'company' => 'legal_entity_id'],
                 actions: [AttentionSource::OPEN, AttentionSource::REVIEW],
                 retryable: false,
             ),

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\StoresLocalTime;
+use App\Models\Scopes\StaffCountryChannelAccountScope;
 use Illuminate\Database\Eloquent\Model;
 
 /** An inbound webhook or notification (or an internal event worth auditing), stored once however often it is delivered. */
@@ -36,4 +37,15 @@ class SalesChannelEvent extends Model
         'received_at' => 'datetime',
         'processed_at' => 'datetime',
     ];
+
+    /**
+     * An event came in for one ACCOUNT, so an employee of some countries reads the events of the accounts that sell there; an event that
+     * names no account is nobody's who is restricted (G1-12). Inert for every request that binds no country, the webhooks and the queue included.
+     */
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::addGlobalScope(new StaffCountryChannelAccountScope());
+    }
 }

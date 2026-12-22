@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Setting;
+use App\Services\Settings\StoredCredentials;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -37,7 +38,7 @@ class SMSModuleUpdateRequest extends FormRequest
         if($this['gateway'] == '2factor' && !$this['otp_template']){
             $twoFactor = Setting::where(['key_name' => '2factor', 'settings_type' => 'sms_config'])->first();
             if ($twoFactor && $twoFactor->live_values) {
-                $liveValues = is_array($twoFactor->live_values) ? $twoFactor->live_values : json_decode($twoFactor->live_values, true);
+                $liveValues = app(StoredCredentials::class)->asStored(text: $twoFactor->getRawOriginal('live_values'));
                 $liveValues['otp_template'] = $liveValues['otp_template'] ?? 'Your OTP is: #OTP#';
                 Setting::where(['key_name' => '2factor', 'settings_type' => 'sms_config'])->update([
                     'live_values' => json_encode($liveValues),

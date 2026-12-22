@@ -25,10 +25,10 @@ use Illuminate\Support\Facades\Route;
 Route::group([
     'prefix' => 'admin/accounting/odoo',
     'as' => 'admin.accounting.odoo.',
-    // ScopeIntegrationsToStaffCountries (G1-12): there is ONE Odoo instance, one connection, one chart of accounts and one outbox, and
-    // none of it can be told apart by market -- so an employee restricted to a market is refused these screens instead of being shown the
-    // platform's own integration. Every action is registered `unavailable` in StaffIntegrationRoutes, and an UNRESTRICTED employee reaches
-    // all of them exactly as before: the middleware returns before it reads a rule when nothing narrows the request.
+    // ScopeIntegrationsToStaffCountries (G1-12): a connection keeps ONE company's books, or the platform-wide ones. An employee restricted
+    // to some countries works with their companies' books and is refused every other set, the platform-wide one included; the rule of each
+    // action is in StaffIntegrationRoutes. An UNRESTRICTED employee reaches all of them exactly as before: the middleware returns before it
+    // reads a rule when nothing narrows the request.
     'middleware' => ['admin', 'actch:admin_panel', 'module:operational_costs', EnsureSalesChannelsMigrated::class, ScopeIntegrationsToStaffCountries::class],
 ], function () {
     Route::get('/', [OdooConnectionController::class, 'index'])->name('index');

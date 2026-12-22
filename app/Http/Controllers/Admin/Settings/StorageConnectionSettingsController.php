@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Settings;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\S3CredentialAddOrUpdateRequest;
 use App\Traits\FileManagerTrait;
 use Aws\S3\S3Client;
@@ -22,7 +23,11 @@ class StorageConnectionSettingsController extends BaseController
     use FileManagerTrait;
     public function __construct(
         private readonly BusinessSettingRepositoryInterface $businessSettingRepo,
-    ) {}
+    ) {
+        // D2-08: one configuration for the whole installation, so an employee the country scopes restrict is answered like for a page that does
+        // not exist (StaffGatewayRoutes). Inert while `gcc.staff.gateway_settings.scoped` is off.
+        $this->middleware(ScopeGatewaySettingsToStaffCountries::class);
+    }
 
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {

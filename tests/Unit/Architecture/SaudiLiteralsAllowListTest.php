@@ -95,9 +95,6 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/MyFatoorah/GatewayConfigRepository.php' => [
             'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); D2 payment gateways', 'why' => 'the MyFatoorah gateway currency falls back to the riyal when the config names none'],
         ],
-        'app/Http/Controllers/Admin/Accounting/OdooReconciliationController.php' => [
-            'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); H2 Odoo', 'why' => 'the reconciliation screen reads the riyal when the request names no currency'],
-        ],
         'config/fulfillment.php' => [
             'SAR' => ['count' => 4, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); M2-19', 'why' => 'the fulfillment currency\'s own default, the map that reads this platform\'s spelling KSA as the riyal, and the currency each carrier\'s SAUDI account settles in, which is stated for that account alone (c:353)'],
             'SA' => ['count' => 6, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'M2-19; H1 couriers', 'why' => 'the fulfillment layer\'s default country, and what is stated for each carrier\'s SAUDI account and for no other (c:353): the code it is stated under, the country its goods leave from and, for M5AZN, the country its orders name when nothing says where they are going'],
@@ -297,7 +294,8 @@ class SaudiLiteralsAllowListTest extends TestCase
         // Then 31, with c:353: M5AZN's `country_code` default and the order payload's fallback to it left the carrier's classes, where every
         // account of that carrier inherited them, for what config/fulfillment.php states of the SAUDI account alone. The riyal it settles in is
         // stated beside them, so the two entries of that file count more occurrences, and an account of another country has none of them.
-        $this->assertCount(31, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
+        // Then 30: the money of an Odoo reconciliation is the currency of the company's own market, so the page's riyal is no longer code.
+        $this->assertCount(30, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
     }
 
     public function test_the_scanner_reads_literals_and_not_prose(): void

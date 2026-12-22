@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use Carbon\CarbonImmutable;
 use App\Models\SalesChannelAccount;
+use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\ChannelConnectionTester;
 use App\Services\SalesChannels\Publishing\StockPricePublisher;
@@ -83,6 +84,7 @@ class ChannelAccountOperationsController extends Controller
     /** A read-only test. It never switches anything on, however well it goes. */
     public function test(SalesChannelAccount $account): RedirectResponse
     {
+        $this->refuseTheAccountingConnection($account);
         $result = $this->tester->test($account);
         match (true) {
             !$result->ok() => SafeToast::error(translate('connection_test_failed'), $result->message),
@@ -95,6 +97,7 @@ class ChannelAccountOperationsController extends Controller
 
     public function sync(SalesChannelAccount $account, string $resource): RedirectResponse
     {
+        $this->refuseTheAccountingConnection($account);
         $this->announcer->announce($this->sync->runResource($account, $resource));
 
         return $this->toAccount($account);
@@ -102,6 +105,7 @@ class ChannelAccountOperationsController extends Controller
 
     public function publish(Request $request, SalesChannelAccount $account, string $kind): RedirectResponse
     {
+        $this->refuseTheAccountingConnection($account);
         $state = WriteState::of($account);
         if ($kind !== 'settle') {
             $this->requireConfirmationOfRealWrite($request, $state, 'publish_' . $kind);
@@ -320,6 +324,12 @@ class ChannelAccountOperationsController extends Controller
             static fn (mixed $value): string => is_array($value) ? implode(', ', array_map('strval', Arr::flatten($value))) : (string) $value,
             Arr::only($webhook, self::WEBHOOK_FIELDS),
         );
+    }
+
+    /** The accounting connection is a row of this table and no channel: no connector speaks to it, and its own screen tests it. */
+    private function refuseTheAccountingConnection(SalesChannelAccount $account): void
+    {
+        abort_if($account->channel === OdooConnections::CHANNEL, 404);
     }
 
     private function toAccount(SalesChannelAccount $account): RedirectResponse

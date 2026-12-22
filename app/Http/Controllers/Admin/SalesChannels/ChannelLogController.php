@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\SalesChannels;
 
 use App\Http\Controllers\Admin\SalesChannels\Support\ReadsFilters;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelApiLog;
 use App\Models\SalesChannelEvent;
@@ -33,6 +34,8 @@ class ChannelLogController extends Controller
 
     public function __construct(private readonly ChannelLabels $labels)
     {
+        // G1-12: what an employee of some countries reads here is what their own channel accounts said and were told.
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View

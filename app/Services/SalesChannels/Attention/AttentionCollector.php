@@ -3,6 +3,8 @@
 namespace App\Services\SalesChannels\Attention;
 
 use App\Models\ChannelAttentionReview;
+use App\Services\Staff\StaffCompanyScope;
+use App\Services\Staff\StaffCountryScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
@@ -27,11 +29,21 @@ use Illuminate\Support\Facades\Schema;
  * `late` used to be computed from `items()`, which is capped — so a hundredth late refund past the cap was invisible, and
  * the one number on the dashboard that says "somebody has not looked at this for a day" under-reported exactly when it
  * mattered most. It is a `COUNT` per source now, over the whole table.
+ *
+ * ## And an employee of some countries reads the rows of those countries
+ *
+ * Every read here goes through one query, so the counts, the late counts and the rows are narrowed together (G1-12): a row is
+ * the employee's when the channel account it names sells in one of their countries, or when the company it names is the
+ * company of one. A source whose rows name neither -- a payment attempt, a refund, an event of the stock outbox -- cannot be
+ * told apart by market, so nothing of it is shown to an employee who is restricted. Nobody else's list changes.
  */
 class AttentionCollector
 {
-    public function __construct(private readonly AttentionRegistry $registry)
-    {
+    public function __construct(
+        private readonly AttentionRegistry $registry,
+        private readonly StaffCountryScope $countries,
+        private readonly StaffCompanyScope $companies,
+    ) {
     }
 
     /**
@@ -134,7 +146,29 @@ class AttentionCollector
             $query->whereNotIn($key, ChannelAttentionReview::closedRowIdsFor($source->key));
         }
 
-        return $query->orderBy($key);
+        return $this->ofTheEmployee($source, $query)->orderBy($key);
+    }
+
+    /**
+     * @param Builder<Model> $query
+     * @return Builder<Model>
+     */
+    private function ofTheEmployee(AttentionSource $source, Builder $query): Builder
+    {
+        $accountIds = $this->countries->channelAccountIdsOfTheRequest();
+
+        if ($accountIds === null) {
+            return $query;
+        }
+
+        $company = $source->column('company');
+        $column = $company ?? $source->column('account');
+
+        if ($column === null || !Schema::hasColumn($source->table(), $column)) {
+            return $query->whereIn($query->getModel()->getQualifiedKeyName(), []);
+        }
+
+        return $query->whereIn($column, $company === null ? $accountIds : (array) $this->companies->companyIds());
     }
 
     private function itemOf(AttentionSource $source, Model $row): AttentionItem

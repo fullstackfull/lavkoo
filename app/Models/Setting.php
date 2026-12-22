@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\CredentialSet;
 use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,8 +17,8 @@ class Setting extends Model
     protected $table = 'addon_settings';
 
     protected $casts = [
-        'live_values' => 'array',
-        'test_values' => 'array',
+        'live_values' => CredentialSet::class,
+        'test_values' => CredentialSet::class,
         'is_active' => 'integer',
     ];
 

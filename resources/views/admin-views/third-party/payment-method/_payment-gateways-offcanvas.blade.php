@@ -328,7 +328,7 @@
 
                         @endif
 
-                        @foreach($gateway->live_values as $gatewayKey => $value)
+                        @foreach(app(\App\Services\Settings\MaskedCredentials::class)->fields(set: $gateway->live_values) as $gatewayKey => $value)
 
                             @if(!in_array($gatewayKey, $skip))
 

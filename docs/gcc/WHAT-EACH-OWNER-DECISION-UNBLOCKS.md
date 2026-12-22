@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**79 criteria hang off a decision: 71 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 44 questions, and every one of those is in the register today.**
+**77 criteria hang off a decision: 70 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 43 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -25,7 +25,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 0 | The seller app's live `seller_app_version_control` value | 1 |
 | 0 | Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account | 3 |
 | 0 | Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts | 2 |
-| 0 | G1-13: does a payment gateway or a payout destination belong to a market at all | 2 |
+| 0 | G1-13: does a payment gateway or a payout destination belong to a market at all | 1 |
 | 1 | Financial decision 1: what a loyalty point is worth | 1 |
 | 1 | Financial decision 2: which currency a courier is paid in for a non-Saudi order | 0 |
 | 1 | Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself | 1 |
@@ -59,7 +59,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | GCC-17: who owns a promotion's market | 0 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
 | 2 | Does a global digital-stock write count as a price writer | 1 |
-| 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 1 |
+| 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 0 |
 | 4 | Which branch the charter and the D-01B authorization cover | 1 |
 | 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 1 |
 | 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 1 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **79** |
+| | **total** | **77** |
 
 ## Criteria this page maps to no question — 0
 
@@ -89,14 +89,13 @@ be removed rather than left standing as a question somebody still owes an answer
 
 _None._
 
-## Where the decision is only part of what the row waits on — 5
+## Where the decision is only part of what the row waits on — 4
 
 Read these before reading the rest as "nothing to do until an answer comes". A class name answers "what has to move FIRST", and on
 these rows something else has to move as well.
 
 - `b:52` — a world holding two copies of one product in two markets, which no fixture builds, and three writers driven through their own routes
 - `d:238` — the payout it would use ships behind two switches, both off
-- `g:341` — the cast change rewrites every stored live credential, which is a migration over production secrets and an act nobody here may perform
 - `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
 
@@ -143,11 +142,10 @@ Register section 0.
 - `h:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payme ...
 - `m:688` — A cross-border order keeps source storefront inventory and seller; provider chosen by eligibility; tax, import ...
 
-## G1-13: does a payment gateway or a payout destination belong to a market at all — 2
+## G1-13: does a payment gateway or a payout destination belong to a market at all — 1
 
 Register section 0.
 
-- `g:342` — A restricted employee reaches only the gateway, channel, provider and Odoo settings of their countries or comp ...
 - `k:451` — Those actions are scoped by MARKET as well as by owner
 
 ## Financial decision 1: what a loyalty point is worth — 1
@@ -331,12 +329,6 @@ Register section 2.
 Register section 2.
 
 - `b:52` — Every price writer
-
-## Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) — 1
-
-Register section 3.
-
-- `g:341` — Legacy gateway and SMS credentials are masked in the admin form and encrypted at rest
 
 ## Which branch the charter and the D-01B authorization cover — 1
 

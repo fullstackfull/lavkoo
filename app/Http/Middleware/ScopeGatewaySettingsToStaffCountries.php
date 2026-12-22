@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Payments\GatewayAccountRegistry;
+use App\Services\Staff\StaffCompanyScope;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffGatewayRoutes;
 use Closure;
@@ -16,19 +18,26 @@ use Symfony\Component\HttpFoundation\Response;
  * its rows is {@see StaffGatewayRoutes}: there is one gateway configuration for the installation, and a write to it is a write to every
  * market's merchant account at once.
  *
+ * The one screen whose rows DO belong to a market is the gateway accounts of the companies, and there the request is judged by the account it
+ * names or by the country it asks for: a gateway account belongs to its country's company, so an employee of that country opens it and an
+ * employee of another is answered like for a page that does not exist.
+ *
  * It is registered by the controllers themselves, as the other scope middlewares are, and on the administrative actions alone -- so a
  * customer-facing or point-of-sale action that shares a controller with a settings action is not touched by it.
  *
  * A route with NO rule is refused as well. A new action on one of these screens is unreachable to a restricted employee until somebody has
  * decided what it reads; the alternative is a new credential screen that is open by default.
  *
- * While `gcc.staff.gateway_settings.scoped` is off, while the country scopes are off, and for an employee the scopes do not restrict, it
- * does nothing but let the request through.
+ * While the country scopes are off, and for an employee the scopes do not restrict, it does nothing but let the request through; and while
+ * `gcc.staff.gateway_settings.scoped` is off it refuses none of the screens that wait for that switch.
  */
 class ScopeGatewaySettingsToStaffCountries
 {
-    public function __construct(private readonly StaffCountryScope $scope)
-    {
+    public function __construct(
+        private readonly StaffCountryScope $scope,
+        private readonly StaffCompanyScope $companies,
+        private readonly GatewayAccountRegistry $accounts,
+    ) {
     }
 
     public function handle(Request $request, Closure $next): Response
@@ -42,8 +51,28 @@ class ScopeGatewaySettingsToStaffCountries
             method: (string) $request->route()->getActionMethod(),
         );
 
-        abort_if($rule === null || $rule === StaffGatewayRoutes::UNAVAILABLE, 404);
+        abort_unless(match ($rule) {
+            StaffGatewayRoutes::NONE, StaffGatewayRoutes::OWN_ACCOUNTS => true,
+            StaffGatewayRoutes::POSTED_COUNTRY => $this->holdsTheCountry(country: $request->input('country')),
+            StaffGatewayRoutes::NAMED_ACCOUNT => $this->holdsTheAccount(id: $request->route('account')),
+            default => false,
+        }, 404);
 
         return $next($request);
+    }
+
+    private function holdsTheCountry(mixed $country): bool
+    {
+        return is_string($country) && $this->scope->allows(country: $country);
+    }
+
+    private function holdsTheAccount(mixed $id): bool
+    {
+        $account = is_scalar($id) ? $this->accounts->byId(id: (string) $id) : null;
+
+        return $account !== null && $this->companies->coversTheGatewayAccount(
+            country: (string) $account->storefront_country,
+            companyId: $account->legal_entity_id,
+        );
     }
 }

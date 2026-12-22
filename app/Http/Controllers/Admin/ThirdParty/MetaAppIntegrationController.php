@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\ThirdParty;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Models\MetaAppIntegration;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -10,6 +11,13 @@ use Illuminate\View\View;
 
 class MetaAppIntegrationController extends Controller
 {
+    public function __construct()
+    {
+        // D2-08: one configuration for the whole installation, so an employee the country scopes restrict is answered like for a page that does
+        // not exist (StaffGatewayRoutes). Inert while `gcc.staff.gateway_settings.scoped` is off.
+        $this->middleware(ScopeGatewaySettingsToStaffCountries::class);
+    }
+
     public function index(Request $request): View
     {
         $appType = $request->get('app_type', 'customer');

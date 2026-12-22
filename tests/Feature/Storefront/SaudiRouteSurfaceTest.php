@@ -96,7 +96,7 @@ class SaudiRouteSurfaceTest extends TestCase
      * Every route this branch adds, written out one by one. A prefix match would let a lane add anything under a folder it had already
      * opened, so each is named and the whole set is compared, which is what makes an undeclared one fail.
      *
-     * TWENTY-TWO. The first eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
+     * TWENTY-SIX. The first eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
      * alone: two addresses for each of five functions and one for the sixth, grouped below by the function they serve. Each is a read and
      * a write of one subject, behind its own capability key, its own `platform_admin_level:2` and its own step-up: a support assignment, a
      * stock review that writes no stock, an alert acknowledgement that silences nothing, a market note that changes no setting, three
@@ -104,8 +104,9 @@ class SaudiRouteSurfaceTest extends TestCase
      *
      * The twelfth is the panel till's question about one customer. The NINE after it are D2-09, paying later: two pages a customer is sent
      * to and seven addresses of the operator, for one order and for the payments that need a person. Every one is a 404 while
-     * `gcc.payments.bnpl.mode` is off, which is how it ships ({@see \Tests\Feature\Payments\Bnpl\BnplShipsClosedTest}). The last is an
-     * address of the panel that main serves by GET and this branch by POST, and it is in DECLARED_DEPARTURES as well.
+     * `gcc.payments.bnpl.mode` is off, which is how it ships ({@see \Tests\Feature\Payments\Bnpl\BnplShipsClosedTest}). The next is an
+     * address of the panel that main serves by GET and this branch by POST, and it is in DECLARED_DEPARTURES as well. The last FOUR are the
+     * page of the companies' own gateway accounts (D2-08), which says that accounts per company are off while they are, as they ship.
      *
      * A route that turns up here without being written into this list fails, and the answer then is to decide whether it belongs on the
      * list, not to widen the list to let it through. LEVEL THREE IS NOT AUTHORISED: an address for it would be undeclared here, and that
@@ -148,6 +149,11 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/orders/pay-later-promises/{attempt}/refund | admin.orders.pay-later-promises.refund',
         // G-14, the import of the MTN Cash terminal's own keys: the address and the name are main's, the method is not.
         'POST admin/third-party/payment-method/mtn-cash/import-original-keys | admin.third-party.payment-method.mtn-cash.import-original-keys',
+        // D2-08, the gateway accounts of the companies: a page of its own beside the platform's payment methods.
+        'GET admin/third-party/payment-method/accounts | admin.third-party.payment-method.accounts.index',
+        'POST admin/third-party/payment-method/accounts | admin.third-party.payment-method.accounts.store',
+        'PUT admin/third-party/payment-method/accounts/{account} | admin.third-party.payment-method.accounts.update',
+        'PUT admin/third-party/payment-method/accounts/{account}/status | admin.third-party.payment-method.accounts.status',
     ];
 
     /**

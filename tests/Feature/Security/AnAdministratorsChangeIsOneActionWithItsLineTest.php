@@ -22,7 +22,7 @@ use Tests\TestCase;
  *
  * ## What this found: the subjects the trail claims and did not cover
  *
- * `AuditTrail::SUBJECTS` names thirteen records worth a line, and `AuditTrailObserver` watches their model events. The repositories do not
+ * `AuditTrail::SUBJECTS` names fourteen records worth a line, and `AuditTrailObserver` watches their model events. The repositories do not
  * write them that way. `CouponRepository::update()` is `where('id', $id)->update([...])` and `::delete()` is `where($params)->delete()`,
  * which instantiate no model, so `updated` and `deleted` never fire -- and those two are what the admin coupon screen calls for an edit,
  * a status switch, a bulk switch and a delete. **A coupon could be rewritten, switched off or deleted from the panel with the trail saying
@@ -304,7 +304,7 @@ class AnAdministratorsChangeIsOneActionWithItsLineTest extends TestCase
     public function test_every_audited_subject_records_on_both_paths(): void
     {
         $subjects = array_keys((new \ReflectionClass(AuditTrail::class))->getConstant('SUBJECTS') ?: []);
-        $this->assertGreaterThanOrEqual(13, count($subjects), 'the trail still names the subjects this census is about');
+        $this->assertGreaterThanOrEqual(14, count($subjects), 'the trail still names the subjects this census is about');
 
         foreach ($subjects as $subject) {
             $this->assertContains(

@@ -274,7 +274,7 @@
                                             <input name="gateway" value="{{$smsConfig['key_name']}}" class="d-none">
                                             <input name="mode" value="live" class="d-none">
                                             @php($skip=['gateway','mode','status'])
-                                            @foreach($smsConfig['live_values'] as $keyName => $value)
+                                            @foreach(app(\App\Services\Settings\MaskedCredentials::class)->fields(set: $smsConfig['live_values']) as $keyName => $value)
                                                 @if(!in_array($keyName, $skip))
                                                     <div class="form-group">
                                                         <label for=""

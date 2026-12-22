@@ -146,9 +146,7 @@ const ANSWERED_BY = [
     'e:438' => 'list-a-market',
     'g:254' => 'roles-per-country',
     'g:255' => 'roles-per-country',
-    'g:341' => 'credentials-at-rest',
     'h:484' => 'marketplace-listing-row',
-    'g:342' => 'gateway-market',
     'h:105' => 'postal-pattern',
     'h:189' => 'tax-regime',
     'h:365' => 'noon-listings',
@@ -205,7 +203,6 @@ const ANSWERED_BY = [
 const THE_DECISION_IS_NOT_THE_WHOLE_OF_IT = [
     'b:52' => 'a world holding two copies of one product in two markets, which no fixture builds, and three writers driven through their own routes',
     'd:238' => 'the payout it would use ships behind two switches, both off',
-    'g:341' => 'the cast change rewrites every stored live credential, which is a migration over production secrets and an act nobody here may perform',
     'i:588' => 'the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it',
     'k:318' => 'reading the live `seller_app_version_control`, and the store build numbers, are production reads',
 ];

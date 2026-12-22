@@ -18,9 +18,9 @@ use Tests\TestCase;
  * save path hands the submitted set back key for key, which is the SHAPE of the answer and not only its contents -- a save that dropped or
  * added a key would be a different save even if every value it kept were right.
  *
- * The wiring of the two screens and the two save paths is asserted by scanning them, in the last group. Rendering either screen whole needs
- * the payment-gateway world, the currency table and the setup-guide cache, none of which this is about; what matters is that the credential
- * field of each form goes through this service and that each save path restores through it, and a file that stops doing either fails here.
+ * The wiring of the two screens and the two save paths is asserted by scanning them, in the last group: the credential field of each form goes
+ * through this service and each save path restores through it, and a file that stops doing either fails here. The two screens rendered whole,
+ * through their own routes, are {@see TheStoredGatewayCredentialsAreEncryptedAndMaskedTest}, beside what is stored behind them.
  */
 class CredentialsAreMaskedInTheAdminFormTest extends TestCase
 {
@@ -60,6 +60,11 @@ class CredentialsAreMaskedInTheAdminFormTest extends TestCase
             // `App\Services\Payments\GatewayAccountSecrets::NAMES` is the platform's own word that it is a credential -- that class
             // encrypts it at rest -- and `App\Services\AuditTrail` keeps it out of the trail for the same reason.
             'hmac',
+            // MTN Cash's terminal code, the access code of HyperPay, Amazon and CCAvenue, Amazon's pass phrase in both spellings, and
+            // WorldPay's signing secret, whose whole name is three letters.
+            'activation_code', 'access_code', 'pass_phrase', 'passphrase', 'mac',
+            // And as a form posts them from inside a list: by the name of the value, or by the name of the list.
+            'api[key]', 'secret[anything]',
         ];
 
         return array_combine($names, array_map(static fn (string $name): array => [$name], $names));
@@ -68,7 +73,12 @@ class CredentialsAreMaskedInTheAdminFormTest extends TestCase
     /** @return array<string, array{0: string}> what an operator has to be able to read */
     public static function configurationNames(): array
     {
-        $names = ['gateway', 'mode', 'status', 'supported_country', 'gateway_title', 'public_key', 'publishable_key', 'sender_id', 'from', 'base_url', 'key_name'];
+        $names = [
+            'gateway', 'mode', 'status', 'supported_country', 'gateway_title', 'public_key', 'publishable_key', 'sender_id', 'from', 'base_url', 'key_name',
+            // Names that hold the letters of a credential's and are none: `mac` is one only when it is the whole name, and what a list called
+            // `api` says beside its key is read like anything else.
+            'pharmacy_id', 'machine_name', 'country_code', 'api[expiration_date]',
+        ];
 
         return array_combine($names, array_map(static fn (string $name): array => [$name], $names));
     }
@@ -178,6 +188,35 @@ class CredentialsAreMaskedInTheAdminFormTest extends TestCase
 
             $this->assertSame('', $restored['api_key'], 'the mask is never stored as a credential');
         }
+    }
+
+    /**
+     * A stored set that holds a list -- 019 keeps its access key and the day it expires together -- is masked, posted and restored value by
+     * value: the list is one field for each value, and what comes back under those names is the list again.
+     */
+    public function test_a_credential_inside_a_list_is_masked_posted_and_restored_like_any_other(): void
+    {
+        $this->switchItOn();
+        $stored = ['gateway' => '019_sms', 'sender' => 'Lavkoo', 'api' => ['key' => self::SECRET, 'expiration_date' => '2030-01-01']];
+
+        $fields = $this->credentials->fields(set: $stored);
+        $this->assertSame(['gateway' => '019_sms', 'sender' => 'Lavkoo', 'api[key]' => self::SECRET, 'api[expiration_date]' => '2030-01-01'], $fields);
+
+        $shown = array_map(fn (string $field): mixed => $this->credentials->shown(key: $field, value: $fields[$field]), array_combine(array_keys($fields), array_keys($fields)));
+        $this->assertSame(['gateway' => '019_sms', 'sender' => 'Lavkoo', 'api[key]' => MaskedCredentials::MASK, 'api[expiration_date]' => '2030-01-01'], $shown);
+
+        parse_str(http_build_query($shown), $posted);
+        $this->assertSame(['key' => MaskedCredentials::MASK, 'expiration_date' => '2030-01-01'], $posted['api'], 'the names the fields post under are the list again');
+        $this->assertSame($stored, $this->credentials->restore(submitted: $posted, stored: $stored));
+        $this->assertSame(['api' => ['key' => '']], $this->credentials->restore(submitted: ['api' => ['key' => MaskedCredentials::MASK]], stored: ['api' => 'not a list']));
+    }
+
+    /** The set of a gateway that holds no list is printed field for field as it always was: the same names, in the same order. */
+    public function test_a_flat_set_is_the_fields_it_always_was(): void
+    {
+        $set = ['gateway' => 'stripe', 'status' => 1, 'api_key' => self::SECRET, 'published_key' => null, 7 => 'x'];
+
+        $this->assertSame($set, $this->credentials->fields(set: $set));
     }
 
     /** Configuration that happens to equal the mask is left alone: only a credential is restored, so a title of asterisks stays one. */

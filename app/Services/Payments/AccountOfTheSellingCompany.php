@@ -27,17 +27,17 @@ use Illuminate\Container\Attributes\Singleton;
  * to disagree with, and an account that names NO company is already read as the market's own company by
  * `PaymentAccountBinding::companyOf()`, so neither is refused. What is refused is two recorded values that differ.
  *
- * **It ships off** (`gcc.storefronts.payment_accounts.account_belongs_to_the_selling_company`, absent and so false), and with the switch off
- * this answers exactly what the registry answers, which is what every payment gets today, Saudi Arabia included. With it on, a market whose
- * account belongs to another company has NO account of its own as far as this reader is concerned, so the payment records no account and the
- * platform's own settings take it -- the state of every market with no account at all, which is the dormant state this mechanism ships in
- * and the one the rest of the payment chain is built for.
+ * **It ships off** (`gcc.storefronts.payment_accounts.account_belongs_to_the_selling_company`), and with the switch off this answers exactly
+ * what the registry answers, which is what every payment gets today, Saudi Arabia included. With it on, a market whose account belongs to
+ * another company has NO account of its own as far as this reader is concerned, so the payment records no account and the platform's own
+ * settings take it -- the state of every market with no account at all, which is the dormant state this mechanism ships in and the one the
+ * rest of the payment chain is built for.
  *
- * **What the owner still has to decide** is whether that configuration is legitimate at all: `PaymentBelongsToOrder` records, as a design
- * note, that "a market's gateway account may belong to another country's company", and at refund time it deliberately does not compare the
- * two. If that is right, this switch stays off for good and the disagreement is a fact to report rather than a reason to stop using the
- * account. If it is wrong, the refusal belongs in the market's own readiness so that an operator finds out before the market opens rather
- * than from a customer. Either way it is not a rule to guess at inside a payment, so this takes neither side by default.
+ * **Whose account it is, is decided** (docs/gcc/DECISIONS.md: a separate selling company per country, with its own gateway accounts), so an
+ * account filed under another country's company is a mistake and not a configuration, and `GatewayAccountWriter` no longer writes one. What
+ * the switch still answers is what becomes of the SALES of a market whose account was filed that way before the rule was written down. It
+ * stays a switch because turning it on moves where a running market's money is taken, and that follows an operator reading the accounts
+ * (`disagreement()`) and is not something a release does by itself.
  */
 #[Singleton]
 final class AccountOfTheSellingCompany

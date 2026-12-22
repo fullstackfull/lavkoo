@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Http\Controllers\Admin\ThirdParty;
+
+use App\Exceptions\GatewayAccountRefusedException;
+use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
+use App\Http\Requests\Admin\GatewayAccountRequest;
+use App\Models\PaymentGatewayAccount;
+use App\Services\Payments\GatewayAccountDirectory;
+use App\Services\Payments\GatewayAccountRegistry;
+use App\Services\Payments\GatewayAccountSecrets;
+use App\Services\Payments\GatewayAccountWriter;
+use App\Services\Staff\StaffCompanyScope;
+use App\Services\Staff\StaffCountryScope;
+use App\Services\Storefront\StorefrontResolver;
+use Devrabiul\ToastMagic\Facades\ToastMagic;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+/**
+ * The gateway accounts of the companies on a page of the panel (D2-08): the ones of the countries the employee holds, and no other.
+ *
+ * Whose an account is, is asked twice and by one rule. The list is filtered here, and every action is judged before it runs by
+ * {@see ScopeGatewaySettingsToStaffCountries}, which reads the account or the country the request names. Another country's account answers like one
+ * that does not exist.
+ *
+ * What may be written is decided by {@see GatewayAccountWriter} and by nothing here: the command at the server's prompt goes through the same one. The
+ * page never receives a credential. {@see GatewayAccountDirectory} gives it the NAMES of the ones an account holds, and an empty field keeps the
+ * stored one.
+ *
+ * While accounts per company are switched off there is no account to show or to change, and the page says that and nothing else.
+ */
+class GatewayAccountController extends Controller
+{
+    public function __construct(
+        private readonly GatewayAccountRegistry $registry,
+        private readonly GatewayAccountDirectory $directory,
+        private readonly GatewayAccountWriter $writer,
+        private readonly StaffCompanyScope $companies,
+        private readonly StaffCountryScope $countries,
+    ) {
+        $this->middleware(ScopeGatewaySettingsToStaffCountries::class);
+    }
+
+    public function index(): View
+    {
+        return view('admin-views.third-party.payment-method.company-accounts', [
+            'whyThereAreNone' => $this->whyThereAreNone(),
+            'accounts' => array_filter($this->directory->rows(), fn (array $account): bool => $this->companies->coversTheGatewayAccount(
+                country: $account['market'],
+                companyId: $account['company_id'],
+            )),
+            'countries' => $this->countries->narrow(countries: StorefrontResolver::fromConfig()->countriesServed()),
+            'gateways' => (array) config('gcc.storefronts.payment_accounts.gateways', []),
+            'credentials' => $this->credentialNames(),
+        ]);
+    }
+
+    public function store(GatewayAccountRequest $request): RedirectResponse
+    {
+        $reason = $this->whyThereAreNone();
+
+        if ($reason !== null) {
+            ToastMagic::error($reason);
+
+            return back();
+        }
+
+        return $this->written(
+            write: fn (): PaymentGatewayAccount => $this->writer->open(
+                country: $request->validated('country'),
+                gateway: $request->validated('gateway'),
+                environment: $request->validated('environment'),
+                label: $request->label(),
+                secrets: $request->secrets(),
+            ),
+            // What the new account was asked for goes back to the form when it is refused; a credential never does.
+            typed: $request->only(['country', 'gateway', 'environment', 'label']),
+        );
+    }
+
+    public function update(GatewayAccountRequest $request, int $account): RedirectResponse
+    {
+        $stored = $this->storedAccount(id: $account);
+
+        return $this->written(write: fn (): PaymentGatewayAccount => $this->writer->write(
+            account: $stored,
+            company: $request->company(),
+            label: $request->label(),
+            secrets: $request->secrets(),
+        ));
+    }
+
+    public function updateStatus(Request $request, int $account): RedirectResponse
+    {
+        $stored = $this->storedAccount(id: $account);
+
+        return $this->written(write: fn (): PaymentGatewayAccount => $this->writer->write(
+            account: $stored,
+            active: $request->boolean('status'),
+        ));
+    }
+
+    /**
+     * @param callable(): PaymentGatewayAccount $write
+     * @param array<string, mixed> $typed
+     */
+    private function written(callable $write, array $typed = []): RedirectResponse
+    {
+        if (config('app.mode') == 'demo') {
+            ToastMagic::info(translate('this_option_is_disabled_for_demo'));
+
+            return back();
+        }
+
+        try {
+            $write();
+        } catch (GatewayAccountRefusedException $refusal) {
+            $missing = array_map(fn (string $name): string => $this->credentialNames()[$name], $refusal->missingCredentials);
+            ToastMagic::error($refusal->shown . ($missing === [] ? '' : ': ' . implode(', ', $missing)));
+
+            return back()->withInput($typed);
+        }
+
+        ToastMagic::success(translate('Updated_successfully'));
+
+        return back();
+    }
+
+    private function storedAccount(int $id): PaymentGatewayAccount
+    {
+        return $this->registry->byId(id: $id) ?? abort(404);
+    }
+
+    /** @return array<string, string> every name an account may hold a credential under, with the text the form shows for it */
+    private function credentialNames(): array
+    {
+        return [
+            'api_key' => translate('Api_Key'),
+            'secret_key' => translate('secret_key'),
+            'public_key' => translate('public_key'),
+            'hmac' => translate('hmac'),
+            'integration_id' => translate('integration_id'),
+            'merchant_id' => translate('merchant_id'),
+            GatewayAccountSecrets::WEBHOOK_SECRET => translate('webhook_secret'),
+        ];
+    }
+
+    private function whyThereAreNone(): ?string
+    {
+        return match (true) {
+            !$this->registry->isEnabled() => translate('gateway_accounts_of_the_companies_are_switched_off'),
+            !$this->registry->isMigrated() => translate('the_gateway_accounts_of_the_companies_are_not_installed_yet'),
+            default => null,
+        };
+    }
+}

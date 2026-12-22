@@ -14,15 +14,21 @@ use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
+use App\Http\Controllers\Admin\SalesChannels\ChannelAttentionController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelHubController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelInventoryController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelListingController;
+use App\Http\Controllers\Admin\SalesChannels\ChannelLogController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelOrderController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelProductController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelRoutingController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
+use App\Http\Controllers\Admin\ThirdParty\DeliverySyriaController;
+use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\AccountOfThePage;
+use App\Services\SalesChannels\Attention\AttentionRegistry;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
+use App\Services\Storefront\LegalEntityRegistry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -62,6 +68,7 @@ use Illuminate\Support\Facades\Schema;
  *    credentials, its webhook secret, its field maps, its syncs, its verification runs and its own lists belong to that country's company. The
  *    PLATFORM-WIDE account serves every country that has none of its own, so neither its settings nor its lists are a restricted employee's: one
  *    market's employee would be changing what the parcels of the others go out on, and which of their products and cities are matched to what.
+ *  - ODOO is judged by the COMPANY whose books a request or a row names, which sells in one country. Its own comment below says how.
  *
  * Several screens are settled by a REFUSAL (`unavailable`, the vocabulary slices 3, 4 and 5 use), each for a reason that is a fact about
  * the data and not a preference:
@@ -70,8 +77,7 @@ use Illuminate\Support\Facades\Schema;
  *    order does not exist yet when the attempt is made. So no attempt can be told apart by market, while the actions on that screen
  *    REFUND money and re-run webhooks. Every action is refused to a restricted employee rather than letting an employee of one market take
  *    money back on another market's payment;
- *  - the PROVIDER API LOGS page lists the traffic of every account of every carrier at once;
- *  - ODOO, the fourth of the four, for the reason its own comment below gives.
+ *  - the PROVIDER API LOGS page lists the traffic of every account of every carrier at once.
  */
 final class StaffIntegrationRoutes
 {
@@ -79,7 +85,8 @@ final class StaffIntegrationRoutes
     private const RULES = [
         // The hub and the account pages themselves (H2-06): what slice 6 narrowed first was the rows OF an account -- the listings, the
         // orders, the operations -- while the accounts were listed and edited by every employee of every market. The list is narrowed by
-        // the model scope; each page and each switch is judged by the account it names.
+        // the model scope; each page and each switch is judged by the account it names, and what opens or changes one also by the market
+        // the account would then sell in, because a form that names another market hands the account to it.
         ChannelHubController::class => [
             'index' => ['list'],
         ],
@@ -87,7 +94,7 @@ final class StaffIntegrationRoutes
             'create' => ['none'],
             'store' => ['account.posted'],
             'show' => ['account.route:account'],
-            'update' => ['account.route:account'],
+            'update' => ['account.route:account', 'account.posted'],
             'toggle' => ['account.route:account'],
             'capability' => ['account.route:account'],
             'approval' => ['account.route:account'],
@@ -158,6 +165,17 @@ final class StaffIntegrationRoutes
             'lookup' => ['account.route:account'],
             'addGroupMembers' => ['account.route:account'],
         ],
+        // What waits for a person across every integration. The list and its counts are narrowed where they are read (AttentionCollector),
+        // and an action -- it writes a review, and puts stock work back -- is judged by the account or the company the row itself names. A
+        // row that names neither is no market's, so no restricted employee acts on it.
+        ChannelAttentionController::class => [
+            'index' => ['list'],
+            'act' => ['attention_row.route:id'],
+        ],
+        // What was said to the channels and by them: the calls and the events of an account, narrowed by the model scope.
+        ChannelLogController::class => [
+            'index' => ['list'],
+        ],
         // The shipments a fulfilment provider is carrying for us: each is a shipment of one order.
         ProviderFulfillmentController::class => [
             'index' => ['list:' . StaffCountryScope::SUBJECT_PROVIDER_FULFILLMENTS],
@@ -186,6 +204,13 @@ final class StaffIntegrationRoutes
             'fieldMapSave' => ['carrier_account'],
             'confirmInvoiceRoundTrip' => ['carrier_account'],
             'withdrawInvoiceRoundTrip' => ['carrier_account'],
+        ],
+        // The Delivery Syria courier: one account with it for the whole installation -- its secret, its webhook token, its rates -- and no
+        // market on any of them, so it is refused like the connections of the Integration Center and for the same reason.
+        DeliverySyriaController::class => [
+            'index' => ['unavailable'],
+            'update' => ['unavailable'],
+            'verifySync' => ['unavailable'],
         ],
         // M5azn's own catalogue: an import becomes a product of the account's country. The platform-wide account's holds the products of every
         // country that has no account of its own, and is refused like its settings are.
@@ -223,37 +248,42 @@ final class StaffIntegrationRoutes
             'refund' => ['unavailable'],
             'markRefundExecuted' => ['unavailable'],
         ],
-        // Odoo (G1-12, the fourth of the four): the cost ledger's settled figures go to ONE Odoo instance, with one connection, one chart
-        // of accounts, one posting outbox and one reconciliation. None of it can be told apart by market -- there is no per-market
-        // connection to narrow to -- so an employee restricted to a market is REFUSED here rather than shown the platform's own
-        // integration, which is what `unavailable` means and what the gateway monitor above already answers. An unrestricted employee
-        // reaches every screen exactly as before: the middleware returns before it reads a rule when nothing narrows the request.
+        // Odoo (G1-12, the fourth of the four): the cost ledger's settled figures go to a set of BOOKS, and a set of books belongs to a
+        // company. So a request here is judged by the company it names -- `entity`, the parameter that chooses whose connection a screen is
+        // about -- and an employee works with the books of their own countries' companies and with no others.
         //
-        // Until this, these routes were in no staff route map at all and carried no scope middleware, so an employee of one market
-        // reached every entity's Odoo connection, its API key form and its posting outbox.
+        //  - What CHANGES something has to name the company. Naming none means the platform-wide connection, which is every company's that has
+        //    none of its own, so it is refused rather than read as theirs.
+        //  - A page that names none opens on the employee's own books (`OdooBooksOfTheRequest`), and is refused to one who has no company: that
+        //    is every restricted employee of a platform with one company, for whom nothing here has changed.
+        //  - A mapping and a queued entry are judged by the company the ROW names, because their actions receive the row alone. One that names
+        //    none is the platform's own.
+        //
+        // The lists are narrowed by the model scope the three tables share (`StaffCountryCompanyRowScope`). An unrestricted employee reaches
+        // every screen exactly as before: the middleware returns before it reads a rule when nothing narrows the request.
         OdooConnectionController::class => [
-            'index' => ['unavailable'],
-            'settings' => ['unavailable'],
-            'key' => ['unavailable'],
-            'test' => ['unavailable'],
+            'index' => ['company.input:entity?'],
+            'settings' => ['company.input:legal_entity_id'],
+            'key' => ['company.input:entity'],
+            'test' => ['company.input:entity'],
         ],
         OdooMappingController::class => [
-            'index' => ['unavailable'],
-            'read' => ['unavailable'],
-            'store' => ['unavailable'],
-            'approve' => ['unavailable'],
-            'unapprove' => ['unavailable'],
-            'destroy' => ['unavailable'],
+            'index' => ['list', 'company.input:entity?'],
+            'read' => ['company.input:entity'],
+            'store' => ['company.input:entity'],
+            'approve' => ['odoo_mapping.route:mapping'],
+            'unapprove' => ['odoo_mapping.route:mapping'],
+            'destroy' => ['odoo_mapping.route:mapping'],
         ],
         OdooOutboxController::class => [
-            'index' => ['unavailable'],
-            'drain' => ['unavailable'],
-            'found' => ['unavailable'],
-            'closed' => ['unavailable'],
+            'index' => ['list', 'company.input:entity?'],
+            'drain' => ['company.input:entity'],
+            'found' => ['odoo_posting.route:row'],
+            'closed' => ['odoo_posting.route:row'],
         ],
         OdooReconciliationController::class => [
-            'index' => ['unavailable'],
-            'build' => ['unavailable'],
+            'index' => ['list', 'company.input:entity?'],
+            'build' => ['company.input:entity'],
         ],
     ];
 
@@ -323,7 +353,7 @@ final class StaffIntegrationRoutes
         $value = $kind === 'route' ? $request->route($name) : $request->input($name);
 
         if ($optional && StaffRouteIds::blank(value: $value)) {
-            return [];
+            return $subject === 'company' ? self::booksOfTheirOwn() : [];
         }
 
         $id = StaffRouteIds::one(value: $value);
@@ -343,6 +373,10 @@ final class StaffIntegrationRoutes
             'fulfillment' => self::orderOfARow(table: 'provider_fulfillments', rowId: $id[0]),
             'routing_rule' => self::marketOfARoutingRuleRow(ruleId: $id[0]),
             'taxonomy_mapping' => self::marketOfATaxonomyMappingRow(mappingId: $id[0]),
+            'attention_row' => self::ownerOfAnAttentionRow(sourceKey: (string) $request->route('source'), rowId: $id[0]),
+            'company' => self::marketOfACompany(companyId: $id[0]),
+            'odoo_mapping' => self::companyOfARow(table: 'odoo_account_mappings', rowId: $id[0]),
+            'odoo_posting' => self::companyOfARow(table: 'odoo_posting_queue', rowId: $id[0]),
             default => null,
         };
     }
@@ -364,20 +398,23 @@ final class StaffIntegrationRoutes
     }
 
     /**
-     * The market an account the CREATE form describes would sell in (H2-06), asked of the same rule that reads a stored account's market
-     * so that the two cannot disagree -- there is no row yet to ask about.
+     * The market an account would sell in once this form is saved (H2-06), asked of the same rule that reads a stored account's market so
+     * that the two cannot disagree. A new account has no row yet to ask about; for one being changed, the form is read over what is stored,
+     * because a setting it does not send stays as it is.
      *
-     * An account whose market cannot be told is refused to a restricted employee rather than created: such an account belongs to no market
-     * and so to no restricted employee, so creating one would be creating a row its own author could not open again. An unrestricted
-     * employee is never asked this question.
+     * An account whose market cannot be told is refused to a restricted employee rather than saved: such an account belongs to no market
+     * and so to no restricted employee, so saving one would leave a row its own author could not open again. An unrestricted employee is
+     * never asked this question.
      *
      * @return array{countries: list<string>}|null
      */
     private static function marketOfADescribedAccount(Request $request): ?array
     {
+        $stored = $request->route('account');
+        $changes = $stored instanceof SalesChannelAccount;
         $country = app(ChannelAccountCountry::class)->ofDescribed(
-            (string) $request->input('channel'),
-            (array) $request->input('settings', []),
+            $changes ? (string) $stored->channel : (string) $request->input('channel'),
+            array_replace($changes ? (array) $stored->settings : [], (array) $request->input('settings', [])),
         );
 
         return $country === null ? null : ['countries' => [$country]];
@@ -402,6 +439,50 @@ final class StaffIntegrationRoutes
         $accountId = DB::table($table)->where('id', $rowId)->value('account_id');
 
         return $accountId === null ? null : ['accounts' => [(int) $accountId]];
+    }
+
+    /**
+     * Whose a row waiting for a person is: the company it names, or the channel account it names. Null for a source nobody declared and for one
+     * whose rows name neither.
+     *
+     * @return array{accounts: list<int>}|array{countries: list<string>}|null
+     */
+    private static function ownerOfAnAttentionRow(string $sourceKey, int $rowId): ?array
+    {
+        $source = app(AttentionRegistry::class)->find($sourceKey);
+
+        if ($source?->column('company') !== null) {
+            return self::companyOfARow(table: $source->table(), rowId: $rowId);
+        }
+
+        return $source?->column('account') === null ? null : self::accountOfARow(table: $source->table(), rowId: $rowId);
+    }
+
+    /**
+     * A page of the books that names no company is the employee's own books, so it asks only that there is a company of theirs. While legal entities
+     * are off there is one set of books, the platform's, and nobody restricted has any.
+     *
+     * @return array{}|null
+     */
+    private static function booksOfTheirOwn(): ?array
+    {
+        return app(LegalEntityRegistry::class)->isEnabled() && app(StaffCompanyScope::class)->companyIds() !== [] ? [] : null;
+    }
+
+    /** @return array{countries: list<string>}|null the market of a company, or null for one the registry does not hold */
+    private static function marketOfACompany(int $companyId): ?array
+    {
+        $country = app(StaffCompanyScope::class)->countryOf(companyId: $companyId);
+
+        return $country === null ? null : ['countries' => [$country]];
+    }
+
+    /** @return array{countries: list<string>}|null null for a row that is gone, one that names no company, and a table that does not record it yet */
+    private static function companyOfARow(string $table, int $rowId): ?array
+    {
+        return Schema::hasColumn($table, LegalEntityRegistry::COLUMN)
+            ? self::marketOfACompany(companyId: (int) DB::table($table)->where('id', $rowId)->value(LegalEntityRegistry::COLUMN))
+            : null;
     }
 
     /** @return array{products: list<int>}|null */

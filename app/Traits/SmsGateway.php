@@ -415,7 +415,7 @@ trait  SmsGateway
             'body' => $xml
         ];
         try {
-            $client = new HttpClient();
+            $client = app(HttpClient::class);
 
             $response = $client->request('POST', "https://www.019sms.co.il/api", $options);
 
