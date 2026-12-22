@@ -128,8 +128,19 @@ class V3PosPaidAmountGuardTest extends ApiAddressTestCase
         $this->assertTheServerTotalWasDebitedOnce();
     }
 
+    /**
+     * The lines total nothing because THE SHELF says nothing, which since DR-7(a) is the only way they can.
+     *
+     * This case used to post `discounted_price: 0` against a product priced 40 and the server believed it. It no longer does: the v3 till
+     * prices every line from the product it names (`App\Services\Pos\SellerApiCartPrice`), which is what stopped two units of a 100.00
+     * product being sold for 2.00. So a posted zero reaches no total any more, and the condition this guard is about -- a sale whose own
+     * lines total nothing -- is produced here by putting the product itself at nothing. A free item is a real row, and a wallet payment for
+     * one is still a debit that is not positive, which is the refusal being proven.
+     */
     public function test_a_wallet_payment_for_lines_that_total_nothing_is_refused_before_anything_is_written(): void
     {
+        DB::table('products')->where('id', self::PRODUCT_ID)->update(['unit_price' => 0, 'discount' => 0]);
+
         $this->assertNothingWasWritten();
 
         $response = $this->placeOrder(paymentMethod: 'wallet', paidAmount: 40, linePrice: 0);
