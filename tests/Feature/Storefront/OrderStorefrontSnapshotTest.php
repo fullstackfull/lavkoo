@@ -358,6 +358,11 @@ class OrderStorefrontSnapshotTest extends TestCase
             // entry came out because this test failed on it: the list is only a guarantee while a name that leaves it fails here too.
             // Reads the order's rate to decide whether the row's stored amount can be shown in the order's own currency; writes nothing.
             'app/Models/RefundTransaction.php',
+            // READS the rate off each ORDER, as half of the key a per-currency block of the two EXPENSE summary documents is grouped by
+            // -- the expense half of owner-register decision §3.7, whose order half is `TransectionReportPdfService` below and which groups
+            // by the same key for the same reason: one currency recorded at two rates prints in two currencies, so the two are two blocks
+            // and are not added together. The value travels on to the view as the block's pseudo-order. Writes nothing and touches no column.
+            'app/Services/Admin/Reports/ExpenseReportService.php',
             // Names the rate in the docblock that records WHY a single converted total cannot be built: every order's rate is one by
             // construction, so the platform holds no rate between two markets' money to convert with. Reads no column and writes none --
             // it reads one config value and answers which of two readings a report document prints under.

@@ -983,7 +983,12 @@ class TransactionReportController extends Controller
             'shop_name' => $shop_name,
         );
 
-        $mpdf_view = ViewFacade::make('vendor-views.transaction.expense_transaction_summary_report_pdf', compact('data'));
+        // Owner-register decision §3.7, the vendor's half of the same document: the labelled totals print once per currency the
+        // period's orders were sold in. On the default reading this is exactly one block whose currency is null, rendered through
+        // `orderMoney()` with a null currency -- byte for byte what this document has always printed.
+        $expenseBlocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $expenseTransactions, couponBearer: 'seller');
+
+        $mpdf_view = ViewFacade::make('vendor-views.transaction.expense_transaction_summary_report_pdf', compact('data', 'expenseBlocks'));
         Helpers::gen_mpdf($mpdf_view, 'order_transaction_summary_report_', $date_type);
 
     }

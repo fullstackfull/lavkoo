@@ -227,7 +227,12 @@ class ExpenseTransactionReportController extends Controller
             'duration' => $duration,
         ];
 
-        $mpdf_view = View::make('admin-views.transaction.expense_transaction_summary_report_pdf', compact('data'));
+        // Owner-register decision §3.7: the labelled totals print once per currency the period's orders were sold in. On the default
+        // reading this is exactly one block whose currency is null, which the view renders through `orderMoney()` with a null currency
+        // -- byte for byte the expression this document has always used -- so it does not move until the setting does.
+        $expenseBlocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $baseQuery ?: [], couponBearer: 'inhouse');
+
+        $mpdf_view = View::make('admin-views.transaction.expense_transaction_summary_report_pdf', compact('data', 'expenseBlocks'));
         Helpers::gen_mpdf($mpdf_view, 'expense_transaction_summary_report_', $date_type);
     }
 

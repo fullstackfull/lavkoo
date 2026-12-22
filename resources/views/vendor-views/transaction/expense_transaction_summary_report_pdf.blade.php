@@ -86,18 +86,25 @@
                     <td class="text-right"
                         style="background-color: #0177CD !important; color: white; font-weight: bold">{{translate('amount')}}</td>
                 </tr>
+                @foreach($expenseBlocks as $block)
+                @if(count($expenseBlocks) > 1)
+                <tr>
+                    <td class="pl-0 pr-0"></td>
+                    <td colspan="2" class="bold black">{{ translate('totals') }} &mdash; {{ orderCurrencyCode(order: $block) }}</td>
+                </tr>
+                @endif
                 <tr>
                     <td class="text-center">1</td>
                     <td>{{translate('total_Expense_Amount')}}</td>
                     <td class="text-right">
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_expense']), currencyCode: getCurrencyCode()) }}
+                        {{ orderMoney(order: $block, amount: $block['totals']['total_expense']) }}
                     </td>
                 </tr>
                 <tr>
                     <td class="text-center">2</td>
                     <td>{{translate('free_Delivery_Amount')}}</td>
                     <td class="text-right p-3">
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['free_delivery']), currencyCode: getCurrencyCode()) }}
+                        {{ orderMoney(order: $block, amount: $block['totals']['free_delivery_coupon']) }}
                         &nbsp;
                     </td>
                 </tr>
@@ -105,7 +112,7 @@
                     <td class="text-center">3</td>
                     <td>{{translate('coupon_Discount_Amount')}}</td>
                     <td class="text-right p-3">
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['coupon_discount']), currencyCode: getCurrencyCode()) }}
+                        {{ orderMoney(order: $block, amount: $block['totals']['coupon_discount']) }}
                         &nbsp;
                     </td>
                 </tr>
@@ -113,9 +120,10 @@
                     <td class="text-center">4</td>
                     <td>{{translate('free_Shipping_Over_Order_Amount_Discount')}}</td>
                     <td class="text-right">
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['free_over_amount_discount']), currencyCode: getCurrencyCode()) }}
+                        {{ orderMoney(order: $block, amount: $block['totals']['free_over_amount_discount']) }}
                     </td>
                 </tr>
+                @endforeach
                 </tbody>
             </table>
         </td>

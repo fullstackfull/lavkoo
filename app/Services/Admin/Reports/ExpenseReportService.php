@@ -98,6 +98,92 @@ class ExpenseReportService
     }
 
     /**
+     * The same five figures, once per currency the period's orders were sold in -- or once in all, as today.
+     *
+     * This is the expense half of owner-register decision §3.7, whose order half is
+     * {@see \App\Services\Admin\Reports\TransectionReportPdfService::totalsInBlocks()} and whose recorded reasoning is
+     * `DECISIONS.md`, "Owner-register decision §3.7 -- how a labelled total over six currencies is printed". The two summary
+     * documents had the same defect: the screen they summarise prints every row in the money its own order was sold in, and the
+     * documents added riyals to dinars. **On the default reading this returns exactly one block whose currency is null**, which
+     * the view renders through `orderMoney()` with a null currency -- byte for byte the expression the document has always used.
+     * So the document does not move until the setting does.
+     *
+     * Grouping costs nothing here: `expenseBorneBy()` walks the orders once and this walks them once, and every figure is
+     * accumulated by the SAME four questions -- `isBorneBy`, the coupon's type, `is_shipping_free` with its bearer, and the
+     * referral discount -- so neither answer can drift from the other. The one thing that is not shared is the addition itself,
+     * and the four parts are disjoint by construction in both.
+     *
+     * Each block carries the currency as a pseudo-order (`currency_code` and `currency_rate`), which is what
+     * {@see \App\Services\Storefront\StorefrontCurrency::withinOrderCurrency()} reads, so a block's caption and its figures
+     * are read through one call path and cannot name different money. The key upper-cases and trims because the renderer does,
+     * and keys the RATE as recorded: one currency at two rates prints in two currencies and is therefore two blocks.
+     *
+     * @param iterable $orders delivered orders of the report's own filter, each with its `coupon` relation loaded
+     * @param string $couponBearer `inhouse` for the platform's own expense, `seller` for one vendor's
+     *
+     * @return array<int, array{currency_code: ?string, currency_rate: float|int|string|null, totals: array<string, float>}>
+     */
+    public function expenseBorneByInBlocks(iterable $orders, string $couponBearer): array
+    {
+        if (!app(HowATotalOverManyCurrenciesIsPrinted::class)->aBlockPerCurrency()) {
+            return [[
+                'currency_code' => null,
+                'currency_rate' => null,
+                'totals' => $this->expenseBorneBy(orders: $orders, couponBearer: $couponBearer),
+            ]];
+        }
+
+        $ordersByBlock = [];
+
+        foreach ($orders as $order) {
+            $ordersByBlock[$this->blockKeyOf($order)][] = $order;
+        }
+
+        ksort($ordersByBlock);
+
+        $blocks = [];
+
+        foreach ($ordersByBlock as $sameCurrency) {
+            $blocks[] = [
+                'currency_code' => $this->recordedCodeOf($sameCurrency[0]),
+                'currency_rate' => $sameCurrency[0]->currency_rate ?? null,
+                'totals' => $this->expenseBorneBy(orders: $sameCurrency, couponBearer: $couponBearer),
+            ];
+        }
+
+        return $blocks ?: [[
+            'currency_code' => null,
+            'currency_rate' => null,
+            'totals' => $this->expenseBorneBy(orders: [], couponBearer: $couponBearer),
+        ]];
+    }
+
+    /**
+     * Which block an order belongs in, and the order the blocks print in -- the same key the order summary uses.
+     *
+     * The leading band puts every recorded currency first, in code order, and the orders that record none last, so a reader
+     * meets the money the platform could name before the money it could not. The whole key is a string so `ksort()` orders it
+     * the same way on every engine and every PHP build; nothing here is sorted by the database.
+     */
+    private function blockKeyOf(object $order): string
+    {
+        $code = $this->recordedCodeOf($order);
+        $rate = $order->currency_rate ?? null;
+
+        return $code === null
+            ? '2|'
+            : '1|' . $code . '|' . (is_numeric($rate) ? (string) (float) $rate : '');
+    }
+
+    /** The currency code an order records, upper-cased and trimmed as the renderer reads it, or null where it records none. */
+    private function recordedCodeOf(object $order): ?string
+    {
+        $code = $order->currency_code ?? null;
+
+        return is_string($code) && trim($code) !== '' ? strtoupper(trim($code)) : null;
+    }
+
+    /**
      * The in-house shop's own order is the platform's expense whoever the coupon names as its bearer, which is the
      * question {@see TransactionReportService::getAdminCouponDiscount()} asks of the same column.
      */
