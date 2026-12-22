@@ -6,6 +6,7 @@ use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\AdminEarningReportExport;
 use App\Exports\VendorEarningReportExport;
 use App\Services\Admin\Reports\EarningReportsService;
+use App\Services\Admin\Reports\WhatThePlatformEarnedInBlocks;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
@@ -32,6 +33,7 @@ class ReportController extends Controller
 
     public function __construct(
         private readonly EarningReportsService $earningReportsService,
+        private readonly WhatThePlatformEarnedInBlocks $platformEarning,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -55,6 +57,7 @@ class ReportController extends Controller
 
         return view('admin-views.report.admin-earning', [
             'earning_data' => $earningData,
+            'earning_statistics_blocks' => $inhouseEarningResult['statistics_blocks'],
             'inhouse_earn' => collect($inhouseEarningResult['formatted_data']),
             'from' => $from,
             'to' => $to,
@@ -1382,17 +1385,17 @@ class ReportController extends Controller
      * single converted line is a figure nobody can act on. The filter runs once for each currency the window holds and the lines are
      * concatenated, each carrying the currency it is in.
      *
-     * The chart and the cards above the table are added back up from exactly those passes, so they hold the figures they hold today --
-     * addition does not care what order it is done in -- and the layout question they raise (one series and one card per currency) stays
-     * the owner's, recorded in OWNER_DECISION_REGISTER.md. The two counts are not summed: they count products and stores, not money, and
-     * every pass returns the same ones.
+     * The chart and the cards above the table are added back up from exactly those passes -- addition does not care what order it is done
+     * in -- and `statistics_blocks` keeps each pass as its own block beside that sum, so the CARDS can be printed one currency at a time
+     * under the owner-register decision §3.7 without the sum the chart reads being touched. The two counts are not summed: they count
+     * products and stores, not money, and every pass returns the same ones.
      *
-     * @return array{formatted_data: list<array<string, mixed>>, statistics: array<string, mixed>}
+     * @return array{formatted_data: list<array<string, mixed>>, statistics: array<string, mixed>, statistics_blocks: list<array{currency_code: ?string, currency_rate: float|null, statistics: array<string, mixed>}>}
      */
     private function inhouseEarningPerCurrency(Request $request, string $type, mixed $dateType, mixed $from, mixed $to): array
     {
         $rows = [];
-        $statistics = null;
+        $passes = [];
 
         foreach ($this->earningReportCurrencies(dateType: $dateType, from: $from, to: $to) as $earningCurrency) {
             $pass = $this->getInhouseEarningFormattedData(
@@ -1407,37 +1410,18 @@ class ReportController extends Controller
                 ];
             }
 
-            $statistics = $statistics === null
-                ? $pass['statistics']
-                : $this->addEarningStatistics(first: $statistics, second: $pass['statistics']);
+            $passes[] = [
+                'currency_code' => $earningCurrency['code'] ?? null,
+                'currency_rate' => $earningCurrency['rate'] ?? null,
+                'statistics' => $pass['statistics'],
+            ];
         }
 
-        return ['formatted_data' => $rows, 'statistics' => $statistics ?? []];
-    }
-
-    /** What is counted rather than earned, so it is read from one pass instead of being multiplied by the number of currencies. */
-    private const EARNING_COUNTS_NOT_MONEY = ['total_in_house_products', 'total_stores'];
-
-    /**
-     * Two passes over the same window added back together, so the chart and the cards read as they read before the split.
-     *
-     * @param array<string, mixed> $first
-     * @param array<string, mixed> $second
-     * @return array<string, mixed>
-     */
-    private function addEarningStatistics(array $first, array $second): array
-    {
-        foreach ($first as $key => $value) {
-            if (in_array($key, self::EARNING_COUNTS_NOT_MONEY, true)) {
-                continue;
-            }
-
-            $first[$key] = is_array($value)
-                ? collect($value)->map(static fn (mixed $amount, string|int $label): float => (float) $amount + (float) ($second[$key][$label] ?? 0))->all()
-                : (float) $value + (float) ($second[$key] ?? 0);
-        }
-
-        return $first;
+        return [
+            'formatted_data' => $rows,
+            'statistics' => $this->platformEarning->summed(passes: $passes),
+            'statistics_blocks' => $this->platformEarning->blocks(passes: $passes),
+        ];
     }
 
     /**

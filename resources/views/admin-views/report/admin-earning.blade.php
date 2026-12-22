@@ -51,29 +51,34 @@
         <div class="d-flex flex-wrap gap-3 mb-3">
             <div class="d-flex flex-column gap-3 flex-grow-1">
                 <div class="card card-body">
+                    @foreach($earning_statistics_blocks as $block)
                     <div class="d-flex gap-3 align-items-center mb-4">
                         <img width="35" src="{{dynamicAsset(path: 'public/assets/back-end/img/cart.svg')}}" alt="">
                         <div class="info">
-                            <h4 class="subtitle h1">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: array_sum($earning_data['total_earning_statistics'])), currencyCode: getCurrencyCode()) }}</h4>
+                            <h4 class="subtitle h1">{{ orderMoney(order: $block, amount: array_sum($block['statistics']['total_earning_statistics'] ?? [])) }}</h4>
                             <h5 class="subtext">{{ translate('total_earnings')}}</h5>
+                            @if(count($earning_statistics_blocks) > 1)
+                                <div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>
+                            @endif
                         </div>
                     </div>
-                    <div class="coupon__discount d-flex flex-wrap justify-content-around">
+                    <div class="coupon__discount d-flex flex-wrap justify-content-around @if(!$loop->last) mb-4 @endif">
                         <div class="text-center">
-                            <strong class="text-danger break-all">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning_data['total_commission']), currencyCode: getCurrencyCode()) }}</strong>
+                            <strong class="text-danger break-all">{{ orderMoney(order: $block, amount: $block['statistics']['total_commission'] ?? 0) }}</strong>
                             <div class="fs-12 text-muted">{{ translate('commission')}}</div>
                         </div>
                         <div class="text-center">
-                            <strong class="text-primary break-all">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning_data['total_inhouse_earning']), currencyCode: getCurrencyCode()) }}</strong>
+                            <strong class="text-primary break-all">{{ orderMoney(order: $block, amount: $block['statistics']['total_inhouse_earning'] ?? 0) }}</strong>
                             <div class="fs-12 text-muted">{{ translate('in_House')}}</div>
                         </div>
                         <div class="text-center">
-                            <strong class="text-success break-all">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning_data['total_shipping_earn']), currencyCode: getCurrencyCode()) }}</strong>
+                            <strong class="text-success break-all">{{ orderMoney(order: $block, amount: $block['statistics']['total_shipping_earn'] ?? 0) }}</strong>
                             <div class="fs-12 text-muted">
                                 {{ translate('shipping')}}
                             </div>
                         </div>
                     </div>
+                    @endforeach
                 </div>
                 <div class="card card-body">
                     <div class="d-flex gap-3 align-items-center">

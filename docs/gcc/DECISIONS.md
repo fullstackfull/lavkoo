@@ -1198,6 +1198,53 @@ to read `$block['totals'][...]` or all 27 money cells would have been guarded by
 code normalisation → 1 red; dropping the rate from the group key → 1 red; putting the no-currency group first → 1 red; defaulting the
 decision ON → 2 red; captioning a block from the panel instead of the block → 1 red.
 
+### Owner-register decision §3.7, sixth surface — the four cards above the admin earning table
+
+**The option taken: A BLOCK PER CURRENCY, shipped off, for the four money cards of the admin earning report.** This is the surface
+`axis-d:145` names as what keeps it open -- *"the platform `total_earning` card above its table"* and its three companions -- and the
+decision is §3.7's, already recorded above and not reopened. What is added here is the code half for this surface and the measurement
+that found it was a SIXTH surface, not one of the five the register listed.
+
+**What was measured first, at `067d255b`, before anything was written.** `ReportController::inhouseEarningPerCurrency()` already ran
+the earning filter ONCE PER CURRENCY and the table beneath the cards already carried `currency_code` and `currency_rate` on every
+row. What was still joined was the ADDITION: `addEarningStatistics()` added every pass's statistics into one set, and four cards of
+`admin-views/report/admin-earning.blade.php` printed that sum through
+`setCurrencySymbol(amount: usdToDefaultCurrency(amount: ...), currencyCode: getCurrencyCode())` -- line 57 the period total
+(`array_sum(total_earning_statistics)`), line 63 the commission, line 67 the in-house earning, line 71 the shipping earning. So the
+page contradicted itself exactly as the transaction report did before §3.7: its table said each sale's own money line by line, and the
+four figures above it added riyals to dinars under one symbol.
+
+**The option refused, and why.** The same one §3.7 refuses: ONE NUMBER, CONVERTED. There is no rate to convert with -- an order's
+`currency_rate` is 1 by construction, so the platform holds no rate between two markets' money -- and a single figure would have to
+invent one. Refusing it costs nothing here, because the pass-per-currency reads already exist; only the addition had to stop.
+
+**What changes in behaviour.** On the decision, the card block repeats once per currency the window's orders were sold in, each
+figure printed through `orderMoney(order: $block, ...)` -- the helper every money cell of the table below already uses -- and each
+block captioned with `orderCurrencyCode(order: $block)` when, and only when, there is more than one. The counts beside them
+(`total_in_house_products`, `total_stores`) do NOT repeat and are NOT added: they count products and shops, every pass returns the
+same ones, and adding them would multiply them by the number of currencies. **The chart below the cards does not move**: it still
+plots one series, which was decided and deliberately not built on 2026-12-22 for the reason recorded above, and it reads the SUM,
+which this change keeps and proves equal under either reading.
+
+**How to reverse it.** `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable at all, which is what ships --
+the same one setting as the rest of §3.7. On the default reading the service returns exactly ONE block whose currency is null, holding
+the sum the cards have always shown, and a null currency makes `orderMoney()` run
+`setCurrencySymbol(amount: usdToDefaultCurrency(...), currencyCode: getCurrencyCode())` untouched, which is byte for byte the
+expression those four cards held before. Nothing is written, no column is added and no stored figure is touched. **A Saudi install
+sees what it saw under EITHER reading**, because one currency is one pass, so the sum and the single block are the same figures --
+measured, not asserted in prose.
+
+**The proof.** `App\Services\Admin\Reports\WhatThePlatformEarnedInBlocks`, the fourth service of this family and deliberately the same
+shape as `WhatTheStoreEarnedInBlocks`: it owns both the addition and the choice of reading, so the controller keeps only the passes.
+`ReportController::addEarningStatistics()` and its `EARNING_COUNTS_NOT_MONEY` constant moved into it and are gone from the controller,
+which is why the addition can now be proved with no database at all.
+`Tests\Feature\Reports\TheEarningCardsTotalOneCurrencyAtATimeTest`, 10 cases.
+
+**WHAT IS STILL NOT BUILT ON THIS SCREEN, named so it is not mistaken for finished:** the PAYMENT STATISTICS panel beside these cards.
+`ReportController::getAdminEarningPaymentFormattedData()` sums `init_order_amount` over four payment groups and the order-edit history's
+`order_due_amount` over four more, with no currency in any of them, and the view prints six of those figures -- the pie chart's total
+and the five legend amounts. It is the same defect and the same decision; it is a seventh surface, measured here and not yet built.
+
 ### Owner-register decision §3.19 — whose coupon a `first_order` coupon is, when one write path left the column unanswered
 
 **The option taken: (أ), THE WRITE PATHS ANSWER THE COLUMN WITH 0** — the register's own recommendation

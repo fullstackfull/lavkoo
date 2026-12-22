@@ -381,6 +381,12 @@ class OrderStorefrontSnapshotTest extends TestCase
             // services above use, for the same reason: one currency recorded at two rates prints in two currencies, so the two are
             // two blocks and are not added together. The rate goes into the GROUP BY of three `selectRaw` sums and comes back out on
             // each row, then travels to the view as the block's pseudo-order. Writes nothing and touches no column.
+            // READS the rate off each PASS of the admin earning filter, as half of the block a card above that report's table is printed
+            // in -- the SIXTH surface of owner-register decision §3.7, and the one `axis-d:145` names. The passes are made by
+            // `ReportController::inhouseEarningPerCurrency()`, which narrows the filter by currency; this class only decides whether
+            // their statistics are added into one set or kept as one block each, so the rate travels through it to the view as the
+            // block's pseudo-order. Writes nothing, queries nothing and touches no column.
+            'app/Services/Admin/Reports/WhatThePlatformEarnedInBlocks.php',
             'app/Services/Admin/Reports/WhatTheStoreEarnedInBlocks.php',
             // A SECOND WRITER, and the only one admitted on real orders: the backfill of orders placed before this column existed. It writes
             // the rate ONLY where the country and the currency are both still null, so it never overwrites a recorded rate and running it
