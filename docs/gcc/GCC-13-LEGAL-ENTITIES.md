@@ -30,7 +30,7 @@ The header of an invoice has a right-hand block: the address of the shop and, wh
 - **Every other order** prints the block it always printed, markup unchanged: an order with no record (every order placed before the registry), a record that is not JSON, not an object, or that carries nothing printable, and every order while `GCC_LEGAL_ENTITIES` or `GCC_STOREFRONTS_ENABLED` is off. The last is the way back: switching legal entities off restores the old invoice even for an order that was stamped, and the record stays on the order.
 - The invoice reads only the order's own copy. A later rename or a new tax number of the company changes the invoices of later orders, never of an order already placed, and it does not depend on which storefront the person printing it is served from.
 
-Not changed on purpose: the logo, the terms and conditions, the seller's GST line of a vendor order, and the POS receipts (a narrow receipt that prints the shop name and does not print a tax number today). No invoice number is generated: the invoice still carries the order id. A number for each company (the series key is already registered and frozen on the order) needs the owner's rule for the format, the reset and the gaps, and, in some countries, a tax authority's own sequence (see the open decisions).
+Not changed on purpose: the logo, the terms and conditions and the seller's GST line of a vendor order. Both panels' till receipts name the selling company since 2026-12-22, when the order records one. A number for each company is built, ships off and prints under the order id on every copy once it is on (the seller app is told it and does not print it yet); switching it on needs the owner's rule for the format, the reset and the gaps, and, in some countries, a tax authority's own sequence (see the open decisions).
 
 ## Step 3: the registry reaches products and the seller ledger
 
@@ -69,8 +69,8 @@ Going back: switch it off and clear the config cache. Orders already stamped kee
 
 ## What is not in this slice
 
-- **Invoice numbers per company and the invoice's currency.** The invoice prints the frozen company (see above) but is still numbered by the order id, and the currency it prints is the one it always printed. A series for each company and an e-invoicing hand-off (ZATCA for the Saudi company, the other countries' systems) are separate slices that need the owner's rules.
-- **POS receipts** still print the shop's name and address.
+- **Invoice numbers per company and the invoice's currency.** The invoice prints the frozen company (see above) and the order's own currency. A series for each company is built and ships off, and one series belongs to one company (DECISIONS.md, 2026-12-22); until the owner sets a format the order id is the only number. An e-invoicing hand-off (ZATCA for the Saudi company, the other countries' systems) is a separate slice that needs the owner's rules.
+- **POS receipts** print the company that sold when the order records one: in place of the platform's address on the platform's till, under the shop's address on a seller's. The seller app's own receipt does not yet.
 - **No per-company accounts**: gateway accounts, bank accounts, the customer wallet and loyalty ledgers, settlements and the Odoo company are still global (GCC-15, GCC-17 and the accounting integration). The **seller** ledger is the exception since step 3: every row it writes names the company the money belongs to. The customer wallet cannot name one at all yet — `users.wallet_balance` and `wallet_transactions` are one pot with no market, company or currency column, so there is nowhere to record it without building a wallet system first.
 - **No staff or report scope by company**, and the Super Admin money view has nothing to group by yet.
 - **No screen for the registry.** It is filled by the command; an admin page, or an endpoint of the platform admin API, can follow. The admin **product** form does show the company that sells a product, read only, since step 3.
@@ -83,7 +83,7 @@ Going back: switch it off and clear the config cache. Orders already stamped kee
 1. The companies themselves: legal name, tax and commercial registration, the invoice series, the e-invoicing duties of each country, and whether the first launch has exactly one company for each country (the plan says so; the table allows one).
 2. Whether a storefront without a company may sell (`GCC_LEGAL_ENTITIES_REQUIRED`).
 3. Whether the Saudi default storefront gets a company row now (it is stamped only if one is registered) or when the first other country opens.
-4. The invoice number of each company: the format, whether it restarts each year, whether gaps are allowed, and whether a tax authority issues or approves it. Until this is decided every invoice is numbered by its order id, as before.
+4. The invoice number of each company: the format, whether it restarts each year, whether gaps are allowed, and whether a tax authority issues or approves it. Until this is decided every invoice is numbered by its order id, as before; the series that will print the answer on every copy is built and ships off.
 5. Whether the tax registration label should differ by country ("VAT", "TRN", "Tax ID"). The invoice prints one neutral label, `Tax registration number`, for every company.
 
 ## Tests

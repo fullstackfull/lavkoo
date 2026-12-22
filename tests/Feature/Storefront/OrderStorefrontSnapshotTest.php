@@ -403,6 +403,12 @@ class OrderStorefrontSnapshotTest extends TestCase
             // Names it in the PUBLISHED rule beside the figure (`priced_when: currency_rate = 1`), so a reader of the number knows what makes
             // it safe to read. A string in an answer, not a query.
             'app/Services/PlatformAdmin/PlatformOverviewService.php',
+            // Hands the rate of each group of refunds on to the summary paper as the block's pseudo-order, or null for the one figure that paper
+            // prints while totals are not taken apart. Reads what `RowsByCurrency` below grouped by; writes nothing.
+            'app/Services/RefundTransactionService.php',
+            // READS the rate off the rows it is given, as half of the key that keeps two currencies out of one total: one currency recorded at
+            // two rates prints in two currencies, so the two are two groups. Queries nothing and writes nothing.
+            'app/Services/Reports/RowsByCurrency.php',
             // READS the rate off each order, settled row or grouped sum, as half of the KEY that says which block of a per-currency total it
             // belongs in -- for the summary documents and the report screens of owner-register decision §3.7 alike: the same currency recorded
             // at two different rates prints in two different currencies, so the two are two blocks and are not added together. It goes into the
@@ -424,6 +430,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             'app/Services/Storefront/RefundOrderMoney.php',
             // D1-06: reads the rate recorded on the order to answer in the order's own money, and refuses any rate but one rather than re-scaling by a guess.
             'app/Services/Storefront/StorefrontCurrency.php',
+            // Not the rate of an order: a wallet row records a currency and no rate, so this answers the pair the money helpers read, at a rate
+            // of one. Reads no order and writes nothing.
+            'app/Services/Wallet/WalletRowMoney.php',
             // The migration that adds this column.
             'database/migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php',
             // D1-06 and D1-10: declare a currency_rate of their own on the four money-row tables and the two refund tables. Neither names orders.

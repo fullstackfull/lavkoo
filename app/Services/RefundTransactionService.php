@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted;
+use App\Services\Reports\RowsByCurrency;
 use App\Services\Storefront\RefundOrderMoney;
 use App\Services\Storefront\RefundPayout;
 
@@ -49,18 +51,37 @@ class RefundTransactionService
         string $duration,
         object $refundTransactions,
     ): array {
-        $totalRefund = 0;
-        foreach ($refundTransactions as $transaction) {
-            $totalRefund += $transaction['amount'];
-        }
-
         return [
-            'total_refund' => $totalRefund,
+            'total_refund_blocks' => $this->refundedInBlocks(refundTransactions: $refundTransactions),
             'duration' => $duration,
             'company_phone' => $companyPhone,
             'company_email' => $companyEmail,
             'company_name' => $companyName,
             'company_web_logo' => $companyWebLogo,
         ];
+    }
+
+    /**
+     * What was refunded, as one figure, or as one per currency once owner-register decision §3.7 is on.
+     *
+     * A refund records the currency its order was sold in, and the paper added riyals to dinars and printed the sum in the panel's own. Each block names the
+     * currency of its refunds the way an order does, for `orderMoney()` and `orderCurrencyCode()` to read. The one block of the default reading names none and holds
+     * the sum the paper has always printed.
+     *
+     * @param iterable<object|array<string, mixed>> $refundTransactions
+     *
+     * @return list<array{currency_code: ?string, currency_rate: float|int|string|null, total_refund: float|int}>
+     */
+    private function refundedInBlocks(iterable $refundTransactions): array
+    {
+        $groups = app(HowATotalOverManyCurrenciesIsPrinted::class)->aBlockPerCurrency()
+            ? RowsByCurrency::groupsOf(rows: $refundTransactions)
+            : [['currency_code' => null, 'currency_rate' => null, 'rows' => [...$refundTransactions]]];
+
+        return array_map(static fn (array $group): array => [
+            'currency_code' => $group['currency_code'],
+            'currency_rate' => $group['currency_rate'],
+            'total_refund' => collect($group['rows'])->sum('amount'),
+        ], $groups);
     }
 }

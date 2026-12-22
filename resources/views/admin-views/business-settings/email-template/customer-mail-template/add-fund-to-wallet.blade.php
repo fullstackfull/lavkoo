@@ -1,3 +1,4 @@
+@use('App\Services\Wallet\WalletRowMoney')
 <div>
     <div class="text-center">
         <img width="100" class="mb-4" id="view-mail-icon"
@@ -27,9 +28,9 @@
             <tr>
                 <td>{{$data['walletTransaction']->transaction_id ?? 'ebdaa18c'}}</td>
                 <td class="word-break">{{date('d M,Y h:i:A',strtotime($data['walletTransaction']->created_at??now()))}}</td>
-                <td>{{ isset($data['walletTransaction']) ? webCurrencyConverter(amount: $data['walletTransaction']->credit) :setCurrencySymbol(amount: usdToDefaultCurrency(amount: 5000), currencyCode: getCurrencyCode())}}</td>
-                <td>{{ isset($data['walletTransaction']) ? webCurrencyConverter(amount: $data['walletTransaction']->debit) :setCurrencySymbol(amount: usdToDefaultCurrency(amount: 700), currencyCode: getCurrencyCode())}}</td>
-                <td>{{ isset($data['walletTransaction']) ? webCurrencyConverter(amount: $data['walletTransaction']->balance) :setCurrencySymbol(amount: usdToDefaultCurrency(amount: 1000), currencyCode: getCurrencyCode())}}</td>
+                <td>{{ isset($data['walletTransaction']) ? webOrderMoney(order: WalletRowMoney::of($data['walletTransaction']), amount: $data['walletTransaction']->credit) :setCurrencySymbol(amount: usdToDefaultCurrency(amount: 5000), currencyCode: getCurrencyCode())}}</td>
+                <td>{{ isset($data['walletTransaction']) ? webOrderMoney(order: WalletRowMoney::of($data['walletTransaction']), amount: $data['walletTransaction']->debit) :setCurrencySymbol(amount: usdToDefaultCurrency(amount: 700), currencyCode: getCurrencyCode())}}</td>
+                <td>{{ isset($data['walletTransaction']) ? webOrderMoney(order: WalletRowMoney::ofTheBalance($data['walletTransaction']), amount: $data['walletTransaction']->balance) :setCurrencySymbol(amount: usdToDefaultCurrency(amount: 1000), currencyCode: getCurrencyCode())}}</td>
             </tr>
             </tbody>
         </table>

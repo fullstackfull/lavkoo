@@ -28,8 +28,10 @@ use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
 use App\Services\Pos\SellerApiCartPrice;
+use App\Services\Storefront\InvoiceNumberAllocator;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Storefront\OrderInvoiceIssuer;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Checkout\PointOfSaleSaleRule;
@@ -772,10 +774,30 @@ class POSController extends Controller
             foreach ($orders['details'] as $order) {
                 $order['product_details'] = Helpers::product_data_formatting(json_decode($order['product_details'], true));
             }
+            $this->nameTheCompanyThatSold($orders);
         }
 
         return response()->json($orders, 200);
     }
 
+    /**
+     * Who sold a counter sale and under which number (GCC-13, D1-03), for the receipt the seller app prints: the lines and the number every other copy
+     * of this order's invoice prints. Neither key is there for a sale that records no company or while numbering is off, so the answer is then what it was.
+     */
+    private function nameTheCompanyThatSold(Order $order): void
+    {
+        $invoiceNumber = app(InvoiceNumberAllocator::class)->allocate($order);
+        $issuerLines = OrderInvoiceIssuer::lines($order);
 
+        if ($invoiceNumber !== null) {
+            $order['invoice_number'] = $invoiceNumber;
+        }
+
+        if ($issuerLines !== null) {
+            $order['invoice_issuer'] = array_map(
+                static fn (array $line): array => ['label' => $line['label'] === null ? null : OrderInvoiceIssuer::wordsOf($line['label']), 'value' => $line['value']],
+                $issuerLines,
+            );
+        }
+    }
 }

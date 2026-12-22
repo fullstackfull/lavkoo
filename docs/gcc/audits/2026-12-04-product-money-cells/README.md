@@ -19,7 +19,7 @@ remained. Read one by one, they are not one kind of work. They are three:
 | `product-report-export` | 3 | that product's `unit_price`, the total it sold for, and that total over its quantity | **a product's price — closed here** |
 | `customer-review-list` | 1 | the `unit_price` of the product reviewed | **a product's price — closed here** |
 | `admin-earning-report` | 8 | a PERIOD's totals over every market at once | the (duration × currency) row model — buildable, see below |
-| `customer-transactions` | 3 | a wallet's credit, debit and running balance | the wallet question (E-01) |
+| `customer-transactions` | 3 | a wallet's credit, debit and running balance | the wallet question (E-01) — **credit and debit closed on 2026-12-22**, in the movement's own money; the balance stays the platform's until the market keeps its own |
 | `delivery-man-order-history` | 3 | a courier's `total_earn`, `withdrawable_balance`, `total_withdraw` | the wallet question |
 | `delivery-man-withdraw-request` | 1 | a withdrawal's `amount` | the wallet question |
 | `vendor-withdraw-request` | 1 | a withdrawal's `amount` | the wallet question |

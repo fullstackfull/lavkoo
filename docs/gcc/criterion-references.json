@@ -8,9 +8,11 @@
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:360": "A guest order, cart or address cannot be reached by knowing ",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
+            "d:77": "The invoice is numbered per entity, with Saudi order numbers",
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",
             "e:375": "One reward is one amount on a multi-currency store (10.0 aga",
             "e:377": "The reward is credited to the wallet of the market where the",
+            "e:396": "The four wallet writers apply one conversion, with no double",
             "e:438": "The credit goes to the wallet of the market where it was mad",
             "e:48": "Points earned on a KW order leave the SA points balance unch",
             "e:49": "Converting KW points credits only the KW wallet at the KW ex",
@@ -240,6 +242,7 @@
         },
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
+            "d:77": "The invoice is numbered per entity, with Saudi order numbers",
             "d:812": "Amounts and fixed decimals follow the storefront's currency ",
             "m:618": "POS and marketplace-order sales follow the same storefront r"
         },

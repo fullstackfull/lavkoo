@@ -84,6 +84,7 @@ use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Payments\OneOrderPerPayment;
 use App\Services\Tax\IncludedTax;
 use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 
 class OrderManager
@@ -2583,7 +2584,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         foreach ($orderPlacedMailEvents as $orderPlacedMailEventGroup) {
             foreach ($orderPlacedMailEventGroup as $orderPlacedMailEvent) {
                 try {
-                    event(new OrderPlacedEvent(email: $orderPlacedMailEvent['email'], data: $orderPlacedMailEvent['data']));
+                    event(new OrderPlacedEvent(email: $orderPlacedMailEvent['email'], data: self::getOrderMailData(mail: $orderPlacedMailEvent)));
                 } catch (Exception $exception) {
                 }
             }
@@ -2742,6 +2743,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
 
             $orderPlacedMailEvents[] = [
                 'email' => $email,
+                'attachesTheInvoice' => true,
                 'data' => [
                     'subject' => translate('order_placed'),
                     'title' => translate('order_placed'),
@@ -2753,7 +2755,6 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                     'shopName' => $vendorType == 'admin' ? getInHouseShopConfig(key: 'name') : $vendor?->shop?->name ?? getWebConfig('company_name'),
                     'vendorName' => $vendorType == 'admin' ? getInHouseShopConfig(key: 'name') : $vendor?->shop?->name ?? getWebConfig('company_name'),
                     'shopId' => $vendor?->shop?->id ?? 0,
-                    'attachmentPath' => self::storeInvoice($order['id']),
                 ]
             ];
 
@@ -2774,6 +2775,28 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         return $orderPlacedMailEvents;
     }
 
+    /**
+     * What a placed order's e-mail is sent with: its own data, and the customer's copy of the invoice where the e-mail carries one.
+     *
+     * The copy is made here, once the order is committed, and not with the rest of the data inside the transaction that writes the order. A copy takes the
+     * number of its company's series when it is rendered, and inside that transaction the series stayed locked until the whole checkout committed: of fourteen
+     * orders of one company placed at one instant on MariaDB, seven were refused with a deadlock. A copy that cannot be made costs the e-mail its attachment
+     * and never the customer an order that is already placed.
+     */
+    private static function getOrderMailData(array $mail): array
+    {
+        if (!($mail['attachesTheInvoice'] ?? false)) {
+            return $mail['data'];
+        }
+
+        try {
+            return $mail['data'] + ['attachmentPath' => self::storeInvoice($mail['data']['orderId'])];
+        } catch (Throwable $failure) {
+            report($failure);
+
+            return $mail['data'];
+        }
+    }
 
     public static function getEditOrderNotificationInfo(string $vendorType, int $vendorId, object|array $order = [], object|array $data = [], mixed $customer = null): array
     {

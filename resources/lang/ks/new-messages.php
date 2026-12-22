@@ -437,6 +437,8 @@ return [
 	'commerce' => 'التجارة',
 	'commercial_registration' => 'السجل التجاري',
 	'commercial_registration_number' => 'رقم السجل التجاري',
+	'invoice_number' => 'رقم الفاتورة',
+	'tax_registration_number' => 'رقم التسجيل الضريبي',
 	'commission' => 'العمولة',
 	'commissionable_amount' => 'المبلغ الخاضع للعمولة',
 	'commission_rules' => 'قواعد العمولة',

@@ -8,13 +8,18 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * What a storefront that is about to open holds in the rows that its money reads (GCC-05, slice 5), for the readiness report: the products that ship free because
- * no cost was typed, the products of sellers (unsupported there until sellers have markets), the coupons typed for it, and the coupons and the shipping row that
- * would make the money wrong. Read-only. A figure is null where its table or column does not exist yet, so the report says nothing rather than something wrong.
+ * no cost was typed, the products of sellers (unsupported there until sellers have markets), the coupons typed for it, the coupons and the shipping row that
+ * would make the money wrong, and the companies its invoices would be numbered together with. Read-only. A figure is null where its table or column does not
+ * exist yet, so the report says nothing rather than something wrong.
  */
 final class StorefrontLaunchChecks
 {
+    public function __construct(private readonly OneInvoiceSeriesPerCompany $oneSeries)
+    {
+    }
+
     /**
-     * @return array{free_shipping_products: ?int, seller_products: ?int, live_coupons: ?int, coupons: ?int}
+     * @return array{free_shipping_products: ?int, seller_products: ?int, live_coupons: ?int, coupons: ?int, invoice_series_shared_with: list<string>}
      */
     public function of(string $country): array
     {
@@ -26,6 +31,7 @@ final class StorefrontLaunchChecks
             'seller_products' => $this->productsOf(country: $country, columns: ['added_by'], narrow: static fn (Builder $query): Builder => $query->where('added_by', 'seller')),
             'live_coupons' => $coupons === null ? null : $this->liveCouponsOf(country: $country),
             'coupons' => $coupons,
+            'invoice_series_shared_with' => $this->oneSeries->countriesSharingTheSeriesOf(country: $country),
         ];
     }
 

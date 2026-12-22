@@ -17,7 +17,8 @@ use Tests\TestCase;
  * can be shown to hold:
  *
  *  - four orders of one company, numbered at once, take 1, 2, 3 and 4 -- not two 1s and no 5;
- *  - one order asked for by four processes at once gets ONE number and one row, which is what the unique key on `order_id` is for;
+ *  - one order asked for by four processes at once gets ONE number and one row, which is what the unique key on `order_id` is for, and two different papers of
+ *    it opened at once print that one number;
  *  - two companies do not wait for each other: each series starts at 1, and a Kuwaiti invoice is not numbered after a Saudi one.
  *
  * The table is made by the shipped migration and not by a hand-written schema, because the unique keys being tested are the migration's.
@@ -27,6 +28,11 @@ class InvoiceNumberConcurrencyTest extends TestCase
     private const TABLE = 'legal_entity_invoice_numbers';
 
     private const FORMAT = '{series}-{year}-{number:4}';
+
+    /** What every copy of an invoice includes for its number, and what the two receipts of the till do. */
+    private const LINE_OF_AN_INVOICE = 'partials.invoice._series-number';
+
+    private const LINE_OF_A_RECEIPT = 'partials.invoice._receipt-series-number';
 
     protected function setUp(): void
     {
@@ -57,9 +63,9 @@ class InvoiceNumberConcurrencyTest extends TestCase
     }
 
     /** @param list<array<string,mixed>> $arguments @return list<array<string, mixed>> */
-    private function allocateAtOnce(array $arguments): array
+    private function allocateAtOnce(array $arguments, string $operation = 'invoice.allocate'): array
     {
-        $reports = ConcurrentRunner::run('invoice.allocate', $arguments);
+        $reports = ConcurrentRunner::run($operation, $arguments);
         $this->assertEveryWorkerSucceeded($reports);
         $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the processes did not overlap, so nothing was raced');
 
@@ -96,6 +102,21 @@ class InvoiceNumberConcurrencyTest extends TestCase
         $reports = $this->allocateAtOnce(array_fill(0, 4, ['order' => 201, 'series' => 'SA01', 'format' => self::FORMAT]));
 
         $this->assertSame(['SA01-2026-0001'], array_values(array_unique($this->numbersPrinted($reports))), 'one order was given more than one invoice number');
+        $this->assertSame(1, DB::table(self::TABLE)->count(), 'one order left more than one row in the series');
+    }
+
+    /** Two people open two papers of one order: a customer downloads their copy of the invoice while the counter prints the receipt. */
+    public function test_two_papers_of_one_order_opened_at_once_print_one_number(): void
+    {
+        $reports = $this->allocateAtOnce(
+            arguments: array_map(
+                static fn (string $paper): array => ['order' => 211, 'series' => 'SA01', 'format' => self::FORMAT, 'paper' => $paper],
+                [self::LINE_OF_AN_INVOICE, self::LINE_OF_A_RECEIPT, self::LINE_OF_AN_INVOICE, self::LINE_OF_A_RECEIPT],
+            ),
+            operation: 'invoice.print',
+        );
+
+        $this->assertSame(array_fill(0, 4, 'SA01-2026-0001'), $this->numbersPrinted($reports), 'two papers of one order print two numbers');
         $this->assertSame(1, DB::table(self::TABLE)->count(), 'one order left more than one row in the series');
     }
 

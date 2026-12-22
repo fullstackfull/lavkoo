@@ -6,6 +6,7 @@ use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Wallet\WalletRowMoney;
 use Illuminate\Support\Facades\Cache;
 
 if (!function_exists('getActiveCurrencies')) {
@@ -398,6 +399,22 @@ if (!function_exists('orderMoney')) {
     }
 }
 
+if (!function_exists('webOrderMoney')) {
+    /**
+     * `orderMoney()` where a page of the website or an e-mail would have asked `webCurrencyConverter()`: an amount whose record names no currency is written by that
+     * same helper, exactly as it was.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function webOrderMoney(object|array|null $order, string|int|float|null $amount = 0): string
+    {
+        return app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): string => (string) webCurrencyConverter(amount: $amount),
+        );
+    }
+}
+
 if (!function_exists('orderAmount')) {
     /**
      * The same figure as `orderMoney()` with no symbol and no formatting: the number a panel's form field is filled with, and compared
@@ -454,6 +471,36 @@ if (!function_exists('orderCurrencyCode')) {
             order: $order,
             callback: fn (): string => getCurrencyCode(),
         );
+    }
+}
+
+if (!function_exists('walletMoney')) {
+    /**
+     * The credit or the debit of one movement of a customer's wallet, written in the money that movement was made in.
+     *
+     * `orderMoney()` for a row of `wallet_transactions`, for a document that lists the movements of more than one market at once. {@see WalletRowMoney} knows
+     * whether the currency the row names is the one its amount is counted in; an amount that is not prints exactly what it printed before.
+     *
+     * @param object|array<string, mixed>|null $movement
+     */
+    function walletMoney(object|array|null $movement, string|int|float|null $amount = 0): string
+    {
+        return orderMoney(order: WalletRowMoney::of($movement), amount: $amount);
+    }
+}
+
+if (!function_exists('walletBalanceMoney')) {
+    /**
+     * The balance one movement of a customer's wallet leaves, or a bonus the platform adds to it, written in the money that balance is kept in.
+     *
+     * Not `walletMoney()`: 100 riyals and a refund of 5.505 dinars are one balance of 105.505 until the market keeps a balance of its own, and the row of the refund
+     * would name all of it dinars ({@see WalletRowMoney::ofTheBalance()}).
+     *
+     * @param object|array<string, mixed>|null $movement
+     */
+    function walletBalanceMoney(object|array|null $movement, string|int|float|null $amount = 0): string
+    {
+        return orderMoney(order: WalletRowMoney::ofTheBalance($movement), amount: $amount);
     }
 }
 

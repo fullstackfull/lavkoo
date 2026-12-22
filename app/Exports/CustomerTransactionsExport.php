@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Services\Customer\CustomerSheetTotals;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromView;
@@ -19,17 +20,25 @@ class CustomerTransactionsExport implements FromView, ShouldAutoSize, WithStyles
 {
     use Exportable;
 
+    /** The height of one line of the summary row, whose default height holds two. */
+    private const SUMMARY_LINE_HEIGHT = 20;
+
     protected $data;
+
+    /** @var list<array{caption: ?string, credit: float|int|string|null, debit: float|int|string|null}> */
+    private readonly array $totals;
 
     public function __construct($data)
     {
         $this->data = $data;
+        $this->totals = app(CustomerSheetTotals::class)->of(sheet: $data);
     }
 
     public function view(): View
     {
         return view('file-exports.customer-transactions', [
             'data' => $this->data,
+            'totals' => $this->totals,
         ]);
     }
 
@@ -95,6 +104,10 @@ class CustomerTransactionsExport implements FromView, ShouldAutoSize, WithStyles
                 $event->sheet->mergeCells('F3:I3');
                 $event->sheet->getRowDimension(2)->setRowHeight(80);
                 $event->sheet->getDefaultRowDimension()->setRowHeight(40);
+
+                if (count($this->totals) > 2) {
+                    $event->sheet->getRowDimension(3)->setRowHeight(count($this->totals) * self::SUMMARY_LINE_HEIGHT);
+                }
             },
         ];
     }
