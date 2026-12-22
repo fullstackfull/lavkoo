@@ -105,7 +105,7 @@ None of these blocks other work; each is isolated and the project continues arou
 - **C-12:** Q-33: which providers serve AE, KW, BH, QA, OM and under which contracts; one provider account per country or per legal entity; whether one provider code may be reused across countries.
 - **C-14:** E11-F19: may an account of one country take part in the pool of another country's product at all (shared stock is forbidden by the decisions)? Should PoolWarnings::OTHER_LOCATION become a refusal?
 - **C-15:** Which currency a provider is paid in for a non-Saudi order (storefront currency or a provider-account currency); E11-F02 rates it P0 if a non-Saudi provider is enabled before this is done.
-- **C-16:** Whether the seller and admin POS, the marketplace order materializer and the sales-channel webhooks are storefront sales; whether a channel order's units may come off a product of another country than its account's.
+- **C-16:** Whether the seller and admin POS, the marketplace order materializer and the sales-channel webhooks are storefront sales; whether a channel order's units may come off a product of another country than its account's. **2026-12-22 (DECISIONS.md, `a:302`):** settled.
 - **C-18:** Merging #1 also changes CLAUDE.md on main (its own note): the owner decides, or only its Torod test line is cherry-picked.
 
 ## Axis D: Orders, checkout and payments
@@ -244,7 +244,7 @@ None of these blocks other work; each is isolated and the project continues arou
 - **I2-05:** Which document types need explicit acceptance (none today), whether identity is stored, the retention period, and the per-storefront legal entity (PR 43 body).
 - **I2-07:** Whether a recorded legal review is required by the system before a country can sell, who may record it, and which reviewer counts as independent.
 - **I2-08:** List non-sellable storefronts as browse-only or hide them (PR 39 body). How a web visitor chooses a storefront: path prefix or switcher (PR 49 body).
-- **I2-09:** Whether a point-of-sale or marketplace sale counts as a storefront sale (PR 49 body, runbook), and what happens to marketplace orders of a paused country. **The second half ANSWERED 2026-12-22 under the delegation (DECISIONS.md, d:383); what storefront a marketplace sale is recorded under stays open (m:618).**
+- **I2-09:** Whether a point-of-sale or marketplace sale counts as a storefront sale (PR 49 body, runbook), and what happens to marketplace orders of a paused country. **The second half ANSWERED 2026-12-22 under the delegation (DECISIONS.md, d:383); what storefront a marketplace sale is recorded under stays open (m:618).** **2026-12-22 (DECISIONS.md, `a:302`):** answered: the market of the channel account it was sold through.
 - **I2-10:** Approve the Arabic notice wording; confirm the backend PRs are merged before the app flag is turned on anywhere (PR 5 body).
 - **I2-11:** The state model and who may change it; the default stop mode (Q-20); whether staff may preview a Draft country.
 - **I2-12:** Which items block and which are advisory per country, and whether the owner may override a blocking item (GoLiveOverride exists for fulfillment).

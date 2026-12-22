@@ -426,10 +426,16 @@ return [
             // When it is on, a job whose payload names a RECORD (an order, a shipment, a stored provider event, a product) runs in the market
             // that record belongs to, and falls back to the dispatching request's market when the record cannot be read.
             //
-            // It is a switch of its own rather than part of GCC_STOREFRONTS_ENABLED because it changes WHICH market a job is run in, not
-            // whether markets exist: a provider webhook is deliberately served across every country (StorefrontCatalog's cross-country
-            // paths), so the market of its work can only come from the record, and reading the record costs a query a job did not make
-            // before. Turning it on needs the orders snapshot migration to have run; until it has, every job falls back as before.
+            // It answers for two writers no job binds a market for as well, although it lives beside the queues. A provider's event names its
+            // shipment only once it is applied, so whoever applies it -- the worker, or the sweep that runs waiting events again -- does it in
+            // the market of that shipment's order. The Delivery Syria webhook queues nothing and writes the parcel, the order and the order's
+            // timeline itself, in the market the order records. Whatever listens to those writes is then told the order's market. With this off,
+            // or for an order that records no market, both write with no market bound, as today.
+            //
+            // It is a switch of its own rather than part of GCC_STOREFRONTS_ENABLED because it changes WHICH market the work is done in, not
+            // whether markets exist: a provider or courier webhook is deliberately served across every country (StorefrontCatalog's
+            // cross-country paths), so the market of its work can only come from the record, and reading the record costs a query the work did
+            // not make before. Turning it on needs the orders snapshot migration to have run; until it has, all of it falls back as before.
             'market_from_record' => filter_var(env('GCC_STOREFRONT_QUEUE_MARKET_FROM_RECORD', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
@@ -2145,13 +2151,21 @@ return [
 
     'sales_channels' => [
 
-        // The market a CHANNEL ORDER is stamped with when it becomes an order of this platform (M2-13).
+        // Whose order a marketplace order becomes: the market, the selling company and the currency of the channel ACCOUNT it came through
+        // (M2-13, A1-13, D1-06). `App\Services\SalesChannels\Dispatch\ChannelOrderMarket` is the rule.
         //
-        // Off by default, and off is today's behaviour exactly: the order row carries no market, as it does not now, and nothing is refused.
-        // On, the market is the one the ACCOUNT the order came through names (`ChannelAccountCountry`), and an account that names NO market
-        // has its dispatch refused with `account_names_no_market` rather than stamped with the default storefront -- guessing would put
-        // another market's order into Saudi Arabia's inventory and its figures into Saudi Arabia's reports, which is what the sale rule
-        // exists to prevent. Inert as well while `orders` has no `storefront_country` column.
+        // Off by default, and off is today's behaviour exactly: the order row names no market, no company and no currency, and the only order
+        // dispatched is one delivered in Saudi Arabia in the currency the providers are paid in.
+        //
+        // On, the order carries all three, the amounts of a market beside the default one are stored as the channel stated them, and the
+        // buyer's address and number are read as those of the country the parcel goes to: that market, or one a route is open to from there
+        // (`shipping.cross_border` above). An order that could not carry them truthfully is not dispatched, waits with the reason on its
+        // page, and nothing about its buyer is read: the account names no market (the default one is never guessed), the order is delivered in
+        // a country no route is open to, it is not in that market's own currency or that currency is not in force here
+        // (GCC_STOREFRONT_CURRENCY), or companies are registered (GCC_LEGAL_ENTITIES) and none sells there. A Saudi account is answered as
+        // it was. Inert while `orders` has no `storefront_country` column.
+        //
+        // To reverse it, turn it off: the next order is made as before, and the orders already made keep what they were made with.
         'dispatch' => [
             'stamp_market' => filter_var(env('GCC_CHANNEL_DISPATCH_STAMP_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 

@@ -16,6 +16,7 @@ use App\Http\Requests\Admin\FlashDealUpdateRequest;
 use App\Http\Requests\Admin\ProductIDRequest;
 use App\Services\FlashDealService;
 use App\Services\SeoMetaInfoService;
+use App\Services\Storefront\FlashDealMarkets;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -34,6 +35,7 @@ class FlashDealController extends BaseController
      * @param BusinessSettingRepositoryInterface $businessSettingRepo
      * @param SeoMetaInfoService $seoMetaInfoService
      * @param SeoMetaInfoRepositoryInterface $seoMetaInfoRepo
+     * @param FlashDealMarkets $markets
      */
     public function __construct(
         private readonly ProductRepositoryInterface          $productRepo,
@@ -42,11 +44,13 @@ class FlashDealController extends BaseController
         private readonly TranslationRepositoryInterface      $translationRepo,
         private readonly BusinessSettingRepositoryInterface  $businessSettingRepo,
         private readonly SeoMetaInfoService                  $seoMetaInfoService,
-        private readonly SeoMetaInfoRepositoryInterface      $seoMetaInfoRepo
+        private readonly SeoMetaInfoRepositoryInterface      $seoMetaInfoRepo,
+        private readonly FlashDealMarkets                    $markets,
     )
     {
         // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries
-        // on these screens -- the pickers, the lists, the counters and every write that names a product. Inert while the switch is off.
+        // on these screens -- the pickers, the lists, the counters and every write that names a product -- and changes only a deal whose
+        // every market is one of theirs (a:234). Inert while the switch is off.
         $this->middleware(ScopePromotionsToStaffCountries::class);
     }
 
@@ -60,20 +64,26 @@ class FlashDealController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $flashDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'flash_deal_priority'])['value']);
-        return view('admin-views.deal.flash-index', compact('flashDeals', 'flashDealPriority'));
+        return view('admin-views.deal.flash-index', compact('flashDeals', 'flashDealPriority') + ['promotionMarkets' => $this->markets]);
     }
 
     public function getAddView(Request $request): View
     {
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
-        return view('admin-views.deal.flash-add', compact('language', 'defaultLanguage'));
+        return view('admin-views.deal.flash-add', compact('language', 'defaultLanguage') + ['promotionMarkets' => $this->markets]);
     }
 
     public function add(FlashDealAddRequest $request, FlashDealService $flashDealService): RedirectResponse
     {
+        if (!$this->markets->mayCreate()) {
+            ToastMagic::error(translate('your_countries_grant_no_market_to_run_a_promotion_in') . '!');
+            return back();
+        }
+
         $dataArray = $flashDealService->getAddData(request: $request);
         $savedFlashDeal = $this->flashDealRepo->add(data: $dataArray);
+        $this->markets->apply($savedFlashDeal, $this->markets->accepted($request->input(FlashDealMarkets::FIELD)));
         $this->translationRepo->add(request: $request, model: 'App\Models\FlashDeal', id: $savedFlashDeal->id);
 
         $seoMetaData = $this->seoMetaInfoService->getModelSEOData(request: $request, seoMetaInfo: $savedFlashDeal?->seo, type: 'App\Models\FlashDeal', modelId: $savedFlashDeal->id, action: 'add');
@@ -92,15 +102,27 @@ class FlashDealController extends BaseController
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
         $deal = $this->flashDealRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $deal_id], relations: ['translations', 'seo']);
-        return view('admin-views.deal.flash-update', compact('language', 'defaultLanguage', 'deal'));
+        return view('admin-views.deal.flash-update', compact('language', 'defaultLanguage', 'deal') + ['promotionMarkets' => $this->markets]);
     }
 
     public function update(FlashDealUpdateRequest $request, $deal_id, FlashDealService $flashDealService): RedirectResponse
     {
         $deal = $this->flashDealRepo->getFirstWhere(params: ['id' => $deal_id], relations: ['seo']);
+        $markets = $this->markets->chosenIn($request);
+
+        if ($markets !== null && !$this->markets->mayRunIn(promotion: $deal, markets: $markets)) {
+            ToastMagic::error(translate('this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with') . '!');
+            return back();
+        }
+
         $dataArray = $flashDealService->getUpdateData(request: $request, data: $deal);
-        $this->flashDealRepo->update(id: $request['id'], data: $dataArray);
-        $this->translationRepo->update(request: $request, model: 'App\Models\FlashDeal', id: $request['id']);
+        // The deal of the address and no other: a second id in the form is not the row this request was judged by.
+        $this->flashDealRepo->update(id: $deal['id'], data: $dataArray);
+        $this->translationRepo->update(request: $request, model: 'App\Models\FlashDeal', id: $deal['id']);
+
+        if ($markets !== null) {
+            $this->markets->runIn(promotion: $deal, markets: $markets);
+        }
 
         $seoMetaData = $this->seoMetaInfoService->getModelSEOData(request: $request, seoMetaInfo: $deal?->seo, type: 'App\Models\FlashDeal', modelId: $deal->id, action: 'update');
         $this->seoMetaInfoRepo->updateOrInsert(params: ['seoable_type' => 'App\Models\FlashDeal', 'seoable_id' => $deal['id']], data: $seoMetaData);
@@ -116,9 +138,16 @@ class FlashDealController extends BaseController
 
     public function updateStatus(Request $request): RedirectResponse
     {
-        $this->flashDealRepo->updateWhere(params: ['status' => 1, 'deal_type' => 'flash_deal'], data: ['status' => 0]);
-        $this->flashDealRepo->update(id: $request['id'], data: ['status' => $request->get('status', 0)]);
-        ToastMagic::success(translate('Flash_deal_status_updated!'));
+        $deal = $this->flashDealRepo->getFirstWhere(params: ['id' => $request['id']]);
+
+        if (!$deal) {
+            ToastMagic::error(translate('data_not_found') . '!');
+        } elseif (!$this->markets->switchTo(promotion: $deal, isLive: $request->get('status', 0) == 1)) {
+            ToastMagic::error(translate('this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with') . '!');
+        } else {
+            ToastMagic::success(translate('Flash_deal_status_updated!'));
+        }
+
         return redirect()->route('admin.deal.flash');
     }
 

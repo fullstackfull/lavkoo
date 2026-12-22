@@ -411,10 +411,10 @@ class NoonOrdersTest extends TestCase
 
         $recipient = app(NoonConnector::class)->recipient($this->account, $this->mapping());
 
-        $this->assertContains('address_missing', $recipient->problems());
-        $this->assertContains('phone_missing', $recipient->problems());
-        $this->assertNotContains('name_missing', $recipient->problems());
-        $this->assertNotContains('city_missing', $recipient->problems());
+        $this->assertContains('address_missing', $recipient->problems(['SA']));
+        $this->assertContains('phone_missing', $recipient->problems(['SA']));
+        $this->assertNotContains('name_missing', $recipient->problems(['SA']));
+        $this->assertNotContains('city_missing', $recipient->problems(['SA']));
     }
 
     public function test_an_order_noon_cannot_find_is_reported_as_such_and_not_as_an_empty_buyer(): void

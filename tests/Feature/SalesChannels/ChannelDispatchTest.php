@@ -22,6 +22,7 @@ use App\Services\SalesChannels\Exceptions\ChannelRateLimitedException;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontLifecycle;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -386,17 +387,17 @@ class ChannelDispatchTest extends DispatchTestCase
      * refused.
      *
      * The owner's I2-09 settled the tills: every new point-of-sale sale respects the market's state, and *orders placed before a stop keep
-     * being processed, sales-channel obligations included*. {@see \App\Services\Checkout\OrderCreatorRegister} reads a channel order as one
-     * of those obligations and exempts {@see ChannelOrderMaterializer} from the sale rule for it, so the register's census guard
-     * ({@see \Tests\Feature\Checkout\OrderCreatorsAreAccountedForTest}) proves the exemption is DECLARED, and this proves it is what
-     * happens. Those were not the same thing: the materialiser asks the dispatch gate and the one-selling-company rule and never the sale
-     * gate, so between that declaration and the behaviour there stood nothing a later hand could trip over -- adding
+     * being processed, sales-channel obligations included*. The order here is one of those: its buyer ordered an hour before the pause.
+     * {@see \App\Services\Checkout\OrderCreatorRegister} puts {@see ChannelOrderMaterializer} outside the sale rule, so the register's
+     * census guard ({@see \Tests\Feature\Checkout\OrderCreatorsAreAccountedForTest}) proves the exemption is DECLARED, and this proves it
+     * is what happens. Those were not the same thing: the materialiser asks the dispatch gate and the one-selling-company rule and no storefront
+     * gate at all, so between that declaration and the behaviour there stood nothing a later hand could trip over -- adding
      * `storefront.sellable` to this path would refuse an obligation the platform is already committed to, and every test here would stay
      * green.
      *
-     * **IT HOLDS FOR THE DEFAULT READING.** The dispatch gate does ask one thing of a stopped market, of an order whose buyer ordered after
-     * the stop, and only where `gcc.sales_channels.dispatch.an_order_placed_after_the_stop` says `held_for_a_person`. The setting ships as
-     * `dispatched_as_today`, which is what this pins; the other reading has {@see AnOrderPlacedAfterTheStopWaitsForAPersonTest}.
+     * **IT SAYS NOTHING OF AN ORDER PLACED AFTER THE STOP**, which is no obligation: that one is neither shipped nor refused by itself but
+     * held for a person, behind `gcc.sales_channels.dispatch.an_order_placed_after_the_stop`
+     * ({@see AnOrderPlacedAfterTheStopWaitsForAPersonTest}).
      */
     public function test_an_obligation_of_a_market_a_person_has_paused_is_still_materialised_where_a_new_till_sale_is_refused(): void
     {
@@ -418,14 +419,14 @@ class ChannelDispatchTest extends DispatchTestCase
     }
 
     /**
-     * And the paused market is RECORDED on the obligation rather than refused for it: whether a marketplace order is recorded as a sale of one
-     * of our storefronts is a question of its own (D1-01), and in the default reading the state of the market has no part in it.
+     * And the paused market is RECORDED on the obligation rather than refused for it: what the switch asks is whose order it is (A1-13), and
+     * never whether that market may sell.
      *
      * Both halves are off as the platform ships -- `stamp_market` defaults to false and no installation has the column -- so this builds
      * both rather than assuming them, and in doing so covers the stronger case: the materialiser is refusing nothing even when it has
      * READ which market the order belongs to and that market is stopped.
      */
-    public function test_the_paused_market_is_recorded_on_the_obligation_so_the_open_ruling_has_something_to_act_on(): void
+    public function test_the_paused_market_is_recorded_on_the_obligation_and_does_not_refuse_it(): void
     {
         Schema::table('orders', static fn (Blueprint $table) => $table->string('storefront_country')->nullable());
         config(['gcc.sales_channels.dispatch.stamp_market' => true]);
@@ -437,16 +438,17 @@ class ChannelDispatchTest extends DispatchTestCase
         $this->assertSame(
             self::ACCOUNTS_MARKET,
             DB::table('orders')->where('id', $outcome->internalOrderId)->value('storefront_country'),
-            'the order of a stopped market is stamped with it, so the owner can find exactly the orders their ruling is about',
+            'the order of a stopped market is stamped with it, so what is still owed in that market can be found',
         );
     }
 
     /**
-     * Storefronts on, the till gate on, and the market the channel account declares PAUSED by a person: the state the lifecycle reads,
-     * written the one way {@see StorefrontLifecycle} stores it.
+     * Storefronts on, the till gate on, and the market the channel account declares PAUSED by a person an hour after the buyer ordered: the
+     * state the lifecycle reads, written the one way {@see StorefrontLifecycle} stores it.
      */
     private function pauseTheAccountsMarket(): void
     {
+        $this->travelTo(CarbonImmutable::parse(self::PURCHASED_AT)->addHour());
         config(['gcc.storefronts.enabled' => true, PointOfSaleSaleRule::SETTING => true]);
 
         DB::table('business_settings')->updateOrInsert(

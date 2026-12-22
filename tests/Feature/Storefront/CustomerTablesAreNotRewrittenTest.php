@@ -374,6 +374,12 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         // guest_users.secret_hash: the SHA-256 of the secret that proves a caller is that guest (A2-07). Nullable and empty for every guest
         // that exists, which is read as the guest it is: one who was never told a secret. No order, cart or address is touched.
         'database/migrations/2027_02_21_100000_add_secret_hash_to_guest_users_table.php (guest_users)',
+        // users.canonical_phone: the customer's number in one spelling, beside the number as they gave it. Nullable and empty for every account that
+        // exists until an operator runs the backfill, and `phone` itself is not written.
+        'database/migrations/2027_02_21_113700_add_canonical_phone_to_users_table.php (users)',
+        // users.added_by_seller_id: the shop whose till opened the account. Nullable and empty for every account that exists, which is read as an account
+        // no shop is recorded for.
+        'database/migrations/2027_02_21_113800_add_the_adding_shop_to_users_table.php (users)',
     ];
 
     /**

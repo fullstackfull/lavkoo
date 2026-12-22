@@ -12,6 +12,7 @@ use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
 use App\Services\SalesChannels\Exceptions\RecipientUnavailable;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use App\Services\SalesChannels\Trendyol\TrendyolConnector;
+use App\Services\Storefront\OrderStorefrontSnapshot;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -115,8 +116,8 @@ class ChannelRecipientTest extends TestCase
     {
         $recipient = $this->amazonRecipient();
 
-        $this->assertSame([], $recipient->problems());
-        $this->assertSame(['contact_person_name' => 'Test Buyer', 'phone' => '0500000000', 'address' => '1 Test Street', 'city' => 'Riyadh', 'state' => null, 'country' => 'SA', 'email' => '', 'zip' => null], $recipient->shippingAddressData());
+        $this->assertSame([], $recipient->problems(['SA']));
+        $this->assertSame(['contact_person_name' => 'Test Buyer', 'phone' => '0500000000', 'address' => '1 Test Street', 'city' => 'Riyadh', 'state' => null, 'country' => 'SA', 'email' => '', 'zip' => null], $recipient->shippingAddressData(['SA']));
         $request = $this->sentTo('/orders/2026-01-01/orders/171-0000001-0000001')[0];
         $this->assertSame('RECIPIENT,FULFILLMENT', $request->data()['includedData'] ?? $this->queryOf($request)['includedData'] ?? null);
         $this->assertStringNotContainsString('BUYER', $request->url());
@@ -191,7 +192,7 @@ class ChannelRecipientTest extends TestCase
 
         $recipient = app(TrendyolConnector::class)->recipient($account, $this->mapping($account, '10234567890', '3012345678'));
 
-        $this->assertSame(['contact_person_name' => 'Test Buyer', 'phone' => '0500000000', 'address' => '1 Test Street', 'city' => 'Riyadh', 'state' => 'Riyadh Region', 'country' => 'SA', 'email' => '', 'zip' => null], $recipient->shippingAddressData());
+        $this->assertSame(['contact_person_name' => 'Test Buyer', 'phone' => '0500000000', 'address' => '1 Test Street', 'city' => 'Riyadh', 'state' => 'Riyadh Region', 'country' => 'SA', 'email' => '', 'zip' => null], $recipient->shippingAddressData(['SA']));
         $this->assertStringContainsString('shipmentPackageIds=3012345678', $this->sentTo('/v2/orders')[0]->url());
     }
 
@@ -216,6 +217,56 @@ class ChannelRecipientTest extends TestCase
         Http::fake([self::TY . '/order/*' => Http::response(Trendyol::stream([$package]))]);
 
         $this->assertRefusedBecause(RecipientUnavailable::INCOMPLETE, fn () => app(TrendyolConnector::class)->recipient($account, $this->mapping($account, '10234567890', '3012345678')), ['phone_missing', 'country_not_supported']);
+    }
+
+    public function test_a_buyer_in_kuwait_is_judged_by_the_market_of_a_trendyol_account_that_sells_there(): void
+    {
+        $account = $this->approved($this->trendyolAccount());
+        $account->forceFill(['settings' => ['storefront_code' => 'KW'] + (array) $account->settings])->save();
+        $package = Trendyol::package();
+        $package['shipmentAddress'] = ['city' => 'Salmiya', 'stateName' => 'Hawalli', 'countryCode' => 'KW', 'phone' => '+965 5123 4567'] + $package['shipmentAddress'];
+        Http::fake([self::TY . '/order/*' => Http::response(Trendyol::stream([$package]))]);
+        $read = fn (): ChannelRecipient => app(TrendyolConnector::class)->recipient($account, $this->mapping($account, '10234567890', '3012345678'));
+
+        $this->assertRefusedBecause(RecipientUnavailable::INCOMPLETE, $read, ['phone_not_a_saudi_mobile', 'country_not_supported']);
+
+        $this->anOrderSaysTheMarketOfItsAccount();
+        $address = app(TrendyolConnector::class)->recipient($account, ExternalOrderMapping::sole())->shippingAddressData(['KW']);
+        $this->assertSame(['51234567', 'KW'], [$address['phone'], $address['country']]);
+    }
+
+    public function test_a_buyer_in_the_emirates_is_judged_by_the_market_of_an_amazon_account_that_sells_there(): void
+    {
+        $account = $this->approved($this->amazonAccount());
+        $account->forceFill(['marketplace_ids' => ['A2VIGQ35RCS4UG'], 'settings' => ['marketplace_ids' => ['A2VIGQ35RCS4UG']] + (array) $account->settings])->save();
+        $this->fakeAmazon($this->amazonOrder(['city' => 'Dubai', 'countryCode' => 'AE', 'phone' => '+971 50 123 4567']));
+        $read = fn (): ChannelRecipient => app(AmazonConnector::class)->recipient($account, $this->mapping($account, '171-0000001-0000001'));
+
+        $this->assertRefusedBecause(RecipientUnavailable::INCOMPLETE, $read, ['phone_not_a_saudi_mobile', 'country_not_supported']);
+
+        $this->anOrderSaysTheMarketOfItsAccount();
+        $address = app(AmazonConnector::class)->recipient($account, ExternalOrderMapping::sole())->shippingAddressData(['AE']);
+        $this->assertSame(['0501234567', 'AE'], [$address['phone'], $address['country']]);
+    }
+
+    public function test_a_saudi_buyer_of_an_account_that_sells_in_another_market_or_names_none_is_refused_by_code(): void
+    {
+        $account = $this->approved($this->trendyolAccount());
+        Http::fake([self::TY . '/order/*' => Http::response(Trendyol::stream([Trendyol::package()]))]);
+        $mapping = $this->mapping($account, '10234567890', '3012345678');
+        $this->anOrderSaysTheMarketOfItsAccount();
+
+        foreach (['KW' => ['phone_not_of_the_market', 'country_not_supported'], '' => ['country_not_supported']] as $market => $problems) {
+            $account->forceFill(['settings' => ['storefront_code' => $market] + (array) $account->settings])->save();
+            $this->assertRefusedBecause(RecipientUnavailable::INCOMPLETE, fn () => app(TrendyolConnector::class)->recipient($account, $mapping), $problems);
+        }
+    }
+
+    private function anOrderSaysTheMarketOfItsAccount(): void
+    {
+        (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();
+        app()->forgetInstance(OrderStorefrontSnapshot::class);
+        config(['gcc.sales_channels.dispatch.stamp_market' => true]);
     }
 
     public function test_the_recipient_never_reaches_a_log_a_dump_or_a_serialised_form(): void

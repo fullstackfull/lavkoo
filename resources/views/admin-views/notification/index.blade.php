@@ -119,6 +119,7 @@
                         </thead>
                         <tbody>
                         @foreach($notifications as $notification)
+                            @php($mayChangeBroadcast = $broadcastMarkets->mayChange($notification['storefront_countries']))
                             <tr>
                                 <td>
                                     <span class="k-truncate" style="display:block;max-inline-size:200px" title="{{ $notification['title'] }}">
@@ -154,6 +155,7 @@
                                             type="checkbox" value="1" name="status"
                                             id="notification-status{{$notification['id']}}"
                                             {{ $notification['status'] == 1 ? 'checked':'' }}
+                                            @disabled(!$mayChangeBroadcast)
                                             data-modal-type="input-change-form"
                                             data-modal-form="#notification-status{{$notification['id']}}-form"
                                             data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/notification-on.png') }}"
@@ -170,6 +172,7 @@
                                 </td>
                                 <td>
                                     <div class="k-table__actions">
+                                        @if ($mayChangeBroadcast)
                                         <a href="javascript:" class="k-btn k-btn--ghost k-btn--sm k-btn--icon resend-notification"
                                            title="{{ translate('resend') }}" data-id="{{ $notification->id }}">
                                             <x-k.icon name="refresh" :size="15" />
@@ -185,6 +188,7 @@
                                            data-id="{{$notification['id']}}">
                                             <x-k.icon name="trash" :size="15" />
                                         </a>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

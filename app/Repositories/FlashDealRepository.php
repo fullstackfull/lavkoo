@@ -53,6 +53,12 @@ class FlashDealRepository implements FlashDealRepositoryInterface
             ->when(isset($filters['flash_deal_id']), function ($query) use ($filters) {
                 return $query->where(['flash_deal_id' => $filters['flash_deal_id']]);
             })
+            ->when(isset($filters['deal_type']), function ($query) use ($filters) {
+                return $query->where(['deal_type' => $filters['deal_type']]);
+            })
+            ->when(isset($filters['status']), function ($query) use ($filters) {
+                return $query->where(['status' => $filters['status']]);
+            })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
@@ -66,12 +72,6 @@ class FlashDealRepository implements FlashDealRepositoryInterface
         $flashDeal = $this->flashDeal->find($id);
 
         return $flashDeal ? $flashDeal->update($data) : false;
-    }
-
-    public function updateWhere(array $params, array $data): bool
-    {
-        $this->flashDeal->where($params)->update($data);
-        return true;
     }
 
     public function delete(array $params): bool

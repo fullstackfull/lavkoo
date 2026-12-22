@@ -33765,26 +33765,6 @@
                 }
             ]
         },
-        "TheCourierWebhooksMarketIsAMeasuredExemptionTest": {
-            "file": "tests/Unit/Ci/TheCourierWebhooksMarketIsAMeasuredExemptionTest.php",
-            "jobs": [
-                {
-                    "id": 155925384161,
-                    "name": "Tests, SQLite (PHP 8.3, the-rest)",
-                    "conclusion": "success"
-                },
-                {
-                    "id": 155925384169,
-                    "name": "Tests, SQLite (PHP 8.2, the-rest)",
-                    "conclusion": "success"
-                },
-                {
-                    "id": 155925492175,
-                    "name": "Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)",
-                    "conclusion": "success"
-                }
-            ]
-        },
         "TheCurrentDocumentsNeverClaimMoreThanTheyShowTest": {
             "file": "tests/Unit/Ci/TheCurrentDocumentsNeverClaimMoreThanTheyShowTest.php",
             "jobs": [

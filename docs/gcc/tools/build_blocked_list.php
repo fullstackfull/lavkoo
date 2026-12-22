@@ -258,7 +258,8 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  */
 const READ_RATHER_THAN_MATCHED = [
     'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
-    'a:234' => ["a decision that is the owner's", "giving either one is GCC-17's decision"],
+    'a:234' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'a:302' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:52' => [
         "a decision that is the owner's",
         'That is a ruling about what the requirement means, not a coding decision.',
@@ -292,6 +293,7 @@ const READ_RATHER_THAN_MATCHED = [
         'What remains is one line to repoint once risk R-117 (whether the seller app follows a storefront theme at all) is answered'
         . ' and GCC-07 lands',
     ],
+    'm:618' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:287' => ["a decision that is the owner's", "which is a release decision and not this branch's"],
     'm:376' => [
         "a decision that is the owner's",

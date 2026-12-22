@@ -2,6 +2,8 @@
     "prefix_length": 60,
     "references": {
         "docs/gcc/DECISIONS.md": {
+            "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
+            "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "a:576": "A second account for the same canonical number is refused in",
             "a:734": "Abandoned-cart reminders, newsletters and cart-marketing sen",
             "a:780": "A seller's customer search returns only customers they may s",
@@ -9,6 +11,7 @@
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:360": "A guest order, cart or address cannot be reached by knowing ",
+            "d:383": "Order creators outside the storefront (admin, vendor, seller",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "d:466": "A BNPL method is offered only where the storefront's account",
             "d:467": "A BNPL order is created only after the provider reports an a",
@@ -50,6 +53,7 @@
             "m:450": "Each P0 of the security triage is closed by a named pull req",
             "m:452": "The owner's accepted risks are recorded as accepted (**RE-ME",
             "m:541": "Promotions, storefront content, vendors, reviews, marketplac",
+            "m:618": "POS and marketplace-order sales follow the same storefront r",
             "m:780": "A queued e-mail, SMS, WhatsApp or push message uses its stor",
             "m:930": "Integrations (Torod, M5AZN, MyFatoorah, channels, Odoo) keep",
             "m:946": "Every subsystem component of the reuse matrix carries a clas",
@@ -72,6 +76,9 @@
             "m:353": "The register says no document or PR claims safety while a ri",
             "m:407": "The behaviour changes the release does make are listed for t",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
+        "docs/gcc/MISSING_CLASSIFICATION.md": {
+            "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar"
         },
         "docs/gcc/OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md": {
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",
@@ -193,6 +200,7 @@
             "m:998": "No migration is created and run on live data (Forbidden in w"
         },
         "docs/gcc/OWNER_DECISIONS_AR.md": {
+            "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
             "d:144": "The unit of the stored amounts is explicit and equals the or",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "m:1259": "One register shows today's open questions with status and an"
@@ -372,12 +380,20 @@
         },
         "docs/gcc/tracker/axis-a-six-country-base-and-customer-identity.md": {
             "a:232": "Cart rows derive their market from the product and show only",
+            "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
+            "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "a:576": "A second account for the same canonical number is refused in",
             "a:734": "Abandoned-cart reminders, newsletters and cart-marketing sen",
             "a:780": "A seller's customer search returns only customers they may s",
             "i:237": "The push payload per order-status key and user type, the adm",
             "m:516": "Orders, wallets, loyalty, queued mail, push and console runs",
             "m:905": "Queued jobs, mail, push, scheduled commands and search reind"
+        },
+        "docs/gcc/tracker/axis-b-catalogue-and-products.md": {
+            "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and"
+        },
+        "docs/gcc/tracker/axis-c-inventory-and-fulfillment.md": {
+            "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar"
         },
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
@@ -396,6 +412,7 @@
             "f:47": "A publish in AE does not clear SA's cached theme, and does n"
         },
         "docs/gcc/tracker/axis-i-marketing-policies-and-operations.md": {
+            "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "a:388": "Push topics are per storefront and the app subscribes to its",
             "i:113": "The topics Saudi apps already hold keep receiving messages (",
             "i:181": "A marketing send is skipped for a customer with no consent f",
@@ -414,6 +431,7 @@
             "l:331": "[GCC-20 AC5] A level 3 action (store status switch) needs ba"
         },
         "docs/gcc/tracker/axis-m-security-tests-and-deployment.md": {
+            "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "d:143": "Orders, order lines and money rows store the currency code i",
             "d:466": "A BNPL method is offered only where the storefront's account",
             "m:24": "The ledger gives the CI of each head per job as a dated read",
@@ -427,6 +445,7 @@
             "m:883": "Each step can be rolled back and recovered, and the ALTER do"
         },
         "docs/gcc/tracker/owner-decisions.md": {
+            "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "d:812": "Amounts and fixed decimals follow the storefront's currency ",
             "i:656": "A storefront the server marks sellable may sell; a non-Saudi",
             "j:426": "Points are earned in the storefront the order was placed in,"

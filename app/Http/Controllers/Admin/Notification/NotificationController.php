@@ -6,6 +6,7 @@ use App\Contracts\Repositories\NotificationRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\NotificationRequest;
+use App\Models\Notification;
 use App\Services\Notification\BroadcastMarkets;
 use App\Services\NotificationService;
 use App\Traits\FileManagerTrait;
@@ -48,7 +49,7 @@ class NotificationController extends BaseController
         $notifications = $this->notificationRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: $searchValue,
-            filters: ['sent_to' => 'customer'],
+            filters: ['sent_to' => 'customer', 'of_the_operators_markets' => true],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         return view('admin-views.notification.index', [
@@ -128,7 +129,7 @@ class NotificationController extends BaseController
      */
     public function getUpdateView(string|int $id): View
     {
-        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $id]);
+        $notification = $this->theirBroadcast(id: $id);
         return view('admin-views.notification.update-view', compact('notification'));
     }
 
@@ -139,7 +140,7 @@ class NotificationController extends BaseController
      */
     public function update(NotificationRequest $request, string|int $id): RedirectResponse
     {
-        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $id]);
+        $notification = $this->theirBroadcast(id: $id);
         $this->notificationRepo->update(id: $notification['id'],
             data: $this->notificationService->getNotificationUpdateData(
                 request: $request,
@@ -158,7 +159,7 @@ class NotificationController extends BaseController
      */
     public function updateStatus(Request $request): JsonResponse
     {
-        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']]);
+        $notification = $this->theirBroadcast(id: $request['id']);
         $this->notificationRepo->update(id: $notification['id'], data: ['status' => $request['status']]);
         return response()->json([
             'message' => translate('Status_updated_successfully')
@@ -171,7 +172,7 @@ class NotificationController extends BaseController
      */
     public function delete(Request $request): JsonResponse
     {
-        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']]);
+        $notification = $this->theirBroadcast(id: $request['id']);
         $this->deleteFile('/notification/' . $notification['image']);
         $this->notificationRepo->delete(params: ['id' => $notification['id']]);
         return response()->json();
@@ -190,7 +191,17 @@ class NotificationController extends BaseController
         }
         $data = [];
         try {
-            $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']])->toArray();
+            $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']])?->toArray();
+
+            // The button waits for this answer and not for a page, so a broadcast that is not there, or not this employee's to send, is
+            // answered in the words of a send that reached nobody.
+            if ($notification === null || !$this->markets->mayChange(stored: $notification[BroadcastMarkets::COLUMN] ?? null)) {
+                $data['success'] = false;
+                $data['message'] = translate("push_notification_failed");
+
+                return response()->json($data);
+            }
+
             $notification['type'] = 'notification';
             // The markets the broadcast was SENT with, not the ones the person resending it happens to be able to choose: a resend repeats
             // a message, it does not re-target it. Publishability is asked afresh, because a market that was selling when the broadcast
@@ -218,5 +229,17 @@ class NotificationController extends BaseController
             $data['message'] = translate("push_notification_failed");
         }
         return response()->json($data);
+    }
+
+    /**
+     * The stored broadcast a request names, which every action that opens or changes one goes through: one that is not there and one that
+     * also goes to a market this employee does not work with are answered the same.
+     */
+    private function theirBroadcast(string|int|null $id): Notification
+    {
+        $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $id]);
+        abort_if($notification === null || !$this->markets->mayChange(stored: $notification[BroadcastMarkets::COLUMN]), 404);
+
+        return $notification;
     }
 }

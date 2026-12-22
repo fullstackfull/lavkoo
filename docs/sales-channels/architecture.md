@@ -43,9 +43,13 @@ Per account, default **Disabled**. The ladder (a mode needs the ones under it; a
 
 `seller_id` is `0` for the platform and the seller's id otherwise (never NULL, so the unique keys hold). No table or column of the platform that existed before this work is altered. `SalesChannelSchema` requires every table and column above except those of the last migration (and `EnsureSalesChannelsMigrated` lists all eleven on its page): until the ten migrations it requires have run, the pages and the scheduled commands say so instead of failing on a missing column.
 
-## Channel orders are not storefront orders
+## Channel orders are not sales of our storefront
 
 A channel order is recorded in `external_order_mappings` / `external_order_lines` **without** creating an internal order, a customer, a stock deduction or a provider fulfilment, until it is dispatched to Torod Point / M5AZN (see [dispatch.md](dispatch.md), switched off by default): then, and only then, exactly one internal order is made for it (customer 0, no stock deduction) and the buyer's four shipping fields are held on it only until the shipment is accepted. Buyer names, addresses, phones, e-mails, identity and tax numbers are never stored (only the city and country, to price a delivery). The storefront's own orders keep flowing through the existing, untouched fulfilment code; channel orders that were ever matched to an internal order are excluded from the channel totals so nothing is counted twice.
+
+An order a marketplace has already sold is not a sale we start, so it is taken in outside the storefront's own sale gate, and `App\Services\Checkout\OrderCreatorRegister` declares it so. What a stop of its market does to it depends on when its buyer ordered. One placed **before** the stop is an obligation and is processed to the end. One placed **after** it is neither shipped nor refused by itself but held for a person, behind `gcc.sales_channels.dispatch.an_order_placed_after_the_stop` (off as it ships, and until it is on such an order is dispatched like any other). Such orders do arrive: a listing already on a marketplace stays on sale there when its market stops, until somebody withdraws it or sets it to zero at that marketplace.
+
+A marketplace order belongs to one market all the same: with `GCC_CHANNEL_DISPATCH_STAMP_MARKET` on (off by default) the internal order carries the market, the selling company and the money of its channel account, and one that could not carry them truthfully is refused ([dispatch.md](dispatch.md), *Whose order it is*). With the switch off it names none of the three and is read as an order of the default market.
 
 Identity: `account + the channel's order id + its package id` (`''` for Amazon). Trendyol's shipment package is the unit; a split or partial cancellation gives the remainder a new package id and the replaced package is terminal (its lines count as cancelled).
 

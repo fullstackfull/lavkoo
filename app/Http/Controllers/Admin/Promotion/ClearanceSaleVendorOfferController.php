@@ -6,6 +6,9 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopePromotionsToStaffCountries;
+use App\Models\StockClearanceSetup;
+use App\Services\Storefront\ClearanceSaleMarkets;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -20,9 +23,13 @@ class ClearanceSaleVendorOfferController extends BaseController
     public function __construct(
         private readonly ShopRepositoryInterface                $shopRepo,
         private readonly StockClearanceSetupRepositoryInterface $stockClearanceSetupRepo,
-        private readonly BusinessSettingRepositoryInterface $businessSettingRepo,
+        private readonly BusinessSettingRepositoryInterface     $businessSettingRepo,
+        private readonly ClearanceSaleMarkets                   $clearanceSaleMarkets,
     )
     {
+        // Slice 4 of the staff country scopes (GCC-14c, a:234): a clearance sale is changed by staff of every market it runs in, and the
+        // switch over all of them by staff of every market there is. Inert while the switch is off.
+        $this->middleware(ScopePromotionsToStaffCountries::class);
     }
 
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
@@ -51,10 +58,17 @@ class ClearanceSaleVendorOfferController extends BaseController
             relations: ['seller', 'products'],
             dataLimit: 'all'
         );
-        $allVendorList = $this->getProcessVendorList(vendors: $allVendorList);
-        $vendorList = $this->getProcessVendorList(vendors: $vendorList);
+        $allVendorList = $this->getProcessVendorList(vendors: $this->theOnesTheyMayAdd(sales: $allVendorList));
+        $vendorList = $this->getProcessVendorList(vendors: $this->clearanceSaleMarkets->listedFor(promotions: $vendorList));
+        $promotionMarkets = $this->clearanceSaleMarkets;
 
-        return view('admin-views.deal.clearance-sale.vendor-offers', compact('vendorList', 'allVendorList', 'clearanceConfig'));
+        return view('admin-views.deal.clearance-sale.vendor-offers', compact('vendorList', 'allVendorList', 'clearanceConfig', 'promotionMarkets'));
+    }
+
+    /** Putting a shop's sale on the home page changes the sale, so the picker offers the ones this employee may change. */
+    private function theOnesTheyMayAdd(Collection $sales): Collection
+    {
+        return $sales->filter(fn (StockClearanceSetup $sale): bool => $this->clearanceSaleMarkets->mayChange(promotion: $sale))->values();
     }
 
     public function getProcessVendorList(object|array|null $vendors)
@@ -91,7 +105,7 @@ class ClearanceSaleVendorOfferController extends BaseController
             }],
             dataLimit: 'all'
         );
-        $allVendorList = $this->getProcessVendorList(vendors: $allVendorList);
+        $allVendorList = $this->getProcessVendorList(vendors: $this->theOnesTheyMayAdd(sales: $allVendorList));
         return response()->json([
             'result' => view('admin-views.deal.clearance-sale.partials._search-vendor', compact('allVendorList'))->render(),
         ]);
@@ -140,9 +154,10 @@ class ClearanceSaleVendorOfferController extends BaseController
         ]);
     }
 
-    public function deleteVendorOffer(Request $request): RedirectResponse
+    /** The sale is the one the address names, which is the one the employee's markets were judged by. */
+    public function deleteVendorOffer(string|int $id): RedirectResponse
     {
-        $this->stockClearanceSetupRepo->update(id: $request['id'], data: ['show_in_homepage_once' => 0]);
+        $this->stockClearanceSetupRepo->update(id: $id, data: ['show_in_homepage_once' => 0]);
         ToastMagic::success(translate('Vendor_deleted_successfully'));
         return back();
     }

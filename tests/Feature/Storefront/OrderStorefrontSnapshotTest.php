@@ -421,7 +421,7 @@ class OrderStorefrontSnapshotTest extends TestCase
             // `StorefrontCurrency::currencyOfSales()`, and only while storefront currencies are on and the column is there -- in the insert
             // itself, and writes the rate on no row it did not just make. A market that trades in no currency of its own records none, which
             // is what keeps a single-currency platform exactly as it was.
-            'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php',
+            'app/Services/SalesChannels/Dispatch/ChannelOrderMarket.php',
             // The WRITER of orders.currency_rate on an order that already exists, which is every path but the channel order above, and the
             // subject of this class.
             'app/Services/Storefront/OrderStorefrontSnapshot.php',

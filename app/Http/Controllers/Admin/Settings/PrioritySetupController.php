@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Settings;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Services\PrioritySetupService;
 use App\Traits\CacheManagerTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -23,6 +24,9 @@ class PrioritySetupController extends BaseController
 
     )
     {
+        // Slice 4 of the staff country scopes (GCC-14c, a:234): the order the flash and the featured deals show their products in is one for
+        // every market. The screen of this controller itself belongs to no market and is judged by its permission alone.
+        $this->middleware(ScopePromotionsToStaffCountries::class);
     }
 
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse

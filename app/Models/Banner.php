@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RecordsEveryChangeAsOneAction;
+use App\Models\Scopes\StaffCountryPromotionScope;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
 use App\Traits\StorageTrait;
@@ -101,6 +102,9 @@ class Banner extends Model
     protected static function boot(): void
     {
         parent::boot();
+
+        static::addGlobalScope(new StaffCountryPromotionScope(entityType: self::STOREFRONT_ENTITY_TYPE));
+
         static::saved(function ($model) {
             cacheRemoveByType(type: 'banners');
 

@@ -6,6 +6,7 @@ use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\FulfillmentRouter;
 use App\Services\SalesChannels\Dispatch\BuyerEchoScrubber;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /** What a provider's error text repeats of the buyer is taken out of every stored copy, and only that. */
 class BuyerEchoScrubberTest extends DispatchTestCase
@@ -16,6 +17,13 @@ class BuyerEchoScrubberTest extends DispatchTestCase
         app(FulfillmentRouter::class)->route($orderId);
 
         return ProviderFulfillment::where('order_id', $orderId)->firstOrFail();
+    }
+
+    private function theBuyersNumberIs(ProviderFulfillment $fulfillment, string $phone, string $country): void
+    {
+        DB::table('orders')->where('id', $fulfillment->order_id)->update(['shipping_address_data' => json_encode([
+            'contact_person_name' => 'Test Buyer', 'address' => '1 Test Street', 'phone' => $phone, 'city' => 'A city', 'country' => $country,
+        ])]);
     }
 
     private function logLine(ProviderFulfillment $fulfillment, string $error): void
@@ -38,6 +46,50 @@ class BuyerEchoScrubberTest extends DispatchTestCase
         $this->assertSame('Invalid receiver «redacted» at «redacted», call «redacted» or «redacted» or «redacted»', $fulfillment->refresh()->last_error_message);
         $this->assertSame('bad request for «redacted» («redacted»)', DB::table('provider_api_logs')->value('error_message'), 'the match ignores case');
         $this->assertSame(0, app(BuyerEchoScrubber::class)->scrubOrder($fulfillment->order_id), 'and a second pass finds nothing');
+    }
+
+    /**
+     * A provider that knows one country writes every number behind that country's code, so a number is looked for behind all six, whichever of them
+     * its buyer lives in.
+     */
+    #[DataProvider('numbersOfTheSixCountries')]
+    public function test_a_number_is_taken_out_behind_the_dialling_code_of_every_one_of_the_six_countries(string $country, string $stored, string $digits): void
+    {
+        $fulfillment = $this->dispatched();
+        $this->theBuyersNumberIs($fulfillment, phone: $stored, country: $country);
+        $spellings = [$stored, $digits, '0' . $digits];
+        foreach (['966', '971', '965', '974', '973', '968'] as $diallingCode) {
+            array_push($spellings, $diallingCode . $digits, '00' . $diallingCode . $digits, '+' . $diallingCode . $digits);
+        }
+        $fulfillment->forceFill(['last_error_message' => 'call ' . implode(' or ', $spellings)])->save();
+
+        app(BuyerEchoScrubber::class)->scrubOrder($fulfillment->order_id);
+
+        $this->assertSame('call ' . implode(' or ', array_fill(0, count($spellings), '«redacted»')), $fulfillment->refresh()->last_error_message);
+    }
+
+    public static function numbersOfTheSixCountries(): array
+    {
+        return [
+            'Saudi Arabia' => ['SA', '0501234567', '501234567'],
+            'the Emirates' => ['AE', '0501234567', '501234567'],
+            'Kuwait' => ['KW', '51234567', '51234567'],
+            'Qatar' => ['QA', '33123456', '33123456'],
+            'Bahrain' => ['BH', '36123456', '36123456'],
+            'Oman' => ['OM', '92123456', '92123456'],
+            'an address whose number was corrected by hand, behind its own code' => ['KW', '+965 5123 4567', '51234567'],
+            'an address whose country was typed as a name' => ['Saudi Arabia', '+966 50 123 4567', '501234567'],
+        ];
+    }
+
+    public function test_a_figure_shorter_than_a_mobile_number_of_any_of_the_six_countries_is_not_taken_for_one(): void
+    {
+        $fulfillment = $this->dispatched();
+        $this->theBuyersNumberIs($fulfillment, phone: '4455667', country: 'KW');
+        $fulfillment->forceFill(['last_error_message' => 'shipment 4455667 was refused'])->save();
+
+        $this->assertSame(0, app(BuyerEchoScrubber::class)->scrubOrder($fulfillment->order_id));
+        $this->assertSame('shipment 4455667 was refused', $fulfillment->refresh()->last_error_message);
     }
 
     public function test_the_providers_last_error_line_is_scrubbed_too(): void

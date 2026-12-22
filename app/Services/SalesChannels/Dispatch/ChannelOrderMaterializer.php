@@ -9,17 +9,15 @@ use App\Models\ExternalOrderLine;
 use App\Models\ExternalOrderMapping;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
-use App\Services\Fulfillment\Support\ProviderCurrency;
-use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\Storefront\OrderStorefrontSnapshot;
-use App\Services\Storefront\StorefrontCurrency;
 use App\Utils\OrderManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use SensitiveParameter;
 
 /**
  * Makes the ONE internal order a channel order needs so that the existing Torod Point / M5AZN fulfilment can ship it, and nothing more: the application's order, its lines, who owns each line
@@ -30,6 +28,8 @@ use Illuminate\Support\Facades\Schema;
  * provider builders read it there, and BuyerDataPurger removes it again once the provider holds the shipment.
  *
  * It writes only the columns the orders and order_details tables really have, so it follows the platform's table as it is.
+ *
+ * Whose order it is -- the market, the selling company and the currency -- is {@see ChannelOrderMarket}'s answer, read from the channel account, and the whole step runs in that market.
  */
 class ChannelOrderMaterializer
 {
@@ -42,7 +42,7 @@ class ChannelOrderMaterializer
     public function __construct(
         private readonly DispatchGate $gate,
         private readonly OrderItemOwnershipSnapshotter $snapshotter,
-        private readonly ProviderCurrency $currency,
+        private readonly ChannelOrderMarket $market,
         private readonly AuditLogger $audit,
     ) {
     }
@@ -54,7 +54,7 @@ class ChannelOrderMaterializer
     public function materialize(ExternalOrderMapping $mapping, string $provider, ChannelRecipient $recipient, string $claimToken): int
     {
         try {
-            return $this->oneAtATime(function () use ($mapping, $provider, $recipient, $claimToken): int {
+            return $this->market->serve($mapping->account, fn (): int => $this->oneAtATime(function () use ($mapping, $provider, $recipient, $claimToken): int {
                 for ($attempt = 1; ; $attempt++) {
                     try {
                         return $this->makeOrder($mapping, $provider, $recipient, $claimToken);
@@ -64,7 +64,7 @@ class ChannelOrderMaterializer
                         }
                     }
                 }
-            });
+            }));
         } catch (QueryException) {
             // The message of a database error holds the statement with its values, which here are the buyer's name, phone and street: it must not travel to a log. The attempt is tried again later.
             throw new DispatchRefused('database_error', retryable: true);
@@ -107,25 +107,29 @@ class ChannelOrderMaterializer
             if (!$verdict->open() || $verdict->provider !== $provider) {
                 throw new DispatchRefused($verdict->blockers[0] ?? 'provider_changed');
             }
-            if ($recipient->problems() !== []) {
+            $destinations = $this->market->destinationsOf($locked->account);
+            if ($recipient->problems($destinations) !== []) {
                 throw new DispatchRefused('recipient_incomplete');
             }
 
             $lines = $locked->lines->filter(static fn (ExternalOrderLine $line): bool => $line->activeQuantity() > 0);
             $products = $this->productsOf($lines);
+            $market = $this->market->of($locked->account);
             // One order may name one country and one selling company (D1-02). A channel order's lines are whatever the channel sold
             // together, which no cart of ours kept apart, so the rule is asked of them before the order row exists. The refusal is the
             // dispatch's own: the attempt is given back with a reason on the row and is not retried, because a channel order that mixes
             // two selling companies will never stop mixing them. The products are the ones the lines are written from, so nothing new is read.
-            if (OneSellingCompanyPerOrder::productsSpanMoreThanOne(products: $products)) {
+            // An order that says its own market is asked with them: goods of another market's catalogue are another company's goods.
+            if (OneSellingCompanyPerOrder::productsSpanMoreThanOne(products: [...$products->values(), $this->market->sellingScopeOf($market)])) {
                 throw new DispatchRefused('order_mixes_selling_companies');
             }
 
-            $marketAndMoney = $this->marketAndMoneyOf($locked);
-            $orderId = $this->insertOrder($locked, $recipient, $marketAndMoney);
+            $marketColumns = $this->market->columnsOf($market);
+            $orderId = $this->insertOrder($locked, $recipient->shippingAddressData($destinations), $market, $marketColumns);
             foreach ($lines as $line) {
-                $this->insertLine($orderId, $locked, $line, $provider, $products[(int) $line->product_id] ?? null);
+                $this->insertLine($orderId, $locked, $line, $provider, $products[(int) $line->product_id] ?? null, $market);
             }
+            $this->market->recordOn(orderId: $orderId, market: $market);
             // The lines' own money labels, written by the platform's own writer and from the order's SAVED record, which is why this is here
             // and not in insertLine(): a line asked at the moment it is inserted would find the order it belongs to not yet readable.
             //
@@ -133,7 +137,7 @@ class ChannelOrderMaterializer
             // order that recorded none -- that is its own rule and the website's checkout relies on it -- but reaching it costs three reads
             // to be told so, on every dispatch of a platform that has storefront currencies switched off. The condition is what keeps a
             // Saudi dispatch at the query count ChannelOrderSingleCompanyTest pins.
-            if (isset($marketAndMoney['currency_code'])) {
+            if (isset($marketColumns['currency_code'])) {
                 app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_details', orderId: $orderId);
             }
 
@@ -152,11 +156,14 @@ class ChannelOrderMaterializer
         }, 3);
     }
 
-    /** @param array<string, string|int> $marketAndMoney the market and money columns {@see marketAndMoneyOf} answered, which may be none */
-    private function insertOrder(ExternalOrderMapping $mapping, ChannelRecipient $recipient, array $marketAndMoney): int
+    /**
+     * @param array<string, mixed> $shippingAddress the recipient as the order row keeps it
+     * @param array<string, string|int> $marketColumns what the order says about its market, which may be nothing
+     */
+    private function insertOrder(ExternalOrderMapping $mapping, #[SensitiveParameter] array $shippingAddress, ?string $market, array $marketColumns): int
     {
         $orderId = (int) OrderManager::generateNewOrderID();
-        $total = $this->stored($mapping->order_total);
+        $total = $this->stored($mapping->order_total, $market);
         $now = now();
 
         $row = [
@@ -178,11 +185,11 @@ class ChannelOrderMaterializer
             'order_amount' => $total,
             'init_order_amount' => $total,
             'paid_amount' => $total,
-            'total_tax_amount' => $this->stored($mapping->tax_total),
+            'total_tax_amount' => $this->stored($mapping->tax_total, $market),
             'tax_model' => $mapping->prices_include_tax === false ? 'exclude' : 'include',
             'shipping_cost' => 0,
             'shipping_address' => 0,
-            'shipping_address_data' => json_encode($recipient->shippingAddressData(), JSON_UNESCAPED_UNICODE),
+            'shipping_address_data' => json_encode($shippingAddress, JSON_UNESCAPED_UNICODE),
             'billing_address' => 0,
             'order_type' => (string) config('sales_channels.dispatch.order_type', 'default_type'),
             // The channel's own order number: enough to find the order again, and nothing about the buyer.
@@ -192,76 +199,9 @@ class ChannelOrderMaterializer
             'updated_at' => $now,
         ];
 
-        DB::table('orders')->insert($this->rowFor('orders', $row + $marketAndMoney));
+        DB::table('orders')->insert($this->rowFor('orders', $row + $marketColumns));
 
         return $orderId;
-    }
-
-    /**
-     * The market a channel order was sold in and the money that market trades in, for the order row: the market of the ACCOUNT the channel
-     * order came through (M2-13), and its currency beside it (D1-06).
-     *
-     * A channel order has no cart of ours, no storefront request and no customer, so the only thing on it that knows a market is the
-     * account: a Trendyol storefront code, a noon country, an Amazon marketplace. `ChannelAccountCountry` already answers that question for
-     * every screen this module scopes, and this asks it the same way rather than reading the settings again.
-     *
-     * **An account that names no market is REFUSED** while the stamp is on, and refused rather than stamped with the default storefront:
-     * guessing here would put another market's order into Saudi Arabia's inventory and its figures into Saudi Arabia's reports, which is the
-     * exact failure the sale rule exists to prevent. The refusal is the dispatch's own and is not retried, like the selling-company one, as
-     * an account that names no market will not start naming one by itself.
-     *
-     * **Dormant.** `gcc.sales_channels.dispatch.stamp_market` ships off and the column is only written where `orders` has it, so a channel
-     * order is created exactly as it is today -- no market on the row, nothing refused -- until an operator turns it on.
-     *
-     * @return array<string, string|int> the market columns to add to the order row, or none at all
-     *
-     * @throws DispatchRefused
-     */
-    private function marketAndMoneyOf(ExternalOrderMapping $mapping): array
-    {
-        if (!(bool) config('gcc.sales_channels.dispatch.stamp_market', false) || !Schema::hasColumn('orders', 'storefront_country')) {
-            return [];
-        }
-
-        $account = $mapping->account;
-        $market = $account === null ? null : app(ChannelAccountCountry::class)->of($account);
-
-        if ($market === null) {
-            throw new DispatchRefused('account_names_no_market');
-        }
-
-        $market = strtoupper($market);
-
-        return ['storefront_country' => $market] + $this->moneyOf(market: $market);
-    }
-
-    /**
-     * The money the market trades in, written onto the order beside the market itself.
-     *
-     * An order that records a market and no money is an order whose own figures nobody can label: every per-order document and every money
-     * row of this platform reads `orders.currency_code` and falls back to the platform's settings when it is empty, so a channel order
-     * stamped with Kuwait and nothing else would have its dinars printed as riyals. This writes what
-     * {@see \App\Services\Storefront\OrderStorefrontSnapshot} writes for an order of our own checkout, from the same reader and in the
-     * same shape -- the code, and a rate of one, because the amounts ARE in that currency and were never converted.
-     *
-     * Empty, and the columns therefore left null, in the cases that reader also answers nothing for: the currency switch off, the money
-     * columns not migrated, and a market whose currency is not active or which is the platform's own under a converting currency model.
-     * Null is what every reader of these columns treats as "print by the platform's settings as before", so a channel order of such a
-     * market is exactly the order it is today.
-     *
-     * @return array<string, string|int>
-     */
-    private function moneyOf(string $market): array
-    {
-        $storefrontCurrency = app(StorefrontCurrency::class);
-
-        if (!$storefrontCurrency->isEnabled() || !Schema::hasColumn('orders', 'currency_code')) {
-            return [];
-        }
-
-        $currency = $storefrontCurrency->currencyOfSales(country: $market);
-
-        return $currency === null ? [] : ['currency_code' => $currency->code, 'currency_rate' => 1];
     }
 
     /**
@@ -283,16 +223,16 @@ class ChannelOrderMaterializer
             ->keyBy(static fn (object $product): int => (int) $product->id);
     }
 
-    private function insertLine(int $orderId, ExternalOrderMapping $mapping, ExternalOrderLine $line, string $provider, ?object $productRow): void
+    private function insertLine(int $orderId, ExternalOrderMapping $mapping, ExternalOrderLine $line, string $provider, ?object $productRow, ?string $market): void
     {
         $product = (array) $productRow;
         $product['fulfillment_provider'] = $provider;
 
         $active = $line->activeQuantity();
         $share = $line->quantity > 0 ? $active / $line->quantity : 1.0;
-        $net = $this->stored(((float) $line->line_total - (float) $line->discount_total) * $share);
-        $tax = $this->stored((float) $line->tax_total * $share);
-        $unitPrice = $this->stored((float) $line->unit_price);
+        $net = $this->stored(((float) $line->line_total - (float) $line->discount_total) * $share, $market);
+        $tax = $this->stored((float) $line->tax_total * $share, $market);
+        $unitPrice = $this->stored((float) $line->unit_price, $market);
         $taxModel = $mapping->prices_include_tax === false ? 'exclude' : 'include';
 
         $detailId = DB::table('order_details')->insertGetId($this->rowFor('order_details', [
@@ -319,10 +259,10 @@ class ChannelOrderMaterializer
         $this->snapshotter->capture($orderId, $detailId, $product, (string) $line->variant_key === '' ? null : (string) $line->variant_key, $active, $unitPrice, $net, $tax, $taxModel);
     }
 
-    /** An amount in the channel's currency as the platform stores it, in the platform's own unit. */
-    private function stored(float|int|string|null $amount): float
+    /** An amount in the channel's currency as the platform stores it for an order of this market. */
+    private function stored(float|int|string|null $amount, ?string $market): float
     {
-        return round((float) $this->currency->toStored($amount ?? 0), 6);
+        return round($this->market->toStored($amount, $market), 6);
     }
 
     /**

@@ -35,6 +35,9 @@ class ResolveStorefrontMiddlewareTest extends TestCase
      * limited to markets (I1-04) and the app's inbox must list its own market's and the unmarked ones only, so `BroadcastMarkets` has to be
      * told which market is being served. Without this binding the header never reaches the controller and the narrowing is wired and
      * unreachable -- which is exactly how the three money routes came to be wired and unreachable.
+     *
+     * `shipping-method/*` is bound for the same reason again (H1-14): the app's shipping step lists methods and has one of them charged to a
+     * cart group, both narrowed to the bound market, and the basket it charges is already the market's of the header.
      */
     public function test_the_alias_resolves_the_storefront_only_on_storefront_facing_routes(): void
     {
@@ -72,14 +75,27 @@ class ResolveStorefrontMiddlewareTest extends TestCase
         $this->assertNotEmpty(array_filter($resolving, fn (string $uri) => str_starts_with($uri, 'api/v1/customer/wallet')));
         $this->assertNotEmpty(array_filter($resolving, fn (string $uri) => str_starts_with($uri, 'api/v1/customer/loyalty')));
         $this->assertNotEmpty(array_filter($resolving, $listsTheMarketsBroadcasts), 'the app inbox lists this market\'s broadcasts');
+        // The app's shipping step: every address of it, because one that is left out lists or charges another market's method.
+        $isTheShippingStep = static fn (string $uri): bool => str_starts_with($uri, 'api/v1/shipping-method');
+        $this->assertSame(
+            [],
+            array_values(array_diff(
+                array_filter(array_map(static fn ($route): string => $route->uri(), Route::getRoutes()->getRoutes()), $isTheShippingStep),
+                $resolving,
+            )),
+            'an address of the shipping step answers without knowing the market',
+        );
+        $this->assertNotEmpty(array_filter($resolving, $isTheShippingStep));
         $this->assertNotContains('api/v1/storefronts', $resolving);
         $this->assertNotContains('api/v1/config', $resolving);
         foreach ($resolving as $uri) {
             $isApi = str_starts_with($uri, 'api/');
             $isStorefrontFacing = str_starts_with($uri, 'api/v1/products') || str_starts_with($uri, 'api/v1/theme') || str_starts_with($uri, 'api/v1/cart');
             $this->assertTrue(
-                !$isApi || $isStorefrontFacing || $answersCustomerMoney($uri) || $listsTheMarketsBroadcasts($uri) || in_array($uri, $startingASale, true),
-                "API route [{$uri}] must not resolve a storefront unless it starts a new sale, answers the customer's own money or lists this market's broadcasts.",
+                !$isApi || $isStorefrontFacing || $answersCustomerMoney($uri) || $listsTheMarketsBroadcasts($uri) || $isTheShippingStep($uri)
+                    || in_array($uri, $startingASale, true),
+                "API route [{$uri}] must not resolve a storefront unless it starts a new sale, answers the customer's own money, lists this market's"
+                . ' broadcasts or is the shipping step.',
             );
         }
     }

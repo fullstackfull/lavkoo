@@ -2,226 +2,364 @@
 
 namespace Tests\Feature\SalesChannels;
 
-use App\Services\SalesChannels\Dispatch\DispatchOutcome;
 use App\Models\ChannelOrderDispatch;
-use Illuminate\Support\Facades\Cache;
+use App\Models\ExternalOrderMapping;
+use App\Models\ProviderFulfillmentItem;
+use App\Services\SalesChannels\Dispatch\DispatchOutcome;
+use App\Services\Shipping\OrderShippingDecision;
+use App\Services\Storefront\StorefrontCatalog;
+use Closure;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsMarketplaceOrdersOfAMarket;
 
 /**
- * A channel order becomes an order OF ONE MARKET -- the market of the account it came through -- or it is refused (M2-13).
+ * A marketplace order becomes an order OF ONE MARKET, the one its channel account sells in, with the company that sells there and the money of that
+ * market, or it is not made (M2-13, A1-13, D1-06).
  *
- * A channel order has no cart of ours, no storefront request and no customer, so the only thing on it that knows a market is the account: a
- * Trendyol storefront code, a noon country, an Amazon marketplace. Until this, the order row carried no market at all, and the runbook's own
- * known limits said the materializer sat outside the storefront gate.
+ * A marketplace order has no cart of ours, no storefront request and no customer, so the only thing on it that knows a market is the account: a
+ * Trendyol storefront, a noon country, an Amazon marketplace. All of it is behind `gcc.sales_channels.dispatch.stamp_market`, which ships off, and
+ * the first two tests hold what off means.
  *
- * What is pinned here:
- *
- *  1. with the stamp OFF -- which is how it ships -- a channel order is created exactly as it is today, with no market on the row and
- *     nothing refused;
- *  2. with it on, the order carries the market the ACCOUNT names;
- *  3. an account that names no market has its dispatch REFUSED, and refused rather than stamped with the default storefront: guessing would
- *     put another market's order into Saudi Arabia's inventory and its figures into Saudi Arabia's reports;
- *  4. a refusal writes no order at all, because the materializer's whole step is one transaction;
- *  5. the MONEY of that market is recorded beside it, on the order and on its lines (D1-06).
- *
- * ## The money, and why a market without it was a defect
- *
- * The market alone was not enough. Every per-order document and every money row of this platform reads `orders.currency_code` and falls back
- * to the platform's settings when it is empty, so a channel order stamped `KW` and nothing else had its dinars printed, totalled and refunded
- * as riyals -- an order labelled with one country and counted in another country's money, which is the same failure the market stamp exists to
- * prevent, one column along. Its lines carried no currency either, while the platform's own checkout labels all four money-row tables.
- *
- * Both halves are now written the way the platform's own checkout writes them: the code and a rate of one from `StorefrontCurrency`, because
- * the channel's amounts ARE in that market's money and were never converted, and the lines from the order's own saved record through
- * `OrderStorefrontSnapshot::stampMoneyRows()`. Nothing new reads the settings, and an order of a market that has no money of its own records
- * its market and no money, which every reader of those columns already treats as "as before".
- *
- * **The teeth.** Two mutations, each reddening the two cases that ask for money and leaving the other five green: `moneyOf()` answering
- * nothing, and the `stampMoneyRows()` call taken out. The five stay green under both because they are about the market and the refusal, which
- * neither mutation touches -- the switch-off case and the inactive-currency case assert the empty columns the mutations produce by accident,
- * and say so here rather than claiming teeth they cannot have.
+ * With the switch on, everything that could make the row say something untrue is a refusal: the account names no market, the delivery is where no
+ * route is open to from there, the order is in another currency than its market's own or that currency is not in force here, companies are registered
+ * and none sells there, the goods are another market's, or the buyer cannot be reached where the parcel goes. All but the last two are known before
+ * anything about the buyer is read. A Saudi account hears of its own refusals in the words it always did.
  */
 class ChannelOrderLandsInItsMarketTest extends DispatchTestCase
 {
+    use BuildsMarketplaceOrdersOfAMarket;
+
+    private const SAYS_NOTHING = ['market' => null, 'currency' => null, 'rate' => null, 'company' => null];
+
+    private const TO_SAUDI_ARABIA = ['city' => 'Riyadh', 'country' => 'SA'];
+
+    private const TO_KUWAIT = ['city' => 'Salmiya', 'country' => 'KW'];
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        // The real migrations, not hand-made columns: the first brings the currency and the rate with the market, which is what an order of a
-        // market has to record, and the second brings them to the money rows the lines are. The money cases below would otherwise be
-        // measuring columns this test invented.
-        $this->ordersCanRecordTheirMarket();
-        (require database_path('migrations/2026_11_27_100000_add_order_currency_to_order_money_rows.php'))->up();
-    }
-
-    private function stampOn(): void
-    {
-        config(['gcc.sales_channels.dispatch.stamp_market' => true]);
-    }
-
-    private function marketOfTheAccountIs(?string $market): void
-    {
-        $settings = (array) $this->account->settings;
-        $market === null ? ($settings['storefront_code'] = '') : ($settings['storefront_code'] = $market);
-        $this->account->forceFill(['settings' => $settings])->save();
-        $this->account->refresh();
-    }
-
-    public function test_with_the_stamp_off_the_order_carries_no_market_and_nothing_is_refused(): void
-    {
-        $outcome = $this->dispatcher()->dispatch($this->placed());
-
-        $this->assertSame(DispatchOutcome::MATERIALIZED, $outcome->state);
-        $this->assertNull(
-            DB::table('orders')->where('id', $outcome->internalOrderId)->value('storefront_country'),
-            'the market was stamped although the switch is off, so a channel order changes before anybody turned it on',
-        );
-    }
-
-    public function test_with_the_stamp_on_the_order_carries_the_market_of_its_account(): void
-    {
-        $this->stampOn();
-        $this->marketOfTheAccountIs('KW');
-
-        $outcome = $this->dispatcher()->dispatch($this->placed());
-
-        $this->assertSame(DispatchOutcome::MATERIALIZED, $outcome->state);
-        $this->assertSame(
-            'KW',
-            DB::table('orders')->where('id', $outcome->internalOrderId)->value('storefront_country'),
-            "the order did not land in the account's own market",
-        );
-    }
-
-    public function test_an_account_that_names_no_market_is_refused_and_no_order_is_written(): void
-    {
-        $this->stampOn();
-        $this->marketOfTheAccountIs(null);
-        $ordersBefore = DB::table('orders')->count();
-
-        $outcome = $this->dispatcher()->dispatch($this->placed());
-
-        $this->assertNotSame(DispatchOutcome::MATERIALIZED, $outcome->state, 'an account with no market still produced an order of some market');
-        $this->assertSame($ordersBefore, DB::table('orders')->count(), 'a refused dispatch left an order behind');
-        $this->assertSame(
-            'account_names_no_market',
-            ChannelOrderDispatch::query()->latest('id')->value('reason_code'),
-            'the dispatch row does not say why it was refused',
-        );
-    }
-
-    /**
-     * How the market stamp ships for an installation that has not switched storefront currencies on: the market is recorded and the money
-     * columns stay empty, which is the order of today in every figure it holds.
-     */
-    public function test_with_the_currency_switch_off_the_market_is_recorded_and_no_money_is(): void
-    {
-        $this->stampOn();
-        $this->marketOfTheAccountIs('KW');
-
-        $outcome = $this->dispatcher()->dispatch($this->placed());
-
-        $this->assertSame(['KW', null, null], $this->whatTheOrderRecorded($outcome->internalOrderId));
-        $this->assertSame([[null, null]], $this->whatTheLinesRecorded($outcome->internalOrderId), 'a line was labelled although no order currency was');
-    }
-
-    public function test_an_order_of_a_market_that_trades_in_its_own_money_records_that_money_and_so_do_its_lines(): void
-    {
-        $this->stampOn();
+        $this->ordersHaveColumnsForWhoSoldThem();
         $this->marketsTradeInTheirOwnMoney();
-        $this->marketOfTheAccountIs('KW');
+        $this->turnLegalEntitiesOn();
+        $this->registerEntity('SA');
+        $this->marketplaceOrdersSayWhoSoldThem();
+    }
 
-        $outcome = $this->dispatcher()->dispatch($this->placed());
+    public function test_with_the_switch_off_a_saudi_order_is_made_and_says_nothing_about_who_sold_it(): void
+    {
+        $this->marketplaceOrdersSayWhoSoldThem(false);
+
+        $orderId = $this->orderMadeOf($this->placed());
+
+        $this->assertSame(self::SAYS_NOTHING, $this->whatTheOrderSays($orderId));
+        $this->assertSame([[null, null]], $this->moneyOfTheLines($orderId));
+        $this->assertSame([200.0, 200.0, 100.0], $this->amountsOf($orderId));
+    }
+
+    public function test_with_the_switch_off_an_order_of_another_country_and_currency_is_refused_as_it_always_was(): void
+    {
+        $this->registerEntity('KW');
+        $mapping = $this->placedInKuwait();
+        $this->marketplaceOrdersSayWhoSoldThem(false);
+
+        $this->assertRefusedUnread(['destination_not_supported', 'currency_not_supported'], $mapping);
+    }
+
+    public function test_a_kuwaiti_order_carries_the_market_the_company_and_the_money_of_its_account(): void
+    {
+        $this->registerEntity('KW');
+
+        $orderId = $this->orderMadeOf($this->placedInKuwait());
+
+        $this->assertSame(['market' => 'KW', 'currency' => 'KWD', 'rate' => 1.0, 'company' => 'Lavkoo KW'], $this->whatTheOrderSays($orderId));
+        $this->assertSame(
+            ['sold_in_market' => 'KW', 'sold_in_currency' => 'KWD', 'selling_company' => 'Lavkoo KW'],
+            $this->howTheOrderIsRead($orderId),
+            'and it is read as no other company\'s',
+        );
+        $this->assertSame([12.345, 12.345, 12.345], $this->amountsOf($orderId), 'the figures are the ones the buyer paid, to the fils');
+        $this->assertSame([['KWD', 1.0]], $this->moneyOfTheLines($orderId), 'a line that says no currency is counted in the platform\'s');
+        $this->assertSame(['KW', self::KUWAITI_NUMBER], $this->countryAndPhoneOf($orderId));
+    }
+
+    public function test_an_order_of_the_default_market_carries_its_own_market_company_and_money(): void
+    {
+        $this->registerEntity('KW');
+
+        $orderId = $this->orderMadeOf($this->placed());
+
+        $this->assertSame(['market' => 'SA', 'currency' => 'SAR', 'rate' => 1.0, 'company' => 'Lavkoo SA'], $this->whatTheOrderSays($orderId));
+        $this->assertSame([200.0, 200.0, 100.0], $this->amountsOf($orderId));
+        $this->assertSame([['SAR', 1.0]], $this->moneyOfTheLines($orderId));
+        $this->assertSame(['SA', self::PHONE_NATIONAL], $this->countryAndPhoneOf($orderId));
+    }
+
+    public function test_an_order_in_riyals_through_a_kuwaiti_account_is_refused_and_nothing_is_read_or_written(): void
+    {
+        $this->registerEntity('KW');
+
+        $this->assertRefusedUnread(['currency_is_not_the_markets_own'], $this->placedInKuwait(['currency' => 'SAR']));
+    }
+
+    #[DataProvider('ordersASaudiAccountMayNotSend')]
+    public function test_a_saudi_account_is_refused_in_the_words_it_always_was(array $blockers, array $order): void
+    {
+        $mapping = $this->placed($order);
+        $this->assertRefusedUnread($blockers, $mapping);
+
+        $this->marketplaceOrdersSayWhoSoldThem(false);
+        $this->assertRefusedUnread($blockers, $mapping);
+    }
+
+    public static function ordersASaudiAccountMayNotSend(): array
+    {
+        return [
+            'to a buyer in Dubai' => [['destination_not_supported'], ['destination' => ['city' => 'Dubai', 'country' => 'AE']]],
+            'in dinars' => [['currency_not_supported'], ['currency' => 'KWD']],
+            'in dinars, to a buyer in Kuwait' => [
+                ['destination_not_supported', 'currency_not_supported'],
+                ['currency' => 'KWD', 'destination' => self::TO_KUWAIT],
+            ],
+        ];
+    }
+
+    public function test_a_kuwaiti_accounts_order_delivered_in_saudi_arabia_is_refused_while_no_route_is_open(): void
+    {
+        $this->registerEntity('KW');
+
+        $this->assertRefusedUnread(['delivered_outside_the_accounts_market'], $this->placedInKuwait(['destination' => self::TO_SAUDI_ARABIA]));
+    }
+
+    public function test_an_order_delivered_over_a_route_open_from_its_market_is_an_order_of_that_market_and_its_buyer_is_called_where_it_goes(): void
+    {
+        $this->registerEntity('KW');
+        $this->theShippingDecisionHasItsColumns();
+        $this->theseRoutesAreOpen(['SA' => ['KW'], 'KW' => ['SA']]);
+
+        $this->theBuyerLivesInKuwait();
+        $toKuwait = $this->orderMadeOf($this->placed(['destination' => self::TO_KUWAIT]));
+        $toSaudiArabia = $this->placedInKuwait(['destination' => self::TO_SAUDI_ARABIA], orderId: '10234567891', package: '3012345679');
+        $this->recipientAnswers();
+        $toSaudiArabia = $this->orderMadeOf($toSaudiArabia);
+
+        $this->assertSame(['market' => 'SA', 'currency' => 'SAR', 'rate' => 1.0, 'company' => 'Lavkoo SA'], $this->whatTheOrderSays($toKuwait));
+        $this->assertSame(['KW', self::KUWAITI_NUMBER], $this->countryAndPhoneOf($toKuwait));
+        $this->assertSame(['market' => 'KW', 'currency' => 'KWD', 'rate' => 1.0, 'company' => 'Lavkoo KW'], $this->whatTheOrderSays($toSaudiArabia));
+        $this->assertSame(['SA', self::PHONE_NATIONAL], $this->countryAndPhoneOf($toSaudiArabia));
+        $kinds = DB::table('orders')->orderBy('id')->pluck('shipping_kind')->all();
+        $this->assertSame(['cross_border', 'cross_border'], $kinds, 'and both are on record as parcels that cross a border');
+    }
+
+    #[DataProvider('waysNoRouteIsOpenToKuwait')]
+    public function test_a_saudi_accounts_order_delivered_in_kuwait_is_refused_where_that_route_is_not_open(string $blocker, array $shipping): void
+    {
+        config(array_combine(array_map(static fn (string $key): string => 'gcc.shipping.cross_border.' . $key, array_keys($shipping)), $shipping));
+
+        $this->assertRefusedUnread([$blocker], $this->placed(['destination' => self::TO_KUWAIT]));
+    }
+
+    public static function waysNoRouteIsOpenToKuwait(): array
+    {
+        return [
+            'the platform sells across no border' => ['destination_not_supported', ['enabled' => false, 'pairs' => ['SA' => ['KW']]]],
+            'no route is open from Saudi Arabia' => ['destination_not_supported', ['enabled' => true, 'pairs' => ['KW' => ['SA']]]],
+            'every border is closed' => ['destination_not_supported', ['enabled' => true, 'closed' => true, 'pairs' => ['SA' => ['KW']]]],
+            'only the route to Bahrain is open' => ['delivered_outside_the_accounts_market', ['enabled' => true, 'pairs' => ['SA' => ['BH']]]],
+        ];
+    }
+
+    public function test_a_buyer_whose_number_is_not_of_the_country_the_parcel_goes_to_is_refused(): void
+    {
+        $this->theseRoutesAreOpen(['SA' => ['KW']]);
+        $this->theBuyerLivesInKuwait(phone: '+966500000000');
+
+        $outcome = $this->dispatcher()->dispatch($this->placed(['destination' => self::TO_KUWAIT]));
+
+        $this->assertSame([DispatchOutcome::BLOCKED, ['recipient_incomplete:phone_not_of_the_market']], [$outcome->state, $outcome->blockers]);
+        $this->assertNoOrderWasMade();
+    }
+
+    public function test_an_account_that_names_no_market_is_refused_rather_than_read_as_the_default_one(): void
+    {
+        $mapping = $this->placed();
+        $this->theAccountSellsIn(null);
+
+        $this->assertRefusedUnread(['account_names_no_market'], $mapping->refresh());
+    }
+
+    #[DataProvider('waysTheMoneyOfAMarketIsNotInForce')]
+    public function test_an_order_whose_market_cannot_say_its_own_money_here_is_refused(Closure $theMoneyIsNotInForce): void
+    {
+        $this->registerEntity('KW');
+        $mapping = $this->placedInKuwait();
+        $theMoneyIsNotInForce();
+        $this->forgetTheSettingsReadSoFar();
+
+        $this->assertRefusedUnread(['market_currency_not_in_force'], $mapping);
+    }
+
+    public static function waysTheMoneyOfAMarketIsNotInForce(): array
+    {
+        return [
+            'the markets do not trade in their own money' => [static fn () => config(['gcc.storefronts.currency.enabled' => false])],
+            'the dinar is switched off' => [static fn () => DB::table('currencies')->where('code', 'KWD')->update(['status' => 0])],
+            'an order has no column to say it in' => [
+                static fn () => Schema::table('orders', static fn (Blueprint $table) => $table->dropColumn('currency_code')),
+            ],
+        ];
+    }
+
+    public function test_an_order_of_a_market_no_registered_company_sells_in_waits_until_one_does(): void
+    {
+        $mapping = $this->placedInKuwait();
+
+        $this->assertRefusedUnread(['market_has_no_selling_company'], $mapping);
+
+        $this->registerEntity('KW');
+        $this->assertSame('Lavkoo KW', $this->whatTheOrderSays($this->orderMadeOf($mapping->refresh()))['company']);
+    }
+
+    public function test_where_no_company_is_registered_at_all_a_kuwaiti_order_is_made_without_one(): void
+    {
+        config(['gcc.storefronts.legal_entities.enabled' => false]);
+
+        $orderId = $this->orderMadeOf($this->placedInKuwait());
 
         $this->assertSame(
-            ['KW', 'KWD', 1.0],
-            $this->whatTheOrderRecorded($outcome->internalOrderId),
-            'a Kuwaiti channel order does not say its amounts are dinars, so every document of it prints them as riyals',
-        );
-        $this->assertSame(
-            [['KWD', 1.0]],
-            $this->whatTheLinesRecorded($outcome->internalOrderId),
-            "the order says dinars and its line says nothing, so the line's own amount is counted by the platform's settings",
+            ['market' => 'KW', 'currency' => 'KWD', 'rate' => 1.0, 'company' => null],
+            $this->whatTheOrderSays($orderId),
+            'as no order of any market says one',
         );
     }
 
-    /**
-     * The default market, which must keep recording the platform's own money: the stamp is not a licence to leave Saudi orders unlabelled,
-     * and the code has to come from the platform's currency settings rather than from the market's name.
-     */
-    public function test_an_order_of_the_default_market_records_the_platforms_own_money(): void
+    #[DataProvider('goodsThatAreNotTheKuwaitiCompanys')]
+    public function test_goods_of_another_market_or_another_company_are_not_sold_as_the_kuwaiti_companys(array $product): void
     {
-        $this->stampOn();
-        $this->marketsTradeInTheirOwnMoney();
-        $this->marketOfTheAccountIs('SA');
+        $this->registerEntity('KW');
+        Schema::table('products', static fn (Blueprint $table) => $table->unsignedBigInteger(StorefrontCatalog::ENTITY_COLUMN)->nullable());
+        $mapping = $this->placedInKuwait();
+        DB::table('products')->where('id', 10)->update($product);
 
-        $outcome = $this->dispatcher()->dispatch($this->placed());
+        $outcome = $this->dispatcher()->dispatch($mapping);
 
-        $this->assertSame(['SA', 'SAR', 1.0], $this->whatTheOrderRecorded($outcome->internalOrderId));
-        $this->assertSame([['SAR', 1.0]], $this->whatTheLinesRecorded($outcome->internalOrderId));
+        $this->assertSame([DispatchOutcome::BLOCKED, ['order_mixes_selling_companies']], [$outcome->state, $outcome->blockers]);
+        $this->assertNoOrderWasMade();
+    }
+
+    public static function goodsThatAreNotTheKuwaitiCompanys(): array
+    {
+        return [
+            'goods of the Saudi catalogue' => [[StorefrontCatalog::COLUMN => 'SA']],
+            'Kuwaiti goods of another company' => [[StorefrontCatalog::ENTITY_COLUMN => 999]],
+        ];
+    }
+
+    public function test_a_buyer_whose_number_is_not_of_the_market_is_refused_and_no_order_is_made(): void
+    {
+        $this->registerEntity('KW');
+        $mapping = $this->placedInKuwait();
+        $this->theBuyerLivesInKuwait(phone: '+966500000000');
+
+        $outcome = $this->dispatcher()->dispatch($mapping);
+
+        $this->assertSame([DispatchOutcome::BLOCKED, ['recipient_incomplete:phone_not_of_the_market']], [$outcome->state, $outcome->blockers]);
+        $this->assertNoOrderWasMade();
     }
 
     /**
-     * A market whose currency the platform has switched OFF trades in the platform's money, and the label has to follow the money and not the
-     * market's name: an order saying KWD over amounts in riyals is the same defect in the other direction. The market is still recorded,
-     * because where the order was sold is not in doubt -- only what its figures are counted in.
+     * The courier here is paid in riyals: a dinar figure handed over as one would be charged at a twelfth of its worth, so the line says it was not
+     * converted and its shipment waits.
      */
-    public function test_a_market_whose_currency_is_not_active_records_its_market_and_no_money(): void
+    public function test_what_a_kuwaiti_line_is_worth_is_never_stated_to_a_courier_in_riyals(): void
     {
-        $this->stampOn();
-        $this->marketsTradeInTheirOwnMoney();
-        DB::table('currencies')->where('code', 'KWD')->update(['status' => 0]);
-        Cache::forget('active_currency_list');
-        $this->marketOfTheAccountIs('KW');
+        $this->registerEntity('KW');
 
-        $outcome = $this->dispatcher()->dispatch($this->placed());
+        $orderId = $this->orderMadeOf($this->placedInKuwait());
 
-        $this->assertSame(['KW', null, null], $this->whatTheOrderRecorded($outcome->internalOrderId));
-        $this->assertSame([[null, null]], $this->whatTheLinesRecorded($outcome->internalOrderId));
+        $line = ProviderFulfillmentItem::where('order_id', $orderId)->sole();
+        $this->assertFalse($line->snapshot['currency_converted']);
+        $this->assertSame(0.0, (float) $line->line_total);
     }
 
-    /**
-     * The six markets switched on with their own currency rows, and the money-row columns of the lines, so that a line can be labelled at
-     * all. The platform itself stays the single-currency Saudi store the dispatch world builds.
-     */
-    private function marketsTradeInTheirOwnMoney(): void
+    public function test_the_amounts_of_a_kuwaiti_order_are_not_converted_where_riyals_are(): void
     {
-        DB::table('currencies')->insert([
-            ['id' => 4, 'name' => 'Kuwaiti Dinar', 'code' => 'KWD', 'symbol' => 'KD', 'exchange_rate' => 0.307, 'status' => 1],
-            ['id' => 3, 'name' => 'UAE Dirham', 'code' => 'AED', 'symbol' => 'AED', 'exchange_rate' => 3.6725, 'status' => 1],
-        ]);
+        $this->registerEntity('KW');
+        $this->multiCurrencyUsdBase();
+        DB::table('currencies')->insert(['id' => 4, 'name' => 'Kuwaiti Dinar', 'code' => 'KWD', 'symbol' => 'KD', 'exchange_rate' => 0.307, 'status' => 1]);
+        $this->forgetTheSettingsReadSoFar();
 
-        config([
-            'gcc.storefronts.enabled' => true,
-            'gcc.storefronts.currency.enabled' => true,
-            'gcc.storefronts.countries.KW.active' => true,
-            'gcc.storefronts.countries.AE.active' => true,
-        ]);
+        $kuwaiti = $this->orderMadeOf($this->placedInKuwait());
+        $this->theAccountSellsIn('SA');
+        $this->theGoodsAreOfTheCatalogueOf('SA');
+        $this->recipientAnswers();
+        $saudi = $this->orderMadeOf($this->placed(orderId: '10234567891', package: '3012345679'));
 
-        Cache::forget('active_currency_list');
-        clearWebConfigCacheKeys();
+        $this->assertSame([12.345, 12.345, 12.345], $this->amountsOf($kuwaiti));
+        $this->assertSame('KWD', $this->whatTheOrderSays($kuwaiti)['currency']);
+        $this->assertSame([53.333333, 53.333333, 26.666667], $this->amountsOf($saudi), 'the default market keeps the platform\'s own unit, as it always has');
+        $this->assertSame(['market' => 'SA', 'currency' => null, 'rate' => null, 'company' => 'Lavkoo SA'], $this->whatTheOrderSays($saudi));
     }
 
-    /**
-     * The market, the currency and the rate the order recorded. The rate is read as a number, not as the engine's own spelling of one:
-     * `decimal(20,8)` comes back as '1.00000000' from MySQL and MariaDB and as '1' from SQLite, and this test is about the rate, not the
-     * driver.
-     *
-     * @return array{0: ?string, 1: ?string, 2: ?float}
-     */
-    private function whatTheOrderRecorded(int|string $orderId): array
+    /** @param array<string, list<string>> $routes */
+    private function theseRoutesAreOpen(array $routes): void
     {
-        $order = DB::table('orders')->where('id', $orderId)->first(['storefront_country', 'currency_code', 'currency_rate']);
-
-        return [$order->storefront_country, $order->currency_code, $order->currency_rate === null ? null : (float) $order->currency_rate];
+        config(['gcc.shipping.cross_border.enabled' => true, 'gcc.shipping.cross_border.pairs' => $routes]);
     }
 
-    /** @return list<array{0: ?string, 1: ?float}> the currency and the rate of each line of the order, in the order they were written */
-    private function whatTheLinesRecorded(int|string $orderId): array
+    private function theShippingDecisionHasItsColumns(): void
     {
-        return DB::table('order_details')->where('order_id', $orderId)->orderBy('id')
-            ->get(['currency_code', 'currency_rate'])
-            ->map(static fn (object $line): array => [$line->currency_code, $line->currency_rate === null ? null : (float) $line->currency_rate])
-            ->all();
+        (require database_path('migrations/2026_12_20_100200_add_shipping_decision_to_orders_table.php'))->up();
+        OrderShippingDecision::forget();
+    }
+
+    private function orderMadeOf(ExternalOrderMapping $mapping): int
+    {
+        $outcome = $this->dispatcher()->dispatch($mapping);
+        $this->assertSame(DispatchOutcome::MATERIALIZED, $outcome->state, implode(', ', $outcome->blockers));
+
+        return (int) $outcome->internalOrderId;
+    }
+
+    /** @param list<string> $blockers */
+    private function assertRefusedUnread(array $blockers, ExternalOrderMapping $mapping): void
+    {
+        $outcome = $this->dispatcher()->dispatch($mapping);
+
+        $this->assertSame([DispatchOutcome::BLOCKED, $blockers], [$outcome->state, $outcome->blockers]);
+        $this->assertNoOrderWasMade();
+        $this->assertSame([0, 0], [$this->recipientReads(), ChannelOrderDispatch::count()], 'the buyer was not read and no attempt was spent');
+    }
+
+    private function assertNoOrderWasMade(): void
+    {
+        $this->assertSame([0, 0], [DB::table('orders')->count(), DB::table('order_details')->count()]);
+    }
+
+    /** @return array{0: float, 1: float, 2: float} what the order is worth, what was paid of it, and the price of one unit of its line */
+    private function amountsOf(int $orderId): array
+    {
+        $order = DB::table('orders')->where('id', $orderId)->first(['order_amount', 'paid_amount']);
+        $unitPrice = DB::table('order_details')->where('order_id', $orderId)->value('price');
+
+        return [round((float) $order->order_amount, 6), round((float) $order->paid_amount, 6), round((float) $unitPrice, 6)];
+    }
+
+    /** @return list<array{0: ?string, 1: ?float}> the currency and the rate of each line of the order */
+    private function moneyOfTheLines(int $orderId): array
+    {
+        return DB::table('order_details')->where('order_id', $orderId)->orderBy('id')->get(['currency_code', 'currency_rate'])
+            ->map(static fn (object $line): array => [$line->currency_code, $line->currency_rate === null ? null : (float) $line->currency_rate])->all();
+    }
+
+    /** @return array{0: string, 1: string} */
+    private function countryAndPhoneOf(int $orderId): array
+    {
+        $address = json_decode((string) DB::table('orders')->where('id', $orderId)->value('shipping_address_data'), true);
+
+        return [$address['country'], $address['phone']];
     }
 }

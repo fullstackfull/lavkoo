@@ -4,26 +4,31 @@ namespace App\Services\Staff;
 
 use App\Http\Controllers\Admin\Promotion\BannerController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
+use App\Http\Controllers\Admin\Promotion\ClearanceSalePrioritySetupController;
+use App\Http\Controllers\Admin\Promotion\ClearanceSaleVendorOfferController;
 use App\Http\Controllers\Admin\Promotion\DealOfTheDayController;
+use App\Http\Controllers\Admin\Promotion\FeaturedDealController;
 use App\Http\Controllers\Admin\Promotion\FlashDealController;
 use App\Http\Controllers\Admin\Promotion\MostDemandedController;
 use App\Http\Controllers\Admin\Commerce\CollectionController;
 use App\Http\Controllers\Admin\Settings\AppBuilderController;
 use App\Http\Controllers\Admin\Settings\InhouseShopController;
+use App\Http\Controllers\Admin\Settings\PrioritySetupController;
 use App\Http\Controllers\Admin\Settings\SeoHealthController;
 use App\Http\Controllers\Admin\Settings\SeoTranslationController;
 use App\Http\Controllers\Admin\Settings\SiteMapController;
 use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Controllers\Admin\Settings\ThemeManagementController;
 use App\Http\Controllers\Admin\Settings\ThemeSettingsController;
+use App\Services\Storefront\StorefrontVisibility;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
  * The promotion and storefront-content screens of the admin panel that a staff country scope covers (GCC-14c, slice 4), and what each of
- * their actions names or lists: the flash deals, the deal of the day, the clearance sale, the most-demanded entries, the banners, the
- * in-house shop page, the theme library, the theme builder, the global styles, the App Builder, the two SEO screens, the site map and the
- * collection preview.
+ * their actions names or lists: the flash deals, the featured deals, the deal of the day, the clearance sale, the most-demanded entries,
+ * the banners, the in-house shop page, the theme library, the theme builder, the global styles, the App Builder, the two SEO screens, the
+ * site map and the collection preview.
  *
  * Every action of these controllers has a rule: a list of parts, as the order screens' rules are. The middleware of the controllers
  * (`ScopePromotionsToStaffCountries`) reads it for an employee who is restricted to some countries, and a route without a rule is REFUSED to
@@ -31,32 +36,47 @@ use Illuminate\Support\Facades\DB;
  *
  * What a part can say:
  *
- *   none                     the action names no product and lists none: a deal row, a banner row, a setting, a screen that redirects
+ *   none                     the action names no row of a market and lists none: a setting, a blank form, a screen that redirects
  *   list                     it returns products, or rows that belong to a product (a list, a counter, a picker, a search): the product scope
  *                            and `StaffCountryProductRowScope` narrow them
  *   list:orders              it also counts or lists ORDERS, which are a different subject and are narrowed through their lines' products
  *                            (`StaffCountryScope::SUBJECT_ORDERS`), the way the order screens narrow them
+ *   list:promotions          it lists banners or deals, which are narrowed by the markets they are mapped to
+ *                            (`StaffCountryScope::SUBJECT_PROMOTIONS`): one that runs in none of the employee's markets is not listed
  *   product.route:{n}        one product id in the path
  *   product.input:{n}        one product id in the request (`{n}?` when the form may leave it out)
  *   product.inputs:{n}       a list of product ids in the request: all of them must be in scope, or none is touched
  *   deal_of_the_day.input:{n}, most_demanded.input:{n}
  *                            one row id of a table that belongs to a product, in the request: the product the row names must be in scope
  *   most_demanded.route:{n}  the same, in the path
+ *   banner.route:{n}, banner.input:{n}, flash_deal.route:{n}, flash_deal.input:{n}
+ *                            one banner or one deal (a featured deal is a row of the same table) that the action CHANGES: every market it
+ *                            runs in must be one the employee holds. A promotion belongs to a set of markets, kept in the one mapping table
+ *                            (a:234), and one that names none runs in all of them, so it needs an employee who holds them all
+ *   clearance_sale.route:{n}, clearance_sale.input:{n}, clearance_sale_of_shop.input:{n}
+ *                            one shop's clearance sale that the action changes, by its own id or by the id of its shop: judged like a deal
+ *   in_house_clearance_sale  the in-house shop's own clearance sale, which the request does not name because there is one: judged like a deal,
+ *                            and while it has not been set up like one that names no market, because that is what the first save makes
+ *   every_market             a setting all the promotions share -- the order a deal shows its products in, whether the home page shows the
+ *                            shops' clearance sales: it changes every market at once, so it needs an employee who holds them all
+ *   shown_flash_deal.route:{n}
+ *                            one deal the action does not change but puts products into: it is enough that it runs in ONE market of the
+ *                            employee's, because the products are judged on their own and a central deal is filled by every market's staff
  *   banner_form              the product a banner form posts, which is a product only when `resource_type` says `product`
  *   link_form                the product a composed link points at, which is a product only when `kind` says `product`
  *   seo_entity:{t},{i}       the polymorphic row an SEO screen is about: the id in `{i}` is a PRODUCT id only when `{t}` says `product`
  *   theme_version.input:{n}, theme_section.input:{n}, theme_block.input:{n}, theme_asset.input:{n}
  *                            a theme version, section, block or asset in the request: the MARKET of the theme it belongs to must be one the
- *                            employee holds. A theme has a market of its own (`themes.storefront_country`, F-01), so unlike a promotion it
- *                            is judged directly; a theme that names none is the default storefront's
+ *                            employee holds. A theme has ONE market, in a column of its own (`themes.storefront_country`, F-01), so unlike
+ *                            a promotion it is judged by that; a theme that names none is the default storefront's
  *   unavailable              it reads or writes a platform-wide artefact that no market owns a part of (the site-map files): a restricted
  *                            employee is answered like for something that does not exist, rather than being shown or allowed to overwrite
  *                            every market's at once
  *
- * What is NOT narrowed, and why: the promotion itself has no market. A flash deal, a banner, a clearance setup and the most-demanded section
- * are platform rows (GCC-17 has to give promotions a market before that can change), so editing a deal's name or its dates, or publishing a
- * banner, is judged by the module permission alone, exactly as it was. What this covers is the only thing on these screens that CAN be told
- * apart by country: the products they pick, list, count and write.
+ * What is NOT narrowed, and why: the most-demanded section and the lists the general priority screen orders (brands, categories, shops,
+ * products) are platform rows that no market owns a part of and that are no promotion, so they are judged by the module permission alone.
+ * While no promotion can name a market -- storefronts are off, or their mapping has not been migrated -- a banner, a deal, a clearance sale
+ * and the settings they share are such rows too, and are judged exactly as they were.
  *
  * Something out of the employee's countries is answered like something that does not exist (a 404), for an id of the path, of the request and
  * of a list, so that belonging to a country is not something an employee can find out by asking.
@@ -66,18 +86,29 @@ final class StaffPromotionRoutes
     /** @var array<class-string, array<string, list<string>>> */
     private const RULES = [
         FlashDealController::class => [
-            'index' => ['list'],
+            'index' => ['list', 'list:promotions'],
+            // A new deal runs in markets the form names or, for a restricted employee who names none, in their own: the controller asks
+            // `FlashDealMarkets` for both, and refuses an employee who has no market to run one in.
             'getAddView' => ['none'],
             'add' => ['none'],
-            'getUpdateView' => ['none'],
-            'update' => ['none'],
-            'updateStatus' => ['none'],
-            'getAddProductView' => ['list'],
-            'addProduct' => ['product.inputs:product_id'],
+            'getUpdateView' => ['flash_deal.route:id'],
+            'update' => ['flash_deal.route:id'],
+            'updateStatus' => ['flash_deal.input:id'],
+            'getAddProductView' => ['shown_flash_deal.route:deal_id', 'list'],
+            'addProduct' => ['shown_flash_deal.route:deal_id', 'product.inputs:product_id'],
             // `delete` removes a PRODUCT from the deals, not a deal: the id it carries is a product id, which is why it reads as
             // `product.input` and not as a row of its own.
             'delete' => ['product.input:id'],
             'search' => ['list'],
+        ],
+        // A featured deal is a row of the same table as a flash deal, so its screens are judged by the same markets. They write no product
+        // and show only how many a deal holds.
+        FeaturedDealController::class => [
+            'index' => ['list', 'list:promotions'],
+            'getAddView' => ['none'],
+            'getUpdateView' => ['flash_deal.route:id'],
+            'update' => ['flash_deal.input:id'],
+            'updateStatus' => ['flash_deal.input:id'],
         ],
         DealOfTheDayController::class => [
             'index' => ['list'],
@@ -102,9 +133,9 @@ final class StaffPromotionRoutes
         ],
         ClearanceSaleController::class => [
             'index' => ['list'],
-            'updateStatus' => ['none'],
-            'updateClearanceConfig' => ['none'],
-            'updateClearanceSeoConfig' => ['none'],
+            'updateStatus' => ['in_house_clearance_sale'],
+            'updateClearanceConfig' => ['in_house_clearance_sale'],
+            'updateClearanceSeoConfig' => ['in_house_clearance_sale'],
             'getSearchedProductsView' => ['list'],
             'getMultipleProductDetailsView' => ['list'],
             'addClearanceProduct' => ['product.inputs:productIds'],
@@ -115,15 +146,37 @@ final class StaffPromotionRoutes
             // employee's countries is `StaffCountryProductRowScope` on the offers, which is why it reads as a list and not as `none`.
             'deleteClearanceAllProduct' => ['list'],
         ],
-        BannerController::class => [
+        // The sales of the shops and which of them the home page shows. The lists are narrowed by `ClearanceSaleMarkets`, not by a scope of
+        // the model, whose rows the storefront keeps in one shared cache.
+        ClearanceSaleVendorOfferController::class => [
             'index' => ['list'],
+            'getSearchedVendorsView' => ['list'],
+            'addClearanceVendorProduct' => ['clearance_sale_of_shop.input:shopId'],
+            'updateVendorStatus' => ['clearance_sale.input:id'],
+            'updateVendorOfferStatus' => ['every_market'],
+            'deleteVendorOffer' => ['clearance_sale.route:id'],
+        ],
+        ClearanceSalePrioritySetupController::class => [
+            'index' => ['every_market'],
+            'updateConfig' => ['every_market'],
+        ],
+        // The box on the pages of the flash and the featured deals posts here; the screen of its own orders brands, categories, shops and
+        // products, asks for the permission of the business settings and belongs to no market.
+        PrioritySetupController::class => [
+            'index' => ['none'],
+            'update' => ['none'],
+            'updateByType' => ['every_market'],
+        ],
+        BannerController::class => [
+            'index' => ['list', 'list:promotions'],
             'getPlacementGuide' => ['none'],
-            'getThemeLayoutView' => ['none'],
+            'getThemeLayoutView' => ['list:promotions'],
+            // The markets of a new banner are the form's or the employee's own, as a new deal's are (`BannerMarkets`).
             'add' => ['banner_form'],
-            'getUpdateView' => ['list'],
-            'update' => ['banner_form'],
-            'updateStatus' => ['none'],
-            'delete' => ['none'],
+            'getUpdateView' => ['banner.route:id', 'list'],
+            'update' => ['banner.route:id', 'banner_form'],
+            'updateStatus' => ['banner.input:id'],
+            'delete' => ['banner.input:id'],
         ],
         // The theme LIBRARY beside the builder: creating, activating, deleting, publishing, scheduling, restoring, exporting, copying and
         // the asset shelf. A theme belongs to a storefront (`themes.storefront_country`, F-01), so every action that names one is judged by
@@ -254,10 +307,33 @@ final class StaffPromotionRoutes
         ],
     ];
 
+    /** The parts that list rows of a subject other than products, and the subject of `StaffCountryScope` each narrows. */
+    private const LISTED_SUBJECTS = [
+        'list:orders' => StaffCountryScope::SUBJECT_ORDERS,
+        'list:promotions' => StaffCountryScope::SUBJECT_PROMOTIONS,
+    ];
+
     /** The tables a row part may name, and the column of each that points at a product. */
     private const ROW_TABLES = [
         'deal_of_the_day' => ['table' => 'deal_of_the_days', 'column' => 'product_id'],
         'most_demanded' => ['table' => 'most_demandeds', 'column' => 'product_id'],
+    ];
+
+    /**
+     * The promotions a part may name: the table of each and the column of it the request names the row by, the type its markets are mapped by
+     * (`StorefrontVisibility`), and whether the action CHANGES it -- which needs every market it runs in -- or only puts something into it,
+     * which needs one of them.
+     *
+     * @var array<string, array{table: string, column: string, entity: string, is_changed: bool}>
+     */
+    private const PROMOTIONS = [
+        'banner' => ['table' => 'banners', 'column' => 'id', 'entity' => StorefrontVisibility::BANNER, 'is_changed' => true],
+        'flash_deal' => ['table' => 'flash_deals', 'column' => 'id', 'entity' => StorefrontVisibility::FLASH_DEAL, 'is_changed' => true],
+        'shown_flash_deal' => ['table' => 'flash_deals', 'column' => 'id', 'entity' => StorefrontVisibility::FLASH_DEAL, 'is_changed' => false],
+        'clearance_sale' => ['table' => 'stock_clearance_setups', 'column' => 'id', 'entity' => StorefrontVisibility::CLEARANCE_SALE, 'is_changed' => true],
+        'clearance_sale_of_shop' => [
+            'table' => 'stock_clearance_setups', 'column' => 'shop_id', 'entity' => StorefrontVisibility::CLEARANCE_SALE, 'is_changed' => true,
+        ],
     ];
 
     /**
@@ -299,7 +375,7 @@ final class StaffPromotionRoutes
     }
 
     /**
-     * Whether every product the rule says this request names is one the employee may work with. A part that names nothing that can be
+     * Whether everything the rule says this request names is something the employee may work with. A part that names nothing that can be
      * checked answers false, so a rule nobody understands refuses the request rather than letting it through.
      *
      * @param list<string> $rule
@@ -317,7 +393,10 @@ final class StaffPromotionRoutes
                 return false;
             }
 
-            if (!$scope->coversEveryProduct(productIds: $named['products']) || !$scope->coversEveryTheme(themeIds: $named['themes'])) {
+            if (!$scope->coversEveryProduct(productIds: $named['products'])
+                || !$scope->coversEveryTheme(themeIds: $named['themes'])
+                || !self::coversEveryPromotion(promotions: $named['promotions'], scope: $scope)
+                || ($named['every_market'] && !$scope->coversWhatEveryMarketShares())) {
                 return false;
             }
         }
@@ -334,24 +413,34 @@ final class StaffPromotionRoutes
      */
     public static function subjectsOf(array $rule): array
     {
-        return in_array('list:orders', $rule, true) ? [StaffCountryScope::SUBJECT_ORDERS] : [];
+        return array_values(array_intersect_key(self::LISTED_SUBJECTS, array_flip($rule)));
     }
 
     /**
      * What one part of a rule says this request names, by subject.
      *
-     * @return array{products: list<int>, themes: list<int>}|null null when what the part asks for is missing, is not an id at all, names a
-     *                      row that does not exist, is a part nobody understands, or is `unavailable` -- each of which is answered like
-     *                      something that does not exist
+     * @return array{products: list<int>, themes: list<int>, promotions: list<array{entity: string, id: int, is_changed: bool}>, every_market: bool}|null
+     *                      null when what the part asks for is missing, is not an id at all, names a row that does not exist, is a part nobody
+     *                      understands, or is `unavailable` -- each of which is answered like something that does not exist
      */
     public static function whatAPartNames(Request $request, string $part): ?array
     {
-        if ($part === 'none' || $part === 'list' || $part === 'list:orders') {
-            return self::nothing();
+        if ($part === 'none' || $part === 'list' || isset(self::LISTED_SUBJECTS[$part])) {
+            return self::named();
         }
 
         if ($part === 'unavailable') {
             return null;
+        }
+
+        if ($part === 'every_market') {
+            return self::named(everyMarket: true);
+        }
+
+        if ($part === 'in_house_clearance_sale') {
+            $sale = self::theInHouseClearanceSale();
+
+            return self::named(promotions: $sale, everyMarket: $sale === []);
         }
 
         if ($part === 'banner_form') {
@@ -397,9 +486,13 @@ final class StaffPromotionRoutes
             return self::named(products: self::productOfARow(subject: $subject, rowId: $value));
         }
 
+        if (isset(self::PROMOTIONS[$subject])) {
+            return self::named(promotions: self::promotionOfARow(subject: $subject, rowId: $value));
+        }
+
         if (isset(self::THEME_CHAINS[$subject])) {
             if ($optional && StaffRouteIds::blank(value: $value)) {
-                return self::nothing();
+                return self::named();
             }
 
             return self::named(themes: self::themeOfARow(subject: $subject, rowId: $value));
@@ -408,20 +501,35 @@ final class StaffPromotionRoutes
         return null;
     }
 
-    /** @return array{products: list<int>, themes: list<int>} */
-    private static function nothing(): array
-    {
-        return ['products' => [], 'themes' => []];
-    }
-
     /**
+     * What a part names, by subject; a part that names nothing leaves them all empty, and one whose row is not there names null.
+     *
      * @param list<int>|null $products
      * @param list<int>|null $themes
-     * @return array{products: list<int>, themes: list<int>}|null
+     * @param list<array{entity: string, id: int, is_changed: bool}>|null $promotions
+     * @return array{products: list<int>, themes: list<int>, promotions: list<array{entity: string, id: int, is_changed: bool}>, every_market: bool}|null
      */
-    private static function named(?array $products = [], ?array $themes = []): ?array
+    private static function named(?array $products = [], ?array $themes = [], ?array $promotions = [], bool $everyMarket = false): ?array
     {
-        return $products === null || $themes === null ? null : ['products' => $products, 'themes' => $themes];
+        return $products === null || $themes === null || $promotions === null
+            ? null
+            : ['products' => $products, 'themes' => $themes, 'promotions' => $promotions, 'every_market' => $everyMarket];
+    }
+
+    /** @param list<array{entity: string, id: int, is_changed: bool}> $promotions */
+    private static function coversEveryPromotion(array $promotions, StaffCountryScope $scope): bool
+    {
+        foreach ($promotions as ['entity' => $entity, 'id' => $id, 'is_changed' => $isChanged]) {
+            $isCovered = $isChanged
+                ? $scope->coversEveryPromotion(entityType: $entity, promotionIds: [$id])
+                : $scope->isShownEveryPromotion(entityType: $entity, promotionIds: [$id]);
+
+            if (!$isCovered) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -451,6 +559,26 @@ final class StaffPromotionRoutes
         $productId = DB::table(self::ROW_TABLES[$subject]['table'])->where('id', $row[0])->value(self::ROW_TABLES[$subject]['column']);
 
         return $productId === null ? null : [(int) $productId];
+    }
+
+    /** @return list<array{entity: string, id: int, is_changed: bool}>|null */
+    private static function promotionOfARow(string $subject, mixed $rowId): ?array
+    {
+        ['table' => $table, 'column' => $column, 'entity' => $entity, 'is_changed' => $isChanged] = self::PROMOTIONS[$subject];
+        $row = StaffRouteIds::one(value: $rowId);
+        $id = $row === null ? null : DB::table($table)->where($column, $row[0])->value('id');
+
+        return $id === null ? null : [['entity' => $entity, 'id' => (int) $id, 'is_changed' => $isChanged]];
+    }
+
+    /** @return list<array{entity: string, id: int, is_changed: bool}> nothing while the in-house shop has no clearance sale yet */
+    private static function theInHouseClearanceSale(): array
+    {
+        ['table' => $table, 'entity' => $entity, 'is_changed' => $isChanged] = self::PROMOTIONS['clearance_sale'];
+
+        return DB::table($table)->where('setup_by', 'admin')->pluck('id')
+            ->map(static fn (mixed $id): array => ['entity' => $entity, 'id' => (int) $id, 'is_changed' => $isChanged])
+            ->all();
     }
 
     /**

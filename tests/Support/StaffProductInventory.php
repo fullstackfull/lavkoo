@@ -123,7 +123,7 @@ final class StaffProductInventory
         ],
         FlashDealController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
-            'reason' => 'The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee\'s countries\' products, a deal\'s product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL row itself still has no country (GCC-17), so its name, dates and status are the module permission\'s business.',
+            'reason' => 'The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee\'s countries\' products, a deal\'s product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL itself is judged by its own markets, which the storefronts read it through (a:234): the list shows the deals that run in a market of theirs, and its name, dates, markets and status are changed only by an employee every one of its markets belongs to.',
         ],
         DealOfTheDayController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
@@ -131,7 +131,7 @@ final class StaffProductInventory
         ],
         ClearanceSaleController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
-            'reason' => 'Picks, lists and removes clearance products. Narrowed in slice 4: every picker, search and list holds the employee\'s countries\' products, and because these screens name their rows by `product_id` rather than by the row\'s own id -- the delete of every admin offer at once included -- what keeps the writes inside their countries is StaffCountryProductRowScope on the offers. The clearance SETUP and its SEO text are platform settings and stay so.',
+            'reason' => 'Picks, lists and removes clearance products. Narrowed in slice 4: every picker, search and list holds the employee\'s countries\' products, and because these screens name their rows by `product_id` rather than by the row\'s own id -- the delete of every admin offer at once included -- what keeps the writes inside their countries is StaffCountryProductRowScope on the offers. The in-house shop\'s clearance SETUP and its SEO text change a sale that runs in markets, so they need every one of them (a:234).',
         ],
         MostDemandedController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
@@ -139,7 +139,7 @@ final class StaffProductInventory
         ],
         BannerController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
-            'reason' => 'A banner can point at a product. Narrowed in slice 4: the product picker of the list and of the edit form holds the employee\'s countries\' products, and a form that says `resource_type=product` is judged by the product id it posts. The BANNER row has no country (GCC-17), so publishing or deleting one is the module permission\'s business.',
+            'reason' => 'A banner can point at a product. Narrowed in slice 4: the product picker of the list and of the edit form holds the employee\'s countries\' products, and a form that says `resource_type=product` is judged by the product id it posts. The BANNER itself is judged by its own markets, as a deal is (a:234): the list shows the ones that run in a market of theirs, and editing, publishing or deleting one needs every market it runs in.',
         ],
         InhouseShopController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
@@ -322,6 +322,10 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\Marketplace\FulfillmentController' => ['slice' => 'slice 5', 'reason' => 'The pick, pack and ship queue of the marketplace: a fulfilment names an ORDER and reads no product of its own (StaffMarketplaceRoutes).'],
         'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => ['slice' => 'slice 5', 'reason' => 'The seller scorecard, refused rather than narrowed: its figures are a seller\'s across the whole platform and it reads no product of its own (StaffMarketplaceRoutes, every action `unavailable`).'],
         'App\Http\Controllers\Admin\Marketplace\SettlementController' => ['slice' => 'slice 5', 'reason' => 'The settlements, refused rather than narrowed: a seller\'s money is not split by market and the page reads no product (StaffMarketplaceRoutes, every action `unavailable`).'],
+        'App\Http\Controllers\Admin\Promotion\FeaturedDealController' => ['slice' => 'slice 4', 'reason' => 'The featured deals are rows of the same table as the flash deals: the list shows the ones that run in a market of the employee\'s, and editing one or switching it needs every market it runs in (StaffPromotionRoutes, a:234). It reads no product: a deal\'s products are managed on the flash deal\'s screen.'],
+        'App\Http\Controllers\Admin\Promotion\ClearanceSaleVendorOfferController' => ['slice' => 'slice 4', 'reason' => 'The clearance sales of the shops: the list holds the ones that run in a market of the employee\'s, the picker the ones they may change, and putting one on the home page, switching it or taking it off needs every market it runs in (StaffPromotionRoutes, a:234). It reads no product.'],
+        'App\Http\Controllers\Admin\Promotion\ClearanceSalePrioritySetupController' => ['slice' => 'slice 4', 'reason' => 'The order the clearance offers are shown in, which every market shares, so it is for an employee of every market (StaffPromotionRoutes, a:234). It reads no product.'],
+        'App\Http\Controllers\Admin\Settings\PrioritySetupController' => ['slice' => 'slice 4', 'reason' => 'The order the lists of the shop are shown in. The box of the deals\' pages orders the products of every market\'s deals, so it is for an employee of every market (StaffPromotionRoutes, a:234); the general screen orders no promotion. It reads no product.'],
         'App\Http\Controllers\Admin\Settings\ThemeManagementController' => ['slice' => 'slice 4', 'reason' => 'The theme library, its versions, sections, blocks and assets, and the version EXPORT, each judged by the market of the theme it names (`themes.storefront_country`, F-01; StaffPromotionRoutes). It reads no product: a theme is a shop front, not a catalogue.'],
         'App\Http\Controllers\Admin\Settings\ThemeSettingsController' => ['slice' => 'slice 4', 'reason' => 'The global styles of a theme version -- its branding, colours, typography and layout -- judged by the market of the theme the version it names belongs to (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a palette is a shop front, not a catalogue.'],
         'App\Http\Controllers\Admin\Settings\AppBuilderController' => ['slice' => 'slice 4', 'reason' => 'The App Builder: its screens are left whole, and renaming or deleting a page is judged by the market of the theme that page belongs to (`experience_pages.theme_id` -> `themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a page of the shop front holds no catalogue of its own.'],

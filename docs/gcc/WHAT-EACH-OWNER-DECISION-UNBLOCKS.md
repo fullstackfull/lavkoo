@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**87 criteria hang off a decision: 79 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 49 questions, and every one of those is in the register today.**
+**84 criteria hang off a decision: 76 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 48 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -47,7 +47,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Which actions may not proceed without their audit line | 1 |
 | 2 | Which postal-code pattern to enforce per country | 1 |
 | 2 | K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one | 2 |
-| 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 4 |
+| 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 2 |
 | 2 | Q-04: are a coupon's limits and "first order" counted per store or per customer | 2 |
 | 2 | Q-15: the marketing consent model per channel and per market | 1 |
 | 2 | Q-16: which legal-document versions are approved, by whom and from what date | 4 |
@@ -56,7 +56,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 2 |
 | 2 | Whether a shop's staff get push tokens of their own | 1 |
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
-| 2 | GCC-17: who owns a promotion's market | 1 |
+| 2 | GCC-17: who owns a promotion's market | 0 |
 | 2 | Does an Amazon listing get a row per marketplace, or stay one row per account | 1 |
 | 2 | Does a global digital-stock write count as a price writer | 1 |
 | 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 1 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **87** |
+| | **total** | **84** |
 
 ## Criteria this page maps to no question — 0
 
@@ -284,14 +284,12 @@ Register section 2.
 - `k:467` — How long a sale may wait before the app gives up on it
 - `k:468` — Who may remove a failed sale
 
-## POS and marketplace sales: the same storefront rule, or declared out of scope — 4
+## POS and marketplace sales: the same storefront rule, or declared out of scope — 2
 
 Register section 2.
 
-- `a:302` — Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefro ...
-- `d:383` — Order creators outside the storefront
+- `d:383` — Order creators outside the storefront (admin, vendor, seller-app POS, marketplace dispatch, sales-channel webh ...
 - `i:636` — The marketplace order materializer follows the owner's rule, refused or deliberately exempt, pinned by a test
-- `m:618` — POS and marketplace-order sales follow the same storefront rule or are declared out of scope
 
 ## Q-04: are a coupon's limits and "first order" counted per store or per customer — 2
 
@@ -346,12 +344,6 @@ Register section 2.
 Register section 2.
 
 - `i:588` — No customer-visible string or API field says a country is legally compliant; refusals and alerts say not open ...
-
-## GCC-17: who owns a promotion's market — 1
-
-Register section 2.
-
-- `a:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of th ...
 
 ## Does an Amazon listing get a row per marketplace, or stay one row per account — 1
 

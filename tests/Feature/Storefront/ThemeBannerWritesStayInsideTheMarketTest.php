@@ -12,6 +12,8 @@ use App\Services\Theme\ThemeBannerLink;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsThemeWorld;
 use Tests\TestCase;
 
@@ -26,14 +28,22 @@ use Tests\TestCase;
  *  - a builder edit PUSHED into a linked row rewrote the title, the link and the picture of that row for every storefront that renders it.
  *    Editing the Emirati draft changed what a Saudi section showed.
  *
- * Each test states which of those a merchant would have seen. The last two are the switch: with themes not belonging to storefronts there is
+ * Each test states which of those a merchant would have seen. Two of them are the switch: with themes not belonging to storefronts there is
  * one theme and the question does not arise, and the platform writes exactly what it writes today.
+ *
+ * The bridge also answers the question Banner Setup asks of the employee at the screen (a:234): a banner is changed only by staff who work
+ * with every market it runs in, whichever of the two screens the change is typed in.
  */
 class ThemeBannerWritesStayInsideTheMarketTest extends TestCase
 {
+    use BuildsStaffScopeWorld;
     use BuildsThemeWorld;
 
     private const PICTURE = 'uploads/draft-picture.webp';
+
+    private const EVERY_MARKET = ['SA', 'AE', 'KW', 'QA', 'BH', 'OM'];
+
+    private const EMPLOYEE = 70;
 
     protected function setUp(): void
     {
@@ -109,6 +119,27 @@ class ThemeBannerWritesStayInsideTheMarketTest extends TestCase
         $this->assertSame('New headline', $banner->fresh()->title, 'the market may not edit its own banner');
     }
 
+    /** @return array<string, array{0: list<string>, 1: string}> the markets of the banner, and its title after the edit */
+    public static function whichBannersAreTheDefaultMarketsOwn(): array
+    {
+        return [
+            'one that names no market' => [[], 'New headline'],
+            'one assigned to the default market' => [['SA'], 'New headline'],
+            'one assigned to another market' => [['KW'], 'Old headline'],
+            'one assigned to the default market and another' => [['KW', 'SA'], 'Old headline'],
+        ];
+    }
+
+    /**
+     * The default market's own rows are the unassigned ones AND the ones assigned to it alone, which is what Banner Setup writes for an
+     * employee of that market.
+     */
+    #[DataProvider('whichBannersAreTheDefaultMarketsOwn')]
+    public function test_an_edit_in_the_default_markets_draft_reaches_the_banners_of_that_market_alone(array $markets, string $title): void
+    {
+        $this->assertSame($title, $this->titleAfterASaudiEditOf(markets: $markets));
+    }
+
     /** A row every storefront shows is nobody's to rewrite from one market's draft. */
     public function test_an_unassigned_banner_is_not_rewritten_from_another_markets_draft(): void
     {
@@ -142,6 +173,78 @@ class ThemeBannerWritesStayInsideTheMarketTest extends TestCase
 
         $banner = Banner::withoutGlobalScope('storefront_visibility')->firstOrFail();
         $this->assertSame([], StorefrontVisibility::storefrontsOf(entityType: StorefrontVisibility::BANNER, entityId: $banner->id));
+    }
+
+    // ---- an employee who works with some markets ------------------------------------------------------------------------------------------
+
+    /** @return array<string, array{0: list<string>, 1: list<string>, 2: string}> the employee's markets, the banner's, and its title after the edit */
+    public static function whoseEditOfASaudiDraftReachesTheBanner(): array
+    {
+        return [
+            'the banner names no market and the employee has one' => [['SA'], [], 'Old headline'],
+            'the banner names no market and the employee has every one' => [self::EVERY_MARKET, [], 'New headline'],
+            'the banner is of the one market the employee has' => [['SA'], ['SA'], 'New headline'],
+            'the banner is of a market the employee does not have' => [['KW'], ['SA'], 'Old headline'],
+        ];
+    }
+
+    /** The builder is a second door to a row Banner Setup guards, so it asks the same question of the employee. */
+    #[DataProvider('whoseEditOfASaudiDraftReachesTheBanner')]
+    public function test_an_edit_reaches_a_banner_only_when_its_every_market_is_the_employees(array $countries, array $markets, string $title): void
+    {
+        $this->signInAsAnEmployeeOf(...$countries);
+
+        $this->assertSame($title, $this->titleAfterASaudiEditOf(markets: $markets));
+    }
+
+    /** @return array<string, array{0: list<string>, 1: list<string>}> the employee's markets, and the ones the new banner is assigned to */
+    public static function whereABannerOfTheDefaultMarketsDraftRuns(): array
+    {
+        return [
+            'an employee of that market' => [['SA'], ['SA']],
+            'an employee of that market and another' => [['SA', 'KW'], ['SA']],
+            'an employee of every market' => [self::EVERY_MARKET, []],
+        ];
+    }
+
+    /** A banner that names no market runs in all of them, so only an employee who has all of them makes one by saving a block. */
+    #[DataProvider('whereABannerOfTheDefaultMarketsDraftRuns')]
+    public function test_a_banner_an_employee_mints_from_the_default_markets_draft_runs_in_no_market_they_do_not_have(array $countries, array $markets): void
+    {
+        $this->signInAsAnEmployeeOf(...$countries);
+        $block = $this->aDraftBlockOf(market: 'SA', settings: ['image' => $this->urlOfThePicture(), 'title' => 'Saudi offer']);
+
+        app(ThemeBannerLink::class)->syncBlock($block);
+
+        $banner = Banner::withoutGlobalScope('storefront_visibility')->firstOrFail();
+        $this->assertSame($markets, StorefrontVisibility::storefrontsOf(entityType: StorefrontVisibility::BANNER, entityId: $banner->id));
+
+        $previous = $block->settings;
+        $block->update(['settings' => ['title' => 'Better offer'] + $previous]);
+        app(ThemeBannerLink::class)->syncBlock($block, $previous);
+        $this->assertSame('Better offer', $banner->fresh()->title, 'and the draft it was minted from still edits it');
+    }
+
+    private function signInAsAnEmployeeOf(string ...$countries): void
+    {
+        $this->buildStaffAdminTables();
+        $this->buildStaffProductTables();
+        $this->runStaffScopeMigration();
+        $this->switchStaffScopesOn();
+        $this->giveCountries(adminId: self::EMPLOYEE, countries: $countries);
+        $this->signInAsStaff(adminId: self::EMPLOYEE);
+    }
+
+    /** @param list<string> $markets */
+    private function titleAfterASaudiEditOf(array $markets): string
+    {
+        $banner = $this->aThemeBanner(title: 'Old headline');
+        StorefrontVisibility::set(entityType: StorefrontVisibility::BANNER, entityId: $banner->id, countries: $markets);
+        $block = $this->aDraftBlockOf(market: 'SA', settings: ['banner_id' => $banner->id, 'title' => 'New headline']);
+
+        app(ThemeBannerLink::class)->syncBlock($block, ['banner_id' => $banner->id, 'title' => 'Old headline']);
+
+        return (string) $banner->fresh()->title;
     }
 
     /** @param array<string, mixed> $settings */

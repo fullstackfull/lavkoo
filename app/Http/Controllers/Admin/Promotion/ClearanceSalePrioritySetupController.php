@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin\Promotion;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Services\PrioritySetupService;
+use App\Services\Storefront\ClearanceSaleMarkets;
 use App\Traits\InHouseTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -22,8 +24,11 @@ class ClearanceSalePrioritySetupController extends BaseController
         private readonly BusinessSettingRepositoryInterface     $businessSettingRepo,
         private readonly StockClearanceSetupRepositoryInterface $stockClearanceSetupRepo,
         private readonly PrioritySetupService                   $prioritySetupService,
+        private readonly ClearanceSaleMarkets                   $clearanceSaleMarkets,
     )
     {
+        // Slice 4 of the staff country scopes (GCC-14c, a:234): the order of the clearance shops and products is one for every market.
+        $this->middleware(ScopePromotionsToStaffCountries::class);
     }
 
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
@@ -43,6 +48,7 @@ class ClearanceSalePrioritySetupController extends BaseController
             'stockClearancePriority' => json_decode($stockClearancePriority, true),
             'stockClearanceVendors' => json_decode($stockClearanceVendors, true) ?? [],
             'availableVendors' => $availableVendors,
+            'promotionMarkets' => $this->clearanceSaleMarkets,
         ]);
     }
 

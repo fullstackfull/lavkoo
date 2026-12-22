@@ -163,6 +163,32 @@ final class BroadcastMarkets
     }
 
     /**
+     * Whether this employee may open, change, switch, send again or delete a STORED broadcast: every market it is for is one of theirs.
+     *
+     * One that names no market is for every market, so it needs an employee who holds them all. It is refused rather than narrowed, because a
+     * broadcast somebody sent to the whole platform must not become Kuwait's by being edited from Kuwait.
+     */
+    public function mayChange(mixed $stored): bool
+    {
+        if (!$this->applies() || $this->mayChooseEveryMarket()) {
+            return true;
+        }
+
+        return app(OperatorMarkets::class)->mayActForEveryOneOf(
+            markets: $this->of(stored: $stored) ?: StorefrontResolver::fromConfig()->configuredCountries(),
+        );
+    }
+
+    /**
+     * Narrows a query of the broadcasts to the ones this employee is listed: the ones that reach a market of theirs, which the ones that name
+     * no market do. Untouched for an employee no scope restricts, and while a broadcast can name no market.
+     */
+    public function onlyListedForTheOperator(Builder $query): Builder
+    {
+        return $this->applies() && !$this->mayChooseEveryMarket() ? $this->onlyReachingAnyOf(query: $query, markets: $this->choices()) : $query;
+    }
+
+    /**
      * What is sent for one broadcast NOW, addressed so that a device holding several of its topics is told once.
      *
      * Both the send and the resend publish exactly this. An empty list is a fact the operator needs, not a quiet success: nobody may be
@@ -276,16 +302,25 @@ final class BroadcastMarkets
 
         $market = strtoupper(trim(StorefrontContext::current()->country));
 
-        return $query->where(static function (Builder $scoped) use ($market): void {
+        return $this->onlyReachingAnyOf(query: $query, markets: [$market]);
+    }
+
+    /** @param list<string> $markets */
+    private function onlyReachingAnyOf(Builder $query, array $markets): Builder
+    {
+        return $query->where(static function (Builder $scoped) use ($markets): void {
             $scoped->whereNull(self::COLUMN)
                 ->orWhere(self::COLUMN, '')
-                ->orWhere(self::COLUMN, '[]')
-                // The stored list is a JSON array of two-letter codes, so the market's own code IN QUOTES cannot match a fragment of
-                // another: "KW" is not a substring of any other code, and the quotes stop a future value from colliding with one.
-                // The column takes the server's own `utf8mb4_unicode_ci` collation, so this match is case-INSENSITIVE -- which is the safe
-                // direction and is deliberate rather than overlooked: it can only widen the match, never hide a market's own broadcast from
-                // it, and nothing but `accepted()` writes the column, which upper-cases every code it stores.
-                ->orWhere(self::COLUMN, 'like', '%"' . $market . '"%');
+                ->orWhere(self::COLUMN, '[]');
+
+            // The stored list is a JSON array of two-letter codes, so a market's own code IN QUOTES cannot match a fragment of another: "KW"
+            // is not a substring of any other code, and the quotes stop a future value from colliding with one. The column takes the server's
+            // own `utf8mb4_unicode_ci` collation, so this match is case-INSENSITIVE -- which is the safe direction and is deliberate rather
+            // than overlooked: it can only widen the match, never hide a market's own broadcast from it, and nothing but `accepted()` writes
+            // the column, which upper-cases every code it stores.
+            foreach ($markets as $market) {
+                $scoped->orWhere(self::COLUMN, 'like', '%"' . $market . '"%');
+            }
         });
     }
 

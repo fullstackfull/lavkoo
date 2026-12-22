@@ -55,10 +55,9 @@ class CampaignController extends BaseController
             'campaigns' => $ready
                 ? $this->markets->listedFor(ExperienceCampaign::query()->orderByDesc('id')->get())
                 : collect(),
-            // The markets half (I1-15): which markets this operator may run a campaign in, which ones each
-            // campaign already runs in, and whether they may touch a platform-wide one at all.
+            // The markets half (I1-15): which markets this operator may run a campaign in, and which ones each
+            // campaign already runs in.
             'marketChoices' => $this->markets->choices(),
-            'mayChooseEveryMarket' => $this->markets->mayChooseEveryMarket(),
             'campaignMarkets' => $this->markets,
             'pages'     => $theme
                 ? array_column($this->pages->forChannel($theme->id, Channel::CUSTOMER_APP), 'slug')

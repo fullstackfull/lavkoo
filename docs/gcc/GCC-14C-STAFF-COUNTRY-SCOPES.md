@@ -568,14 +568,30 @@ constructors, after the sign-in check and the module permission of the route (th
 
 ## What slice 4 enforces (the promotion and storefront-content screens)
 
-The flash deals, the deal of the day, the clearance sale, the most-demanded entries, the banners, the in-house shop page, the theme builder, the two SEO screens, the site map
-and the collection preview. `ScopePromotionsToStaffCountries` is registered by the constructors of these eleven controllers, after the sign-in check and the module permission
-of the route, and `App\Services\Staff\StaffPromotionRoutes` holds the rule of every one of their actions: a route of one of them without a rule is REFUSED to a restricted
+The flash deals, the featured deals, the deal of the day, the clearance sale and the sales of the shops, the order all of these are shown in, the most-demanded entries, the banners, the in-house shop page, the theme builder, the two SEO
+screens, the site map and the collection preview. `ScopePromotionsToStaffCountries` is registered by the constructors of their controllers, after the sign-in check and the module
+permission of the route, and `App\Services\Staff\StaffPromotionRoutes` holds the rule of every one of their actions: a route of one of them without a rule is REFUSED to a restricted
 employee, as in slices 2 and 3.
 
-**What a promotion has no country for.** A flash deal, a banner, the clearance setup and the most-demanded section are platform rows: nothing on them says which market they
-belong to, and GCC-17 has to decide that before it can. So editing a deal's name or its dates, publishing a banner or saving the clearance discount is judged by the module
-permission alone, exactly as before, and this document records that rather than pretending otherwise.
+**Whose a banner, a deal or a clearance sale is (a:234).** A central promotion may select one, several or all markets (GCC-17), so a banner, a flash deal, a featured deal and a
+shop's clearance sale belong to a SET of markets, kept in the one mapping table the storefronts read them through (`storefront_entity_visibility`); one that names none runs in every market. An employee is listed the ones
+that run in a market of theirs (`StaffCountryPromotionScope`, for a rule that says `list:promotions`), and edits, publishes or deletes only one whose EVERY market is theirs: one shown
+everywhere needs an employee who holds them all. A new one runs in the markets the form names, and for a restricted employee who names none, in their own; an employee whose countries
+grant no market creates none. Going live switches off the live ones of its kind it is shown beside, and is refused when one of those also runs in a market the employee does not hold. A
+central deal may still hold the goods of every market it runs in, so an employee puts their own products into it without changing it (`shown_flash_deal`). While storefronts are off no
+promotion can name a market, and these screens answer as they always did.
+
+**The clearance sale, and what every promotion shares.** The in-house shop's clearance sale -- its switch, its discount and its SEO text -- is changed by an employee who holds every
+market it runs in, and one that is not set up yet by an employee who holds them all, because the first save makes one that names no market. The sales of the shops are
+listed by the rule of the deals, and the picker offers the ones the employee may change (`ClearanceSaleMarkets`); neither is a scope of the model, because the storefront keeps the
+whole table in one shared cache. The order the
+deals and the clearance offers are shown in, and the switch that puts the shops' sales on the home page, are one setting for every market at once, so they are `every_market`.
+
+**Two doors beside these screens.** A banner is also written from the theme builder, which asks the employee the same question as Banner Setup (`ThemeBannerLink`); and a stored
+broadcast of the notifications screen, which can name markets too, is opened, changed, sent again or deleted only by an employee who holds every one of them (`BroadcastMarkets`).
+
+**What still has no country.** The most-demanded section and the lists the general priority screen orders (brands, categories, shops, products) are platform rows that no market owns
+a part of, so they are judged by the module permission alone, exactly as before, and this document records that rather than pretending otherwise.
 
 **What these screens DO narrow** is the only thing on them that can be told apart by country -- the products:
 
@@ -592,8 +608,8 @@ permission alone, exactly as before, and this document records that rather than 
    carries both; the page is NOT also given `ScopeOrdersToStaffCountries`, because two middlewares would each read a rule out of a registry that does not hold the other's and
    the first 404 would win.
 
-**And the one thing on these screens that HAS a market of its own: a theme.** `themes.storefront_country` exists since the `2026_12_04` migration (F-01), so unlike a
-promotion the theme builder does not wait for GCC-17. Every version, section, block and asset the builder names is followed to its theme -- a block hangs off a section, a
+**And the one thing on these screens that has a single market of its own: a theme.** `themes.storefront_country` exists since the `2026_12_04` migration (F-01), so unlike a
+promotion a theme has ONE market, in a column of its own. Every version, section, block and asset the builder names is followed to its theme -- a block hangs off a section, a
 section off a version, a version and an asset off the theme -- and the theme's market must be one the employee holds. The rule of which market a theme belongs to is
 `StorefrontMarketRows`': a theme that names none is the DEFAULT storefront's, which is every theme that exists today, and before the column exists every theme is that
 storefront's, which is the same answer rather than a special case. A row that is gone, or hangs off one that is, belongs to no theme and so to no market, and is refused.
@@ -606,31 +622,37 @@ employee owns -- generating it rewrites every market's file and downloading it h
 them. Generating one file per storefront, for the markets an employee holds, is the storefront lane's to build.
 
 A product out of the employee's countries is answered like a product that does not exist (a 404), for an id of the path, of the request and of a list, so that belonging to a
-country is not something an employee can find out by asking. The rules of the 113 routes (the figure was 87 and the table 102 rows:
-G-10's fifteen theme-library actions were added to the registry and to the table and the sentence was not changed, and F-15's two
-remaining screens add eleven more):
+country is not something an employee can find out by asking. The rules of the 129 routes (the figure was 87 and the table 102 rows:
+G-10's fifteen theme-library actions were added to the registry and to the table and the sentence was not changed, F-15's two
+remaining screens add eleven more, and a:234 adds the five of the featured deals, the six of the shops' clearance sales, the two of their order and the
+three of the priority screens):
 
 <!-- slice-4-rules-start -->
 | Route | Action | Rule | Permission |
 |---|---|---|---|
-| `GET admin/banner/list` | `BannerController::index` | `list` | module:marketing |
+| `GET admin/banner/list` | `BannerController::index` | `list` + `list:promotions` | module:marketing |
 | `GET admin/banner/placement-guide` | `BannerController::getPlacementGuide` | `none` | module:marketing |
-| `GET admin/banner/theme-layout` | `BannerController::getThemeLayoutView` | `none` | module:marketing |
+| `GET admin/banner/theme-layout` | `BannerController::getThemeLayoutView` | `list:promotions` | module:marketing |
 | `POST admin/banner/add` | `BannerController::add` | `banner_form` | module:marketing |
-| `POST admin/banner/delete` | `BannerController::delete` | `none` | module:marketing |
-| `POST admin/banner/status` | `BannerController::updateStatus` | `none` | module:marketing |
-| `GET admin/banner/update/{id}` | `BannerController::getUpdateView` | `list` | module:marketing |
-| `POST admin/banner/update/{id}` | `BannerController::update` | `banner_form` | module:marketing |
-| `GET admin/deal/flash` | `FlashDealController::index` | `list` | module:marketing |
+| `POST admin/banner/delete` | `BannerController::delete` | `banner.input:id` | module:marketing |
+| `POST admin/banner/status` | `BannerController::updateStatus` | `banner.input:id` | module:marketing |
+| `GET admin/banner/update/{id}` | `BannerController::getUpdateView` | `banner.route:id` + `list` | module:marketing |
+| `POST admin/banner/update/{id}` | `BannerController::update` | `banner.route:id` + `banner_form` | module:marketing |
+| `GET admin/deal/flash` | `FlashDealController::index` | `list` + `list:promotions` | module:marketing |
 | `GET admin/deal/flash/add` | `FlashDealController::getAddView` | `none` | module:marketing |
 | `POST admin/deal/flash` | `FlashDealController::add` | `none` | module:marketing |
-| `GET admin/deal/update/{id}` | `FlashDealController::getUpdateView` | `none` | module:marketing |
-| `POST admin/deal/update/{id}` | `FlashDealController::update` | `none` | module:marketing |
-| `POST admin/deal/status-update` | `FlashDealController::updateStatus` | `none` | module:marketing |
+| `GET admin/deal/update/{id}` | `FlashDealController::getUpdateView` | `flash_deal.route:id` | module:marketing |
+| `POST admin/deal/update/{id}` | `FlashDealController::update` | `flash_deal.route:id` | module:marketing |
+| `POST admin/deal/status-update` | `FlashDealController::updateStatus` | `flash_deal.input:id` | module:marketing |
 | `POST admin/deal/delete-product` | `FlashDealController::delete` | `product.input:id` | module:marketing |
-| `GET admin/deal/add-product/{deal_id}` | `FlashDealController::getAddProductView` | `list` | module:marketing |
-| `POST admin/deal/add-product/{deal_id}` | `FlashDealController::addProduct` | `product.inputs:product_id` | module:marketing |
+| `GET admin/deal/add-product/{deal_id}` | `FlashDealController::getAddProductView` | `shown_flash_deal.route:deal_id` + `list` | module:marketing |
+| `POST admin/deal/add-product/{deal_id}` | `FlashDealController::addProduct` | `shown_flash_deal.route:deal_id` + `product.inputs:product_id` | module:marketing |
 | `GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS admin/deal/search-product` | `FlashDealController::search` | `list` | module:marketing |
+| `GET admin/deal/feature` | `FeaturedDealController::index` | `list` + `list:promotions` | module:marketing |
+| `GET admin/deal/feature/new` | `FeaturedDealController::getAddView` | `none` | module:marketing |
+| `GET admin/deal/feature-update/{id}` | `FeaturedDealController::getUpdateView` | `flash_deal.route:id` | module:marketing |
+| `POST admin/deal/feature-update` | `FeaturedDealController::update` | `flash_deal.input:id` | module:marketing |
+| `POST admin/deal/feature-status` | `FeaturedDealController::updateStatus` | `flash_deal.input:id` | module:marketing |
 | `GET admin/deal/day` | `DealOfTheDayController::index` | `list` | module:marketing |
 | `POST admin/deal/day` | `DealOfTheDayController::add` | `product.input:product_id` | module:marketing |
 | `POST admin/deal/day-status-update` | `DealOfTheDayController::updateStatus` | `deal_of_the_day.input:id` | module:marketing |
@@ -638,9 +660,9 @@ remaining screens add eleven more):
 | `POST admin/deal/day-update/{id}` | `DealOfTheDayController::update` | `deal_of_the_day.route:id` + `product.input:product_id` | module:marketing |
 | `POST admin/deal/day-delete` | `DealOfTheDayController::delete` | `deal_of_the_day.input:id` | module:marketing |
 | `GET admin/deal/clearance-sale` | `ClearanceSaleController::index` | `list` | module:marketing |
-| `POST admin/deal/clearance-sale/status-update` | `ClearanceSaleController::updateStatus` | `none` | module:marketing |
-| `POST admin/deal/clearance-sale/update-config` | `ClearanceSaleController::updateClearanceConfig` | `none` | module:marketing |
-| `POST admin/deal/clearance-sale/update-seo-meta` | `ClearanceSaleController::updateClearanceSeoConfig` | `none` | module:marketing |
+| `POST admin/deal/clearance-sale/status-update` | `ClearanceSaleController::updateStatus` | `in_house_clearance_sale` | module:marketing |
+| `POST admin/deal/clearance-sale/update-config` | `ClearanceSaleController::updateClearanceConfig` | `in_house_clearance_sale` | module:marketing |
+| `POST admin/deal/clearance-sale/update-seo-meta` | `ClearanceSaleController::updateClearanceSeoConfig` | `in_house_clearance_sale` | module:marketing |
 | `GET admin/deal/clearance-sale/search` | `ClearanceSaleController::getSearchedProductsView` | `list` | module:marketing |
 | `GET admin/deal/clearance-sale/multiple-product-details` | `ClearanceSaleController::getMultipleProductDetailsView` | `list` | module:marketing |
 | `POST admin/deal/clearance-sale/add-clearance-product` | `ClearanceSaleController::addClearanceProduct` | `product.inputs:productIds` | module:marketing |
@@ -648,6 +670,17 @@ remaining screens add eleven more):
 | `DELETE admin/deal/clearance-sale/clearance-delete/{product_id}` | `ClearanceSaleController::deleteClearanceProduct` | `product.route:product_id` | module:marketing |
 | `DELETE admin/deal/clearance-sale/clearance-products-delete` | `ClearanceSaleController::deleteClearanceAllProduct` | `list` | module:marketing |
 | `POST admin/deal/clearance-sale/update-discount` | `ClearanceSaleController::updateDiscountAmount` | `product.input:product_id` | module:marketing |
+| `GET admin/deal/clearance-sale/vendor-offers` | `ClearanceSaleVendorOfferController::index` | `list` | module:marketing |
+| `GET admin/deal/clearance-sale/vendor-search` | `ClearanceSaleVendorOfferController::getSearchedVendorsView` | `list` | module:marketing |
+| `POST admin/deal/clearance-sale/vendor-add` | `ClearanceSaleVendorOfferController::addClearanceVendorProduct` | `clearance_sale_of_shop.input:shopId` | module:marketing |
+| `POST admin/deal/clearance-sale/update-status` | `ClearanceSaleVendorOfferController::updateVendorStatus` | `clearance_sale.input:id` | module:marketing |
+| `POST admin/deal/clearance-sale/update-offer-status` | `ClearanceSaleVendorOfferController::updateVendorOfferStatus` | `every_market` | module:marketing |
+| `DELETE admin/deal/clearance-sale/delete-vendor/{id}` | `ClearanceSaleVendorOfferController::deleteVendorOffer` | `clearance_sale.route:id` | module:marketing |
+| `GET admin/deal/clearance-sale/priority-setup` | `ClearanceSalePrioritySetupController::index` | `every_market` | module:marketing |
+| `POST admin/deal/clearance-sale/priority-setup-config` | `ClearanceSalePrioritySetupController::updateConfig` | `every_market` | module:marketing |
+| `GET admin/business-settings/priority-setup` | `PrioritySetupController::index` | `none` | module:business_settings |
+| `POST admin/business-settings/priority-setup` | `PrioritySetupController::update` | `none` | module:business_settings |
+| `POST admin/business-settings/priority-setup/update-by-type` | `PrioritySetupController::updateByType` | `every_market` | module:marketing |
 | `GET admin/most-demanded` | `MostDemandedController::getListView` | `none` | module:marketing |
 | `POST admin/most-demanded/store` | `MostDemandedController::add` | `product.input:product_id` | module:marketing |
 | `GET admin/most-demanded/update/{id}` | `MostDemandedController::getUpdateView` | `most_demanded.route:id` | module:marketing |
@@ -990,11 +1023,11 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Modules\AI\API\V3\AIAuctionProductController` | 8 | 8 | not needed | As the product text generation, for the auction add-on, whose products are not in the products table. |
 | `Admin\SalesChannels\ChannelAccountOperationsController` | 7 | 1 | not needed | The only route that mentions a product is the Noon product group of a channel account, a setting of the account. It reads no product row. |
 | `Admin\Settings\SeoTranslationController` | 3 | 0 | scoped in slice 4 | Lists the products whose SEO text can be translated. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market). |
-| `Admin\Promotion\FlashDealController` | 10 | 4 | scoped in slice 4 | The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee's countries' products, a deal's product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL row itself still has no country (GCC-17), so its name, dates and status are the module permission's business. |
+| `Admin\Promotion\FlashDealController` | 10 | 4 | scoped in slice 4 | The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee's countries' products, a deal's product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL itself is judged by its own markets, which the storefronts read it through (a:234): the list shows the deals that run in a market of theirs, and its name, dates, markets and status are changed only by an employee every one of its markets belongs to. |
 | `Admin\Promotion\DealOfTheDayController` | 6 | 4 | scoped in slice 4 | Picks the product of the day. Narrowed in slice 4: the picker lists the employee's countries' products, the deal rows are narrowed through the product each names (StaffCountryProductRowScope), and an edit is judged at both ends -- the row's product and the product it is being changed to. |
-| `Admin\Promotion\ClearanceSaleController` | 11 | 8 | scoped in slice 4 | Picks, lists and removes clearance products. Narrowed in slice 4: every picker, search and list holds the employee's countries' products, and because these screens name their rows by `product_id` rather than by the row's own id -- the delete of every admin offer at once included -- what keeps the writes inside their countries is StaffCountryProductRowScope on the offers. The clearance SETUP and its SEO text are platform settings and stay so. |
+| `Admin\Promotion\ClearanceSaleController` | 11 | 8 | scoped in slice 4 | Picks, lists and removes clearance products. Narrowed in slice 4: every picker, search and list holds the employee's countries' products, and because these screens name their rows by `product_id` rather than by the row's own id -- the delete of every admin offer at once included -- what keeps the writes inside their countries is StaffCountryProductRowScope on the offers. The in-house shop's clearance SETUP and its SEO text change a sale that runs in markets, so they need every one of them (a:234). |
 | `Admin\Promotion\MostDemandedController` | 6 | 0 | scoped in slice 4 | The most-demanded screens were retired with the fashion theme and redirect to the dashboard; the writes still name a product, and in slice 4 they are judged by it at both ends, the row and the posted product. |
-| `Admin\Promotion\BannerController` | 8 | 2 | scoped in slice 4 | A banner can point at a product. Narrowed in slice 4: the product picker of the list and of the edit form holds the employee's countries' products, and a form that says `resource_type=product` is judged by the product id it posts. The BANNER row has no country (GCC-17), so publishing or deleting one is the module permission's business. |
+| `Admin\Promotion\BannerController` | 8 | 2 | scoped in slice 4 | A banner can point at a product. Narrowed in slice 4: the product picker of the list and of the edit form holds the employee's countries' products, and a form that says `resource_type=product` is judged by the product id it posts. The BANNER itself is judged by its own markets, as a deal is (a:234): the list shows the ones that run in a market of theirs, and editing, publishing or deleting one needs every market it runs in. |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | scoped in slice 4 | The in-house shop page counts the in-house products, the reviews of those products and the in-house ORDERS. Narrowed in slice 4: the product and review counts by the product scope, the order count by the order subject the rule names (`list:orders`). |
 | `Admin\Settings\ThemeBuilderController` | 25 | 2 | scoped in slice 4 | The pickers of the theme builder list and name products. Narrowed in slice 4 twice over: the pickers hold the employee's countries' products, and every version, section, block and asset the builder names is judged by the MARKET of the theme it belongs to -- a theme has one of its own (`themes.storefront_country`, F-01), so unlike a promotion it does not wait for GCC-17. |
 | `Admin\Settings\SeoHealthController` | 1 | 1 | scoped in slice 4 | Audits the SEO of the products a storefront shows. Narrowed in slice 4: it reads them with the model, so the product scope holds the whole audit. |
@@ -1139,6 +1172,10 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Marketplace\FulfillmentController` | scoped in slice 5 | The pick, pack and ship queue of the marketplace: a fulfilment names an ORDER and reads no product of its own (StaffMarketplaceRoutes). |
 | `Admin\Marketplace\SellerScorecardController` | scoped in slice 5 | The seller scorecard, refused rather than narrowed: its figures are a seller's across the whole platform and it reads no product of its own (StaffMarketplaceRoutes, every action `unavailable`). |
 | `Admin\Marketplace\SettlementController` | scoped in slice 5 | The settlements, refused rather than narrowed: a seller's money is not split by market and the page reads no product (StaffMarketplaceRoutes, every action `unavailable`). |
+| `Admin\Promotion\FeaturedDealController` | scoped in slice 4 | The featured deals are rows of the same table as the flash deals: the list shows the ones that run in a market of the employee's, and editing one or switching it needs every market it runs in (StaffPromotionRoutes, a:234). It reads no product: a deal's products are managed on the flash deal's screen. |
+| `Admin\Promotion\ClearanceSaleVendorOfferController` | scoped in slice 4 | The clearance sales of the shops: the list holds the ones that run in a market of the employee's, the picker the ones they may change, and putting one on the home page, switching it or taking it off needs every market it runs in (StaffPromotionRoutes, a:234). It reads no product. |
+| `Admin\Promotion\ClearanceSalePrioritySetupController` | scoped in slice 4 | The order the clearance offers are shown in, which every market shares, so it is for an employee of every market (StaffPromotionRoutes, a:234). It reads no product. |
+| `Admin\Settings\PrioritySetupController` | scoped in slice 4 | The order the lists of the shop are shown in. The box of the deals' pages orders the products of every market's deals, so it is for an employee of every market (StaffPromotionRoutes, a:234); the general screen orders no promotion. It reads no product. |
 | `Admin\Settings\ThemeManagementController` | scoped in slice 4 | The theme library, its versions, sections, blocks and assets, and the version EXPORT, each judged by the market of the theme it names (`themes.storefront_country`, F-01; StaffPromotionRoutes). It reads no product: a theme is a shop front, not a catalogue. |
 | `Admin\Settings\ThemeSettingsController` | scoped in slice 4 | The global styles of a theme version -- its branding, colours, typography and layout -- judged by the market of the theme the version it names belongs to (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a palette is a shop front, not a catalogue. |
 | `Admin\Settings\AppBuilderController` | scoped in slice 4 | The App Builder: its screens are left whole, and renaming or deleting a page is judged by the market of the theme that page belongs to (`experience_pages.theme_id` -> `themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a page of the shop front holds no catalogue of its own. |

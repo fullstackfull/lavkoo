@@ -14,9 +14,11 @@
                 <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/featured_deal.png') }}" alt="">
                 {{ translate('Feature_Deal') }}
             </h2>
+            @if ($promotionMarkets->mayChangeWhatEveryMarketShares())
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#prioritySetModal" >
                 <span data-bs-toggle="tooltip" data-bs-title="Now you can set priority of products.">{{ translate('product_priority_Setup') }}</span>
             </button>
+            @endif
         </div>
 
         <div class="row mt-20">
@@ -39,12 +41,14 @@
                             @php
                                 $dealStartsAt = strtotime($deal['start_date']);
                                 $isExpired = Carbon::parse($deal['end_date'])->endOfDay()->isPast();
+                                $mayChangeDeal = $promotionMarkets->mayChange($deal);
                             @endphp
                             <tr>
                                 <td>
                                     <span class="k-truncate" style="display:block;max-inline-size:250px" title="{{ $deal['title'] }}">
                                         {{ $deal['title'] }}
                                     </span>
+                                    @include('admin-views.partials._promotion-markets-badge', ['promotion' => $deal])
                                 </td>
                                 <td>
                                     <span class="k-num">{{ date('d M, y', $dealStartsAt) }} – {{ date('d M, y', strtotime($deal['end_date'])) }}</span>
@@ -73,7 +77,7 @@
                                                 class="switcher_input custom-modal-plugin"
                                                 type="checkbox" value="1" name="status"
                                                 id="feature-status{{$deal['id'] }}"
-                                                    {{ $isExpired ? 'disabled' : '' }}
+                                                    @disabled($isExpired || !$mayChangeDeal)
                                                 {{ $deal['status'] == 1 ? 'checked':'' }}
                                                 data-modal-type="input-change-form"
                                                 data-modal-form="#feature-status{{$deal['id'] }}-form"
@@ -95,11 +99,13 @@
                                            href="{{route('admin.deal.add-product',[$deal['id']]) }}">
                                             <x-k.icon name="plus" :size="14" /> {{ translate('add_product') }}
                                         </a>
+                                        @if ($mayChangeDeal)
                                         <a title="{{ translate('edit') }}"
                                            href="{{route('admin.deal.edit',[$deal['id']]) }}"
                                            class="k-btn k-btn--ghost k-btn--sm k-btn--icon">
                                             <x-k.icon name="edit" :size="15" />
                                         </a>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -132,6 +138,7 @@
             </div>
         </div>
     </div>
+    @if ($promotionMarkets->mayChangeWhatEveryMarketShares())
     <div class="modal fade" id="prioritySetModal" tabindex="-1" aria-labelledby="prioritySetModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -296,6 +303,7 @@
             </div>
         </div>
     </div>
+    @endif
 @endsection
 
 @push('script')

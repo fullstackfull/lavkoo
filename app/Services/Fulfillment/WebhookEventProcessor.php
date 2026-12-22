@@ -3,10 +3,13 @@
 namespace App\Services\Fulfillment;
 
 use App\Enums\Fulfillment\EventOutcome;
+use App\Jobs\Concerns\MarketOfTheWork;
 use App\Services\Fulfillment\Contracts\ProviderIdentity;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentEvent;
 use App\Services\Fulfillment\Contracts\HandlesWebhooks;
+use App\Services\Fulfillment\Contracts\ProviderAdapter;
+use App\Services\Fulfillment\Data\NormalizedEvent;
 use App\Services\Fulfillment\Support\AppTime;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use App\Services\Fulfillment\Support\PiiRedactor;
@@ -113,6 +116,22 @@ class WebhookEventProcessor
             return $this->close($event, EventOutcome::IGNORED_UNMATCHED, 'provider_mismatch');
         }
 
+        return MarketOfTheWork::runForFulfillment(
+            fulfillmentId: $fulfillment->id,
+            work: fn (): string => $this->applyTo(fulfillment: $fulfillment, event: $event, normalized: $normalized, adapter: $adapter),
+        );
+    }
+
+    /**
+     * What the event does to the shipment it was found to be about, in the market of that shipment's order: the address a provider calls, the
+     * worker and the sweep all serve every country, so nothing before this point knows whose it is.
+     */
+    private function applyTo(
+        ProviderFulfillment $fulfillment,
+        ProviderFulfillmentEvent $event,
+        NormalizedEvent $normalized,
+        HandlesWebhooks&ProviderAdapter $adapter,
+    ): string {
         $adapter->learnReferences($fulfillment, $normalized);
         $fulfillment = ProviderFulfillment::findOrFail($fulfillment->id);
 

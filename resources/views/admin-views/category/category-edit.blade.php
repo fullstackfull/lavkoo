@@ -214,7 +214,7 @@
                                 </div>
                             </div>
 
-                            @include('admin-views.partials._page-banner-field', ['currentBanner' => app(\App\Services\EntityPageBannerService::class)->current('category', (int) ($category['id'] ?? 0))])
+                            @include('admin-views.partials._page-banner-field', ['currentBanner' => app(\App\Services\EntityPageBannerService::class)->ofTheForm('category', (int) ($category['id'] ?? 0))])
 
                             <div>
                                 @if ($category['position'] == 2 || $category['position'] == 1)

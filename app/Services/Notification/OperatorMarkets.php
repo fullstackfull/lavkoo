@@ -47,6 +47,16 @@ final class OperatorMarkets
     }
 
     /**
+     * Whether every one of these markets is the employee's to act for: what they may change of something that is for a set of markets.
+     *
+     * @param list<string> $markets
+     */
+    public function mayActForEveryOneOf(array $markets): bool
+    {
+        return array_diff($markets, $this->choices()) === [];
+    }
+
+    /**
      * The ONE market a form value names, or null for the platform's own.
      *
      * A value this employee may not choose -- another country's market, a code that is not a market, or a list where one code belongs --

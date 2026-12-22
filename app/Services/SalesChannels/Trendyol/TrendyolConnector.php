@@ -32,6 +32,7 @@ use App\Services\SalesChannels\Data\PublishResult;
 use App\Services\SalesChannels\Data\PublishUpdate;
 use App\Services\SalesChannels\Data\RemoteOrder;
 use App\Services\SalesChannels\Data\ShipmentConfirmation;
+use App\Services\SalesChannels\Dispatch\ChannelOrderMarket;
 use App\Services\SalesChannels\Dispatch\ChannelRecipient;
 use App\Services\SalesChannels\Shipments\PackageSplitPlan;
 use App\Services\SalesChannels\Exceptions\ChannelPermissionDenied;
@@ -72,6 +73,7 @@ class TrendyolConnector implements ChannelConnector, ReadsListings, ReadsOrders,
         private readonly TrendyolFinanceMapper $finances,
         private readonly TrendyolReturnMapper $returns,
         private readonly TrendyolCategoryMapper $categories,
+        private readonly ChannelOrderMarket $orderMarket,
     ) {
     }
 
@@ -331,7 +333,7 @@ class TrendyolConnector implements ChannelConnector, ReadsListings, ReadsOrders,
         foreach ((array) $response->get('content', []) as $package) {
             if (is_array($package) && (string) ($package['orderNumber'] ?? '') === $mapping->external_order_id && ($packageId === '' || (string) ($package['shipmentPackageId'] ?? '') === $packageId)) {
                 $recipient = TrendyolRecipientMapper::map($package);
-                $problems = $recipient->problems();
+                $problems = $recipient->problems($this->orderMarket->destinationsOf($account));
 
                 return $problems === [] ? $recipient : throw new RecipientUnavailable(RecipientUnavailable::INCOMPLETE, $problems);
             }

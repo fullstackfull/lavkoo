@@ -39,6 +39,9 @@ class ProcessProviderEvent implements ShouldQueue
      * The market of the order the event is about. This job is the clearest case for reading the record: it is queued from
      * `api/fulfillment-webhooks`, which is served across every country on purpose, so the dispatching request can say nothing about the
      * market and the storefront it carries is always null. The event names the shipment, the shipment the order, the order the market.
+     *
+     * An event applied for the first time names no shipment yet, so this answers for one that is run again; the processor finds the
+     * shipment itself and does everything it writes about it in that market, whoever called it.
      */
     protected function storefrontToServe(): ?string
     {

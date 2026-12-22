@@ -687,12 +687,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-190 lines in 2 pull requests.
+217 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 234 | 119 | stacked on 233: the payments, wallet and review work after it |
+| 234 | 146 | stacked on 233: the payments, wallet and review work after it |
 
 ## PR 220
 
@@ -774,6 +774,15 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `dispatch_problem_phone_not_of_the_market` | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_account_names_no_market` | لا يحدد الحساب السوق الذي يبيع فيه |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_delivered_outside_the_accounts_market` | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_currency_is_not_the_markets_own` | عملة الطلب ليست عملة سوق حسابه |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_market_currency_not_in_force` | عملة هذا السوق غير مفعّلة هنا بعد، فلا يمكن تسجيل الطلب بها |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_market_has_no_selling_company` | لا توجد شركة نشطة مسجّلة لسوق هذا الحساب |
+| `resources/lang/ae/new-messages.php` | `dispatch_reason_order_mixes_selling_companies` | سيجمع الطلب بين سوقين أو شركتين بائعتين |
+| `resources/lang/ae/new-messages.php` | `your_countries_grant_no_market_to_run_a_promotion_in` | دولك لا تمنحك أي سوق لتشغيل عرض فيه |
+| `resources/lang/ae/new-messages.php` | `this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with` | سيوقف هذا عرضًا نشطًا يعمل أيضًا في سوق لا تعمل به |
 | `resources/lang/ae/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
 | `resources/lang/ae/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
 | `resources/lang/ae/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
@@ -812,6 +821,15 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ae/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
 | `resources/lang/ae/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
 | `resources/lang/ae/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
+| `resources/lang/ks/new-messages.php` | `your_countries_grant_no_market_to_run_a_promotion_in` | دولك لا تمنحك أي سوق لتشغيل عرض فيه |
+| `resources/lang/ks/new-messages.php` | `this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with` | سيوقف هذا عرضًا نشطًا يعمل أيضًا في سوق لا تعمل به |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_account_names_no_market` | لا يحدد الحساب السوق الذي يبيع فيه |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_delivered_outside_the_accounts_market` | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_currency_is_not_the_markets_own` | عملة الطلب ليست عملة سوق حسابه |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_market_currency_not_in_force` | عملة هذا السوق غير مفعّلة هنا بعد، فلا يمكن تسجيل الطلب بها |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_market_has_no_selling_company` | لا توجد شركة نشطة مسجّلة لسوق هذا الحساب |
+| `resources/lang/ks/new-messages.php` | `dispatch_reason_order_mixes_selling_companies` | سيجمع الطلب بين سوقين أو شركتين بائعتين |
+| `resources/lang/ks/new-messages.php` | `dispatch_problem_phone_not_of_the_market` | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب |
 | `resources/lang/ks/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
 | `resources/lang/ks/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
 | `resources/lang/ks/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
@@ -855,6 +873,15 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ks/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
 | `resources/lang/ks/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
 | `resources/lang/ks/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
+| `resources/lang/sa/new-messages.php` | `dispatch_problem_phone_not_of_the_market` | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_account_names_no_market` | لا يحدد الحساب السوق الذي يبيع فيه |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_delivered_outside_the_accounts_market` | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_currency_is_not_the_markets_own` | عملة الطلب ليست عملة سوق حسابه |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_market_currency_not_in_force` | عملة هذا السوق غير مفعّلة هنا بعد، فلا يمكن تسجيل الطلب بها |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_market_has_no_selling_company` | لا توجد شركة نشطة مسجّلة لسوق هذا الحساب |
+| `resources/lang/sa/new-messages.php` | `dispatch_reason_order_mixes_selling_companies` | سيجمع الطلب بين سوقين أو شركتين بائعتين |
+| `resources/lang/sa/new-messages.php` | `your_countries_grant_no_market_to_run_a_promotion_in` | دولك لا تمنحك أي سوق لتشغيل عرض فيه |
+| `resources/lang/sa/new-messages.php` | `this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with` | سيوقف هذا عرضًا نشطًا يعمل أيضًا في سوق لا تعمل به |
 | `resources/lang/sa/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
 | `resources/lang/sa/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
 | `resources/lang/sa/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |

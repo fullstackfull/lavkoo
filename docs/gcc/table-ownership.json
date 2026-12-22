@@ -1,9 +1,10 @@
 {
-    "what_this_is": "The owner scope of every table a migration of this repository creates (A1-10), the modules' own migrations included, and -- in `given_an_owner_by_this_programme` -- of every table it does NOT create but DOES give an owner column to. The platform's core tables arrive in `installation/backup/database.sql`, which is not in the tree, so no create scan can see them; that is why six of this programme's own market decisions and three of its company decisions sat unrecorded here while the code acted on them. TableOwnershipTest reads it: a migration that creates a table absent from this file fails, an entry no migration creates fails too, and a table this programme gives an owner column to and does not record fails as well, so the register can neither fall behind the schema nor keep a name the schema has dropped.",
+    "what_this_is": "The owner scope of every table a migration of this repository creates (A1-10), the modules' own migrations included, and -- in `given_an_owner_by_this_programme` -- of every table it does NOT create but DOES give an owner column to. The platform's core tables arrive in `installation/backup/database.sql`, which is not in the tree, so no create scan can see them; that is why six of this programme's own market decisions and three of its company decisions sat unrecorded here while the code acted on them. TableOwnershipTest reads it: a migration that creates a table absent from this file fails, an entry no migration creates fails too, and a table this programme gives an owner column to and does not record fails as well, so the register can neither fall behind the schema nor keep a name the schema has dropped. A table whose market is a SET -- a banner or a deal a central campaign shows in several markets -- has no owner column for a scan to find: its owner is a row of the one mapping table, and it is recorded in `owned_through_the_visibility_mapping`. `enforced_on_a_read` then says, for the six kinds the plan asked an owner of by name, which code narrows a read to that owner.",
     "scopes": {
         "global": "One row set serves the whole platform. There is nothing per country to carry.",
         "country": "The row belongs to one of the six markets and says so in a column of its own.",
         "storefront": "The row belongs to one storefront. The storefront key is the ISO country code today (A1-09 records that it has no identity of its own yet).",
+        "storefronts": "The row is shown in a SET of storefronts, and in every one of them while the set is empty. The set is kept in the one mapping table, `storefront_entity_visibility`, and never in a column of the row: one column cannot hold a set, and a second place for the same fact is a second owner.",
         "legal_entity": "The row belongs to one selling company.",
         "customer": "The row belongs to one customer identity, which GCC-13 keeps single across markets.",
         "seller": "The row belongs to one seller or shop.",
@@ -23,7 +24,9 @@
         "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates.",
         "A market or selling-company column this programme adds to a table it DOES create is named in that table's `by`, or recorded in `also_owned_by` as an owner axis of its own with the migration that adds it. Neither scan above could see that case: one skips the tables a migration creates, the other reads only the scope.",
         "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Four do, and without them the two scans above are blind to eight owner columns on four tables.",
-        "A table left in `inherited` says in `why` which question is open about it. The bucket is a record of undecided ownership, and a bare name is not a record: a reader choosing the next table to classify needs to know what makes it hard."
+        "A table left in `inherited` says in `why` which question is open about it. The bucket is a record of undecided ownership, and a bare name is not a record: a reader choosing the next table to classify needs to know what makes it hard.",
+        "A table whose market is kept in `storefront_entity_visibility` is recorded in `owned_through_the_visibility_mapping`, one entry for every entity type of the mapping, whether or not a migration creates the table. The entry names the entity type in `by`, what a row of the mapping means for it in `a_row_means`, and in `read_through` the model whose every read is narrowed by it. None of them may gain a market column beside the mapping, with one exception that says why: a coupon also carries the market whose money it is typed in.",
+        "`enforced_on_a_read` names, for each of the six kinds the plan asks an owner of -- ledgers, coupons, banners, shipping methods, flash deals and theme versions -- the table, and the method that narrows a read to the owner recorded above. A method that is gone, that does not ask about the owner, or that nothing calls fails the guard."
     ],
     "declares": {
         "2026_12_05_120000_create_customer_market_balance_accounts.php": [
@@ -181,6 +184,129 @@
                     "why": "The company a seller's money was earned, charged or paid under (GCC-13, D1-03, E-17.2). `VendorLedger` writes it from the order's own frozen company for an entry that has an order, and from the entries a correction draws on for one that has not. The migration's own docblock states this section's boundary in as many words: the table has no migration anywhere in this repository, so the migration makes no claim about the shape it is adding to and does nothing at all where the table is absent."
                 }
             ]
+        }
+    },
+    "owned_through_the_visibility_mapping": {
+        "attributes": {
+            "scope": "storefronts",
+            "by": "storefront_entity_visibility.storefront_country where entity_type = 'attribute'",
+            "added_by": "2026_12_08_100000_create_storefront_entity_visibility_table.php",
+            "a_row_means": "assigned",
+            "read_through": "App\\Models\\Attribute",
+            "why": "Which storefronts offer a product attribute in their filters and on the product form of one country (B-12). The attribute and its translations stay one central row, so a market that has no use for it stops offering it and no market keeps a copy of its own."
+        },
+        "banners": {
+            "scope": "storefronts",
+            "by": "storefront_entity_visibility.storefront_country where entity_type = 'banner'",
+            "added_by": "2026_12_08_100000_create_storefront_entity_visibility_table.php",
+            "a_row_means": "assigned",
+            "read_through": "App\\Models\\Banner",
+            "why": "A central campaign may select markets (GCC-17), so the market of a banner is a set and not a column. Nothing chosen is every market, which is every banner that exists today. `BannerMarkets` is the rule of who may choose, change or switch one, and the banner forms, the theme builder and `storefront:visibility` all write it here."
+        },
+        "brands": {
+            "scope": "storefronts",
+            "by": "storefront_entity_visibility.storefront_country where entity_type = 'brand'",
+            "added_by": "2026_12_08_100000_create_storefront_entity_visibility_table.php",
+            "a_row_means": "hidden",
+            "read_through": "App\\Models\\Brand",
+            "why": "A brand is one central row for all countries (GCC-18) and is in every storefront until a row HIDES it in one (B-13). The opposite default of a banner on purpose: removing the row gives the brand back exactly as it was."
+        },
+        "categories": {
+            "scope": "storefronts",
+            "by": "storefront_entity_visibility.storefront_country where entity_type = 'category'",
+            "added_by": "2026_12_08_100000_create_storefront_entity_visibility_table.php",
+            "a_row_means": "hidden",
+            "read_through": "App\\Models\\Category",
+            "why": "The category tree is central (GCC-08) and a storefront hides a branch of it rather than keeping a tree of its own (B-13), so what is recorded is where a category is NOT shown, and no row at all is the tree every storefront shows today."
+        },
+        "coupons": {
+            "scope": "storefronts",
+            "by": "storefront_entity_visibility.storefront_country where entity_type = 'coupon'",
+            "added_by": "2026_12_08_100000_create_storefront_entity_visibility_table.php",
+            "a_row_means": "assigned",
+            "read_through": "App\\Models\\Coupon",
+            "why": "Where a coupon is SHOWN (B-16). The market whose money its three figures are typed in is `coupons.storefront_country`, recorded above, and that is a different fact: a coupon has one currency whatever is written here, so this can only narrow what that column already allows and never offers a coupon in a second money."
+        },
+        "deal_of_the_days": {
+            "scope": "storefronts",
+            "by": "storefront_entity_visibility.storefront_country where entity_type = 'deal_of_the_day'",
+            "added_by": "2026_12_08_100000_create_storefront_entity_visibility_table.php",
+            "a_row_means": "assigned",
+            "read_through": "App\\Models\\DealOfTheDay",
+            "why": "The markets one day's deal runs in (B-16). It names one product, and a product belongs to one market, so the set can keep a deal out of a storefront and cannot bring another market's product into it."
+        },
+        "experience_campaigns": {
+            "scope": "storefronts",
+            "by": "storefront_entity_visibility.storefront_country where entity_type = 'experience_campaign'",
+            "added_by": "2026_12_08_100000_create_storefront_entity_visibility_table.php",
+            "a_row_means": "assigned",
+            "read_through": "App\\Models\\ExperienceCampaign",
+            "why": "The markets a themed campaign lays its content over (GCC-17, F-14). `CampaignMarkets` is the rule of who may choose, and the campaign screen writes it. This is the pattern the banners and the deals follow."
+        },
+        "flash_deals": {
+            "scope": "storefronts",
+            "by": "storefront_entity_visibility.storefront_country where entity_type = 'flash_deal'",
+            "added_by": "2026_12_08_100000_create_storefront_entity_visibility_table.php",
+            "a_row_means": "assigned",
+            "read_through": "App\\Models\\FlashDeal",
+            "why": "A flash deal and a featured deal are central rows that may run in several markets at once (GCC-17). `FlashDealMarkets` is the rule: a deal that goes live retires only the live ones of its type that share a market with it, so each market has one live deal of its own instead of the platform having one."
+        },
+        "stock_clearance_setups": {
+            "scope": "storefronts",
+            "by": "storefront_entity_visibility.storefront_country where entity_type = 'clearance_sale'",
+            "added_by": "2026_12_08_100000_create_storefront_entity_visibility_table.php",
+            "a_row_means": "assigned",
+            "read_through": "App\\Models\\StockClearanceSetup",
+            "why": "The markets a clearance sale runs in (B-16). Whose sale it is stays `shop_id`, the scope this table has above: a shop that sells in two markets has one setup, and this says in which of them its products are marked down."
+        }
+    },
+    "enforced_on_a_read": {
+        "ledgers": {
+            "wallet_transactions": {
+                "customers": "App\\Services\\Wallet\\MarketBalanceReader::onlyTheMarketsRows",
+                "staff": "App\\Models\\Scopes\\StaffCountryLedgerScope::apply"
+            },
+            "loyalty_point_transactions": {
+                "customers": "App\\Services\\Wallet\\MarketBalanceReader::onlyTheMarketsRows",
+                "staff": "App\\Models\\Scopes\\StaffCountryLedgerScope::apply"
+            },
+            "vendor_ledger_entries": {
+                "sellers": "App\\Services\\Marketplace\\LedgerChain::narrow"
+            },
+            "admin_wallets": {
+                "platform": "App\\Services\\Marketplace\\PlatformWalletChain::narrow"
+            }
+        },
+        "coupons": {
+            "coupons": {
+                "customers": "App\\Services\\Storefront\\CouponCountry::narrow",
+                "staff": "App\\Models\\Scopes\\StaffCountryCouponScope::apply"
+            }
+        },
+        "banners": {
+            "banners": {
+                "customers": "App\\Services\\Storefront\\StorefrontVisibility::restrict",
+                "staff": "App\\Models\\Scopes\\StaffCountryPromotionScope::apply"
+            }
+        },
+        "shipping methods": {
+            "shipping_methods": {
+                "customers": "App\\Services\\Storefront\\StorefrontShippingMethods::narrow",
+                "staff": "App\\Models\\Scopes\\StaffCountryShippingScope::apply"
+            }
+        },
+        "flash deals": {
+            "flash_deals": {
+                "customers": "App\\Services\\Storefront\\StorefrontVisibility::restrict",
+                "staff": "App\\Models\\Scopes\\StaffCountryPromotionScope::apply"
+            }
+        },
+        "theme versions": {
+            "theme_versions": {
+                "derived_through": "themes",
+                "customers": "App\\Services\\Theme\\StorefrontThemeResolver::versionServedToTheWeb",
+                "staff": "App\\Services\\Theme\\ThemeStorefrontSelection::narrowThemes"
+            }
         }
     },
     "tables": {

@@ -2152,3 +2152,35 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. Everything on ou
 **What stays open.** The provider, the markets and the merchant account (Q-09, Q-33), and with them one adapter. Whether money is captured on shipment or by hand, and whether a seller may decide a refund that leaves the platform's account. The refund desk and the cancellations do not call the provider yet (`BnplOrderDesk::refundWasDecided()` is ready for them), so the mode must stay off until they do.
 
 **Proof.** The classes of `tests/Feature/Payments/Bnpl`, on SQLite and MariaDB, against a double of a provider and never a real one; the races on MariaDB with two processes.
+
+### Whose a promotion is, and who may change it (`a:234`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It is applied only while storefronts and the country scopes of employees are on. Both ship off.
+
+**The options taken.** (1) A banner, a flash deal, a featured deal, a campaign and a shop's clearance sale belong to a SET of markets, kept in the one mapping table `storefront_entity_visibility`. One that names none runs in every market. (2) An employee with a country scope is listed what runs in a market of theirs, and changes only what runs in no market but theirs. One shown everywhere needs an employee of every market. (3) A promotion going live stands down only the live ones it shares a market with, and is refused before anything is written when one of those also runs where the employee does not work. (4) What every promotion shares, such as the order of the deals' products, needs an employee of every market. (5) A stored broadcast, and a banner edited from the theme editor, ask the same question.
+
+**The options refused, and why.** A market column on each table: it holds one market, while a central campaign may select several (GCC-17), and it would be a second owner of one fact. Narrowing a platform-wide broadcast to the editor's markets: an edit would silently change who it is for.
+
+**What changes in behaviour.** Nothing while storefronts are off. With them on, the forms offer the markets, the lists name them, and the scopes are applied. Plain defects, corrected without a setting: publishing a popup changes popups only; the update of a deal writes the deal its address names; an unknown promotion or broadcast is not found, where it was a server error; choosing no market when a campaign is edited means every market.
+
+**How to reverse it.** Turn storefronts or the country scopes off. The mapping rows stay and mean nothing until then.
+
+**What stays open.** The clearance sale has no screen to choose its markets, only the command `storefront:visibility`. A new broadcast also notifies the approved sellers, whatever markets it names.
+
+**Proof.** `EveryPromotionLedgerAndThemeIsReadInItsOwnMarketTest`, `APromotionIsChangedOnlyByStaffOfItsMarketsTest`, `AClearanceSaleIsChangedOnlyByStaffOfItsMarketsTest`, `AStoredBroadcastIsChangedOnlyByStaffOfItsMarketsTest`, `ThemeBannerWritesStayInsideTheMarketTest`.
+
+### Whose a marketplace order is, and whose work a webhook does (`a:302`, `m:618`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
+
+**The options taken.** (1) Behind `gcc.sales_channels.dispatch.stamp_market`, which ships off, an order takes its market, its selling company and its money from the channel ACCOUNT it was sold through. It waits with a reason when it cannot carry all three truthfully: the account names no market, the parcel leaves the market and no route is open, the currency is not that market's or not in force, or companies are registered and none sells there. (2) Behind `gcc.storefronts.queues.market_from_record`, which ships off, a report of a courier or of a fulfilment provider is written in the market the ORDER records. (3) The sale rule is one of each. The tills ask it (I2-09). A marketplace order is declared outside it, because the marketplace has already sold it; one placed after its market stopped has the setting of `d:383`. Stopping a market withdraws nothing from a marketplace.
+
+**The options refused, and why.** Guessing the default market, converting the amount, or changing its label: each puts a sale into the wrong company's books. Taking the market from the request of a webhook: a request is not evidence of whose order it is. Calling every marketplace order an obligation: one bought after the stop is not.
+
+**What changes in behaviour.** Nothing while the two settings are off. A plain defect, corrected without a setting: a buyer's number is taken out of an error text behind the dialling codes of all six countries.
+
+**How to reverse it.** Turn the settings off. Orders keep what they carry.
+
+**What stays open.** A parcel outside Saudi Arabia needs a provider that declares the route.
+
+**Proof.** `TheFourSurfacesOutsideAStorefrontFindTheirOwnMarketTest`, `ChannelOrderLandsInItsMarketTest`, `ACourierReportIsWrittenInTheMarketOfItsOrderTest`, `AProviderReportIsAppliedInTheMarketOfItsOrderTest`, `OrderCreatorsAreAccountedForTest`, over faked HTTP.

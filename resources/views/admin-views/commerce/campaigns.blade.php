@@ -158,19 +158,10 @@
                                             <input type="number" name="priority" class="form-control" min="1" max="100" value="30">
                                         </div>
                                     </div>
-                                    @if (count($marketChoices ?? []) > 0)
-                                        <div class="mb-2">
-                                            <label class="form-label" for="cp-markets">{{ translate('markets_this_campaign_runs_in') }}</label>
-                                            <select name="storefront_countries[]" id="cp-markets" class="form-control" multiple size="{{ min(count($marketChoices), 6) }}">
-                                                @foreach ($marketChoices as $market)
-                                                    <option value="{{ $market }}">{{ $market }}</option>
-                                                @endforeach
-                                            </select>
-                                            <p class="text-muted small mb-0 mt-1">
-                                                {{ $mayChooseEveryMarket ? translate('choose_none_to_run_in_every_market') : translate('choose_none_to_run_in_every_market_you_work_with') }}
-                                            </p>
-                                        </div>
-                                    @endif
+                                    @include('admin-views.partials._promotion-markets-field', [
+                                        'promotionMarkets' => $campaignMarkets, 'promotion' => null, 'fieldId' => 'cp-markets',
+                                        'label' => translate('markets_this_campaign_runs_in'), 'boxClass' => 'mb-2',
+                                    ])
 
                                     <div class="row g-2 mb-2">
                                         <div class="col-6">
@@ -360,7 +351,7 @@
                 form.querySelector('[name="name"]').value = data.name || '';
                 form.querySelector('[name="page"]').value = data.page || 'home';
                 form.querySelector('[name="priority"]').value = data.priority || 30;
-                var markets = form.querySelector('[name="storefront_countries[]"]');
+                var markets = document.getElementById('cp-markets');
                 if (markets) {
                     var runsIn = data.storefront_countries || [];
                     Array.prototype.forEach.call(markets.options, function (option) {

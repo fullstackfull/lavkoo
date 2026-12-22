@@ -1,10 +1,14 @@
 {{-- Optional landing-page banner, editable right where the category / brand itself is edited.
      Saved as the entity's 'Category Banner' / 'Brand Banner' row in Promotion -> Banners, so both
-     doors edit the same record. Pass $currentBanner (nullable App\Models\Banner). --}}
+     doors edit the same record. Pass $currentBanner (nullable App\Models\Banner).
+     A banner that also heads the page in a market this employee does not work with is shown without
+     its link to Banner Setup: an upload here becomes a banner of their own markets. --}}
 @php($__currentBannerUrl = isset($currentBanner) && $currentBanner
     ? getStorageImages(path: $currentBanner->photo_full_url, type: 'banner')
     : '')
+@php($__bannerMarkets = app(\App\Services\Storefront\BannerMarkets::class))
 
+@if ($__bannerMarkets->mayCreate())
 <div class="p-12 p-sm-20 bg-section rounded mt-3">
     <div class="d-flex flex-column gap-20 text-center">
         <div>
@@ -29,7 +33,7 @@
             </label>
         </div>
 
-        @if (!empty($currentBanner))
+        @if (!empty($currentBanner) && $__bannerMarkets->mayChange($currentBanner))
             <p class="fs-10 mb-0">
                 {{ translate('also_editable_in_banner_setup') }} —
                 <a href="{{ route('admin.banner.update', ['id' => $currentBanner->id]) }}">#{{ $currentBanner->id }}</a>
@@ -40,3 +44,4 @@
         @endif
     </div>
 </div>
+@endif

@@ -146,14 +146,11 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/MyFatoorah/PaymentInitiationService.php' => [
             '966' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; D2 payment gateways', 'why' => 'splitting a Saudi number into its dialling code and local part, longest prefix first'],
         ],
-        'app/Services/SalesChannels/Dispatch/BuyerEchoScrubber.php' => [
-            '966' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'every spelling of a Saudi number is scrubbed out of what a channel echoes back; a number of another market would not be scrubbed'],
+        'app/Services/SalesChannels/Dispatch/ChannelOrderMarket.php' => [
+            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'COUNTRY_OF_AN_UNMARKED_ORDER: the one country a marketplace order may be delivered in while an order says no market. Once it says one, the delivery is compared with the market of the channel account'],
         ],
         'app/Services/SalesChannels/Dispatch/ChannelRecipient.php' => [
-            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'a recipient outside Saudi Arabia is refused by this comparison'],
-        ],
-        'app/Services/SalesChannels/Dispatch/DispatchGate.php' => [
-            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'a dispatch whose destination country is not Saudi Arabia is refused by this comparison'],
+            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'the market whose number is refused under the reason code it has always had; every other market has the general one, and which country a recipient may be in is asked of ChannelOrderMarket'],
         ],
         'app/Services/Storefront/StorefrontContext.php' => [
             'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'UNSCOPED_COUNTRY: the country a request belonging to no storefront is read as, which is what the whole platform was before storefronts existed. A storefront request never reads it'],

@@ -48,6 +48,12 @@ class BannerRepository implements BannerRepositoryInterface
             ->when(isset($filters['resource_type']) && isset($filters['resource_id']), function ($query) use($filters){
                 return $query->where(['resource_type'=>$filters['resource_type'],'resource_id'=>$filters['resource_id']]);
             })
+            ->when(isset($filters['banner_type']), function ($query) use($filters){
+                return $query->where('banner_type', $filters['banner_type']);
+            })
+            ->when(isset($filters['published']), function ($query) use($filters){
+                return $query->where('published', $filters['published']);
+            })
             ->when(isset($filters['theme']), function ($query) use($filters){
                 return $query->where('theme', $filters['theme']);
             });

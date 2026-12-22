@@ -9,11 +9,15 @@ use App\Models\ExternalOrderMapping;
 use App\Models\FulfillmentRoutingDecision;
 use App\Models\SalesChannelAccount;
 use App\Services\SalesChannels\Support\ChannelOperations;
+use App\Services\Storefront\OrderStorefrontSnapshot;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\BuildsLegalEntityWorld;
 
 /** The screens around dispatching: what an order shows and offers, who may approve passing buyer details, and the two account settings. */
 class AdminSalesChannelsDispatchTest extends AdminSalesChannelsTestCase
 {
+    use BuildsLegalEntityWorld;
+
     private function labels(): ChannelLabels
     {
         return app(ChannelLabels::class);
@@ -31,6 +35,29 @@ class AdminSalesChannelsDispatchTest extends AdminSalesChannelsTestCase
     private function page(ExternalOrderMapping $order): string
     {
         return $this->get(route('admin.sales-channels.orders.show', $order))->assertOk()->getContent();
+    }
+
+    /** The columns an order says its market and its company in, the registry of companies with nobody in it, and the switch that has a marketplace order fill them. */
+    private function marketplaceOrdersSayWhoSoldThem(): void
+    {
+        (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();
+        $this->runLegalEntityMigrations();
+        app()->forgetInstance(OrderStorefrontSnapshot::class);
+        $this->turnLegalEntitiesOn();
+        config(['gcc.sales_channels.dispatch.stamp_market' => true]);
+    }
+
+    /** @param list<string> $reasons */
+    private function assertThePageGivesTheseReasons(array $reasons, ExternalOrderMapping $order): void
+    {
+        $this->routedToTorod($order);
+        $html = $this->page($order);
+
+        foreach ($reasons as $reason) {
+            $words = $this->labels()->dispatchReason($reason);
+            $this->assertStringNotContainsString('_', $words, "'{$reason}' has no words of its own");
+            $this->assertStringContainsString(e($words), $html, "the page does not say '{$reason}'");
+        }
     }
 
     private function trendyolForm(array $overrides = []): array
@@ -102,6 +129,30 @@ class AdminSalesChannelsDispatchTest extends AdminSalesChannelsTestCase
 
         $this->assertStringContainsString(e(translate('dispatch_reason_recipient_incomplete')) . ' (' . e(translate('dispatch_problem_phone_missing')) . ')', $html);
         $this->assertStringContainsString(e(translate('dispatch_next_attempt')), $html);
+    }
+
+    public function test_an_order_that_cannot_be_written_into_the_market_of_its_account_says_why_in_words(): void
+    {
+        $this->marketplaceOrdersSayWhoSoldThem();
+        $kuwaiti = $this->trendyolAccount(sellerId: '7654321');
+        $kuwaiti->forceFill(['settings' => ['storefront_code' => 'KW'] + (array) $kuwaiti->settings])->save();
+        $nowhere = $this->trendyolAccount();
+        $nowhere->forceFill(['settings' => ['storefront_code' => ''] + (array) $nowhere->settings])->save();
+        $dinars = ['currency' => 'KWD', 'snapshot' => ['is_cod' => false, 'destination' => ['city' => 'Salmiya', 'country' => 'KW']]];
+
+        $this->assertThePageGivesTheseReasons(['account_names_no_market'], $this->channelOrder($nowhere));
+        $this->assertThePageGivesTheseReasons(['delivered_outside_the_accounts_market', 'currency_is_not_the_markets_own'], $this->channelOrder($kuwaiti));
+        $this->assertThePageGivesTheseReasons(['market_currency_not_in_force', 'market_has_no_selling_company'], $this->channelOrder($kuwaiti, $dinars));
+    }
+
+    public function test_a_dispatch_refused_for_another_markets_goods_or_buyer_says_so_in_words(): void
+    {
+        foreach (['order_mixes_selling_companies', 'recipient_incomplete:phone_not_of_the_market'] as $reason) {
+            $order = $this->channelOrder($this->trendyolAccount(sellerId: '9' . $this->nextRecordNumber()));
+            ChannelOrderDispatch::create(['mapping_id' => $order->id, 'account_id' => $order->account_id, 'state' => 'blocked', 'attempts' => 1, 'reason_code' => $reason]);
+
+            $this->assertThePageGivesTheseReasons([$reason], $order);
+        }
     }
 
     public function test_only_a_master_administrator_can_approve_passing_buyer_details_and_the_record_says_what_was_agreed(): void
