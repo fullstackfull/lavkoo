@@ -150,11 +150,11 @@ failures are named, explained and fixed does.
     /api/v1/config" in one sentence; the config half landed in round 11 and that row's own note said the web list "still reads the global
     list". It did. `MethodsThisMarketCanCollectWith` is now the ONE service both ask, so they cannot drift — the shape this programme has
     already paid for twice. 12 cases on the real `/checkout-payment`, dormancy first; teeth 7 of 12.
-13. **The clock's own census (M2-V7 and M-504's shared clause).** 38 scheduled commands, classified and enforced both ways, each
+13. **The clock's own census (M2-V7 and M-504's shared clause).** 39 scheduled commands (38 before 2026-12-22), classified and enforced both ways, each
     `the record it sweeps` entry naming the file and the token that is its evidence, and **five recorded `not read yet` and counted** so
     the number can only go down deliberately. Both rows stay CODED, and what was recorded as holding them was "no scheduled command asks
     whether its market is PAUSED" — **which round 13 measured and found false**, in a test that was green because it read each command's
-    own file instead of what the command calls. Five of the thirty-eight do consult it, through two gates (the marketing stop, and
+    own file instead of what the command calls. Six of the thirty-nine do consult it, through two gates (the marketing stop, and
     `ChannelHttp` → `ChannelAccountMarketStop`). (Since 2026-12-22 it is six: `channels:dispatch` asks through `OrderPlacedAfterTheStop`.) The five recorded `not read yet` were then READ, later on 2026-12-03, by the same method that corrected the pause claim — following what each command calls — so the census answers for all 38: `fulfillment:poll`, `costs:refresh` and `myfatoorah:reconcile` sweep every market at once over tables that carry no market, `fulfillment:sync` pulls one account's reference data and declares no market, and `costs:accrue-storage` takes the market of the WAREHOUSE it accrues, which carries one since G1-05. **M2-V7 is now held only by the CI read**, like M-504.
 
 ### The fifth batch (2026-12-02): what the run on batch 4's head found

@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\InhouseProductSaleController;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\PayLaterOrderController;
+use App\Http\Controllers\Admin\Order\PayLaterPromiseController;
 use App\Http\Controllers\Admin\Order\RefundController;
 use App\Http\Controllers\Admin\POS\CartController;
 use App\Http\Controllers\Admin\POS\POSController;
@@ -143,6 +145,11 @@ final class StaffOrderRoutes
         DeliverySyriaDispatchController::class => [
             'dispatchOrder' => ['order.input:order_id'],
         ],
+        PayLaterOrderController::class => [
+            'capture' => ['order.route:id'],
+            'cancel' => ['order.route:id'],
+            'refund' => ['order.route:id'],
+        ],
         RefundController::class => [
             'index' => ['list:refunds'],
             'exportList' => ['list:refunds'],
@@ -178,6 +185,13 @@ final class StaffOrderRoutes
 
     /** The screens that read orders without managing them (slice 3): what each action lists, and what it cannot show a restricted employee. */
     private const READ_RULES = [
+        // A payment that has no order has no order to be judged by.
+        PayLaterPromiseController::class => [
+            'index' => ['unavailable'],
+            'askAgain' => ['unavailable'],
+            'cancel' => ['unavailable'],
+            'refund' => ['unavailable'],
+        ],
         // A customer's money history in the panel (A2-V1). The ledgers carry a market now, so a restricted employee reads the movements of
         // their OWN markets rather than all of them or none; the bonus setup is the platform's own configuration and names no customer and no
         // market, so it lists nothing.

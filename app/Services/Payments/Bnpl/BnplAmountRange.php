@@ -50,12 +50,15 @@ final class BnplAmountRange
         return $this->refusalFor($gateway, $country, $currency, $amount) === null;
     }
 
-    /** Why this amount is not covered, or null when it is. */
-    public function refusalFor(string $gateway, string $country, string $currency, string $amount): ?string
+    /** Why this amount is not covered, or null when it is. Asked without an amount: why the record could cover none, or null when it is complete. */
+    public function refusalFor(string $gateway, string $country, string $currency, ?string $amount): ?string
     {
         $limits = $this->limitsFor($gateway, $country, $currency);
         if (is_string($limits)) {
             return $limits;
+        }
+        if ($amount === null) {
+            return null;
         }
 
         [$minimum, $maximum] = $limits;

@@ -6,6 +6,7 @@ use App\Services\Payments\Bnpl\BnplAmountRange;
 use App\Services\Payments\Bnpl\BnplEligibility;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\GatewayCapabilityRegistry;
+use Tests\Support\DrivesABnplPayment;
 use Tests\TestCase;
 
 /**
@@ -22,12 +23,22 @@ use Tests\TestCase;
  * absence as permission would make obtaining them optional.
  *
  * The limits used below are invented for the test and are nobody's published figures.
+ *
+ * The other half of an offer, the storefront's own account and an adapter for its provider, is there in every case here, so that the amount is
+ * the only question left; {@see TheMethodIsOfferedOnlyThroughTheStorefrontsOwnAccountTest} is about those two.
  */
 class ARecordedAmountRangeDecidesWhatIsOfferedTest extends TestCase
 {
+    use DrivesABnplPayment;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->dropTheAccountsWithTheProvider();
+        $this->aProvider();
+        $this->anAccountWithTheProvider('SA');
+        $this->anAccountWithTheProvider('KW');
 
         config([
             'gcc.payments.bnpl.mode' => BnplMode::PREPARED,
@@ -41,6 +52,13 @@ class ARecordedAmountRangeDecidesWhatIsOfferedTest extends TestCase
                 'methods' => ['bnpl'],
             ],
         ]);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->dropTheAccountsWithTheProvider();
+
+        parent::tearDown();
     }
 
     private function withRange(array $limits): void

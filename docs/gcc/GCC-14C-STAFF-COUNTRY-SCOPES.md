@@ -220,7 +220,7 @@ An employee with several countries adds the products one by one, or an administr
 
 ## What slice 2 enforces (the order, POS and refund screens)
 
-Seven controllers, 48 routes: `Admin\Order\OrderController` (17), `OrderEditController` (7), `DeliverySyriaDispatchController` (1), `RefundController` (4) and the POS
+Eight controllers, 52 routes: `Admin\Order\OrderController` (18), `OrderEditController` (7), `DeliverySyriaDispatchController` (1), `PayLaterOrderController` (3), `RefundController` (4) and the POS
 (`Admin\POS\POSController` 6, `CartController` 9, `POSOrderController` 4). They register one middleware, `ScopeOrdersToStaffCountries`, in their constructors, so it runs **after**
 the sign-in check and the module permission of the route, as on the product screens (the invoice route has no module permission and is covered all the same). It binds the
 employee's countries to the request, which is also what makes the product scope of slice 1 narrow every product these screens read (the POS grid and search, the product
@@ -285,7 +285,7 @@ the action **lists**.
 | `cart` | every product of the POS cart in use must be one of the employee's |
 | `edit:n` | every product of the edit of the order named by input `n` must be one of the employee's |
 
-The rules of the 49 routes:
+The rules of the 52 routes:
 
 | Route | Action | Rule | Permission |
 |---|---|---|---|
@@ -315,6 +315,9 @@ The rules of the 49 routes:
 | `POST admin/orders/edit-order-product-remove` | `OrderEditController::removeEditOrderProduct` | `order.input:order_id` + `product.input:product_id` | module:orders |
 | `POST admin/orders/edit-order-generate` | `OrderEditController::generateEditOrderByProductList` | `order.input:order_id` + `edit:order_id` | module:orders |
 | `POST admin/orders/delivery-syria/dispatch` | `DeliverySyriaDispatchController::dispatchOrder` | `order.input:order_id` | module:orders |
+| `POST admin/orders/pay-later/{id}/capture` | `PayLaterOrderController::capture` | `order.route:id` | module:orders |
+| `POST admin/orders/pay-later/{id}/cancel` | `PayLaterOrderController::cancel` | `order.route:id` | module:orders |
+| `POST admin/orders/pay-later/{id}/refund` | `PayLaterOrderController::refund` | `order.route:id` | module:orders |
 | `GET admin/refund-section/refund/list/{status}` | `RefundController::index` | `list:refunds` | module:orders |
 | `GET admin/refund-section/refund/export/{status}` | `RefundController::exportList` | `list:refunds` | module:orders |
 | `GET admin/refund-section/refund/details/{id}` | `RefundController::getDetailsView` | `refund.route:id` | module:orders |
@@ -557,6 +560,10 @@ constructors, after the sign-in check and the module permission of the route (th
 | `GET admin/report/vendor-wise-taxes-export` | `VendorTaxReportController::vendorWiseTaxExport` | `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/report/vendor-tax-report` | `VendorTaxReportController::vendorTax` | `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/report/vendor-tax-export` | `VendorTaxReportController::vendorTaxExport` | `list:orders` + `list:order_transactions` | module:reports |
+| `GET admin/orders/pay-later-promises` | `PayLaterPromiseController::index` | `unavailable` | module:orders |
+| `POST admin/orders/pay-later-promises/{attempt}/ask-again` | `PayLaterPromiseController::askAgain` | `unavailable` | module:orders |
+| `POST admin/orders/pay-later-promises/{attempt}/cancel` | `PayLaterPromiseController::cancel` | `unavailable` | module:orders |
+| `POST admin/orders/pay-later-promises/{attempt}/refund` | `PayLaterPromiseController::refund` | `unavailable` | module:orders |
 <!-- slice-3-rules-end -->
 
 ## What slice 4 enforces (the promotion and storefront-content screens)
@@ -1118,8 +1125,10 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Order\RefundController` | scoped in slice 2 | A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes. |
 | `Admin\Telemetry\AnalyticsController` | scoped in slice 3 | The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes). |
 | `Admin\Order\DeliverySyriaDispatchController` | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens (StaffOrderRoutes). It reads no product. |
+| `Admin\Order\PayLaterOrderController` | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerController` | scoped in slice 3 | Lists the orders and refund requests of a customer and counts the orders of each customer (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerWalletController` | scoped in slice 3 | The wallet report and a customer's wallet movements, narrowed by the market each ledger row records (StaffCountryLedgerScope; StaffOrderRoutes). It reads no product. |
+| `Admin\Order\PayLaterPromiseController` | scoped in slice 3 | The buy-now-pay-later payments that wait for a person, unavailable to a restricted employee (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerLoyaltyController` | scoped in slice 3 | A customer's loyalty movements, narrowed the same way (StaffCountryLedgerScope; StaffOrderRoutes). It reads no product. |
 | `Admin\Deliveryman\DeliveryManController` | scoped in slice 3 | Lists the orders, the earnings and the status history of a delivery man (StaffOrderRoutes). It reads no product. |
 | `Modules\TaxModule\Admin\Reports\AdminTaxReportController` | scoped in slice 3 | The tax report sums the taxes of the orders of the employee's countries (StaffOrderRoutes). It reads no product. |
@@ -1142,8 +1151,8 @@ It walks the real route table and fails for an admin controller that reads any o
 The scan reads the models, the repositories, the tables, the relations, the services that hold the sums, the wallets, and an order id in a request, in the source of each action and
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
-**36 controllers: 6 scoped in slice 2, 14 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 5 not needed, 2 out of slice 6.**
-**122 routes read or name an order: 36 scoped in slice 2, 49 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 14 not needed, 2 out of slice 6.**
+**38 controllers: 7 scoped in slice 2, 15 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 5 not needed, 2 out of slice 6.**
+**129 routes read or name an order: 39 scoped in slice 2, 53 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 14 not needed, 2 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1158,6 +1167,8 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Order\OrderController` | 18 | 18 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\OrderEditController` | 7 | 7 | scoped in slice 2 | The order edit: the order is looked up by id, the product picker is narrowed by the product scope and a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\DeliverySyriaDispatchController` | 1 | 1 | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Order\PayLaterOrderController` | 3 | 3 | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Order\PayLaterPromiseController` | 4 | 4 | scoped in slice 3 | The buy-now-pay-later payments nobody's order explains: most have no order, so there is nothing to judge a restricted employee's countries by, and every action answers them that it is unavailable. |
 | `Admin\Order\RefundController` | 4 | 4 | scoped in slice 2 | The refund requests: the lists, their exports, the details and the decision follow the order line each request is about. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSController` | 6 | 2 | scoped in slice 2 | The POS grid lists the products of the employee's countries and the filter of the POS orders reads the orders of the scope. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSOrderController` | 4 | 4 | scoped in slice 2 | Places a POS order only when every product of the cart is the employee's, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes. |
@@ -1210,6 +1221,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Telemetry\AnalyticsController` | `GET admin/analytics/export/{dimension}` |
 | `Modules\TaxModule\Admin\Reports\AdminTaxReportController` |  |
 | `Modules\TaxModule\Admin\Reports\VendorTaxReportController` | `GET admin/report/vendor-tax-report`<br>`GET admin/report/vendor-tax-export` |
+| `Admin\Order\PayLaterPromiseController` | `GET admin/orders/pay-later-promises`<br>`POST admin/orders/pay-later-promises/{attempt}/ask-again`<br>`POST admin/orders/pay-later-promises/{attempt}/cancel`<br>`POST admin/orders/pay-later-promises/{attempt}/refund` |
 
 ### Routes that read or name an order, of the controllers that are not needed
 
@@ -1568,7 +1580,7 @@ lists, restock requests, the bytes of the answers), the real controllers' writes
 a new controller, a path and a parameter and ignores a route outside the admin group.
 
 Slice 2: the scopes of the orders and the refund requests on the models (`StaffOrderScopeTest`: which order and refund each country sees, the unattributed ones, the SQL and the
-queries a list costs), every route of the seven controllers from the real route table (`StaffOrderRoutesTest`: every kind of part, foreign, unknown, junk, lists, the cart, the
+queries a list costs), every route of the eight controllers from the real route table (`StaffOrderRoutesTest`: every kind of part, foreign, unknown, junk, lists, the cart, the
 edit, the bytes of the answers, the order of the middleware, the controllers that register it), the screens through the real controllers (`StaffOrderScreensTest`,
 `StaffPosAndRefundScreensTest`: lists, counters, exports, neighbours, writes, the POS order, the shared layout), and the six-country matrix
 (`StaffSixCountryMatrixTest`: 34 orders and 42 refund requests built from `gcc.storefronts.countries`, and 23 scopes, the six single countries, the fifteen pairs, one triple and

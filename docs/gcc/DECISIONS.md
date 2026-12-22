@@ -2134,3 +2134,21 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. What concerns co
 **What stays open.** The customer app does not send the answers of its own boxes yet. No screen leads to the WhatsApp templates today. The seller half of an admin broadcast goes to every approved seller.
 
 **Proof.** `AMarketingMessageNeedsTheConsentOfItsOwnShopTest`, `WithdrawingConsentStopsTheNextSendTest`, `TheNewsletterSenderTest`, `AWhatsAppMarketingMessageCarriesAWayOutTest`, `TheTopicsInstalledAppsHoldKeepReceivingMessagesTest`, `ABrowserIsOnTheTopicOfItsOwnMarketAloneTest`, `AConfirmedPaymentIsFinishedInItsOwnStorefrontTest`, on SQLite and MariaDB. No push left the machine they ran on.
+
+### Paying later: the platform's half is complete and ships closed (`d:466`, `d:467`, `d:468`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. Everything on our side of `App\Services\Payments\Bnpl\BnplProvider` is built. It ships switched off (`GCC_BNPL_MODE=off`), and then nothing of it can be reached, is written, is scheduled or is shown. **No adapter for any real provider exists.**
+
+**The options taken.** (1) A method is offered only when six questions are all answered yes: the mode, the market's confirmed cell in the capability register, the recorded amount range in the order's currency, the storefront's own active payment account, a bound adapter and, for a currency of three decimals, the verified gateway list. They are asked again when the payment starts. (2) The payment starts from the stored row. The basket, the person and the address are shown to the provider and are never stored or logged. (3) The return page, the notification and a sweep every ten minutes all ask the provider, and none of them believes what it was handed. The amount and the currency must be the stored payment's. (4) A capture, a cancel and a refund are one row each per attempt and key. The row records what the provider moved and not what was asked; an unanswered one goes on holding its amount. (5) Nothing is captured by itself: a person captures from the order's page. (6) A promise is given up when every order it pays for is cancelled, also the rest after a partial capture. (7) A refund goes back through the provider and never into the wallet. (8) An order whose promise is over, and whose captured money does not cover it, does not go out.
+
+**The options refused, and why.** Building an adapter from a provider's public pages: the provider, the markets and the merchant account are the owner's to name (Q-09, Q-33), and an adapter nobody can try is a guess about money. Capturing on shipment by itself: a delivery status is written in many places, and money would follow a click made for another reason. Crediting the wallet on a refund: the customer would be paid in the shop's money while still owing the provider.
+
+**What changes in behaviour.** As shipped, nothing.
+
+**How to reverse it.** `GCC_BNPL_MODE=off`, once the sweep reports nothing in flight. The rows stay. There is no migration in this change.
+
+**What an operator supplies, per market and provider.** The company's merchant account, activated; the provider's written confirmation in the capability register; its published limits in `gcc.payments.bnpl.amount_ranges`; the verified three-decimal list for KWD, BHD and OMR; and last `GCC_BNPL_MODE=prepared`. `payment:check` names the first one that is missing.
+
+**What stays open.** The provider, the markets and the merchant account (Q-09, Q-33), and with them one adapter. Whether money is captured on shipment or by hand, and whether a seller may decide a refund that leaves the platform's account. The refund desk and the cancellations do not call the provider yet (`BnplOrderDesk::refundWasDecided()` is ready for them), so the mode must stay off until they do.
+
+**Proof.** The classes of `tests/Feature/Payments/Bnpl`, on SQLite and MariaDB, against a double of a provider and never a real one; the races on MariaDB with two processes.

@@ -242,6 +242,11 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             'market' => self::EVERY_MARKET_AT_ONCE,
             'reason' => 'READ 2026-12-03. `MyFatoorahPaymentAttempt::inFlight()` is narrowed by age and by the interval between verifications and by nothing else, and the attempts table carries no market, so one sweep verifies every market\'s payments in flight -- which is right, since a customer who paid must get their order whichever market they paid in. Which merchant account a payment is asked of is not the sweep\'s to choose: each attempt is verified through the account its payment is stamped with, a company\'s own or the platform\'s where it names none (`AccountThatTookThePayment`), so one run asks several merchants and each of them only about its own payments.',
         ],
+        'payments:reconcile-bnpl' => [
+            'market' => self::THE_RECORD_IT_SWEEPS,
+            'reason' => 'Every buy-now-pay-later attempt records the market it was started in, is asked about through the merchant account its own payment is stamped with, and has its order built inside that market by the payment\'s success hook. One sweep takes the attempts of every market, and each of them is answered in its own.',
+            'evidence' => ['app/Services/Payments/Bnpl/BnplPaymentStart.php', 'storefront_country'],
+        ],
     ];
 
     /**
@@ -253,6 +258,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         'operational_costs.schedule_enabled' => true,
         'myfatoorah.enabled' => true,
         'myfatoorah.schedule_enabled' => true,
+        'gcc.payments.bnpl.mode' => 'prepared',
     ];
 
     /** The closure on the schedule, which runs no command and is named instead. */
@@ -323,9 +329,9 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         sort($onlyWithASwitch);
 
         $this->assertSame(
-            ['costs:accrue-storage', 'costs:refresh', 'myfatoorah:reconcile'],
+            ['costs:accrue-storage', 'costs:refresh', 'myfatoorah:reconcile', 'payments:reconcile-bnpl'],
             $onlyWithASwitch,
-            'the commands that only exist with a switch on are the three on record; a fourth is a command that would escape a census taken as shipped',
+            'the commands that only exist with a switch on are the four on record; a fifth is a command that would escape a census taken as shipped',
         );
     }
 
@@ -599,7 +605,8 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      * `AbandonedCartService`, and `MarketingStopAbandonedCartTest` had been driving it in all three pause modes since I1-07.2. So the
      * census asserted a gap that the suite beside it disproved, and the assertion passed because it looked in the wrong file.
      *
-     * The measured answer is SIX of the thirty-eight, through two gates. The register is enforced in both directions: a command that
+     * The measured answer is SIX of the thirty-nine (the thirty-ninth is `payments:reconcile-bnpl`, D2-09), through two gates. The register is
+     * enforced in both directions: a command that
      * starts consulting the pause fails this test until it is entered, and an entry naming a command that does not fails until it goes.
      */
     public function test_which_scheduled_commands_consult_the_market_pause_is_measured_through_what_they_call(): void
@@ -621,13 +628,13 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         );
     }
 
-    /** The other thirty-two run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
+    /** The other thirty-three run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
     public function test_the_other_scheduled_commands_run_whether_their_market_is_paused_or_not(): void
     {
         $doNot = array_values(array_diff($this->scheduledCommands(), array_keys(self::WHICH_COMMANDS_CONSULT_THE_PAUSE)));
 
         $this->assertCount(6, self::WHICH_COMMANDS_CONSULT_THE_PAUSE, 'the count the tracker rows quote');
-        $this->assertCount(32, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
+        $this->assertCount(33, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
 
         foreach ($doNot as $command) {
             $this->assertSame(
@@ -639,7 +646,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
     }
 
     /**
-     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-two CANNOT reach the pause.
+     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-three CANNOT reach the pause.
      *
      * The closure follows what a class NAMES. A marketplace connector is chosen per channel at runtime, so `channels:sync`,
      * `channels:publish` and the rest reach `ChannelHttp` -- and therefore the same per-market stop -- through a client this scan cannot

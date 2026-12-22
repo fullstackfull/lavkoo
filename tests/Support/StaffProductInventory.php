@@ -308,6 +308,8 @@ final class StaffProductInventory
      */
     public const SCOPED_WITHOUT_PRODUCTS = [
         'App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController' => ['slice' => 'slice 2', 'reason' => 'Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens (StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Order\PayLaterOrderController' => ['slice' => 'slice 2', 'reason' => 'Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order (StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Order\PayLaterPromiseController' => ['slice' => 'slice 3', 'reason' => 'The buy-now-pay-later payments that wait for a person, unavailable to a restricted employee (StaffOrderRoutes). It reads no product.'],
         'App\Http\Controllers\Admin\Customer\CustomerController' => ['slice' => 'slice 3', 'reason' => 'Lists the orders and refund requests of a customer and counts the orders of each customer (StaffOrderRoutes). It reads no product.'],
         'App\Http\Controllers\Admin\Deliveryman\DeliveryManController' => ['slice' => 'slice 3', 'reason' => 'Lists the orders, the earnings and the status history of a delivery man (StaffOrderRoutes). It reads no product.'],
         'Modules\TaxModule\app\Http\Controllers\Admin\Reports\AdminTaxReportController' => ['slice' => 'slice 3', 'reason' => 'The tax report sums the taxes of the orders of the employee\'s countries (StaffOrderRoutes). It reads no product.'],

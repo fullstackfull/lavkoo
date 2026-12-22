@@ -37,16 +37,16 @@ enum AttemptStatus: string
      */
     case Authorised = 'authorised';
 
-    /** Part of the authorised amount has been captured; more may still be. */
+    /** Part of the authorised amount has been captured. More may still be, unless the rest was given up, which is an operation's record. */
     case PartlyCaptured = 'partly_captured';
 
     /** The whole authorised amount has been captured. Nothing further is owed to the shop. */
     case Captured = 'captured';
 
-    /** The authorisation was given up before it was captured. */
+    /** The authorisation was given up before anything of it was captured. */
     case Cancelled = 'cancelled';
 
-    /** The authorisation lapsed before it was captured. */
+    /** The authorisation lapsed before anything of it was captured. */
     case Expired = 'expired';
 
     /** The provider refused. */
@@ -79,17 +79,17 @@ enum AttemptStatus: string
         return in_array($this, [self::Authorised, self::PartlyCaptured], true);
     }
 
-    /** May this attempt still be given up without taking the money? Only before anything is captured. */
-    public function isCancellable(): bool
+    /**
+     * May the provider still owe something on this attempt that could be given up? Whether anything is left of it is the
+     * amounts' to say ({@see \App\Models\BnplPaymentAttempt::hasSomethingToGiveUp()}). `Mismatch` is here because the promise is real.
+     */
+    public function mayStillBeOwed(): bool
     {
-        return $this === self::Authorised;
+        return $this->isCapturable() || $this === self::Mismatch;
     }
 
-    /**
-     * Is there money at the provider that could be sent back? Only what was actually captured can be refunded --
-     * giving up an authorisation is a cancel, not a refund, and the two are different records on purpose.
-     */
-    public function isRefundable(): bool
+    /** Does this say that money was taken? */
+    public function saysMoneyWasTaken(): bool
     {
         return in_array($this, [self::PartlyCaptured, self::Captured], true);
     }
@@ -109,7 +109,7 @@ enum AttemptStatus: string
     /**
      * Statuses a confirmed promise may NOT be moved away from. A late refusal for an attempt already verified as
      * authorised is a stale notice, not a reversal: the provider's own later cancel or expiry arrives as an
-     * operation with its own record, not as a downgrade of this field.
+     * operation with its own record ({@see \App\Services\Payments\Bnpl\BnplAuthorisation::askAgain()}), not as a downgrade of this field.
      */
     public function isLockedAgainstDowngrade(): bool
     {

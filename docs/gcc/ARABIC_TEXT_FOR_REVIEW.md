@@ -687,12 +687,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-103 lines in 2 pull requests.
+190 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 234 | 32 | stacked on 233: the payments, wallet and review work after it |
+| 234 | 119 | stacked on 233: the payments, wallet and review work after it |
 
 ## PR 220
 
@@ -783,6 +783,35 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ae/new-messages.php` | `this_store_will_no_longer_send_you_offers_and_news_this_way` | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن |
 | `resources/lang/ae/new-messages.php` | `you_receive_this_newsletter_because_you_signed_up_for_it` | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا |
 | `resources/lang/ae/new-messages.php` | `this_whatsapp_template_has_no_unsubscribe_link` | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) |
+| `resources/lang/ae/new-messages.php` | `buy_now_pay_later` | اشترِ الآن وادفع لاحقًا |
+| `resources/lang/ae/new-messages.php` | `promised_by_the_provider` | تعهّد به المزوّد |
+| `resources/lang/ae/new-messages.php` | `partly_captured` | محصَّل جزئيًا |
+| `resources/lang/ae/new-messages.php` | `captured_in_full` | محصَّل بالكامل |
+| `resources/lang/ae/new-messages.php` | `cancelled_at_the_provider` | أُلغيت لدى المزوّد |
+| `resources/lang/ae/new-messages.php` | `captured_so_far` | المحصَّل حتى الآن |
+| `resources/lang/ae/new-messages.php` | `refunded_so_far` | المُعاد حتى الآن |
+| `resources/lang/ae/new-messages.php` | `left_to_capture` | المتبقي للتحصيل |
+| `resources/lang/ae/new-messages.php` | `left_to_refund` | المتبقي للاسترداد |
+| `resources/lang/ae/new-messages.php` | `capture_of_a_payment` | تحصيل |
+| `resources/lang/ae/new-messages.php` | `capture_this_amount` | تحصيل هذا المبلغ |
+| `resources/lang/ae/new-messages.php` | `cancel_this_payment_at_the_provider` | إلغاء هذه الدفعة لدى المزوّد |
+| `resources/lang/ae/new-messages.php` | `waiting_for_the_provider` | بانتظار المزوّد |
+| `resources/lang/ae/new-messages.php` | `other_orders_this_payment_covers` | طلبات أخرى تشملها هذه الدفعة |
+| `resources/lang/ae/new-messages.php` | `the_provider_confirmed_it` | أكّد المزوّد العملية. |
+| `resources/lang/ae/new-messages.php` | `the_provider_refused_it` | رفض المزوّد العملية. |
+| `resources/lang/ae/new-messages.php` | `this_was_asked_before_and_nothing_was_sent_again` | سبق إرسال هذا الطلب، ولم يُرسل مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `the_provider_has_not_answered_yet_and_will_be_asked_what_became_of_it` | لم يردّ المزوّد بعد. يبقى المبلغ محجوزًا، وسيُسأل المزوّد عمّا آل إليه الطلب. |
+| `resources/lang/ae/new-messages.php` | `this_is_more_than_is_left` | هذا المبلغ أكبر من المتبقي. |
+| `resources/lang/ae/new-messages.php` | `an_earlier_request_to_the_provider_has_no_answer_yet` | لا يزال طلب سابق لدى المزوّد بلا ردّ. |
+| `resources/lang/ae/new-messages.php` | `this_provider_cannot_be_asked_right_now` | يتعذّر التواصل مع هذا المزوّد حاليًا. |
+| `resources/lang/ae/new-messages.php` | `this_is_not_possible_for_this_payment_now` | لا يمكن إجراء ذلك على هذه الدفعة الآن. |
+| `resources/lang/ae/new-messages.php` | `the_provider_moved_another_amount_than_was_asked` | حرّك المزوّد مبلغًا غير المبلغ المطلوب. سُجِّل ما حرّكه فعلًا، ويبقى الفرق لقرار شخص. |
+| `resources/lang/ae/new-messages.php` | `no_money_is_promised_for_this_order_any_more` | انتهت دفعة «اشترِ الآن وادفع لاحقًا» لهذا الطلب، وما حُصِّل منها لا يغطّيه. لا يمكن إرساله حتى يُدفع ثمنه. |
+| `resources/lang/ae/new-messages.php` | `pay_later_payments_that_need_a_person` | الدفع لاحقًا: يحتاج إلى شخص |
+| `resources/lang/ae/new-messages.php` | `ask_the_provider_again` | اسأل المزوّد مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
+| `resources/lang/ae/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
+| `resources/lang/ae/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
 | `resources/lang/ks/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
 | `resources/lang/ks/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
 | `resources/lang/ks/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
@@ -797,6 +826,35 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ks/new-messages.php` | `this_store_will_no_longer_send_you_offers_and_news_this_way` | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن |
 | `resources/lang/ks/new-messages.php` | `you_receive_this_newsletter_because_you_signed_up_for_it` | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا |
 | `resources/lang/ks/new-messages.php` | `this_whatsapp_template_has_no_unsubscribe_link` | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) |
+| `resources/lang/ks/new-messages.php` | `buy_now_pay_later` | اشترِ الآن وادفع لاحقًا |
+| `resources/lang/ks/new-messages.php` | `promised_by_the_provider` | تعهّد به المزوّد |
+| `resources/lang/ks/new-messages.php` | `partly_captured` | محصَّل جزئيًا |
+| `resources/lang/ks/new-messages.php` | `captured_in_full` | محصَّل بالكامل |
+| `resources/lang/ks/new-messages.php` | `cancelled_at_the_provider` | أُلغيت لدى المزوّد |
+| `resources/lang/ks/new-messages.php` | `captured_so_far` | المحصَّل حتى الآن |
+| `resources/lang/ks/new-messages.php` | `refunded_so_far` | المُعاد حتى الآن |
+| `resources/lang/ks/new-messages.php` | `left_to_capture` | المتبقي للتحصيل |
+| `resources/lang/ks/new-messages.php` | `left_to_refund` | المتبقي للاسترداد |
+| `resources/lang/ks/new-messages.php` | `capture_of_a_payment` | تحصيل |
+| `resources/lang/ks/new-messages.php` | `capture_this_amount` | تحصيل هذا المبلغ |
+| `resources/lang/ks/new-messages.php` | `cancel_this_payment_at_the_provider` | إلغاء هذه الدفعة لدى المزوّد |
+| `resources/lang/ks/new-messages.php` | `waiting_for_the_provider` | بانتظار المزوّد |
+| `resources/lang/ks/new-messages.php` | `other_orders_this_payment_covers` | طلبات أخرى تشملها هذه الدفعة |
+| `resources/lang/ks/new-messages.php` | `the_provider_confirmed_it` | أكّد المزوّد العملية. |
+| `resources/lang/ks/new-messages.php` | `the_provider_refused_it` | رفض المزوّد العملية. |
+| `resources/lang/ks/new-messages.php` | `this_was_asked_before_and_nothing_was_sent_again` | سبق إرسال هذا الطلب، ولم يُرسل مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `the_provider_has_not_answered_yet_and_will_be_asked_what_became_of_it` | لم يردّ المزوّد بعد. يبقى المبلغ محجوزًا، وسيُسأل المزوّد عمّا آل إليه الطلب. |
+| `resources/lang/ks/new-messages.php` | `this_is_more_than_is_left` | هذا المبلغ أكبر من المتبقي. |
+| `resources/lang/ks/new-messages.php` | `an_earlier_request_to_the_provider_has_no_answer_yet` | لا يزال طلب سابق لدى المزوّد بلا ردّ. |
+| `resources/lang/ks/new-messages.php` | `this_provider_cannot_be_asked_right_now` | يتعذّر التواصل مع هذا المزوّد حاليًا. |
+| `resources/lang/ks/new-messages.php` | `this_is_not_possible_for_this_payment_now` | لا يمكن إجراء ذلك على هذه الدفعة الآن. |
+| `resources/lang/ks/new-messages.php` | `the_provider_moved_another_amount_than_was_asked` | حرّك المزوّد مبلغًا غير المبلغ المطلوب. سُجِّل ما حرّكه فعلًا، ويبقى الفرق لقرار شخص. |
+| `resources/lang/ks/new-messages.php` | `no_money_is_promised_for_this_order_any_more` | انتهت دفعة «اشترِ الآن وادفع لاحقًا» لهذا الطلب، وما حُصِّل منها لا يغطّيه. لا يمكن إرساله حتى يُدفع ثمنه. |
+| `resources/lang/ks/new-messages.php` | `pay_later_payments_that_need_a_person` | الدفع لاحقًا: يحتاج إلى شخص |
+| `resources/lang/ks/new-messages.php` | `ask_the_provider_again` | اسأل المزوّد مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
+| `resources/lang/ks/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
+| `resources/lang/ks/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
 | `resources/lang/sa/new-messages.php` | `the_gateway_account_that_took_this_payment_no_longer_exists` | حساب البوابة الذي استلم هذه الدفعة لم يعد موجودًا، ولا يجوز استخدام حساب آخر |
 | `resources/lang/sa/new-messages.php` | `the_gateway_account_that_took_this_payment_holds_no_api_key` | حساب البوابة الذي استلم هذه الدفعة لا يحتوي على مفتاح API، ولا يجوز استخدام حساب آخر |
 | `resources/lang/sa/new-messages.php` | `this_payment_belongs_to_an_account_of_another_gateway` | هذه الدفعة تخص حسابًا لدى بوابة دفع أخرى |
@@ -806,6 +864,35 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `this_store_will_no_longer_send_you_offers_and_news_this_way` | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن |
 | `resources/lang/sa/new-messages.php` | `you_receive_this_newsletter_because_you_signed_up_for_it` | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا |
 | `resources/lang/sa/new-messages.php` | `this_whatsapp_template_has_no_unsubscribe_link` | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) |
+| `resources/lang/sa/new-messages.php` | `buy_now_pay_later` | اشترِ الآن وادفع لاحقًا |
+| `resources/lang/sa/new-messages.php` | `promised_by_the_provider` | تعهّد به المزوّد |
+| `resources/lang/sa/new-messages.php` | `partly_captured` | محصَّل جزئيًا |
+| `resources/lang/sa/new-messages.php` | `captured_in_full` | محصَّل بالكامل |
+| `resources/lang/sa/new-messages.php` | `cancelled_at_the_provider` | أُلغيت لدى المزوّد |
+| `resources/lang/sa/new-messages.php` | `captured_so_far` | المحصَّل حتى الآن |
+| `resources/lang/sa/new-messages.php` | `refunded_so_far` | المُعاد حتى الآن |
+| `resources/lang/sa/new-messages.php` | `left_to_capture` | المتبقي للتحصيل |
+| `resources/lang/sa/new-messages.php` | `left_to_refund` | المتبقي للاسترداد |
+| `resources/lang/sa/new-messages.php` | `capture_of_a_payment` | تحصيل |
+| `resources/lang/sa/new-messages.php` | `capture_this_amount` | تحصيل هذا المبلغ |
+| `resources/lang/sa/new-messages.php` | `cancel_this_payment_at_the_provider` | إلغاء هذه الدفعة لدى المزوّد |
+| `resources/lang/sa/new-messages.php` | `waiting_for_the_provider` | بانتظار المزوّد |
+| `resources/lang/sa/new-messages.php` | `other_orders_this_payment_covers` | طلبات أخرى تشملها هذه الدفعة |
+| `resources/lang/sa/new-messages.php` | `the_provider_confirmed_it` | أكّد المزوّد العملية. |
+| `resources/lang/sa/new-messages.php` | `the_provider_refused_it` | رفض المزوّد العملية. |
+| `resources/lang/sa/new-messages.php` | `this_was_asked_before_and_nothing_was_sent_again` | سبق إرسال هذا الطلب، ولم يُرسل مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `the_provider_has_not_answered_yet_and_will_be_asked_what_became_of_it` | لم يردّ المزوّد بعد. يبقى المبلغ محجوزًا، وسيُسأل المزوّد عمّا آل إليه الطلب. |
+| `resources/lang/sa/new-messages.php` | `this_is_more_than_is_left` | هذا المبلغ أكبر من المتبقي. |
+| `resources/lang/sa/new-messages.php` | `an_earlier_request_to_the_provider_has_no_answer_yet` | لا يزال طلب سابق لدى المزوّد بلا ردّ. |
+| `resources/lang/sa/new-messages.php` | `this_provider_cannot_be_asked_right_now` | يتعذّر التواصل مع هذا المزوّد حاليًا. |
+| `resources/lang/sa/new-messages.php` | `this_is_not_possible_for_this_payment_now` | لا يمكن إجراء ذلك على هذه الدفعة الآن. |
+| `resources/lang/sa/new-messages.php` | `the_provider_moved_another_amount_than_was_asked` | حرّك المزوّد مبلغًا غير المبلغ المطلوب. سُجِّل ما حرّكه فعلًا، ويبقى الفرق لقرار شخص. |
+| `resources/lang/sa/new-messages.php` | `no_money_is_promised_for_this_order_any_more` | انتهت دفعة «اشترِ الآن وادفع لاحقًا» لهذا الطلب، وما حُصِّل منها لا يغطّيه. لا يمكن إرساله حتى يُدفع ثمنه. |
+| `resources/lang/sa/new-messages.php` | `pay_later_payments_that_need_a_person` | الدفع لاحقًا: يحتاج إلى شخص |
+| `resources/lang/sa/new-messages.php` | `ask_the_provider_again` | اسأل المزوّد مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
+| `resources/lang/sa/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
+| `resources/lang/sa/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
 
 ## The Flutter apps
 

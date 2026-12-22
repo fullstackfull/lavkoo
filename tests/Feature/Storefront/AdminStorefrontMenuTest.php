@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Payments\Bnpl\BnplMode;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -70,5 +71,18 @@ class AdminStorefrontMenuTest extends AdminStorefrontScreenTestCase
 
         $this->assertSame($isShown, str_contains($sideBar, route('admin.storefronts.index')), 'the side bar');
         $this->assertSame($isShown, str_contains($rail, 'data-section="channels"'), 'the rail');
+    }
+
+    /** D2-09: as shipped there is no such payment and no such page, so the menu is the one it was. */
+    public function test_the_pay_later_payments_that_wait_for_a_person_are_in_the_side_bar_while_paying_later_is_on(): void
+    {
+        $this->signInAs(self::MASTER);
+
+        foreach ([BnplMode::OFF => false, BnplMode::PREPARED => true] as $mode => $isShown) {
+            config(['gcc.payments.bnpl.mode' => $mode]);
+            $sideBar = view('layouts.admin.partials.v2._side-bar')->render();
+
+            $this->assertSame($isShown, str_contains($sideBar, 'href="' . route('admin.orders.pay-later-promises.index') . '"'), $mode);
+        }
     }
 }

@@ -10,6 +10,9 @@
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:360": "A guest order, cart or address cannot be reached by knowing ",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
+            "d:466": "A BNPL method is offered only where the storefront's account",
+            "d:467": "A BNPL order is created only after the provider reports an a",
+            "d:468": "Capture, cancel and partial refund are recorded per attempt ",
             "d:55": "Checked rows spanning two countries or companies are refused",
             "d:553": "An attempt keeps its account after the account is edited or ",
             "d:614": "Amounts are stored and compared in each currency's minor uni",
@@ -378,6 +381,7 @@
         },
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
+            "d:466": "A BNPL method is offered only where the storefront's account",
             "d:614": "Amounts are stored and compared in each currency's minor uni",
             "d:637": "Paymob: a return is accepted only after the provider confirm",
             "d:77": "The invoice is numbered per entity, with Saudi order numbers",
@@ -399,6 +403,9 @@
             "i:656": "A storefront the server marks sellable may sell; a non-Saudi",
             "i:660": "The cart and checkout screens show the notice and disable Pr"
         },
+        "docs/gcc/tracker/axis-j-flutter-customer-app.md": {
+            "d:466": "A BNPL method is offered only where the storefront's account"
+        },
         "docs/gcc/tracker/axis-k-flutter-seller-app.md": {
             "k:413": "Shop banner and logo rules in registration and shop update d",
             "k:484": "Pausing one market does not replace the whole seller app (By"
@@ -408,6 +415,7 @@
         },
         "docs/gcc/tracker/axis-m-security-tests-and-deployment.md": {
             "d:143": "Orders, order lines and money rows store the currency code i",
+            "d:466": "A BNPL method is offered only where the storefront's account",
             "m:24": "The ledger gives the CI of each head per job as a dated read",
             "m:308": "A register exists in which the outcome of a review is writte",
             "m:310": "An outcome is recorded where merges are decided (every Reque",

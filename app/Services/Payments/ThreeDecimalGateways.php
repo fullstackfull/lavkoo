@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Services\MyFatoorah\Money;
+use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Storefront\StorefrontCurrency;
 
 /**
@@ -106,8 +107,11 @@ final class ThreeDecimalGateways
      */
     private function placesTheArithmeticCountsIn(string $gateway, string $currencyCode): int
     {
-        return PaymentGatewayCatalog::canonicalKey($gateway) === self::ITS_OWN_ARITHMETIC
-            ? Money::places($currencyCode)
-            : CurrencyMinorUnit::places($currencyCode);
+        return match (true) {
+            PaymentGatewayCatalog::canonicalKey($gateway) === self::ITS_OWN_ARITHMETIC => Money::places($currencyCode),
+            // A pay-later adapter is handed a decimal amount already at the currency's own places, and no arithmetic of this platform follows.
+            app(BnplMode::class)->concerns($gateway) => $this->currencies->decimalsOf($currencyCode),
+            default => CurrencyMinorUnit::places($currencyCode),
+        };
     }
 }
