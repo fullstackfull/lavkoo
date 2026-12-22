@@ -56,6 +56,8 @@ class SellerReportService
         private readonly SellerMarketScope $markets,
         private readonly SellerMarketTotals $totals,
         private readonly VendorLedger $ledger,
+        private readonly TotalsInCurrencyBlocks $blocks,
+        private readonly HowTheOrdersWerePaid $payments,
     ) {
     }
 
@@ -73,25 +75,55 @@ class SellerReportService
         ];
         $counts['total'] = $counts['ongoing'] + $counts['canceled'] + $counts['delivered'];
 
-        // Due is everything not yet resolved either way — an order that was cancelled is not owed.
-        $dueQuery = $this->scopedOrders($sellerId, $window)
-            ->whereNotIn('order_status', array_merge([self::DELIVERED], self::CANCELED_STATUSES));
-        $settledQuery = $this->scopedOrders($sellerId, $window)->where('order_status', self::DELIVERED);
-
-        $chartRows = $this->scopedOrders($sellerId, $window)
-            ->where('order_status', self::DELIVERED)
-            ->get(['created_at', 'order_amount']);
+        $chartRows = $this->settledOrders($sellerId, $window)->get(['created_at', 'order_amount']);
 
         return [
             'counts' => $counts,
             'amounts' => [
-                'due' => (float) $dueQuery->sum('order_amount'),
-                'settled' => (float) $settledQuery->sum('order_amount'),
+                'due' => (float) $this->dueOrders($sellerId, $window)->sum('order_amount'),
+                'settled' => (float) $this->settledOrders($sellerId, $window)->sum('order_amount'),
             ],
             'payments' => $this->paymentBreakdown($sellerId, $window),
             'chart' => $window->series(rows: $chartRows, valueKey: 'order_amount'),
             'chart_labels' => $window->seriesLabels(),
         ];
+    }
+
+    /**
+     * The two amounts of this report as the screen's cards print them: one block, or one per currency the orders were sold in.
+     *
+     * The decision and its switch are {@see TotalsInCurrencyBlocks}'s. While they ship off, the one block holds the figures `orderReport()` has
+     * read already and nothing is read again. It is not `orderMoneyByCurrency()`: that is the seller app's shape, told apart by code alone, with an
+     * order that records none read as the platform's own currency, where a block on a screen is a code AND a rate, as in the printed summaries.
+     *
+     * @param array{due: float, settled: float} $amounts
+     *
+     * @return list<array<string, mixed>> each block as {@see TotalsInCurrencyBlocks::block()} makes it
+     */
+    public function amountsInBlocks(int|string $sellerId, ReportWindow $window, array $amounts): array
+    {
+        if (!$this->blocks->areKeptApartIn(table: 'orders')) {
+            return [TotalsInCurrencyBlocks::block(statistics: $amounts)];
+        }
+
+        return $this->blocks->ofOrders(sums: [
+            'due' => ['orders' => $this->dueOrders($sellerId, $window), 'column' => 'order_amount'],
+            'settled' => ['orders' => $this->settledOrders($sellerId, $window), 'column' => 'order_amount'],
+        ])['statistics_blocks'];
+    }
+
+    /**
+     * The payment panel of the same screen, told apart in the same way.
+     *
+     * @param array<string, float> $payments the panel's six figures over the whole period, under the names the panel reads
+     *
+     * @return list<array<string, mixed>> each block as {@see TotalsInCurrencyBlocks::block()} makes it
+     */
+    public function paymentsInBlocks(int|string $sellerId, ReportWindow $window, array $payments): array
+    {
+        return $this->blocks->areKeptApartIn(table: 'orders')
+            ? $this->payments->ofOrders(orders: $this->settledOrders($sellerId, $window))['statistics_blocks']
+            : [TotalsInCurrencyBlocks::block(statistics: $payments)];
     }
 
     /**
@@ -136,6 +168,27 @@ class SellerReportService
             ),
             'chart_labels' => $window->seriesLabels(),
         ];
+    }
+
+    /**
+     * The discount this seller gave in the period, as the product screen's card prints it: one block, or one per currency.
+     *
+     * Told apart by what each LINE records and not by its order, because the discount is the line's own figure.
+     *
+     * @return list<array<string, mixed>> each block as {@see TotalsInCurrencyBlocks::block()} makes it
+     */
+    public function discountGivenInBlocks(int|string $sellerId, ReportWindow $window, float $discountGiven): array
+    {
+        $statistics = ['discount_given' => $discountGiven];
+
+        if (!$this->blocks->areKeptApartIn(table: 'order_details')) {
+            return [TotalsInCurrencyBlocks::block(statistics: $statistics)];
+        }
+
+        return $this->blocks->ofRows(
+            rows: TotalsInCurrencyBlocks::perCurrency(query: $this->deliveredLinesOfProducts($sellerId, $window), table: 'order_details')->get(),
+            statistics: $statistics,
+        );
     }
 
     /**
@@ -299,7 +352,7 @@ class SellerReportService
      */
     public function paymentBreakdown(int|string $sellerId, ReportWindow $window, ?string $currency = null): array
     {
-        $delivered = fn () => $this->scopedOrders($sellerId, $window, $currency)->where('order_status', self::DELIVERED);
+        $delivered = fn () => $this->settledOrders($sellerId, $window, $currency);
 
         $cash = (float) $delivered()->whereIn('payment_method', self::CASH_METHODS)->sum('init_order_amount');
         $wallet = (float) $delivered()->where('payment_method', self::WALLET_METHOD)->sum('init_order_amount');
@@ -419,13 +472,9 @@ class SellerReportService
      */
     private function moneyIn(int|string $sellerId, ReportWindow $window, string $currency): array
     {
-        $due = $this->scopedOrders($sellerId, $window, $currency)
-            ->whereNotIn('order_status', array_merge([self::DELIVERED], self::CANCELED_STATUSES));
-        $settled = $this->scopedOrders($sellerId, $window, $currency)->where('order_status', self::DELIVERED);
-
         return [
-            'due' => (float) $due->sum('order_amount'),
-            'settled' => (float) $settled->sum('order_amount'),
+            'due' => (float) $this->dueOrders($sellerId, $window, $currency)->sum('order_amount'),
+            'settled' => (float) $this->settledOrders($sellerId, $window, $currency)->sum('order_amount'),
         ] + $this->paymentBreakdown($sellerId, $window, $currency);
     }
 
@@ -433,9 +482,7 @@ class SellerReportService
     private function chartIn(int|string $sellerId, ReportWindow $window, string $currency): array
     {
         return $window->series(
-            rows: $this->scopedOrders($sellerId, $window, $currency)
-                ->where('order_status', self::DELIVERED)
-                ->get(['created_at', 'order_amount']),
+            rows: $this->settledOrders($sellerId, $window, $currency)->get(['created_at', 'order_amount']),
             valueKey: 'order_amount',
         );
     }
@@ -533,6 +580,18 @@ class SellerReportService
         );
 
         return $currency === null ? $orders : $this->inCurrency($orders, $currency);
+    }
+
+    /** Due is everything not yet resolved either way — an order that was cancelled is not owed. */
+    private function dueOrders(int|string $sellerId, ReportWindow $window, ?string $currency = null): Builder
+    {
+        return $this->scopedOrders($sellerId, $window, $currency)
+            ->whereNotIn('order_status', array_merge([self::DELIVERED], self::CANCELED_STATUSES));
+    }
+
+    private function settledOrders(int|string $sellerId, ReportWindow $window, ?string $currency = null): Builder
+    {
+        return $this->scopedOrders($sellerId, $window, $currency)->where('order_status', self::DELIVERED);
     }
 
     private function scopedProducts(int|string $sellerId, ReportWindow $window): Builder

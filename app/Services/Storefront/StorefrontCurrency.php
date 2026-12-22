@@ -526,6 +526,18 @@ final class StorefrontCurrency
         return $this->configuredDecimalsOf($currencyCode) ?? self::DEFAULT_DECIMALS;
     }
 
+    /**
+     * How many decimals a figure WORKED OUT in a currency keeps: a commission, a line of a statement, a total. The currency's own, and never fewer
+     * than the two the platform has always kept (C-15, d:146).
+     *
+     * `decimalsOf()` says how small the coin of a currency is. This says where a figure may be cut, and the floor is what leaves every figure of a
+     * two-decimal currency the figure it is, whatever the configuration names. A code nobody names answers two.
+     */
+    public function decimalsKeptIn(?string $currencyCode): int
+    {
+        return max(self::DEFAULT_DECIMALS, $this->decimalsOf(trim((string) $currencyCode)));
+    }
+
     /** The decimals the configuration names for a currency (ISO 4217 gives the dinar and the rial three), or null where it names none. */
     private function configuredDecimalsOf(string $currencyCode): ?int
     {

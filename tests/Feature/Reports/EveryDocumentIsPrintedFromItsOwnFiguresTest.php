@@ -86,7 +86,7 @@ class EveryDocumentIsPrintedFromItsOwnFiguresTest extends TestCase
             refundTransactions: collect([['amount' => 40], ['amount' => 2]]),
         );
 
-        self::assertSame(42, $figures['total_refund'], 'the refund summary did not total the refunds it was handed');
+        self::assertSame([42], array_column($figures['total_refund_blocks'], 'total_refund'), 'the refund summary did not total the refunds it was handed');
         self::assertSame('this year', $figures['duration'], 'the refund summary does not say which period it covers');
     }
 

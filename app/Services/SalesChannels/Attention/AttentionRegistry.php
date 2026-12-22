@@ -2,6 +2,7 @@
 
 namespace App\Services\SalesChannels\Attention;
 
+use App\Enums\SalesChannels\ChannelOrderStatus;
 use App\Models\AmazonFeedSubmission;
 use App\Models\AmazonReportRun;
 use App\Models\ChannelOrderDispatch;
@@ -13,6 +14,7 @@ use App\Models\ExternalOrderMapping;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\MyFatoorahRefund;
 use App\Models\OdooPosting;
+use App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -27,23 +29,28 @@ use Illuminate\Support\Facades\Schema;
  *
  * ## Read the `retryable` column before anything else
  *
- * **Ten of the eleven sources are not retryable, and that is the point.** For each of them the channel either publishes no
+ * **Eleven of the twelve sources are not retryable, and that is the point.** For ten of them the channel either publishes no
  * way to ask what became of the request, or the price of assuming wrong is somebody's money: a customer refunded twice, a
  * parcel shipped twice, a payment taken twice, an entry posted twice into a real ledger. So the only actions are to look and
- * to record what was found.
+ * to record what was found. For the eleventh -- a marketplace order placed after its market stopped -- there is nothing to
+ * repeat, because nothing was done: a person lets it through, or cancels it at the marketplace.
  *
  * The one exception is the stock outbox, and it is an exception for a reason that can be stated: the publisher recomputes a
  * quantity and compares it with what it last wrote, so working an event again cannot take units off twice. Idempotent by
  * construction, not by hope.
  *
- * A source whose migration has not run is skipped, not failed: these tables ship dormant.
+ * A source whose migration has not run is skipped, not failed: these tables ship dormant. So is one whose rule ships behind a
+ * setting that is off ({@see AttentionRule::isInForce()}).
  */
 class AttentionRegistry
 {
     /** @return list<AttentionSource> */
     public function all(): array
     {
-        return array_values(array_filter($this->declared(), static fn (AttentionSource $source): bool => Schema::hasTable($source->table())));
+        return array_values(array_filter(
+            $this->declared(),
+            static fn (AttentionSource $source): bool => $source->isInForce() && Schema::hasTable($source->table()),
+        ));
     }
 
     public function find(string $key): ?AttentionSource
@@ -66,7 +73,7 @@ class AttentionRegistry
     {
         return [
             // ---- returns ------------------------------------------------------------------------------------------
-            // The worst of the eleven. Approving refunds a customer and rejecting refuses them, Trendyol documents no
+            // The worst of the twelve. Approving refunds a customer and rejecting refuses them, Trendyol documents no
             // idempotency for either, and -- alone among everything here -- publishes NO WAY TO ASK what became of one
             // claim-item decision. So a fenced row has nothing a machine can do with it, ever.
             new AttentionSource(
@@ -216,6 +223,21 @@ class AttentionRegistry
                 columns: ['reference' => 'external_order_id', 'account' => 'account_id', 'reason' => 'review_reason', 'detail' => 'shipment_link_state', 'since' => 'updated_at'],
                 actions: [AttentionSource::OPEN],
                 retryable: false,
+            ),
+            // An order whose buyer bought it at the marketplace after our market had stopped. Nothing was sent for it: the
+            // dispatcher holds it until a person lets it through, it is cancelled at the marketplace, or the market sells
+            // again. No REVIEW here: a review records what was seen at a channel and changes nothing, and what this row waits
+            // for is a decision.
+            new AttentionSource(
+                key: OrderPlacedAfterTheStop::ATTENTION_SOURCE,
+                domain: 'orders',
+                stateColumn: 'status',
+                model: ExternalOrderMapping::class,
+                states: [ChannelOrderStatus::New->value, ChannelOrderStatus::Processing->value, ChannelOrderStatus::AwaitingReview->value],
+                columns: ['reference' => 'external_order_id', 'account' => 'account_id', 'since' => 'created_at'],
+                actions: [AttentionSource::OPEN, AttentionSource::RELEASE],
+                retryable: false,
+                rule: OrdersHeldAfterAStop::class,
             ),
         ];
     }

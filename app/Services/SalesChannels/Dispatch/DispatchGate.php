@@ -10,6 +10,7 @@ use App\Models\ExternalOrderLine;
 use App\Models\ExternalOrderMapping;
 use App\Models\FulfillmentRoutingDecision;
 use App\Models\ProviderProductMapping;
+use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use Illuminate\Support\Facades\DB;
@@ -18,17 +19,36 @@ use Illuminate\Support\Facades\DB;
  * Every condition for turning one channel order into a provider shipment that can be judged WITHOUT reading anything about the buyer and without calling anyone.
  * The provider's own switches (integrations, dry run, approvals, readiness, the Torod invoice proof) are not repeated here: they apply to the internal order's shipment unchanged
  * and are the Fulfillment module's to enforce.
+ *
+ * Whether the market of the account is stopped is asked here as well, and only of an order placed after the stop
+ * ({@see OrderPlacedAfterTheStop}): the order's screen, the scheduled run and a person's own dispatch all come through this gate, so all
+ * three hold the same orders and let the same ones go.
  */
 class DispatchGate
 {
-    public function __construct(private readonly ProviderCurrency $currency)
-    {
+    /** The states of a link in which a shipment of the order exists already, or may. */
+    public const LINKS_THAT_NAME_A_SHIPMENT = [
+        ExternalOrderMapping::LINK_LINKED,
+        ExternalOrderMapping::LINK_NEEDS_REVIEW,
+        ExternalOrderMapping::LINK_CONFLICT,
+    ];
+
+    public function __construct(
+        private readonly ProviderCurrency $currency,
+        private readonly OrderPlacedAfterTheStop $afterTheStop,
+    ) {
     }
 
     public function evaluate(ExternalOrderMapping $mapping): DispatchVerdict
     {
         $mapping->loadMissing('account', 'lines');
-        $blockers = [...$this->switches(), ...$this->account($mapping), ...$this->order($mapping)];
+        $ofTheAccount = [...$this->switches(), ...$this->account($mapping->account)];
+        $blockers = [...$ofTheAccount, ...$this->order($mapping)];
+
+        // Where the application ships nothing for the account there is nothing to hold, and the list of what waits for a person leaves it out too.
+        if ($ofTheAccount === [] && $this->afterTheStop->holds($mapping)) {
+            $blockers[] = OrderPlacedAfterTheStop::BLOCKER;
+        }
 
         $decision = FulfillmentRoutingDecision::where('external_order_mapping_id', $mapping->id)->where('is_current', true)->first();
         $provider = $decision?->action === RoutingAction::RouteToProvider->value ? ProviderCode::tryFrom((string) $decision->provider)?->value : null;
@@ -41,6 +61,12 @@ class DispatchGate
         return new DispatchVerdict(array_values(array_unique($blockers)), $provider);
     }
 
+    /** Whether the application turns the orders of this account into shipments at all, whichever order it is. */
+    public function shipsFor(SalesChannelAccount $account): bool
+    {
+        return $this->switches() === [] && $this->account($account) === [];
+    }
+
     /** @return list<string> */
     private function switches(): array
     {
@@ -51,9 +77,8 @@ class DispatchGate
     }
 
     /** @return list<string> */
-    private function account(ExternalOrderMapping $mapping): array
+    private function account(?SalesChannelAccount $account): array
     {
-        $account = $mapping->account;
         if ($account === null || !$account->enabled) {
             return ['account_off'];
         }
@@ -76,7 +101,7 @@ class DispatchGate
         if ($mapping->order_id !== null) {
             $blockers[] = 'already_dispatched';
         }
-        if ($mapping->shipment_reference !== null || in_array($mapping->shipment_link_state, [ExternalOrderMapping::LINK_LINKED, ExternalOrderMapping::LINK_NEEDS_REVIEW, ExternalOrderMapping::LINK_CONFLICT], true)) {
+        if ($mapping->shipment_reference !== null || in_array($mapping->shipment_link_state, self::LINKS_THAT_NAME_A_SHIPMENT, true)) {
             $blockers[] = 'shipment_already_known';
         }
         if (!$mapping->orderStatus()->allowsFulfilment()) {

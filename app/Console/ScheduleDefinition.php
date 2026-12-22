@@ -3,6 +3,7 @@
 namespace App\Console;
 
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
+use App\Services\Payments\Bnpl\BnplMode;
 use Illuminate\Console\Scheduling\Schedule;
 
 /**
@@ -222,6 +223,17 @@ class ScheduleDefinition
         */
         if (config('myfatoorah.enabled') && config('myfatoorah.schedule_enabled')) {
             $schedule->command('myfatoorah:reconcile')->everyTenMinutes()->withoutOverlapping(30);
+        }
+
+        /*
+        | Buy-now-pay-later: ask the provider about payments and operations it never answered, and finish an order
+        | release that was interrupted.
+        |
+        | Registered only while GCC_BNPL_MODE is `prepared`, which ships `off`, for the reason and at the interval of the
+        | entry above it.
+        */
+        if (app(BnplMode::class)->isOn()) {
+            $schedule->command('payments:reconcile-bnpl')->everyTenMinutes()->withoutOverlapping(30);
         }
 
         /*

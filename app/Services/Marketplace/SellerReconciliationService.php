@@ -6,6 +6,7 @@ use App\Models\VendorLedgerEntry;
 use App\Services\Platform\Policy;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -28,21 +29,24 @@ use Illuminate\Support\Facades\Schema;
  *
  * Nothing here is estimated. Every figure is a sum over rows that exist, and where a row does not
  * exist the answer is that it does not exist.
+ *
+ * What is compared is the SALE: what each line earned when it was sold, and what was credited for it then. A refund is a later event with
+ * entries of its own, on the statement, and it belongs to neither side.
+ *
+ * Every figure is in the one currency of the window and shown to its decimals (SellerMoney).
  */
 class SellerReconciliationService
 {
-    /** A cent of slack absorbs rounding noise without hiding a real discrepancy. */
-    private const EPSILON = 0.01;
-
     /** Enough to open, not so many that the answer becomes a report nobody reads. */
     private const SAMPLE_SIZE = 20;
 
     /** The column an order records its currency in, written by the storefront snapshot. */
-    private const ORDER_CURRENCY = 'currency_code';
+    private const ORDER_CURRENCY = SellerRevenueCurrency::CURRENCY_COLUMN;
 
     public function __construct(
         private readonly SellerMarketScope $markets,
-        private readonly VendorLedger $ledger,
+        private readonly SellerRevenueCurrency $currencies,
+        private readonly SellerMoney $money,
     ) {
     }
 
@@ -60,23 +64,25 @@ class SellerReconciliationService
     {
         [$start, $end] = $this->window($from, $to);
 
-        $delivered = $this->delivered($sellerId, $start, $end);
-        $recorded = $this->recorded($sellerId, $start, $end);
-        $credited = $this->credited($sellerId, $start, $end);
+        $deliveredByCurrency = $this->deliveredByCurrency($sellerId, $start, $end);
+        $recordedByCurrency = $this->recordedByCurrency($sellerId, $start, $end);
+        $creditedByCurrency = $this->creditedByCurrency($sellerId, $start, $end);
+        $currencies = array_keys($deliveredByCurrency + $recordedByCurrency['figures'] + $creditedByCurrency);
+        $currency = (string) ($currencies[0] ?? $this->currencies->codeOf(null));
 
-        $linesWithoutEarning = $this->linesWithoutEarning($sellerId, $start, $end);
-        $earningsWithoutCredit = $this->earningsWithoutCredit($sellerId, $start, $end);
+        $delivered = $this->delivered($sellerId, $start, $end, $currency);
+        $recorded = $this->recorded($recordedByCurrency, $currency);
+        $credited = $this->credited($sellerId, $start, $end, $currency);
+
+        $linesWithoutEarning = $this->linesWithoutEarning($sellerId, $start, $end, $currency);
+        $earningsWithoutCredit = $this->earningsWithoutCredit($sellerId, $start, $end, $currency);
 
         $window = [
             'from' => $start->toDateString(),
             'to' => $end->toDateString(),
         ];
 
-        $deliveredByCurrency = $this->deliveredByCurrency($sellerId, $start, $end);
-        $creditedByCurrency = $this->creditedByCurrency($sellerId, $start, $end);
-        $refusal = $this->whyThereIsNoOneComparison($deliveredByCurrency, $creditedByCurrency);
-
-        if ($refusal !== null) {
+        if (count($currencies) > 1) {
             return $window + [
                 'delivered' => ['lines' => $delivered['lines'], 'orders' => $delivered['orders'], 'gross' => null],
                 'recorded' => ['lines' => $recorded['lines'], 'commission' => null, 'net' => null, 'source' => $recorded['source']],
@@ -86,9 +92,10 @@ class SellerReconciliationService
                     'earnings_without_credit' => ['count' => $earningsWithoutCredit['count'], 'amount' => null, 'sample' => $earningsWithoutCredit['sample']],
                 ],
                 'delivered_by_currency' => $this->asGroups($deliveredByCurrency),
+                'recorded_by_currency' => $this->asGroups($recordedByCurrency['figures']),
                 'credited_by_currency' => $this->asGroups($creditedByCurrency),
                 'reconciles' => null,
-                'totals_refused_because' => $refusal,
+                'totals_refused_because' => SellerMarketTotals::CURRENCIES_DIFFER,
             ];
         }
 
@@ -105,31 +112,18 @@ class SellerReconciliationService
             // earning and carrying an extra credit that cancels it out.
             'reconciles' => $linesWithoutEarning['count'] === 0
                 && $earningsWithoutCredit['count'] === 0
-                && abs($recorded['net'] - $credited['amount']) < self::EPSILON,
+                && abs($recorded['net'] - $credited['amount']) < $this->money->slackOf($currency),
         ];
     }
 
     /**
-     * Why this shop's sales and credits cannot be compared as one pair of figures (K-04.2).
-     *
-     * `reconciles` is `abs(recorded.net - credited.amount) < a cent`. Both sides were sums over every currency the shop trades
-     * in, so a shop selling in Riyadh and Dubai was told whether a riyal-plus-dirham sales figure matched a riyal-plus-dirham
-     * credit figure — a verdict about money that is not money. Where more than one currency is in the window the three figures
-     * and the verdict are withheld, the reason travels in the answer, and the two sides that **can** be split by currency are
-     * given per currency. A shop in one currency, which is every shop today, is answered what it was answered before.
-     *
-     * @param  array<string, array<string, float|int>>  $delivered
-     * @param  array<string, array<string, float|int>>  $credited
-     */
-    private function whyThereIsNoOneComparison(array $delivered, array $credited): ?string
-    {
-        $currencies = array_unique(array_merge(array_keys($delivered), array_keys($credited)));
-
-        return count($currencies) > 1 ? SellerMarketTotals::CURRENCIES_DIFFER : null;
-    }
-
-    /**
      * What was delivered in each currency the orders of the window were taken in.
+     *
+     * The three sides are read by currency first, because `reconciles` compares two of them and a comparison needs one currency (K-04.2): a
+     * shop selling in Riyadh and Dubai was once told whether a riyal-plus-dirham sales figure matched a riyal-plus-dirham credit figure,
+     * which is a verdict about money that is not money. Where the window holds more than one currency the figures and the verdict are
+     * withheld, the reason travels in the answer, and each side is given per currency. A shop in one currency, which is every shop today,
+     * is answered what it was answered before.
      *
      * @return array<string, array{lines: int, orders: int, gross: float}>
      */
@@ -149,11 +143,11 @@ class SellerReconciliationService
         $byCurrency = [];
 
         foreach ($rows as $row) {
-            $code = $this->currencyOf($row->code);
+            $code = $this->currencies->codeOf($row->code);
             $byCurrency[$code] = [
                 'lines' => (int) ($byCurrency[$code]['lines'] ?? 0) + (int) $row->line_count,
                 'orders' => (int) ($byCurrency[$code]['orders'] ?? 0) + (int) $row->orders,
-                'gross' => round((float) ($byCurrency[$code]['gross'] ?? 0) + (float) $row->gross, 2),
+                'gross' => $this->money->shown(amount: ($byCurrency[$code]['gross'] ?? 0) + (float) $row->gross, currency: $code),
             ];
         }
 
@@ -188,10 +182,10 @@ class SellerReconciliationService
         $byCurrency = [];
 
         foreach ($rows as $row) {
-            $code = $this->currencyOf($row->code);
+            $code = $this->currencies->codeOf($row->code);
             $byCurrency[$code] = [
                 'entries' => (int) ($byCurrency[$code]['entries'] ?? 0) + (int) $row->entries,
-                'amount' => round((float) ($byCurrency[$code]['amount'] ?? 0) + (float) $row->amount, 2),
+                'amount' => $this->money->shown(amount: ($byCurrency[$code]['amount'] ?? 0) + (float) $row->amount, currency: $code),
             ];
         }
 
@@ -211,14 +205,6 @@ class SellerReconciliationService
             array_keys($byCurrency),
             array_values($byCurrency),
         );
-    }
-
-    /** The currency a row names, or the store's own when it names none, as the rest of the money rule reads it. */
-    private function currencyOf(mixed $named): string
-    {
-        $code = is_string($named) ? trim($named) : '';
-
-        return $code !== '' ? $code : (string) $this->ledger->baseCurrency();
     }
 
     /**
@@ -245,7 +231,7 @@ class SellerReconciliationService
     }
 
     /** @return array{lines: int, orders: int, gross: float} */
-    private function delivered(int|string $sellerId, Carbon $start, Carbon $end): array
+    private function delivered(int|string $sellerId, Carbon $start, Carbon $end, string $currency): array
     {
         if (!Schema::hasTable('order_details')) {
             return ['lines' => 0, 'orders' => 0, 'gross' => 0.0];
@@ -259,64 +245,101 @@ class SellerReconciliationService
         return [
             'lines' => (int) ($row->line_count ?? 0),
             'orders' => (int) ($row->orders ?? 0),
-            'gross' => round((float) ($row->gross ?? 0), 2),
+            'gross' => $this->money->shown(amount: $row->gross ?? 0, currency: $currency),
         ];
     }
 
     /**
-     * What was actually recorded as earned, from whichever record exists.
+     * What was actually recorded as earned, from whichever record exists, in each currency it was recorded in.
      *
      * The per-line commission snapshot is preferred because it names the rule that was applied. The
      * older per-order transaction is the fallback, and the answer says which was used — a figure
      * whose provenance is unstated is a figure nobody can check.
      *
+     * @return array{source: string, figures: array<string, array{lines: int, commission: float, net: float}>}
+     */
+    private function recordedByCurrency(int|string $sellerId, Carbon $start, Carbon $end): array
+    {
+        $records = [
+            SellerOrderBreakdownService::SOURCE_COMMISSION_LEDGER => ['order_item_commissions', 'commission_amount', 'seller_net_amount'],
+            SellerOrderBreakdownService::SOURCE_ORDER_TRANSACTION => ['order_transactions', 'admin_commission', 'seller_amount'],
+        ];
+
+        foreach ($records as $source => [$table, $commissionColumn, $netColumn]) {
+            if (!Schema::hasTable($table)) {
+                continue;
+            }
+
+            $rows = $this->recordedAgainstAnOrder($table, $sellerId, $start, $end)
+                ->groupByRaw($this->currencyOfTheOrder())
+                ->selectRaw($this->currencyOfTheOrder() . ' as code, COUNT(*) as line_count, '
+                    . "COALESCE(SUM({$table}.{$commissionColumn}), 0) as commission, COALESCE(SUM({$table}.{$netColumn}), 0) as net")
+                ->get();
+
+            if ($rows->isNotEmpty()) {
+                return ['source' => $source, 'figures' => $this->figuresByCurrency($rows)];
+            }
+        }
+
+        return ['source' => SellerOrderBreakdownService::SOURCE_NOT_RECORDED, 'figures' => []];
+    }
+
+    /** What was recorded for this seller in the window, each row beside its order, held to the orders the request was granted. */
+    private function recordedAgainstAnOrder(string $table, int|string $sellerId, Carbon $start, Carbon $end): QueryBuilder
+    {
+        return $this->narrowToGrantedOrders(DB::table($table)
+            ->leftJoin('orders', 'orders.id', '=', $table . '.order_id')
+            ->where([$table . '.seller_is' => 'seller', $table . '.seller_id' => $sellerId])
+            ->whereBetween($table . '.created_at', [$start, $end]), $table . '.order_id');
+    }
+
+    /**
+     * Where the currency of a line, a commission or a transaction is read: on its ORDER, so that the sides of one answer cannot name two for the same
+     * sale. An SQL NULL where orders record none, which is read as the store's own money.
+     */
+    private function currencyOfTheOrder(): string
+    {
+        return Schema::hasColumn('orders', self::ORDER_CURRENCY) ? 'orders.' . self::ORDER_CURRENCY : 'NULL';
+    }
+
+    /**
+     * `net` is what the sale left the seller, with nothing taken off it for a refund. `reversed_amount` was subtracted here once, and that column
+     * holds the commission the marketplace gave back, not what the seller did: a refunded order was then compared as its net less a commission
+     * against a credit that is the whole net, and every seller with one refund was told that their money does not add up.
+     *
+     * @param  Collection<int, object>  $rows  one per currency as the table spells it: code, line_count, commission, net
+     * @return array<string, array{lines: int, commission: float, net: float}>
+     */
+    private function figuresByCurrency(Collection $rows): array
+    {
+        return $rows->groupBy(fn (object $row): string => $this->currencies->codeOf($row->code))
+            ->map(fn (Collection $ofOneCurrency, string $code): array => [
+                'lines' => (int) $ofOneCurrency->sum('line_count'),
+                'commission' => $this->money->shown(amount: $ofOneCurrency->sum('commission'), currency: $code),
+                'net' => $this->money->shown(amount: $ofOneCurrency->sum('net'), currency: $code),
+            ])
+            ->sortKeys()
+            ->all();
+    }
+
+    /**
+     * What was recorded, as one figure of the window's one currency.
+     *
+     * @param  array{source: string, figures: array<string, array{lines: int, commission: float, net: float}>}  $byCurrency
      * @return array{lines: int, commission: float, net: float, source: string}
      */
-    private function recorded(int|string $sellerId, Carbon $start, Carbon $end): array
+    private function recorded(array $byCurrency, string $currency): array
     {
-        if (Schema::hasTable('order_item_commissions')) {
-            $row = $this->narrowToGrantedOrders(DB::table('order_item_commissions')
-                ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
-                ->whereBetween('created_at', [$start, $end]), 'order_item_commissions.order_id')
-                ->selectRaw('COUNT(*) as line_count, COALESCE(SUM(commission_amount), 0) as commission, '
-                    . 'COALESCE(SUM(seller_net_amount - reversed_amount), 0) as net')
-                ->first();
-
-            if ((int) ($row->line_count ?? 0) > 0) {
-                return [
-                    'lines' => (int) $row->line_count,
-                    'commission' => round((float) $row->commission, 2),
-                    // Reversals subtracted, because a refunded line was earned and then un-earned,
-                    // and reporting the gross would have the seller looking for money they gave back.
-                    'net' => round((float) $row->net, 2),
-                    'source' => SellerOrderBreakdownService::SOURCE_COMMISSION_LEDGER,
-                ];
-            }
-        }
-
-        if (Schema::hasTable('order_transactions')) {
-            $row = $this->narrowToGrantedOrders(DB::table('order_transactions')
-                ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
-                ->whereBetween('created_at', [$start, $end]), 'order_transactions.order_id')
-                ->selectRaw('COUNT(*) as line_count, COALESCE(SUM(admin_commission), 0) as commission, '
-                    . 'COALESCE(SUM(seller_amount), 0) as net')
-                ->first();
-
-            if ((int) ($row->line_count ?? 0) > 0) {
-                return [
-                    'lines' => (int) $row->line_count,
-                    'commission' => round((float) $row->commission, 2),
-                    'net' => round((float) $row->net, 2),
-                    'source' => SellerOrderBreakdownService::SOURCE_ORDER_TRANSACTION,
-                ];
-            }
-        }
-
-        return ['lines' => 0, 'commission' => 0.0, 'net' => 0.0, 'source' => SellerOrderBreakdownService::SOURCE_NOT_RECORDED];
+        return [
+            'lines' => array_sum(array_column($byCurrency['figures'], 'lines')),
+            'commission' => $byCurrency['figures'][$currency]['commission'] ?? 0.0,
+            'net' => $byCurrency['figures'][$currency]['net'] ?? 0.0,
+            'source' => $byCurrency['source'],
+        ];
     }
 
     /** @return array{entries: int, amount: float} */
-    private function credited(int|string $sellerId, Carbon $start, Carbon $end): array
+    private function credited(int|string $sellerId, Carbon $start, Carbon $end, string $currency): array
     {
         if (!Schema::hasTable('vendor_ledger_entries')) {
             return ['entries' => 0, 'amount' => 0.0];
@@ -340,7 +363,7 @@ class SellerReconciliationService
         return [
             // Earnings, not entries: the commission debits are the other half of the same fact.
             'entries' => (int) ($row->entries ?? 0),
-            'amount' => round((float) ($row->amount ?? 0), 2),
+            'amount' => $this->money->shown(amount: $row->amount ?? 0, currency: $currency),
         ];
     }
 
@@ -349,7 +372,7 @@ class SellerReconciliationService
      *
      * @return array{count: int, amount: float, sample: array<int, array>}
      */
-    private function linesWithoutEarning(int|string $sellerId, Carbon $start, Carbon $end): array
+    private function linesWithoutEarning(int|string $sellerId, Carbon $start, Carbon $end, string $currency): array
     {
         if (!Schema::hasTable('order_details') || !Schema::hasTable('order_item_commissions')) {
             return ['count' => 0, 'amount' => 0.0, 'sample' => []];
@@ -367,29 +390,31 @@ class SellerReconciliationService
             ->selectRaw('COUNT(*) as line_count, COALESCE(SUM(order_details.price * order_details.qty - order_details.discount), 0) as amount')
             ->first();
 
+        $sample = (clone $query)
+            ->orderByDesc('order_details.id')
+            ->limit(self::SAMPLE_SIZE)
+            ->get([
+                'order_details.id as order_detail_id',
+                'order_details.order_id',
+                'order_details.qty',
+                'order_details.price',
+                'order_details.created_at',
+                DB::raw($this->currencyOfTheOrder() . ' as code'),
+            ]);
+        $codes = $this->currencies->codesOf($sample->pluck('code'));
+
         return [
             'count' => (int) ($totals->line_count ?? 0),
-            'amount' => round((float) ($totals->amount ?? 0), 2),
-            'sample' => (clone $query)
-                ->orderByDesc('order_details.id')
-                ->limit(self::SAMPLE_SIZE)
-                ->get([
-                    'order_details.id as order_detail_id',
-                    'order_details.order_id',
-                    'order_details.qty',
-                    'order_details.price',
-                    'order_details.created_at',
-                ])
-                // Cast rather than passed through: the driver hands back decimals as strings, and a
-                // client that has to guess which numbers arrived as text will eventually guess wrong.
-                ->map(fn ($row) => [
-                    'order_detail_id' => (int) $row->order_detail_id,
-                    'order_id' => (int) $row->order_id,
-                    'qty' => (int) $row->qty,
-                    'price' => round((float) $row->price, 2),
-                    'created_at' => $row->created_at,
-                ])
-                ->all(),
+            'amount' => $this->money->shown(amount: $totals->amount ?? 0, currency: $currency),
+            // Cast rather than passed through: the driver hands back decimals as strings, and a
+            // client that has to guess which numbers arrived as text will eventually guess wrong.
+            'sample' => $sample->map(fn (object $row): array => [
+                'order_detail_id' => (int) $row->order_detail_id,
+                'order_id' => (int) $row->order_id,
+                'qty' => (int) $row->qty,
+                'price' => $this->money->shown(amount: $row->price, currency: $codes[(string) $row->code]),
+                'created_at' => $row->created_at,
+            ])->all(),
         ];
     }
 
@@ -402,7 +427,7 @@ class SellerReconciliationService
      *
      * @return array{count: int, amount: float, sample: array<int, array>}
      */
-    private function earningsWithoutCredit(int|string $sellerId, Carbon $start, Carbon $end): array
+    private function earningsWithoutCredit(int|string $sellerId, Carbon $start, Carbon $end, string $currency): array
     {
         if (!Schema::hasTable('order_item_commissions') || !Schema::hasTable('vendor_ledger_entries')) {
             return ['count' => 0, 'amount' => 0.0, 'sample' => []];
@@ -435,23 +460,22 @@ class SellerReconciliationService
                 ->values();
         }
 
-        $query = $this->narrowToGrantedOrders(DB::table('order_item_commissions')
-            ->where(['seller_is' => 'seller', 'seller_id' => $sellerId])
-            ->whereBetween('created_at', [$start, $end])
-            ->when($creditedOrders->isNotEmpty(), fn ($q) => $q->whereNotIn('order_id', $creditedOrders->all())), 'order_item_commissions.order_id')
-            ->groupBy('order_id');
-
-        $rows = (clone $query)
-            ->selectRaw('order_id, COALESCE(SUM(seller_net_amount - reversed_amount), 0) as amount, MAX(created_at) as recorded_at')
-            ->orderByDesc('order_id')
+        $rows = $this->recordedAgainstAnOrder('order_item_commissions', $sellerId, $start, $end)
+            ->when($creditedOrders->isNotEmpty(), fn ($q) => $q->whereNotIn('order_item_commissions.order_id', $creditedOrders->all()))
+            ->groupBy('order_item_commissions.order_id')
+            ->selectRaw('order_item_commissions.order_id, COALESCE(SUM(order_item_commissions.seller_net_amount), 0) as amount, '
+                . 'MAX(order_item_commissions.created_at) as recorded_at, MAX(' . $this->currencyOfTheOrder() . ') as code')
+            ->orderByDesc('order_item_commissions.order_id')
             ->get();
+        $sample = $rows->take(self::SAMPLE_SIZE);
+        $codes = $this->currencies->codesOf($sample->pluck('code'));
 
         return [
             'count' => $rows->count(),
-            'amount' => round((float) $rows->sum('amount'), 2),
-            'sample' => $rows->take(self::SAMPLE_SIZE)->map(fn ($row) => [
+            'amount' => $this->money->shown(amount: $rows->sum('amount'), currency: $currency),
+            'sample' => $sample->map(fn (object $row): array => [
                 'order_id' => (int) $row->order_id,
-                'amount' => round((float) $row->amount, 2),
+                'amount' => $this->money->shown(amount: $row->amount, currency: $codes[(string) $row->code]),
                 'recorded_at' => $row->recorded_at,
             ])->all(),
         ];

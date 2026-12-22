@@ -6,6 +6,7 @@ use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\AdminEarningReportExport;
 use App\Exports\VendorEarningReportExport;
 use App\Services\Admin\Reports\EarningReportsService;
+use App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted;
 use App\Services\Admin\Reports\WhatThePlatformEarnedInBlocks;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
@@ -17,6 +18,7 @@ use App\Models\RefundTransaction;
 use App\Models\Seller;
 use App\Models\SellerWallet;
 use App\Services\Reports\ReportWindow;
+use App\Services\Reports\TotalsInCurrencyBlocks;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Carbon\CarbonPeriod;
@@ -34,6 +36,7 @@ class ReportController extends Controller
     public function __construct(
         private readonly EarningReportsService $earningReportsService,
         private readonly WhatThePlatformEarnedInBlocks $platformEarning,
+        private readonly HowATotalOverManyCurrenciesIsPrinted $printing,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -1108,7 +1111,7 @@ class ReportController extends Controller
         Helpers::gen_mpdf($mpdf_view, 'admin_earning_', $earning_data['duration']);
     }
 
-    public function vendorEarning(Request $request): PageView
+    public function vendorEarning(Request $request, TotalsInCurrencyBlocks $totals): PageView
     {
         $from = $request['from'];
         $to = $request['to'];
@@ -1180,7 +1183,7 @@ class ReportController extends Controller
             'data' => $data,
             'payment_data' => $payment_data,
             'seller_earn_table' => $sellerEarnTable,
-            'total_earning' => $totalEarning,
+            'total_earning_blocks' => $totals->ofRows(rows: $sellerEarnTable, statistics: ['total_earning' => $totalEarning]),
             'chart_earning_statistics' => $chartEarningStatistics,
             'from' => $from,
             'to' => $to,
@@ -1315,6 +1318,9 @@ class ReportController extends Controller
      * themselves and decides nothing but how the figure is PRINTED. A pair whose code is null is the group of rows that record no
      * currency -- history from before the backfill -- which stays its own line rather than being claimed for a currency nobody recorded.
      *
+     * The recorded code is read the way {@see earningReportCurrencies()} reads it, trimmed and in capitals, so that every row belongs to
+     * one of the passes that method offers whatever engine compares the two.
+     *
      * @param array{code: string|null, rate: float|null}|null $earningCurrency
      */
     private function inEarningCurrency(Builder $query, ?array $earningCurrency): Builder
@@ -1323,18 +1329,32 @@ class ReportController extends Controller
             return $query;
         }
 
-        return ($earningCurrency['code'] ?? null) === null
-            ? $query->where(fn (Builder $inner): Builder => $inner->whereNull('currency_code')->orWhere('currency_code', ''))
-            : $query->where('currency_code', $earningCurrency['code']);
+        return $query->whereRaw("UPPER(TRIM(COALESCE(currency_code, ''))) = ?", [(string) ($earningCurrency['code'] ?? '')]);
+    }
+
+    /**
+     * The rows of the period this report was asked for. A custom period is read by its own two dates, as the branch that is about to run
+     * reads it, because {@see ReportWindow} cuts one at three years: a currency first sold in after the cut would be in no pass at all.
+     */
+    private function inEarningPeriod(Builder $query, mixed $dateType, mixed $from, mixed $to): Builder
+    {
+        if ($dateType === ReportWindow::CUSTOM && is_string($from) && is_string($to) && trim($from) !== '' && trim($to) !== '') {
+            return $query->whereBetween('created_at', [
+                Carbon::parse($from)->format('Y-m-d 00:00:00'),
+                Carbon::parse($to)->format('Y-m-d 23:59:59'),
+            ]);
+        }
+
+        return ReportWindow::make(type: is_string($dateType) ? $dateType : null)->apply($query);
     }
 
     /**
      * The currencies this report's window actually holds money in, or `[null]` -- one pass, narrowed to nothing -- when it has nothing to split.
      *
      * All three tables are asked, because a tax or a refund row can be in a currency no ORDER of the window is in, and a line that left
-     * one of them out would be a line of its own money with somebody else's refunds taken off it. The window comes from ReportWindow
-     * rather than from the branch that is about to run: it is equal to or wider than every branch's own, which is the safe direction --
-     * a currency it offers that the branch finds nothing for prints a line of zeroes, where one it missed would silently drop money.
+     * one of them out would be a line of its own money with somebody else's refunds taken off it. The period is equal to or wider than
+     * the one the branch that is about to run reads, which is the safe direction -- a currency it offers that the branch finds nothing
+     * for prints a line of zeroes, where one it missed would silently drop money.
      *
      * A window in which nothing records a currency reads exactly as it always has, which is every window of today's platform.
      *
@@ -1346,15 +1366,11 @@ class ReportController extends Controller
             return [null];
         }
 
-        $window = ReportWindow::make(
-            type: is_string($dateType) ? $dateType : null,
-            from: is_string($from) ? $from : null,
-            to: is_string($to) ? $to : null,
-        );
+        $inThePeriod = fn (Builder $rows): Builder => $this->inEarningPeriod(query: $rows, dateType: $dateType, from: $from, to: $to);
         $codes = collect();
 
         foreach ([Order::query(), OrderTransaction::query(), RefundTransaction::query()] as $table) {
-            $codes = $codes->merge($window->apply($table)->distinct()->pluck('currency_code'));
+            $codes = $codes->merge($inThePeriod($table)->distinct()->pluck('currency_code'));
         }
 
         $codes = $codes
@@ -1371,14 +1387,14 @@ class ReportController extends Controller
         }
 
         return $codes
-            ->map(fn (?string $code): array => ['code' => $code, 'rate' => $code === null ? null : $this->earningRateOf(code: $code, window: $window)])
+            ->map(fn (?string $code): array => ['code' => $code, 'rate' => $code === null ? null : $this->earningRateOf(code: $code, orders: $inThePeriod(Order::query()))])
             ->all();
     }
 
-    /** The one rate the window's orders record for this currency, or null when they do not agree on one: a figure is never re-scaled by a guess. */
-    private function earningRateOf(string $code, ReportWindow $window): ?float
+    /** The one rate the period's orders record for this currency, or null when they do not agree on one: a figure is never re-scaled by a guess. */
+    private function earningRateOf(string $code, Builder $orders): ?float
     {
-        $rates = $window->apply(Order::query())->whereRaw('UPPER(currency_code) = ?', [$code])->distinct()->pluck('currency_rate');
+        $rates = $this->inEarningCurrency($orders, ['code' => $code, 'rate' => null])->distinct()->pluck('currency_rate');
 
         return $rates->count() === 1 && is_numeric($rates->first()) ? (float) $rates->first() : null;
     }
@@ -1430,25 +1446,26 @@ class ReportController extends Controller
     }
 
     /**
-     * The payment-statistics panel beside those cards, read one currency at a time.
+     * The payment-statistics panel beside those cards: one read of the window as it ships, and one read per currency once
+     * {@see HowATotalOverManyCurrenciesIsPrinted} is on (owner-register decision §3.7).
      *
-     * The SEVENTH surface of owner-register decision §3.7, measured while the sixth was being built and the last money on this screen
-     * that was still added across currencies. Its six figures are four sums of `init_order_amount` by payment method, the same four over
-     * the order-edit history's `order_due_amount`, and the amount returned -- and not one of them carried a currency, so a Kuwaiti
-     * delivery and a Saudi one went into one pie under one symbol.
+     * As it ships the panel makes the single, un-narrowed read it has always made, and NOT one pass per currency added back together: the
+     * sum would be the same figure at several times the queries, and only for as long as every order is in one of the passes.
      *
-     * It is narrowed exactly as the earning filter is, one pass per currency through `inEarningCurrency()`, which leaves all nine of that
-     * method's accumulations where they are. Narrowing the ORDERS narrows their edit history with them, because an edit row's money is
-     * the money of the order it edits. The passes are then added or kept apart by the same service the cards use, so the panel and the
-     * cards cannot disagree about what a block is; every one of the six keys is money, so every one is added.
+     * Per currency, the orders are narrowed as the earning filter's are, and narrowing the ORDERS narrows their edit history with them,
+     * because an edit row's money is the money of the order it edits. The service the cards use then hands each pass over as a block, so
+     * the panel and the cards cannot disagree about what a block is.
      *
      * @return array{statistics: array<string, mixed>, statistics_blocks: list<array{currency_code: ?string, currency_rate: float|null, statistics: array<string, mixed>}>}
      */
     private function paymentPerCurrency(Request $request, mixed $dateType, mixed $from, mixed $to): array
     {
+        $currencies = $this->printing->aBlockPerCurrency()
+            ? $this->earningReportCurrencies(dateType: $dateType, from: $from, to: $to)
+            : [null];
         $passes = [];
 
-        foreach ($this->earningReportCurrencies(dateType: $dateType, from: $from, to: $to) as $earningCurrency) {
+        foreach ($currencies as $earningCurrency) {
             $passes[] = [
                 'currency_code' => $earningCurrency['code'] ?? null,
                 'currency_rate' => $earningCurrency['rate'] ?? null,

@@ -95,11 +95,16 @@ class SaudiRouteSurfaceTest extends TestCase
      * Every route this branch adds, written out one by one. A prefix match would let a lane add anything under a folder it had already
      * opened, so each is named and the whole set is compared, which is what makes an undeclared one fail.
      *
-     * ELEVEN, and all eleven are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
+     * The first is the address the shop sends a LiqPay customer to, which main's own route map names and main never registered.
+     *
+     * The ELEVEN after it are GCC-20 Super Admin LEVEL TWO, built under the owner's authorisation of that level and of that level
      * alone. Two addresses for each of five functions and one for the sixth, grouped below by the function they serve. Each is a read and
      * a write of one subject, behind its own capability key, its own `platform_admin_level:2` and its own step-up: a support assignment, a
      * stock review that writes no stock, an alert acknowledgement that silences nothing, a market note that changes no setting, three
      * named operational settings, and the platform's decision about a shop's delegated tasks, which grants no permission.
+     *
+     * The FIVE after them are D2-09, paying later: two pages a customer is sent to and three an operator posts to. Every one is a 404 while
+     * `gcc.payments.bnpl.mode` is off, which is how it ships ({@see \Tests\Feature\Payments\Bnpl\BnplShipsClosedTest}).
      *
      * A route that turns up here without being written into this list fails, and the answer then is to decide whether it belongs on the
      * list, not to widen the list to let it through. LEVEL THREE IS NOT AUTHORISED: an address for it would be undeclared here, and that
@@ -108,6 +113,8 @@ class SaudiRouteSurfaceTest extends TestCase
      * @var list<string>
      */
     private const DECLARED_ADDITIONS = [
+        // Where a LiqPay payment starts, by App\Services\Payments\PaymentGatewayCatalog::startRoutes().
+        'GET payment/liqpay/pay | liqpay.pay',
         // L2-1, a support issue assigned to a person who answers for it.
         'GET api/platform-admin/v1/support-issues | platform_admin.support_issues.view',
         'POST api/platform-admin/v1/support-issues/{id}/assignee | platform_admin.support_issues.assign',
@@ -125,6 +132,13 @@ class SaudiRouteSurfaceTest extends TestCase
         // L2-6, the platform's decision about a shop's DELEGATED tasks. It grants no permission.
         'GET api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.view',
         'POST api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.decide',
+        // D2-09, where a customer goes to pay later and where the provider sends them back.
+        'GET payment/bnpl/pay | bnpl.pay',
+        'GET payment/bnpl/return | bnpl.return',
+        // D2-09, the money of an order that is paid later, moved from its page.
+        'POST admin/orders/pay-later/{id}/capture | admin.orders.pay-later.capture',
+        'POST admin/orders/pay-later/{id}/cancel | admin.orders.pay-later.cancel',
+        'POST admin/orders/pay-later/{id}/refund | admin.orders.pay-later.refund',
     ];
 
     /**

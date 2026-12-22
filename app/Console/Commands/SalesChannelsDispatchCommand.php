@@ -8,7 +8,10 @@ use App\Enums\SalesChannels\RoutingAction;
 use App\Models\ExternalOrderMapping;
 use App\Models\SalesChannelAccount;
 use App\Services\SalesChannels\Dispatch\ChannelOrderDispatcher;
+use App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -21,7 +24,7 @@ class SalesChannelsDispatchCommand extends Command
 
     protected $description = 'Turn open channel orders that a routing rule sends to a provider into provider shipments (accounts set to automatic dispatch only; nothing happens unless every dispatch switch is on)';
 
-    public function handle(ChannelOrderDispatcher $dispatcher): int
+    public function handle(ChannelOrderDispatcher $dispatcher, OrderPlacedAfterTheStop $afterTheStop): int
     {
         if ($this->notMigratedYet()) {
             return self::SUCCESS;
@@ -33,9 +36,9 @@ class SalesChannelsDispatchCommand extends Command
         }
 
         $automatic = SalesChannelAccount::where('enabled', true)->when($this->option('account'), fn ($query, $id) => $query->whereKey($id))->get()
-            ->filter(static fn (SalesChannelAccount $account): bool => $account->setting('dispatch_mode', 'manual') === 'auto')->pluck('id');
+            ->filter(static fn (SalesChannelAccount $account): bool => $account->setting('dispatch_mode', 'manual') === 'auto');
         $counts = [];
-        foreach ($this->openOrders($automatic->all(), (int) $this->option('limit')) as $mapping) {
+        foreach ($this->openOrders($automatic, (int) $this->option('limit'), $afterTheStop) as $mapping) {
             $state = $this->dispatchOne($dispatcher, $mapping);
             $counts[$state] = ($counts[$state] ?? 0) + 1;
         }
@@ -62,13 +65,20 @@ class SalesChannelsDispatchCommand extends Command
     }
 
     /**
-     * @param list<int> $accountIds
+     * An order that waits for a person is left out here as well as refused by the gate: the oldest open orders fill a run first, so held ones
+     * would take the place of every order that may go.
+     *
+     * @param Collection<int, SalesChannelAccount> $accounts
      * @return iterable<ExternalOrderMapping>
      */
-    private function openOrders(array $accountIds, int $limit): iterable
+    private function openOrders(Collection $accounts, int $limit, OrderPlacedAfterTheStop $afterTheStop): iterable
     {
         return ExternalOrderMapping::with('account')
-            ->whereIn('account_id', $accountIds)->whereNull('order_id')
+            ->whereIn('account_id', $accounts->pluck('id')->all())->whereNull('order_id')
+            ->when(OrderPlacedAfterTheStop::isInForce(), static fn (Builder $orders): Builder => $orders->whereNotIn(
+                'external_order_mappings.id',
+                $afterTheStop->narrow(orders: ExternalOrderMapping::query(), accounts: $accounts)->select('external_order_mappings.id'),
+            ))
             ->whereIn('status', [ChannelOrderStatus::New->value, ChannelOrderStatus::Processing->value, ChannelOrderStatus::AwaitingReview->value])
             ->whereExists(static fn ($decision) => $decision->select(DB::raw(1))->from('fulfillment_routing_decisions as decisions')
                 ->whereColumn('decisions.external_order_mapping_id', 'external_order_mappings.id')->where('decisions.is_current', true)->where('decisions.action', RoutingAction::RouteToProvider->value))

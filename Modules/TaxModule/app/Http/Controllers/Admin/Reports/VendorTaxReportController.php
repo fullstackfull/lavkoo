@@ -20,6 +20,7 @@ use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Modules\TaxModule\app\Models\Tax;
 use Modules\TaxModule\app\Models\TaxAdditionalSetup;
 use Modules\TaxModule\app\Services\SystemTaxSetupService;
+use Modules\TaxModule\app\Services\TaxReportMoney;
 use Modules\TaxModule\app\Services\TaxService;
 use Modules\TaxModule\app\Traits\AdminTaxReportManagement;
 use Modules\TaxModule\app\Traits\VatTaxConfiguration;
@@ -35,7 +36,8 @@ class VendorTaxReportController extends Controller
         private readonly TaxService              $taxService,
         private readonly SystemTaxSetupService   $systemTaxSetupService,
         private readonly TaxAdditionalSetup      $taxAdditionalSetup,
-        private readonly ShopRepositoryInterface $shopRepo
+        private readonly ShopRepositoryInterface $shopRepo,
+        private readonly TaxReportMoney          $reportMoney
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -88,8 +90,8 @@ class VendorTaxReportController extends Controller
 
         $orderTransactions = self::getVendorWiseTaxes(request: $request);
         $totalOrders = count($orderTransactions);
-        $totalOrderAmount = $orderTransactions->sum('order_amount');
-        $totalTax = $orderTransactions->sum('tax');
+        $totalOrderAmount = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'order_amount');
+        $totalTax = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'tax');
 
         $shopTaxListCollection = $orderTransactions->groupBy('shop_id');
         $page = request('page', 1);
@@ -115,6 +117,7 @@ class VendorTaxReportController extends Controller
             'totalOrderAmount' => $totalOrderAmount,
             'orderTransactions' => $orderTransactions,
             'search' => $request->search ?? null,
+            'reportMoney' => $this->reportMoney,
         ]);
     }
 
@@ -134,8 +137,8 @@ class VendorTaxReportController extends Controller
 
         $orderTransactions = self::getVendorWiseTaxes(request: $request);
         $totalOrders = count($orderTransactions);
-        $totalOrderAmount = $orderTransactions->sum('order_amount');
-        $totalTax = $orderTransactions->sum('tax');
+        $totalOrderAmount = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'order_amount');
+        $totalTax = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'tax');
 
         $data = [
             'startDate' => $startDate,
@@ -146,7 +149,8 @@ class VendorTaxReportController extends Controller
             'totalOrders' => $totalOrders,
             'totalOrderAmount' => $totalOrderAmount,
             'orderTransactions' => $orderTransactions,
-            'auth_type' => 'admin'
+            'auth_type' => 'admin',
+            'reportMoney' => $this->reportMoney,
         ];
 
         if ($request->export_type == 'excel') {
@@ -189,8 +193,8 @@ class VendorTaxReportController extends Controller
             ->latest('updated_at')->get();
 
         $totalOrders = count($orderTransactions);
-        $totalOrderAmount = $orderTransactions->sum('order_amount');
-        $totalTax = $orderTransactions->sum('tax');
+        $totalOrderAmount = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'order_amount');
+        $totalTax = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'tax');
 
         $page = request('page', 1);
         $perPage = 10;
@@ -214,6 +218,8 @@ class VendorTaxReportController extends Controller
             'totalOrderAmount' => $totalOrderAmount,
             'orderTransactions' => $orderTransactions,
             'search' => $request->search ?? null,
+            'taxLines' => $this->reportMoney->taxLinesOf(transactions: $orderTransactions),
+            'reportMoney' => $this->reportMoney,
         ]);
     }
 
@@ -248,8 +254,8 @@ class VendorTaxReportController extends Controller
             ->latest('updated_at')->get();
 
         $totalOrders = count($orderTransactions);
-        $totalOrderAmount = $orderTransactions->sum('order_amount');
-        $totalTax = $orderTransactions->sum('tax');
+        $totalOrderAmount = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'order_amount');
+        $totalTax = $this->reportMoney->totalOf(transactions: $orderTransactions, column: 'tax');
 
         $data = [
             'startDate' => $startDate,
@@ -260,6 +266,8 @@ class VendorTaxReportController extends Controller
             'totalOrderAmount' => $totalOrderAmount,
             'orderTransactions' => $orderTransactions,
             'search' => $request->search ?? null,
+            'taxLines' => $this->reportMoney->taxLinesOf(transactions: $orderTransactions),
+            'reportMoney' => $this->reportMoney,
         ];
 
         $fileName = $request['shop_id'] !== 'all' ? $shop['name'] . 's TaxExport' : 'All-Vendor-TaxExport';

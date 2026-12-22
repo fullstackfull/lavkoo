@@ -25,6 +25,8 @@ use App\Models\Seller;
 use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Models\User;
+use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\OrderEditService;
@@ -40,7 +42,6 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\TaxModule\app\Models\OrderTax;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
-use App\Utils\CustomerManager;
 
 trait OrderEditManager
 {
@@ -218,10 +219,11 @@ trait OrderEditManager
 
             if (!$productId) {continue;}
 
+            // The list holds arrays. Read as an object's property, the amount was never there, and every line of an edited order was saved with no tax
+            // while the order itself went on stating it.
             $appliedTaxAmount = $taxList
                 ->where('product_id', $productId)
-                ->firstWhere('variant', $variant)
-                ?->applied_tax_amount ?? 0;
+                ->firstWhere('variant', $variant)['applied_tax_amount'] ?? 0;
 
             $detail = OrderDetail::updateOrCreate(
                 [
@@ -512,8 +514,6 @@ trait OrderEditManager
 
         $taxConfig = self::getTaxSystemTypeOfOrder(order: $order);
 
-        $adminCommission = (float)str_replace(",", "", Helpers::seller_sales_commission($order['seller_is'], $order['seller_id'], $couponSummary['total_cart_amount']));
-
         $orderArray = [
             'discount_amount' => $couponSummary['discount'] ?? 0,
             'discount_type' => ($couponSummary['discount'] ?? 0) <= 0 ? null : 'coupon_discount',
@@ -521,7 +521,7 @@ trait OrderEditManager
             'coupon_discount_bearer' => $couponSummary['coupon_bearer'],
             'tax_type' => $taxConfig['SystemTaxVatType'],
             'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
-            'admin_commission' => $adminCommission,
+            'admin_commission' => $this->commissionOfTheEditedOrder(order: $order, totalCartAmount: $couponSummary['total_cart_amount']),
 
             'edit_due_amount' => $orderDueAmount,
             'edit_return_amount' => $orderReturnAmount,
@@ -562,6 +562,21 @@ trait OrderEditManager
             'tax_summary' => $taxSummary,
             'coupon_summary' => $couponSummary,
         ];
+    }
+
+    /**
+     * What the marketplace charges on the order as it now stands, worked out in the currency the order was sold in, which decides to how many decimals it
+     * is kept (d:146). The panel an order is edited from trades in the platform's own money, and asked there the commission of a dinar order lost its fils:
+     * 0.917 when the order was placed, 0.92 once its seller had saved it again unchanged.
+     */
+    private function commissionOfTheEditedOrder(object|array $order, int|float $totalCartAmount): float
+    {
+        $commission = app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): int|string => Helpers::seller_sales_commission($order['seller_is'], $order['seller_id'], $totalCartAmount),
+        );
+
+        return (float) str_replace(',', '', (string) $commission);
     }
 
     public function checkEditOrderMinimumOrderAmount(object|array $order = [], int|float|null $totalCartAmount = 0, object|array $data = []): array
@@ -909,7 +924,17 @@ trait OrderEditManager
                     return ['status' => false, 'message' => translate('Insufficient_wallet_balance')];
                 }
 
-                $debit = CustomerManager::create_wallet_transaction($customer['id'], $dueAmount, 'due_payment_for_order', 'reduce_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $lockedOrder['id']));
+                $debit = CustomerWalletWriter::write(
+                    customerId: $customer['id'],
+                    posting: HowAStoredFigureReachesTheWallet::posting(
+                        path: HowAStoredFigureReachesTheWallet::ORDER_EDIT_DUE,
+                        transactionType: 'due_payment_for_order',
+                        storedFigure: $dueAmount,
+                        reference: 'reduce_wallet_amount',
+                        paymentData: ['payment_method' => 'wallet'],
+                    ),
+                    origin: LedgerOrigin::order(id: $lockedOrder['id']),
+                );
                 if ($debit === false) {
                     throw new WalletDebitRefusedException(customerId: $customer['id']);
                 }

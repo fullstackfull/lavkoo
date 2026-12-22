@@ -5,6 +5,7 @@ namespace Tests\Feature\StaffScope;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\RefundController;
 use App\Http\Controllers\Admin\POS\CartController;
 use App\Http\Controllers\Admin\POS\POSController;
@@ -238,7 +239,7 @@ class StaffOrderRoutesTest extends TestCase
         $this->putOrderEditSession(orderId: self::ORDER['in'], productIds: [self::PRODUCT['in']]);
     }
 
-    public function test_the_walk_finds_the_routes_of_the_seven_controllers_and_every_kind_of_part(): void
+    public function test_the_walk_finds_the_routes_of_the_eight_controllers_and_every_kind_of_part(): void
     {
         $kinds = [];
         foreach ($this->coveredRoutes() as $covered) {
@@ -250,12 +251,15 @@ class StaffOrderRoutesTest extends TestCase
         sort($kinds);
         $controllers = array_values(array_unique(array_map(static fn (array $covered): string => ltrim((string) $covered['route']->getControllerClass(), '\\'), $this->coveredRoutes())));
         sort($controllers);
-        $expected = [DeliverySyriaDispatchController::class, OrderController::class, OrderEditController::class, RefundController::class, CartController::class, POSController::class, POSOrderController::class];
+        $expected = [
+            DeliverySyriaDispatchController::class, OrderController::class, OrderEditController::class, PayLaterOrderController::class, RefundController::class,
+            CartController::class, POSController::class, POSOrderController::class,
+        ];
         sort($expected);
 
         $this->assertSame(['cart', 'edit', 'line.input', 'line.route', 'list', 'none', 'order.input', 'order.inputs', 'order.route', 'product.input', 'refund.input', 'refund.route'], $kinds);
         $this->assertSame($expected, $controllers);
-        $this->assertCount(49, $this->coveredRoutes());
+        $this->assertCount(52, $this->coveredRoutes());
     }
 
     // ---- a restricted employee ---------------------------------------------------------------------------------------------------
@@ -421,7 +425,7 @@ class StaffOrderRoutesTest extends TestCase
     // ---- the names the controllers read ---------------------------------------------------------------------------------------------
 
     /**
-     * What each action of the seven controllers reads its order, line, refund request or product from, written by hand from their source and not from the registry, so that a rule
+     * What each action of the eight controllers reads its order, line, refund request or product from, written by hand from their source and not from the registry, so that a rule
      * that looks at a name its controller never reads is found: it would refuse everything, or let everything through.
      *
      * @return array<string, array{0: string, 1: string, 2: array<string, mixed>, 3: string}> a label, then method, uri and input that name what is in scope, and the kind of what it names
@@ -455,6 +459,9 @@ class StaffOrderRoutesTest extends TestCase
             'edit: remove a product' => ['POST', '/admin/orders/edit-order-product-remove', ['order_id' => $order, 'product_id' => $product], 'order and product'],
             'edit: save' => ['POST', '/admin/orders/edit-order-generate', ['order_id' => $order], 'order'],
             'Delivery Syria' => ['POST', '/admin/orders/delivery-syria/dispatch', ['order_id' => $order], 'order'],
+            'paid later: take' => ['POST', "/admin/orders/pay-later/{$order}/capture", [], 'order'],
+            'paid later: give up' => ['POST', "/admin/orders/pay-later/{$order}/cancel", [], 'order'],
+            'paid later: send back' => ['POST', "/admin/orders/pay-later/{$order}/refund", [], 'order'],
             'refund list' => ['GET', '/admin/refund-section/refund/list/pending', [], 'nothing'],
             'refund export' => ['GET', '/admin/refund-section/refund/export/pending', [], 'nothing'],
             'refund details' => ['GET', '/admin/refund-section/refund/details/' . self::REFUND['in'], [], 'refund'],

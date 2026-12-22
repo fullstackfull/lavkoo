@@ -642,7 +642,7 @@ class Helpers
             $currency = app(StorefrontCurrency::class);
 
             // A request that no storefront serves answers no code, and the platform's own two decimals stand.
-            return max(2, $currency->decimalsOf((string) $currency->currencyCodeInForce()));
+            return $currency->decimalsKeptIn($currency->currencyCodeInForce());
         } catch (Throwable) {
             return 2;
         }

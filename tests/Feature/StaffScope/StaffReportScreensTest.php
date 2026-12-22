@@ -265,6 +265,74 @@ class StaffReportScreensTest extends TestCase
         $this->assertEquals([5520.0, 90030.0], [$master->viewData('due_amount'), $master->viewData('settled_amount')]);
     }
 
+    /**
+     * With the owner's decision 3.7 switched on, the totals above a report are printed one block per currency, and each block is made from the query
+     * the screen narrowed for its reader. So an employee of Kuwait reads dinars and never the block of a country that is not theirs, whose name alone
+     * would tell them that somebody sold there.
+     */
+    public function test_a_total_kept_apart_by_currency_holds_no_block_of_a_country_that_is_not_the_employees(): void
+    {
+        $this->eachOrderIsSoldInTheMoneyOfItsStorefront();
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'a_block_per_currency']);
+
+        $this->asKuwaitEmployee();
+        $this->assertEquals([
+            'due' => ['KWD' => 20],
+            'settled' => ['KWD' => 30],
+            'paid' => ['KWD' => 30],
+            'paid and settled up' => ['KWD' => 30],
+            'borne by the platform' => ['KWD' => 4],
+            'taken off the goods' => ['KWD' => 6],
+        ], $this->totalsAboveTheReports(), 'orders 102 and 103, the lines of both, and the coupon of 3 and the referral of 1 on the second');
+
+        $this->signInAsStaff(adminId: 1);
+        $this->assertEquals([
+            'due' => ['AED' => 0, 'KWD' => 20, 'SAR' => 500, '' => 5000],
+            'settled' => ['AED' => 90000, 'KWD' => 30, 'SAR' => 0, '' => 0],
+            'paid' => ['AED' => 90000, 'KWD' => 30],
+            'paid and settled up' => ['AED' => 90000, 'KWD' => 30],
+            'borne by the platform' => ['AED' => 4, 'KWD' => 4],
+            'taken off the goods' => ['AED' => 2, 'KWD' => 6, 'SAR' => 2],
+        ], $this->totalsAboveTheReports(), 'the control: the other blocks are there to be shown, a line of the order of two countries among them');
+    }
+
+    /** What a checkout and a settlement leave on the rows of a storefront that sells in its own money. Order 105, which has no line, records none. */
+    private function eachOrderIsSoldInTheMoneyOfItsStorefront(): void
+    {
+        foreach ([
+            '2026_11_26_100000_add_storefront_snapshot_to_orders_table', '2026_11_27_100000_add_order_currency_to_order_money_rows',
+        ] as $migration) {
+            (require database_path("migrations/{$migration}.php"))->up();
+        }
+
+        DB::table('orders')->update(['init_order_amount' => DB::raw('order_amount')]);
+        DB::table('order_details')->update(['discount' => 2]);
+
+        foreach ([101 => 'SAR', 102 => 'KWD', 103 => 'KWD', 104 => 'SAR', 109 => 'AED'] as $order => $currency) {
+            foreach (['orders' => 'id', 'order_details' => 'order_id', 'order_transactions' => 'order_id'] as $table => $key) {
+                DB::table($table)->where($key, $order)->update(['currency_code' => $currency, 'currency_rate' => 1]);
+            }
+        }
+    }
+
+    /** @return array<string, array<string, float|int|string>> each total of the order, transaction, expense and product report, by currency */
+    private function totalsAboveTheReports(): array
+    {
+        $orders = $this->visit('GET', '/admin/report/order');
+        $transactions = $this->visit('GET', '/admin/transaction/order-transaction-list');
+        $expenses = $this->visit('GET', '/admin/transaction/expense-transaction-list');
+        $products = $this->visit('GET', '/admin/report/all-product');
+
+        return collect([
+            'due' => [$orders->viewData('order_amount_blocks'), 'statistics.due_amount'],
+            'settled' => [$orders->viewData('order_amount_blocks'), 'statistics.settled_amount'],
+            'paid' => [$orders->viewData('payment_blocks'), 'statistics.total_payment'],
+            'paid and settled up' => [$transactions->viewData('payment_blocks'), 'statistics.total_payment'],
+            'borne by the platform' => [$expenses->viewData('expenseBlocks'), 'totals.total_expense'],
+            'taken off the goods' => [$products->viewData('discount_blocks'), 'statistics.total_discount'],
+        ])->map(static fn (array $total): array => collect($total[0])->pluck($total[1], 'currency_code')->all())->all();
+    }
+
     public function test_the_counters_of_the_dashboard_count_the_orders_and_products_of_the_employees_countries(): void
     {
         $this->asKuwaitEmployee();

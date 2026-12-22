@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Concurrency;
 
+use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Concurrency\ConcurrentRunner;
 use Tests\Support\Refund\RefundFlows;
+use Tests\Support\Wallet\WalletTables;
 use Tests\TestCase;
 
 /**
@@ -26,10 +28,14 @@ use Tests\TestCase;
  *     `InvoiceNumberAllocator` exists because MariaDB 11.4.2 failed a gap-lock retry that 10.11.14 passed eight times, so these
  *     two MariaDB versions are not one engine for the purposes of a lock.
  *
- * The one thing still open is NOT any of these four races. It is the owner's decision E-13 (RF-01 to RF-11, LO-04): what the
- * platform SHOULD do in cases the claims make single-shot but whose intended behaviour is a business choice -- an automatic
- * refund of an admin-cancelled non-POS wallet-paid order, the points floor, the vendor-panel return credit. Those are in
- * docs/wallet/refund-loyalty-idempotency-proposals.md and docs/gcc/tracker/owner-decisions.md, and no test here waits on them.
+ * What the platform SHOULD do in cases the claims make single-shot but whose intended behaviour is a business choice -- an automatic
+ * refund of an admin-cancelled non-POS wallet-paid order, the points floor, the vendor-panel return credit -- was the owner's decision
+ * E-13 (RF-01 to RF-11, LO-04) and no test here waits on it. The first of them has been answered, option C, and ships off
+ * (docs/gcc/DECISIONS.md, financial decision 3), so its race is below beside the POS one, under the rule that would pay it (e:331).
+ *
+ * And a cancellation meets the REFUND DESK, which is not two requests for one claim but two payments of one order under two claims of
+ * their own. What decides that one is the order's row: whichever of the two takes it first is seen by the other. Both orders are arranged
+ * at a meeting point rather than left to the scheduler.
  *
  * The sequential halves run on SQLite in tests/Feature/Refund/RefundSequentialGuardCharacterizationTest.php. A skip from
  * `setUp()` below means only that this run has no real engine: SQLite in memory is private to one process, so a race against it
@@ -93,6 +99,49 @@ class RefundConcurrencyTest extends TestCase
         $this->assertSame(1, DB::table('wallet_transactions')->where('reference', 'pos_order_cancel_' . RefundFlows::ORDER_ID)->count());
     }
 
+    /** e:331: the same four cancels of an order a checkout took from the wallet, under the option that gives it back. */
+    public function test_simultaneous_cancels_of_a_wallet_order_from_a_checkout_give_its_debit_back_once(): void
+    {
+        RefundFlows::seedOrderLine(orderStatus: 'confirmed', paymentMethod: 'pay_by_wallet');
+
+        $this->race('refunds.change_order_status', ['status' => 'canceled', 'rule' => WhenACancellationRefundsTheWallet::WALLET_PAYMENTS_ONLY]);
+
+        $this->assertSame(['order_cancel_' . RefundFlows::ORDER_ID], DB::table('wallet_transactions')->pluck('reference')->all());
+        $this->assertSame(RefundFlows::ORDER_AMOUNT, WalletTables::walletBalance(RefundFlows::CUSTOMER_ID));
+    }
+
+    /**
+     * The desk arrives while a cancellation has paid and has not committed. Its reader waits for the row and then finds the credit; one
+     * that looked without taking the row would be told that nothing had been given back, and would give it back again.
+     */
+    public function test_the_desk_sees_what_a_cancellation_that_came_first_gave_back(): void
+    {
+        RefundFlows::seedOrderLine(orderStatus: 'confirmed', orderType: 'POS', paymentMethod: 'wallet');
+
+        [, $desk] = $this->meet(['op' => 'refunds.cancel_while_the_desk_arrives'], ['op' => 'refunds.look_as_the_desk_after_a_cancellation']);
+
+        $this->assertEqualsWithDelta(RefundFlows::ORDER_AMOUNT, (float) $desk['result'], 0.0001);
+    }
+
+    /**
+     * The other way round: the cancellation arrives while the desk holds the order and has not marked its refund paid. The claim waits for
+     * the row, and what the desk gave back is read after the claim, so there is nothing left for the cancellation to pay.
+     */
+    public function test_a_cancellation_sees_what_the_desk_that_came_first_gave_back(): void
+    {
+        RefundFlows::seedOrderLine(orderStatus: 'confirmed', orderType: 'POS', paymentMethod: 'wallet');
+        RefundFlows::seedRefundRequest();
+
+        [$desk] = $this->meet(
+            ['op' => 'refunds.refund_as_the_desk_while_a_cancellation_arrives'],
+            ['op' => 'refunds.cancel_after_the_desk_took_the_order'],
+        );
+
+        $this->assertNull($desk['result'], 'the desk was first, so it found no credit of a cancellation');
+        $this->assertSame('canceled', DB::table('orders')->where('id', RefundFlows::ORDER_ID)->value('order_status'));
+        $this->assertSame(0, DB::table('wallet_transactions')->count(), 'and the cancellation that waited for it had nothing left to pay');
+    }
+
     /** IDEM-08: the reward is claimed before its points are credited, so four deliveries of one order credit them once. */
     public function test_simultaneous_delivered_statuses_credit_the_order_points_once(): void
     {
@@ -103,6 +152,19 @@ class RefundConcurrencyTest extends TestCase
         $this->assertSame(1, DB::table('loyalty_point_transactions')->where('transaction_type', 'order_place')->count());
     }
 
+    /**
+     * Two processes that do different things to one order, in the order their meeting point puts them in.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function meet(array $first, array $second): array
+    {
+        $reports = ConcurrentRunner::run('refunds.change_order_status', [$first, $second]);
+
+        $this->assertSame([], array_values(array_filter($reports, fn (array $report): bool => !$report['ok'])), 'a worker failed');
+
+        return $reports;
+    }
 
     /** @return list<array<string, mixed>> */
     private function race(string $operation, array $args): array

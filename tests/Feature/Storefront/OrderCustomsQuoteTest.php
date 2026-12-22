@@ -100,10 +100,13 @@ class OrderCustomsQuoteTest extends TestCase
         $this->assertSame(CustomsDutyQuote::BUYER_ON_DELIVERY, $quote->payer);
     }
 
-    /** What was actually paid for the goods is their value, so a discount comes off before the duty is worked out. */
+    /**
+     * What was actually paid for the goods is their value, so a discount comes off before the duty is worked out. The checkout stores it for all the units
+     * of a line, twenty-five off each of two as fifty, and it was taken off once per unit again: these goods, sold for 150, were declared at 100.
+     */
     public function test_the_discount_comes_off_before_the_duty(): void
     {
-        $this->anOrderOf([['price' => 100.0, 'discount' => 25.0, 'qty' => 2]], orderAmount: 200.0);
+        $this->anOrderOf([['price' => 100.0, 'discount' => 50.0, 'qty' => 2]], orderAmount: 200.0);
 
         $this->assertSame(150.0, OrderCustomsQuote::record(self::ORDER)->basis);
     }

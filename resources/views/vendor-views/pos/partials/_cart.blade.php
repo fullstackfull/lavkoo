@@ -150,20 +150,20 @@ $cartCurrency = cartCurrencySymbol(cart: $cartItems);
                     @if(($systemTaxConfig['SystemTaxVat']['is_active'] ?? false) && !$systemTaxConfig['is_included'])
                         <div class="d-flex gap-2 justify-content-between px-3 py-2">
                             <dt class="text-dark text-capitalize fw-normal">{{ translate('VAT/TAX') }} :</dt>
-                            <dd>{{ cartMoney(cart: $cartItems, amount: round($cartItems['totalTax'] ?? 0, 2)) }}</dd>
+                            <dd>{{ cartMoney(cart: $cartItems, amount: $cartItems['saleTax']) }}</dd>
                         </div>
                     @endif
 
                     <div class="d-flex gap-2 justify-content-between px-3 py-2">
                         <dt class="fs-18 text-dark fw-semibold text-capitalize">{{ translate('total') }} :</dt>
                         <dd class="fs-18 text-dark fw-semibold">
-                            {{ cartMoney(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount']) }}
+                            {{ cartMoney(cart: $cartItems, amount: $cartItems['saleTotal']) }}
                         </dd>
                     </div>
                 </dl>
             </div>
             <input type="hidden" class="form-control total-amount" name="amount" min="0" step="0.01"
-                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])}}"
+                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"
                    readonly>
             <div class="p-3 bg-section rounded">
                 <div class="mb-3">
@@ -214,9 +214,9 @@ $cartCurrency = cartCurrencySymbol(cart: $cartItems);
                             <input type="number"
                                    class="form-control px-2 py-3 bg-white text-end pos-paid-amount-element remove-spin"
                                    placeholder="{{ translate('ex') }}: 1000"
-                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])}}"
+                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"
                                    name="paid_amount" {{ $totalCartItemProduct <= 0 ? 'disabled' : '' }}
-                                   min="{{ cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount']) }}"
+                                   min="{{ cartAmount(cart: $cartItems, amount: $cartItems['saleTotal']) }}"
                                    data-currency-position="{{ getWebConfig('currency_symbol_position') }}"
                                    data-currency-symbol="{{ $cartCurrency['symbol'] }}"
                                    data-decimal-point="{{ $cartCurrency['decimals'] }}">
@@ -233,7 +233,7 @@ $cartCurrency = cartCurrencySymbol(cart: $cartItems);
                         <dd>
                             <input type="number" class="form-control px-2 py-3 bg-white text-end"
                                    placeholder="{{ translate('ex') }}: 1000"
-                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])}}"
+                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"
                                    disabled>
                         </dd>
                     </div>
@@ -250,7 +250,7 @@ $cartCurrency = cartCurrencySymbol(cart: $cartItems);
                         <dd>
                             <input type="number" class="form-control px-2 py-3 bg-white text-end wallet-balance-input"
                                    placeholder="{{ translate('ex') }}: 1000"
-                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])}}"
+                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"
                                    disabled>
                         </dd>
                     </div>

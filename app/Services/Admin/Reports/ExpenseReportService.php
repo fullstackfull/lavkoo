@@ -2,14 +2,15 @@
 
 namespace App\Services\Admin\Reports;
 
+use App\Services\Reports\TotalsInCurrencyBlocks;
 use InvalidArgumentException;
 
 /**
  * What a storefront's own discounts COST the party that bore them -- the one owner of every figure the expense report shows.
  *
- * This arithmetic was written five times: the operator's expense screen and its summary document, which share
+ * This arithmetic was written five times: the operator's expense screen and its summary document, which shared
  * {@see \App\Http\Controllers\Admin\ExpenseTransactionReportController::getExpenseTransactionSummary()}; the vendor's
- * expense screen and the vendor's summary document, which share nothing; and a whole fifth copy of the operator's
+ * expense screen and the vendor's summary document, which shared nothing; and a whole fifth copy of the operator's
  * report in {@see \App\Http\Controllers\Admin\TransactionReportController}, which no route reaches. The four
  * divergences below were measured over the same orders before they were collapsed here.
  *
@@ -115,8 +116,8 @@ class ExpenseReportService
      *
      * Each block carries the currency as a pseudo-order (`currency_code` and `currency_rate`), which is what
      * {@see \App\Services\Storefront\StorefrontCurrency::withinOrderCurrency()} reads, so a block's caption and its figures
-     * are read through one call path and cannot name different money. The key upper-cases and trims because the renderer does,
-     * and keys the RATE as recorded: one currency at two rates prints in two currencies and is therefore two blocks.
+     * are read through one call path and cannot name different money. Which block an order belongs in, and the order the blocks
+     * print in, is {@see TotalsInCurrencyBlocks::groupsOf()}'s, for this document, for the order summary and for the screens.
      *
      * @param iterable $orders delivered orders of the report's own filter, each with its `coupon` relation loaded
      * @param string $couponBearer `inhouse` for the platform's own expense, `seller` for one vendor's
@@ -133,54 +134,11 @@ class ExpenseReportService
             ]];
         }
 
-        $ordersByBlock = [];
-
-        foreach ($orders as $order) {
-            $ordersByBlock[$this->blockKeyOf($order)][] = $order;
-        }
-
-        ksort($ordersByBlock);
-
-        $blocks = [];
-
-        foreach ($ordersByBlock as $sameCurrency) {
-            $blocks[] = [
-                'currency_code' => $this->recordedCodeOf($sameCurrency[0]),
-                'currency_rate' => $sameCurrency[0]->currency_rate ?? null,
-                'totals' => $this->expenseBorneBy(orders: $sameCurrency, couponBearer: $couponBearer),
-            ];
-        }
-
-        return $blocks ?: [[
-            'currency_code' => null,
-            'currency_rate' => null,
-            'totals' => $this->expenseBorneBy(orders: [], couponBearer: $couponBearer),
-        ]];
-    }
-
-    /**
-     * Which block an order belongs in, and the order the blocks print in -- the same key the order summary uses.
-     *
-     * The leading band puts every recorded currency first, in code order, and the orders that record none last, so a reader
-     * meets the money the platform could name before the money it could not. The whole key is a string so `ksort()` orders it
-     * the same way on every engine and every PHP build; nothing here is sorted by the database.
-     */
-    private function blockKeyOf(object $order): string
-    {
-        $code = $this->recordedCodeOf($order);
-        $rate = $order->currency_rate ?? null;
-
-        return $code === null
-            ? '2|'
-            : '1|' . $code . '|' . (is_numeric($rate) ? (string) (float) $rate : '');
-    }
-
-    /** The currency code an order records, upper-cased and trimmed as the renderer reads it, or null where it records none. */
-    private function recordedCodeOf(object $order): ?string
-    {
-        $code = $order->currency_code ?? null;
-
-        return is_string($code) && trim($code) !== '' ? strtoupper(trim($code)) : null;
+        return array_values(array_map(fn (array $sameCurrency): array => [
+            'currency_code' => $sameCurrency['currency_code'],
+            'currency_rate' => $sameCurrency['currency_rate'],
+            'totals' => $this->expenseBorneBy(orders: $sameCurrency['rows'], couponBearer: $couponBearer),
+        ], TotalsInCurrencyBlocks::groupsOf(rows: $orders)));
     }
 
     /**

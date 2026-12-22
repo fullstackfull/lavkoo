@@ -1,6 +1,7 @@
 <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/css/pos-invoice.css') }}">
 <?php
 $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order);
+$issuerLines = \App\Services\Storefront\OrderInvoiceIssuer::lines($order);
 ?>
 <div class="width-363px border px-3 py-2">
     <div class="text-center pt-3 overflow-wrap-anywhere">
@@ -8,9 +9,12 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
             <img width="24" height="24" class="pos-logo" src="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="company logo">
             <h2 class="font-size-16px line-height-1 text-body px-1 mb-0 d-inline-block">{{ getWebConfig(name: 'company_name') }}</h2>
         </div>
+@if($issuerLines === null)
         <p class="fs-12 mb-0">
             {{getWebConfig('shop_address')}}
         </p>
+@endif
+@includeWhen($issuerLines !== null, 'partials.invoice._receipt-issuer')
     </div>
     <span class="dashed-hr"></span>
 
@@ -19,6 +23,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
             <tr>
                 <td class="text-center text-dark">{{ translate('order_ID') }} : {{ $order['id'] }}</td>
             </tr>
+@include('partials.invoice._receipt-series-number')
             <tr>
                 <td class="text-center text-dark">{{ date('d/M/Y h:i a', strtotime($order['created_at'])) }}</td>
             </tr>

@@ -7,20 +7,20 @@ use App\Models\GuestUser;
 use App\Services\Identity\GuestIdentifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\BuildsGuestUsersTable;
 use Tests\TestCase;
 
 /**
  * A guest's identifier is a secret, not a sequential number (A2-07).
  *
- * `guest_users.id` is an auto-increment counter, and that number is the WHOLE of a guest's identity: the mobile app sends it back, it is
- * written into `carts.customer_id`, `orders.customer_id` and `shipping_addresses.customer_id` beside `is_guest`, and every guest route is
- * scoped to it and to nothing else. So the id before it plus one lists, edits and deletes another guest's saved addresses -- the region, the
- * city, the district and the National Address among them -- and a signed-in customer who names one in a request can have an order delivered
- * to it. `docs/address/README.md` decision 9 records it as the one hole that branch could not close, and proposes a per-guest secret, which
- * would have needed a release of BOTH apps before it could be enforced.
+ * `guest_users.id` is an auto-increment counter, and that number says who a guest is: the mobile app sends it back, it is written into
+ * `carts.customer_id`, `orders.customer_id` and `shipping_addresses.customer_id` beside `is_guest`, and every guest route is scoped to it. So
+ * what a guest owns -- the region, the city, the district and the National Address of a saved address among it -- is not to be reached by
+ * GUESSING the number. `docs/address/README.md` decision 9 asks for that and for a second thing, that KNOWING the number is not enough either,
+ * which is the secret a guest holds beside its id and `AGuestIdOpensNothingWithoutItsSecretTest`.
  *
- * The identifier itself becoming the secret needs no release: it is still one integer, still the primary key, still what every `customer_id`
- * column holds. Only its value stops being predictable.
+ * The identifier itself becoming the secret needs no release of an app: it is still one integer, still the primary key, still what every
+ * `customer_id` column holds. Only its value stops being predictable.
  *
  * **What is deliberately not tested, because it cannot be: the collision retry.** `GuestIdentifier` catches the unique-key violation rather
  * than checking first, and gives up after five attempts. Filling a 2^52 space to make a collision happen is not a test anybody can run, and
@@ -29,20 +29,15 @@ use Tests\TestCase;
  */
 class GuestIdentifierIsASecretTest extends TestCase
 {
+    use BuildsGuestUsersTable;
+
     /** How many guests the distinctness and spacing cases mint. Enough that a counter is unmistakable and a run stays fast. */
     private const SAMPLE = 60;
 
     protected function setUp(): void
     {
         parent::setUp();
-        // The REAL migration, so the primary key is exactly the column production has -- and `class_exists` first, because this one is a
-        // NAMED migration class (the platform's own are, this programme's are anonymous) and PHP declares a name once per process, so a
-        // bare `require` fatals the moment a second class in the run wants the same table.
-        Schema::dropIfExists('guest_users');
-        if (!class_exists(\CreateGuestUsersTable::class, false)) {
-            require database_path('migrations/2023_08_12_215346_create_guest_users_table.php');
-        }
-        (new \CreateGuestUsersTable())->up();
+        $this->createGuestUsersTable();
     }
 
     protected function tearDown(): void

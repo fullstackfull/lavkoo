@@ -35,7 +35,7 @@
                     <div class="card h-100 border-{{ $colour }}">
                         <div class="card-body">
                             <p class="mb-1 fs-12 text-muted">{{ $label }}</p>
-                            <h4 class="mb-0">{{ setCurrencySymbol($balances[$key]) }}</h4>
+                            <h4 class="mb-0">{{ accountMoneyOfEach($account, $key) }}</h4>
                         </div>
                     </div>
                 </div>
@@ -73,9 +73,9 @@
                                         {{ $entry->reference_type }} #{{ $entry->reference_id }}
                                         @if ($entry->description)<br><span class="text-muted">{{ $entry->description }}</span>@endif
                                     </td>
-                                    <td class="text-end text-success">{{ $entry->credit > 0 ? setCurrencySymbol($entry->credit) : '—' }}</td>
-                                    <td class="text-end text-danger">{{ $entry->debit > 0 ? setCurrencySymbol($entry->debit) : '—' }}</td>
-                                    <td class="text-end fw-medium">{{ setCurrencySymbol($entry->balance_after) }}</td>
+                                    <td class="text-end text-success">{{ $entry->credit > 0 ? accountMoney($entry->currency, $entry->credit) : '—' }}</td>
+                                    <td class="text-end text-danger">{{ $entry->debit > 0 ? accountMoney($entry->currency, $entry->debit) : '—' }}</td>
+                                    <td class="text-end fw-medium">{{ accountMoney($entry->currency, $ownBalances[$entry->id] ?? $entry->balance_after) }}</td>
                                     <td>
                                         <span class="k-badge k-badge--{{ $statusColours[$entry->status] ?? 'secondary' }}">
                                             {{ translate($entry->status) }}

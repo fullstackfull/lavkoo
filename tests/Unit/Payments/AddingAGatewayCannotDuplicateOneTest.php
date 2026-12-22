@@ -136,7 +136,8 @@ class AddingAGatewayCannotDuplicateOneTest extends TestCase
      */
     public function test_a_payment_start_path_outside_the_catalogue_reaches_no_controller_of_its_own(): void
     {
-        $catalogued = array_values(PaymentGatewayCatalog::startRoutes());
+        // Where paying later starts is written in the catalogue too, and joins its routes only while paying later is switched on (D2-09).
+        $catalogued = [...array_values(PaymentGatewayCatalog::startRoutes()), PaymentGatewayCatalog::PAY_LATER_START];
         $knownControllers = [];
 
         foreach ($this->controllerOfEachGateway() as $actions) {

@@ -72,7 +72,7 @@
                                     </a>
                                 </td>
                                 <td class="k-table__num">
-                                    <span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product['unit_price']), currencyCode: getCurrencyCode()) }}</span>
+                                    <span class="k-num">{{productMoney(product: $product, amount: $product['unit_price']) }}</span>
                                 </td>
                                 <td class="k-table__num">
                                     <div class="d-flex align-items-center gap-1 product-quantity justify-content-end">

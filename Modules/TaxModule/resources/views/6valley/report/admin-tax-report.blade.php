@@ -146,7 +146,7 @@
                                     <span class="line-1 text-body mb-0"
                                           title="{{ translate('Total_Income') }}">{{ translate('Total_Income') }}</span>
                                     <span class="overflow-wrap-anywhere fw-bold text-info h2 mb-0">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalBase), currencyCode: getCurrencyCode()) }}
+                                        {{ $reportMoney->printed(figures: $totalBase) }}
                                     </span>
                                 </div>
                             </div>
@@ -164,7 +164,7 @@
                                     <span class="line-1 text-body mb-0"
                                           title="{{ translate('Total_Tax') }}">{{ translate('Total_Tax') }}</span>
                                     <span class="overflow-wrap-anywhere fw-bold text-warning-dark h2 mb-0">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalTax), currencyCode: getCurrencyCode()) }}
+                                        {{ $reportMoney->printed(figures: $totalTax) }}
                                     </span>
                                 </div>
                             </div>
@@ -235,7 +235,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $reportItem['amount']), currencyCode: getCurrencyCode()) }}
+                                    {{ $reportMoney->printed(figures: $reportItem['amount']) }}
                                 </td>
                                 <td>
                                     <table>
@@ -244,14 +244,14 @@
                                                 <td>{{ translate('Total') }} ({{ $reportItem['total_tax_percentage'] }}%)</td>
                                                 <td>
                                                     <span class="px-2">:</span>
-                                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $reportItem['total_tax_amount']), currencyCode: getCurrencyCode()) }}</td>
+                                                    {{ $reportMoney->printed(figures: $reportItem['total_tax_amount']) }}</td>
                                             </tr>
                                              @foreach ($reportItem['taxes'] as $taxName => $taxItems)
                                                 <tr class="fs-12 text-body">
                                                     <td class="pt-2"> {{ ucwords($taxItems['name']) }} ({{ $taxItems['tax_rate'] }}%)</td>
                                                     <td class="pt-2">
                                                         <span class="px-2">:</span>
-                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $taxItems['applicable_amount']), currencyCode: getCurrencyCode()) }}
+                                                        {{ $reportMoney->printed(figures: $taxItems['applicable_amount']) }}
                                                     </td>
                                                 </tr>
                                             @endforeach
@@ -261,7 +261,7 @@
                                 <td>
                                     <div class="d-flex justify-content-center gap-3">
                                         <a class="btn btn-outline-info btn-outline-info-dark icon-btn" target="_blank"
-                                           href="{{ route('admin.report.getTaxDetails', ['source' => $reportItem['type'], 'totalTaxAmount'=> $reportItem['amount'], request()->getQueryString()]) }}">
+                                           href="{{ route('admin.report.getTaxDetails', ['source' => $reportItem['type'], 'totalTaxAmount'=> $reportItem['amount'][0]['amount'], request()->getQueryString()]) }}">
                                             <i class="fi fi-sr-eye"></i>
                                         </a>
                                     </div>

@@ -13,7 +13,7 @@ use Tests\TestCase;
  * Every public payment endpoint carries a rate limit (D2-17).
  *
  * The gateway return and callback routes are public by necessity: a gateway, not a browser holding a
- * session, is what calls them, and twelve of them stand the CSRF check down for exactly that reason.
+ * session, is what calls them, and fourteen of them stand the CSRF check down for exactly that reason.
  * Not one of them carried a limit, so each was reachable by anyone at any rate -- and some of them do
  * real work: read a payment, ask a provider, settle an order.
  *

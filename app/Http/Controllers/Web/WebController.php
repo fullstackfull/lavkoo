@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Enums\PagedList;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Identity\OneTimeCodeResendInterval;
+use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
@@ -632,8 +633,11 @@ class WebController extends Controller
     {
         $country = session('address_id') ? ShippingAddress::find(session('address_id'))?->country : null;
 
+        // The platform's own gateways, and the methods this order may be paid later with: none while paying later is off, which is how it ships.
+        $gateways = payment_gateways()->concat(app(BnplOffer::class)->rowsFor(amount: $amount));
+
         return app(MethodsThisMarketCanCollectWith::class)->keep(
-            (new PaymentRoutingService())->applyToModels(payment_gateways(), $amount, $country),
+            (new PaymentRoutingService())->applyToModels($gateways, $amount, $country),
         );
     }
 

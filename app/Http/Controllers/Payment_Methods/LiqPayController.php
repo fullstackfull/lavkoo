@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
+use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayTransactionState;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Str;
-use stdClass;
 use Symfony\Component\Process\Exception\InvalidArgumentException;
 
 /**
@@ -43,6 +48,9 @@ use Symfony\Component\Process\Exception\InvalidArgumentException;
  */
 class LiqPay
 {
+    /** The key this shop stores LiqPay's settings and its payments under. */
+    const GATEWAY = 'liqpay';
+
     const CURRENCY_EUR = 'EUR';
     const CURRENCY_USD = 'USD';
     const CURRENCY_UAH = 'UAH';
@@ -60,7 +68,9 @@ class LiqPay
     );
     private $_public_key;
     private $_private_key;
-    private $_server_response_code = null;
+
+    /** What LiqPay signs with. Its code samples say the first and the text beside one of them the second; both are keyed with the shop's private key. */
+    private const SIGNATURE_DIGESTS = ['sha1', 'sha3-256'];
 
     /**
      * Constructor.
@@ -94,48 +104,33 @@ class LiqPay
      *
      * @param string $path
      * @param array $params
-     * @param int $timeout
      *
-     * @return stdClass
+     * @return GatewayAnswer
      */
-    public function api($path, $params = array(), $timeout = 5)
+    public function api($path, $params = array())
     {
         if (!isset($params['version'])) {
             throw new InvalidArgumentException('version is null');
         }
-        $url = $this->_api_url . $path;
-        $public_key = $this->_public_key;
-        $private_key = $this->_private_key;
-        $data = $this->encode_params(array_merge(compact('public_key'), $params));
-        $signature = $this->str_to_sign($private_key . $data . $private_key);
-        $postfields = http_build_query(array(
-            'data' => $data,
-            'signature' => $signature
-        ));
+        $data = $this->encode_params(array_merge(['public_key' => $this->_public_key], $params));
+        $signature = $this->str_to_sign($this->_private_key . $data . $this->_private_key);
 
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true); // Avoid MITM vulnerability http://phpsecurity.readthedocs.io/en/latest/Input-Validation.html#validation-of-input-sources
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);    // Check the existence of a common name and also verify that it matches the hostname provided
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $timeout);   // The number of seconds to wait while trying to connect
-        curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);          // The maximum number of seconds to allow cURL functions to execute
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $postfields);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        $server_output = curl_exec($ch);
-        $this->_server_response_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        return json_decode($server_output);
+        return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http->asForm()->post($this->_api_url . $path, [
+            'data' => $data,
+            'signature' => $signature,
+        ]));
     }
 
-    /**
-     * Return last api response http code
-     *
-     * @return string|null
-     */
-    public function get_response_code()
+    /** What LiqPay put its signature to, or an answer without fields where the signature is not its own. */
+    public function signed(string $data, string $signature): GatewayAnswer
     {
-        return $this->_server_response_code;
+        foreach (self::SIGNATURE_DIGESTS as $digest) {
+            if (hash_equals(base64_encode(hash($digest, $this->_private_key . $data . $this->_private_key, true)), $signature)) {
+                return GatewayAnswer::of(decoded: $this->decode_params($data));
+            }
+        }
+
+        return GatewayAnswer::of(decoded: null);
     }
 
     /**
@@ -291,29 +286,23 @@ class LiqPayController extends Controller
     public function payment(Request $request): JsonResponse|string|RedirectResponse
     {
         try {
-            $config = $this->payment_config('liqpay', 'payment_config');
-            $values = null;
-            if (!is_null($config) && $config->mode == 'live') {
-                $values = json_decode($config->live_values);
-            } elseif (!is_null($config) && $config->mode == 'test') {
-                $values = json_decode($config->test_values);
-            }
-
             $tran = Str::random(6) . '-' . rand(1, 1000);
             $data = $this->payment::where(['id' => $request['payment_id']])->where(['is_paid' => 0])->first();
             if (!isset($data)) {
                 return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
             }
 
-            $public_key = $values->public_key;
-            $private_key = $values->private_key;
-            $liqpay = new LiqPay($public_key, $private_key);
+            $liqpay = $this->liqPay();
+            if ($liqpay === null) {
+                return back();
+            }
+
             $html = $liqpay->cnb_form(array(
                 'action' => 'pay',
-                'amount' => round($data->payment_amount, 2),
+                'amount' => CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $data->currency_code),
                 'currency' => $data->currency_code, //USD
                 'description' => 'Transaction ID: ' . $tran,
-                'order_id' => $data->attribute_id,
+                'order_id' => $data->id,
                 'result_url' => route('liqpay.callback', ['payment_id' => $data->id]),
                 'server_url' => route('liqpay.callback',['payment_id' => $data->id]),
                 'version' => '3'
@@ -324,24 +313,75 @@ class LiqPayController extends Controller
         }
     }
 
+    /**
+     * Where LiqPay posts its notification and sends the customer back.
+     *
+     * A notification carries what became of the payment under LiqPay's signature. A browser may come back with nothing but the address it was given, and
+     * then it is LiqPay that is asked.
+     */
     public function callback(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
-        if ($request['status'] == 'success') {
-            $this->payment::where(['id' => $request['payment_id']])->update([
-                'payment_method' => 'liqpay',
-                'is_paid' => 1,
-                'transaction_id' => $request['transaction_id'],
-            ]);
-            $data = $this->payment::where(['id' => $request['payment_id']])->first();
-            if (isset($data) && function_exists($data->success_hook)) {
-                call_user_func($data->success_hook, $data);
-            }
-            return $this->payment_response($data,'success');
+        $payment = $this->payment::where(['id' => $request['payment_id']])->first();
+        if ($payment === null) {
+            return redirect()->route('payment-fail');
         }
-        $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
-        if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-            call_user_func($payment_data->failure_hook, $payment_data);
+
+        $sent = GatewayAnswer::sentIn(request: $request);
+        if ($sent->text('data') === '' && $payment->is_paid) {
+            // The notification was here before the customer.
+            return $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS);
         }
-        return $this->payment_response($payment_data,'fail');
+
+        $state = $this->stateOf(answer: $this->answerAbout(payment: $payment, sent: $sent));
+
+        return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: LiqPay::GATEWAY, payment: $payment, state: $state));
+    }
+
+    /** What the request carries under LiqPay's signature, or, where it carries nothing of LiqPay's, its answer to a question of the shop's own. */
+    private function answerAbout(PaymentRequest $payment, GatewayAnswer $sent): GatewayAnswer
+    {
+        $liqpay = $this->liqPay();
+        if ($liqpay === null) {
+            return GatewayAnswer::of(decoded: null);
+        }
+
+        return $sent->text('data') === ''
+            ? $liqpay->api('request', ['action' => 'status', 'version' => '3', 'order_id' => $payment->id])
+            : $liqpay->signed(data: $sent->text('data'), signature: $sent->text('signature'));
+    }
+
+    /**
+     * What LiqPay says became of the payment it was given as `order_id`.
+     *
+     * It has some twenty words for a payment that is still on its way, among them one for money it has taken and may yet give back, and none of those
+     * settles or fails anything. "error" is also what it answers to a question about an order it does not know, so a refusal is one only of the payment it
+     * names.
+     */
+    private function stateOf(GatewayAnswer $answer): GatewayTransactionState
+    {
+        $status = $answer->text('status');
+        $orderId = $answer->text('order_id');
+
+        if ($status === 'success') {
+            return $answer->paidInWholeUnits(reference: 'payment_id', amount: 'amount', currency: 'currency', merchantReference: $orderId);
+        }
+
+        return in_array($status, ['failure', 'error'], true) && Str::isUuid($orderId)
+            ? GatewayTransactionState::refused(reference: $answer->text('payment_id'), merchantReference: $orderId)
+            : GatewayTransactionState::unknown();
+    }
+
+    /** LiqPay under this shop's keys, or null while its settings hold none: without them nothing is started, signed or asked. */
+    private function liqPay(): ?LiqPay
+    {
+        $config = $this->payment_config(LiqPay::GATEWAY, 'payment_config');
+        $values = null;
+        if (!is_null($config) && $config->mode == 'live') {
+            $values = json_decode($config->live_values);
+        } elseif (!is_null($config) && $config->mode == 'test') {
+            $values = json_decode($config->test_values);
+        }
+
+        return empty($values->public_key) || empty($values->private_key) ? null : new LiqPay($values->public_key, $values->private_key);
     }
 }

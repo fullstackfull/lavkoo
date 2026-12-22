@@ -46,8 +46,7 @@ class HomeController extends SellerCenterController
             'topProducts' => $this->safely(fn () => $this->metrics->topProducts($sellerId, $period)),
             'briefing' => $this->safely(fn () => $this->briefing->forSeller($sellerId)),
             'summary' => $this->safely(fn () => $this->tower->summary($sellerId)),
-            'balances' => $this->safely(fn () => $this->ledger->balances($sellerId)),
-            'withdrawable' => $this->safely(fn () => $this->ledger->withdrawable($sellerId)),
+            'balances' => $this->safely(fn () => $this->ledger->balancesByCurrency($sellerId)),
             'currency' => $this->ledger->baseCurrency(),
             'health' => $this->safely(fn () => $this->scorecard->scorecard($sellerId)),
         ]);

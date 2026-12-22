@@ -4,17 +4,26 @@ namespace Tests\Feature\Payments\Bnpl;
 
 use App\Enums\Bnpl\AttemptStatus;
 use App\Models\BnplPaymentAttempt;
+use App\Models\Order;
+use App\Models\RefundRequest;
 use App\Services\Payments\Bnpl\BnplAmountRange;
 use App\Services\Payments\Bnpl\BnplAuthorisation;
 use App\Services\Payments\Bnpl\BnplEligibility;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\Bnpl\BnplOperationResult;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Payments\Bnpl\BnplProvider;
 use App\Services\Payments\Bnpl\BnplSettlement;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\PaymentGatewayMode;
+use App\Services\Payments\ThreeDecimalGateways;
+use App\Traits\PaymentGatewayTrait;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
-use Tests\Support\BuildsBnplSchema;
+use Tests\Support\DrivesABnplPayment;
 use Tests\TestCase;
 
 /**
@@ -25,22 +34,36 @@ use Tests\TestCase;
  * repository stands, and that claim needs a test rather than a paragraph, because it is the claim that makes building
  * the rest of it safe before the owner has answered Q-09 and Q-33.
  *
- * Five independent closures, each on its own:
+ * Seven independent closures, each on its own:
  *
  *  1. the switch ships `off`;
  *  2. no gateway is offered, for any market, currency or amount, with the switch off;
  *  3. **and none is offered with the switch ON either**, because no capability cell is confirmed and no amount range
  *     is recorded. This is the one that matters: turning the switch on is not a way to start selling instalments;
  *  4. no operation may be performed with the switch off -- capture, cancel and refund each refuse;
- *  5. no buy-now-pay-later gateway is in the payment catalogue, so no checkout, app or admin screen can offer one.
+ *  5. no buy-now-pay-later gateway is in the payment catalogue, so no checkout, app or admin screen can offer one;
+ *  6. **and none joins it with an adapter bound, an account active and a provider's terms recorded**, while the switch
+ *     is off: the readers every payment goes through answer about it as about a gateway nobody ever heard of, and ask
+ *     the database nothing on the way;
+ *  7. an order that was paid this way is, with the switch off, an order like any other: its page says nothing more, and
+ *     neither its cancellation nor its refund is anything this has a part in.
  *
- * **No adapter exists.** `BnplProvider` is implemented by nothing in `app/`, which case 6 asserts by reading the
+ * What is not asked here is asked where it lives. The checkout itself, page and both starts, and the two addresses a
+ * customer is sent to: {@see BnplShipsClosedAtTheCheckoutTest}. The provider's notification address:
+ * {@see TheNotificationAddressBelievesNothingItIsToldTest::test_it_is_closed_as_it_ships_and_looks_nothing_up()}. The
+ * sweep: {@see WhatNeverCameBackIsAskedAboutTest::test_with_the_mode_off_it_is_not_scheduled_and_asks_reads_and_writes_nothing()}.
+ * The operator's three addresses:
+ * {@see AnOperatorMovesTheMoneyOfAnOrderPaidLaterTest::test_an_order_that_was_not_paid_later_has_none_of_these_addresses()}, and the
+ * whole order page: {@see APayLaterOrderFromCheckoutToRefundTest::test_with_the_mode_off_the_page_of_such_an_order_is_the_page_of_any_other()}.
+ *
+ * **No adapter exists.** `BnplProvider` is implemented by nothing in `app/`, which the last case asserts by reading the
  * directory: an adapter is written against a provider's own documentation once the owner has answered which provider
  * it is, and until then an implementation appearing here would be a guessed contract taking real money.
  */
 class BnplShipsClosedTest extends TestCase
 {
-    use BuildsBnplSchema;
+    use DrivesABnplPayment;
+    use PaymentGatewayTrait;
 
     private const AMOUNTS = ['0.001', '1.000', '99.999', '500.000', '200000.000'];
 
@@ -202,6 +225,86 @@ class BnplShipsClosedTest extends TestCase
                 $gateway . ' is in the payment catalogue, so a checkout screen could offer it',
             );
         }
+    }
+
+    /** Everything an operator and an adapter supply for a Kuwaiti storefront, and the switch left as it is. */
+    private function everythingButTheSwitchIsInPlace(): void
+    {
+        $this->theProviderConfirmed(country: 'KW', currency: 'KWD', minimum: '0.001', maximum: '200000.000');
+        $this->anAccountWithTheProvider('KW', environment: 'live');
+        $this->aProvider();
+        config([
+            'gcc.payments.bnpl.environment' => 'live',
+            ThreeDecimalGateways::SETTING => ['tabby', 'nobody_ever_heard_of_it'],
+        ]);
+    }
+
+    /** @return array<string, mixed> what the readers every payment goes through say of one gateway */
+    private function whatEveryPaymentReadsAbout(string $gateway): array
+    {
+        return [
+            'its start page' => PaymentGatewayCatalog::startRoutes()[$gateway] ?? null,
+            'its environment' => app(PaymentGatewayMode::class)->of($gateway),
+            'the currencies it takes' => $this->getPaymentGatewaySupportedCurrencies(key: $gateway),
+            'whether it may be handed a dinar' => app(ThreeDecimalGateways::class)->mayBeHandedAnAmountIn(gateway: $gateway, currencyCode: 'KWD'),
+        ];
+    }
+
+    public function test_the_readers_of_every_payment_say_of_it_what_they_say_of_a_gateway_nobody_ever_heard_of(): void
+    {
+        $this->everythingButTheSwitchIsInPlace();
+        $stranger = $this->whatEveryPaymentReadsAbout('nobody_ever_heard_of_it');
+
+        $this->assertSame($stranger, $this->whatEveryPaymentReadsAbout('tabby'));
+
+        // The same question with the switch on, so that it is the switch this test is about and not something it left out.
+        $this->buyNowPayLaterIsPrepared();
+        $this->assertSame($stranger, $this->whatEveryPaymentReadsAbout('nobody_ever_heard_of_it'));
+        $this->assertSame([
+            'its start page' => PaymentGatewayCatalog::PAY_LATER_START,
+            'its environment' => 'live',
+            'the currencies it takes' => ['KWD' => 'KWD'],
+            'whether it may be handed a dinar' => true,
+        ], $this->whatEveryPaymentReadsAbout('tabby'));
+    }
+
+    public function test_what_a_checkout_asks_about_paying_later_is_answered_without_a_statement(): void
+    {
+        $this->everythingButTheSwitchIsInPlace();
+        $offer = app(BnplOffer::class);
+        $statements = [];
+        DB::listen(static function ($statement) use (&$statements): void {
+            $statements[] = $statement->sql;
+        });
+
+        $this->assertTrue($offer->rowsFor(amount: 55.0)->isEmpty());
+        $this->assertFalse(
+            $offer->refusesToTake(gateway: 'tabby', chargedIn: 'KWD', amount: 55.0, shoppingIn: null),
+            'a payment is not judged here at all, so it goes on to the answer it always had',
+        );
+        $this->assertFalse(app(BnplMode::class)->concerns('tabby'));
+        $this->assertSame([], app(BnplMode::class)->currenciesOf('tabby'));
+
+        $this->assertSame([], $statements);
+    }
+
+    public function test_an_order_that_was_paid_later_is_an_order_like_any_other_and_nothing_is_read_to_say_so(): void
+    {
+        $this->everythingButTheSwitchIsInPlace();
+        $order = (new Order())->forceFill(['id' => 101, 'payment_method' => 'tabby', 'transaction_ref' => 'prov-1', 'order_status' => 'canceled']);
+        $refund = (new RefundRequest())->forceFill(['id' => 7, 'order_id' => 101, 'amount' => '10']);
+        $desk = app(BnplOrderDesk::class);
+        $statements = [];
+        DB::listen(static function ($statement) use (&$statements): void {
+            $statements[] = $statement->sql;
+        });
+
+        $this->assertNull($desk->open($order));
+        $this->assertNull($desk->orderWasCancelled($order));
+        $this->assertNull($desk->refundWasDecided(order: $order, refund: $refund));
+        $this->assertSame('', trim(View::make('admin-views.order._pay-later-card', ['order' => $order])->render()));
+
+        $this->assertSame([], $statements);
     }
 
     public function test_nothing_in_the_application_implements_the_provider_interface(): void

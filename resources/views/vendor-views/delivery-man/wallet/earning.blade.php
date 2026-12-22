@@ -73,7 +73,7 @@
                             <a class="title-color hover-c1" href="{{route('vendor.orders.details',$order['id'])}}">{{$order['id']}}</a>
                         </td>
                         <td class="k-table__num">
-                            <span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order->deliveryman_charge), currencyCode: getCurrencyCode()) }}</span>
+                            <span class="k-num">{{ orderMoney(order: $order, amount: $order->deliveryman_charge) }}</span>
                         </td>
                         <td>
                             @switch($order['order_status'])

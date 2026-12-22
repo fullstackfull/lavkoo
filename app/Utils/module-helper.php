@@ -18,7 +18,6 @@ use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\PaymentStorefront;
 use App\Services\Storefront\StorefrontTax;
-use App\Utils\CustomerManager;
 use App\Utils\Convert;
 use App\Utils\OrderManager;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +25,7 @@ use Illuminate\Support\Facades\Log;
 use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Modules\TaxModule\app\Models\Tax;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\WalletPosting;
 
 if (!function_exists('digital_payment_success')) {
     /** The gateway reports back in a request that names no storefront, so the order is built in the storefront the payment was started in. */
@@ -287,36 +287,40 @@ if (!function_exists('add_fund_to_wallet_success')) {
             $additional_data = json_decode($payment_data['additional_data'], true);
             session()->put('payment_mode', ($additional_data['payment_mode'] ?? 'web'));
 
-            // The DISPLAY decimals are taken out of the conversion the writer undoes (E-V1, axis E line 371).
+            // What a payment is worth is already in the unit the wallet is kept in, so it is handed over as it is (e:396).
             //
-            // This converted the payment into the default currency with `usdToDefaultCurrency()` and the writer converted it straight
-            // back with `Convert::usd()`. Those two cancel -- `defaultCurrencyRate()` is the very divisor `Convert::usd` uses, and it is
-            // 1.0 while the store sells in one currency -- so the only thing the pair did was carry the FLOOR inside
-            // `usdToDefaultCurrency()`: a cut to the number of decimals the operator chose to SHOW amounts with. At
-            // `decimal_point_settings` of 2 the floor is an identity, because `payment_requests.payment_amount` is `decimal(24,2)` and
-            // there is nothing finer to lose, which is why this never showed. The admin field's minimum is 0
-            // (resources/views/admin-views/business-settings/website-info.blade.php:388), and at 0 a customer charged 100.50 riyals was
-            // credited 100.
+            // It used to be multiplied by the default currency's rate for the writer to divide it again, and the pair was not the nothing it
+            // looks like. Multiplied through `usdToDefaultCurrency()`, it was cut to the decimals the operator chose to SHOW amounts with: a
+            // customer charged 100.50 riyals was credited 100 in a shop that shows none. Multiplied by `defaultCurrencyRate()`, it cancelled
+            // only while both halves read one rate, and they read two: that function keeps the rate the customer's session began with and the
+            // writer reads the row, so after an operator moved the riyal from 3.75 to 4.00 a payment worth 25 was credited 23.4375.
             //
-            // So the rate is applied on its own, the way the till already applies it (`defaultCurrencyRate()` was lifted out of
-            // `usdToDefaultCurrency` for the same reason: convert once, and not through a display rule). `amountInUsd` is NOT the answer
-            // here and was tried: it also settles the stored balance to two decimals, which is right for a checkout debit of an exact
-            // minor-unit figure and wrong for a top-up, whose stored figure is 26.666667 of a unit for a 100 riyal payment under the
-            // correction of E-V2 -- WhatAPaymentIsWorthTest reads that back as 100 riyals and settling it would read 100.01.
+            // `alreadyInTheStoredUnit()` is NOT the answer here: it also settles the balance to two decimals, which is right for a checkout
+            // debit of an exact minor-unit figure and wrong for a top-up, whose stored figure is 26.666667 of a unit for a 100 riyal payment
+            // under the correction of E-V2 -- WhatAPaymentIsWorthTest reads that back as 100 riyals and settling it would read 100.01.
             //
             // And the figure is asked for through the guard, not through `Convert::usdPaymentModule` directly: under
             // `multi_currency` that conversion reads a payment made in the store's own currency as though it were already dollars
             // (E-V1), and a credit must not be written at a figure nobody has decided. The guard answers today's figure wherever the
             // two readings agree -- every configuration this platform runs in -- and refuses instead of crediting where they do not.
-            $paymentAmount = WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves(
+            $worthOfThePayment = WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves(
                 amount: floatval($payment_data['payment_amount']),
                 currency: $payment_data['currency_code'],
                 path: 'wallet_top_up_credit',
-            ) * defaultCurrencyRate();
+            );
             $wallet_transaction = app(WalletTopUpRegister::class)->creditOnce(
                 paymentId: (string) $payment_data['id'],
                 customerId: (int) $payment_data['payer_id'],
-                credit: fn () => CustomerManager::create_wallet_transaction($payment_data['payer_id'], $paymentAmount, 'add_fund', 'add_funds_to_wallet', $payment_data, origin: LedgerOrigin::payment(id: $payment_data['id'])),
+                credit: fn () => CustomerWalletWriter::write(
+                    customerId: $payment_data['payer_id'],
+                    posting: WalletPosting::ofAStoredFigure(
+                        transactionType: 'add_fund',
+                        amount: $worthOfThePayment,
+                        reference: 'add_funds_to_wallet',
+                        paymentData: $payment_data,
+                    ),
+                    origin: LedgerOrigin::payment(id: $payment_data['id']),
+                ),
             );
 
             if ($wallet_transaction) {

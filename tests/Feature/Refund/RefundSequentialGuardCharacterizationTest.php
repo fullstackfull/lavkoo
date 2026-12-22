@@ -20,9 +20,9 @@ use Tests\TestCase;
  * OVERLAP: those races are RF-01, RF-03, RF-04 and IDEM-08, and they are proven -- not pending -- in
  * tests/Feature/Concurrency/RefundConcurrencyTest.php, which races four processes against the claims in
  * `App\Services\Refund\RefundClaims` and passes on MySQL 8.0, MariaDB 11.4.2 and MariaDB 10.11.14. It skips only where a run
- * has no real engine, since SQLite in memory is private to one process. What remains open is the owner's decision E-13 about
- * intended behaviour, not any of those four races; each finding and that decision are in
- * docs/wallet/refund-loyalty-idempotency-proposals.md.
+ * has no real engine, since SQLite in memory is private to one process. What was left to the owner is the intended behaviour, E-13,
+ * and not any of those four races; each finding is in docs/wallet/refund-loyalty-idempotency-proposals.md, and what a cancellation
+ * gives back has since been answered (docs/gcc/DECISIONS.md, financial decision 3).
  */
 class RefundSequentialGuardCharacterizationTest extends TestCase
 {
@@ -190,6 +190,24 @@ class RefundSequentialGuardCharacterizationTest extends TestCase
         $refunds = DB::table('wallet_transactions')->where('transaction_type', 'order_refund')->get();
         $this->assertCount(1, $refunds);
         $this->assertSame('pos_order_cancel_' . RefundFlows::ORDER_ID, $refunds->first()->reference);
+        $this->assertSame(RefundFlows::ORDER_AMOUNT, WalletTables::walletBalance(RefundFlows::CUSTOMER_ID));
+    }
+
+    /**
+     * RF-04 again, with a move between the two. The claim alone turned the repeat above away, because the order already stood at `canceled`;
+     * put back to `confirmed` in between, the second cancel wins a claim of its own, and it paid the sale back a second time until the
+     * ledger was asked for the reference as well (e:331).
+     */
+    public function test_current_behaviour_a_pos_cancel_after_the_order_was_reopened_finds_the_reference_and_credits_nothing_more(): void
+    {
+        RefundFlows::seedOrderLine(orderStatus: 'confirmed', orderType: 'POS', paymentMethod: 'wallet');
+
+        RefundFlows::changeOrderStatus(status: 'canceled');
+        RefundFlows::changeOrderStatus(status: 'confirmed');
+        RefundFlows::changeOrderStatus(status: 'canceled');
+
+        $this->assertSame('canceled', DB::table('orders')->where('id', RefundFlows::ORDER_ID)->value('order_status'));
+        $this->assertSame(['pos_order_cancel_' . RefundFlows::ORDER_ID], DB::table('wallet_transactions')->pluck('reference')->all());
         $this->assertSame(RefundFlows::ORDER_AMOUNT, WalletTables::walletBalance(RefundFlows::CUSTOMER_ID));
     }
 

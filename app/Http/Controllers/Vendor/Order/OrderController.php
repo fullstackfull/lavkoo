@@ -29,7 +29,6 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderEditHistory;
 use App\Models\ReferralCustomer;
-use App\Repositories\WalletTransactionRepository;
 use App\Services\CustomerWalletService;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Referral\WhatAReferralRewardPays;
@@ -67,9 +66,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Services\Marketplace\SellerOrderBreakdownService;
 use App\Services\Marketplace\SellerOrderTimelineService;
 use App\Services\Storefront\StorefrontCurrency;
-use App\Utils\CustomerManager;
 use App\Services\Customer\CustomerWalletWriter;
-use App\Services\Refund\WhenACancellationRefundsTheWallet;
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
+use App\Services\Refund\CancellationRefund;
 use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
@@ -93,7 +92,6 @@ class OrderController extends BaseController
         private readonly DeliveryCountryCodeRepositoryInterface     $deliveryCountryCodeRepo,
         private readonly DeliveryZipCodeRepositoryInterface         $deliveryZipCodeRepo,
         private readonly OrderDetailRepositoryInterface             $orderDetailRepo,
-        private readonly WalletTransactionRepository                $walletTransactionRepo,
         private readonly OrderStatusHistoryRepositoryInterface      $orderStatusHistoryRepo,
         private readonly OrderTransactionRepositoryInterface        $orderTransactionRepo,
         private readonly LoyaltyPointTransactionRepositoryInterface $loyaltyPointTransactionRepo,
@@ -105,6 +103,7 @@ class OrderController extends BaseController
         private readonly OrderEditHistoryRepositoryInterface        $orderEditHistoryRepo,
         private readonly DigitalProductFileService                  $digitalFiles,
         private readonly ReferralRewardService                      $referralRewards,
+        private readonly CancellationRefund                         $cancellationRefund,
     )
     {
     }
@@ -280,7 +279,17 @@ class OrderController extends BaseController
                 $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
                 $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $returnAmount]);
 
-                $walletCredit = CustomerManager::create_wallet_transaction($order['customer_id'], $returnAmount, 'return_order_amount_by_admin', 'add_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller));
+                $walletCredit = CustomerWalletWriter::write(
+                    customerId: $order['customer_id'],
+                    posting: HowAStoredFigureReachesTheWallet::posting(
+                        path: HowAStoredFigureReachesTheWallet::ORDER_EDIT_RETURN,
+                        transactionType: 'return_order_amount_by_admin',
+                        storedFigure: (float) $returnAmount,
+                        reference: 'add_wallet_amount',
+                        paymentData: ['payment_method' => 'wallet'],
+                    ),
+                    origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller),
+                );
                 if ($walletCredit === false) {
                     throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $returnAmount);
                 }
@@ -709,33 +718,19 @@ class OrderController extends BaseController
 
         $this->orderRepo->updateStockOnOrderStatusChange($request['id'], $request['order_status']);
 
-        // RF-04, the vendor panel's half: the move to the status IS the claim on the refund that move owes. The duplicate check was a READ
-        // of the ledger, which two cancels arriving together both pass before either writes. The refund is in the transaction that
-        // claimed, so a refund that fails gives the cancellation back rather than leaving it cancelled and unrefunded.
-        // Which cancellations pay the wallet back is one rule in one place, WhenACancellationRefundsTheWallet, because both panels asked
-        // it separately and identically and the owner's answer to E04-F10 has to land in both at once.
-        $refundsThisCancel = WhenACancellationRefundsTheWallet::refunds($order, (string) $request['order_status']);
-
-        $claimedTheStatus = false;
-
-        DB::transaction(function () use ($request, $order, $claims, $refundsThisCancel, &$claimedTheStatus): void {
-            $claimedTheStatus = $claims->claimOrderStatus(orderId: $request['id'], status: $request['order_status']);
-
-            if (!$claimedTheStatus || !$refundsThisCancel) {
-                return;
-            }
-
-            CustomerWalletWriter::record(
-                customerId: $order['customer_id'],
-                amount: WhenACancellationRefundsTheWallet::amountFor($order),
-                transactionType: 'order_refund',
-                reference: WhenACancellationRefundsTheWallet::referenceFor($order),
-                origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller),
-            );
-        });
+        // RF-04: the move to the status IS the claim on whatever that move pays for, and what a cancellation gives back to the customer's
+        // wallet is paid in the transaction that made the move. Whether this one pays, how much, once per order and with its line in the
+        // audit trail is one service for every writer of a status, because both panels carried a copy of it and the owner's answer to
+        // E04-F10 has to land in all of them at once.
+        $move = $this->cancellationRefund->claimAndPay(
+            order: $order,
+            status: $request['order_status'],
+            channel: WhenADeliveryNeedsItsMoneyFirst::VENDOR_PANEL,
+            by: LedgerActor::Seller,
+        );
         // The claim was already made here and its answer thrown away, so the loser of it carried on and paid the delivery again: the
         // courier credited twice, two `deliveryman_charge` rows against one delivery, the shop settled twice (E-12, RF-04).
-        if ($request['order_status'] == 'delivered' && !$claimedTheStatus) {
+        if ($request['order_status'] == 'delivered' && !$move->claimed) {
             return response()->json(['status' => 0, 'message' => translate('order_is_already_delivered')]);
         }
 
@@ -812,18 +807,17 @@ class OrderController extends BaseController
                     refereeId: $customer['id'],
                     beneficiaryId: $referredByUser['id'],
                     orderId: $order['id'],
-                    credit: fn () => $this->walletTransactionRepo->addWalletTransaction(
-                        user_id: $referredByUser['id'],
-                        // Asked of the one rule, whose default is this site's own figure: the stored setting, which the writer then
-                        // divides by the default currency's rate, leaving a quarter of what the shared writer leaves on a SAR store
-                        // (E-16, open financial decision 11).
-                        amount: WhatAReferralRewardPays::amountFor(
+                    credit: fn () => CustomerWalletWriter::write(
+                        customerId: $referredByUser['id'],
+                        // Asked of the one rule. This site's own figure, which that rule can still be told to keep, is a quarter of what
+                        // the shared writer leaves on a SAR store (E-16, financial decision 11).
+                        posting: WhatAReferralRewardPays::postingFor(
                             site: WhatAReferralRewardPays::VENDOR_PANEL,
                             setting: $refEarningExchangeRate,
+                            reference: 'earned_by_referral',
                         ),
-                        transactionType: 'add_fund_by_admin',
-                        reference: 'earned_by_referral',
-                        origin: LedgerOrigin::order(id: $order['id'])),
+                        origin: LedgerOrigin::order(id: $order['id']),
+                    ),
                 );
             }
         }
@@ -843,10 +837,7 @@ class OrderController extends BaseController
         OrderManager::removeOldStatusHistory(orderId: $request['id'], orderStatus: $request['order_status']);
         $transaction = $this->orderTransactionRepo->getFirstWhere(params: ['order_id' => $order['id']]);
         if (isset($transaction) && $transaction['status'] == 'disburse') {
-            return response()->json([
-                'status' => 1,
-                'message' => translate('status_change_successfully'),
-            ]);
+            return response()->json($move->answer(message: translate('status_change_successfully')));
         }
 
         if ($request['order_status'] == 'delivered' && $order['seller_id'] != null) {
@@ -859,10 +850,7 @@ class OrderController extends BaseController
                 ReferralCustomer::where('user_id', $order?->customer?->id)->update(['delivered_notify' => 1]);
             }
         }
-        return response()->json([
-            'status' => 1,
-            'message' => translate('status_change_successfully'),
-        ]);
+        return response()->json($move->answer(message: translate('status_change_successfully')));
     }
 
     public function updateAddress(Request $request, OrderAddressUpdateService $addressUpdateService): RedirectResponse

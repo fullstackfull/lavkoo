@@ -30,6 +30,7 @@ class PayoutController extends BaseController
     public function index(Request|null $request, ?string $type = null): View
     {
         $sellerId = auth('seller')->id();
+        $account = $this->ledger->balancesByCurrency($sellerId);
 
         // Offer a payout currency only when the store runs multi-currency; single-currency stores keep
         // the simple form (the payout is in the base currency).
@@ -39,8 +40,9 @@ class PayoutController extends BaseController
         }
 
         return view('vendor-views.marketplace.payouts', [
-            'balances' => $this->ledger->balances($sellerId),
-            'withdrawable' => $this->ledger->withdrawable($sellerId),
+            'account' => $account,
+            // An account of two currencies has no one amount to ask for, so its form is closed here as the seller app closes its own (K-04.2).
+            'withdrawable' => count($account) > 1 ? null : $this->ledger->withdrawable($sellerId),
             'inCoolingPeriod' => $this->payouts->isInCoolingPeriod($sellerId),
             'payoutCurrencies' => $payoutCurrencies,
             'requests' => VendorPayoutRequest::where('seller_id', $sellerId)

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
  *
  * The page itself is the point of the whole collector: nine tables could already end in a state meaning "no machine will
  * touch this again", and nothing pointed at them. What the tests below guard is that the page says so plainly and that
- * neither of its two buttons sends anything to anybody.
+ * none of its buttons sends anything to anybody.
  */
 class AdminAttentionScreenTest extends AdminSalesChannelsTestCase
 {
@@ -138,7 +138,7 @@ class AdminAttentionScreenTest extends AdminSalesChannelsTestCase
     {
         $this->aFencedReturn();
 
-        // The route constrains the action to the two that exist, so an invented one never reaches the controller.
+        // The route constrains the action to the ones that exist, so an invented one never reaches the controller.
         $this->post('/admin/sales-channels/attention/return_decisions/1/send_again', ['note' => 'go on'])->assertNotFound();
     }
 

@@ -7,16 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Seller\PosCustomerResource;
 use App\Models\Coupon;
 use App\Models\User;
-use App\Services\Coupon\CouponDiscount;
 use App\Services\Coupon\CouponFigures;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\CouponService;
+use App\Services\Pos\SellerAppTillCoupon;
 use App\Utils\Convert;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Helpers;
-use App\Utils\OrderManager;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -249,52 +247,18 @@ class CouponController extends Controller
             return response()->json(['message' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
-        $seller = $request->seller;
-        $user_id = $request->user_id;
-        if ($user_id != 0) {
-            // The one usage count (I1-14): this customer's OWN orders, one use per checkout rather than one per order row, and the
-            // redemption ledger's own figure where that is in use. The query it replaces counted by `customer_id` alone -- a guest id
-            // comes from `guest_users`' own counter and starts at 1 as the customers' does, so a stranger's guest order spent this
-            // customer's allowance -- and counted order ROWS, so one multi-vendor checkout spent three of them. Its
-            // `customer_type = 'customer'` looked like the guest filter and was not one: every writer of that column
-            // (OrderManager, OrderService, ChannelOrderMaterializer, the seller's own POS) writes that same word for a guest order too.
-            $couponLimit = OrderManager::countCouponUses(customerId: $user_id, couponCode: $request['code']);
+        $answer = SellerAppTillCoupon::atTheCounter(
+            code: $request['code'],
+            sellerId: $request->seller->id,
+            customerId: $request->user_id,
+            goodsTotal: $request->order_amount,
+        );
 
-            $coupon = Coupon::where(['code' => $request['code'], 'coupon_bearer' => 'seller'])
-                ->where('limit', '>', $couponLimit)
-                ->where('status', '=', 1)
-                ->where('expire_date', '>=', Carbon::today())
-                ->where('start_date', '<=', Carbon::today())
-                ->first();
-        } else {
-            $coupon = Coupon::where(['code' => $request->code, 'coupon_bearer' => 'seller'])
-                ->where('expire_date', '>=', Carbon::today())
-                ->where('start_date', '<=', Carbon::today())
-                ->where('status', 1)
-                ->first();
+        if ($answer->refusal !== null) {
+            return response()->json(['message' => $answer->refusal], 202);
         }
 
-        if (!$coupon || $coupon->coupon_type == 'free_delivery' || $coupon->coupon_type == 'first_order') {
-            return response()->json(['message' => translate('coupon_invalid')], 202);
-        }
-
-        if (($coupon->seller_id == '0' || $coupon->seller_id == $seller->id) && ($coupon->customer_id == '0' || $coupon->customer_id == $user_id)) {
-            if ($request->order_amount < $coupon->min_purchase) {
-                return response()->json(['message' => translate('Does_not_satisfy_minimum_purchase_amount')], 202);
-            } else {
-                $discount = CouponDiscount::of(
-                    eligibleTotal: $request->order_amount,
-                    discountType: $coupon->discount_type,
-                    figure: $coupon->discount,
-                    maximumDiscount: $coupon->max_discount,
-                );
-
-                $data = ['coupon_discount_amount' => $discount];
-
-                return response()->json($data, 200);
-            }
-        }
-        return response()->json(['message' => translate('coupon_invalid')], 202);
+        return response()->json(['coupon_discount_amount' => $answer->discount], 200);
     }
 
     public function customers(Request $request): JsonResponse

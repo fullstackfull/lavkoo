@@ -5,7 +5,10 @@
 @php
     use App\Services\SellerCenter\Status;
 
-    $money = fn ($value) => number_format((float) $value) . ' ' . ($currency ?: 'SYP');
+    /* One figure of the account in each currency it holds, side by side and never added, in the order of the codes printed under it (K-04.2). */
+    $held = fn (string $figure, bool $isADebit = false) => collect($balances ?: [$currency => []])
+        ->map(fn (array $ofOneCurrency, $code) => amountInWholeUnits($isADebit ? abs($ofOneCurrency[$figure] ?? 0) : ($ofOneCurrency[$figure] ?? 0), $code))
+        ->implode(' · ');
     $periodUrl = fn (string $key) => request()->fullUrlWithQuery(['period' => $key]);
     $compareUrl = request()->fullUrlWithQuery(['compare' => $compare ? '0' : '1']);
 
@@ -68,7 +71,8 @@
                     <x-sc.kpi :label="translate($kpi['key'])"
                               :value="($kpi['value'] === null)
                                     ? '—'
-                                    : (($kpi['rate'] ?? false) ? number_format($kpi['value'], 1) . '%' : number_format($kpi['value']))"
+                                    : (($kpi['rate'] ?? false) ? number_format($kpi['value'], 1) . '%'
+                                        : (($kpi['money'] ?? false) ? amountInWholeUnits($kpi['value'], $kpi['currency_code'] ?? null) : number_format($kpi['value'])))"
                               :unit="($kpi['money'] ?? false) && $kpi['value'] !== null ? ($kpi['currency_code'] ?? ($currency ?: 'SYP')) : null"
                               :delta="$kpi['delta']"
                               :improving="$kpi['improving']" />
@@ -79,7 +83,7 @@
                     <div class="sc-muted" style="font-size:12px;padding:0 16px 8px">
                         {{ translate($kpi['key']) }} · {{ translate($kpi['refused_because']) }} ·
                         @foreach ($kpi['by_currency'] as $earnedInCurrency)
-                            <span class="sc-num" dir="ltr">{{ number_format((float) $earnedInCurrency['revenue'], 2) }} {{ $earnedInCurrency['currency_code'] }}</span>@if (!$loop->last) · @endif
+                            <span class="sc-num" dir="ltr">{{ amountWithCode($earnedInCurrency['revenue'], $earnedInCurrency['currency_code']) }}</span>@if (!$loop->last) · @endif
                         @endforeach
                     </div>
                 @endif
@@ -179,7 +183,7 @@
                                             <td>{{ $product['name'] }}</td>
                                             <td class="sc-code sc-muted">{{ $product['sku'] }}</td>
                                             <td class="sc-cell--num">{{ number_format($product['units']) }}</td>
-                                            <td class="sc-cell--num sc-money">{{ number_format($product['revenue']) }}</td>
+                                            <td class="sc-cell--num sc-money">{{ amountInWholeUnits($product['revenue'], $topProducts['currency_code']) }}</td>
                                             <td class="sc-cell--num" @if ($product['stock'] <= 0) style="color:var(--st-critical)" @endif>
                                                 {{ number_format($product['stock']) }}
                                             </td>
@@ -200,13 +204,13 @@
                     </x-sc.card>
                 @else
                     <x-sc.card side :label="translate('payout')">
-                        <div class="sc-bignum">{{ number_format((float) $withdrawable) }}</div>
-                        <div class="sc-muted" style="font-size:11px">{{ $currency ?: 'SYP' }} · {{ translate('withdrawable_now') }}</div>
+                        <div class="sc-bignum">{{ $held('withdrawable') }}</div>
+                        <div class="sc-muted" style="font-size:11px">{{ implode(' · ', array_keys($balances)) ?: ($currency ?: 'SYP') }} · {{ translate('withdrawable_now') }}</div>
                         <div style="height:1px;background:var(--sc-line-soft);margin:10px 0"></div>
                         <div class="sc-stack--tight">
-                            <div class="sc-row"><span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('pending_clearance') }}</span><span class="sc-money">{{ number_format((float) ($balances['pending'] ?? 0)) }}</span></div>
-                            <div class="sc-row"><span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('reserved_open_payout') }}</span><span class="sc-money">{{ number_format(abs((float) ($balances['reserved'] ?? 0))) }}</span></div>
-                            <div class="sc-row"><span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('paid_out') }}</span><span class="sc-money">{{ number_format(abs((float) ($balances['paid'] ?? 0))) }}</span></div>
+                            <div class="sc-row"><span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('pending_clearance') }}</span><span class="sc-money">{{ $held('pending') }}</span></div>
+                            <div class="sc-row"><span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('reserved_open_payout') }}</span><span class="sc-money">{{ $held('reserved', isADebit: true) }}</span></div>
+                            <div class="sc-row"><span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('paid_out') }}</span><span class="sc-money">{{ $held('paid', isADebit: true) }}</span></div>
                         </div>
                         @if ($payoutUrl = \App\Services\SellerCenter\Shell::route('seller.finance.index'))
                             <x-sc.button variant="primary" block :href="$payoutUrl" class="mt-2">{{ translate('request_payout') }}</x-sc.button>

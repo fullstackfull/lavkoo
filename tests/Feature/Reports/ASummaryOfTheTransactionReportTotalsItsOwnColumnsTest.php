@@ -2,12 +2,15 @@
 
 namespace Tests\Feature\Reports;
 
+use App\Models\BusinessSetting;
+use App\Models\Currency;
 use App\Models\OrderTransaction;
 use App\Models\Shop;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsATransactionReportRow;
 use Tests\TestCase;
 
@@ -195,6 +198,90 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
             $this->rowOfTheDocument('total_seller_net_income', $transactions),
             'the document pays the vendor a different net income from the one the screen shows them',
         );
+    }
+
+    /**
+     * Who sold at the till, what the cashier typed, as what, and what it came to. The till takes a percentage of the goods after their own
+     * discounts and the coupon, which is 850 here, and stores it as it was typed: the 15 is not 15 of anybody's money.
+     *
+     * @return array<string, array{0: string, 1: float, 2: string, 3: float}>
+     */
+    public static function whatACashierTookOff(): array
+    {
+        return [
+            "a shop's sale, 20 in money" => ['seller', 20, 'amount', 20.0],
+            "a shop's sale, 15 per cent" => ['seller', 15, 'percent', 127.5],
+            "the platform's sale, 20 in money" => ['admin', 20, 'amount', 20.0],
+            "the platform's sale, 15 per cent" => ['admin', 15, 'percent', 127.5],
+        ];
+    }
+
+    /**
+     * A counter sale's discount was in no column of this report, so its goods stood at a price nobody had paid and nothing on the line said
+     * why the order came to less. Whoever sold at the till gave it away, beside the coupon of 50 that is theirs as well.
+     */
+    #[DataProvider('whatACashierTookOff')]
+    public function test_what_a_cashier_took_off_comes_off_the_goods_and_stands_against_whoever_sold(
+        string $soldBy,
+        float $typed,
+        string $kind,
+        float $tookOff,
+    ): void {
+        $transactions = $this->transactions([$this->aCounterSale($soldBy, $typed, $kind)]);
+
+        $figures = [
+            ['discounted_amount', 'total_discounted_amount', 850.0 - $tookOff],
+            ['vendor_discount', 'total_seller_discount', $soldBy === 'seller' ? 50.0 + $tookOff : 0.0],
+            ['admin_discount', 'total_admin_discount', $soldBy === 'admin' ? 50.0 + $tookOff : 0.0],
+        ];
+
+        foreach ($figures as [$column, $row, $expected]) {
+            $this->assertSame([$expected], $this->columnOfTheScreen($column, $transactions), "the screen's {$column}");
+            $this->assertSame($expected, $this->rowOfTheDocument($row, $transactions), "the document's {$row}");
+        }
+    }
+
+    /**
+     * The paper of one order is printed from the same rows by a template of its own in each panel, which adds the figures up for itself. The
+     * shop's paper is asked for by a shop, so only its own sales are printed on it.
+     */
+    #[DataProvider('whatACashierTookOff')]
+    public function test_the_paper_of_one_counter_sale_says_what_the_reports_line_of_it_says(
+        string $soldBy,
+        float $typed,
+        string $kind,
+        float $tookOff,
+    ): void {
+        $sale = $this->aCounterSale($soldBy, $typed, $kind);
+        $papers = $soldBy === 'seller'
+            ? ['admin-views.transaction.order_wise_pdf', 'vendor-views.transaction.order_wise_pdf']
+            : ['admin-views.transaction.order_wise_pdf'];
+
+        foreach ($papers as $paper) {
+            $printed = $this->thePaperOf($sale, $paper);
+
+            $this->assertSame(850.0 - $tookOff, $this->figureBeside('discounted_Amount', $printed), $paper);
+            $this->assertSame($soldBy === 'seller' ? 50.0 + $tookOff : 0.0, $this->figureBeside('vendor_Discount', $printed), $paper);
+            $this->assertSame($soldBy === 'admin' ? 50.0 + $tookOff : 0.0, $this->figureBeside('admin_Discount', $printed), $paper);
+        }
+    }
+
+    /** On every other order that column is the delivery money of a free delivery: it was never part of the goods, and its bearer is named. */
+    public function test_the_free_delivery_of_any_other_order_is_not_taken_off_its_goods(): void
+    {
+        $transactions = $this->transactions([
+            $this->aTransaction(
+                order: [
+                    'order_type' => 'default_type', 'is_shipping_free' => 1, 'free_delivery_bearer' => 'admin',
+                    'extra_discount' => 20, 'extra_discount_type' => 'free_shipping_over_order_amount',
+                ],
+                line: ['order_details_sum_price' => 1000, 'order_details_sum_discount' => 100],
+            ),
+        ]);
+
+        $this->assertSame([900.0], $this->columnOfTheScreen('discounted_amount', $transactions));
+        $this->assertSame([20.0], $this->columnOfTheScreen('admin_discount', $transactions), 'the free delivery is the platform\'s, once');
+        $this->assertSame([0.0], $this->columnOfTheScreen('vendor_discount', $transactions), 'and not the shop\'s, though the shop is who sold');
     }
 
     /** The whole rule at once, over a set holding all three shapes: every money row of the document totals its own column. */
@@ -386,6 +473,41 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
                 );
             }
         }
+    }
+
+    /** One line of 1000 with 100 off it, a coupon of 50 that whoever sold bears, and what the cashier typed. */
+    private function aCounterSale(string $soldBy, float $typed, string $kind): OrderTransaction
+    {
+        return $this->aTransaction(
+            transaction: ['seller_is' => $soldBy, 'order_details_sum_price' => 1000, 'order_details_sum_qty' => 1, 'order_details_sum_discount' => 100],
+            order: [
+                'seller_is' => $soldBy, 'order_type' => 'POS', 'extra_discount' => $typed, 'extra_discount_type' => $kind,
+                'discount_amount' => 50, 'discount_type' => 'coupon_discount', 'coupon_discount_bearer' => $soldBy === 'seller' ? 'seller' : 'inhouse',
+            ],
+            line: ['price' => 1000, 'qty' => 1, 'discount' => 100, 'order_details_sum_price' => 1000, 'order_details_sum_discount' => 100],
+            coupon: ['coupon_type' => 'discount_on_purchase'],
+        );
+    }
+
+    /** The paper asks for the platform's decimals and currency as well, so those are seeded the way the in-house shop is: without a table. */
+    private function thePaperOf(OrderTransaction $sale, string $paper): string
+    {
+        $riyal = (new Currency())->forceFill(['id' => 1, 'code' => 'SAR', 'symbol' => 'SAR']);
+        $settings = collect(['decimal_point_settings' => 2, 'system_default_currency' => $riyal->id])
+            ->map(fn (int $value, string $type): BusinessSetting => (new BusinessSetting())->forceFill(['type' => $type, 'value' => $value]));
+        Cache::put(CACHE_BUSINESS_SETTINGS_TABLE, $settings, CACHE_FOR_3_HOURS);
+        session(['system_default_currency_info' => $riyal]);
+
+        return view($paper, ['transaction' => $sale, 'company_phone' => '', 'company_email' => '', 'company_name' => ''])->render();
+    }
+
+    /** The figure in the cell after the one that holds this label. */
+    private function figureBeside(string $label, string $printed): float
+    {
+        $theCellAfterIt = '/>\s*' . preg_quote(translate($label), '/') . '\s*<\/td>\s*<td[^>]*>\s*([\d,.]+)SAR/u';
+        $this->assertSame(1, preg_match($theCellAfterIt, $printed, $found), "nothing is printed beside {$label}");
+
+        return (float) str_replace(',', '', $found[1]);
     }
 
     /** @param array<int, OrderTransaction> $transactions */

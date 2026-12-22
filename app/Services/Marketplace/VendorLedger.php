@@ -29,6 +29,10 @@ use Illuminate\Support\Facades\Schema;
  */
 class VendorLedger
 {
+    public function __construct(private readonly SellerMoney $money)
+    {
+    }
+
     /**
      * Append one entry and return it. Idempotent on (seller, type, reference): calling it twice for
      * the same order line credits once, which is what makes it safe inside a retried transaction or
@@ -55,9 +59,9 @@ class VendorLedger
             return null;
         }
 
-        $credit = round(max(0, $credit), 4);
-        $debit = round(max(0, $debit), 4);
         $currency ??= $this->baseCurrency();
+        $credit = $this->money->kept(amount: max(0, $credit), currency: $currency);
+        $debit = $this->money->kept(amount: max(0, $debit), currency: $currency);
         $chain = $this->chain(sellerId: $sellerId, sellerIs: $sellerIs, legalEntityId: $legalEntityId, currency: $currency);
 
         return DB::transaction(function () use (
@@ -417,6 +421,20 @@ class VendorLedger
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /**
+     * The one currency a seller's entries are all in, or null when there is no one answer: the ledger holds none of theirs, holds two, or names none in a
+     * store that has no currency of its own.
+     *
+     * A payout draws on the account and has no order to say what its money is, so it asks here. It was written in the store's own currency whatever the
+     * account held: a shop that sells only in Kuwait took its dinars out in riyals, and its statement, which adds no two currencies, lost its totals.
+     */
+    public function currencyOfSeller(int|string $sellerId, string $sellerIs = 'seller'): ?string
+    {
+        $currencies = array_keys($this->balancesByCurrency(sellerId: $sellerId, sellerIs: $sellerIs));
+
+        return count($currencies) === 1 && $currencies[0] !== '' ? (string) $currencies[0] : null;
     }
 
     /**

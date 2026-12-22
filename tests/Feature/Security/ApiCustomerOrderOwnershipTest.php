@@ -60,6 +60,7 @@ class ApiCustomerOrderOwnershipTest extends ApiAddressTestCase
             'track' => ['get', '/api/v1/order/track', ['order_id' => 'order']],
             'get order by id' => ['get', '/api/v1/customer/order/get-order-by-id', ['order_id' => 'order']],
             'invoice' => ['get', '/api/v1/customer/order/generate-invoice', ['order_id' => 'order']],
+            'parcels' => ['get', '/api/v1/customer/order/fulfillments', ['order_id' => 'order']],
         ];
     }
 

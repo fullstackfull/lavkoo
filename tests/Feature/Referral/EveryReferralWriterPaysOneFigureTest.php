@@ -2,8 +2,12 @@
 
 namespace Tests\Feature\Referral;
 
+use App\Services\Customer\HowAStoredFigureReachesTheWallet;
+use App\Services\Customer\WalletMinorUnit;
 use App\Services\Referral\WhatAReferralRewardPays;
 use App\Utils\OrderManager;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsReferralRewardWorld;
 use Tests\TestCase;
 
@@ -17,15 +21,14 @@ use Tests\TestCase;
  * setting. The fourth is the courier's app, whose inline credit the shared writer beats to the grant row in the same request, so
  * the courier already pays 10.00 and the reading moves nothing there; that is measured below and not left to be inferred.
  *
- * Which of the two is right is a question about the unit a wallet credit is stored in, which is E-16's and the owner's
- * (docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 11), so both readings live in
- * {@see \App\Services\Referral\WhatAReferralRewardPays} and the default is the split exactly as it runs. These cases measure both:
- * the default to the halalah, so that adopting the reading is visible as a change rather than as a fix nobody noticed, and the
- * adopted reading, so that the owner's answer is one setting rather than four edits.
+ * Both readings live in {@see \App\Services\Referral\WhatAReferralRewardPays}, and since section 11 of
+ * docs/gcc/OPEN-FINANCIAL-DECISIONS.md was decided the shared writer's one figure is the default. These cases measure both, because the
+ * split is still one setting away and what it pays is worth knowing before anybody goes back to it.
  *
  * The figures are read back from the LEDGER ROW and the user row, not from the amount a site hands the writer, because the
- * disagreement is only visible after the writer's own conversion. On a single-currency store the rate is 1 and the two readings
- * agree, which is asserted rather than assumed and is why no shipped installation moves.
+ * disagreement is only visible after the writer's own conversion. On a single-currency store the rate is 1 and the two readings agree
+ * on every reward the decimals it shows can hold; one finer than them is where the shared writer's figure loses something and the raw
+ * setting does not, and that is what the last cases are about: what a second setting, of the wallet's own (e:397), does to each site.
  */
 class EveryReferralWriterPaysOneFigureTest extends TestCase
 {
@@ -101,7 +104,7 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
      * quarter of the figure the admin screen's own label promises. A case about the split says so in its first line; a case that
      * configures nothing is about what ships.
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('theThreeSitesThatDivideTheSettingAgain')]
+    #[DataProvider('theThreeSitesThatDivideTheSettingAgain')]
     public function test_put_back_the_split_a_site_that_hands_the_writer_the_stored_figure_leaves_a_quarter_of_it(string $deliver): void
     {
         config()->set(WhatAReferralRewardPays::SETTING, WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY);
@@ -121,7 +124,7 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
         );
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('theThreeSitesThatDivideTheSettingAgain')]
+    #[DataProvider('theThreeSitesThatDivideTheSettingAgain')]
     public function test_the_adopted_reading_pays_the_shared_writers_figure_at_every_site(string $deliver): void
     {
         config()->set(WhatAReferralRewardPays::SETTING, WhatAReferralRewardPays::ONE_FIGURE_FOR_EVERY_WRITER);
@@ -155,7 +158,7 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
      * the figure is the shared writer's under BOTH readings, and the reading moves nothing there -- which is the measurement, and the
      * reason the provider above has three entries and not four.
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('bothReadings')]
+    #[DataProvider('bothReadings')]
     public function test_the_couriers_delivery_already_pays_the_shared_writers_figure_under_either_reading(string $reading): void
     {
         config()->set(WhatAReferralRewardPays::SETTING, $reading);
@@ -186,12 +189,11 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
      *
      * The rule is mechanical and not a list of files: every mention of the reference `earned_by_referral` under `app` whose
      * surrounding call credits a wallet must name the reader. A mention that credits nothing is a wallet statement's own filter
-     * (`UserWalletController`, both versions) and is skipped by that test, not by being named here. Measured on 2026-12-13: five
-     * credits in four files, which are the five sites of the class docblock's table. Two of the five pass their reference as a
-     * named argument on a line of its own, which is why the window and not the line is what is read, and the five reach the one
-     * locked writer (`CustomerWalletWriter`) through THREE entry points -- `CustomerManager::create_wallet_transaction`,
-     * `OrderManager::createWalletTransaction` and `WalletTransactionRepository::addWalletTransaction` -- which is why the credit
-     * is recognised by the shape of the name and not by a list of three.
+     * (`UserWalletController`, both versions) and is skipped by that test, not by being named here. Five credits in four files,
+     * which are the five sites of the class docblock's table. Each passes its reference as a named argument on a line of its own,
+     * which is why the window and not the line is what is read. All five hand the one locked writer (`CustomerWalletWriter`) the
+     * posting itself; the names the shared write is still called by are recognised too, by their shape, so that a sixth site which
+     * reached the ledger through one of them would be seen.
      */
     public function test_every_referral_credit_in_the_tree_asks_what_the_reward_pays(): void
     {
@@ -206,7 +208,7 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
 
             $window = $this->linesAround(file: $file, line: (int) $line, either_side: 12);
 
-            if (preg_match('/\w*[Ww]allet_?[Tt]ransaction\(/', $window) === 1) {
+            if (preg_match('/\w*[Ww]allet_?[Tt]ransaction\(|CustomerWalletWriter::\w+\(/', $window) === 1) {
                 $credits[$file . ':' . $line] = $window;
             }
         }
@@ -216,7 +218,7 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
 
         foreach ($credits as $where => $window) {
             $this->assertStringContainsString(
-                'WhatAReferralRewardPays::amountFor',
+                'WhatAReferralRewardPays::postingFor',
                 $window,
                 $where . ' credits a referral reward and decides its own figure instead of asking the reader',
             );
@@ -233,10 +235,10 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
     }
 
     /**
-     * The whole reason no shipped installation moves when the owner answers: on a single-currency store the rate is 1, so the
-     * multiplication the shared writer does and the one the reading would add are both the identity.
+     * Why no reward of whole riyals or halalas moved when that was decided: on a single-currency store the rate is 1, so the
+     * multiplication the shared writer does and the one the reading would add are both the identity for a figure its decimals can hold.
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('theThreeSitesThatDivideTheSettingAgain')]
+    #[DataProvider('theThreeSitesThatDivideTheSettingAgain')]
     public function test_the_two_readings_agree_on_a_single_currency_store(string $deliver): void
     {
         $this->makeOrder(id: 100, attributes: $this->undeliveredVendorOrder());
@@ -249,9 +251,121 @@ class EveryReferralWriterPaysOneFigureTest extends TestCase
 
         $this->assertEqualsWithDelta(
             $underTheDefault,
-            (float) WhatAReferralRewardPays::amountFor(site: WhatAReferralRewardPays::VENDOR_PANEL, setting: self::THE_SETTING_ITSELF),
+            WhatAReferralRewardPays::postingFor(
+                site: WhatAReferralRewardPays::VENDOR_PANEL,
+                setting: self::THE_SETTING_ITSELF,
+                reference: 'earned_by_referral',
+            )->credit,
             0.000001,
             'a single-currency store has a rate of 1, so adopting the reading must move no figure at all',
         );
+    }
+
+    // ---------------------------------------------------------------- the wallet's own setting (e:396, e:397)
+
+    /** A reward finer than the two decimals both stores show: the only kind the pair of conversions leaves a trace on. */
+    private const FINER_THAN_SHOWN = 33.3355;
+
+    /** What the floor at two decimals leaves of that reward in each store, and what the bare division makes of it. */
+    private const THROUGH_THE_PAIR = ['riyals' => 125.00 / self::SAR_PER_USD, 'one currency' => 33.33];
+
+    private const DIVIDED = ['riyals' => self::FINER_THAN_SHOWN / self::SAR_PER_USD, 'one currency' => self::FINER_THAN_SHOWN];
+
+    /**
+     * Every site, under both settings, in both kinds of store.
+     *
+     * The split outranks the wallet's setting at the three sites that hand over the raw setting: nothing there was multiplied, so there is
+     * no pair to drop, and leaving the division out would turn 8.89 into 33.34 behind the back of the setting that says 8.89.
+     *
+     * @return iterable<string, array{string, string, string, string, float}>
+     */
+    public static function everySiteUnderBothSettings(): iterable
+    {
+        $sites = ['the shared writer' => 'deliveredAlready', "the courier's app" => 'deliverThroughDeliveryManApp']
+            + array_map(static fn (array $site): string => $site[0], self::theThreeSitesThatDivideTheSettingAgain());
+        $handOverTheRawSetting = array_column(self::theThreeSitesThatDivideTheSettingAgain(), 0);
+
+        foreach ($sites as $name => $deliver) {
+            foreach (self::bothReadings() as $rewardName => [$reward]) {
+                foreach (self::everyWalletReading() as $walletName => [$wallet, $asStored]) {
+                    foreach (array_keys(self::THROUGH_THE_PAIR) as $store) {
+                        $isRaw = $reward === WhatAReferralRewardPays::AS_EACH_WRITER_DOES_TODAY && in_array($deliver, $handOverTheRawSetting, true);
+                        $paid = $isRaw ? self::DIVIDED[$store] : ($asStored ? self::FINER_THAN_SHOWN : self::THROUGH_THE_PAIR[$store]);
+
+                        yield "{$name}, {$rewardName}, {$walletName}, {$store}" => [$deliver, $reward, $wallet, $store, $paid];
+                    }
+                }
+            }
+        }
+    }
+
+    /** @return array<string, array{string, bool}> each reading of the wallet's setting, and whether a reward goes in as stored under it */
+    private static function everyWalletReading(): array
+    {
+        return [
+            'as each path does today' => [HowAStoredFigureReachesTheWallet::AS_EACH_PATH_DOES_TODAY, false],
+            'the order edits as stored' => [HowAStoredFigureReachesTheWallet::ORDER_EDITS_AS_STORED, false],
+            'every path as stored' => [HowAStoredFigureReachesTheWallet::EVERY_PATH_AS_STORED, true],
+        ];
+    }
+
+    #[DataProvider('everySiteUnderBothSettings')]
+    public function test_each_site_pays_what_the_two_settings_say_together(
+        string $deliver,
+        string $reward,
+        string $wallet,
+        string $store,
+        float $paid,
+    ): void {
+        config([WhatAReferralRewardPays::SETTING => $reward, HowAStoredFigureReachesTheWallet::SETTING => $wallet]);
+        $this->openTheStore($store);
+
+        $this->{$deliver}(100);
+
+        $this->assertTheReferrerWasPaid($paid);
+    }
+
+    /** In whole coins the reward is its own rounding, 33.34, and no longer the rounding of what the floor left of it. */
+    public function test_a_reward_is_counted_in_the_smallest_coin_where_that_switch_is_on(): void
+    {
+        config([
+            HowAStoredFigureReachesTheWallet::SETTING => HowAStoredFigureReachesTheWallet::EVERY_PATH_AS_STORED,
+            WalletMinorUnit::CREDITS_SWITCH => true,
+        ]);
+        $this->openTheStore('riyals');
+
+        $this->deliverThroughVendorPanel(100);
+
+        $this->assertTheReferrerWasPaid(33.34);
+    }
+
+    /** The store, the reward its operator typed, and the referred customer's first order, ready for whichever site delivers it. */
+    private function openTheStore(string $store): void
+    {
+        if ($store === 'riyals') {
+            $this->useMultiCurrencyWithSarDefault();
+        }
+        $this->setSetting(type: 'ref_earning_exchange_rate', value: (string) self::FINER_THAN_SHOWN);
+        $this->makeOrder(id: 100, attributes: ['delivery_man_id' => self::DELIVERY_MAN_ID] + $this->undeliveredVendorOrder());
+    }
+
+    /** The shared writer on its own, asked about an order that is delivered already. */
+    private function deliveredAlready(int $orderId): void
+    {
+        DB::table('orders')->where('id', $orderId)->update(['order_status' => 'delivered', 'payment_status' => 'paid']);
+
+        OrderManager::generateReferBonusForFirstOrder(orderId: $orderId);
+    }
+
+    private function assertTheReferrerWasPaid(float $paid): void
+    {
+        $row = $this->referralRows(userId: null)->sole();
+
+        $this->assertSame(self::REFERRER_ID, (int) $row->user_id);
+        $this->assertEqualsWithDelta($paid, (float) $row->credit, 0.000000001, 'what the ledger row credits');
+        $this->assertSame([0.0, 0.0], [(float) $row->debit, (float) $row->admin_bonus]);
+        $this->assertEqualsWithDelta($paid, (float) $row->balance, 0.000000001, 'what the ledger row says the wallet holds');
+        $this->assertEqualsWithDelta($paid, $this->walletBalance(self::REFERRER_ID), 0.000000001, 'and what it holds');
+        $this->assertSame((int) $row->id, (int) DB::table('referral_reward_grants')->sole()->wallet_transaction_id, 'and the grant names that row');
     }
 }

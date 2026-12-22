@@ -5,6 +5,12 @@ namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\PaymentAttemptReference;
+use App\Services\Payments\PaymentGatewayCatalog;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -21,13 +27,16 @@ class PaytmController extends Controller
 {
     use Processor;
 
+    /** The key this shop stores Paytm's settings and its payments under. */
+    private const GATEWAY = 'paytm';
+
     private PaymentRequest $payment;
     private $user;
     private mixed $config_values = null;
 
     public function __construct(PaymentRequest $payment, User $user)
     {
-        $config = $this->payment_config('paytm', 'payment_config');
+        $config = $this->payment_config(self::GATEWAY, 'payment_config');
         if (!is_null($config) && $config->mode == 'live') {
             $this->config_values = json_decode($config->live_values);
         } elseif (!is_null($config) && $config->mode == 'test') {
@@ -147,13 +156,7 @@ class PaytmController extends Controller
         $website_hash = hash("sha256", $finalString);
         $website_hash .= $salt;
 
-        $validFlag = "FALSE";
-        if ($website_hash == $paytm_hash) {
-            $validFlag = "TRUE";
-        } else {
-            $validFlag = "FALSE";
-        }
-        return $validFlag;
+        return hash_equals($website_hash, (string) $paytm_hash) ? "TRUE" : "FALSE";
     }
 
     function verifychecksum_eFromStr($str, $key, $checksumvalue): string
@@ -343,7 +346,7 @@ class PaytmController extends Controller
     }
 
     //payment functions
-    public function payment(Request $request): View|Factory|JsonResponse|Application
+    public function payment(Request $request): View|Factory|JsonResponse|Redirector|RedirectResponse|Application
     {
         $validator = Validator::make($request->all(), [
             'payment_id' => 'required|uuid'
@@ -357,14 +360,18 @@ class PaytmController extends Controller
         if (!isset($data)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
+        if (!app(PaymentGatewayCatalog::class)->declaresCurrency(gateway: self::GATEWAY, currencyCode: (string) $data->currency_code)) {
+            // Paytm is told a figure and no currency, and takes it in rupees. Money taken for a payment in any other currency could not be settled.
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
+        }
         $payer = json_decode($data['payer_information']);
 
         $paramList = array();
-        $ORDER_ID = time();
+        $ORDER_ID = PaymentAttemptReference::for(payment: $data);
         $CUST_ID = $data['payer_id'];
         $INDUSTRY_TYPE_ID = $request["INDUSTRY_TYPE_ID"];
         $CHANNEL_ID = $request["CHANNEL_ID"];
-        $TXN_AMOUNT = round($data->payment_amount, 2);
+        $TXN_AMOUNT = CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $data->currency_code);
 
         // Create an array having all required parameters for creating checksum.
         $paramList["MID"] = Config::get('paytm_config.PAYTM_MERCHANT_MID');
@@ -387,35 +394,45 @@ class PaytmController extends Controller
         return view('payment.paytm', compact('checkSum', 'paramList'));
     }
 
+    /** Where Paytm sends the customer, and its own notification, once the payment is over. */
     public function callback(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
-        $paramList = $_POST;
-        $paytmChecksum = isset($_POST["CHECKSUMHASH"]) ? $_POST["CHECKSUMHASH"] : ""; //Sent by Paytm pg
-
-        //Verify all parameters received from Paytm pg to your application. Like MID received from paytm pg is same as your application’s MID, TXN_AMOUNT and ORDER_ID are same as what was sent by you to Paytm PG for initiating transaction etc.
-        $isValidChecksum = $this->verifychecksum_e($paramList, Config::get('paytm_config.PAYTM_MERCHANT_KEY'), $paytmChecksum); //will return TRUE or FALSE string.
-
-        if ($isValidChecksum == "TRUE") {
-            if ($request["STATUS"] == "TXN_SUCCESS") {
-
-                $this->payment::where(['id' => $request['payment_id']])->update([
-                    'payment_method' => 'paytm',
-                    'is_paid' => 1,
-                    'transaction_id' => $request['TXNID'],
-                ]);
-
-                $data = $this->payment::where(['id' => $request['payment_id']])->first();
-
-                if (isset($data) && function_exists($data->success_hook)) {
-                    call_user_func($data->success_hook, $data);
-                }
-                return $this->payment_response($data,'success');
-            }
+        $payment = $this->payment::where(['id' => $request['payment_id']])->first();
+        if ($payment === null) {
+            return redirect()->route('payment-fail');
         }
-        $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
-        if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-            call_user_func($payment_data->failure_hook, $payment_data);
+
+        $state = $this->stateOf(signed: $this->signedFieldsOf(posted: GatewayAnswer::sentIn(request: $request)));
+
+        return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
+    }
+
+    /**
+     * What Paytm signed: which payment, what became of it, and how much it took of which currency. Its third word, PENDING, decides nothing yet.
+     *
+     * A refusal carries no money to tell one payment from another by, so it is one only of the payment it names.
+     */
+    private function stateOf(GatewayAnswer $signed): GatewayTransactionState
+    {
+        $status = $signed->text('STATUS');
+        $paymentId = PaymentAttemptReference::paymentIdIn(reference: $signed->text('ORDERID'));
+
+        if ($status === 'TXN_SUCCESS') {
+            return $signed->paidInWholeUnits(reference: 'TXNID', amount: 'TXNAMOUNT', currency: 'CURRENCY', merchantReference: $paymentId);
         }
-        return $this->payment_response($payment_data,'fail');
+
+        return $status === 'TXN_FAILURE' && $paymentId !== ''
+            ? GatewayTransactionState::refused(reference: $signed->text('TXNID'), merchantReference: $paymentId)
+            : GatewayTransactionState::unknown();
+    }
+
+    /** The fields of a post under Paytm's checksum, and none of them where it does not hold or this shop has no key to check it with. */
+    private function signedFieldsOf(GatewayAnswer $posted): GatewayAnswer
+    {
+        $merchantKey = (string) Config::get('paytm_config.PAYTM_MERCHANT_KEY');
+        $isSigned = $merchantKey !== ''
+            && $this->verifychecksum_e($posted->signedValues(), $merchantKey, $posted->text('CHECKSUMHASH')) === 'TRUE';
+
+        return GatewayAnswer::of(decoded: $isSigned ? $posted->signedValues() : null);
     }
 }

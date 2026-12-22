@@ -103,7 +103,7 @@
                             {{translate($refund_transaction->paid_by)}}
                         </td>
                         <td class="k-table__num">
-                            <span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refund_transaction->amount), currencyCode: getCurrencyCode())}}</span>
+                            <span class="k-num">{{orderMoney(order: $refund_transaction, amount: $refund_transaction->amount)}}</span>
                         </td>
                         <td>
                             {{ $refund_transaction->transaction_type == 'Refund' ? translate('refunded') : str_replace('_',' ',$refund_transaction->transaction_type)}}

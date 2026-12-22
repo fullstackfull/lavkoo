@@ -4,6 +4,7 @@ namespace Tests\Feature\Queue;
 
 use App\Console\ScheduleDefinition;
 use App\Services\Monitoring\Collectors\SchedulerCollector;
+use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
@@ -64,10 +65,10 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
     private const A_RECORDED_GAP = 'a recorded gap';
 
     /**
-     * The three entries `ScheduleDefinition` registers only while a switch is on, both of which ship OFF. They are the difference between
-     * the 42 entries a default install runs and the 45 the criterion counted.
+     * The four entries `ScheduleDefinition` registers only while a switch is on, every one of which ships OFF. The first three are the
+     * difference between the 42 entries a default install ran and the 45 the criterion counted; the fourth came with D2-09.
      */
-    private const CONDITIONAL_ENTRIES = ['costs:refresh --days=3', 'costs:accrue-storage', 'myfatoorah:reconcile'];
+    private const CONDITIONAL_ENTRIES = ['costs:refresh --days=3', 'costs:accrue-storage', 'myfatoorah:reconcile', 'payments:reconcile-bnpl'];
 
     /** @var array<string, array{market: string, reason: string}> keyed by the task name the monitoring page shows */
     private const WHERE_ITS_MARKET_COMES_FROM = [
@@ -207,6 +208,10 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
             'market' => self::THE_RECORDS_IT_SWEEPS,
             'reason' => 'Asks MyFatoorah about every payment attempt still in flight and settles the ones that turn out to be paid, through the SAME success hook a webhook uses — and that hook is wrapped in PaymentStorefront::within, which puts back the market the payment was started in and restores what the process held afterwards. So a recovered Kuwaiti payment builds a Kuwaiti order even though the sweep is bound to no market. Ships off: MYFATOORAH_ENABLED and MYFATOORAH_SCHEDULE_ENABLED are both needed to register it.',
         ],
+        'payments:reconcile-bnpl' => [
+            'market' => self::THE_RECORDS_IT_SWEEPS,
+            'reason' => 'Asks buy-now-pay-later providers about payments and operations that were sent and never answered, each through the merchant account its own payment is stamped with, and builds the order a confirmed promise is owed through the SAME success hook every gateway uses — wrapped in PaymentStorefront::within, so the order is built in the market the payment was started in. Ships off: GCC_BNPL_MODE is what registers it.',
+        ],
         'scheduler-heartbeat' => [
             'market' => self::THE_DATA_HAS_NO_MARKET,
             'reason' => 'Writes the last scheduler run time into business_settings so the dashboard can warn when the server cron has stopped firing. One cron drives one scheduler for the whole deployment, so there is exactly one such fact; six per-market heartbeats would be six readings of the same cron.',
@@ -270,6 +275,7 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
         'cart:remind-abandoned' => [\App\Services\Retention\AbandonedCartService::class, 'withoutStoppedStorefronts'],
         'cart:remind-abandoned --stage=2' => [\App\Services\Retention\AbandonedCartService::class, 'withoutStoppedStorefronts'],
         'myfatoorah:reconcile' => ['app/Utils/module-helper.php', 'PaymentStorefront::within('],
+        'payments:reconcile-bnpl' => ['app/Utils/module-helper.php', 'PaymentStorefront::within('],
         'commerce:campaigns-tick' => [\App\Services\Commerce\CampaignResolver::class, 'cacheKeysForEveryStorefront'],
         'theme:publish-due' => [\App\Console\Commands\ThemePublishDue::class, 'keepsThemesByStorefront'],
         'search:reindex-products' => [\App\Services\Search\ProductSearchService::class, 'StorefrontCatalog::restrictProductIds'],
@@ -299,25 +305,25 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
     }
 
     /**
-     * The whole set INCLUDING three entries that two switches keep out of a default install, and the set a default install registers. Both
+     * The whole set INCLUDING four entries that three switches keep out of a default install, and the set a default install registers. Both
      * numbers are pinned, because reporting the schedule as its larger number describes a deployment nobody has.
      *
-     * 42 and 45 when this was written; 45 and 48 since H2-04 added `odoo:enqueue`, `odoo:drain` and `odoo:reconcile`. Those three are
-     * registered UNCONDITIONALLY and ask their own switches when they run -- the way `channels:sync` and every other channel entry does, and
+     * 42 and 45 when this was written; 45 and 48 since H2-04 added `odoo:enqueue`, `odoo:drain` and `odoo:reconcile`; 45 and 49 since D2-09
+     * added `payments:reconcile-bnpl` behind its own switch. The three of H2-04 are registered UNCONDITIONALLY and ask their own switches when they run -- the way `channels:sync` and every other channel entry does, and
      * unlike the two cost entries -- so each of them says which switch stopped it instead of being invisible on the monitoring page.
      */
-    public function test_the_schedule_is_45_entries_as_shipped_and_48_with_its_three_conditional_entries_on(): void
+    public function test_the_schedule_is_45_entries_as_shipped_and_49_with_its_four_conditional_entries_on(): void
     {
         $this->assertCount(45, $this->scheduledTaskNames(), 'the entries a default install registers');
 
         $this->switchOnTheConditionalEntries();
         $withSwitchesOn = $this->scheduledTaskNames();
 
-        $this->assertCount(48, $withSwitchesOn, 'the whole set');
+        $this->assertCount(49, $withSwitchesOn, 'the whole set');
         $this->assertSame(
             self::CONDITIONAL_ENTRIES,
             array_values(array_diff($withSwitchesOn, $this->scheduledTaskNamesWithTheSwitchesAsShipped())),
-            'exactly these three entries are registered only while a switch is on',
+            'exactly these four entries are registered only while a switch is on',
         );
     }
 
@@ -542,12 +548,13 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
             'operational_costs.schedule_enabled' => true,
             'myfatoorah.enabled' => true,
             'myfatoorah.schedule_enabled' => true,
+            'gcc.payments.bnpl.mode' => BnplMode::PREPARED,
         ]);
     }
 
     private function scheduledTaskNamesWithTheSwitchesAsShipped(): array
     {
-        config(['operational_costs.enabled' => false, 'myfatoorah.enabled' => false]);
+        config(['operational_costs.enabled' => false, 'myfatoorah.enabled' => false, 'gcc.payments.bnpl.mode' => BnplMode::OFF]);
 
         return $this->scheduledTaskNames();
     }

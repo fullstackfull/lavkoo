@@ -73,7 +73,7 @@
                         {{ $order->customer ? trim($order->customer->f_name . ' ' . $order->customer->l_name) : translate('walk_in_customer') }}
                     </x-sc.td>
                     <x-sc.td num drop="md">{{ $order->orderDetails->count() }}</x-sc.td>
-                    <x-sc.td num><span class="sc-money">{{ number_format((float) $order->order_amount) }}</span></x-sc.td>
+                    <x-sc.td num><span class="sc-money">{{ amountInWholeUnits($order->order_amount, $order->currency_code) }}</span></x-sc.td>
                     <x-sc.td drop="lg">
                         <x-sc.badge :status="$isCod ? 'cod' : 'card'" :label="$isCod ? translate('cod') : translate('card')" />
                     </x-sc.td>
@@ -97,7 +97,7 @@
                 @foreach ($orders as $order)
                     @php($sla = $list->slaFor($order))
                     <x-sc.entity-card :title="'#' . $order->id" :href="route('seller.orders.show', $order->id)"
-                                      :figure="number_format((float) $order->order_amount)"
+                                      :figure="amountInWholeUnits($order->order_amount, $order->currency_code)"
                                       :meta="\App\Services\SellerCenter\Copy::line('n_items_payment', [
                                           'count' => $order->orderDetails->count(),
                                           'payment' => ($order->payment_method ?? '') === 'cash_on_delivery' ? translate('cod') : translate('card'),

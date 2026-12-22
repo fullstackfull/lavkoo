@@ -85,7 +85,8 @@ final class OrderCustomsQuote
      * crossing the border, not on what it cost to get it there or on another country's VAT. So the lines are read and the discount comes
      * off, because what was actually paid for the goods is their value.
      *
-     * The checkout quotes the same figure over the basket before payment, so the two agree.
+     * The checkout quotes the same figure over the basket before payment, so the two agree. A basket holds the discount of one unit and an order line
+     * holds the discount of all its units, which is why the two are not written alike.
      */
     private static function goodsValueOf(int|string $orderId): float
     {
@@ -97,7 +98,7 @@ final class OrderCustomsQuote
         $value = 0.0;
 
         foreach ($lines as $line) {
-            $value += ((float) $line->price - (float) $line->discount) * (int) $line->qty;
+            $value += (float) $line->price * (int) $line->qty - (float) $line->discount;
         }
 
         return round(max($value, 0.0), 3);

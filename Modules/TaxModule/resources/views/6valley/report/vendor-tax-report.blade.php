@@ -85,7 +85,7 @@
                                 </h4>
                             </div>
                             <span class="overflow-wrap-anywhere fw-bold text-success h2 mb-0">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalOrderAmount), currencyCode: getCurrencyCode()) }}
+                                {{ $reportMoney->printed(figures: $totalOrderAmount) }}
                             </span>
                         </div>
                     </div>
@@ -100,7 +100,7 @@
                                 </h4>
                             </div>
                             <span class="overflow-wrap-anywhere fw-bold text-warning h2 mb-0">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalTax), currencyCode: getCurrencyCode()) }}
+                                {{ $reportMoney->printed(figures: $totalTax) }}
                             </span>
                         </div>
                     </div>
@@ -205,7 +205,7 @@
                                         {{ count($shopTaxItem) }}
                                     </td>
                                     <td>
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $shopTaxItem->sum('order_amount')), currencyCode: getCurrencyCode()) }}
+                                        {{ $reportMoney->printed(figures: $reportMoney->totalOf(transactions: $shopTaxItem, column: 'order_amount')) }}
                                     </td>
 
                                     <td>
@@ -215,7 +215,7 @@
                                                 <tbody>
                                                     <tr>
                                                         <td>{{ translate('Total') }}</td>
-                                                        <td><span class="px-2">:</span>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $shopTaxItem?->sum('tax') ?? 0), currencyCode: getCurrencyCode()) }}</td>
+                                                        <td><span class="px-2">:</span>{{ $reportMoney->printed(figures: $reportMoney->totalOf(transactions: $shopTaxItem, column: 'tax')) }}</td>
                                                     </tr>
 
                                                     @foreach($shopTaxItem?->pluck('orderTaxes')->flatten()->groupBy('tax_on')->sortKeys() as $orderTaxItemKey => $orderTaxItem)
@@ -231,7 +231,7 @@
                                                                 <td class=" fs-12 text-body">{{ ucwords($taxItemKey) }}</td>
                                                                 <td class=" fs-12 text-body">
                                                                     <span class="px-2">:</span>
-                                                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTax->sum('tax_amount')), currencyCode: getCurrencyCode()) }}
+                                                                    {{ $reportMoney->printed(figures: $reportMoney->totalOfTaxes(orderTaxes: $orderTax, transactions: $shopTaxItem)) }}
                                                                 </td>
                                                             </tr>
                                                         @endforeach

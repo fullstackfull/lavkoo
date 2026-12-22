@@ -344,6 +344,11 @@ class OrderStorefrontSnapshotTest extends TestCase
         sort($naming);
 
         $this->assertSame([
+            // READS the rate off each TRANSACTION, or off its order where the transaction records none, as half of the key a figure of the tax
+            // reports is taken by: a total or a taxable base over many orders is one figure per currency, and the tax rate is applied to each
+            // of them. The value stays beside the amount as the figure's pseudo-order, which is what `orderMoney()` prints it through. Writes
+            // nothing and touches no column.
+            'Modules/TaxModule/app/Services/TaxReportMoney.php',
             // Reads the rate as part of the KEY that keeps one vendor's earnings in one currency apart from the same vendor's in another:
             // the eight tables of the vendor earning report are joined by a string, so the rate is normalised into it rather than compared
             // as a float. Also carries it onto the formatted row so the screen and the Excel export can print each line in its own money.
@@ -358,10 +363,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // entry came out because this test failed on it: the list is only a guarantee while a name that leaves it fails here too.
             // Reads the order's rate to decide whether the row's stored amount can be shown in the order's own currency; writes nothing.
             'app/Models/RefundTransaction.php',
-            // READS the rate off each ORDER, as half of the key a per-currency block of the two EXPENSE summary documents is grouped by
-            // -- the expense half of owner-register decision §3.7, whose order half is `TransectionReportPdfService` below and which groups
-            // by the same key for the same reason: one currency recorded at two rates prints in two currencies, so the two are two blocks
-            // and are not added together. The value travels on to the view as the block's pseudo-order. Writes nothing and touches no column.
+            // CARRIES the rate of each per-currency block of the two EXPENSE summary documents on to the view, as the block's pseudo-order --
+            // the expense half of owner-register decision §3.7, whose order half is `TransectionReportPdfService` below. Which block an order
+            // belongs in is `TotalsInCurrencyBlocks`'s to say, listed further down. Writes nothing and touches no column.
             'app/Services/Admin/Reports/ExpenseReportService.php',
             // Names the rate in the docblock that records WHY a single converted total cannot be built: every order's rate is one by
             // construction, so the platform holds no rate between two markets' money to convert with. Reads no column and writes none --
@@ -371,10 +375,8 @@ class OrderStorefrontSnapshotTest extends TestCase
             // currency the settled order recorded rather than converted at today's rate (D1-06). Copied from the order already on the
             // relation, so it costs no query, and written nowhere.
             'app/Services/Admin/Reports/TransactionReportService.php',
-            // READS the rate off the row the service above built, as half of the key a per-currency block of the summary document is grouped
-            // by: the same currency recorded at two different rates prints in two different currencies, so the two are two blocks and are not
-            // added together. The value travels on to the view as the block's pseudo-order, which is how the block's figures and its caption
-            // are read through one scope. Writes nothing and touches no column.
+            // CARRIES the rate of each per-currency block of the summary document on to the view, as the block's pseudo-order, which is how
+            // the block's figures and its caption are read through one scope. Writes nothing and touches no column.
             'app/Services/Admin/Reports/TransectionReportPdfService.php',
             // READS the rate off each SUMMED ROW, as half of the key a per-currency block of the vendor product-sale report's
             // earning card is grouped by -- the fifth and last surface of owner-register decision §3.7, and the same key the two
@@ -401,6 +403,11 @@ class OrderStorefrontSnapshotTest extends TestCase
             // Names it in the PUBLISHED rule beside the figure (`priced_when: currency_rate = 1`), so a reader of the number knows what makes
             // it safe to read. A string in an answer, not a query.
             'app/Services/PlatformAdmin/PlatformOverviewService.php',
+            // READS the rate off each order, settled row or grouped sum, as half of the KEY that says which block of a per-currency total it
+            // belongs in -- for the summary documents and the report screens of owner-register decision §3.7 alike: the same currency recorded
+            // at two different rates prints in two different currencies, so the two are two blocks and are not added together. It goes into the
+            // GROUP BY of the screens' sums and comes back out on each block. Writes nothing.
+            'app/Services/Reports/TotalsInCurrencyBlocks.php',
             // A WRITER, on the orders row it creates and nowhere else. It is one of the four paths in this application that create an
             // `orders` row ({@see \Tests\Feature\Storefront\StorefrontOrderWritersTest}), and the only one that cannot call the snapshot
             // first: a channel order is INSERTED whole, so there is no row for the snapshot to stamp until it exists. It therefore records

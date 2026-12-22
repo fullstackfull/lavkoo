@@ -5,11 +5,15 @@ namespace Tests\Feature\Concurrency;
 use App\Models\ChannelAttentionReview;
 use App\Models\ChannelReturnDecision;
 use App\Models\ChannelStockEvent;
+use App\Services\Storefront\StorefrontLifecycle;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\BuildsAuditLogTable;
 use Tests\Support\BuildsSalesChannelSchema;
 use Tests\Support\Concurrency\ConcurrentRunner;
+use Tests\Support\CreatesChannelAccounts;
+use Tests\Support\CreatesChannelRecords;
 use Tests\TestCase;
 
 /**
@@ -35,6 +39,8 @@ class AttentionConcurrencyTest extends TestCase
 {
     use BuildsAuditLogTable;
     use BuildsSalesChannelSchema;
+    use CreatesChannelAccounts;
+    use CreatesChannelRecords;
 
     protected function setUp(): void
     {
@@ -144,7 +150,43 @@ class AttentionConcurrencyTest extends TestCase
         $this->assertSame(5, (int) ChannelStockEvent::firstOrFail()->attempts, 'the refused put-back still reset the counter');
     }
 
+    public function test_four_people_letting_one_held_order_through_record_one_decision_between_them(): void
+    {
+        // An order whose buyer ordered after our market had stopped goes on when a person says so, and the record says WHICH person. Four at once
+        // must leave one name and one reason, and the other three are told that there was nothing left to decide.
+        $id = $this->anOrderPlacedAfterTheStop();
+
+        $reports = ConcurrentRunner::run('attention.release', array_map(static fn (int $admin): array => ['row' => $id, 'admin' => $admin], [1, 2, 3, 4]));
+
+        $this->assertSame([], $this->problemsOf($reports));
+        $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the processes really ran at the same time');
+        $this->assertSame(1, $this->workersWhere($reports, static fn (array $r): bool => ($r['ok'] ?? false) === true), 'exactly one let it through');
+        $this->assertSame(3, $this->workersWhere($reports, static fn (array $r): bool => in_array(
+            $r['refusal'] ?? null,
+            ['attention_somebody_already_reviewed_this_row', 'attention_this_order_is_no_longer_held'],
+            true,
+        )), 'the other three were told that somebody had');
+        $this->assertSame(ChannelAttentionReview::LET_THROUGH, ChannelAttentionReview::sole()->outcome);
+        $this->assertSame(1, DB::table('audit_logs')->where('action', 'sales_channel.attention_released')->count());
+    }
+
     // ---- fixtures ------------------------------------------------------------------------------------------------
+
+    private function anOrderPlacedAfterTheStop(): int
+    {
+        config(['gcc.storefronts.enabled' => true]);
+        $account = $this->trendyolAccount();
+        $account->forceFill([
+            'settings' => ['shipment_creation' => 'app'] + (array) $account->settings,
+            'capability_approvals' => ['buyer_data_transfer' => ['by' => 1, 'reason' => 'owner approved']] + (array) $account->capability_approvals,
+        ])->save();
+        app(StorefrontLifecycle::class)
+            ->pause(country: 'SA', mode: StorefrontLifecycle::BROWSE_ONLY, by: 'The head of the operations team', reason: 'Decision of the meeting');
+        $itsRecord = StorefrontLifecycle::settingName(country: 'SA');
+        $this->beforeApplicationDestroyed(static fn () => DB::table('business_settings')->where('type', $itsRecord)->delete());
+
+        return (int) $this->channelOrder($account->fresh(), ['purchased_at' => now()->addMinute()])->id;
+    }
 
     private function aFencedReturn(): int
     {

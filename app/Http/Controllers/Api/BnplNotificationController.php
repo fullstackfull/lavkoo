@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\Bnpl\AttemptStatus;
 use App\Http\Controllers\Controller;
 use App\Models\BnplPaymentAttempt;
+use App\Services\Payments\Bnpl\BnplAdapters;
 use App\Services\Payments\Bnpl\BnplAuthorisation;
 use App\Services\Payments\Bnpl\BnplMode;
-use App\Services\Payments\Bnpl\BnplProvider;
+use App\Services\Payments\Bnpl\BnplOrderRelease;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -30,7 +30,9 @@ use Illuminate\Support\Facades\Log;
  *
  * It answers 200 for anything it has recorded or deliberately ignored, as the MyFatoorah address does and for the
  * same reason: a provider retries, and a 500 about something that will never be processable buys more copies of it. A
- * 200 here promises that the delivery was RECEIVED, never that an order exists.
+ * 200 here promises that the delivery was RECEIVED, never that an order exists. A delivery it could NOT look into,
+ * because the provider did not answer when it was asked, is the opposite case and is answered 503: the same delivery is
+ * worth having again.
  *
  * Deliberately outside the `api` middleware group: that group writes a telemetry row per request.
  */
@@ -38,7 +40,9 @@ class BnplNotificationController extends Controller
 {
     public function __construct(
         private readonly BnplMode $mode,
+        private readonly BnplAdapters $adapters,
         private readonly BnplAuthorisation $authorisation,
+        private readonly BnplOrderRelease $release,
     ) {
     }
 
@@ -49,9 +53,7 @@ class BnplNotificationController extends Controller
             return response()->json(['received' => false], 404);
         }
 
-        $adapter = $this->adapterFor($provider);
-
-        if ($adapter === null) {
+        if ($this->adapters->for($provider) === null) {
             // No adapter is registered for any provider on a shipped installation, deliberately: see the class
             // comment and the owner's Q-09.
             return response()->json(['received' => false], 404);
@@ -79,38 +81,24 @@ class BnplNotificationController extends Controller
             return response()->json(['received' => true]);
         }
 
-        $verified = $this->authorisation->verify($attempt, $adapter);
+        // Through the account the payment was started against, which may no longer be there to ask with.
+        $adapter = $this->adapters->of($attempt);
+        $verified = $adapter === null ? null : $this->authorisation->verify($attempt, $adapter);
+
+        if ($verified === null) {
+            return response()->json(['received' => false, 'reason' => 'the_provider_could_not_be_asked'], 503);
+        }
 
         if (!$verified->statusEnum()->mayReleaseAnOrder()) {
             return response()->json(['received' => true, 'status' => $verified->status]);
         }
 
-        $claim = $this->authorisation->claimRelease($verified);
+        $claim = $this->release->release($verified);
 
         return response()->json([
             'received' => true,
-            'status' => $verified->refresh()->status,
+            'status' => $verified->status,
             'released' => $claim['claimed'],
         ]);
-    }
-
-    /**
-     * The adapter registered for this provider, or null where none is.
-     *
-     * Resolved out of the container by the gateway key, which is how an adapter is added without this controller
-     * changing: a service provider binds `bnpl.provider.<key>` to a class implementing {@see BnplProvider}. Nothing
-     * binds one on a shipped installation.
-     */
-    private function adapterFor(string $provider): ?BnplProvider
-    {
-        $key = 'bnpl.provider.' . strtolower($provider);
-
-        if (!in_array(strtolower($provider), $this->mode->gateways(), true) || !app()->bound($key)) {
-            return null;
-        }
-
-        $adapter = app($key);
-
-        return $adapter instanceof BnplProvider ? $adapter : null;
     }
 }

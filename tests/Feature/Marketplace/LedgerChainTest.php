@@ -23,10 +23,10 @@ use Tests\TestCase;
  * company column at all, which is every installation that has not run a migration for one: `vendor_ledger_entries` has no migration in this repository, so the live table came
  * from the installation dump and the tables here are built from the columns the code writes.
  *
- * NOT COVERED, AND IT IS A GATE RATHER THAN A GAP: a payout. PayoutService draws on `withdrawable()` for the seller as a whole and its reserve names no currency, so on a
- * two-currency ledger the reserve lands in the base-currency chain and takes it negative by the amount paid out of the other chain, which goes on advertising money that has
- * gone. Nothing here pins that, because the right answer — draw per chain, or refuse while a seller holds more than one — is the owner's to choose; until it is chosen this
- * switch must not be thrown where a second currency is already on the ledger (config/gcc.php says so too).
+ * NOT COVERED, AND IT IS A GATE RATHER THAN A GAP: a payout. PayoutService draws on `withdrawable()` for the seller as a whole and its reserve names a currency only while the
+ * account holds one, so on a two-currency ledger the reserve lands in the base-currency chain and takes it negative by the amount paid out of the other chain, which goes on
+ * advertising money that has gone. Nothing here pins that, because the right answer — draw per chain, or refuse while a seller holds more than one — is the owner's to choose;
+ * until it is chosen this switch must not be thrown where a second currency is already on the ledger (config/gcc.php says so too).
  *
  * The lock is pinned under real concurrency in tests/Feature/Concurrency/VendorLedgerConcurrencyTest.php, which needs a real engine and several processes. What is NOT claimed
  * anywhere is that narrowing the lock stops two markets waiting for each other: measured, it does not, and LedgerChain's docblock says why.

@@ -27,6 +27,11 @@ class APIGuestMiddleware
         if ($request->header('Authorization') && auth('api')->check()) {
             $tokenCustomer = auth('api')->user();
             $request->setUserResolver(static fn (?string $guard = null) => $guard === null ? $tokenCustomer : auth($guard)->user());
+
+            // The handlers behind this gate read a guest's addresses for a customer who names one, which is how an address saved before
+            // signing in is ordered with afterwards. So the guest has to be theirs, and one that is not is a guest nobody named.
+            $this->identifiers->forgetAGuestTheCallerCannotProve(request: $request);
+
             return $next($request);
         }
 
@@ -35,8 +40,8 @@ class APIGuestMiddleware
         // route is scoped to it and to nothing else (A2-07). So `guest-1` was a 500 on a strict server and customer 0 -- one cart shared
         // by every caller who sent a word -- on a lenient one, and the number after a real id was a guessing attempt answered with an
         // empty cart to keep guessing from. `GuestIdentifier` is the one place that decides what an identifier is, on both ends: what is
-        // minted, and what is accepted.
-        if ($this->identifiers->isIssued($request->guest_id)) {
+        // minted, and what is accepted -- and from whom.
+        if ($this->identifiers->belongsToTheCaller($request->guest_id)) {
             return $next($request);
         }
 

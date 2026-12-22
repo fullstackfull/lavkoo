@@ -371,6 +371,9 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         // this chain that RETYPES a column of a customer table rather than adding one beside it, and it is argued in
         // RETYPES_A_CUSTOMER_COLUMN below rather than being allowed to pass as an addition.
         'database/migrations/2026_11_30_120000_widen_orders_transaction_ref.php (orders)',
+        // guest_users.secret_hash: the SHA-256 of the secret that proves a caller is that guest (A2-07). Nullable and empty for every guest
+        // that exists, which is read as the guest it is: one who was never told a secret. No order, cart or address is touched.
+        'database/migrations/2027_02_21_100000_add_secret_hash_to_guest_users_table.php (guest_users)',
     ];
 
     /**

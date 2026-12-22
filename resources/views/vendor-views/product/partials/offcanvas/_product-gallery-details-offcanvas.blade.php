@@ -188,7 +188,7 @@
                             <td class="py-1 text-nowrap min-w-120">{{ translate('Unit_Price') }}</td>
                             <td class="py-1 px-2">:</td>
                             <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product->unit_price), currencyCode: getCurrencyCode()) }}
+                                {{ productMoney(product: $product, amount: $product->unit_price) }}
                             </td>
                         </tr>
                         @if ($product->product_type == 'physical')
@@ -196,7 +196,7 @@
                                 <td class="py-1 text-nowrap min-w-120">{{ translate('Shipping_Cost') }}</td>
                                 <td class="py-1 px-2">:</td>
                                 <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product->shipping_cost)) }}
+                                    {{ productMoney(product: $product, amount: $product->shipping_cost) }}
                                     @if ($product->multiply_qty == 1)
                                         ({{ translate('multiply_with_quantity') }})
                                     @endif
@@ -208,7 +208,10 @@
                                 <td class="py-1 text-nowrap min-w-120">{{ translate('Discount') }}</td>
                                 <td class="py-1 px-2">:</td>
                                 <td class="py-1 text-dark fw-medium overflow-wrap-anywhere">
-                                    {{ getProductPriceByType(product: $product, type: 'discount', result: 'string') }}
+                                    {{ withinTheMarketOfProduct(
+                                        product: $product,
+                                        callback: fn () => getProductPriceByType(product: $product, type: 'discount', result: 'string'),
+                                    ) }}
                                 </td>
                             </tr>
                         @endif
@@ -294,7 +297,7 @@
                                                     </td>
                                                     <td class="text-center">
                                                 <span class="py-1">
-                                                    {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $value->price), currencyCode: getCurrencyCode())}}
+                                                    {{productMoney(product: $product, amount: $value->price)}}
                                                 </span>
                                                     </td>
                                                     <td class="text-center">
@@ -341,7 +344,7 @@
                                                     </td>
                                                     <td class="text-center">
                                                 <span class="py-1">
-                                                    {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $variation->price), currencyCode: getCurrencyCode())}}
+                                                    {{productMoney(product: $product, amount: $variation->price)}}
                                                 </span>
                                                     </td>
 

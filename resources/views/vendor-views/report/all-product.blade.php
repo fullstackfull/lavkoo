@@ -118,10 +118,11 @@
                                 <img width="30" src="{{dynamicAsset(path: 'public/assets/back-end/img/discount.png')}}" alt="" class="aspect-1">
                             </div>
                             <div>
-                                <h2 class="fs-26 fw-bold mb-2 text-warning">
-                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $total_discount_given), currencyCode: getCurrencyCode()) }}
-                                </h2>
-                                <div class="text-dark d-flex gap-1 align-items-center">
+                                @foreach($discount_blocks as $block)<h2 class="fs-26 fw-bold mb-2 text-warning">
+                                    {{ orderMoney(order: $block, amount: $block['statistics']['discount_given']) }}
+                                </h2>@if(count($discount_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                                @endforeach<div class="text-dark d-flex gap-1 align-items-center">
                                     {{translate('total_Discount_Given')}}
                                     <span data-toggle="tooltip" data-placement="top"
                                         title="{{translate('product_wise_discounted_amount_will_be_shown_here')}}">
@@ -173,16 +174,16 @@
                                 {{ \Illuminate\Support\Str::limit($product->name, 20) }}
                             </a>
                         </td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product->unit_price), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: isset($product->orderDetails[0]->total_sold_amount) ? $product->orderDetails[0]->total_sold_amount : 0), currencyCode: getCurrencyCode()) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ productMoney(product: $product, amount: $product->unit_price) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ productMoney(product: $product, amount: isset($product->orderDetails[0]->total_sold_amount) ? $product->orderDetails[0]->total_sold_amount : 0) }}</span></td>
                         <td class="k-table__num">
                             <span class="k-num">{{ isset($product->orderDetails[0]->product_quantity) ? $product->orderDetails[0]->product_quantity : 0 }}</span>
                         </td>
                         <td class="k-table__num">
-                            <span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: (
+                            <span class="k-num">{{ productMoney(product: $product, amount: (
                                     isset($product->orderDetails[0]->total_sold_amount) ? $product->orderDetails[0]->total_sold_amount : 0) /
                                     (isset($product->orderDetails[0]->product_quantity) ? $product->orderDetails[0]->product_quantity : 1)
-                                ), currencyCode: getCurrencyCode()) }}</span>
+                                ) }}</span>
                         </td>
                         <td class="k-table__num">
                             @if ($product->product_type == 'digital')

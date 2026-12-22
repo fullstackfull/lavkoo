@@ -432,6 +432,16 @@ return [
             'enabled' => filter_var(env('GCC_STOREFRONT_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
             // The currencies that do not use two decimals (ISO 4217). Every other currency uses two.
             'decimals' => ['KWD' => 3, 'BHD' => 3, 'OMR' => 3],
+            // How many decimals Convert::default() keeps of a figure it converts into the platform's default currency. It moves money: in a
+            // multi_currency store whose default currency has three decimals it also moves what a loyalty point credits (at 0.307 a dollar's
+            // worth of points goes from 0.31 dinars to 0.307), so it is part of the same question as financial decision 1 (docs/gcc/DECISIONS.md)
+            // and it ships off. Where the default currency has two decimals, as the riyal has, nothing moves.
+            //
+            //   'two_as_today'        the default: two decimals, whatever the currency
+            //   'the_currencys_own'   the default currency's own decimals from the list above, and never fewer than two
+            //
+            // An unrecognised value is read as the default.
+            'how_many_decimals_a_conversion_keeps' => env('GCC_HOW_MANY_DECIMALS_A_CONVERSION_KEEPS', App\Services\Money\HowManyDecimalsAConversionKeeps::TWO_AS_TODAY),
             // A payment gateway takes the amount of a storefront with its own currency only when that currency exists in the gateway's list of currencies
             // (App\Traits\PaymentGatewayTrait) and has two decimals. A currency with three (KWD, BHD, OMR) goes only to a gateway listed here, after
             // somebody has read what that gateway does with a third decimal. Empty until then: a payment in such a currency is refused before it starts.
@@ -440,13 +450,12 @@ return [
             // than trusted. THE ARITHMETIC THAT WILL HANDLE THAT GATEWAY'S AMOUNTS must ALSO be counting the currency in its own places, because while
             // it is counting in hundredths every amount is `round($amount * 100)` whatever the currency -- so a gateway verified here is handed a tenth
             // of the price, which is the one failure this list exists to prevent. Which switch answers depends on the gateway:
-            // `payments.amount_in_the_currencys_minor_unit` for every gateway sent a COUNT OF COINS, and
-            // `payments.myfatoorah_amounts_in_the_currencys_minor_unit` for MyFatoorah, which is sent a DECIMAL amount and shares none of that
-            // arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of those, in one place.
+            // `payments.amount_in_the_currencys_minor_unit` for every gateway sent a COUNT OF COINS, or the same count written as a decimal
+            // (PayTabs, PayPal and Flutterwave), and `payments.myfatoorah_amounts_in_the_currencys_minor_unit` for MyFatoorah, which is sent a
+            // DECIMAL amount and shares none of that arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of
+            // those, in one place.
             //
-            // And the gateway's OWN code must have been moved off its hardcoded hundred. Seven sites still hold one, across four gateways, every one of
-            // them an OUTBOUND amount: Bkash, Paystack, RazorPay and Stripe. (Eight until 2026-12-04: Paystack had a second, unrouted
-            // controller under `app/Packages`, deleted that day because its only substantive difference from the routed one was a defect.)
+            // And the gateway's OWN code must have been moved off its hardcoded hundred. Two sites still hold one, both in Stripe.
             // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],
@@ -1018,10 +1027,10 @@ return [
         // live one came from the installation dump), so an installation without the column keys its chains by seller and currency alone — and no writer in the application
         // passes a company yet, so on a live ledger the key is the seller and the currency whatever the column holds.
         //
-        // IT IS NOT YET SAFE TO THROW ON A LEDGER THAT ALREADY HOLDS TWO CURRENCIES. A payout is still drawn on the seller's whole withdrawable amount and its reserve names
-        // no currency, so on a two-currency ledger the reserve lands in the base-currency chain and takes that chain's running balance negative by the amount paid out of the
-        // other, which still advertises money that has gone. A payout drawn per chain, or one that refuses while a seller holds more than one, is the owner's decision and the
-        // gate on throwing this where a second currency is already on the ledger (docs/gcc: E-17.2).
+        // IT IS NOT YET SAFE TO THROW ON A LEDGER THAT ALREADY HOLDS TWO CURRENCIES. A payout is still drawn on the seller's whole withdrawable amount and its reserve names a
+        // currency only while the account holds one, so on a two-currency ledger the reserve lands in the base-currency chain and takes that chain's running balance negative by
+        // the amount paid out of the other, which still advertises money that has gone. A payout drawn per chain, or one that refuses while a seller holds more than one, is the
+        // owner's decision and the gate on throwing this where a second currency is already on the ledger (docs/gcc: E-17.2).
         //
         // AND THE REVERSALS ALREADY ON THE LEDGER HAVE TO BE CHECKED BEFORE IT IS THROWN, which needs only the switch and not two currencies: a refund and the commission
         // reversed with it were labelled with the currency of the ORDER's commission snapshot, which is stamped when the order is placed and falls back to the currency the
@@ -1204,9 +1213,10 @@ return [
         // never from `decimal_point_settings`: that is a display choice whose own admin field allows 0, and reading it as a money unit is
         // the defect `ATopUpCreditsWhatWasPaidTest` already measures on the top-up path.
         //
-        // What this does NOT reach, each because it is the owner's: the point-of-sale tills, which debit unrounded (half of D18); the four
-        // writers of the one balance and the top-up's double conversion (open financial decision 1); and the points, refund and referral
-        // CREDITS (LF-1, LF-2, RF-10).
+        // What this does NOT reach: the point-of-sale tills as they ship, each of which debits a figure of its own until
+        // `pos.how_a_till_counts_a_sale` below brings them to this rule; what a point is worth (LF-1, LF-2, `loyalty.point_value`); and how
+        // the order edits, the refund desk, the referral reward and the points reach the wallet, which is
+        // `how_a_stored_figure_reaches_the_wallet` below.
         'debit_in_the_markets_minor_unit' => filter_var(env('GCC_WALLET_DEBIT_IN_THE_MARKETS_MINOR_UNIT', false), FILTER_VALIDATE_BOOLEAN),
 
         // The same question on the CREDIT side (E-16). There are FIVE writers of a wallet balance -- CustomerWalletWriter,
@@ -1222,11 +1232,61 @@ return [
         // every other request -- a panel, a queue worker, a console command, and every request while the storefronts are off -- rounds at
         // two, which is Saudi Arabia, the United Arab Emirates and Qatar whatever this says.
         //
-        // What it does NOT settle, each because it is the owner's: WHAT a point is worth, which is still two formulas and is LF-1 and LF-2
-        // of open financial decision 1 -- this rounds whatever they answer; the add-fund BONUS, which is added to the balance beside the
-        // credit and keeps its own double conversion; and the DEBIT of any writer that does not come through WalletOrderDebit, the
-        // point-of-sale tills among them (half of D18).
+        // What it does NOT settle: WHAT a point is worth, which is still two formulas and is LF-1 and LF-2 of open financial decision 1 --
+        // this rounds whatever they answer; the add-fund BONUS, which is added to the balance beside the credit and is not rounded here; and
+        // the DEBIT of any writer that does not come through WalletOrderDebit, which the point-of-sale tills do only under
+        // `pos.how_a_till_counts_a_sale` below.
         'credits_in_the_markets_minor_unit' => filter_var(env('GCC_WALLET_CREDITS_IN_THE_MARKETS_MINOR_UNIT', false), FILTER_VALIDATE_BOOLEAN),
+
+        // How a figure the platform STORES reaches the wallet (e:396, e:397). The balance is kept in the platform's own money, and so are the
+        // two amounts an order edit leaves behind, a refund request's amount, the referral reward, and points while the rule in force counts
+        // them in dollars. The writer divides what it is handed by the default currency's rate, and each path answered that in its own way.
+        // The measured table is in `App\Services\Customer\HowAStoredFigureReachesTheWallet`: in a store of several currencies with the riyal
+        // at 3.75, an edit that gave 40 back credited the customer 10.67 while the seller's earning fell by 40, and a due of 60 took 16 out of
+        // the wallet while the platform booked 60. The refund desk and the referral reward multiplied by the rate first, through a floor at
+        // the decimals the shop SHOWS, so a refund of 33.3355 credited 33.33 in a riyal store that shows two.
+        //
+        //   'order_edits_as_stored'    the default: the two movements of an order edit go in as stored, every other path as today
+        //   'as_each_path_does_today'  every path exactly as before, to the digit
+        //   'every_path_as_stored'     every path goes in as stored, and the points, refund and referral credits come out of one helper
+        //
+        // IN FORCE for the reason decisions 4 and 11 are: on a store that sells in one currency the rate is 1, so the default and today are
+        // one figure there, which `HowAStoredFigureReachesTheWalletTest` measures over a spread of amounts and displayed decimals. No Saudi
+        // wallet moves. `every_path_as_stored` does not ship, because the floor it ends is taken in a store of one currency too: it moves an
+        // amount finer than the decimals shown by less than one unit of the last of them.
+        //
+        // An UNRECOGNISED value is read as `as_each_path_does_today`: a typo must not carry a decision. To reverse:
+        // GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET=as_each_path_does_today. The record is docs/gcc/DECISIONS.md.
+        'how_a_stored_figure_reaches_the_wallet' => env(
+            'GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET',
+            App\Services\Customer\HowAStoredFigureReachesTheWallet::ORDER_EDITS_AS_STORED,
+        ),
+    ],
+
+    'pos' => [
+        // How a till counts what a sale costs (e:257, e:395, half of D18). One cart that comes to 272.849 is charged 272.84 at the two panel
+        // tills, which floor, 272.849 at the seller app's, which does not round, and 272.85 by the checkout's wallet debit, which rounds half
+        // up once. Where the shop's currency has a rate, a stored 10.01 is charged 10.008 at a panel till and 10.01 at the checkout. The table
+        // and the reasoning are in `App\Services\Pos\HowATillCountsASale`.
+        //
+        //   'as_each_till_does_today'  the default: each till's own figure, unchanged to the digit, with the same queries
+        //   'as_the_checkout_does'     what the sale costs is worked out in the stored unit and rounded half up once, at the places the
+        //                              checkout's wallet debit uses. That one figure is the order's amount, what a sale that is not cash
+        //                              records as paid, what the balance is checked against and what the wallet is debited. The order's tax,
+        //                              each line's and each tax row's are whole minor units and add up, the remainder going to the line that
+        //                              lost the most. Cash at the figure the till shows is accepted and recorded as paid in full. A tax
+        //                              switched off by the admin is no longer charged at the panel tills, as the checkout never charged it.
+        //
+        // The places are two, and three for a dinar or an Omani rial only where that market sells in its own currency AND
+        // `wallet.debit_in_the_markets_minor_unit` above is on -- the checkout's rule, asked in the market of the goods on the counter.
+        //
+        // It ships on the default because the other reading moves what a Saudi till charges by up to a halala a sale. Sales already recorded
+        // are never touched by either. To reverse: GCC_HOW_A_TILL_COUNTS_A_SALE=as_each_till_does_today. An unrecognised value is read as the
+        // default.
+        'how_a_till_counts_a_sale' => env(
+            'GCC_HOW_A_TILL_COUNTS_A_SALE',
+            App\Services\Pos\HowATillCountsASale::AS_EACH_TILL_DOES_TODAY,
+        ),
     ],
 
     'refunds' => [
@@ -1248,17 +1308,19 @@ return [
             App\Services\Marketplace\WhatAReturnWithNoLineRestocks::AS_TODAY,
         ),
 
-        // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10). Today a POS sale paid with the wallet refunds
-        // itself and any other wallet-paid order does not: the customer keeps waiting until somebody refunds it by hand. Each answer has a
-        // cost -- automatic means an operator's click moves money, manual means a forgotten refund stays with the platform -- so it is the
-        // owner's decision: docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 3.
+        // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10; e:331). Today a POS sale paid with the wallet
+        // refunds itself and any other wallet-paid order does not: the customer keeps waiting until somebody refunds it by hand. Each answer
+        // has a cost -- automatic means an operator's click moves money, manual means a forgotten refund stays with the platform -- so it is
+        // the owner's decision: docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 3.
         //
         //   'manual_as_today'          the default: only a POS wallet sale refunds itself, exactly as the platform runs now
-        //   'every_paid_cancellation'  option A: any cancelled order with money on it pays the wallet back, whatever it was paid with
-        //   'wallet_payments_only'     option C: automatic for a wallet payment, by hand where the money must return the way it came in
+        //   'every_paid_cancellation'  option A: any cancelled order that was paid gives the wallet all it still holds, whatever paid for it
+        //   'wallet_payments_only'     option C: what came out of the wallet goes back into it by itself, and what came in any other way is
+        //                              given back by hand, the way it came in
         //
-        // Paying once per cancellation holds under every value: the status claim decides it (RF-04), not the setting. An unrecognised value
-        // is read as the default.
+        // Three things hold under every value, because none of them is a choice: an order is paid back ONCE however often it is cancelled and
+        // reopened, what the refund desk has already given back comes off first, and a guest's order never pays a wallet. A credit the wallet
+        // refuses is told to whoever cancelled the order and written in the audit trail. An unrecognised value is read as the default.
         'when_a_cancellation_refunds_the_wallet' => env(
             'GCC_CANCELLATION_REFUNDS_THE_WALLET',
             App\Services\Refund\WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
@@ -1330,11 +1392,13 @@ return [
         //   'as_each_writer_does_today'    the table as it runs, site by site: 10.00 or 2.67 by which surface delivered
         //
         // DECIDED 2026-12-21, under the owner's delegation of the open decisions, and it changes nothing on this platform as it is
-        // configured: on a single-currency store the rate is 1 and all five writers already agree, which
-        // `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures at every site. No
-        // Saudi referrer's wallet moves. What it ends is a referrer being paid 10.00 or 2.67 for the same order, the same referrer and
-        // the same setting, according to which surface marked the order delivered -- and in the two routes that call BOTH writers, by
-        // which call happens to come first.
+        // configured: on a single-currency store the rate is 1 and all five writers agree on every reward the decimals it shows can
+        // hold, which `EveryReferralWriterPaysOneFigureTest::test_the_two_readings_agree_on_a_single_currency_store` measures at every
+        // site. A reward typed finer than that is the one exception: the shared writer's figure is cut at those decimals and the raw
+        // setting is not (33.33 against 33.3355), until `gcc.wallet.how_a_stored_figure_reaches_the_wallet` says every path goes in as
+        // stored. What it ends is a referrer being paid 10.00 or 2.67 for the same order, the same referrer and the same setting,
+        // according to which surface marked the order delivered -- and in the two routes that call BOTH writers, by which call happens
+        // to come first.
         //
         // An UNRECOGNISED value is still read as `as_each_writer_does_today`, deliberately: a typo must not carry a decision. Here that
         // costs consistency rather than money -- the fallback pays LESS, never more. To reverse:
@@ -1632,8 +1696,12 @@ return [
         // What it does NOT reach: `App\Services\MyFatoorah\Money` and the MyFatoorah initiation and verification paths that read it.
         // That class decides what a MyFatoorah invoice is created for and whether a captured payment is ACCEPTED, and it has a switch of
         // its own below (`myfatoorah_amounts_in_the_currencys_minor_unit`). The two are deliberately NOT one row: approving a change to
-        // what a customer is charged is not approving a change to what is accepted as payment, and a gateway handed a DECIMAL amount
-        // (MyFatoorah is) shares none of the arithmetic this row governs.
+        // what a customer is charged is not approving a change to what is accepted as payment, and MyFatoorah's DECIMAL amount
+        // shares none of the arithmetic this row governs. PayTabs, PayPal and Flutterwave are handed a decimal as well and do share it:
+        // theirs is the count of coins written in whole units.
+        //
+        // Turn it on while no payment in a three-decimal currency is under way: one that was started before was asked for at the old figure
+        // and would be checked at the new one.
         //
         // A second gate stands in front of this one either way: `App\Services\Storefront\GatewayCurrencyPolicy` lets a three-decimal
         // currency reach only a gateway named in `storefronts.currency.verified_three_decimal_gateways`, which is empty.
@@ -1738,8 +1806,9 @@ return [
             // absence READABLE: a readiness report names the cells an operator still has to obtain, instead of the gateway being missing
             // from the register entirely and the question going unasked. Nothing is granted by a listed cell: `confirmed` is false, no
             // provider and no date are named, and no currency is confirmed, so under `enforce` every one of these refuses, and while the
-            // register is `off` it refuses nothing and grants nothing because it is not consulted at all. Neither gateway is in the
-            // payment catalogue either, so no checkout, no app and no admin screen offers it in either mode.
+            // register is `off` it refuses nothing and grants nothing because it is not consulted at all. Buy-now-pay-later itself reads
+            // these cells whatever the register's mode (App\Services\Payments\Bnpl\BnplEligibility), so an unconfirmed cell keeps the method out
+            // of every checkout in either mode; and neither gateway has a payment address until an adapter is bound for it.
             //
             // A cell is filled in only with the provider's written confirmation in hand, and an adapter is built only after Q-09.
             'gateways' => [
@@ -1752,23 +1821,35 @@ return [
         //
         // `mode` has two readings and neither of them is "on":
         //
-        //   'off'       the default, and the platform of today exactly. No gateway is offered, no provider
-        //               notification is accepted, `BnplSettlement` refuses every operation, and the two tables
-        //               (`bnpl_payment_attempts`, `bnpl_attempt_operations`) exist and stay empty.
-        //   'prepared'  the state machine, the attempt ledger and the notification path are LIVE, so an integration
-        //               test, an operator on a staging copy or a provider's own sandbox can drive them -- and
-        //               NOTHING IS GRANTED BY IT. Eligibility still needs a positively confirmed capability cell
-        //               above and a recorded amount range below, and both are empty in shipped configuration. So
-        //               turning this to 'prepared' on a production server changes nothing a customer sees, because
-        //               there is nothing yet for it to offer.
+        //   'off'       the default, and the platform of today exactly. No gateway is offered, no payment starts, no
+        //               provider notification is accepted, `BnplSettlement` refuses every operation, nothing is
+        //               scheduled, and the two tables (`bnpl_payment_attempts`, `bnpl_attempt_operations`) exist and
+        //               stay empty.
+        //   'prepared'  the payment start, the state machine, the attempt ledger, the notification path, the sweep and
+        //               the operator's actions are LIVE, so an integration test, an operator on a staging copy or a
+        //               provider's own sandbox can drive them -- and NOTHING IS GRANTED BY IT. A method is offered only
+        //               with an adapter bound, a positively confirmed capability cell above, a recorded amount range
+        //               below and the storefront's own active account of that gateway, and shipped configuration has
+        //               none of the four. So turning this to 'prepared' on a production server changes nothing a
+        //               customer sees, because there is nothing yet for it to offer.
         //
-        // Taking real money needs all four: this switch, a confirmed cell, a recorded range, AND an adapter that
-        // implements App\Services\Payments\Bnpl\BnplProvider. **No adapter exists**, deliberately: which provider,
+        // Setting it back to 'off' closes every door at once, the notification address included: do it only when
+        // `payments:reconcile-bnpl` reports nothing in flight, or a promise already made is left unanswered for as long
+        // as it stays off. The rows are kept, and turning it on again picks them up.
+        //
+        // Taking real money needs all five: this switch, a confirmed cell, a recorded range, an account, AND an adapter
+        // that implements App\Services\Payments\Bnpl\BnplProvider. **No adapter exists**, deliberately: which provider,
         // in which markets, on whose merchant account is the owner's Q-09, and the written per-market confirmation
         // is Q-33. An adapter guessed from a provider's marketing pages would be an endpoint taking real money
         // against a contract nobody read, which is worse than no endpoint.
         'bnpl' => [
             'mode' => env('GCC_BNPL_MODE', App\Services\Payments\Bnpl\BnplMode::OFF),
+
+            // Which of a company's two merchant accounts a payment is started against: 'test' or 'live'. Every other gateway takes this from its
+            // row in `addon_settings`, and these gateways have none, because the credentials belong to a company's own account
+            // (`payment_gateway_accounts`) and not to the platform. 'test' as it ships and for anything unrecognised, so that a live account is
+            // reached only by somebody writing the word. A payment keeps the account it started with whatever this says later.
+            'environment' => env('GCC_BNPL_ENVIRONMENT', App\Services\Payments\GatewayAccountRegistry::ENVIRONMENT_TEST),
 
             // The amount range each provider will take, per market and per currency -- the half of the first D2-09
             // criterion ("...enabled for the order's currency AND AMOUNT RANGE") that had no mechanism at all before
@@ -1789,6 +1870,19 @@ return [
             // A currency a market's range does not name is refused by that absence, so a provider confirmed for a
             // market in riyals does not become eligible in dinars here.
             'amount_ranges' => [],
+
+            // `payments:reconcile-bnpl`, on the schedule every ten minutes only while the mode is on: it asks the provider about payments and
+            // operations that were sent and never answered, and finishes an order release that was interrupted.
+            'reconciliation' => [
+                // Until a row has been quiet this long, the request that wrote it is still the one to answer for it. It has to be longer than the
+                // slowest request that builds an order: a customer still at the provider is only asked about once too often, but an order hook
+                // counted as stopped while it is running would be started a second time.
+                'minimum_age_minutes' => (int) env('GCC_BNPL_RECONCILIATION_MIN_AGE', 15),
+                // How long a payment nobody finished is asked about. An unanswered capture, cancel or refund has no such limit: it may be money.
+                'oldest_days' => (int) env('GCC_BNPL_RECONCILIATION_OLDEST_DAYS', 7),
+                // How many of each kind one run considers, the longest unasked first.
+                'batch' => (int) env('GCC_BNPL_RECONCILIATION_BATCH', 100),
+            ],
         ],
 
         // Finding the payments a gateway TOOK and this shop never heard about (D2-12, D2-16).
@@ -1964,17 +2058,16 @@ return [
         // inserts a row and hands back `guest_users.id`, an auto-increment counter -- so a guest id is the number before it plus one, and
         // anybody can guess every guest the shop has ever had. That number is the whole of a guest's identity: it is what the mobile app
         // sends back, it is written into `carts.customer_id`, `orders.customer_id` and `shipping_addresses.customer_id` beside `is_guest`,
-        // and every guest route is scoped to it and to nothing else. So a guessed id lists, edits and deletes that guest's saved
-        // addresses -- including the region, city, district and National Address -- and a signed-in customer who names one in a request
-        // can have an order delivered to it (`docs/address/README.md` decision 9, which records it as the one hole that branch could not
-        // close).
+        // and every guest route is scoped to it. So a guest's orders, cart and addresses -- the region, city, district and National
+        // Address among them -- are as private as that number is, and `docs/address/README.md` decision 9 asks for two things: that it
+        // cannot be guessed, and that knowing it is not enough.
         //
         // With it on, `get-guest-id` mints a CRYPTOGRAPHICALLY RANDOM id instead of taking the counter's next value, and nothing else
         // changes: it is still one integer, still the primary key, still what every `customer_id` column holds, so no column, no payload
-        // and no app build has to change -- which is why this is the fix rather than the per-guest secret the address notes propose, and
-        // that secret would have needed a release of both apps before it could be enforced. `App\Services\Identity\GuestIdentifier`
-        // mints it, retries on the primary key rather than checking first, and gives up after a bounded number of attempts rather than
-        // handing out an id it could not prove free.
+        // and no app build has to change. It closes GUESSING for every build at once. It does nothing about KNOWING, because the id is
+        // still all a guest shows: `proof` below asks for the per-guest secret the address notes propose, and it can ask the guests who
+        // hold one while older builds are in use. `App\Services\Identity\GuestIdentifier` mints the id, retries on the primary key rather
+        // than checking first, and gives up after a bounded number of attempts rather than handing out an id it could not prove free.
         //
         // The ceiling is 2^52 and not PHP_INT_MAX on purpose: a JSON number above 2^53 cannot be read back exactly by a JavaScript
         // client, and the website's own scripts read this value, so a larger id would be silently rounded to a DIFFERENT guest's. 52 bits
@@ -2000,6 +2093,30 @@ return [
             // and not before the installation knows that no app build still holds an id from a database that was restored or re-seeded --
             // those callers would be refused a cart they are given today.
             'must_be_issued' => filter_var(env('GCC_GUEST_ID_MUST_BE_ISSUED', false), FILTER_VALIDATE_BOOLEAN),
+
+            // Whom the shop asks to PROVE that they are the guest they name (A2-07, `docs/address/README.md` decision 9). The two settings
+            // above are for an id that is guessed; this one is for an id that is KNOWN. With it an id says who the guest is, and no longer
+            // that the caller is that guest.
+            //
+            // The proof is a secret of 32 random bytes given once, beside the id, to an app that says it can keep one
+            // (`GET api/v1/get-guest-id?keeps_a_secret=1`) and sent back in the `X-Guest-Secret` header. The table holds its SHA-256 and
+            // nothing else. It is given whatever this setting says, so guests are ready before anybody is asked. The website's visitor is
+            // its session and is never asked; while this is on, a guest minted into a session holds a secret nobody was told, so that its
+            // id opens nothing over the API.
+            //
+            //   'not_asked'                    the default: every id works as it does today;
+            //   'asked_of_guests_who_hold_one' a guest who was given a secret is reached only with it, a guest without one as today. An
+            //                                  app build from before the secret never asks for one and so never holds one, which is why
+            //                                  this can be turned on while such builds are in use;
+            //   'asked_of_every_guest'         an id without its secret is nobody. For when those builds are retired: they lose the cart
+            //                                  and the addresses of the guest they hold, and the placeholder `guest_id=1` some of their
+            //                                  catalogue calls carry is refused with the rest.
+            //
+            // Turned on after `unguessable` and `must_be_issued`, and one reading at a time. A signed-in customer who names a guest they
+            // cannot prove is served as though they had named nobody, because older builds send a guest id with nearly every request.
+            // An unrecognised value is 'not_asked', and so is every value until the migration that adds `guest_users.secret_hash` has
+            // run. Setting it back to 'not_asked' restores today's answers at once, and the secrets already given stay good.
+            'proof' => env('GCC_GUEST_ID_PROOF', App\Services\Identity\GuestIdentifier::NOT_ASKED),
         ],
     ],
 
@@ -2044,6 +2161,24 @@ return [
         // exists to prevent. Inert as well while `orders` has no `storefront_country` column.
         'dispatch' => [
             'stamp_market' => filter_var(env('GCC_CHANNEL_DISPATCH_STAMP_MARKET', false), FILTER_VALIDATE_BOOLEAN),
+
+            // What becomes of a marketplace order whose buyer ordered AFTER our market had stopped (I2-09, GCC-12). A marketplace goes on
+            // selling what it last knew of us, so a stopped market goes on receiving orders. One placed BEFORE the stop is dispatched in
+            // both readings.
+            //
+            //  - `dispatched_as_today`, the default: nobody asks when the buyer ordered, and the order is dispatched like any other.
+            //  - `held_for_a_person`: the order is imported and reserved like any other, and no shipment is made of it by itself. It stands
+            //    in the list of what needs a person with its market, the time of the stop and the time the buyer ordered, until somebody
+            //    who may dispatch lets it through, saying why, or cancels it at the marketplace. When the market sells again the orders
+            //    still held go on by themselves. What is not known (a stop or an order without a time, a channel's clock) holds the order.
+            //
+            // Anything else is read as the default. To reverse it, name `dispatched_as_today`: every order still held goes on at the next
+            // run, and what people let through stays recorded. Inert while storefronts are off, and for an account that names no market,
+            // because neither has a market that can stop. `App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop` is the rule.
+            'an_order_placed_after_the_stop' => env(
+                'GCC_CHANNEL_ORDER_PLACED_AFTER_THE_STOP',
+                App\Services\SalesChannels\Dispatch\OrderPlacedAfterTheStop::DISPATCHED_AS_TODAY,
+            ),
         ],
         'amazon' => [
             'marketplace_of_the_write' => filter_var(env('GCC_AMAZON_MARKETPLACE_OF_THE_WRITE', false), FILTER_VALIDATE_BOOLEAN),
@@ -2182,9 +2317,10 @@ return [
     | Reports
     |--------------------------------------------------------------------------
     |
-    | How a report DOCUMENT prints a labelled total covering orders sold in more than one currency. The SCREEN of the transaction
-    | report already prints each row in the money its own order was sold in; the two summary documents add every row into one scalar
-    | and print it in the panel's currency, which on a six-market platform is a figure in no currency at all. See
+    | How a report prints a labelled total covering orders sold in more than one currency. Each row of a report is already in the
+    | money its own order was sold in; the total adds every row into one scalar and prints it in the panel's currency, which on a
+    | six-market platform is a figure in no currency at all. One switch for all of them: the summary documents, the earning cards, and
+    | the cards and payment panel above the order, transaction, expense, product and vendor-earning screens of both panels. See
     | App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted for the decision and what reverses it.
     |
     */

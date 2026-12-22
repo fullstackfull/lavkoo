@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Enums\SessionKey;
+use App\Services\Pos\HowATillCountsASale;
 use App\Services\Pos\PosSaleTotal;
+use App\Services\Pos\SaleCountedAsTheCheckout;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Utils\CartManager;
@@ -494,25 +496,17 @@ class CartService
      */
     public function getPosSaleTotal(string $cartName, int $customerId, $products): PosSaleTotal
     {
-        $cartList = $this->filterSessionCartList(cart: session($cartName));
-        $totalDiscountedPrice = $this->getCartTotalDiscountPrice(session($cartName), $products, $customerId);
-
         $total = PosSaleTotal::inDefaultCurrency();
-        foreach ($cartList as $cartItem) {
-            $product = $products->firstWhere('id', $cartItem['id']);
-            if (!$product) {
-                continue;
-            }
-
-            $lineCalculation = $this->getCartSubtotalCalculation(
-                product: $product,
-                cartItem: $cartItem,
-                totalDiscountedPrice: $totalDiscountedPrice,
-                cartName: $cartName,
-            );
+        $pricedLines = $this->priceTheLines(
+            cartList: $this->filterSessionCartList(cart: session($cartName)),
+            cartName: $cartName,
+            customerId: $customerId,
+            products: $products,
+        );
+        foreach ($pricedLines as $pricedLine) {
             $total = $total->plusLine(
-                lineSubtotal: $lineCalculation['productSubtotal'],
-                appliedTaxAmount: $lineCalculation['appliedTaxAmount'],
+                lineSubtotal: $pricedLine['productSubtotal'],
+                appliedTaxAmount: $pricedLine['appliedTaxAmount'],
             );
         }
 
@@ -531,6 +525,68 @@ class CartService
         return $total->lessCartDiscounts(
             couponDiscount: $cartDiscounts['couponDiscount'],
             extraDiscount: $cartDiscounts['extraDiscount'],
+        );
+    }
+
+    /**
+     * The same sale counted as the checkout counts it ({@see SaleCountedAsTheCheckout}), from the same per-line calculation.
+     *
+     * @param Collection $cartList the lines in the order the sale writes them, which is the order a left-over minor unit of tax is handed out
+     *        in; the tax of a line is answered under the key it has here
+     * @param Collection|\Illuminate\Database\Eloquent\Collection $products the products of the cart, already read
+     */
+    public function getSaleCountedAsTheCheckout(Collection $cartList, string $cartName, int $customerId, $products): SaleCountedAsTheCheckout
+    {
+        return $this->countAsTheCheckout(
+            pricedLines: $this->priceTheLines(cartList: $cartList, cartName: $cartName, customerId: $customerId, products: $products),
+            cartName: $cartName,
+            products: $products,
+        );
+    }
+
+    /**
+     * Each line's figures, under the cart's own keys. A line whose product is no longer there is left out, as the sale's own loop leaves it out.
+     *
+     * @return array<array-key, array<string, mixed>>
+     */
+    private function priceTheLines(Collection $cartList, string $cartName, int $customerId, $products): array
+    {
+        $totalDiscountedPrice = $this->getCartTotalDiscountPrice(session($cartName), $products, $customerId);
+
+        $pricedLines = [];
+        foreach ($cartList as $lineKey => $cartItem) {
+            $product = $products->firstWhere('id', $cartItem['id']);
+            if ($product) {
+                $pricedLines[$lineKey] = $this->getCartSubtotalCalculation(
+                    product: $product,
+                    cartItem: $cartItem,
+                    totalDiscountedPrice: $totalDiscountedPrice,
+                    cartName: $cartName,
+                );
+            }
+        }
+
+        return $pricedLines;
+    }
+
+    /**
+     * The goods, less the coupon and the extra discount, plus the tax of every line, added up in floats as the checkout adds them. The sum is
+     * not taken off {@see PosSaleTotal}, whose grid keeps each line to a hundred-millionth: three lines of 10.10 under a coupon of 10.00 at 5%
+     * cost 21.315, which the checkout charges as 21.32, and three thirds of that tax cut on the grid leave 21.31499999 and 21.31.
+     *
+     * @param array<array-key, array<string, mixed>> $pricedLines what `getCartSubtotalCalculation()` answered for each line
+     * @param iterable<object> $products the products those lines sell, which name the market the sale is counted in
+     */
+    private function countAsTheCheckout(array $pricedLines, string $cartName, iterable $products): SaleCountedAsTheCheckout
+    {
+        $goods = array_sum(array_column($pricedLines, 'productSubtotal'));
+        $lineTaxes = array_map(static fn (array $pricedLine): float => (float) $pricedLine['appliedTaxAmount'], $pricedLines);
+        $afterTheExtraDiscount = $this->getTotalCalculation(subTotalCalculation: ['subtotal' => $goods], cartName: $cartName);
+
+        return SaleCountedAsTheCheckout::of(
+            cost: $afterTheExtraDiscount['total'] - $afterTheExtraDiscount['couponDiscount'] + array_sum($lineTaxes),
+            lineTaxes: $lineTaxes,
+            market: StorefrontCatalog::soleMarketOf(products: $products),
         );
     }
 
@@ -624,6 +680,7 @@ class CartService
     {
         $cartItemValue = [];
         $cartProductsOnScreen = [];
+        $pricedLinesOnScreen = [];
         $subTotalCalculation = [
             'countItem' => 0,
             'totalQuantity' => 0,
@@ -654,6 +711,7 @@ class CartService
                             $subTotalCalculation['customerOnHold'] = $cartItem['customerOnHold'];
                             $cartItemValue[] = $cartItem;
                             $cartProductsOnScreen[] = $product;
+                            $pricedLinesOnScreen[] = $cartSubTotalCalculation;
 
                             $subTotalCalculation['countItem'] += $cartSubTotalCalculation['countItem'];
                             $subTotalCalculation['totalQuantity'] += $cartSubTotalCalculation['totalQuantity'];
@@ -668,12 +726,19 @@ class CartService
         }
 
         $totalCalculation = $this->getTotalCalculation(subTotalCalculation: $subTotalCalculation, cartName: $cartName);
+        $countedSale = HowATillCountsASale::followsTheCheckout()
+            ? $this->countAsTheCheckout(pricedLines: $pricedLinesOnScreen, cartName: $cartName, products: $cartProductsOnScreen)
+            : null;
 
         return [
             'countItem' => $subTotalCalculation['countItem'],
             'total' => $totalCalculation['total'],
             'subtotal' => $subTotalCalculation['subtotal'],
             'totalTax' => $subTotalCalculation['totalTax'],
+            // What the cashier is told to collect and the tax inside it: the total, the payment fields and the tax row are printed from these
+            // two, so that the figure a customer pays is the one the sale is counted at.
+            'saleTotal' => $countedSale?->amount ?? $totalCalculation['total'] + $subTotalCalculation['totalTax'] - $totalCalculation['couponDiscount'],
+            'saleTax' => $countedSale?->taxAmount ?? round($subTotalCalculation['totalTax'], 2),
             'discountOnProduct' => $subTotalCalculation['discountOnProduct'],
             'productSubtotal' => $subTotalCalculation['productSubtotal'],
             'cartItemValue' => $cartItemValue,

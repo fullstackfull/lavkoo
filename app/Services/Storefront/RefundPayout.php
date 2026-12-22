@@ -16,10 +16,13 @@ use Illuminate\Support\Facades\Schema;
  * ORIGINAL payment, in the currency that payment was taken in (App\Services\Storefront\RefundFromOriginalPayment), together with the merchant account and
  * the company that took it (App\Services\Payments\OrderPaymentAccount). The rate of the day is not an input to either.
  *
- * It is the only place in the application that reaches the computation, and it answers NOTHING at all while
+ * It is the only place in the application that reaches the computation, and `forRefund()` answers NOTHING at all while
  * `gcc.storefronts.refunds.from_original_payment` is off, which it is by default: no statement is issued, no table is asked for, and every caller falls
  * back to exactly the figure it used before. Which of the two figures a refund should give back is the owner's decision and the finance review's, and it
  * is not made here: the mechanism is built, switched off, and waiting for that ruling (docs: D1-10).
+ *
+ * `shareOfTheOriginalPayment()` is the same figure without the switches, for the one refund that leaves no such decision: an order that was paid later is
+ * given back through the promise that paid for it (App\Services\Payments\Bnpl\BnplOrderDesk), which can only be asked for money of its own currency.
  *
  * While it is on, an order with no original payment to work from — a cash-on-delivery order, an order placed before the record existed, a payment that was
  * never marked paid, two paid payments under one reference, a payment that belongs to another company's order, an order edited since it was paid for —
@@ -66,7 +69,20 @@ final class RefundPayout
      */
     public function forRefund(object|array|null $order, object|array|null $refund): ?array
     {
-        if (!$this->isEnabled() || $order === null || $refund === null) {
+        return $this->isEnabled() ? $this->shareOfTheOriginalPayment(order: $order, refund: $refund) : null;
+    }
+
+    /**
+     * The same statement whatever the switches say; who may ask for it that way, and why, is in the class comment.
+     *
+     * @param object|array<string, mixed>|null $order
+     * @param object|array<string, mixed>|null $refund
+     *
+     * @return array{currency: string, amount: string, paid: string, basis: string, transaction: ?string, capped: bool, account_id: ?int, company_id: ?int}|null
+     */
+    public function shareOfTheOriginalPayment(object|array|null $order, object|array|null $refund): ?array
+    {
+        if ($order === null || $refund === null) {
             return null;
         }
 

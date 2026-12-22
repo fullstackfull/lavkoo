@@ -58,10 +58,10 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <div class="fs-12 text-muted text-uppercase mb-1">{{ translate('finance') }}</div>
-                        <div class="h4 mb-0">{{ number_format((float) $f['withdrawable'], 2) }}</div>
+                        <div class="h4 mb-0">{{ amountOfEach($account, 'withdrawable') }}</div>
                         <div class="fs-11 text-muted">{{ translate('withdrawable') }}</div>
                         <div class="fs-11 text-muted mt-1">
-                            {{ translate('pending') }}: {{ number_format((float) $f['pending'], 2) }}
+                            {{ translate('pending') }}: {{ amountOfEach($account, 'pending') }}
                             @if ($f['recent_payout_status'])
                                 <br>{{ translate('last_payout') }}: {{ translate($f['recent_payout_status']) }}
                             @endif

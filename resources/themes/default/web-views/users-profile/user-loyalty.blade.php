@@ -52,6 +52,12 @@
                                 </div>
                             </div>
                         </div>
+@if ($totalLoyaltyPoint < 0)
+                        <div class="alert alert-info d-flex align-items-start gap-2 mb-3" role="note" data-points-below-zero-notice>
+                            <i class="tio-info-outined mt-1" aria-hidden="true"></i>
+                            <span class="fs-13">{{ translate('your_points_balance_is_below_zero_because_an_order_was_refunded') }}</span>
+                        </div>
+@endif
                         <div class="row g-3 g-xl-4">
                             <div class="col-md-6">
                                 <div class="card btn--primary h-100 position-relative">

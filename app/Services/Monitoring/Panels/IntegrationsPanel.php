@@ -107,7 +107,7 @@ class IntegrationsPanel implements Panel
      * cannot be derived from the measurements. Each entry names the file the call is made from and
      * the client it uses, because the client decides whether the one missing middleware would catch
      * it — Http:: calls would, raw curl_exec and vendor SDKs would not, and a page that said "not
-     * instrumented" without that distinction would make thirteen jobs look like one.
+     * instrumented" without that distinction would make several jobs look like one.
      *
      * `service_keys` are the values a future recorder would plausibly write into the service column;
      * they are matched case-insensitively against what is actually in the table so an entry lights
@@ -119,9 +119,9 @@ class IntegrationsPanel implements Panel
             'name' => 'Payment gateways',
             'category' => 'payments',
             'detail' => '14 gateway controllers: Bkash, FlutterwaveV3, LiqPay, MercadoPago, Paymera, Paymob, PayPal, Paystack, PayTabs, Paytm, RazorPay, SenangPay, SslCommerz, Stripe. A fifteenth, unrouted copy of the Paystack flow sat in app/Packages/PaystackGateway/NewPaystackController.php with two more curl_exec; it was deleted on 2026-12-04, so the fourteen above are all of them.',
-            'client' => 'Nine raw curl_exec (Bkash, FlutterwaveV3, LiqPay, Paymob, PayPal, Paystack, PayTabs, Paytm, SslCommerz), three vendor SDKs (Stripe, RazorPay, MercadoPago), Http::withBasicAuth in PaymeraController, and no outbound call at all in SenangPay',
-            'seam' => 'app/Http/Controllers/Payment_Methods/*Controller.php (PaymeraController.php:88,129 is the one Http:: caller; SenangPayController.php only renders a signed redirect form)',
-            'recorder' => 'Thirteen of the fourteen are invisible to an Http:: middleware, and not for one reason: the nine curl gateways need each curl_exec wrapped in a DependencyRecorder::measure(service, operation, callable) helper, and the three SDK gateways need that wrapper around the SDK call instead, which is a different edit in a different place. Twelve jobs after the middleware exists, not one — SenangPay needs nothing because it never calls out.',
+            'client' => 'Http:: in nine (Bkash, FlutterwaveV3, LiqPay, MercadoPago, Paymera, PayPal, Paystack, PayTabs, SslCommerz), raw curl_exec in part of Paymob, two vendor SDKs (Stripe, RazorPay), and no outbound call at all in Paytm and SenangPay',
+            'seam' => 'app/Http/Controllers/Payment_Methods/*Controller.php (all of the nine but Paymera call out through app/Services/Payments/GatewayAnswer.php; PaytmController.php and SenangPayController.php only render a signed redirect form, and the curl_exec helpers left in the first have no caller)',
+            'recorder' => 'Nine of the fourteen are caught by one Http::globalMiddleware. The rest are not, and not for one reason: the curl_exec left in Paymob needs a DependencyRecorder::measure(service, operation, callable) helper around it, and the two SDK gateways need that wrapper around the SDK call instead, which is a different edit in a different place. Three jobs after the middleware exists, not one — Paytm and SenangPay need nothing because they never call out.',
             'service_keys' => ['stripe', 'paypal', 'razorpay', 'razor_pay', 'sslcommerz', 'ssl_commerz', 'paystack', 'flutterwave', 'mercadopago', 'paytabs', 'paytm', 'paymob', 'paymera', 'senangpay', 'senang_pay', 'bkash', 'liqpay', 'payment'],
             'settings' => ['table' => 'addon_settings', 'type' => 'payment_config'],
         ],

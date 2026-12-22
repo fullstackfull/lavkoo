@@ -132,7 +132,11 @@ final class CustomerWalletWriter
             //
             // A posting whose amounts are already in the stored unit settles both balances to the cent, which is what the checkout's
             // wallet payment has always done with the figures it holds; every other posting is left at the precision it arrives in.
-            $settle = static fn (float $balance): float => $posting->settlesBalancesToTwoPlaces ? round($balance, 2) : $balance;
+            // The places are the ones that payment itself was rounded at, two as it ships: a debit of 10.015 dinars taken from 150 and
+            // settled at two would leave 139.99 where 139.985 is left, and no refund could bring the balance back to where it was (e:331).
+            $settle = static fn (float $balance): float => $posting->settlesBalancesToTwoPlaces
+                ? round($balance, WalletOrderDebit::places())
+                : $balance;
 
             $balanceBefore = $authority->balanceToJudge(
                 kind: MarketBalanceKind::Wallet,
@@ -176,9 +180,11 @@ final class CustomerWalletWriter
     }
 
     /**
-     * The common case: a type and an amount, shaped by WalletPosting::of().
+     * The common case: a type and an amount in the store's own currency, shaped by WalletPosting::of().
      *
-     * Loyalty-point conversions do not come through here — they have two formulas and the caller has to name the one it means.
+     * Two kinds of figure do not come through here. A count of loyalty points is not an amount, and has two formulas the caller has to
+     * choose between. And a figure the platform STORES is in the balance's unit already, where this would divide it by the rate
+     * ({@see HowAStoredFigureReachesTheWallet}).
      *
      * @param array<string, mixed>|object $paymentData
      */

@@ -16,6 +16,7 @@ use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Modules\TaxModule\app\Models\Tax;
 use Modules\TaxModule\app\Models\TaxAdditionalSetup;
 use Modules\TaxModule\app\Services\SystemTaxSetupService;
+use Modules\TaxModule\app\Services\TaxReportMoney;
 use Modules\TaxModule\app\Services\TaxService;
 use Modules\TaxModule\app\Traits\AdminTaxReportManagement;
 use Modules\TaxModule\app\Traits\VatTaxConfiguration;
@@ -31,13 +32,14 @@ class AdminTaxReportController extends Controller
     public function __construct(
         private readonly TaxService            $taxService,
         private readonly SystemTaxSetupService $systemTaxSetupService,
-        private readonly TaxAdditionalSetup    $taxAdditionalSetup
+        private readonly TaxAdditionalSetup    $taxAdditionalSetup,
+        private readonly TaxReportMoney        $reportMoney
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
 
-    public static function getReportList(object|array $request, $startDate, $endDate)
+    public function getReportList(object|array $request, $startDate, $endDate)
     {
         $taxRates = self::getTaxRates($request);
         $taxOnDeliveryChargeCommission = $taxRates['tax_on_delivery_charge_commission'];
@@ -45,7 +47,7 @@ class AdminTaxReportController extends Controller
 
         $reportList = [];
         if (!empty($request['date_range_type']) && !empty($request['calculate_tax_on'])) {
-            $combinedResults = self::getOrderTaxes($request, $taxOnDeliveryChargeCommission, $taxOnOrderCommission, $startDate, $endDate);
+            $combinedResults = $this->getOrderTaxes($request, $taxOnDeliveryChargeCommission, $taxOnOrderCommission, $startDate, $endDate);
             foreach ($combinedResults as $resultKey => $result) {
                 $taxRateIds = [];
                 if ($request['calculate_tax_on'] == 'all_source') {
@@ -64,7 +66,7 @@ class AdminTaxReportController extends Controller
                     $taxes[] = [
                         'name' => $taxItem['name'],
                         'tax_rate' => $taxItem['tax_rate'],
-                        'applicable_amount' => ($taxItem['tax_rate'] * $result['amount']) / 100,
+                        'applicable_amount' => $this->reportMoney->taxOn(base: $result['amount'], rate: $taxItem['tax_rate']),
                     ];
                 }
 
@@ -72,7 +74,7 @@ class AdminTaxReportController extends Controller
                     'type' => $resultKey,
                     'amount' => $result['amount'],
                     'total_tax_percentage' => collect($taxRateIds)?->sum('tax_rate'),
-                    'total_tax_amount' => collect($taxes)?->sum('applicable_amount'),
+                    'total_tax_amount' => $this->reportMoney->added(figures: array_column($taxes, 'applicable_amount')),
                     'taxes' => $taxes,
                     'transactions' => $result['transactions'] ?? []
                 ];
@@ -100,10 +102,10 @@ class AdminTaxReportController extends Controller
         $taxOnDeliveryChargeCommission = $taxRates['tax_on_delivery_charge_commission'];
         $taxOnOrderCommission = $taxRates['tax_on_order_commission'];
 
-        $reportList = self::getReportList(request: $request, startDate: $startDate, endDate: $endDate);
+        $reportList = $this->getReportList(request: $request, startDate: $startDate, endDate: $endDate);
 
-        $totalBase = collect($reportList)->sum('amount');
-        $totalTax = collect($reportList)->sum('total_tax_amount');
+        $totalBase = $this->reportMoney->added(figures: array_column($reportList, 'amount'));
+        $totalTax = $this->reportMoney->added(figures: array_column($reportList, 'total_tax_amount'));
 
         $selectedTax = [
             'tax_on_delivery_charge_commission' => !isset($request->tax_rate) ? $taxOnDeliveryChargeCommission?->select('id', 'tax_rate', 'name')?->toArray() : [],
@@ -120,10 +122,11 @@ class AdminTaxReportController extends Controller
             'totalTax' => $totalTax,
             'selectedTax' => $selectedTax,
             'calculate_tax_on' => $request['calculate_tax_on'],
+            'reportMoney' => $this->reportMoney,
         ]);
     }
 
-    public static function getOrderTaxes($request, $tax_on_delivery_charge_commission, $tax_on_order_commission, $startDate, $endDate)
+    public function getOrderTaxes($request, $tax_on_delivery_charge_commission, $tax_on_order_commission, $startDate, $endDate)
     {
         $taxIds = array_unique(array_merge($tax_on_delivery_charge_commission->pluck('id')->toArray(), $tax_on_order_commission->pluck('id')->toArray()));
 
@@ -148,28 +151,24 @@ class AdminTaxReportController extends Controller
             })
             ->latest('updated_at')->get();
 
-        $adminCommission = 0;
-        $deliveryCharge = 0;
         $adminTransaction = [];
         $deliveryTransaction = [];
         foreach ($orderTransactions as $orderTransaction) {
             if ($orderTransaction['admin_commission'] > 0) {
                 $adminTransaction[] = $orderTransaction;
-                $adminCommission += $orderTransaction['admin_commission'];
             }
             if (($orderTransaction['seller_is'] == 'admin' || $orderTransaction['order']['shipping_responsibility'] == 'inhouse_shipping') && $orderTransaction['delivery_charge'] > 0) {
                 $deliveryTransaction[] = $orderTransaction;
-                $deliveryCharge += $orderTransaction['delivery_charge'];
             }
         }
 
         return [
             'admin_commission' => [
-                'amount' => $adminCommission,
+                'amount' => $this->reportMoney->totalOf(transactions: collect($adminTransaction), column: 'admin_commission'),
                 'transactions' => $adminTransaction,
             ],
             'delivery_charge' => [
-                'amount' => $deliveryCharge,
+                'amount' => $this->reportMoney->totalOf(transactions: collect($deliveryTransaction), column: 'delivery_charge'),
                 'transactions' => $deliveryTransaction,
             ],
         ];
@@ -185,14 +184,11 @@ class AdminTaxReportController extends Controller
         $endDate = $endDate->endOfDay();
 
         $getTaxRates = $this->getTaxRates($request);
-        $reportList = self::getReportList(request: $request, startDate: $startDate, endDate: $endDate);
+        $reportList = $this->getReportList(request: $request, startDate: $startDate, endDate: $endDate);
         $baseData = collect($reportList)->firstWhere('type', $request->source);
-        $totalAmount = 0;
         if ($request->source == 'admin_commission') {
-            $totalAmount = collect($baseData['transactions'])->sum('admin_commission');
             $taxRates = $getTaxRates['tax_on_order_commission'];
         } else if ($request->source == 'delivery_charge') {
-            $totalAmount = collect($baseData['transactions'])->sum('delivery_charge');
             $taxRates = $getTaxRates['tax_on_delivery_charge_commission'];
         } else {
             $taxRates = $getTaxRates['tax_on_all_source'];
@@ -218,13 +214,15 @@ class AdminTaxReportController extends Controller
             'date_range_type' => $request['date_range_type'],
             'calculate_tax_on' => $baseData['total_tax_percentage'],
             'totalTaxAmount' => $baseData['total_tax_amount'],
-            'totalOrderAmount' => collect($baseData['transactions'])->sum('order_amount'),
-            'totalAmount' => $totalAmount,
+            'totalOrderAmount' => $this->reportMoney->totalOf(transactions: collect($baseData['transactions']), column: 'order_amount'),
+            'totalAmount' => $baseData['amount'],
             'totalOrderCount' => count($baseData['transactions']),
             'total_tax_rate' => $baseData['total_tax_percentage'],
             'taxSource' => $baseData['type'],
             'transactions' => $transactions,
-            'taxRates' => $taxRates
+            'taxRates' => $taxRates,
+            'taxLines' => $this->reportMoney->taxLinesAtEachRate(transactions: $transactions, column: $baseData['type'], taxRates: $taxRates),
+            'reportMoney' => $this->reportMoney,
         ]);
     }
 
@@ -243,15 +241,12 @@ class AdminTaxReportController extends Controller
         $endDate = $endDate->endOfDay();
 
         $getTaxRates = $this->getTaxRates($request);
-        $reportList = self::getReportList(request: $request, startDate: $startDate, endDate: $endDate);
+        $reportList = $this->getReportList(request: $request, startDate: $startDate, endDate: $endDate);
         $baseData = collect($reportList)->firstWhere('type', $request->source);
 
-        $totalAmount = 0;
         if ($request->source == 'admin_commission') {
-            $totalAmount = collect($baseData['transactions'])->sum('admin_commission');
             $taxRates = $getTaxRates['tax_on_order_commission'];
         } else if ($request->source == 'delivery_charge') {
-            $totalAmount = collect($baseData['transactions'])->sum('delivery_charge');
             $taxRates = $getTaxRates['tax_on_delivery_charge_commission'];
         } else {
             $taxRates = $getTaxRates['tax_on_all_source'];
@@ -265,13 +260,15 @@ class AdminTaxReportController extends Controller
             'date_range_type' => $request['date_range_type'],
             'calculate_tax_on' => $baseData['total_tax_percentage'],
             'totalTaxAmount' => $baseData['total_tax_amount'],
-            'totalOrderAmount' => collect($baseData['transactions'])->sum('order_amount'),
-            'totalAmount' => $totalAmount,
+            'totalOrderAmount' => $this->reportMoney->totalOf(transactions: collect($baseData['transactions']), column: 'order_amount'),
+            'totalAmount' => $baseData['amount'],
             'totalOrderCount' => count($baseData['transactions']),
             'total_tax_rate' => $baseData['total_tax_percentage'],
             'taxSource' => $baseData['type'],
             'transactions' => $transactions,
-            'taxRates' => $taxRates
+            'taxRates' => $taxRates,
+            'taxLines' => $this->reportMoney->taxLinesAtEachRate(transactions: $transactions, column: $baseData['type'], taxRates: $taxRates),
+            'reportMoney' => $this->reportMoney,
         ];
 
         if ($request->export_type == 'excel') {
@@ -297,9 +294,9 @@ class AdminTaxReportController extends Controller
         $startDate = $startDate->startOfDay();
         $endDate = $endDate->endOfDay();
 
-        $reportList = self::getReportList(request: $request, startDate: $startDate, endDate: $endDate);
-        $totalBase = collect($reportList)->sum('amount');
-        $totalTax = collect($reportList)->sum('total_tax_amount');
+        $reportList = $this->getReportList(request: $request, startDate: $startDate, endDate: $endDate);
+        $totalBase = $this->reportMoney->added(figures: array_column($reportList, 'amount'));
+        $totalTax = $this->reportMoney->added(figures: array_column($reportList, 'total_tax_amount'));
 
         $startDate = Carbon::parse($startDate)->toIso8601String();
         $endDate = Carbon::parse($endDate)->toIso8601String();
@@ -310,6 +307,7 @@ class AdminTaxReportController extends Controller
             'to' => $endDate,
             'total_tax_amount' => $totalTax,
             'total_amount' => $totalBase,
+            'reportMoney' => $this->reportMoney,
         ];
 
         if ($request->export_type == 'excel') {

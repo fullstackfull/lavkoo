@@ -133,6 +133,22 @@ final class WalletTables
         ]);
     }
 
+    /** A store of several currencies: its figures are kept in dollars and it sells in `code`, at so many of them to the dollar. */
+    public static function sellIn(string $code, float $perDollar): void
+    {
+        $default = self::addCurrency(code: $code, exchangeRate: $perDollar);
+        self::addCurrency(code: 'USD', exchangeRate: 1.0);
+        self::setSetting('currency_model', 'multi_currency');
+        self::setSetting('system_default_currency', (string) $default);
+        self::forgetTheRateOfTheSession();
+    }
+
+    /** What a session remembers of the rates, which it goes on answering after they have moved. */
+    public static function forgetTheRateOfTheSession(): void
+    {
+        session()->forget(['default', 'usd', 'system_default_currency_info']);
+    }
+
     /** A live add-fund bonus band: everything from `minimumAmount` earns `amount`, as a percentage or a flat figure. */
     public static function addFundBonus(string $bonusType, float $amount, float $minimumAmount, float $maximumBonus): void
     {

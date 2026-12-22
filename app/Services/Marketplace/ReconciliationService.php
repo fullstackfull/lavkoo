@@ -5,6 +5,8 @@ namespace App\Services\Marketplace;
 use App\Models\OrderItemCommission;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorSettlement;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -19,11 +21,17 @@ use Illuminate\Support\Facades\Schema;
  * Each check returns its scope, how many things it examined, and a list of discrepancies (empty when
  * everything reconciles). Every comparison is derived in PHP from portable aggregate queries, so it
  * runs identically on MariaDB and the SQLite test database.
+ *
+ * Two amounts are compared, and shown, in the currency they are in: to a cent of slack where the books keep parts of a coin, and to the coin where they
+ * keep whole ones (SellerMoney), because a cent of a dinar is ten fils that somebody was or was not paid.
  */
 class ReconciliationService
 {
-    /** A cent of slack absorbs rounding noise without hiding a real discrepancy. */
-    private const EPSILON = 0.01;
+    public function __construct(
+        private readonly SellerRevenueCurrency $currencies,
+        private readonly SellerMoney $money,
+    ) {
+    }
 
     /**
      * Run every check.
@@ -125,6 +133,9 @@ class ReconciliationService
      * Every seller's last running balance must equal the net of all their entries. This is the core
      * invariant of the running-balance ledger: if `balance_after` was ever maintained wrongly, the
      * cumulative figure and the independent sum diverge here.
+     *
+     * A balance runs over the whole ledger of a seller until chains are kept apart (E-17), and over one company and one currency from then on, so it is
+     * compared with the entries it ran over and with no others.
      */
     public function ledgerRunningBalanceIntegrity(): array
     {
@@ -132,22 +143,20 @@ class ReconciliationService
         $checked = 0;
 
         if (Schema::hasTable('vendor_ledger_entries')) {
-            $keys = VendorLedgerEntry::query()
-                ->selectRaw('seller_id, seller_is, SUM(credit) as credits, SUM(debit) as debits, MAX(id) as last_id')
-                ->groupBy('seller_id', 'seller_is')->get();
-
-            foreach ($keys as $k) {
+            foreach ($this->runningBalances() as $entries) {
                 $checked++;
-                $net = round((float) $k->credits - (float) $k->debits, 2);
-                $lastBalance = round((float) VendorLedgerEntry::where('id', $k->last_id)->value('balance_after'), 2);
+                $codes = $entries->pluck('currency')->unique();
+                $difference = $this->difference(
+                    expected: (float) $entries->sum('credits') - (float) $entries->sum('debits'),
+                    actual: (float) VendorLedgerEntry::where('id', $entries->max('last_id'))->value('balance_after'),
+                    currency: $codes->count() === 1 ? $codes->first() : null,
+                );
 
-                if (abs($net - $lastBalance) > self::EPSILON) {
+                if ($difference !== null) {
                     $discrepancies[] = [
-                        'ref' => "seller {$k->seller_id} ({$k->seller_is})",
-                        'expected' => $net,
-                        'actual' => $lastBalance,
-                        'delta' => round($lastBalance - $net, 2),
-                    ];
+                        'ref' => "seller {$entries->first()->seller_id} ({$entries->first()->seller_is})"
+                            . (LedgerChain::areKeptApart() ? ', ' . LedgerChain::describeTheChainOf($entries->first()) : ''),
+                    ] + $difference;
                 }
             }
         }
@@ -162,9 +171,39 @@ class ReconciliationService
     }
 
     /**
+     * The entries behind each running balance, added up once per currency label: a seller's whole ledger, or one chain of it where chains are
+     * kept apart.
+     *
+     * @return Collection<string, Collection<int, VendorLedgerEntry>> each carrying `credits`, `debits`, `last_id` and the code its label is read as
+     */
+    private function runningBalances(): Collection
+    {
+        $keptApart = LedgerChain::areKeptApart();
+        $columns = array_merge(
+            ['seller_id', 'seller_is', 'currency'],
+            $keptApart && LedgerChain::entityIsRecorded() ? [LedgerChain::ENTITY_COLUMN] : [],
+        );
+        $sums = VendorLedgerEntry::query()
+            ->select($columns)
+            ->selectRaw('SUM(credit) as credits, SUM(debit) as debits, MAX(id) as last_id')
+            ->groupBy($columns)
+            ->get();
+        $codes = $this->currencies->codesOf($sums->pluck('currency'));
+
+        return $sums
+            ->each(fn (VendorLedgerEntry $entries) => $entries->setAttribute('currency', mb_strtoupper($codes[(string) $entries->currency])))
+            ->groupBy(fn (VendorLedgerEntry $entries): string => implode('/', array_merge(
+                [$entries->seller_id, $entries->seller_is],
+                $keptApart ? [$entries->getAttribute(LedgerChain::ENTITY_COLUMN), $entries->currency] : [],
+            )));
+    }
+
+    /**
      * Every commission snapshot has a matching ledger `commission_charge`. At order time each line
      * writes both, so the totals must agree; a divergence means a charge was recorded without its
-     * snapshot or vice versa.
+     * snapshot or vice versa. Each currency is compared with itself, because a sum of riyals and dinars
+     * is no commission anybody charged and hides one that is short of its own. A snapshot is in the money of
+     * its order, and a charge in the money its entry names: a dinar charged as a riyal is out of both.
      */
     public function commissionSnapshotVsLedger(): array
     {
@@ -173,16 +212,24 @@ class ReconciliationService
 
         if (Schema::hasTable('order_item_commissions') && Schema::hasTable('vendor_ledger_entries')) {
             $checked = 1;
-            $snapshotTotal = round((float) OrderItemCommission::sum('commission_amount'), 2);
-            $ledgerTotal = round((float) VendorLedgerEntry::where('entry_type', VendorLedgerEntry::TYPE_COMMISSION_CHARGE)->sum('debit'), 2);
+            $snapshots = $this->sumByCurrency(
+                query: OrderItemCommission::query()->leftJoin('orders', 'orders.id', '=', 'order_item_commissions.order_id'),
+                amount: 'order_item_commissions.commission_amount',
+                currency: Schema::hasColumn('orders', SellerRevenueCurrency::CURRENCY_COLUMN) ? 'orders.' . SellerRevenueCurrency::CURRENCY_COLUMN : 'NULL',
+            );
+            $charges = $this->sumByCurrency(
+                query: VendorLedgerEntry::where('entry_type', VendorLedgerEntry::TYPE_COMMISSION_CHARGE),
+                amount: 'debit',
+                currency: 'currency',
+            );
+            $codes = array_keys($snapshots + $charges);
 
-            if (abs($snapshotTotal - $ledgerTotal) > self::EPSILON) {
-                $discrepancies[] = [
-                    'ref' => 'all commission',
-                    'expected' => $snapshotTotal,
-                    'actual' => $ledgerTotal,
-                    'delta' => round($ledgerTotal - $snapshotTotal, 2),
-                ];
+            foreach ($codes as $code) {
+                $difference = $this->difference(expected: $snapshots[$code] ?? 0.0, actual: $charges[$code] ?? 0.0, currency: $code);
+
+                if ($difference !== null) {
+                    $discrepancies[] = ['ref' => 'all commission' . (count($codes) > 1 ? ' ' . $code : '')] + $difference;
+                }
             }
         }
 
@@ -206,22 +253,22 @@ class ReconciliationService
         $checked = 0;
 
         if (Schema::hasTable('vendor_settlements') && Schema::hasTable('vendor_ledger_entries')) {
+            $storesOwn = $this->currencies->codeOf(null);
+
             foreach (VendorSettlement::query()->cursor() as $settlement) {
                 $checked++;
                 $rows = VendorLedgerEntry::where('settlement_id', $settlement->id)
                     ->selectRaw('SUM(credit) as credits, SUM(debit) as debits, COUNT(*) as n')->first();
 
-                $net = round((float) ($rows->credits ?? 0) - (float) ($rows->debits ?? 0), 2);
-                $storedNet = round((float) $settlement->net_amount, 2);
+                $difference = $this->difference(
+                    expected: (float) $settlement->net_amount,
+                    actual: (float) ($rows->credits ?? 0) - (float) ($rows->debits ?? 0),
+                    currency: $settlement->currency ?: $storesOwn,
+                );
                 $count = (int) ($rows->n ?? 0);
 
-                if (abs($net - $storedNet) > self::EPSILON) {
-                    $discrepancies[] = [
-                        'ref' => "settlement {$settlement->reference}",
-                        'expected' => $storedNet,
-                        'actual' => $net,
-                        'delta' => round($net - $storedNet, 2),
-                    ];
+                if ($difference !== null) {
+                    $discrepancies[] = ['ref' => "settlement {$settlement->reference}"] + $difference;
                 } elseif ($settlement->entry_count !== null && (int) $settlement->entry_count !== $count) {
                     $discrepancies[] = [
                         'ref' => "settlement {$settlement->reference} (entry count)",
@@ -240,6 +287,34 @@ class ReconciliationService
             'checked' => $checked,
             'discrepancies' => $discrepancies,
         ];
+    }
+
+    /**
+     * The two amounts and what is between them, or null where they are the same money.
+     *
+     * @return array{expected: float, actual: float, delta: float}|null
+     */
+    private function difference(float $expected, float $actual, ?string $currency): ?array
+    {
+        $expected = $this->money->shown(amount: $expected, currency: $currency);
+        $actual = $this->money->shown(amount: $actual, currency: $currency);
+
+        return abs($actual - $expected) > $this->money->slackOf($currency)
+            ? ['expected' => $expected, 'actual' => $actual, 'delta' => $this->money->shown(amount: $actual - $expected, currency: $currency)]
+            : null;
+    }
+
+    /** @return array<string, float> one column added up within each currency, a row that names none read as the store's own */
+    private function sumByCurrency(Builder $query, string $amount, string $currency): array
+    {
+        $sums = [];
+
+        foreach ($query->selectRaw("{$currency} as code, SUM({$amount}) as total")->groupByRaw($currency)->get() as $row) {
+            $code = $this->currencies->codeOf($row->code);
+            $sums[$code] = ($sums[$code] ?? 0.0) + (float) $row->total;
+        }
+
+        return $sums;
     }
 
     /** True when every check reconciles. */

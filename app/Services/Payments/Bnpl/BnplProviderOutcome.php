@@ -17,9 +17,15 @@ use App\Enums\Bnpl\AttemptStatus;
  */
 final readonly class BnplProviderOutcome
 {
+    /** `last_error_code` and `last_error_message`, on the attempts table and on the operations table alike. */
+    private const ERROR_CODE_LENGTH = 96;
+
+    private const ERROR_MESSAGE_LENGTH = 255;
+
     /**
      * @param AttemptStatus $status what this platform may do next, per the provider's answer
-     * @param string|null $providerReference the provider's id for the promise, where its answer carries one
+     * @param string|null $providerReference the provider's id for the promise, where its answer carries one, in at most 64 characters: it is stored
+     *                                       on the attempt, on the payment and on the order, and it is what each of them is found again by
      * @param string|null $amount what the provider says the figure is, as a decimal string
      * @param string|null $currency the currency the provider says that figure is in
      * @param string|null $redirectUrl where the customer should be sent, on a start
@@ -43,6 +49,20 @@ final readonly class BnplProviderOutcome
     public function succeeded(): bool
     {
         return !in_array($this->status, [AttemptStatus::Failed, AttemptStatus::Mismatch], true);
+    }
+
+    /**
+     * The provider's code and sentence at the length the tables keep. An answer that is too long to store must still be recorded:
+     * the alternative is a refusal that throws while it is being written down.
+     */
+    public function storableErrorCode(): ?string
+    {
+        return $this->errorCode === null ? null : mb_substr($this->errorCode, 0, self::ERROR_CODE_LENGTH);
+    }
+
+    public function storableErrorMessage(): ?string
+    {
+        return $this->errorMessage === null ? null : mb_substr($this->errorMessage, 0, self::ERROR_MESSAGE_LENGTH);
     }
 
     public static function failed(string $code, string $message): self

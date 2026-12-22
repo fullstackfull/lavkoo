@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
+use App\Http\Controllers\Admin\Order\PayLaterOrderController;
 use App\Http\Controllers\Admin\Order\RefundController;
 use App\Http\Controllers\Admin\OrderReportController;
 use App\Http\Controllers\Admin\POS\POSController;
@@ -82,6 +83,10 @@ final class StaffOrderInventory
         DeliverySyriaDispatchController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
             'reason' => 'Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens. Every action has a rule in StaffOrderRoutes.',
+        ],
+        PayLaterOrderController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 2',
+            'reason' => 'Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order. Every action has a rule in StaffOrderRoutes.',
         ],
         RefundController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',

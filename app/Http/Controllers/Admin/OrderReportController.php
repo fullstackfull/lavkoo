@@ -14,7 +14,9 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use FontLib\Table\Type\name;
 use Illuminate\Contracts\View\View as ViewResponse;
+use App\Services\Reports\HowTheOrdersWerePaid;
 use App\Services\Reports\OrderReportTotals;
+use App\Services\Reports\TotalsInCurrencyBlocks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -25,6 +27,8 @@ class OrderReportController extends Controller
 {
     public function __construct(
         private readonly VendorRepositoryInterface $vendorRepo,
+        private readonly TotalsInCurrencyBlocks $totals,
+        private readonly HowTheOrdersWerePaid $payments,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -69,7 +73,6 @@ class OrderReportController extends Controller
                     $q->where(['seller_id' => $seller_id, 'seller_is' => 'seller']);
                 });
             });
-        $due_amount = self::date_wise_common_filter($due_amount_order_query, $date_type, $from, $to)->sum('order_amount');
 
         $settled_amount_query = Order::where('order_status', 'delivered')
             ->when($seller_id != 'all', function ($query) use ($seller_id) {
@@ -79,7 +82,6 @@ class OrderReportController extends Controller
                     $q->where(['seller_id' => $seller_id, 'seller_is' => 'seller']);
                 });
             });
-        $settled_amount = self::date_wise_common_filter($settled_amount_query, $date_type, $from, $to)->sum('order_amount');
 
         $referral_discount_query = Order::where('order_status', 'delivered')
             ->when($seller_id != 'all', function ($query) use ($seller_id) {
@@ -90,8 +92,26 @@ class OrderReportController extends Controller
                 });
             });
 
-        $totalReferralDiscount = self::date_wise_common_filter($referral_discount_query, $date_type, $from, $to)->sum('refer_and_earn_discount');
-        $payment_data = self::getAdminOrderListPaymentFormattedData(request: $request);
+        $order_amounts = $this->totals->ofOrders(sums: [
+            'due_amount' => [
+                'orders' => self::date_wise_common_filter($due_amount_order_query, $date_type, $from, $to),
+                'column' => 'order_amount',
+            ],
+            'settled_amount' => [
+                'orders' => self::date_wise_common_filter($settled_amount_query, $date_type, $from, $to),
+                'column' => 'order_amount',
+            ],
+            'referral_discount' => [
+                'orders' => self::date_wise_common_filter($referral_discount_query, $date_type, $from, $to),
+                'column' => 'refer_and_earn_discount',
+            ],
+        ]);
+        ['due_amount' => $due_amount, 'settled_amount' => $settled_amount] = $order_amounts['statistics'];
+        $order_amount_blocks = $order_amounts['statistics_blocks'];
+
+        $payments = $this->payments->ofOrders(orders: self::pie_chart_common_query($request, Order::where(['order_status' => 'delivered'])));
+        $payment_data = $payments['statistics'];
+        $payment_blocks = $payments['statistics_blocks'];
 
         $chartDataOrderAmountLabel = array_values(collect(array_keys($chart_data['order_amount']))->map(function ($item) use ($request) {
             if ($request['date_type'] == 'this_month') {
@@ -100,81 +120,10 @@ class OrderReportController extends Controller
             return $item;
         })->toArray());
 
-        return view('admin-views.report.order-index', compact('orders', 'order_count', 'payment_data', 'chart_data', 'due_amount', 'settled_amount', 'sellers', 'seller_id', 'search', 'date_type', 'from', 'to', 'totalReferralDiscount', 'chartDataOrderAmountLabel'));
+        return view('admin-views.report.order-index', compact('orders', 'order_count', 'payment_data', 'payment_blocks', 'chart_data',
+            'due_amount', 'settled_amount', 'order_amount_blocks', 'sellers', 'seller_id', 'search', 'date_type', 'from', 'to',
+            'chartDataOrderAmountLabel'));
     }
-
-    public function getAdminOrderListPaymentFormattedData(object|array $request): array
-    {
-        $digitalPaymentQuery = Order::where(['order_status' => 'delivered'])->whereNotIn('payment_method', ['cash', 'cash_on_delivery', 'pay_by_wallet', 'offline_payment']);
-        $digitalPayment = self::pie_chart_common_query($request, $digitalPaymentQuery)->sum('init_order_amount');
-
-        $cashPaymentQuery = Order::where(['order_status' => 'delivered'])->whereIn('payment_method', ['cash', 'cash_on_delivery']);
-        $cashPayment = self::pie_chart_common_query($request, $cashPaymentQuery)->sum('init_order_amount');
-
-        $walletPaymentQuery = Order::where(['order_status' => 'delivered'])->where(['payment_method' => 'pay_by_wallet']);
-        $walletPayment = self::pie_chart_common_query($request, $walletPaymentQuery)->sum('init_order_amount');
-
-        $offlinePaymentQuery = Order::where(['order_status' => 'delivered'])->where(['payment_method' => 'offline_payment']);
-        $offlinePayment = self::pie_chart_common_query($request, $offlinePaymentQuery)->sum('init_order_amount');
-
-        $orderEditHistory = self::pie_chart_common_query($request, Order::where(['order_status' => 'delivered'])->with(['orderEditHistory']))->get();
-        $orderEditDigitalPayment = 0;
-        $orderEditCashPayment = 0;
-        $orderEditWalletPayment = 0;
-        $orderEditOfflinePayment = 0;
-        $orderEditReturnAmount = 0;
-
-        foreach ($orderEditHistory as $editHistory) {
-
-            $orderEditDigitalPayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method != null && $item?->order_due_payment_status == 'paid' && !in_array($item->order_due_payment_method, ['cash_on_delivery', 'wallet', 'offline_payment'])) {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditCashPayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method == 'cash_on_delivery' && $item?->order_due_payment_status == 'paid') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditWalletPayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method == 'wallet' && $item?->order_due_payment_status == 'paid') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditOfflinePayment += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_due_payment_method == 'offline_payment' && $item?->order_due_payment_status == 'paid') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_due_amount');
-
-            $orderEditReturnAmount += $editHistory?->orderEditHistory?->filter(function ($item) use ($request) {
-                if ($item?->order_return_payment_status == 'returned') {
-                    return $item;
-                }
-                return null;
-            })->sum('order_return_amount');
-        }
-
-        $editTotalPayment = $orderEditCashPayment + $orderEditWalletPayment + $orderEditDigitalPayment + $orderEditOfflinePayment;
-        $totalPayment = $cashPayment + $walletPayment + $digitalPayment + $offlinePayment;
-
-        return [
-            'cash_payment' => $cashPayment + $orderEditCashPayment,
-            'wallet_payment' => $walletPayment + $orderEditWalletPayment,
-            'offline_payment' => $offlinePayment + $orderEditOfflinePayment,
-            'digital_payment' => $digitalPayment + $orderEditDigitalPayment,
-            'total_payment' => ($totalPayment + $editTotalPayment) - $orderEditReturnAmount,
-            'return_amount' => $orderEditReturnAmount,
-        ];
-    }
-
 
     public function order_report_chart_filter($request)
     {

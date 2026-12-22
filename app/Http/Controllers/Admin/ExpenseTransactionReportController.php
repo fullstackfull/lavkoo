@@ -143,14 +143,14 @@ class ExpenseTransactionReportController extends Controller
 
         $expenseTransactionsTable = self::getExpenseTransactionTable(request: $request, query: $baseQuery->get());
 
-        $expenseTransactionSummary = $this->getExpenseTransactionSummary(query: $baseQuery->get());
+        $expenseBlocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $baseQuery->get(), couponBearer: 'inhouse');
 
         $expenseTransactionChart = self::getExpenseTransactionChartFilter($request);
 
         return view('admin-views.transaction.expense-list', [
             'expenseTransactionsTable' => $expenseTransactionsTable,
             'expenseTransactionChart' => $expenseTransactionChart,
-            'expenseTransactionSummary' => $expenseTransactionSummary,
+            'expenseBlocks' => $expenseBlocks,
             'search' => $search,
             'from' => $from,
             'to' => $to,

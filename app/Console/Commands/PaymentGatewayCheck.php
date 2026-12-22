@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use App\Services\Payments\Bnpl\BnplEligibility;
+use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\GatewayReadiness;
 use Illuminate\Support\Facades\DB;
 
@@ -22,6 +24,10 @@ use Illuminate\Support\Facades\DB;
  *   php artisan payment:check paymera    one of them
  *
  * Exits non-zero when a gateway that is SWITCHED ON has a gap, so it can gate a deploy.
+ *
+ * While paying later is on (`gcc.payments.bnpl.mode`) it also says, for each such provider in each market, what is
+ * still missing there. Those have no row in addon_settings, because the account is a company's own. And a gap of theirs
+ * never fails the command: a method that is missing something is offered to nobody, so no customer can be refused by it.
  */
 class PaymentGatewayCheck extends Command
 {
@@ -29,10 +35,40 @@ class PaymentGatewayCheck extends Command
 
     protected $description = 'Report which payment gateways can actually take a payment, and why not';
 
-    public function handle(): int
+    public function handle(BnplMode $payLater, BnplEligibility $eligibility): int
     {
         $wanted = $this->argument('gateway');
+        $isPaidLater = $wanted !== null && $payLater->concerns($wanted);
 
+        $result = $isPaidLater ? self::SUCCESS : $this->sayWhichOfThePlatformsGatewaysWork($wanted);
+
+        if ($isPaidLater || ($wanted === null && $payLater->isOn())) {
+            $this->sayWherePayingLaterIsOffered(environment: $payLater->environment(), readiness: $eligibility->readiness(), wanted: $wanted);
+        }
+
+        return $result;
+    }
+
+    /**
+     * One line per provider and market: offered there, or the first thing that keeps it from being offered.
+     *
+     * @param list<array{gateway: string, country: string, currency: string, refusal: ?string}> $readiness
+     */
+    private function sayWherePayingLaterIsOffered(string $environment, array $readiness, ?string $wanted): void
+    {
+        $this->newLine();
+        $this->line("Buy now, pay later, through the {$environment} accounts of the companies:");
+
+        foreach ($readiness as $cell) {
+            if ($wanted === null || strcasecmp($cell['gateway'], $wanted) === 0) {
+                $verdict = $cell['refusal'] === null ? 'offered, within the recorded amounts' : 'not offered: ' . str_replace('_', ' ', $cell['refusal']);
+                $this->line("  {$cell['gateway']} in {$cell['country']}, in {$cell['currency']}: {$verdict}");
+            }
+        }
+    }
+
+    private function sayWhichOfThePlatformsGatewaysWork(?string $wanted): int
+    {
         try {
             $rows = DB::table('addon_settings')
                 ->where('settings_type', 'payment_config')

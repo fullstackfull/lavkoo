@@ -3,6 +3,9 @@
 namespace App\Services\Marketplace;
 
 use App\Models\Product;
+use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -25,8 +28,13 @@ class FeeSimulatorService
     /** Named so the client can say what the figure does not cover, rather than implying it covers everything. */
     public const EXCLUDED = ['tax', 'shipping', 'payment_processing'];
 
-    public function __construct(private readonly CommissionEngine $commissions)
-    {
+    public function __construct(
+        private readonly CommissionEngine $commissions,
+        private readonly SellerMarketScope $markets,
+        private readonly StorefrontCurrency $storefronts,
+        private readonly SellerRevenueCurrency $currencies,
+        private readonly SellerMoney $money,
+    ) {
     }
 
     /**
@@ -40,6 +48,7 @@ class FeeSimulatorService
     public function simulate(int|string $sellerId, array $input): array
     {
         $product = $this->productFor($sellerId, $input['product_id'] ?? null);
+        $currency = $this->currencyOfTheSale($product);
 
         $quantity = max(1, (int) ($input['quantity'] ?? 1));
         $unitPrice = $this->price($input['unit_price'] ?? null, $product?->unit_price);
@@ -56,18 +65,19 @@ class FeeSimulatorService
             'seller_id' => $sellerId,
             'product_id' => $product?->id,
             'category_id' => $input['category_id'] ?? $product?->category_id,
+            'currency' => $currency,
         ];
 
         $result = $this->commissions->calculate($line, $commissionable);
 
         return [
             'quantity' => $quantity,
-            'unit_price' => round($unitPrice, 2),
-            'discount_per_unit' => round($discount, 2),
-            'gross' => round($gross, 2),
-            'commissionable_amount' => round($result['commissionable_amount'], 2),
-            'commission_amount' => round($result['commission_amount'], 2),
-            'seller_receives' => round($result['seller_net_amount'], 2),
+            'unit_price' => $this->money->shown(amount: $unitPrice, currency: $currency),
+            'discount_per_unit' => $this->money->shown(amount: $discount, currency: $currency),
+            'gross' => $this->money->shown(amount: $gross, currency: $currency),
+            'commissionable_amount' => $this->money->shown(amount: $result['commissionable_amount'], currency: $currency),
+            'commission_amount' => $this->money->shown(amount: $result['commission_amount'], currency: $currency),
+            'seller_receives' => $this->money->shown(amount: $result['seller_net_amount'], currency: $currency),
             // What the seller is really asking: what share of this sale does the marketplace take.
             // Null rather than zero when there is nothing to take a share of — a percentage of
             // nothing is not nought per cent, it is undefined.
@@ -109,6 +119,21 @@ class FeeSimulatorService
             ->where('id', $productId)
             ->where(['added_by' => 'seller', 'user_id' => $sellerId])
             ->first();
+    }
+
+    /**
+     * The currency the sale would be taken in, which decides to how many decimals the marketplace would work out its share: the one the product's market
+     * trades in, or, for a price typed in without a product, the market this request works in. The store's own while neither names a market, or while the
+     * market's money is not in force.
+     */
+    private function currencyOfTheSale(?Product $product): string
+    {
+        $market = $product !== null && ProductCountry::isTracked() ? $product->{StorefrontCatalog::COLUMN} : null;
+
+        return withinTheMarketOf(
+            market: $market ?? $this->markets->workingMarket(),
+            callback: fn (): string => $this->currencies->codeOf($this->storefronts->currencyCodeInForce()),
+        );
     }
 
     private function price(float|string|null $given, float|string|null $fromProduct): float

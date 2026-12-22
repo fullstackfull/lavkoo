@@ -2,6 +2,10 @@
 
 namespace App\Services\SalesChannels\Attention;
 
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
 /**
  * One place where work can come to rest waiting for a person, declared rather than coded.
  *
@@ -45,6 +49,14 @@ final readonly class AttentionSource
     public const PUT_BACK = 'put_back';
 
     /**
+     * Let work go on that was never begun: a marketplace order held because its buyer ordered after the market had stopped.
+     *
+     * It is not a retry -- nothing was sent for such a row, which is the whole difference from the two above -- and it is not a dispatch either.
+     * It takes the hold off one order and records who did and why; the dispatcher then carries the order like any other.
+     */
+    public const RELEASE = 'release';
+
+    /**
      * @param string $key stable identifier, used in routes and translations
      * @param string $domain which part of the business this belongs to, for grouping on the screen
      * @param class-string $model the Eloquent model
@@ -53,6 +65,7 @@ final readonly class AttentionSource
      * @param list<string> $actions what a person may do, from the constants above
      * @param bool $retryable whether the underlying operation is idempotent by construction
      * @param string $stateColumn which column holds the state -- not every table calls it `state`
+     * @param class-string<AttentionRule>|null $rule which of the rows in those states a person is needed for, when the state alone does not say it
      */
     public function __construct(
         public string $key,
@@ -67,12 +80,37 @@ final readonly class AttentionSource
         // would be an invitation to put it back.
         public ?string $pendingState = null,
         public string $stateColumn = 'state',
+        public ?string $rule = null,
     ) {
     }
 
     public function table(): string
     {
         return (new $this->model())->getTable();
+    }
+
+    /** Whether this source stands in the list at all ({@see AttentionRule::isInForce()}). */
+    public function isInForce(): bool
+    {
+        return $this->ruleOfItsRows()?->isInForce() ?? true;
+    }
+
+    /**
+     * The rows a person is needed for, whether or not somebody has already closed their alert.
+     *
+     * @return Builder<Model>
+     */
+    public function rowsForAPerson(): Builder
+    {
+        $rows = (new $this->model())->newQuery()->whereIn($this->stateColumn, $this->states);
+
+        return $this->ruleOfItsRows()?->narrow($rows) ?? $rows;
+    }
+
+    /** @return array<string, string|CarbonInterface|null> what a person needs to see beside the columns every source has */
+    public function factsOf(Model $row): array
+    {
+        return $this->ruleOfItsRows()?->factsOf($row) ?? [];
     }
 
     public function allows(string $action): bool
@@ -100,5 +138,10 @@ final readonly class AttentionSource
     public function column(string $name): ?string
     {
         return $this->columns[$name] ?? null;
+    }
+
+    private function ruleOfItsRows(): ?AttentionRule
+    {
+        return $this->rule === null ? null : app($this->rule);
     }
 }

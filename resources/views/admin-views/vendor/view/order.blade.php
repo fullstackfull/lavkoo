@@ -318,7 +318,7 @@ use Illuminate\Support\Facades\Session;
                                 </td>
                                 <td class="k-table__num">
                                     @php($orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order))
-                                    <div class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['totalAmount']), currencyCode: getCurrencyCode()) }}</div>
+                                    <div class="k-num">{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount']) }}</div>
                                     @if ($order->payment_status == 'paid')
                                         <x-k.badge tone="success">{{ translate('paid') }}</x-k.badge>
                                     @else

@@ -67,6 +67,15 @@ trait BuildsSellerWithdrawSchema
             $table->timestamps();
         });
 
+        $this->createTheWithdrawalTables();
+    }
+
+    /**
+     * What a withdrawal writes and the methods it may name, apart from the store around them: a world that already has its sellers, their
+     * wallets and its settings takes these two and drives the same withdrawal.
+     */
+    protected function createTheWithdrawalTables(): void
+    {
         Schema::create('withdraw_requests', static function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('seller_id')->nullable();

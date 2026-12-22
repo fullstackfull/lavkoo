@@ -220,6 +220,25 @@ class CustomerRepository implements CustomerRepositoryInterface
             })->get([DB::raw("id, IF(id <> '0', CONCAT(f_name, ' ', COALESCE(l_name, ''), ' (', phone ,')'), CONCAT(f_name, ' ', COALESCE(l_name, ''))) as text")]);
     }
 
+    /**
+     * One statement, so the rows and the two totals they carry describe the same moment. No index covers `loyalty_point`, so the statement
+     * reads the whole table twice, once for the totals and once for the rows, and keeps no more than `$dataLimit` rows of it.
+     */
+    public function getListWithPointsBelowZero(int $dataLimit): Collection
+    {
+        $inAll = $this->user->newQuery()
+            ->where('loyalty_point', '<', 0)
+            ->selectRaw('COUNT(*) AS customers_below_zero, SUM(loyalty_point) AS points_below_zero');
+
+        return $this->user
+            ->crossJoinSub($inAll, 'in_all')
+            ->where('loyalty_point', '<', 0)
+            ->orderBy('loyalty_point')
+            ->orderBy('id')
+            ->limit($dataLimit)
+            ->get(['id', 'f_name', 'l_name', 'loyalty_point', 'customers_below_zero', 'points_below_zero']);
+    }
+
     public function deleteAuthAccessTokens(string|int $id): bool
     {
         DB::table('oauth_access_tokens')->where('user_id', $id)->delete();

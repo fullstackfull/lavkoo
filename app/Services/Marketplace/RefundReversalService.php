@@ -37,8 +37,10 @@ use Illuminate\Support\Facades\Schema;
  */
 class RefundReversalService
 {
-    public function __construct(private readonly VendorLedger $ledger)
-    {
+    public function __construct(
+        private readonly VendorLedger $ledger,
+        private readonly SellerMoney $money,
+    ) {
     }
 
     /**
@@ -92,12 +94,22 @@ class RefundReversalService
                 $refundDebit = round($base * $share, 4);
                 $commissionCredit = round($commission * $share, 4);
 
+                $earning = $this->earningBeingReversed(snapshot: $snapshot, orderDetailsId: $orderDetailsId);
+                $currency = $earning === null ? $snapshot->currency : $earning->currency;
+                $moneyOfTheLine = $currency ?? $this->ledger->baseCurrency();
+
+                if ($this->money->isKeptInWholeCoins($moneyOfTheLine)) {
+                    [$refundDebit, $commissionCredit] = $this->reversalInWholeCoins(
+                        snapshot: $snapshot,
+                        refundedAmount: $refundedAmount,
+                        currency: $moneyOfTheLine,
+                    );
+                }
+
                 if ($refundDebit <= 0 && $commissionCredit <= 0) {
                     return ['refund_debit' => 0.0, 'commission_credit' => 0.0];
                 }
 
-                $earning = $this->earningBeingReversed(snapshot: $snapshot, orderDetailsId: $orderDetailsId);
-                $currency = $earning === null ? $snapshot->currency : $earning->currency;
                 $company = $this->companyOfTheEarning(earning: $earning);
 
                 // The seller gives back the earning on the returned portion (ex-tax, capped at base)...
@@ -139,6 +151,50 @@ class RefundReversalService
 
             return null;
         }
+    }
+
+    /**
+     * The two amounts of a reversal in a currency whose books hold no part of a coin.
+     *
+     * What is left of the line cannot be read back from `reversed_amount` as a share there: a third of a commission of 3.704 dinars is kept as 1.235, so
+     * three refunds of a third each would take back seven fils less than the line and leave them payable to a seller who returned all of it. It is counted
+     * in the money itself instead, on each side, and the refund that takes the last of the earning gives back the last of the commission.
+     *
+     * @return array{0: float, 1: float} the debit of the earning and the credit of the commission
+     */
+    private function reversalInWholeCoins(OrderItemCommission $snapshot, float $refundedAmount, string $currency): array
+    {
+        $base = (float) $snapshot->commissionable_amount;
+        $commission = (float) $snapshot->commission_amount;
+        $earningLeft = $this->money->kept(amount: max(0, $base - $this->earningAlreadyTakenBack($snapshot)), currency: $currency);
+        $commissionLeft = $this->money->kept(amount: max(0, $commission - (float) $snapshot->reversed_amount), currency: $currency);
+
+        $debit = min($this->money->kept(amount: $refundedAmount, currency: $currency), $earningLeft);
+        $credit = $debit < $earningLeft
+            ? min($this->money->kept(amount: $commission * $debit / $base, currency: $currency), $commissionLeft)
+            : $commissionLeft;
+
+        return [$debit, $credit];
+    }
+
+    /**
+     * How much of a line's earning its refunds have debited so far. A refund's entry is referenced by the refund request it belongs to, and those are read
+     * from the table itself: the model shows an employee of one country the requests of that country only, and what a line has given back is not a question
+     * of who is asking.
+     */
+    private function earningAlreadyTakenBack(OrderItemCommission $snapshot): float
+    {
+        if (!Schema::hasTable('refund_requests')) {
+            return 0.0;
+        }
+
+        $refunds = DB::table('refund_requests')->where('order_details_id', $snapshot->order_details_id)->pluck('id');
+
+        return (float) VendorLedgerEntry::query()
+            ->forSeller($snapshot->seller_id, $snapshot->seller_is)
+            ->where(['entry_type' => VendorLedgerEntry::TYPE_REFUND, 'reference_type' => 'refund_order_details'])
+            ->whereIn('reference_id', $refunds->map(strval(...)))
+            ->sum('debit');
     }
 
     /**

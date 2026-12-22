@@ -119,6 +119,7 @@
                 </div>
             </div>
         </div>
+@includeWhen($customersBelowZero, 'admin-views.customer.loyalty.partials._points-below-zero')
         <x-k.data-view :title="translate('transactions')" :count="$transactions->total()"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_By_Transaction_Id,Customer_Name')">

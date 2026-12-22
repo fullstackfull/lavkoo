@@ -60,27 +60,31 @@ class BnplPaymentAttempt extends Model
     }
 
     /**
-     * What is still capturable: the authorised amount less what has already been captured.
+     * What is still capturable: the authorised amount, less what has been captured, less what a capture that has no answer yet
+     * may have taken ({@see heldTotalOf()}).
      *
-     * Read from the stored totals rather than from the operation rows, because a caller deciding whether to capture
-     * holds a locked attempt row and the totals move in the same transaction as the rows that change them. A reader
-     * who wants the rows' own answer calls {@see settledTotalOf()}, and
-     * `tests/Feature/Payments/Bnpl/BnplSettlementTest` asserts the two agree after every operation.
+     * The captured part is read from the stored total rather than from the operation rows, because a caller deciding whether to
+     * capture holds a locked attempt row and the totals move in the same transaction as the rows that change them. A reader who
+     * wants the rows' own answer calls {@see settledTotalOf()}, and
+     * `tests/Feature/Payments/Bnpl/BnplCaptureCancelAndRefundHappenOnceTest` asserts the two agree. What is held has no stored
+     * total on purpose: the unanswered rows are the only record of it, so a hold cannot outlive the question that made it.
      */
     public function capturableRemainder(): string
     {
         return $this->neverBelowZero(
             BigDecimal::of((string) ($this->getRawOriginal('authorised_amount') ?? '0'))
-                ->minus((string) $this->getRawOriginal('captured_amount')),
+                ->minus((string) ($this->getRawOriginal('captured_amount') ?? '0'))
+                ->minus($this->heldTotalOf(Operation::Capture)),
         );
     }
 
-    /** What is still refundable: what was captured less what has already been sent back. */
+    /** What is still refundable: what was captured, less what has been sent back, less what an unanswered refund may have sent. */
     public function refundableRemainder(): string
     {
         return $this->neverBelowZero(
-            BigDecimal::of((string) $this->getRawOriginal('captured_amount'))
-                ->minus((string) $this->getRawOriginal('refunded_amount')),
+            BigDecimal::of((string) ($this->getRawOriginal('captured_amount') ?? '0'))
+                ->minus((string) ($this->getRawOriginal('refunded_amount') ?? '0'))
+                ->minus($this->heldTotalOf(Operation::Refund)),
         );
     }
 
@@ -114,9 +118,32 @@ class BnplPaymentAttempt extends Model
     /** The operation rows' own total for one operation, counting only those the provider settled. */
     public function settledTotalOf(Operation $operation): string
     {
+        return $this->totalOf(operation: $operation, state: BnplAttemptOperation::SUCCEEDED);
+    }
+
+    /**
+     * What has been asked of the provider for one operation and has no answer yet.
+     *
+     * The provider may have done it, so it HOLDS its amount: the next operation is measured against what is left if this one went
+     * through, and two requests that overlap can never add up to more than there is. The hold ends with the answer -- done, and the
+     * amount is in the running total instead; refused, and it is free again.
+     */
+    public function heldTotalOf(Operation $operation): string
+    {
+        return $this->totalOf(operation: $operation, state: BnplAttemptOperation::REQUESTED);
+    }
+
+    /** Has this operation been asked of the provider without an answer coming back? */
+    public function hasUnanswered(Operation $operation): bool
+    {
+        return $this->operations()->unanswered()->where('operation', $operation->value)->exists();
+    }
+
+    private function totalOf(Operation $operation, string $state): string
+    {
         $total = $this->operations()
             ->where('operation', $operation->value)
-            ->where('state', BnplAttemptOperation::SUCCEEDED)
+            ->where('state', $state)
             ->sum('amount');
 
         return $this->neverBelowZero(BigDecimal::of((string) $total));
@@ -143,6 +170,15 @@ class BnplPaymentAttempt extends Model
         return $query->whereIn('status', array_map(
             static fn (AttemptStatus $status): string => $status->value,
             array_filter(AttemptStatus::cases(), static fn (AttemptStatus $status): bool => $status->isCapturable()),
+        ));
+    }
+
+    /** Confirmed promises whose order is not known to exist: not claimed yet, or claimed and not finished. */
+    public function scopeOwedAnOrder(Builder $query): Builder
+    {
+        return $query->whereNull('hook_completed_at')->whereIn('status', array_map(
+            static fn (AttemptStatus $status): string => $status->value,
+            array_filter(AttemptStatus::cases(), static fn (AttemptStatus $status): bool => $status->mayReleaseAnOrder()),
         ));
     }
 }

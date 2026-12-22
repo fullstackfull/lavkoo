@@ -12,6 +12,7 @@ use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\Customer\RewardPointController;
 use App\Http\Controllers\Customer\SystemController;
 use App\Http\Controllers\Payment_Methods\BkashPaymentController;
+use App\Http\Controllers\Payment_Methods\BnplPaymentController;
 use App\Http\Controllers\Payment_Methods\FlutterwaveV3Controller;
 use App\Http\Controllers\Payment_Methods\LiqPayController;
 use App\Http\Controllers\Payment_Methods\MercadoPagoController;
@@ -494,6 +495,13 @@ Route::controller(PaymentController::class)->group(function () {
     Route::get('payment-fail', 'fail')->name('payment-fail');
 });
 
+// Paying later (D2-09), the same two pages for every provider. Outside the group of gateways below because those are this platform's own and give
+// way to the Gateways add-on, which brings none of these. Both are a 404 while `gcc.payments.bnpl.mode` is off, which is how it ships.
+Route::group(['prefix' => 'payment/bnpl', 'as' => 'bnpl.', 'middleware' => ['throttle:public-payment-endpoints']], function () {
+    Route::get('pay', [BnplPaymentController::class, 'pay'])->name('pay');
+    Route::get('return', [BnplPaymentController::class, 'comeBack'])->name('return');
+});
+
 $isGatewayPublished = 0;
 try {
     if (file_exists(base_path('Modules/Gateways/Addon/info.php'))) {
@@ -505,7 +513,7 @@ try {
 
 if (!$isGatewayPublished) {
     // Every gateway return and callback below is public: a gateway, not a browser with a session, is
-    // what calls it, and twelve of them stand the CSRF check down for that reason. None of them
+    // what calls it, and fourteen of them stand the CSRF check down for that reason. None of them
     // carried a limit, so the whole group is throttled per source address here rather than route by
     // route, where the next gateway added would be forgotten. The limiter and its reasoning are in
     // RouteServiceProvider::configureRateLimiting().
@@ -561,7 +569,9 @@ if (!$isGatewayPublished) {
         //SENANG-PAY
         Route::group(['prefix' => 'senang-pay', 'as' => 'senang-pay.'], function () {
             Route::get('pay', [SenangPayController::class, 'index']);
-            Route::any('callback', [SenangPayController::class, 'return_senang_pay']);
+            // The customer comes back here with a GET, and senangPay's own server posts the same signed fields.
+            Route::any('callback', [SenangPayController::class, 'return_senang_pay'])
+                ->withoutMiddleware([VerifyCsrfToken::class]);
         });
 
         //PAYTM
@@ -593,8 +603,11 @@ if (!$isGatewayPublished) {
 
         //Liqpay
         Route::group(['prefix' => 'liqpay', 'as' => 'liqpay.'], function () {
+            // `pay` is where the shop sends a customer, as for every other gateway.
+            Route::get('pay', [LiqPayController::class, 'payment'])->name('pay');
             Route::get('payment', [LiqPayController::class, 'payment'])->name('payment');
-            Route::any('callback', [LiqPayController::class, 'callback'])->name('callback');
+            Route::any('callback', [LiqPayController::class, 'callback'])->name('callback')
+                ->withoutMiddleware([VerifyCsrfToken::class]);
         });
 
         //MERCADOPAGO

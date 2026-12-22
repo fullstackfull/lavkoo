@@ -31,9 +31,9 @@ Route::group([
     Route::get('/', [ChannelHubController::class, 'index'])->name('index');
 
     // ---- what waits for a person ----------------------------------------------------------------------------------
-    // Reading is a GET; the two things a person may do are POSTs, so no link on another site can take them. Neither sends
-    // anything to a channel: `AttentionActions` records a human judgement, or puts back work that is idempotent by
-    // construction, and refuses everything else.
+    // Reading is a GET; the three things a person may do are POSTs, so no link on another site can take them. None sends
+    // anything to a channel: `AttentionActions` records a human judgement, puts back work that is idempotent by construction,
+    // or takes the hold off an order placed after its market stopped, and refuses everything else.
     Route::get('attention', [ChannelAttentionController::class, 'index'])->name('attention');
     Route::post('attention/{source}/{id}/{action}', [ChannelAttentionController::class, 'act'])
         ->whereNumber('id')->whereIn('action', ChannelAttentionController::ACTIONS)->name('attention.act');

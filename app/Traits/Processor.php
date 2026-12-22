@@ -94,7 +94,10 @@ trait  Processor
             $getNewUser = ($additionalData['new_customer_id'] != 0) ? 1 : 0;
         }
 
-        $orderIds = Order::where(['transaction_ref' => $payment_info['transaction_id']])->get()->pluck('id')->toArray();
+        // A payment that did not go through has no reference, and an order without one is not its order.
+        $orderIds = blank($payment_info['transaction_id'])
+            ? []
+            : Order::where(['transaction_ref' => $payment_info['transaction_id']])->get()->pluck('id')->toArray();
         $encodedOrderIds = base64_encode(json_encode($orderIds));
 
         $token_string = 'payment_method=' . $payment_info->payment_method . '&&transaction_reference=' . $payment_info->transaction_id;

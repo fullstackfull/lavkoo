@@ -97,10 +97,10 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
      * Moves money into or out of a customer's wallet and records it, through the one locked writer.
      *
      * The copy of that write this held is gone: {@see CustomerWalletWriter} reads and writes the balance with the customer's row
-     * locked, and {@see WalletPosting} shapes the amount. One live caller reaches it -- the seller panel's referral credit -- and the
-     * copy's own loyalty arithmetic was the APPS' reading of what a point is worth, so that is the reading named here; it now comes
-     * from {@see \App\Services\Loyalty\WhatAPointIsWorth}, which reads the rate through `getWebConfig`, so a market with its own
-     * exchange rate converts at ITS rate (E-02). No live path converts points here.
+     * locked, and {@see WalletPosting} shapes the amount. No live caller reaches it since the seller panel's referral credit hands the
+     * writer its own posting (e:396). The copy's own loyalty arithmetic was the APPS' reading of what a point is worth, so that is the
+     * reading named here; it now comes from {@see \App\Services\Loyalty\WhatAPointIsWorth}, which reads the rate through
+     * `getWebConfig`, so a market with its own exchange rate converts at ITS rate (E-02).
      *
      * @param array<string, mixed> $payment_data
      * @return bool|WalletTransaction the row for the types {@see CustomerWalletWriter::RETURNS_THE_ROW} names, `true` for the rest, and

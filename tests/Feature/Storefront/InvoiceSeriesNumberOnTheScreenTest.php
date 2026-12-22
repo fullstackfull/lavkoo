@@ -2,8 +2,19 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Events\OrderPlacedEvent;
+use App\Models\LegalEntity;
 use App\Services\Storefront\InvoiceNumberAllocator;
+use App\Services\Storefront\LegalEntityRegistry;
+use App\Utils\OrderManager;
+use Illuminate\Events\CallQueuedListener;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
+use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\AssertsNoLanguageFileWasWritten;
 use Tests\Support\BuildsOrderCurrencySurfaces;
@@ -30,6 +41,10 @@ use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
  *
  * Saudi Arabia is unchanged throughout, which is the first two cases: with the switch off, or with no format chosen, the page prints the order
  * id exactly as it prints today and the series table stays empty.
+ *
+ * The six copies one order's invoice has are the last cases: the website's, the customer app's, the one the order e-mail carries, the seller
+ * app's, the panel's and the vendor's own. The first three are one template, and it printed no number at all, so the company's series reached
+ * the operator and never the customer it was issued to.
  */
 class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
 {
@@ -41,6 +56,8 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
     use TeachesSqliteTheDateFunctionsOfMysql;
 
     private const TABLE = 'legal_entity_invoice_numbers';
+
+    private const SAUDI_PRODUCT = 1;
 
     private const KUWAITI_PRODUCT = 3;
 
@@ -277,5 +294,231 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
 
         $this->assertStringContainsString('#' . $order->id, $document);
         $this->assertSame([], $this->theSeriesRows(), 'no series key, no series: nothing is allocated and nothing is printed');
+    }
+
+    /** @return array<string, array{0: string}> the six places one order's invoice is opened, each named by the method that opens it */
+    public static function copiesOfAnInvoice(): array
+    {
+        return [
+            "the website's" => ['theWebsitesCopyOf'],
+            "the customer app's" => ['theCustomerAppsCopyOf'],
+            "the order e-mail's" => ['theOrderMailsCopyOf'],
+            "the seller app's" => ['theSellerAppsCopyOf'],
+            "the panel's" => ['thePanelInvoiceOf'],
+            "the vendor's" => ['theVendorsInvoiceOf'],
+        ];
+    }
+
+    private function theWebsitesCopyOf(object $order): string
+    {
+        $this->asTheCustomerOnTheWebsite($order->customer);
+
+        return $this->captureRender(VIEW_FILE_NAMES['order_invoice'], fn () => $this->get(route('generate-invoice', ['id' => $order->id])));
+    }
+
+    private function theCustomerAppsCopyOf(object $order): string
+    {
+        $this->asTheCustomerOnTheWebsite($order->customer)->asCustomer($order->customer);
+
+        return $this->captureRender(VIEW_FILE_NAMES['order_invoice'], fn () => $this->getJson('/api/v1/customer/order/generate-invoice?order_id=' . $order->id)->assertOk());
+    }
+
+    /** The file the order e-mail carries, written by the method that writes it. */
+    private function theOrderMailsCopyOf(object $order): string
+    {
+        $this->asAQueueWorker();
+        Storage::fake('public');
+
+        return $this->captureRender(VIEW_FILE_NAMES['order_invoice'], fn () => OrderManager::storeInvoice($order->id));
+    }
+
+    private function theSellerAppsCopyOf(object $order): string
+    {
+        if (!Schema::hasColumn('sellers', 'auth_token')) {
+            Schema::table('sellers', fn ($table) => $table->text('auth_token')->nullable());
+        }
+        $token = str_repeat('seller-token-', 4);
+        DB::table('sellers')->where('id', self::VENDOR)->update(['auth_token' => $token]);
+        $this->asAFreshVisitor();
+
+        return $this->captureRender(self::VENDOR_TEMPLATE, fn () => $this->withHeader('Authorization', "Bearer {$token}")->getJson("/api/v3/seller/orders/{$order->id}/invoice")->assertOk());
+    }
+
+    /** Whichever copy is opened first issues the number, and opening it a second time takes no other. */
+    #[DataProvider('copiesOfAnInvoice')]
+    public function test_the_copy_that_is_opened_first_issues_the_number_once(string $open): void
+    {
+        $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
+        $this->theOwnerSwitchesTheSeriesOn();
+        $expected = $this->theNumberThisOrderShouldPrint($order);
+
+        foreach (['first', 'second'] as $opening) {
+            $this->assertNumberedBesideItsOrderId(expected: $expected, order: $order, document: $this->{$open}($order), copy: "the {$opening}");
+            $this->assertCount(1, $this->theSeriesRows(), "the {$opening} opening left the order with the one number it was given");
+        }
+    }
+
+    /** One order, one number: the customer who downloads the invoice, the e-mail that carried it and the seller who prints it quote the same one. */
+    public function test_the_six_copies_of_one_invoice_print_one_number(): void
+    {
+        $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
+        $this->theOwnerSwitchesTheSeriesOn();
+        $expected = $this->theNumberThisOrderShouldPrint($order);
+
+        foreach (self::copiesOfAnInvoice() as $copy => [$open]) {
+            $this->assertNumberedBesideItsOrderId(expected: $expected, order: $order, document: $this->{$open}($order), copy: $copy);
+        }
+        $this->assertCount(1, $this->theSeriesRows());
+    }
+
+    private function assertNumberedBesideItsOrderId(string $expected, object $order, string $document, string $copy): void
+    {
+        $this->assertMatchesRegularExpression(
+            '~#' . $order->id . '</span></td>\s*</tr>\s*<tr>\s*<td[^>]*>Invoice number</td>\s*<td[^>]*>: <span[^>]*>' . preg_quote($expected, '~') . '</span>~',
+            $document,
+            "{$copy} copy does not print the number on a row of its own under the order id",
+        );
+    }
+
+    /**
+     * The customer's copy while the series is off, byte for byte where the number would stand, and with the series table not so much as asked
+     * for: it does not exist here, and a copy that read it would be an error page instead of an invoice.
+     */
+    #[DataProvider('customersCopies')]
+    public function test_the_customers_copy_is_what_it_was_while_the_series_is_off(string $open): void
+    {
+        $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
+        config(['gcc.invoice.series.format' => self::FORMAT]);
+        Schema::drop(self::TABLE);
+        DB::enableQueryLog();
+
+        $document = $this->{$open}($order);
+
+        $this->assertStringContainsString(<<<HTML
+                                    <tr>
+                                        <td class="px-2 pt-1 pb-1">Order ID</td>
+                                        <td class="px-2 pt-1 pb-1">: <span class="text-dark">#{$order->id}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-2 pt-1 pb-1">Status</td>
+                HTML, $document);
+        $this->assertSame([], array_filter(array_column(DB::getQueryLog(), 'query'), static fn (string $query): bool => str_contains($query, self::TABLE)));
+    }
+
+    /**
+     * The one copy nobody opens: the order e-mail's is made by the checkout itself, and it is made once the order is committed. While it was made
+     * inside the transaction that writes the order, the series stayed locked until the whole checkout committed, and orders of one company placed
+     * at one instant were refused with a deadlock.
+     */
+    public function test_the_order_mails_copy_is_made_after_the_order_is_committed_and_carries_its_number(): void
+    {
+        $this->aCheckoutWritesTheOrderMail();
+        $transactionsOpenAtEachCopy = [];
+        View::composer(VIEW_FILE_NAMES['order_invoice'], function () use (&$transactionsOpenAtEachCopy): void {
+            $transactionsOpenAtEachCopy[] = DB::transactionLevel();
+        });
+
+        $order = null;
+        $document = $this->captureRender(VIEW_FILE_NAMES['order_invoice'], function () use (&$order): void {
+            $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        });
+
+        $this->assertSame([0], array_unique($transactionsOpenAtEachCopy), 'a copy was made while the checkout still held its locks');
+        $this->assertNumberedBesideItsOrderId(expected: $this->theNumberThisOrderShouldPrint($order), order: $order, document: $document, copy: "the e-mail's");
+        $this->assertCount(1, array_filter(array_column($this->theMailsOfTheCheckout(), 'attachmentPath')), 'the customer\'s mail carries the copy and the shop\'s does not');
+    }
+
+    /** An order that is already placed is not lost to a paper: the e-mail goes without its attachment, and the checkout answers as it always does. */
+    public function test_a_copy_that_cannot_be_made_costs_the_mail_its_attachment_and_not_the_order(): void
+    {
+        $this->aCheckoutWritesTheOrderMail();
+        View::composer(VIEW_FILE_NAMES['order_invoice'], static fn () => throw new RuntimeException('the paper cannot be made'));
+
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+
+        $this->assertSame(1, DB::table('orders')->where('id', $order->id)->count());
+        $this->assertCount(2, $this->theMailsOfTheCheckout(), 'the customer is told and so is the shop');
+        $this->assertSame([], array_column($this->theMailsOfTheCheckout(), 'attachmentPath'));
+    }
+
+    /** A checkout that sends its mails, of a market whose company has a series: the sale itself records the company it was made by. */
+    private function aCheckoutWritesTheOrderMail(): void
+    {
+        $this->openTheAdminPanel();
+        $this->switchTheOrderMailOn();
+        $this->runShippedMigration('2026_11_27_100000_create_legal_entities_table');
+        app(LegalEntityRegistry::class)->flush();
+        LegalEntity::query()->create(['country' => 'KW', 'legal_name' => 'Kuwaiti company', 'invoice_series_key' => self::SERIES, 'status' => true]);
+        config(['gcc.storefronts.legal_entities.enabled' => true]);
+        $this->theOwnerSwitchesTheSeriesOn();
+        Storage::fake('public');
+        Queue::fake();
+    }
+
+    /** @return list<array<string, mixed>> what each e-mail the checkout queued is written from: the customer's and the shop's */
+    private function theMailsOfTheCheckout(): array
+    {
+        $events = array_map(static fn (array $queued): object => $queued['job']->data[0], Queue::pushedJobs()[CallQueuedListener::class] ?? []);
+
+        return array_values(array_map(
+            static fn (object $event): array => $event->data,
+            array_filter($events, static fn (object $event): bool => $event instanceof OrderPlacedEvent && $event->email !== null),
+        ));
+    }
+
+    /** @return array<string, array{0: string}> the three places a customer's own copy comes from */
+    public static function customersCopies(): array
+    {
+        return array_slice(self::copiesOfAnInvoice(), 0, 3);
+    }
+
+    /**
+     * A Saudi order of a Saudi company with a series: its order number stands where it always stood, as it always read, and the company's number
+     * is a second fact beside it. A Saudi order that records no company, which is every one of today's, prints its order number and nothing else.
+     */
+    public function test_a_saudi_order_keeps_its_order_number_with_a_company_and_without_one(): void
+    {
+        $order = $this->placeOrderFrom(country: 'SA', productId: self::SAUDI_PRODUCT);
+        $this->theOwnerSwitchesTheSeriesOn();
+
+        $withoutACompany = $this->theWebsitesCopyOf($order);
+        $this->soldByACompanyWithASeries($order, series: 'SA');
+        $withACompany = $this->theWebsitesCopyOf($order);
+
+        $this->assertStringNotContainsString('Invoice number', $withoutACompany);
+        $this->assertStringContainsString('Invoice number', $withACompany);
+        $this->assertSame(
+            $withoutACompany,
+            preg_replace('~<tr>\s*<td class="px-2 pt-1 pb-1">Invoice number</td>.*?</tr>\n~s', '', $withACompany),
+            'the number is a row that was added: take it out and every other byte is the invoice without a company',
+        );
+    }
+
+    /**
+     * WHAT AN ORDER'S STATE HAS TO DO WITH IT TODAY: nothing. The number is given when a copy is rendered and no copy asks what became of the
+     * order, so an order that is still pending, one that was cancelled before anybody paid for it and one that failed each take a number the
+     * first time anybody opens their invoice, the customer included. Said here and not approved: the moment is the owner's.
+     */
+    #[DataProvider('statesOfAnOrder')]
+    public function test_an_order_takes_a_number_for_being_looked_at_whatever_became_of_it(string $orderStatus, string $paymentStatus): void
+    {
+        $order = $this->aKuwaitiOrderSoldByTheKuwaitiCompany();
+        DB::table('orders')->where('id', $order->id)->update(['order_status' => $orderStatus, 'payment_status' => $paymentStatus]);
+        $this->theOwnerSwitchesTheSeriesOn();
+
+        $this->theWebsitesCopyOf($order);
+
+        $this->assertSame([(int) $order->id], array_map(static fn (array $row): int => (int) $row['order_id'], $this->theSeriesRows()));
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function statesOfAnOrder(): array
+    {
+        return [
+            'pending and not paid' => ['pending', 'unpaid'],
+            'cancelled before it was paid' => ['canceled', 'unpaid'],
+            'failed to deliver' => ['failed', 'unpaid'],
+            'returned' => ['returned', 'paid'],
+        ];
     }
 }

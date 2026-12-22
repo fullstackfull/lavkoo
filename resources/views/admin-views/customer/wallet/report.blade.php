@@ -1,5 +1,7 @@
 @extends('layouts.admin.app')
 
+@use('App\Services\Wallet\WalletRowMoney')
+
 @section('title', translate('Customer_Wallet'))
 
 @section('content')
@@ -168,6 +170,9 @@
                 </a>
             </x-slot:actions>
 
+            @php($signOfEveryLine = WalletRowMoney::isThePlatformsForEvery(movements: $transactions)
+                ? ' (' . getCurrencySymbol(currencyCode: getCurrencyCode()) . ')'
+                : '')
             <table class="k-table">
                 <thead>
                 <tr>
@@ -175,9 +180,9 @@
                     <th>{{ translate('transaction_ID') }}</th>
                     <th>{{ translate('created_at') }}</th>
                     <th>{{ translate('Customer_Name') }}</th>
-                    <th class="k-table__num">{{ translate('credit') }} ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})</th>
-                    <th class="k-table__num">{{ translate('debit') }} ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})</th>
-                    <th class="k-table__num">{{ translate('balance') }} ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})</th>
+                    <th class="k-table__num">{{ translate('credit') }}{{ $signOfEveryLine }}</th>
+                    <th class="k-table__num">{{ translate('debit') }}{{ $signOfEveryLine }}</th>
+                    <th class="k-table__num">{{ translate('balance') }}{{ $signOfEveryLine }}</th>
                     <th>{{ translate('transaction_type') }}</th>
                     <th>{{ translate('reference') }}</th>
                 </tr>
@@ -195,18 +200,18 @@
                                 class="text-dark text-hover-primary">{{ Str::limit($transaction['user'] ? $transaction?->user->f_name . ' ' . $transaction?->user->l_name : translate('not_found'), 20) }}</a>
                         </td>
                         <td class="k-table__num">
-                            <span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['credit'])) }}</span>
+                            <span class="k-num">{{ walletMoney(movement: $transaction, amount: $transaction['credit']) }}</span>
                             @if ($transaction['transaction_type'] == 'add_fund' && $transaction['admin_bonus'] > 0)
                                 <div class="fw-semibold lh-sm text-success">
                                     <div class="k-num">
-                                        + {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_bonus'])) }}
+                                        + {{ walletMoney(movement: $transaction, amount: $transaction['admin_bonus']) }}
                                     </div>
                                     <div>{{ translate('admin_bonus') }}</div>
                                 </div>
                             @endif
                         </td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['debit'])) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['balance'])) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ walletMoney(movement: $transaction, amount: $transaction['debit']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ walletMoney(movement: $transaction, amount: $transaction['balance']) }}</span></td>
                         <td class="text-capitalize">
                             @php($walletTxnTones = ['order_refund' => 'danger', 'loyalty_point' => 'warning', 'order_place' => 'info'])
                             <x-k.badge :tone="$walletTxnTones[$transaction['transaction_type']] ?? 'success'">

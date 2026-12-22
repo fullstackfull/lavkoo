@@ -15,6 +15,7 @@ use App\Services\Notification\SendsWithinABudget;
 use App\Services\Notification\MessageLanguage;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontUrl;
+use App\Services\Wallet\WalletRowMoney;
 
 trait EmailTemplateTrait
 {
@@ -160,12 +161,14 @@ trait EmailTemplateTrait
                         // A mail about an order is written by a queue worker, which has no storefront and no session, so every figure in it
                         // would otherwise be the platform's default currency at today's rate. The order's own record says what it was sold
                         // in; a mail that is about no order (a password reset, a registration) carries none and is written exactly as it was.
+                        // A mail about money that came into a wallet is about a movement, which says what it was made in the way an order does:
+                        // it is raised by the gateway's callback, and dinars paid in Kuwait were announced there as the platform's riyals.
                         // And through the mail account of the market this message belongs to (I1-01), which is the market in force: the
                         // order's own for a message about an order, the dispatching request's for every other one. A market with no account
                         // of its own, and every market while the switch is off, leaves through the one account the platform has always used.
                         app(MailAccount::class)->forThisMessage(
                             callback: fn (): mixed => app(StorefrontCurrency::class)->withinOrderCurrency(
-                                order: $data['order'] ?? [],
+                                order: $data['order'] ?? WalletRowMoney::of($data['walletTransaction'] ?? null),
                                 callback: fn (): mixed => Mail::to($sendMailTo)->send(new SendMail($data, $template, $socialMedia)),
                             ),
                         );

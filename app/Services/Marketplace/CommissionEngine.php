@@ -51,7 +51,8 @@ class CommissionEngine
     ];
 
     /**
-     * @param array{product_id?: int|null, category_id?: int|null, seller_id?: int|null, seller_is?: string} $line
+     * @param array{product_id?: int|null, category_id?: int|null, seller_id?: int|null, seller_is?: string, currency?: string|null} $line
+     *        `currency` is the money the line is sold in, which says how many decimals its figures are kept with (SellerMoney)
      * @param float $commissionableAmount line total after product discount, before commission
      *
      * @return array{
@@ -62,11 +63,12 @@ class CommissionEngine
      */
     public function calculate(array $line, float $commissionableAmount): array
     {
-        $commissionableAmount = round(max(0, $commissionableAmount), 4);
+        $currency = $line['currency'] ?? null;
+        $commissionableAmount = $this->kept(amount: max(0, $commissionableAmount), currency: $currency);
 
         // The marketplace does not charge itself for its own stock.
         if (($line['seller_is'] ?? 'admin') !== 'seller') {
-            return $this->result(null, self::RATE_PERCENTAGE, 0, 0, $commissionableAmount, 0);
+            return $this->result(null, self::RATE_PERCENTAGE, 0, 0, $commissionableAmount, 0, currency: $currency);
         }
 
         $rule = $this->resolveRule($line);
@@ -80,6 +82,7 @@ class CommissionEngine
             percentage: (float) $rule->percentage,
             fixedAmount: (float) $rule->fixed_amount,
             base: $commissionableAmount,
+            currency: $currency,
         );
 
         // Bounds are guard rails against a misconfigured rule, not a pricing feature. 0 = unbounded.
@@ -94,7 +97,15 @@ class CommissionEngine
         // made a sale — which is never the intent of a misconfigured rate.
         $commission = min($commission, $commissionableAmount);
 
-        return $this->result($rule, $rule->rate_type, (float) $rule->percentage, (float) $rule->fixed_amount, $commissionableAmount, $commission);
+        return $this->result(
+            rule: $rule,
+            rateType: $rule->rate_type,
+            percentage: (float) $rule->percentage,
+            fixedAmount: (float) $rule->fixed_amount,
+            commissionableAmount: $commissionableAmount,
+            commission: $commission,
+            currency: $currency,
+        );
     }
 
     /**
@@ -140,7 +151,7 @@ class CommissionEngine
             ->first();
     }
 
-    private function applyRate(string $rateType, float $percentage, float $fixedAmount, float $base): float
+    private function applyRate(string $rateType, float $percentage, float $fixedAmount, float $base, ?string $currency): float
     {
         $commission = match ($rateType) {
             self::RATE_FIXED => $fixedAmount,
@@ -148,7 +159,7 @@ class CommissionEngine
             default => $base * $percentage / 100,
         };
 
-        return round(max(0, $commission), 4);
+        return $this->kept(amount: max(0, $commission), currency: $currency);
     }
 
     /**
@@ -172,9 +183,19 @@ class CommissionEngine
         }
 
         $percentage = (float) ($percentage ?? 0);
-        $commission = min(round($commissionableAmount * $percentage / 100, 4), $commissionableAmount);
+        $currency = $line['currency'] ?? null;
+        $commission = min($this->kept(amount: $commissionableAmount * $percentage / 100, currency: $currency), $commissionableAmount);
 
-        return $this->result(null, self::RATE_PERCENTAGE, $percentage, 0, $commissionableAmount, $commission, label: 'legacy_seller_percentage');
+        return $this->result(
+            rule: null,
+            rateType: self::RATE_PERCENTAGE,
+            percentage: $percentage,
+            fixedAmount: 0,
+            commissionableAmount: $commissionableAmount,
+            commission: $commission,
+            label: 'legacy_seller_percentage',
+            currency: $currency,
+        );
     }
 
     private function result(
@@ -185,6 +206,7 @@ class CommissionEngine
         float $commissionableAmount,
         float $commission,
         ?string $label = null,
+        ?string $currency = null,
     ): array {
         return [
             'rule_id' => $rule?->id,
@@ -193,9 +215,14 @@ class CommissionEngine
             'rate_type' => $rateType,
             'percentage' => round($percentage, 4),
             'fixed_amount' => round($fixedAmount, 4),
-            'commissionable_amount' => round($commissionableAmount, 4),
-            'commission_amount' => round($commission, 4),
-            'seller_net_amount' => round($commissionableAmount - $commission, 4),
+            'commissionable_amount' => $this->kept(amount: $commissionableAmount, currency: $currency),
+            'commission_amount' => $this->kept(amount: $commission, currency: $currency),
+            'seller_net_amount' => $this->kept(amount: $commissionableAmount - $commission, currency: $currency),
         ];
+    }
+
+    private function kept(float $amount, ?string $currency): float
+    {
+        return app(SellerMoney::class)->kept(amount: $amount, currency: $currency);
     }
 }

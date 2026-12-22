@@ -9,10 +9,14 @@ use App\Services\Storefront\StorefrontSellingGate;
 /**
  * Whether the market a channel account sells in has been stopped (H2-12, I2-09).
  *
- * Until this, a country could be paused -- or never opened for sale at all -- and its marketplace accounts went on talking to Amazon,
- * Trendyol and noon: publishing prices, pushing stock, confirming shipments. The only stops were GLOBAL (`SALES_CHANNELS_ENABLED`) and
- * PER ACCOUNT (the account's own switches), and neither is the thing an operator reaches for when one market has to stop selling. Pausing
- * a country that keeps selling on three marketplaces is not a pause.
+ * Stopping a market stops its marketplace accounts OFFERING anything for sale: no price, no quantity and no listing is sent for them. The
+ * other stops are GLOBAL (`SALES_CHANNELS_ENABLED`) and PER ACCOUNT (the account's own switches), and neither is the thing an operator
+ * reaches for when one market has to stop selling: pausing a country that keeps selling on three marketplaces is not a pause.
+ *
+ * It does not stop what an order that was already placed is still owed. The shipment confirmation the marketplace waits for, the picking,
+ * the tracking, a line that cannot be supplied, a split or cancelled shipment and the decision on a buyer's return are sent as before
+ * (I2-09, GCC-12, A1-02), and orders, their changes and webhooks go on being received. {@see ChannelHttp} asks this class only of a write
+ * that says it changes what is offered ({@see \App\Enums\SalesChannels\ChannelWriteSide}).
  *
  * The market of an account is {@see ChannelAccountCountry}'s answer -- read from the account's own vendor settings, which is what the
  * platform has today -- and whether that market may sell is {@see StorefrontSellingGate}'s, the same answer the website's checkout and the
@@ -34,10 +38,15 @@ final class ChannelAccountMarketStop
     ) {
     }
 
-    /** The market this account sells in, or null when its settings name none the platform has a storefront for. */
+    /**
+     * The market this account sells in, or null when its settings name none the platform has a storefront for.
+     *
+     * Whether an account is stopped is a fact about the account, so it is asked without the markets of whoever is signed in:
+     * `ChannelAccountCountry::of()` leaves out those an employee does not work in, and an account it leaves out would read as "not stopped".
+     */
     public function marketOf(SalesChannelAccount $account): ?string
     {
-        return $this->accountCountry->of($account);
+        return $this->accountCountry->columnValueFor($account) ?: null;
     }
 
     public function isStopped(SalesChannelAccount $account): bool
@@ -45,7 +54,7 @@ final class ChannelAccountMarketStop
         return $this->reasonFor($account) !== null;
     }
 
-    /** Why this account may not call out, in words an operator can act on, or null when its market is selling. */
+    /** Why this account may change nothing it offers for sale, in words an operator can act on, or null when its market is selling. */
     public function reasonFor(SalesChannelAccount $account): ?string
     {
         $market = $this->marketOf($account);
@@ -66,6 +75,7 @@ final class ChannelAccountMarketStop
             return null;
         }
 
-        return "The {$market} storefront is not selling (paused, or not open for sale yet), so its channel accounts make no calls; nothing was sent.";
+        return "The {$market} storefront is not selling (paused, or not open for sale yet), "
+            . 'so its channel accounts change nothing they offer for sale; nothing was sent.';
     }
 }

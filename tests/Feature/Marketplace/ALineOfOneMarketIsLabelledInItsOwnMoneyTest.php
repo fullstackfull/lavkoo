@@ -163,6 +163,26 @@ class ALineOfOneMarketIsLabelledInItsOwnMoneyTest extends TestCase
         $this->assertSame([null, null], $this->currenciesOnTheLedger(), 'which is the answer the ledger already gave');
     }
 
+    /**
+     * A line is not always written while its order's storefront is being served, and then only the order still says what its figures are counted in. The
+     * snapshot asked it and the two ledger entries did not, so a seller was owed riyals for a sale in dinars, to a fourth decimal no dinar has (d:146).
+     */
+    public function test_a_line_written_outside_its_storefront_is_in_the_money_its_order_records(): void
+    {
+        (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();
+        DB::table('orders')->where('id', self::ORDER)->update(['storefront_country' => 'KW', 'currency_code' => 'KWD', 'currency_rate' => 1]);
+
+        $this->earnOnOrderLine(amount: 12.22, commission: 0.9165);
+
+        $this->assertSame('KWD', $this->currencyOfTheSnapshot(), 'the snapshot reads the order, as it did');
+        $this->assertSame(['KWD', 'KWD'], $this->currenciesOnTheLedger(), 'and so do the earning and the commission charged on it');
+        $this->assertEquals(
+            [12.22, 0.917],
+            [DB::table('vendor_ledger_entries')->sum('credit'), DB::table('vendor_ledger_entries')->sum('debit')],
+            'in whole coins of that money',
+        );
+    }
+
     /** The seller's side of one order line, written by the real path: OrderManager::recordOrderItemCommission. */
     private function earnOnOrderLine(float $amount, float $commission): null
     {

@@ -1,0 +1,299 @@
+<?php
+
+namespace Tests\Feature\Marketplace;
+
+use App\Http\Controllers\Admin\Marketplace\PayoutController as AdminPayoutController;
+use App\Http\Controllers\Admin\Marketplace\SettlementController;
+use App\Http\Controllers\Seller\HomeController;
+use App\Http\Controllers\Seller\OrderController;
+use App\Http\Controllers\Vendor\Marketplace\PayoutController;
+use App\Http\Controllers\Vendor\Marketplace\SellerCenterController;
+use App\Http\Middleware\SellerApiAuthMiddleware;
+use App\Models\Seller;
+use App\Models\SellerStaff;
+use App\Models\VendorLedgerEntry;
+use App\Services\Marketplace\SellerPrincipal;
+use App\Services\Marketplace\VendorLedger;
+use Illuminate\Contracts\View\View as Page;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
+use Tests\Support\BuildsSellerLedgerWorld;
+use Tests\Support\GrantsSellerMarkets;
+use Tests\Support\SellsInSeveralCurrencies;
+use Tests\TestCase;
+
+/**
+ * The pages that print a seller's account and orders: the payouts of both panels, the ledger the platform reads, the seller's overview, the home and the
+ * order pages of the Seller Center (d:146).
+ *
+ * Each printed the account as one amount of the store's own money, cut to its decimals: 6.178 dinars read "6.18SR", and riyals and dinars were added on the
+ * way. An account of dinars is printed in dinars to the fils, an account of two currencies says each beside the other, and a page of riyals is what it was.
+ *
+ * The real controllers and the real pages, inside the test's own stand-in for the shell of each panel.
+ */
+class TheAccountPagesPrintEachCurrencyTest extends TestCase
+{
+    use BuildsSellerLedgerWorld;
+    use GrantsSellerMarkets;
+    use SellsInSeveralCurrencies;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->buildASellerSellingInAnyCurrency();
+        $this->createTheMarketGrantTable();
+        $this->giveProductsTheirStockColumns();
+        $this->giveOrdersTheColumnsItsWritersWrite();
+        Schema::table('sellers', static fn (Blueprint $table) => $table->decimal('sales_commission_percentage', 40, 20)->nullable());
+        foreach (['vendor_ledger_entries', 'order_item_commissions'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        $this->createSellerLedgerTables();
+        $this->createThePayoutRequestsTable();
+        DB::table('currencies')->insert(['code' => 'KWD', 'symbol' => 'KD', 'exchange_rate' => 1, 'status' => 1]);
+        DB::table('business_settings')->insert(['type' => 'decimal_point_settings', 'value' => '2']);
+        Cache::flush();
+
+        View::getFinder()->prependLocation(base_path('tests/Support/panel-views'));
+        $seller = Seller::findOrFail(self::SELLER);
+        $this->actingAs($seller, 'seller');
+        request()->attributes->set(SellerApiAuthMiddleware::PRINCIPAL, SellerPrincipal::owner($seller));
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (['vendor_ledger_entries', 'order_item_commissions', 'vendor_payout_requests'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        $this->dropTheMarketGrantTable();
+        $this->tearDownTheSellerSellingInAnyCurrency();
+
+        parent::tearDown();
+    }
+
+    public function test_an_account_of_dinars_is_printed_in_dinars_to_the_fils(): void
+    {
+        $this->earnAndAskForAPayout(currency: 'KWD', cleared: 12.22, commission: 0.917, pending: 7.005, asked: 5.125, paidAs: ['BHD', 6.278, 1.225]);
+
+        $this->assertPageSays(
+            ['Pending in return window 7.005KD', 'Available 11.303KD', 'Reserved for payouts -5.125KD', 'Withdrawable now 6.178KD', '5.125KD → 6.278 BHD'],
+            $this->payoutsOfTheVendorPanel(),
+        );
+        $this->assertPageSays(['5.125KD → 6.278 BHD @ 1.225'], $this->payoutsOfTheAdminPanel());
+        $this->assertPageSays(
+            [
+                'Pending 7.005KD', 'Available 11.303KD', 'Reserved -5.125KD', 'Total balance 13.183KD',
+                'order_details #1 12.220KD — 12.220KD', 'order_details #1 — 0.917KD 11.303KD', 'order_details #2 7.005KD — 18.308KD',
+            ],
+            $this->ledgerOfTheAdminPanel(),
+        );
+        $this->assertPageSays(['6.178 KWD Withdrawable', 'Pending: 7.005 KWD'], $this->overviewOfTheVendorPanel());
+        $this->assertPageSays(
+            ['6.178 KWD · Withdrawable now', 'Pending clearance 7.005', 'Reserved (open payout) 5.125'],
+            $this->homeOfTheSellerCenter(),
+        );
+    }
+
+    public function test_an_account_of_riyals_is_printed_as_it_was(): void
+    {
+        $this->earnAndAskForAPayout(currency: 'SAR', cleared: 98.4, commission: 7.38, pending: 1200.55, asked: 41.01, paidAs: ['USD', 10.9361, 0.266667]);
+
+        $this->assertPageSays(
+            ['Pending in return window 1,200.55SR', 'Available 91.02SR', 'Reserved for payouts -41.01SR', 'Withdrawable now 50.01SR', '41.01SR → 10.94 USD'],
+            $this->payoutsOfTheVendorPanel(),
+        );
+        $this->assertPageSays(['41.01SR → 10.94 USD @ 0.266667'], $this->payoutsOfTheAdminPanel());
+        $this->assertPageSays(
+            [
+                'Pending 1,200.55SR', 'Available 91.02SR', 'Reserved -41.01SR', 'Total balance 1,250.56SR',
+                'order_details #1 98.40SR — 98.40SR', 'order_details #1 — 7.38SR 91.02SR', 'order_details #2 1,200.55SR — 1,291.57SR',
+            ],
+            $this->ledgerOfTheAdminPanel(),
+        );
+        $this->assertPageSays(['50.01 Withdrawable', 'Pending: 1,200.55'], $this->overviewOfTheVendorPanel());
+        $this->assertPageSays(
+            ['50 SAR · Withdrawable now', 'Pending clearance 1,201', 'Reserved (open payout) 41'],
+            $this->homeOfTheSellerCenter(),
+        );
+    }
+
+    public function test_an_account_with_nothing_on_it_is_a_zero_of_the_stores_own_money(): void
+    {
+        $this->assertPageSays(['Available 0.00SR', 'Withdrawable now 0.00SR'], $this->payoutsOfTheVendorPanel());
+        $this->assertPageSays(['Total balance 0.00SR'], $this->ledgerOfTheAdminPanel());
+        $this->assertPageSays(['0.00 Withdrawable', 'Pending: 0.00'], $this->overviewOfTheVendorPanel());
+        $this->assertPageSays(['0 SAR · Withdrawable now', 'Paid out 0'], $this->homeOfTheSellerCenter());
+    }
+
+    /** Neither page may print the sum, and the running balance beside an entry is that of the entry's own currency. */
+    public function test_an_account_of_two_currencies_says_each_and_adds_neither(): void
+    {
+        $this->earn(currency: 'SAR', orderLine: 1, cleared: 98.4, commission: 7.38);
+        $this->earn(currency: 'KWD', orderLine: 2, cleared: 12.22, commission: 0.917);
+
+        $payouts = $this->payoutsOfTheVendorPanel();
+        $ledger = $this->ledgerOfTheAdminPanel();
+        $overview = $this->overviewOfTheVendorPanel();
+        $home = $this->homeOfTheSellerCenter();
+
+        $this->assertPageSays(['Available 11.303KD · 91.02SR', 'Withdrawable now 11.303KD · 91.02SR'], $payouts);
+        $this->assertPageSays(
+            [
+                'Total balance 11.303KD · 91.02SR',
+                'order_details #1 — 7.38SR 91.02SR', 'order_details #2 12.220KD — 12.220KD', 'order_details #2 — 0.917KD 11.303KD',
+            ],
+            $ledger,
+        );
+        $this->assertPageSays(['11.303 KWD · 91.02 SAR Withdrawable'], $overview);
+        $this->assertPageSays(['11.303 · 91 KWD · SAR · Withdrawable now'], $home);
+        foreach ([$payouts, $ledger, $overview, $home] as $page) {
+            $this->assertStringNotContainsString('102.32', $page, 'riyals and dinars added together');
+        }
+    }
+
+    /** What the form lets a seller type is a coin of their own account, and an account of two currencies is asked for nothing it cannot name. */
+    public function test_the_payout_form_takes_the_coins_of_the_account(): void
+    {
+        $this->earn(currency: 'KWD', orderLine: 1, cleared: 12.22, commission: 0.917);
+        $this->assertMatchesRegularExpression('/step="0\.001" min="0\.01" max="11\.303"[^>]*id="amount" name="amount"\s+required/', $this->theVendorsPayoutForm());
+
+        $this->earn(currency: 'SAR', orderLine: 2, cleared: 98.4, commission: 7.38);
+        $this->assertMatchesRegularExpression('/max=""[^>]*id="amount" name="amount"\s+disabled required/', $this->theVendorsPayoutForm());
+
+        DB::table('vendor_ledger_entries')->where('currency', 'KWD')->delete();
+        $this->assertMatchesRegularExpression('/step="0\.01" min="0\.01" max="91\.02"[^>]*id="amount" name="amount"\s+required/', $this->theVendorsPayoutForm());
+    }
+
+    /** With the figures told which money they are in (E-18), the home prints a week of dinars to the fils, and a week of riyals in whole riyals as before. */
+    public function test_the_home_prints_a_week_of_dinars_to_the_fils(): void
+    {
+        $this->turnTheCurrencyNamingOn();
+        $this->insertSellerProduct(id: 501, sellerId: self::SELLER, market: 'KW', stock: 3, unitPrice: 12.831);
+        $this->insertSellerProduct(id: 502, sellerId: self::SELLER, market: 'SA', stock: 3, unitPrice: 1150.75);
+
+        $this->aDeliveredSale(orderId: 1, amount: 12.831, currency: 'KWD', on: now()->subDay());
+        $this->assertPageSays(['Sales 12.831 KWD', 'Avg order value 12.831 KWD', 'Product 501 CODE501 1 12.831 3'], $this->homeOfTheSellerCenter());
+
+        $this->aDeliveredSale(orderId: 2, amount: 1150.75, currency: 'SAR', on: now()->subDay());
+        $this->assertPageSays(['12.831 KWD · 1,150.75 SAR'], $this->homeOfTheSellerCenter());
+
+        DB::table('orders')->where('id', 1)->update(['order_status' => 'canceled']);
+        DB::table('order_details')->where('order_id', 1)->delete();
+        $this->assertPageSays(['Sales 1,151 SAR', 'Product 502 CODE502 1 1,151 3'], $this->homeOfTheSellerCenter());
+    }
+
+    public function test_the_order_pages_print_a_dinar_order_to_the_fils_and_a_riyal_order_in_whole_riyals(): void
+    {
+        $this->aDeliveredSale(orderId: 1, amount: 12.831, currency: 'KWD', on: now()->subDay());
+        $this->aDeliveredSale(orderId: 2, amount: 1150.75, currency: 'SAR', on: now()->subDay());
+        $this->aDeliveredSale(orderId: 3, amount: 99.5, currency: null, on: now()->subDay());
+
+        $orders = $this->textOf(app(OrderController::class)->index(request()));
+
+        $this->assertPageSays(['#1 12.831 1 items', '#2 1,151 1 items', '#3 100 1 items'], $orders);
+        $this->assertPageSays(['1 12.831 12.831', 'Items subtotal 12.831', 'Customer pays (COD) 12.831 KWD'], $this->textOf(app(OrderController::class)->show(request(), 1)));
+        $this->assertPageSays(['1 1,151 1,151', 'Items subtotal 1,151', 'Customer pays (COD) 1,151 SAR'], $this->textOf(app(OrderController::class)->show(request(), 2)));
+    }
+
+    /** They are given no breakdown to read a currency from, and the total of a riyal order was labelled "SYP" for them. */
+    public function test_staff_who_may_not_see_the_finances_read_an_orders_own_currency(): void
+    {
+        $this->aDeliveredSale(orderId: 1, amount: 12.831, currency: 'KWD', on: now()->subDay());
+        $this->aDeliveredSale(orderId: 2, amount: 1150.75, currency: 'SAR', on: now()->subDay());
+        $packer = SellerPrincipal::staff(seller: Seller::findOrFail(self::SELLER), staff: new SellerStaff(), permissions: ['orders.view']);
+        request()->attributes->set(SellerApiAuthMiddleware::PRINCIPAL, $packer);
+
+        $this->assertPageSays(['Customer pays (COD) 12.831 KWD'], $this->textOf(app(OrderController::class)->show(request(), 1)));
+        $this->assertPageSays(['Customer pays (COD) 1,151 SAR'], $this->textOf(app(OrderController::class)->show(request(), 2)));
+    }
+
+    /**
+     * One sale past the days a return may take, one still inside them, and a payout asked for in another currency.
+     *
+     * @param array{string, float, float} $paidAs the currency the seller is paid in, the amount and the rate
+     */
+    private function earnAndAskForAPayout(string $currency, float $cleared, float $commission, float $pending, float $asked, array $paidAs): void
+    {
+        $this->earn(currency: $currency, orderLine: 1, cleared: $cleared, commission: $commission);
+        $this->enter(VendorLedgerEntry::TYPE_ORDER_EARNING, VendorLedgerEntry::STATUS_PENDING, $currency, credit: $pending, reference: ['order_details', 2]);
+        $this->enter(VendorLedgerEntry::TYPE_PAYOUT, VendorLedgerEntry::STATUS_RESERVED, $currency, debit: $asked, reference: ['payout_reserve', 1]);
+
+        DB::table('vendor_payout_requests')->insert([
+            'reference' => 'PO-1', 'seller_id' => self::SELLER, 'seller_is' => 'seller', 'amount' => $asked, 'currency' => $currency, 'status' => 'requested',
+            'payout_currency' => $paidAs[0], 'payout_amount' => $paidAs[1], 'exchange_rate' => $paidAs[2], 'method' => 'bank_transfer',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function earn(string $currency, int $orderLine, float $cleared, float $commission): void
+    {
+        $line = ['order_details', $orderLine];
+        $this->enter(VendorLedgerEntry::TYPE_ORDER_EARNING, VendorLedgerEntry::STATUS_AVAILABLE, $currency, credit: $cleared, reference: $line);
+        $this->enter(VendorLedgerEntry::TYPE_COMMISSION_CHARGE, VendorLedgerEntry::STATUS_AVAILABLE, $currency, debit: $commission, reference: $line);
+    }
+
+    /** @param array{string, int} $reference */
+    private function enter(string $type, string $status, string $currency, array $reference, float $credit = 0, float $debit = 0): void
+    {
+        app(VendorLedger::class)->record(
+            sellerId: self::SELLER,
+            entryType: $type,
+            credit: $credit,
+            debit: $debit,
+            status: $status,
+            referenceType: $reference[0],
+            referenceId: $reference[1],
+            currency: $currency,
+        );
+    }
+
+    private function payoutsOfTheVendorPanel(): string
+    {
+        return $this->textOf(app(PayoutController::class)->index(request()));
+    }
+
+    private function theVendorsPayoutForm(): string
+    {
+        return app(PayoutController::class)->index(request())->render();
+    }
+
+    private function payoutsOfTheAdminPanel(): string
+    {
+        return $this->textOf(app(AdminPayoutController::class)->index(request()));
+    }
+
+    private function ledgerOfTheAdminPanel(): string
+    {
+        return $this->textOf(app(SettlementController::class)->ledger(request(), self::SELLER));
+    }
+
+    private function overviewOfTheVendorPanel(): string
+    {
+        return $this->textOf(app(SellerCenterController::class)->index(request()));
+    }
+
+    private function homeOfTheSellerCenter(): string
+    {
+        return $this->textOf(app(HomeController::class)(request()));
+    }
+
+    /** What a reader sees of a page, in one line. */
+    private function textOf(Page $page): string
+    {
+        $markup = preg_replace('#<(script|style|svg)\b.*?</\1>#s', ' ', $page->render());
+
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $markup)))));
+    }
+
+    /** @param list<string> $pieces a label with the figure beside it, or a row of a table */
+    private function assertPageSays(array $pieces, string $text): void
+    {
+        foreach ($pieces as $piece) {
+            $this->assertStringContainsString($piece, $text);
+        }
+    }
+}

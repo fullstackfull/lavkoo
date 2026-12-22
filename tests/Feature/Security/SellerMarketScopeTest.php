@@ -211,7 +211,11 @@ class SellerMarketScopeTest extends TestCase
 
         $summary = $this->sellerApi('get', 'seller-center/statement')->assertStatus(200)->json('summary');
 
-        $this->assertNull($summary['range'], 'a range that spans two currencies is no one figure');
+        $this->assertSame(
+            ['entries' => 2, 'credits' => null, 'debits' => null, 'net' => null],
+            $summary['range'],
+            'a range that spans two currencies is no one figure of money, and its entries are counted as the released seller app reads them',
+        );
         $this->assertNull($summary['buckets'], 'balances of two currencies are not one balance');
         $this->assertNull($summary['withdrawable'], 'a withdrawable amount of two currencies is not an amount');
         $this->assertSame(SellerMarketTotals::CURRENCIES_DIFFER, $summary['totals_refused_because'], 'the refusal is visible, not silent');

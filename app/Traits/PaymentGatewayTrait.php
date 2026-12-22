@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Models\Currency;
+use App\Services\Payments\Bnpl\BnplMode;
 
 trait PaymentGatewayTrait
 {
@@ -468,7 +469,8 @@ trait PaymentGatewayTrait
         ];
 
         if ($key) {
-            return $paymentGateway[$key] ?? [];
+            // What a pay-later provider takes is what it confirmed for the market in writing, and not a list this platform keeps.
+            return $paymentGateway[$key] ?? app(BnplMode::class)->currenciesOf((string) $key);
         }
         return $paymentGateway;
     }

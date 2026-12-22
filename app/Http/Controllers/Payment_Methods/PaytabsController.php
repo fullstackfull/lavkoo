@@ -3,82 +3,57 @@
 namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
-use App\Models\User;
+use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewayAnswer;
+use App\Services\Payments\GatewayReturnVerification;
+use App\Services\Payments\GatewayTransactionState;
+use App\Services\Payments\WhatAGatewayTook;
 use App\Traits\Processor;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Routing\Redirector;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
-
-class Paytabs
-{
-    use Processor;
-
-    private $config_values = null;
-
-    public function __construct()
-    {
-        $config = $this->payment_config('paytabs', 'payment_config');
-        if (!is_null($config) && $config->mode == 'live') {
-            $this->config_values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $this->config_values = json_decode($config->test_values);
-        }
-    }
-
-    function send_api_request($request_url, $data, $request_method = null)
-    {
-        $data['profile_id'] = $this->config_values->profile_id;
-        $curl = curl_init();
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => $this->config_values->base_url . '/' . $request_url,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_CUSTOMREQUEST => isset($request_method) ? $request_method : 'POST',
-            CURLOPT_POSTFIELDS => json_encode($data, true),
-            CURLOPT_HTTPHEADER => array(
-                'authorization:' . $this->config_values->server_key,
-                'Content-Type:application/json'
-            ),
-        ));
-
-        $response = json_decode(curl_exec($curl), true);
-        curl_close($curl);
-        return $response;
-    }
-
-    function is_valid_redirect($post_values)
-    {
-        $serverKey = $this->config_values->server_key;
-        $requestSignature = $post_values["signature"];
-        unset($post_values["signature"]);
-        $fields = array_filter($post_values);
-        ksort($fields);
-        $query = http_build_query($fields);
-        $signature = hash_hmac('sha256', $query, $serverKey);
-        if (hash_equals($signature, $requestSignature) === TRUE) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-}
+use Illuminate\Support\Str;
 
 class PaytabsController extends Controller
 {
     use Processor;
 
-    private PaymentRequest $payment;
-    private $user;
+    /** The key this shop stores PayTabs' settings and its payments under. */
+    private const GATEWAY = 'paytabs';
 
-    public function __construct(PaymentRequest $payment, User $user)
+    /** The only transaction this shop starts. PayTabs writes the same letters on a refund, a void and an authorisation, and none of those is a payment. */
+    private const SALE = 'sale';
+
+    /** PayTabs' letter for money it took. On hold and pending, H and P, are not among its refusals either: the money may still be taken. */
+    private const TAKEN = 'A';
+
+    /** Declined, error, expired, cancelled by the customer, voided. */
+    private const NOT_TAKEN = ['D', 'E', 'X', 'C', 'V'];
+
+    private mixed $config_values = null;
+
+    private PaymentRequest $payment;
+
+    public function __construct(PaymentRequest $payment)
     {
+        $config = $this->payment_config(self::GATEWAY, 'payment_config');
+        if (!is_null($config) && $config->mode == 'live') {
+            $this->config_values = json_decode($config->live_values);
+        } elseif (!is_null($config) && $config->mode == 'test') {
+            $this->config_values = json_decode($config->test_values);
+        }
         $this->payment = $payment;
-        $this->user = $user;
     }
 
-    public function payment(Request $request)
+    public function payment(Request $request): JsonResponse|RedirectResponse
     {
         $validator = Validator::make($request->all(), [
             'payment_id' => 'required|uuid'
@@ -93,22 +68,21 @@ class PaytabsController extends Controller
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
         $payer = json_decode($payment_data['payer_information']);
+        $returnAddress = route('paytabs.callback', ['payment_id' => $payment_data->id]);
 
-        $plugin = new Paytabs();
-        $request_url = 'payment/request';
-        $data = [
-            "tran_type" => "sale",
+        $page = $this->ask(path: 'payment/request', fields: [
+            "tran_type" => self::SALE,
             "tran_class" => "ecom",
             "cart_id" => $payment_data->id,
             "cart_currency" => $payment_data->currency_code,
-            "cart_amount" => round($payment_data->payment_amount, 2),
+            "cart_amount" => CurrencyMinorUnit::inWholeUnits(amount: $payment_data->payment_amount, currencyCode: $payment_data->currency_code),
             "cart_description" => "products",
             "paypage_lang" => "en",
-            "callback" => route('paytabs.callback', ['payment_id' => $payment_data->id]), // Nullable - Must be HTTPS, otherwise no post data from paytabs
-            "return" => route('paytabs.callback', ['payment_id' => $payment_data->id]), // Must be HTTPS, otherwise no post data from paytabs , must be relative to your site URL
+            "callback" => $returnAddress, // Nullable - Must be HTTPS, otherwise no post data from paytabs
+            "return" => $returnAddress, // Must be HTTPS, otherwise no post data from paytabs , must be relative to your site URL
             "customer_details" => [
-                "name" => $payer->name,
-                "email" => $payer->email,
+                "name" => $payer->name ?? null,
+                "email" => $payer->email ?? null,
                 "phone" => $payer->phone ?? "000000",
                 "street1" => "N/A",
                 "city" => "N/A",
@@ -130,58 +104,110 @@ class PaytabsController extends Controller
                 "udf9" => "UDF9",
                 "udf3" => "UDF3"
             ]
-        ];
+        ])->text('redirect_url');
 
-        $page = $plugin->send_api_request($request_url, $data);
-        if (!isset($page['redirect_url'])) {
-            return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
-        }
-        header('Location:' . $page['redirect_url']); /* Redirect browser */
-        exit();
+        return $page === '' ? response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200) : redirect()->away($page);
     }
 
-    public function callback(Request $request)
+    /**
+     * The one address PayTabs sends both of its answers to: its server posts a notification, and the customer's browser brings a form.
+     *
+     * Each is signed, and each only names a transaction: what became of it is what PayTabs answers when the server asks. The notification is the one that
+     * settles the payment of a customer who closed the page after paying, and the two together settle it once.
+     */
+    public function callback(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
-        $plugin = new Paytabs();
-        $response_data = $_POST;
-        $transRef = filter_input(INPUT_POST, 'tranRef');
-
-        if (!$transRef) {
+        $reference = $this->referenceSignedIn(request: $request);
+        $payment = $reference === '' ? null : $this->payment::where(['id' => $request->input('payment_id')])->first();
+        if ($payment === null) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
-        $is_valid = $plugin->is_valid_redirect($response_data);
-        if (!$is_valid) {
-            return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
-        }
+        $state = $this->stateOf(transaction: $this->ask(path: 'payment/query', fields: ['tran_ref' => $reference]));
+        $page = app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state);
 
-        $request_url = 'payment/query';
-        $data = [
-            "tran_ref" => $transRef
-        ];
-        $verify_result = $plugin->send_api_request($request_url, $data);
-        $is_success = $verify_result['payment_result']['response_status'] === 'A';
-        if ($is_success) {
-            $this->payment::where(['id' => $request['payment_id']])->update([
-                'payment_method' => 'paytabs',
-                'is_paid' => 1,
-                'transaction_id' => $transRef,
-            ]);
-            $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
-            if (isset($payment_data) && function_exists($payment_data->success_hook)) {
-                call_user_func($payment_data->success_hook, $payment_data);
-            }
-            return $this->payment_response($payment_data,'success');
-        }
-        $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
-        if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-            call_user_func($payment_data->failure_hook, $payment_data);
-        }
-        return $this->payment_response($payment_data,'fail');
+        return $request->isJson() ? $this->answerToTheNotification(payment: $payment, state: $state) : $this->payment_response($payment, $page);
     }
 
     public function response(Request $request)
     {
         return response()->json($this->response_formatter(GATEWAYS_DEFAULT_200), 200);
+    }
+
+    /** @param array<string, mixed> $fields */
+    private function ask(string $path, array $fields): GatewayAnswer
+    {
+        return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
+            ->withHeaders(['authorization' => $this->config_values->server_key ?? ''])
+            ->post(rtrim($this->config_values->base_url ?? '', '/') . '/' . $path, $fields + ['profile_id' => $this->config_values->profile_id ?? null]));
+    }
+
+    /** The transaction named in what PayTabs signed, empty where its signature does not hold. */
+    private function referenceSignedIn(Request $request): string
+    {
+        if ($request->isJson()) {
+            return $this->isSigned(content: $request->getContent(), signature: $request->header('Signature'))
+                ? GatewayAnswer::of(decoded: $request->json()->all())->text('tran_ref')
+                : '';
+        }
+
+        // The form is signed over its filled fields, in the order of their names.
+        $form = GatewayAnswer::sentIn(request: $request);
+        $fields = array_filter(Arr::except($form->signedValues(), 'signature'));
+        ksort($fields);
+
+        return $this->isSigned(content: http_build_query($fields), signature: $form->text('signature')) ? $form->text('tranRef') : '';
+    }
+
+    private function isSigned(string $content, ?string $signature): bool
+    {
+        return app(GatewayReturnVerification::class)->signatureHolds(
+            algorithm: 'sha256',
+            signedString: $content,
+            provided: $signature,
+            secret: $this->config_values->server_key ?? null,
+        );
+    }
+
+    /** PAID and REFUSED on PayTabs' own letter for a sale, about the payment whose id it was started with as the cart. */
+    private function stateOf(GatewayAnswer $transaction): GatewayTransactionState
+    {
+        $payment = $transaction->text('cart_id');
+
+        // A refund is a transaction of its own under the cart it gives back, and its letter is about that.
+        $isASale = in_array(strtolower($transaction->text('tran_type')), ['', self::SALE], true);
+        if (!$isASale || !Str::isUuid($payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
+        $letter = $transaction->text('payment_result.response_status');
+        if (in_array($letter, self::NOT_TAKEN, true)) {
+            return GatewayTransactionState::refused(reference: $transaction->text('tran_ref'), merchantReference: $payment);
+        }
+
+        return $letter === self::TAKEN
+            ? $transaction->paidInWholeUnits(
+                reference: 'tran_ref',
+                amount: $this->amountTakenIn(transaction: $transaction),
+                currency: 'cart_currency',
+                merchantReference: $payment,
+            )
+            : GatewayTransactionState::unknown();
+    }
+
+    /** The field that says how much of the cart was paid. A card charged in its owner's currency is charged another figure for the same cart. */
+    private function amountTakenIn(GatewayAnswer $transaction): string
+    {
+        return $transaction->text('tran_currency') === $transaction->text('cart_currency')
+            ? WhatAGatewayTook::fieldOf(answer: $transaction, asked: 'cart_amount', taken: 'tran_total')
+            : 'cart_amount';
+    }
+
+    /** PayTabs' server gets an answer and never a page. While the outcome is not known it is told so, and can send its notification again. */
+    private function answerToTheNotification(PaymentRequest $payment, GatewayTransactionState $state): JsonResponse
+    {
+        return $state->isUnknown() && !$payment->is_paid
+            ? response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 503)
+            : response()->json($this->response_formatter(GATEWAYS_DEFAULT_200), 200);
     }
 }

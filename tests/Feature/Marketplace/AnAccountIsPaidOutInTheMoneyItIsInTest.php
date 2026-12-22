@@ -1,0 +1,234 @@
+<?php
+
+namespace Tests\Feature\Marketplace;
+
+use App\Http\Controllers\Admin\Vendor\VendorController;
+use App\Models\VendorLedgerEntry;
+use App\Models\VendorPayoutRequest;
+use App\Services\Marketplace\PayoutService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsSellerLedgerWorld;
+use Tests\Support\BuildsSellerWithdrawSchema;
+use Tests\TestCase;
+
+/**
+ * A seller is paid out in the currency their account is in (d:146, K-04).
+ *
+ * A payout was written in the store's own currency whatever the account held. A shop that sells only in Kuwait asked for its 11.303 dinars and the ledger
+ * reserved 11.303 riyals against them: its account held two currencies from then on, its statement lost every total for it, and the request an administrator
+ * was given to pay said riyals. Handing the money back, when the request was refused or the bank returned the transfer, wrote riyals again. The older
+ * withdrawal, which an administrator settles by hand and the ledger mirrors, turned the same 11.303 dinars into 42.38 riyals at the store's rate.
+ *
+ * An account of two currencies has no one currency to be paid in, and which of them a payout draws on is the owner's to decide (E-17.2). It is drawn in the
+ * store's own money, as it was.
+ */
+class AnAccountIsPaidOutInTheMoneyItIsInTest extends TestCase
+{
+    use BuildsSellerLedgerWorld;
+    use BuildsSellerWithdrawSchema;
+
+    private const SELLER = 4;
+
+    private const WITHDRAWAL = 11;
+
+    /** What a sale left before and after its commission. */
+    private const DINARS = ['KWD', 12.22, 0.917];
+
+    private const RIYALS = ['SAR', 100.55, 7.5413];
+
+    /** How many riyals the store counts for one unit of the money it stores its older amounts in. */
+    private const RATE_OF_THE_RIYAL = 3.75;
+
+    private const TABLES_OF_THE_BOOKS = ['vendor_ledger_entries', 'order_item_commissions', 'vendor_payout_requests', 'vendor_bank_change_logs'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Event::fake();
+        $this->buildSellerWithdrawSchema();
+        $this->useMultiCurrency(defaultRate: self::RATE_OF_THE_RIYAL);
+        DB::table('currencies')->update(['symbol' => 'SAR']);
+        DB::table('currencies')->insert(['code' => 'KWD', 'symbol' => 'KD', 'exchange_rate' => 0.31, 'created_at' => now(), 'updated_at' => now()]);
+        $this->insertSeller(id: self::SELLER, token: 'seller-token');
+
+        array_map(Schema::dropIfExists(...), self::TABLES_OF_THE_BOOKS);
+        $this->createSellerLedgerTables();
+        $this->createThePayoutRequestsTable();
+    }
+
+    protected function tearDown(): void
+    {
+        array_map(Schema::dropIfExists(...), self::TABLES_OF_THE_BOOKS);
+
+        parent::tearDown();
+    }
+
+    public function test_dinars_are_asked_for_held_and_paid_as_dinars(): void
+    {
+        $this->earn(...self::DINARS);
+
+        $payout = $this->askFor(11.303);
+
+        $this->assertSame(['KWD', 11.303], [$payout->currency, (float) $payout->amount], 'the request an administrator is given to pay says what it is in');
+        $this->assertEquals(['reserved' => -11.303, 'balance' => 0], $this->accountIn('KWD', 'reserved', 'balance'));
+
+        $this->payouts()->review(request: $payout, approve: true, reviewer: 5);
+        $this->assertTrue($this->payouts()->markPaid(request: $payout, paymentReference: 'TRF-1'));
+
+        $this->assertEquals(['paid' => -11.303, 'withdrawable' => 0], $this->accountIn('KWD', 'paid', 'withdrawable'));
+    }
+
+    public function test_a_fils_more_than_the_account_holds_is_refused(): void
+    {
+        $this->earn(...self::DINARS);
+
+        $this->assertSame(
+            ['ok' => false, 'reason' => 'amount_exceeds_available_balance'],
+            $this->payouts()->requestPayout(sellerId: self::SELLER, amount: 11.304),
+        );
+    }
+
+    /** Nobody can be sent half a fils, and the books hold none. */
+    public function test_a_payout_of_dinars_is_a_whole_number_of_coins(): void
+    {
+        $this->earn(...self::DINARS);
+
+        $payout = $this->askFor(5.0004);
+
+        $this->assertSame(5.0, (float) $payout->amount);
+        $this->assertEquals(['withdrawable' => 6.303], $this->accountIn('KWD', 'withdrawable'));
+    }
+
+    /** @return iterable<string, array{callable(PayoutService, VendorPayoutRequest): bool}> */
+    public static function waysThatMoneyComesBack(): iterable
+    {
+        yield 'the request is refused' => [static fn (PayoutService $payouts, VendorPayoutRequest $payout): bool => $payouts->releaseReservation(
+            request: $payout,
+            toStatus: VendorPayoutRequest::STATUS_REJECTED,
+        )];
+        yield 'the bank returns the transfer' => [static fn (PayoutService $payouts, VendorPayoutRequest $payout): bool => $payouts->review(
+            request: $payout,
+            approve: true,
+            reviewer: 5,
+        ) && $payouts->markPaid(request: $payout) && $payouts->markFailed($payout, 'the bank returned it')];
+    }
+
+    #[DataProvider('waysThatMoneyComesBack')]
+    public function test_dinars_that_come_back_come_back_as_dinars(callable $comesBack): void
+    {
+        $this->earn(...self::DINARS);
+
+        $this->assertTrue($comesBack($this->payouts(), $this->askFor(11.303)));
+
+        $this->assertEquals(['balance' => 11.303, 'withdrawable' => 11.303], $this->accountIn('KWD', 'balance', 'withdrawable'));
+    }
+
+    /** The fourth decimal stays in the books of a riyal account, and a payout may draw it, as it could. */
+    public function test_riyals_are_paid_out_as_they_were(): void
+    {
+        $this->earn(...self::RIYALS);
+
+        $payout = $this->askFor(93.0087);
+
+        $this->assertSame(['SAR', 93.0087], [$payout->currency, (float) $payout->amount]);
+        $this->assertEquals(['reserved' => -93.0087, 'withdrawable' => 0], $this->accountIn('SAR', 'reserved', 'withdrawable'));
+    }
+
+    public function test_an_account_of_two_currencies_is_drawn_on_in_the_stores_own_as_it_was(): void
+    {
+        $this->earn(...self::RIYALS);
+        $this->earn(...self::DINARS);
+
+        $this->assertSame('SAR', $this->askFor(50)->currency);
+        $this->assertNull($this->ledger()->currencyOfSeller(sellerId: self::SELLER));
+    }
+
+    /** An installation that has not said what its money is labels no entry, and a payout is no exception: an empty label is not a currency. */
+    public function test_a_store_with_no_currency_of_its_own_is_drawn_on_under_no_name_as_it_was(): void
+    {
+        $this->setBusinessSetting('system_default_currency', '0');
+        $this->earn(null, 100.55, 7.5413);
+
+        $payout = $this->askFor(93.0087);
+
+        $this->assertSame([null, null], [$payout->currency, VendorLedgerEntry::find($payout->reserve_entry_id)->currency]);
+    }
+
+    /** @return iterable<string, array{list<array{string, float, float}>, float, string, float}> */
+    public static function withdrawalsSettledByHand(): iterable
+    {
+        yield 'an account in dinars, whose amounts are stored as they are' => [[self::DINARS], 11.303, 'KWD', 11.303];
+        yield 'an account in riyals, converted from what the store counts in' => [[self::RIYALS], 24.8, 'SAR', 93.0];
+        yield 'an account in both, as before' => [[self::RIYALS, self::DINARS], 24.8, 'SAR', 93.0];
+        yield 'an account with nothing on it, as before' => [[], 24.8, 'SAR', 93.0];
+    }
+
+    /** @param list<array{string, float, float}> $sales */
+    #[DataProvider('withdrawalsSettledByHand')]
+    public function test_a_withdrawal_settled_by_hand_is_on_the_account_in_its_own_money(array $sales, float $asked, string $currency, float $debit): void
+    {
+        foreach ($sales as $sale) {
+            $this->earn(...$sale);
+        }
+        $this->insertWallet(sellerId: self::SELLER, totalEarning: 0, pendingWithdraw: $asked);
+        $this->insertRequest(id: self::WITHDRAWAL, sellerId: self::SELLER, amount: $asked, approved: 0);
+
+        $this->approveTheWithdrawal();
+
+        $entry = VendorLedgerEntry::where('reference_type', 'legacy_withdraw')->sole();
+        $this->assertSame([$currency, $debit], [$entry->currency, (float) $entry->debit]);
+        $this->assertEquals($asked, DB::table('seller_wallets')->where('seller_id', self::SELLER)->value('withdrawn'), 'the wallet moved what it always moved');
+    }
+
+    /** The earning of one sale and its commission, both of them past the days a return may take. */
+    private function earn(?string $currency, float $sale, float $commission): void
+    {
+        foreach ([[VendorLedgerEntry::TYPE_ORDER_EARNING, $sale, 0.0], [VendorLedgerEntry::TYPE_COMMISSION_CHARGE, 0.0, $commission]] as [$type, $credit, $debit]) {
+            $this->ledger()->record(
+                sellerId: self::SELLER,
+                entryType: $type,
+                credit: $credit,
+                debit: $debit,
+                status: VendorLedgerEntry::STATUS_AVAILABLE,
+                referenceType: 'order_details',
+                referenceId: 'a sale in ' . $currency,
+                currency: $currency,
+            );
+        }
+    }
+
+    private function askFor(float $amount): VendorPayoutRequest
+    {
+        $answer = $this->payouts()->requestPayout(sellerId: self::SELLER, amount: $amount);
+        $this->assertTrue($answer['ok'], $answer['reason'] ?? '');
+
+        return $answer['request'];
+    }
+
+    /** @return array<string, float> what the account holds, which has to be in this one currency and in no other */
+    private function accountIn(string $currency, string ...$figures): array
+    {
+        $account = $this->ledger()->balancesByCurrency(sellerId: self::SELLER);
+        $this->assertSame([$currency], array_keys($account));
+
+        return array_intersect_key($account[$currency], array_flip($figures));
+    }
+
+    private function approveTheWithdrawal(): void
+    {
+        $request = Request::create('/admin/vendors/withdraw-status/' . self::WITHDRAWAL, 'POST', ['approved' => 1, 'note' => 'paid by bank transfer']);
+        app()->instance('request', $request);
+
+        app(VendorController::class)->withdrawStatus($request, self::WITHDRAWAL);
+    }
+
+    private function payouts(): PayoutService
+    {
+        return app(PayoutService::class);
+    }
+}

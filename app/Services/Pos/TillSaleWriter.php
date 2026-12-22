@@ -26,13 +26,13 @@ use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\Storefront\OrderStorefrontSnapshot;
-use App\Utils\CartManager;
 use App\Utils\OrderManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection as CartLines;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
@@ -48,7 +48,8 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
  * written once.
  *
  * It is not a refactor of the arithmetic: every figure, lock, rounding rule, refusal and answer shape is the one the two copies had, and
- * what the sale costs is still `PosSaleTotal`'s integer total rather than the figure the browser posted. The one deliberate change is the
+ * what the sale costs is still the server's own figure rather than the one the browser posted: `PosSaleTotal`'s integer total, or the
+ * checkout's where {@see HowATillCountsASale} has the tills follow it. The one deliberate change is the
  * refusal ORDER, named in the commit that moved it: the walk-in digital refusal is made where the ADMIN copy made it, before the cart is
  * priced, because it is a pure session read that needs no product rows.
  *
@@ -133,7 +134,18 @@ final class TillSaleWriter
 
             return response()->json();
         }
-        $saleAmount = $saleTotal->amount();
+        // Null as the setting ships, and then every figure below is `PosSaleTotal`'s, converted where it always was. Where the tills follow the
+        // checkout it is the one figure of this sale instead, already in the unit the order and the wallet are kept in
+        // ({@see HowATillCountsASale}).
+        $countedSale = HowATillCountsASale::followsTheCheckout()
+            ? $this->cartService->getSaleCountedAsTheCheckout(
+                cartList: $this->linesInTheOrderTheyAreTaken(cartId: $cartId),
+                cartName: $cartId,
+                customerId: $userId,
+                products: $cartProducts,
+            )
+            : null;
+        $saleAmount = $countedSale?->amount ?? $saleTotal->amount();
 
         // `count($cartListSession) > 0` below counts cart LINES, not lines this till can sell, and the sale's own loop
         // skips a line whose product is no longer in the catalogue. So a cart whose every line names a deleted product
@@ -188,7 +200,10 @@ final class TillSaleWriter
                 ToastMagic::error(translate('You cannot place an order with an amount of zero. Please enter a valid amount.'));
                 return response()->json();
             }
-            if ($customerBalance['wallet_balance'] < currencyConverter(amount: $saleAmount)) {
+            $isShortOfTheSale = $countedSale !== null
+                ? !$countedSale->isCoveredBy(walletBalance: $customerBalance['wallet_balance'])
+                : $customerBalance['wallet_balance'] < currencyConverter(amount: $saleAmount);
+            if ($isShortOfTheSale) {
                 ToastMagic::error(translate('need_Sufficient_Amount_Balance'));
                 return response()->json();
             }
@@ -197,16 +212,11 @@ final class TillSaleWriter
         $taxConfig = self::getTaxSystemType();
         $cart = session($cartId);
 
-        $cartListSession = $this->cartService->filterSessionCartList(cart: session($cartId));
-
-        // Ascending product id order, so the decrement follows the same order as the lock above: the lock makes
-        // concurrent sales take rows in one order, and taking them in a different order afterwards would put two
-        // sales' writes back out of step. PosStockDecrementOrderTest asserts the decrements themselves ascend.
-        $cartListSession = $cartListSession->sortBy(static fn (array $cartItem): int => (int) ($cartItem['id'] ?? 0))->values();
+        $cartListSession = $this->linesInTheOrderTheyAreTaken(cartId: $cartId);
 
         if (count($cartListSession) > 0) {
             try {
-                $orderId = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $cartId, $cartListSession, $cart, $taxConfig, $userId, $saleTotal, $saleAmount, $paidAmount, $fulfillment, $payByWallet, $panel) {
+                $orderId = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $cartId, $cartListSession, $cart, $taxConfig, $userId, $saleTotal, $countedSale, $saleAmount, $paidAmount, $fulfillment, $payByWallet, $panel) {
                 // Every product of the sale is locked here, in ascending id order, before a line is priced or taken. See
                 // InventoryService::lockProductsForSale for why the order is the point.
                 $this->inventoryService->lockProductsForSale(productIds: $cartListSession->pluck('id')->all());
@@ -225,15 +235,18 @@ final class TillSaleWriter
                     // measured at this branch's base and at its head alike (reviewer A, F6). Throwing here rolls the
                     // whole sale back the way an InsufficientStockException already does, which is the only honest
                     // answer: a wallet sale that took nothing is not a sale.
-                    $walletDebit = $this->debitTheWallet(customerId: $userId, amount: $saleAmount, panel: $panel);
+                    $walletDebit = $this->debitTheWallet(customerId: $userId, amount: $saleAmount, isAStoredFigure: $countedSale !== null, panel: $panel);
                     if (!$walletDebit) {
                         throw new WalletDebitFailedException(userId: $userId, amount: $saleAmount);
                     }
                 }
 
-                $products = $this->productRepo->getListWithScope(filters: TillProductScope::of(panel: $panel), whereIn: ['id' => $cartListSession->pluck('id')->toArray()], relations: ['clearanceSale' => function ($query) {
-                    return $query->active();
-                }], dataLimit: 'all');
+                $products = $this->productRepo->getListWithScope(
+                    filters: TillProductScope::of(panel: $panel),
+                    whereIn: ['id' => $cartListSession->pluck('id')->toArray()],
+                    relations: TillPricingRelations::atAPanel(),
+                    dataLimit: 'all',
+                );
                 $totalDiscountedPrice = $this->cartService->getCartTotalDiscountPrice(session($cartId), $products, $userId);
 
                 // Counting the rows and adding one picks the SAME number for two sales that overlap, and the second insert
@@ -241,7 +254,7 @@ final class TillSaleWriter
                 // written for that crash, and its read is a locking one, so the second sale waits and reads the id the first
                 // one just wrote.
                 $orderId = OrderManager::generateNewOrderID();
-                foreach ($cartListSession as $item) {
+                foreach ($cartListSession as $lineKey => $item) {
                     if (is_array($item)) {
                         $product = $products->firstWhere('id', $item['id']);
                         if ($product) {
@@ -269,10 +282,11 @@ final class TillSaleWriter
                                 totalDiscountedPrice: $totalDiscountedPrice,
                                 cartName: $cartId,
                             );
+                            $lineTax = $countedSale?->taxOfLine(line: $lineKey) ?? $cartSubTotalCalculation['appliedTaxAmount'];
 
                             $orderDetail = $this->orderDetailsService->getPOSOrderDetailsData(
                                 orderId: $orderId, item: $item,
-                                product: $product, price: $price, tax: $cartSubTotalCalculation['appliedTaxAmount'],
+                                product: $product, price: $price, tax: $lineTax,
                                 // The derived discount, not the one the cart froze when the line was added. It is the same
                                 // instrument the order's own total is built from, so the line and the sale cannot disagree.
                                 discount: $cartSubTotalCalculation['discountOnProduct'],
@@ -293,29 +307,18 @@ final class TillSaleWriter
                             }
                             $this->orderDetailRepo->add(data: $orderDetail);
 
-                            $appliedTaxIds = CartManager::getAppliedTaxIds(
-                                product: $product,
-                                taxConfig: $taxConfig
-                            );
-
-                            $appliedTaxRate = collect($appliedTaxIds)->sum('tax_rate');
                             $finalAmount = $cartSubTotalCalculation['productSubtotal'];
-
-                            foreach ($appliedTaxIds as $taxItem) {
-                                OrderManager::getAddOrderTaxDetails(
-                                    systemTaxVat: $taxConfig['SystemTaxVat'],
-                                    taxRate: $taxItem,
-                                    orderId: $orderId,
-                                    data: [
-                                        'tax_amount' => ($cartSubTotalCalculation['appliedTaxAmount'] > 0 && $appliedTaxRate > 0) ? ($cartSubTotalCalculation['appliedTaxAmount'] * $taxItem['tax_rate']) / $appliedTaxRate : 0,
-                                        'before_tax_amount' => $finalAmount,
-                                        'after_tax_amount' => $finalAmount + $cartSubTotalCalculation['appliedTaxAmount'],
-                                        'quantity' => $item['quantity'],
-                                        'seller_id' => $product['seller_id'],
-                                        'seller_type' => $product['seller_is'],
-                                    ]
-                                );
-                            }
+                            TillTaxRows::record(
+                                orderId: $orderId,
+                                product: $product,
+                                taxConfig: $taxConfig,
+                                goods: $finalAmount,
+                                tax: $lineTax,
+                                quantity: $item['quantity'],
+                                sellerId: $product['seller_id'],
+                                sellerType: $product['seller_is'],
+                                places: $countedSale?->places,
+                            );
                         }
                     }
                 }
@@ -327,12 +330,17 @@ final class TillSaleWriter
                     // The sale's own integer tax, not the float accumulated beside it: an order charged in whole
                     // minor units recorded a tax that was not one (13.563 on a two-decimal store), so the row did
                     // not add up to itself. Reviewer A's F4 and reviewer B's F3.
-                    totalTaxAmount: $saleTotal->taxAmount(),
-                    paidAmount: $paidAmount ?? ($request['type'] == 'cash' ? 0 : $saleAmount),
+                    totalTaxAmount: $countedSale?->taxAmount ?? $saleTotal->taxAmount(),
+                    paidAmount: match (true) {
+                        $paidAmount === null => $request['type'] == 'cash' ? 0 : $saleAmount,
+                        $countedSale !== null => $countedSale->paidInCash(tendered: (float) $paidAmount),
+                        default => $paidAmount,
+                    },
                     paymentType: $request['type'],
                     addedBy: $panel->value,
                     userId: $userId,
-                    fulfillment: $fulfillment
+                    fulfillment: $fulfillment,
+                    figuresAreStored: $countedSale !== null,
                 );
                 $this->orderRepo->add(data: $order);
 
@@ -426,11 +434,23 @@ final class TillSaleWriter
         return $this->productRepo->getListWithScope(
             filters: TillProductScope::of(panel: $panel),
             whereIn: ['id' => $this->cartService->filterSessionCartList(cart: session($cartId))->pluck('id')->toArray()],
-            relations: ['clearanceSale' => function ($query) {
-                return $query->active();
-            }],
+            relations: TillPricingRelations::atAPanel(),
             dataLimit: 'all',
         );
+    }
+
+    /**
+     * The lines of the cart in ascending product id order, numbered in it.
+     *
+     * The decrement follows the same order as the lock the sale takes: the lock makes concurrent sales take rows in one order, and taking them
+     * in a different order afterwards would put two sales' writes back out of step. PosStockDecrementOrderTest asserts the decrements
+     * themselves ascend.
+     */
+    private function linesInTheOrderTheyAreTaken(string $cartId): CartLines
+    {
+        return $this->cartService->filterSessionCartList(cart: session($cartId))
+            ->sortBy(static fn (array $cartItem): int => (int) ($cartItem['id'] ?? 0))
+            ->values();
     }
 
     /**
@@ -439,17 +459,16 @@ final class TillSaleWriter
      * The copies called `CustomerTrait::createWalletTransaction`, which is a one-line delegation to this writer for every type but
      * `loyalty_point`; both POS order controllers already imported the writer without using it. The posting is built exactly as that
      * delegation builds it for a sale, so the row, the balance check and the rollback are the ones the copies had.
+     *
+     * @param bool $isAStoredFigure whether the amount is in the unit the balance is kept in already, and so is debited as it stands
      */
-    private function debitTheWallet(int $customerId, float $amount, LedgerActor $panel): bool|WalletTransaction
+    private function debitTheWallet(int $customerId, float $amount, bool $isAStoredFigure, LedgerActor $panel): bool|WalletTransaction
     {
         return CustomerWalletWriter::write(
             customerId: $customerId,
-            posting: WalletPosting::of(
-                transactionType: 'order_place',
-                amount: $amount,
-                reference: 'order_place_in_pos',
-                paymentData: [],
-            ),
+            posting: $isAStoredFigure
+                ? WalletPosting::ofAStoredFigure(transactionType: 'order_place', amount: $amount, reference: 'order_place_in_pos')
+                : WalletPosting::of(transactionType: 'order_place', amount: $amount, reference: 'order_place_in_pos'),
             origin: LedgerOrigin::by(actor: $panel),
         );
     }

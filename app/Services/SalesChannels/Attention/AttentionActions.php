@@ -4,6 +4,7 @@ namespace App\Services\SalesChannels\Attention;
 
 use App\Models\ChannelAttentionReview;
 use App\Services\AuditLogger;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -48,6 +49,12 @@ use Throwable;
  * refusal is then able to name the finding the first person recorded. A PUT-BACK also asks whether anybody has already
  * closed the alert, because it moves `dead -> pending` before it writes its own review -- allowed as far as that write, it
  * would queue real work and then need a constraint violation to undo it.
+ *
+ * ## And the one decision
+ *
+ * A RELEASE is neither. The orders placed after their market stopped wait for a person because of a rule and not because of an
+ * unknown outcome, so what is recorded is a decision -- this order may go on, who says so and why -- and the hold is that
+ * record: writing it is what lets the dispatcher carry the order. It sends nothing itself.
  */
 class AttentionActions
 {
@@ -255,6 +262,82 @@ class AttentionActions
     }
 
     /**
+     * Lets one held order go on. The review row says who and why and is what the hold is judged by from then on; its audit line is filed under the
+     * market that was stopped, with the time of the stop and the time the buyer ordered as they were known when the person decided.
+     *
+     * @return array{ok: bool, refusal: string|null}
+     */
+    public function release(string $sourceKey, int $id, int $adminId, string $note): array
+    {
+        $source = $this->registry->find($sourceKey);
+        if ($source === null || !$source->allows(AttentionSource::RELEASE)) {
+            return ['ok' => false, 'refusal' => 'attention_action_not_allowed_for_this_source'];
+        }
+        if (trim($note) === '') {
+            return ['ok' => false, 'refusal' => 'attention_a_release_needs_a_reason'];
+        }
+        if ($adminId < 1) {
+            return ['ok' => false, 'refusal' => 'attention_review_needs_a_named_person'];
+        }
+        if (!self::ready()) {
+            return ['ok' => false, 'refusal' => 'attention_reviews_table_not_migrated'];
+        }
+
+        try {
+            return DB::transaction(function () use ($source, $id, $adminId, $note): array {
+                $row = $this->rowStillWaitingForSomebody($source, $id);
+                if ($row === null) {
+                    return ['ok' => false, 'refusal' => 'attention_this_order_is_no_longer_held'];
+                }
+
+                $this->recordTheRelease($source, $row, $adminId, trim($note));
+
+                return ['ok' => true, 'refusal' => null];
+            });
+        } catch (UniqueConstraintViolationException) {
+            return ['ok' => false, 'refusal' => 'attention_somebody_already_reviewed_this_row'];
+        } catch (Throwable $notRecorded) {
+            // The order stays held: a release nobody can read later did not happen.
+            report($notRecorded);
+
+            return ['ok' => false, 'refusal' => 'attention_review_could_not_be_recorded'];
+        }
+    }
+
+    private function recordTheRelease(AttentionSource $source, Model $row, int $adminId, string $note): void
+    {
+        $facts = $source->factsOf($row);
+
+        ChannelAttentionReview::create([
+            'source' => $source->key,
+            'source_row_id' => $row->getKey(),
+            'reference' => $this->reference($source, $row),
+            'observed_state' => (string) $row->{$source->stateColumn},
+            'reviewed_by' => $adminId,
+            'reviewed_at' => now(),
+            'outcome' => ChannelAttentionReview::LET_THROUGH,
+            'note' => mb_substr($note, 0, 2000),
+            'alert_state' => ChannelAttentionReview::CLOSED,
+        ]);
+
+        if (Schema::hasTable('audit_logs')) {
+            $this->audit->recordOrFail(
+                action: 'sales_channel.attention_released',
+                subject: $row,
+                context: [
+                    'source' => $source->key,
+                    'row' => $row->getKey(),
+                    'reference' => $this->reference($source, $row),
+                    ...array_map(static fn (mixed $fact): mixed => $fact instanceof CarbonInterface ? $fact->toIso8601String() : $fact, $facts),
+                    'why' => mb_substr($note, 0, 2000),
+                    'by' => $adminId,
+                ],
+                country: $facts['market'] ?? null,
+            );
+        }
+    }
+
+    /**
      * The audit line: demanded when the trail exists, skipped when the installation has none.
      *
      * @param array<string, mixed> $context
@@ -287,10 +370,7 @@ class AttentionActions
      */
     private function rowInAnAlertState(AttentionSource $source, int $id): ?Model
     {
-        /** @var Model $model */
-        $model = new $source->model();
-
-        return $model->newQuery()->whereKey($id)->whereIn($source->stateColumn, $source->states)->lockForUpdate()->first();
+        return $source->rowsForAPerson()->whereKey($id)->lockForUpdate()->first();
     }
 
     /**
@@ -299,18 +379,18 @@ class AttentionActions
      * **What a PUT-BACK needs**, because a put-back is the one action here that changes an operation's state. It moves
      * `dead -> pending` BEFORE it writes its own review, so a put-back allowed as far as that write would queue real work
      * and then rely on a constraint violation to roll it back. Both halves are asked first instead, before anything moves.
+     * And what a RELEASE needs, because its review is the decision itself: an order somebody has let through, or whose market
+     * sells again, has nothing left to decide.
      *
      * The closed-alert half lives on the review model, because the collector decides what is on the screen with exactly the
      * same question and the two must not drift into disagreeing.
      */
     private function rowStillWaitingForSomebody(AttentionSource $source, int $id): ?Model
     {
-        /** @var Model $model */
-        $model = new $source->model();
-        $query = $model->newQuery()->whereKey($id)->whereIn($source->stateColumn, $source->states);
-        $query->whereNotIn($model->getQualifiedKeyName(), ChannelAttentionReview::closedRowIdsFor($source->key));
+        $query = $source->rowsForAPerson()->whereKey($id);
 
-        return $query->lockForUpdate()->first();
+        return $query->whereNotIn($query->getModel()->getQualifiedKeyName(), ChannelAttentionReview::closedRowIdsFor($source->key))
+            ->lockForUpdate()->first();
     }
 
     private function reference(AttentionSource $source, Model $row): ?string

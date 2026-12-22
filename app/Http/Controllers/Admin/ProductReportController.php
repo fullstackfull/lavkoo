@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\Product;
 use App\Models\Seller;
+use App\Services\Reports\TotalsInCurrencyBlocks;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductReportController extends Controller
 {
-    public function __construct()
+    public function __construct(private readonly TotalsInCurrencyBlocks $totals)
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -70,7 +71,11 @@ class ProductReportController extends Controller
                     DB::raw('SUM(qty * price) as total_sale_amount'),
                     DB::raw('SUM(qty) as product_quantity'),
                     DB::raw('SUM(discount) as total_discount')
-                )->groupBy('product_id');
+                )->groupBy('product_id')
+                ->when(
+                    $this->totals->areKeptApartIn(table: 'order_details'),
+                    static fn ($lines) => TotalsInCurrencyBlocks::perCurrency(query: $lines, table: 'order_details'),
+                );
             }])
             ->whereHas('orderDetails',function($query){
                 $query->where('delivery_status', 'delivered');
@@ -99,6 +104,11 @@ class ProductReportController extends Controller
             }
         }
 
+        $discount_blocks = $this->totals->ofRows(
+            rows: $total_product_sales->flatMap->orderDetails,
+            statistics: ['total_discount' => $total_discount_given],
+        );
+
         $reject_product_count_query = Product::where('request_status', 2);
         $reject_product_count = self::product_count($reject_product_count_query, $date_type, $from, $to, $seller_id);
 
@@ -115,7 +125,7 @@ class ProductReportController extends Controller
         );
 
         return view('admin-views.report.all-product', compact('sellers', 'products', 'chart_data', 'total_sales_value',
-            'total_product_sale', 'total_product_sale_amount', 'total_discount_given', 'product_count', 'search', 'date_type', 'from', 'to', 'seller_id'));
+            'total_product_sale', 'total_product_sale_amount', 'discount_blocks', 'product_count', 'search', 'date_type', 'from', 'to', 'seller_id'));
     }
 
     public function product_count($query, $date_type, $from, $to, $seller_id){

@@ -14,6 +14,7 @@ use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Utils\OrderManager;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * What a delivered order moves in the platform's and the shop's books: one settlement, applied as one transaction.
@@ -43,7 +44,7 @@ final class DeliverySettlement
     {
         $order = Order::find($order['id']);
         $summary = getOrderSummary(order: $order);
-        $orderAmount = $summary['subtotal'] - $summary['total_discount_on_product'] - $order['discount_amount'];
+        $orderAmount = $this->whatTheGoodsWereSoldFor(order: $order, summary: $summary);
         $commission = $order['admin_commission'];
         $shippingModel = $order->shipping_responsibility;
 
@@ -83,6 +84,31 @@ final class DeliverySettlement
     }
 
     /**
+     * The worth of the goods in this order, before the commission and with neither tax nor delivery in it.
+     *
+     * The cashier of a counter sale may take a discount off, and whoever sold there gave it away. The lines know nothing of it, so a sale
+     * settled on its lines paid the shop the full price out of the reduced one the platform had collected. A counter sale is therefore worth
+     * what was paid for it: goods, tax and delivery add up to the money there is to share out, however the till arrived at its total.
+     */
+    private function whatTheGoodsWereSoldFor(Order $order, array $summary): float
+    {
+        if ($order->isACounterSale()) {
+            return $this->whatTheBuyerPaid(order: $order) - $summary['total_tax'] - $summary['total_shipping_cost'];
+        }
+
+        return $summary['subtotal'] - $summary['total_discount_on_product'] - $order['discount_amount'];
+    }
+
+    /**
+     * The seller app's till took the amount of a coupon from its caller, so a counter sale can have been written with a total below zero.
+     * Nobody is handed money at the door: such a sale collected nothing, and nothing may be taken out of what the shop earned elsewhere.
+     */
+    private function whatTheBuyerPaid(Order $order): float
+    {
+        return $order->isACounterSale() ? max(0, $order['order_amount']) : $order['order_amount'];
+    }
+
+    /**
      * A coupon the platform bears is money it owes the shop; one the shop bears is money the shop owes it.
      *
      * The four names are left null where the bearer is neither, which is what the statement this replaces stored for such an order: it
@@ -94,6 +120,10 @@ final class DeliverySettlement
     {
         if (!$order->coupon_code || $order->coupon_code == '0' || $order->seller_is != 'seller' || $order->discount_type != 'coupon_discount') {
             return [];
+        }
+
+        if ($order->isACounterSale() && $order->coupon_discount_bearer == 'inhouse') {
+            $this->chargeTheCouponToTheShopThatSold(order: $order);
         }
 
         $paidBy = $payerId = $paidTo = null;
@@ -113,6 +143,25 @@ final class DeliverySettlement
         return [$this->anExpense(
             order: $order, paymentFor: 'coupon_discount', paidBy: $paidBy, payerId: $payerId, paidTo: $paidTo, amount: $order->discount_amount,
         )];
+    }
+
+    /**
+     * A shop's till finds only the coupons its shop bears, so a counter sale that names the platform was named by whoever posted it: the
+     * seller app's till wrote down the bearer, the code and the amount it was sent, and the settlement then paid the shop that amount.
+     *
+     * The order is put right as well as the expense, because both panels, their documents and the reports ask the ORDER who bore its coupon.
+     * What the till had written stays in the log, where an operator can look the code up and ask the shop about it.
+     */
+    private function chargeTheCouponToTheShopThatSold(Order $order): void
+    {
+        Log::warning('settlement.a_counter_sale_named_the_platform_as_the_bearer_of_its_coupon', [
+            'order_id' => $order->id,
+            'seller_id' => $order->seller_id,
+            'coupon_code' => $order->coupon_code,
+            'discount_amount' => $order->discount_amount,
+        ]);
+
+        $order->update(['coupon_discount_bearer' => 'seller']);
     }
 
     /**
@@ -218,7 +267,7 @@ final class DeliverySettlement
             $shop->add('delivery_charge_earned', $order['shipping_cost']);
         }
 
-        $collected = $order['order_amount'];
+        $collected = $this->whatTheBuyerPaid(order: $order);
         if ($order['payment_method'] == 'offline_payment') {
             $collected -= $this->cashDuesAlreadyPaid(order: $order);
             $shop->add('total_earning', $collected - $commission);

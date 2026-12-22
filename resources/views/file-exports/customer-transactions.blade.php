@@ -24,12 +24,22 @@
                 <th>{{ translate('search_Summary').' '.'-' }}</th>
                 <th></th>
                 <th>
-                    {{translate('total_Debit').' '.'-'.' '.($data['type'] == 'wallet' ? usdToDefaultCurrency(amount: $data['debit'] ?? 0) : $data['debit'])}}
+                    @foreach ($totals as $total)
+                    {{translate('total_Debit').($total['caption'] === null ? '' : ' ('.$total['caption'].')').' '.'-'.' '.$total['debit']}}
+                    @if (!$loop->last)
+                    <br>
+                    @endif
+                    @endforeach
                 </th>
                 <th></th>
                 <th></th>
                 <th>
-                    {{translate('total_Credit').' '.'-'.' '.($data['type'] == 'wallet' ? usdToDefaultCurrency(amount: $data['credit'] ?? 0) : $data['credit'])}}
+                    @foreach ($totals as $total)
+                    {{translate('total_Credit').($total['caption'] === null ? '' : ' ('.$total['caption'].')').' '.'-'.' '.$total['credit']}}
+                    @if (!$loop->last)
+                    <br>
+                    @endif
+                    @endforeach
                 </th>
             </tr>
 
@@ -50,9 +60,9 @@
                     <td>{{$item->transaction_id}}</td>
                     <td>{{ucwords(($item->user?->f_name ?? translate('Customer_not_found!')).' '.$item->user?->l_name)}}</td>
                     @if ($data['type'] == 'wallet')
-                        <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item->credit ?? 0))}}</td>
-                        <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item->debit ?? 0))}}</td>
-                        <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item->balance ?? 0))}}</td>
+                        <td>{{walletMoney(movement: $item, amount: $item->credit ?? 0)}}</td>
+                        <td>{{walletMoney(movement: $item, amount: $item->debit ?? 0)}}</td>
+                        <td>{{walletMoney(movement: $item, amount: $item->balance ?? 0)}}</td>
                     @elseif($data['type'] == 'loyalty')
                         <td>{{$item->credit}}</td>
                         <td>{{$item->debit}}</td>

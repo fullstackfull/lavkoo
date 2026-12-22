@@ -26,7 +26,7 @@
         </span>
         <span class="product-name" style="display: block">{{ Str::limit($product->name, 30) }}</span>
         <span class="currency">
-            {{ $product['selling_price'] . ' ' . setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product->unit_price), currencyCode: getCurrencyCode())  }}</span>
+            {{ $product['selling_price'] . ' ' . productMoney(product: $product, amount: $product->unit_price)  }}</span>
         <br>
         <div class="bar-code" style="margin-left: 10px !important; font-weight:bold">{!! DNS1D::getBarcodeHTML($product->code, 'C128') !!}</div>
         <p class="">{{ translate('code') }} :

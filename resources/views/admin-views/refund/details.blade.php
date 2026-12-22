@@ -153,7 +153,7 @@
                                     <span>:</span>
                                     <span class="right">
                                     <strong class="fw-medium">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refund->orderDetails->price*$refund->orderDetails->qty), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $refund->orderDetails, amount: $refund->orderDetails->price*$refund->orderDetails->qty) }}
                                     </strong>
                                 </span>
                                 </li>
@@ -162,7 +162,7 @@
                                     <span>:</span>
                                     <span class="right">
                                     <strong class="fw-medium">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refundDetailsSummery['product_discount']), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $refund->orderDetails, amount: $refundDetailsSummery['product_discount']) }}
                                     </strong>
                                 </span>
                                 </li>
@@ -171,7 +171,7 @@
                                     <span>:</span>
                                     <span class="right">
                                     <strong class="fw-medium">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refundDetailsSummery['coupon_discount']), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $refund->orderDetails, amount: $refundDetailsSummery['coupon_discount']) }}
                                     </strong>
                                 </span>
                                 </li>
@@ -181,7 +181,7 @@
                                     <span>:</span>
                                     <span class="right">
                                     <strong class="fw-medium">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refundDetailsSummery['referral_discount']), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $refund->orderDetails, amount: $refundDetailsSummery['referral_discount']) }}
                                     </strong>
                                 </span>
                                 </li>
@@ -191,7 +191,7 @@
                                     <span>:</span>
                                     <span class="right">
                                     <strong class="fw-medium">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refundDetailsSummery['tax']), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $refund->orderDetails, amount: $refundDetailsSummery['tax']) }}
                                     </strong>
                                 </span>
                                 </li>
@@ -201,7 +201,7 @@
                                     <span>:</span>
                                     <span class="right">
                                     <strong class="fw-medium">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refundDetailsSummery['total_refundable_amount']), currencyCode: getCurrencyCode()) }}
+                                        {{ orderMoney(order: $refund->orderDetails, amount: $refundDetailsSummery['total_refundable_amount']) }}
                                     </strong>
                                 </span>
                                 </li>
@@ -211,7 +211,7 @@
                                     <span>:</span>
                                     <span class="right">
                                         <strong class="fw-medium">
-                                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $refundDetailsSummery['total_refundable_amount']), currencyCode: getCurrencyCode()) }}
+                                            {{ orderMoney(order: $refund, amount: $refundDetailsSummery['total_refundable_amount']) }}
                                         </strong>
                                     </span>
                                 </li>

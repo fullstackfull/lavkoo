@@ -10,6 +10,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\AssertsNarrowedOrderReads;
 use Tests\Support\BuildsStaffOrderWorld;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\RendersNoViews;
@@ -28,6 +29,7 @@ use Tests\TestCase;
  */
 class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
 {
+    use AssertsNarrowedOrderReads;
     use BuildsStaffOrderWorld;
     use BuildsStaffScopeWorld;
     use RendersNoViews;
@@ -164,6 +166,25 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
 
         $this->signInNarrowedTo(self::FINANCE_STAFF, ['KW']);
         $this->assertSame([self::KUWAITI, self::SAUDI, self::NO_MARKET], $this->idsOfTheReport('/admin/customer/loyalty/report'));
+    }
+
+    /**
+     * The key opens the MOVEMENTS of every country, and a balance is not a movement: it is on the customer's page, which stays closed to this
+     * employee, so the same report does not tell them who is below zero and does not read the customers to find out.
+     */
+    public function test_the_key_does_not_open_the_balances_that_are_below_zero(): void
+    {
+        $this->renderNoViews();
+        $this->answerNoCustomers();
+        $this->buildStaffCustomersTable();
+        DB::table('users')->where('id', self::CUSTOMER)->update(['loyalty_point' => -20]);
+        $this->signInNarrowedTo(self::FINANCE_STAFF, ['KW']);
+
+        $statements = $this->statementsOf(function (): void {
+            $this->assertNull($this->get('/admin/customer/loyalty/report')->assertOk()->viewData('customersBelowZero'));
+        });
+
+        $this->assertSame([], preg_grep('/[`"]loyalty_point[`"]/', $statements));
     }
 
     /** A role an operator switches off loses the screen before it can lose the permission: the panel's own module check turns the request away. */

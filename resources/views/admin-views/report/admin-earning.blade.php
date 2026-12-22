@@ -62,7 +62,7 @@
                             @endif
                         </div>
                     </div>
-                    <div class="coupon__discount d-flex flex-wrap justify-content-around @if(!$loop->last) mb-4 @endif">
+                    <div class="coupon__discount d-flex flex-wrap justify-content-around{{ $loop->last ? '' : ' mb-4' }}">
                         <div class="text-center">
                             <strong class="text-danger break-all">{{ orderMoney(order: $block, amount: $block['statistics']['total_commission'] ?? 0) }}</strong>
                             <div class="fs-12 text-muted">{{ translate('commission')}}</div>
@@ -120,7 +120,7 @@
                             <div id="dognut-pie" class="label-hide"></div>
                             <div class="total--orders">
                                 @foreach($payment_blocks as $block)
-                                    <h3>{{ orderMoney(order: $block, amount: $block['statistics']['total_payment'] ?? 0) }}</h3>
+                                    <h3>{{ orderCurrencySymbol(order: $block) }}{{ getFormatCurrency(amount: orderAmount(order: $block, amount: $block['statistics']['total_payment'] ?? 0)) }}</h3>
                                     @if(count($payment_blocks) > 1)
                                         <div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>
                                     @endif

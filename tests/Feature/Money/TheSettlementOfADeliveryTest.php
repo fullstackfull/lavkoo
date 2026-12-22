@@ -6,6 +6,7 @@ use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Models\Order;
 use App\Utils\OrderManager;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\OrderPipelineTestCase;
 use Tests\Support\BuildsTheSettlementTables;
@@ -26,6 +27,10 @@ use Tests\Support\BuildsTheSettlementTables;
  *
  * This file is the characterization both copies have to satisfy, so that the one settlement they are becoming can be measured against
  * what each already does. Every figure below is asserted to the unit, and each case runs twice, once per copy.
+ *
+ * The section on counter sales is not a characterization: it holds what the settlement was corrected to. A till can take a discount off
+ * a sale and send it out for delivery, and the settlement knew nothing of that discount; and it paid a shop for a coupon whenever the
+ * order said the platform bore it, which on a counter sale is a thing the platform never does.
  */
 class TheSettlementOfADeliveryTest extends OrderPipelineTestCase
 {
@@ -270,6 +275,219 @@ class TheSettlementOfADeliveryTest extends OrderPipelineTestCase
         );
     }
 
+    // ---- a counter sale, delivered ---------------------------------------------------------------------------------------------------
+
+    /**
+     * What a cashier may take off 200 of goods with 10 of tax on them. A percentage is stored as it was typed, so the 15 in the last row is
+     * not money: it took 30.
+     *
+     * @return array<string, array{0: string, 1: array<string, mixed>, 2: float, 3: float}> the copy, what was typed, what was paid, the worth of the goods
+     */
+    public static function whatACashierMayTakeOff(): array
+    {
+        $cases = [];
+        foreach (self::bothCopiesOfTheSettlement() as $screens => [$copy]) {
+            $cases['nothing, ' . $screens] = [$copy, [], 210.0, 200.0];
+            $cases['20 in money, ' . $screens] = [$copy, ['extra_discount' => 20, 'extra_discount_type' => 'amount'], 190.0, 180.0];
+            $cases['15 per cent, ' . $screens] = [$copy, ['extra_discount' => 15, 'extra_discount_type' => 'percent'], 180.0, 170.0];
+        }
+
+        return $cases;
+    }
+
+    /** The platform is handed what the buyer paid, so that is what it owes the shop, and not the price the cashier did not charge. */
+    #[DataProvider('whatACashierMayTakeOff')]
+    public function test_a_counter_sale_the_platform_ships_earns_the_shop_what_the_buyer_paid(string $copy, array $typed, float $paid, float $goods): void
+    {
+        $order = $this->aCounterSale(1, $typed + ['shipping_responsibility' => 'inhouse_shipping', 'order_amount' => $paid]);
+
+        $this->settle($order, $copy);
+
+        $this->assertSame(
+            ['commission_given' => 0.0, 'total_earning' => $paid, 'collected_cash' => 0.0, 'delivery_charge_earned' => 0.0, 'total_tax_collected' => 10.0],
+            $this->shopsBooks(),
+        );
+        $this->assertTheTransactionSharesOutWhatWasPaid(goods: $goods, paid: $paid);
+    }
+
+    #[DataProvider('whatACashierMayTakeOff')]
+    public function test_a_counter_sale_the_shop_ships_leaves_it_the_cash_and_records_what_the_goods_went_for(
+        string $copy,
+        array $typed,
+        float $paid,
+        float $goods,
+    ): void {
+        $order = $this->aCounterSale(1, $typed + ['shipping_responsibility' => 'sellerwise_shipping', 'order_amount' => $paid]);
+
+        $this->settle($order, $copy);
+
+        $this->assertSame(
+            ['commission_given' => 0.0, 'total_earning' => 0.0, 'collected_cash' => $paid, 'delivery_charge_earned' => 0.0, 'total_tax_collected' => 10.0],
+            $this->shopsBooks(),
+        );
+        $this->assertTheTransactionSharesOutWhatWasPaid(goods: $goods, paid: $paid);
+    }
+
+    /** At the admin's till the platform sells its own goods, so the discount is its own as well. */
+    #[DataProvider('whatACashierMayTakeOff')]
+    public function test_the_platforms_own_counter_sale_earns_it_what_the_goods_went_for(string $copy, array $typed, float $paid, float $goods): void
+    {
+        $order = $this->aCounterSale(1, $typed + [
+            'seller_is' => 'admin', 'seller_id' => 1, 'shipping_responsibility' => 'inhouse_shipping', 'order_amount' => $paid,
+        ]);
+
+        $this->settle($order, $copy);
+
+        $this->assertSame(
+            [
+                'commission_earned' => 0.0, 'inhouse_earning' => $goods, 'delivery_charge_earned' => 0.0,
+                'total_tax_collected' => 10.0, 'pending_amount' => 0.0,
+            ],
+            $this->platformsBooks(),
+        );
+        $this->assertTheTransactionSharesOutWhatWasPaid(goods: $goods, paid: $paid);
+    }
+
+    /**
+     * The seller app's till took the amount of a coupon from its caller, so an order can be waiting for its delivery with a total below zero.
+     * Nobody is handed money at the door, whoever ships it: what the shop earned and collected on its other sales stays as it was.
+     */
+    #[DataProvider('bothCopiesOfTheSettlement')]
+    public function test_a_counter_sale_written_below_zero_moves_nothing_of_what_the_shop_has(string $copy): void
+    {
+        $this->settle($this->aCounterSale(1, ['shipping_responsibility' => 'inhouse_shipping']), $copy);
+        $this->settle($this->aCounterSale(2, ['shipping_responsibility' => 'sellerwise_shipping']), $copy);
+        $before = $this->shopsBooks();
+        $this->assertSame([210.0, 210.0], [$before['total_earning'], $before['collected_cash']]);
+
+        $belowZero = [
+            'order_amount' => -4800, 'total_tax_amount' => 0,
+            'coupon_code' => 'MADE-UP', 'discount_type' => 'coupon_discount', 'coupon_discount_bearer' => 'seller', 'discount_amount' => 5000,
+        ];
+        $this->settle($this->aCounterSale(3, $belowZero + ['shipping_responsibility' => 'inhouse_shipping']), $copy);
+        $this->settle($this->aCounterSale(4, $belowZero + ['shipping_responsibility' => 'sellerwise_shipping']), $copy);
+
+        $this->assertSame($before, $this->shopsBooks());
+        $forTheGoods = DB::table('order_transactions')->whereIn('order_id', [3, 4])->pluck('seller_amount');
+        $this->assertSame([0.0, 0.0], $forTheGoods->map(fn (mixed $amount): float => (float) $amount)->all());
+    }
+
+    /** That till also writes down the tax it is sent. The total is the server's own, so the total is what the shop is owed. */
+    #[DataProvider('bothCopiesOfTheSettlement')]
+    public function test_a_tax_the_till_was_told_is_not_added_to_what_the_buyer_paid(string $copy): void
+    {
+        $order = $this->aCounterSale(1, ['shipping_responsibility' => 'inhouse_shipping', 'total_tax_amount' => 5000]);
+
+        $this->settle($order, $copy);
+
+        $this->assertSame(210.0, $this->shopsBooks()['total_earning']);
+    }
+
+    /** No till charges a delivery today. Where an order carries one it is earned by whoever ships it, and it is not the goods' a second time. */
+    #[DataProvider('bothCopiesOfTheSettlement')]
+    public function test_a_delivery_charged_on_a_counter_sale_is_not_part_of_what_its_goods_went_for(string $copy): void
+    {
+        $order = $this->aCounterSale(1, ['shipping_responsibility' => 'inhouse_shipping', 'shipping_cost' => 15, 'order_amount' => 225]);
+
+        $this->settle($order, $copy);
+
+        $this->assertSame([210.0, 15.0], [$this->shopsBooks()['total_earning'], $this->platformsBooks()['delivery_charge_earned']]);
+        $this->assertTheTransactionSharesOutWhatWasPaid(goods: 200.0, paid: 225.0);
+    }
+
+    // ---- a coupon a counter sale says the platform bears -----------------------------------------------------------------------------
+
+    private const A_COUPON_IN_THE_PLATFORMS_NAME = [
+        'coupon_code' => 'MADE-UP', 'discount_type' => 'coupon_discount', 'coupon_discount_bearer' => 'inhouse', 'discount_amount' => 20,
+    ];
+
+    /**
+     * What the shop is owed for a sale of 190 whose coupon of 20 names the platform. A card sale entered no pending pile, so settling one
+     * moves nothing at all, and the coupon used to be credited there all the same.
+     *
+     * @return array<string, array{0: string, 1: string, 2: float}> the copy, how it was paid, what the shop is owed
+     */
+    public static function howACounterSaleWasPaid(): array
+    {
+        $cases = [];
+        foreach (self::bothCopiesOfTheSettlement() as $screens => [$copy]) {
+            $cases['cash on delivery, ' . $screens] = [$copy, 'cash_on_delivery', 190.0];
+            $cases['a card at the counter, ' . $screens] = [$copy, 'card', 0.0];
+        }
+
+        return $cases;
+    }
+
+    /** A shop's till finds only the coupons its shop bears, so the one that names the platform was named by whoever posted the sale. */
+    #[DataProvider('howACounterSaleWasPaid')]
+    public function test_a_counter_sale_that_names_the_platform_for_its_coupon_is_charged_to_the_shop(
+        string $copy,
+        string $paymentMethod,
+        float $owed,
+    ): void {
+        Log::spy();
+        $order = $this->aCounterSale(1, self::A_COUPON_IN_THE_PLATFORMS_NAME + [
+            'shipping_responsibility' => 'inhouse_shipping', 'payment_method' => $paymentMethod, 'order_amount' => 190,
+        ]);
+
+        $this->settle($order, $copy);
+
+        $this->assertSame($owed, $this->shopsBooks()['total_earning']);
+        $this->assertSame(
+            [
+                'payment_for' => 'coupon_discount', 'paid_by' => 'seller', 'paid_to' => 'admin',
+                'payer_id' => self::SELLER_ID, 'payment_receiver_id' => self::SELLER_ID, 'amount' => 20.0,
+            ],
+            $this->theExpenseRecorded('coupon_discount'),
+        );
+        $this->assertSame('seller', $this->whoTheOrderSaysBoreItsCoupon(), 'the panels and the reports ask the order, so the order is put right too');
+        Log::shouldHaveReceived('warning')->once()->with(
+            'settlement.a_counter_sale_named_the_platform_as_the_bearer_of_its_coupon',
+            ['order_id' => 1, 'seller_id' => self::SELLER_ID, 'coupon_code' => 'MADE-UP', 'discount_amount' => 20.0],
+        );
+    }
+
+    /** The control: on the website the platform does bear coupons, and such an order is left as it says. */
+    #[DataProvider('bothCopiesOfTheSettlement')]
+    public function test_any_other_order_that_names_the_platform_for_its_coupon_is_left_as_it_says(string $copy): void
+    {
+        Log::spy();
+        $order = $this->anOrder(1, self::A_COUPON_IN_THE_PLATFORMS_NAME + [
+            'payment_method' => 'cash_on_delivery', 'shipping_responsibility' => 'inhouse_shipping',
+        ]);
+
+        $this->settle($order, $copy);
+
+        $this->assertSame(
+            95.0,
+            $this->shopsBooks()['total_earning'],
+            '100 less the 20 of the coupon and the commission, with the tax, and the 20 the platform owes for the coupon',
+        );
+        $this->assertSame('admin', $this->theExpenseRecorded('coupon_discount')['paid_by']);
+        $this->assertSame('inhouse', $this->whoTheOrderSaysBoreItsCoupon());
+        Log::shouldNotHaveReceived('warning');
+    }
+
+    /**
+     * What the seller app itself posts for a coupon carries no code of its own cart, so its till writes no `discount_type` and falls back to
+     * the platform as the bearer. The shop has borne such a coupon all along: nothing was credited for it, and nothing about it is unusual.
+     */
+    #[DataProvider('bothCopiesOfTheSettlement')]
+    public function test_the_coupon_of_an_honest_sale_in_the_seller_app_raises_no_question(string $copy): void
+    {
+        Log::spy();
+        $order = $this->aCounterSale(1, [
+            'discount_type' => null, 'shipping_responsibility' => 'inhouse_shipping', 'order_amount' => 190,
+        ] + self::A_COUPON_IN_THE_PLATFORMS_NAME);
+
+        $this->settle($order, $copy);
+
+        $this->assertSame(190.0, $this->shopsBooks()['total_earning']);
+        $this->assertSame(0, DB::table('transactions')->count());
+        $this->assertSame('inhouse', $this->whoTheOrderSaysBoreItsCoupon());
+        Log::shouldNotHaveReceived('warning');
+    }
+
     // ---- two orders ------------------------------------------------------------------------------------------------------------------
 
     /** The settlement ADDS: a second delivery of the same shop leaves the first one's money where it is. */
@@ -304,6 +522,17 @@ class TheSettlementOfADeliveryTest extends OrderPipelineTestCase
         ]);
 
         return Order::findOrFail($id);
+    }
+
+    /** Two units of 100 with 10 of tax on them, rung up at a till and sold for delivery. No till writes a commission. */
+    private function aCounterSale(int $id, array $overrides = []): Order
+    {
+        $order = $this->anOrder($id, $overrides + [
+            'order_type' => 'POS', 'payment_method' => 'cash_on_delivery', 'order_amount' => 210, 'total_tax_amount' => 10, 'admin_commission' => 0,
+        ]);
+        DB::table('order_details')->where('order_id', $id)->update(['qty' => 2, 'tax' => 10]);
+
+        return $order;
     }
 
     private function aPaidCashDue(int $orderId, float $amount): void
@@ -365,6 +594,21 @@ class TheSettlementOfADeliveryTest extends OrderPipelineTestCase
             'delivery_charge_earned' => (float) $row->delivery_charge_earned,
             'total_tax_collected' => (float) $row->total_tax_collected,
         ];
+    }
+
+    /** The order's transaction row: what the goods went for, and with the commission, the tax and the delivery exactly what was paid. */
+    private function assertTheTransactionSharesOutWhatWasPaid(float $goods, float $paid): void
+    {
+        $row = DB::table('order_transactions')->where('order_id', 1)->sole();
+
+        $this->assertSame([$goods, $paid], [(float) $row->seller_amount, (float) $row->order_amount]);
+        $shares = $row->seller_amount + $row->admin_commission + $row->tax + $row->delivery_charge;
+        $this->assertSame($paid, (float) $shares, 'the shares are what was paid, no more and no less');
+    }
+
+    private function whoTheOrderSaysBoreItsCoupon(): string
+    {
+        return DB::table('orders')->where('id', 1)->value('coupon_discount_bearer');
     }
 
     /** @return array<string, mixed>|null the one expense row of this sort, so two rows for one reason fail rather than pass on the first. */

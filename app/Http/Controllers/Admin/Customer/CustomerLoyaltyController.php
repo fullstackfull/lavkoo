@@ -8,6 +8,7 @@ use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Exports\CustomerTransactionsExport;
 use App\Http\Controllers\BaseController;
+use App\Services\Loyalty\CustomersWhosePointsAreBelowZero;
 use App\Traits\PaginatorTrait;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -22,6 +23,7 @@ class CustomerLoyaltyController extends BaseController
     public function __construct(
         private readonly CustomerRepositoryInterface                    $customerRepo,
         private readonly LoyaltyPointTransactionRepositoryInterface     $loyaltyPointTransactionRepo,
+        private readonly CustomersWhosePointsAreBelowZero               $customersWhosePointsAreBelowZero,
     )
     {
         // A restricted employee reads this customer's ledger narrowed to their own markets, and is refused an action with no rule
@@ -78,8 +80,9 @@ class CustomerLoyaltyController extends BaseController
         // The range the report was actually drawn for, so the picker echoes what was applied
         // rather than re-reading the raw query — which is where the array reached htmlspecialchars().
         $dateRange = $isReadableRange ? $range : '';
+        $customersBelowZero = $this->customersWhosePointsAreBelowZero->report();
 
-        return view('admin-views.customer.loyalty.report', compact('data', 'transactions', 'customer','customers','dateRange'));
+        return view('admin-views.customer.loyalty.report', compact('data', 'transactions', 'customer','customers','dateRange', 'customersBelowZero'));
     }
 
     public function exportList(Request $request): BinaryFileResponse

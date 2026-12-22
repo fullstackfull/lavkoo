@@ -2,6 +2,8 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\RefundRequest;
+use App\Models\ReturnShipment;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorPayoutRequest;
 use App\Models\VendorSettlement;
@@ -24,13 +26,20 @@ use Illuminate\Support\Facades\Schema;
  *
  * The running balance is read from the entry rather than recomputed. `balance_after` is what the
  * ledger recorded at the moment it wrote the line; recalculating it from a filtered view would
- * produce a different, prettier number that never existed.
+ * produce a different, prettier number that never existed. The one account it is not read from is one
+ * that holds two currencies: the recorded number is then riyals and dirhams in one, so each line says
+ * what it left of its own currency, added up over the whole account and never over the filter.
+ *
+ * Every figure is shown to the decimals of the currency it is in (SellerMoney), so the credits of a
+ * range less its debits are its net, and the lines behind them add up to both.
  */
 class SellerLedgerStatementService
 {
     public function __construct(
         private readonly VendorLedger $ledger,
         private readonly SellerMarketTotals $totals,
+        private readonly SellerRevenueCurrency $currencies,
+        private readonly SellerMoney $money,
     ) {
     }
 
@@ -78,98 +87,78 @@ class SellerLedgerStatementService
      * last week still needs to know what they can withdraw today, and a "available" figure that
      * silently meant "available, of last week's entries" would be worse than none.
      *
+     * An account in one currency is answered four keys, and says which currency that is. An account that holds two is answered no single
+     * figure of money, because a sum of riyals and dinars is not money (K-04): it gets the real figures of each currency, and
+     * `totals_refused_because` says why the one figure is missing. The account decides, not the filter: its balances are the same whichever
+     * lines are being looked at, so a range that happens to hold one currency, or nothing, does not turn them back into one number.
+     *
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
     public function summary(int|string $sellerId, array $filters = []): array
     {
-        $totals = $this->query($sellerId, $filters)
-            ->selectRaw('COUNT(*) as entries, SUM(credit) as credits, SUM(debit) as debits')
-            ->first();
-
-        $balances = $this->ledger->balances($sellerId);
-
-        $summary = [
-            'currency' => $this->ledger->baseCurrency(),
-            'range' => [
-                'entries' => (int) ($totals->entries ?? 0),
-                'credits' => round((float) ($totals->credits ?? 0), 2),
-                'debits' => round((float) ($totals->debits ?? 0), 2),
-                'net' => round((float) ($totals->credits ?? 0) - (float) ($totals->debits ?? 0), 2),
-            ],
-            'buckets' => [
-                'pending' => round($balances['pending'], 2),
-                'available' => round($balances['available'], 2),
-                'reserved' => round($balances['reserved'], 2),
-                'paid' => round($balances['paid'], 2),
-                'balance' => round($balances['balance'], 2),
-            ],
-            // The only figure that answers "how much can I ask for right now", and the one that has
-            // to net settlements and holds rather than reading a single bucket.
-            'withdrawable' => round($this->ledger->withdrawable($sellerId), 2),
-        ];
-
-        return $this->keptApartByCurrency(sellerId: $sellerId, filters: $filters, summary: $summary);
-    }
-
-    /**
-     * The same summary, with every added-up figure withdrawn when the account holds more than one currency (K-04).
-     *
-     * A seller whose ledger is in one currency — every seller today — is answered the five keys of before, byte for byte. A seller
-     * whose ledger holds two gets no single `range`, `buckets` or `withdrawable` figure, because a sum of riyals and dinars is not
-     * money; they get the real figures of each currency, and `totals_refused_because` says why the one figure is missing. Silently
-     * printing the sum is the one outcome that can mislead an operator into a wrong decision.
-     *
-     * @param  array<string, mixed>  $filters
-     * @param  array<string, mixed>  $summary
-     * @return array<string, mixed>
-     */
-    private function keptApartByCurrency(int|string $sellerId, array $filters, array $summary): array
-    {
-        $range = $this->rangeByCurrency($sellerId, $filters);
+        $account = $this->ledger->balancesByCurrency($sellerId) ?: [$this->currencies->codeOf(null) => []];
+        $range = $this->rangeByCurrency($sellerId, $filters, array_keys($account));
         $money = $this->totals->money($range);
 
-        if ($money['refused_because'] === null) {
-            return $summary;
+        if ($money['refused_because'] !== null) {
+            return [
+                'currency' => null,
+                // How many lines there are is not money, and it is the one figure of the range the seller app reads whatever the currencies are.
+                'range' => ['entries' => array_sum(array_column($range, 'entries')), 'credits' => null, 'debits' => null, 'net' => null],
+                'buckets' => null,
+                'withdrawable' => null,
+                'range_by_currency' => $money['by_currency'],
+                'buckets_by_currency' => $this->bucketsByCurrency($account),
+                'totals_refused_because' => $money['refused_because'],
+            ];
         }
 
+        $currency = (string) array_key_first($range);
+        $balances = $this->shownBalances($account[$currency] ?? [], $currency);
+
         return [
-            'currency' => null,
-            'range' => null,
-            'buckets' => null,
-            'withdrawable' => null,
-            'range_by_currency' => $money['by_currency'],
-            'buckets_by_currency' => $this->bucketsByCurrency($sellerId),
-            'totals_refused_because' => $money['refused_because'],
+            'currency' => $currency !== '' ? $currency : null,
+            'range' => $range[$currency],
+            'buckets' => array_diff_key($balances, ['withdrawable' => null]),
+            // The only figure that answers "how much can I ask for right now", and the one that has
+            // to net settlements and holds rather than reading a single bucket.
+            'withdrawable' => $balances['withdrawable'],
         ];
     }
 
     /**
-     * What the filtered range adds up to in each currency it holds. An entry that names no currency is read as the store's base
-     * currency, as SettlementCurrency reads it, so an old entry does not become a currency of its own.
+     * What the filtered range adds up to in each currency of the account, a zero for one the range holds nothing of. An entry that names no
+     * currency is read as the store's base currency, as SettlementCurrency reads it, so an old entry does not become a currency of its own.
      *
      * @param  array<string, mixed>  $filters
-     * @return array<string, array<string, float|int>>
+     * @param  list<string>  $currencies
+     * @return array<string, array{entries: int, credits: float, debits: float, net: float}>
      */
-    private function rangeByCurrency(int|string $sellerId, array $filters): array
+    private function rangeByCurrency(int|string $sellerId, array $filters, array $currencies): array
     {
         $rows = $this->query($sellerId, $filters)
             ->selectRaw('currency, COUNT(*) as entries, SUM(credit) as credits, SUM(debit) as debits')
             ->groupBy('currency')
             ->get();
 
-        $byCurrency = [];
+        $byCurrency = array_fill_keys($currencies, ['entries' => 0, 'credits' => 0.0, 'debits' => 0.0]);
 
         foreach ($rows as $row) {
-            $code = $this->currencyOf($row->currency);
-            $credits = round((float) $row->credits, 2);
-            $debits = round((float) $row->debits, 2);
-
+            $code = $this->currencies->codeOf($row->currency);
             $byCurrency[$code] = [
-                'entries' => (int) ($byCurrency[$code]['entries'] ?? 0) + (int) $row->entries,
-                'credits' => round((float) ($byCurrency[$code]['credits'] ?? 0) + $credits, 2),
-                'debits' => round((float) ($byCurrency[$code]['debits'] ?? 0) + $debits, 2),
-                'net' => round((float) ($byCurrency[$code]['net'] ?? 0) + $credits - $debits, 2),
+                'entries' => ($byCurrency[$code]['entries'] ?? 0) + (int) $row->entries,
+                'credits' => ($byCurrency[$code]['credits'] ?? 0.0) + (float) $row->credits,
+                'debits' => ($byCurrency[$code]['debits'] ?? 0.0) + (float) $row->debits,
+            ];
+        }
+
+        foreach ($byCurrency as $code => $figures) {
+            $byCurrency[$code] = [
+                'entries' => $figures['entries'],
+                'credits' => $this->money->shown(amount: $figures['credits'], currency: (string) $code),
+                'debits' => $this->money->shown(amount: $figures['debits'], currency: (string) $code),
+                'net' => $this->money->shown(amount: $figures['credits'] - $figures['debits'], currency: (string) $code),
             ];
         }
 
@@ -183,26 +172,30 @@ class SellerLedgerStatementService
      * screen and the daily briefing read the same figures, and a second copy of this arithmetic is how a label and an amount
      * drift apart. It carries each currency's own `withdrawable` as well, which is the figure the combined answer withholds.
      *
+     * @param  array<string, array<string, float>>  $account
      * @return list<array<string, mixed>>
      */
-    private function bucketsByCurrency(int|string $sellerId): array
+    private function bucketsByCurrency(array $account): array
     {
-        $buckets = $this->ledger->balancesByCurrency($sellerId);
-
         return array_map(
-            static fn (string $code, array $figures): array => ['currency_code' => $code]
-                + array_map(static fn (float $figure): float => round($figure, 2), $figures),
-            array_keys($buckets),
-            array_values($buckets),
+            fn (string $code): array => ['currency_code' => $code] + $this->shownBalances($account[$code], $code),
+            array_map(strval(...), array_keys($account)),
         );
     }
 
-    /** The currency an entry is in: the one it names, or the store's base currency when it names none. */
-    private function currencyOf(mixed $named): string
+    /**
+     * @param  array<string, float>  $balances
+     * @return array{pending: float, available: float, reserved: float, paid: float, balance: float, withdrawable: float}
+     */
+    private function shownBalances(array $balances, string $currency): array
     {
-        $code = is_string($named) ? trim($named) : '';
+        $shown = [];
 
-        return $code !== '' ? $code : (string) $this->ledger->baseCurrency();
+        foreach (['pending', 'available', 'reserved', 'paid', 'balance', 'withdrawable'] as $bucket) {
+            $shown[$bucket] = $this->money->shown(amount: $balances[$bucket] ?? 0, currency: $currency);
+        }
+
+        return $shown;
     }
 
     /**
@@ -218,14 +211,17 @@ class SellerLedgerStatementService
         $orderIds = $this->orderIdsFor($entries);
         $payouts = $this->payoutsFor($entries);
         $settlements = $this->settlementsFor($entries);
+        $currencies = $this->currenciesOf($entries);
+        $ownBalances = $this->balancesOfTheirOwnCurrency($entries);
 
         return $entries->map(fn (VendorLedgerEntry $entry) => [
             'id' => $entry->id,
             'entry_type' => $entry->entry_type,
-            'credit' => round((float) $entry->credit, 2),
-            'debit' => round((float) $entry->debit, 2),
-            // Read, never recomputed: this is what the balance was when the line was written.
-            'balance_after' => round((float) $entry->balance_after, 2),
+            'credit' => $this->money->shown(amount: $entry->credit, currency: $currencies[$entry->id]),
+            'debit' => $this->money->shown(amount: $entry->debit, currency: $currencies[$entry->id]),
+            // Read, never recomputed: this is what the balance was when the line was written. In an account of two currencies it is what the line
+            // left of its own, because the recorded one adds them.
+            'balance_after' => $this->money->shown(amount: $ownBalances[$entry->id] ?? $entry->balance_after, currency: $currencies[$entry->id]),
             'status' => $entry->status,
             'available_at' => $entry->available_at,
             'description' => $entry->description,
@@ -239,7 +235,99 @@ class SellerLedgerStatementService
             'payout_reference' => $payouts[$entry->id] ?? null,
             'settlement_reference' => $entry->settlement_id ? ($settlements[(int) $entry->settlement_id] ?? null) : null,
             'created_at' => $entry->created_at,
+        ] + ($ownBalances === [] ? [] : ['currency_code' => $currencies[$entry->id]]))->values()->all();
+    }
+
+    /**
+     * The lines that the refund behind a return wrote.
+     *
+     * The commission credit is the one sellers never see: a refund used to leave the marketplace's
+     * cut of a sale it gave back still charged. Showing it is how a seller can tell it happened.
+     *
+     * A refund writes both of its lines against the refund request, and the order line is what the sale's own earning and commission are written
+     * against. Read by the order line, a return showed the commission that had been charged and neither thing the refund did. A return opened by
+     * hand names no refund request, so it shows the lines of those asked for on its order line.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function linesOfTheRefundBehind(ReturnShipment $return): array
+    {
+        if (!Schema::hasTable('vendor_ledger_entries') || !$return->order_details_id) {
+            return [];
+        }
+
+        $refunds = $return->refund_request_id !== null
+            ? collect([$return->refund_request_id])
+            : RefundRequest::where('order_details_id', $return->order_details_id)->pluck('id');
+        $entries = VendorLedgerEntry::query()
+            ->forSeller($return->seller_id)
+            ->where('reference_type', 'refund_order_details')
+            ->whereIn('reference_id', $refunds->map(strval(...)))
+            ->whereIn('entry_type', [VendorLedgerEntry::TYPE_REFUND, VendorLedgerEntry::TYPE_RETURN_ADJUSTMENT])
+            ->orderBy('id')
+            ->get();
+        $currencies = $this->currenciesOf($entries);
+
+        return $entries->map(fn (VendorLedgerEntry $entry): array => [
+            'entry_type' => $entry->entry_type,
+            'credit' => $this->money->shown(amount: $entry->credit, currency: $currencies[$entry->id]),
+            'debit' => $this->money->shown(amount: $entry->debit, currency: $currencies[$entry->id]),
+            'status' => $entry->status,
+            'description' => $entry->description,
+            'created_at' => $entry->created_at,
         ])->values()->all();
+    }
+
+    /**
+     * The currency of each entry, by its id.
+     *
+     * @param  Collection<int, VendorLedgerEntry>  $entries
+     * @return array<int, string>
+     */
+    private function currenciesOf(Collection $entries): array
+    {
+        $codes = $this->currencies->codesOf($entries->pluck('currency'));
+
+        return $entries->mapWithKeys(static fn (VendorLedgerEntry $entry): array => [$entry->id => $codes[(string) $entry->currency]])->all();
+    }
+
+    /**
+     * What each entry left of its own currency, by its id, in an account that holds more than one; nothing for any other account, whose entries
+     * already say it. Added up from every entry of the seller, whatever the page or the filter leaves out.
+     *
+     * @param  Collection<int, VendorLedgerEntry>  $entries
+     * @return array<int, float>
+     */
+    public function balancesOfTheirOwnCurrency(Collection $entries): array
+    {
+        if ($entries->isEmpty()) {
+            return [];
+        }
+
+        $account = VendorLedgerEntry::query()->forSeller($entries->first()->seller_id, $entries->first()->seller_is);
+        $running = [];
+
+        foreach ((clone $account)
+            ->selectRaw('currency, SUM(CASE WHEN id < ? THEN credit - debit ELSE 0 END) as opening', [$entries->min('id')])
+            ->groupBy('currency')
+            ->get() as $row) {
+            $code = $this->currencies->codeOf($row->currency);
+            $running[$code] = ($running[$code] ?? 0.0) + (float) $row->opening;
+        }
+
+        if (count($running) < 2) {
+            return [];
+        }
+
+        $lines = $account->whereBetween('id', [$entries->min('id'), $entries->max('id')])->orderBy('id')->get(['id', 'currency', 'credit', 'debit']);
+        $currencies = $this->currenciesOf($lines);
+        $balances = [];
+
+        foreach ($lines as $line) {
+            $balances[$line->id] = $running[$currencies[$line->id]] += (float) $line->credit - (float) $line->debit;
+        }
+
+        return $balances;
     }
 
     /**

@@ -5,6 +5,7 @@ namespace Tests\Feature\Wallet;
 use App\Enums\SessionKey;
 use App\Models\Admin;
 use App\Models\User;
+use App\Services\Pos\HowATillCountsASale;
 use App\Utils\Convert;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
@@ -343,8 +344,8 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
      * stored amount once at the wallet's unit ({@see \App\Services\Customer\WalletOrderDebit}) and debits 10.01. So the same goods cost
      * the customer 0.002 less at the counter than on the website, and the two `orders` rows disagree by the same amount.
      *
-     * Whether the tills follow the checkout's rule is D18 and is the owner's; this test states what the disagreement IS, so the answer is
-     * applied to a measured figure. It is today's behaviour and not necessarily the intended one.
+     * This is what the shipped reading of `gcc.pos.how_a_till_counts_a_sale` keeps ({@see HowATillCountsASale}); the two tests below it say
+     * what the other reading makes of the same goods.
      */
     public function test_a_till_sale_and_a_checkout_of_one_stored_amount_currently_debit_two_figures(): void
     {
@@ -358,7 +359,47 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         ], $measured);
     }
 
-    /** And they agree exactly under the single-currency model, which is every installation today: the disagreement above needs a rate to appear. */
+    /** The same goods with the tills counting as the checkout does: the figure both debit is the checkout's, and it is what the counter sale says it cost. */
+    public function test_a_till_that_counts_as_the_checkout_does_debits_the_checkouts_figure_at_a_rate(): void
+    {
+        config([HowATillCountsASale::SETTING => HowATillCountsASale::AS_THE_CHECKOUT_DOES]);
+        $this->useMultiCurrency();
+
+        $measured = $this->whatEachPathDebits(stored: 10.01, chargedAtTheTill: 37.53);
+
+        $this->assertSame([
+            'till' => ['debit' => 10.01, 'order_amount' => 10.01],
+            'checkout' => ['debit' => 10.01, 'order_amount' => 10.01],
+        ], $measured);
+    }
+
+    /**
+     * Goods whose price is no whole number of cents need no rate to be debited twice over: 272.84 at the panels, which floor, and 272.85 online.
+     * The order of a checkout keeps the exact sum and only its debit is rounded. A counter sale has one figure, the one that was debited.
+     */
+    #[DataProvider('readingsOfHowATillCounts')]
+    public function test_goods_that_cost_a_tenth_of_a_cent_are_debited_as_the_reading_says(string $reading, float $chargedAtTheTill): void
+    {
+        config([HowATillCountsASale::SETTING => $reading]);
+
+        $measured = $this->whatEachPathDebits(stored: 272.849, chargedAtTheTill: $chargedAtTheTill);
+
+        $this->assertSame([
+            'till' => ['debit' => $chargedAtTheTill, 'order_amount' => $chargedAtTheTill],
+            'checkout' => ['debit' => 272.85, 'order_amount' => 272.849],
+        ], $measured);
+    }
+
+    /** @return array<string, array{0: string, 1: float}> */
+    public static function readingsOfHowATillCounts(): array
+    {
+        return [
+            'as it ships' => [HowATillCountsASale::AS_EACH_TILL_DOES_TODAY, 272.84],
+            'as the checkout does' => [HowATillCountsASale::AS_THE_CHECKOUT_DOES, 272.85],
+        ];
+    }
+
+    /** With whole cents and no rate, which is the single-currency model, there was never a difference: the first disagreement above needs a rate to appear. */
     public function test_a_till_sale_and_a_checkout_of_one_stored_amount_agree_under_the_single_currency_model(): void
     {
         $measured = $this->whatEachPathDebits(stored: 10.01, chargedAtTheTill: 10.01);

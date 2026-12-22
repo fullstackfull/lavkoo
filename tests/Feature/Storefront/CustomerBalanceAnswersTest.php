@@ -352,6 +352,22 @@ class CustomerBalanceAnswersTest extends TestCase
         $this->assertSame([], $loyalty['loyalty_point_list']);
     }
 
+    /**
+     * A refund can take the points below zero (E-14, decision 5). The app is answered the figure as it stands, which is all it needs to
+     * tell its customer what the website's loyalty page tells them.
+     */
+    public function test_points_below_zero_are_answered_as_they_stand_under_the_same_keys(): void
+    {
+        $belowZero = $this->customerWith(walletBalance: 0.0, loyaltyPoints: -20.0);
+
+        $profile = $this->answerTo(customer: $belowZero, uri: self::PROFILE)->json();
+        $loyalty = $this->answerTo(customer: $belowZero, uri: self::LOYALTY_LIST)->json();
+
+        $this->assertSame(-20, $profile['loyalty_point']);
+        $this->assertHasKeys(keys: self::LOYALTY_KEYS, answer: $loyalty);
+        $this->assertSame(-20, $loyalty['total_loyalty_point']);
+    }
+
     /** @return array<string, array{string}> */
     public static function routesThatAnswerACustomer(): array
     {

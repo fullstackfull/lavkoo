@@ -82,8 +82,10 @@ use App\Services\Coupon\CouponGrant;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Payments\OneOrderPerPayment;
+use App\Services\Pos\HowATillCountsASale;
 use App\Services\Tax\IncludedTax;
 use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 
 class OrderManager
@@ -970,17 +972,16 @@ class OrderManager
                     refereeId: $customer['id'],
                     beneficiaryId: $referredByUser['id'],
                     orderId: $order['id'],
-                    credit: fn () => self::createWalletTransaction(
-                        user_id: $referredByUser['id'],
-                        // The one place the figure this reward pays is decided, because five sites hand their wallet writer two
-                        // different amounts for it (E-16). This site's own figure is the rule's default, to the halalah.
-                        amount: WhatAReferralRewardPays::amountFor(
+                    credit: fn () => CustomerWalletWriter::write(
+                        customerId: $referredByUser['id'],
+                        // The one place the figure this reward pays is decided, because five sites handed their wallet writer two
+                        // different amounts for it (E-16). This site's own figure is the one every site pays as the rule ships.
+                        posting: WhatAReferralRewardPays::postingFor(
                             site: WhatAReferralRewardPays::SHARED_WRITER,
                             setting: $refEarningExchangeRate,
+                            reference: 'earned_by_referral',
                         ),
-                        transaction_type: 'add_fund_by_admin',
-                        reference: 'earned_by_referral',
-                        origin: LedgerOrigin::order(id: $orderId)
+                        origin: LedgerOrigin::order(id: $orderId),
                     ),
                 );
             }
@@ -1286,27 +1287,34 @@ class OrderManager
             // `products.category_id` is the leaf category; category rules are matched against it.
             $categoryId = $product['category_id'] ?? null;
 
+            // What money this line's three rows are in (D1-06). Read ONCE and handed to the snapshot and to both ledger entries below, so the
+            // commission charged on a line and the earning it is charged against cannot carry two different currencies -- the reason the company
+            // beside it is read once too. Read before the commission is worked out, because it also says how many decimals the amounts keep.
+            //
+            // The order's own record comes FIRST, because a line is not always written while its order's storefront is being served: an order made
+            // when a gateway confirms its payment, and one made by a queue worker, have no storefront settings in force, and the saved record is
+            // the only thing that still knows what the figures are counted in. The snapshot alone asked it, so the ledger called such an order's
+            // dinars riyals. An order that records none is answered as before: the amounts are the line's own, and the setting is the storefront's
+            // while one is served (StorefrontCurrency::override()).
+            //
+            // The viewer's display currency is NOT a fallback here, and that is the change: this row took `session('currency_code')` whenever the
+            // default currency could not be found, which labelled a stored amount with the money the CUSTOMER happened to be browsing in -- the
+            // same defect VendorLedger::baseCurrency() records having fixed on the ledger's side, where a payout reads the code. The ledger
+            // answers null in that case and now so does this row: an unknown currency reads as unknown, and the three rows still agree.
+            $currency = app(OrderStorefrontSnapshot::class)->currencyOfRecord(orderId: $orderId)
+                ?? app(StorefrontCurrency::class)->purchaseCurrencyCode(
+                    picked: Currency::find(getWebConfig(name: 'system_default_currency'))?->code,
+                );
+
             $calculated = app(\App\Services\Marketplace\CommissionEngine::class)->calculate(
                 line: [
                     'product_id' => $cartItem['product_id'] ?? ($product['id'] ?? null),
                     'category_id' => $categoryId,
                     'seller_id' => $sellerId,
                     'seller_is' => $sellerIs,
+                    'currency' => $currency,
                 ],
                 commissionableAmount: $netLineAmount,
-            );
-
-            // What money this line's three rows are in (D1-06). Read ONCE and handed to the snapshot and to both ledger entries below, so the
-            // commission charged on a line and the earning it is charged against cannot carry two different currencies -- the reason the company
-            // beside it is read once too. The amounts are the line's own, and the setting is the storefront's while one is served
-            // (StorefrontCurrency::override()), so a Kuwaiti line is labelled in dinars without this method knowing what a storefront is.
-            //
-            // The viewer's display currency is NOT a fallback here, and that is the change: this row took `session('currency_code')` whenever the
-            // default currency could not be found, which labelled a stored amount with the money the CUSTOMER happened to be browsing in -- the
-            // same defect VendorLedger::baseCurrency() records having fixed on the ledger's side, where a payout reads the code. The ledger
-            // answers null in that case and now so does this row: an unknown currency reads as unknown, and the three rows still agree.
-            $currency = app(StorefrontCurrency::class)->purchaseCurrencyCode(
-                picked: Currency::find(getWebConfig(name: 'system_default_currency'))?->code,
             );
 
             $snapshot = \App\Models\OrderItemCommission::updateOrCreate(
@@ -1317,20 +1325,7 @@ class OrderManager
                     'seller_id' => $sellerId,
                     'seller_is' => $sellerIs,
                     'commission_rule_id' => $calculated['rule_id'],
-                    // The currency the ORDER's own record says its amounts are in, and then the one answer read once above; never the money the
-                    // viewer happens to be browsing in.
-                    //
-                    // The order's record comes FIRST because a line is not always written while its order's storefront is being served: an edit
-                    // that adds a line, and a queue worker, have no storefront settings in force, and the order's saved record is the only thing
-                    // that still knows what its figures are counted in. `$currency` is the answer for every line written at placement, read once
-                    // and handed to the two ledger entries below as well, so the commission charged on a line and the earning it is charged
-                    // against cannot disagree.
-                    //
-                    // What is NOT here is the old third step, `session('currency_code')`, which labelled a stored amount with the money the
-                    // CUSTOMER was looking at whenever the default currency row could not be found -- the defect VendorLedger::baseCurrency()
-                    // records having fixed on the ledger's side, where a payout reads the code. An unknown currency now reads as unknown on all
-                    // three rows, which is the answer the ledger already gave.
-                    'currency' => app(OrderStorefrontSnapshot::class)->currencyOfRecord(orderId: $orderId) ?? $currency,
+                    'currency' => $currency,
                 ])
             );
 
@@ -2128,6 +2123,8 @@ class OrderManager
                             'is_guest' => (bool) ($ordersData['is_guest'] ?? false),
                             'shipping_cost' => (float) ($ordersData['shipping_cost'] ?? 0),
                         ], static fn ($value) => $value !== null && $value !== ''),
+                        // An order sold in dinars says so, or the seller's analytics read its 12.831 as riyals and cut it to 12.83.
+                        currency: data_get($order, 'currency_code'),
                     );
 
                     // A paid-on-placement order is a completed payment. Counting only gateway
@@ -2583,7 +2580,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         foreach ($orderPlacedMailEvents as $orderPlacedMailEventGroup) {
             foreach ($orderPlacedMailEventGroup as $orderPlacedMailEvent) {
                 try {
-                    event(new OrderPlacedEvent(email: $orderPlacedMailEvent['email'], data: $orderPlacedMailEvent['data']));
+                    event(new OrderPlacedEvent(email: $orderPlacedMailEvent['email'], data: self::getOrderMailData(mail: $orderPlacedMailEvent)));
                 } catch (Exception $exception) {
                 }
             }
@@ -2742,6 +2739,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
 
             $orderPlacedMailEvents[] = [
                 'email' => $email,
+                'attachesTheInvoice' => true,
                 'data' => [
                     'subject' => translate('order_placed'),
                     'title' => translate('order_placed'),
@@ -2753,7 +2751,6 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                     'shopName' => $vendorType == 'admin' ? getInHouseShopConfig(key: 'name') : $vendor?->shop?->name ?? getWebConfig('company_name'),
                     'vendorName' => $vendorType == 'admin' ? getInHouseShopConfig(key: 'name') : $vendor?->shop?->name ?? getWebConfig('company_name'),
                     'shopId' => $vendor?->shop?->id ?? 0,
-                    'attachmentPath' => self::storeInvoice($order['id']),
                 ]
             ];
 
@@ -2774,6 +2771,28 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         return $orderPlacedMailEvents;
     }
 
+    /**
+     * What a placed order's e-mail is sent with: its own data, and the customer's copy of the invoice where the e-mail carries one.
+     *
+     * The copy is made here, once the order is committed, and not with the rest of the data inside the transaction that writes the order. A copy takes the
+     * number of its company's series when it is rendered, and inside that transaction the series stayed locked until the whole checkout committed: of fourteen
+     * orders of one company placed at one instant on MariaDB, seven were refused with a deadlock. A copy that cannot be made costs the e-mail its attachment
+     * and never the customer an order that is already placed.
+     */
+    private static function getOrderMailData(array $mail): array
+    {
+        if (!($mail['attachesTheInvoice'] ?? false)) {
+            return $mail['data'];
+        }
+
+        try {
+            return $mail['data'] + ['attachmentPath' => self::storeInvoice($mail['data']['orderId'])];
+        } catch (Throwable $failure) {
+            report($failure);
+
+            return $mail['data'];
+        }
+    }
 
     public static function getEditOrderNotificationInfo(string $vendorType, int $vendorId, object|array $order = [], object|array $data = [], mixed $customer = null): array
     {
@@ -2809,10 +2828,10 @@ Log::warning('Delivery Syria: parcel saved successfully', [
      * Moves money into or out of a customer's wallet and records it, through the one locked writer.
      *
      * The copy of that write this held is gone: {@see CustomerWalletWriter} reads and writes the balance with the customer's row
-     * locked, and {@see WalletPosting} shapes the amount. One live caller reaches it -- the referral credit below -- and the copy's
-     * own loyalty arithmetic was the APPS' reading of what a point is worth, so that is the reading named here. It now comes from
-     * {@see \App\Services\Loyalty\WhatAPointIsWorth}, which reads the rate through `getWebConfig`, so a market with its own
-     * exchange rate converts at ITS rate (E-02) where this copy read the platform's; no live path converts points here.
+     * locked, and {@see WalletPosting} shapes the amount. No live caller reaches it since the referral credit above hands the writer
+     * its own posting (e:396). The copy's own loyalty arithmetic was the APPS' reading of what a point is worth, so that is the reading
+     * named here. It now comes from {@see \App\Services\Loyalty\WhatAPointIsWorth}, which reads the rate through `getWebConfig`, so a
+     * market with its own exchange rate converts at ITS rate (E-02) where this copy read the platform's.
      *
      * @param array<string, mixed> $payment_data
      * @return bool|WalletTransaction the row for the types {@see CustomerWalletWriter::RETURNS_THE_ROW} names, `true` for the rest, and
@@ -3236,13 +3255,14 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         $orderDetails = OrderDetail::where(['id' => $orderDetailsId])->first();
         $order = Order::where(['id' => $orderDetails['order_id']])->with('details')->first();
 
+        // A line stores the discount of all its units, so it comes off once and not once per unit.
         $totalProductPriceWithOutDiscount = 0;
         foreach ($order->details as $key => $details) {
-            $totalProductPriceWithOutDiscount += ($details['price'] - $details->discount) * $details['qty'];
+            $totalProductPriceWithOutDiscount += $details['price'] * $details['qty'] - $details->discount;
         }
         $rate = 0;
         if ($totalProductPriceWithOutDiscount > 0) {
-            $rate = (($orderDetails['price'] - $orderDetails->discount) * $orderDetails['qty'] * 100) / $totalProductPriceWithOutDiscount;
+            $rate = (($orderDetails['price'] * $orderDetails['qty'] - $orderDetails->discount) * 100) / $totalProductPriceWithOutDiscount;
         }
         $orderReferralDiscount = ($order?->refer_and_earn_discount ?? 0);
         return $orderReferralDiscount > 0 ? ($rate * $orderReferralDiscount) / 100 : 0;
@@ -3500,6 +3520,12 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         }
 
         $totalAmount = ($total + $shipping - $extraDiscount - $couponDiscount - $referAndEarnDiscount + $order['total_tax_amount']);
+
+        // Under that reading a counter sale costs one rounded figure while its discounts are kept unrounded, so adding its parts up again can
+        // print a cent beside what the customer paid, and minus one cent of change. Nothing edits a counter sale: its own amount is its total.
+        if (HowATillCountsASale::followsTheCheckout() && $order['order_type'] === 'POS') {
+            $totalAmount = $order['order_amount'];
+        }
 
         if ($order['edit_due_amount'] > 0) {
             $editedTotalPaidAmount =  $totalAmount - $order['edit_due_amount'];

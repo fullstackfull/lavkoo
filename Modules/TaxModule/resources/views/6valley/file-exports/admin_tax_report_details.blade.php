@@ -11,13 +11,13 @@
                 <th></th>
                 <th>
                     <br>
-                    {{ translate('Total_Tax_Amount') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalTaxAmount']), currencyCode: getCurrencyCode()) }}
+                    {{ translate('Total_Tax_Amount') }} - {{ $data['reportMoney']->printed(figures: $data['totalTaxAmount']) }}
                     <br>
 
                     @if($data['taxSource'] == 'admin_commission')
-                    {{ translate('Total_Commission') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalAmount']), currencyCode: getCurrencyCode()) }}
+                    {{ translate('Total_Commission') }} - {{ $data['reportMoney']->printed(figures: $data['totalAmount']) }}
                     @else
-                        {{ translate('total_Delivery_Charge') }} - {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['totalAmount']), currencyCode: getCurrencyCode()) }}
+                        {{ translate('total_Delivery_Charge') }} - {{ $data['reportMoney']->printed(figures: $data['totalAmount']) }}
                     @endif
 
                     @if (isset($data['startDate']))
@@ -63,9 +63,9 @@
                     </td>
                     <td>
                         @if($data['taxSource'] == 'admin_commission')
-                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_commission']), currencyCode: getCurrencyCode()) }}
+                            {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $transaction), amount: $transaction['admin_commission']) }}
                         @else
-                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['delivery_charge']), currencyCode: getCurrencyCode()) }}
+                            {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $transaction), amount: $transaction['delivery_charge']) }}
                         @endif
                     </td>
 
@@ -76,9 +76,9 @@
                             </span>:
                             <span>
                                 @if($data['taxSource'] == 'admin_commission')
-                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction['admin_commission'] * $data['taxRates']->sum('tax_rate')) / 100), currencyCode: getCurrencyCode()) }}
+                                    {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $transaction), amount: ($transaction['admin_commission'] * $data['taxRates']->sum('tax_rate')) / 100) }}
                                 @else
-                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction['delivery_charge'] * $data['taxRates']->sum('tax_rate')) / 100), currencyCode: getCurrencyCode()) }}
+                                    {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $transaction), amount: ($transaction['delivery_charge'] * $data['taxRates']->sum('tax_rate')) / 100) }}
                                 @endif
                             </span>
                         </div>
@@ -90,11 +90,7 @@
                                 </span>
                                 <span class="px-3"> : </span>
                                 <span>
-                                    @if($data['taxSource'] == 'admin_commission')
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction['admin_commission'] * $taxRate['tax_rate']) / 100), currencyCode: getCurrencyCode()) }}
-                                    @else
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction['delivery_charge'] * $taxRate['tax_rate']) / 100), currencyCode: getCurrencyCode()) }}
-                                    @endif
+                                    {{ $data['taxLines'][$transaction['id']][$taxRate['id']] }}
                                 </span>
                             </div>
                         @endforeach

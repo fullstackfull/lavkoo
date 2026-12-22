@@ -12,21 +12,29 @@ use App\Utils\Helpers;
  *
  * This is where the shaping lives — "how much", given a transaction type and an amount. CustomerWalletWriter is where the
  * balance is read and written. They are apart on purpose: the lost update and the row that disagreed with the balance were both
- * in the writing, and keeping the arithmetic out of it means one locked writer serves every caller without any of them having to
- * agree on a currency formula they have never agreed on.
+ * in the writing, and keeping the arithmetic out of it means one locked writer serves every caller, whatever unit the caller holds
+ * its figure in.
  *
- * ## The formulas here are the ones that were already running
+ * ## One question decides the conversion: which unit is the amount in
+ *
+ * {@see of()} is for money in the store's own currency and divides it by the default currency's rate, once. {@see ofAStoredFigure()} and
+ * {@see alreadyInTheStoredUnit()} are for a figure the platform keeps, which is in the balance's unit already and is not converted at
+ * all. A caller that holds a stored figure and hands it to `of()` is wrong by the whole rate, and one that multiplies it first so that
+ * the division undoes it loses whatever the multiplication rounded off. Which of the paths that hold one do which, and what each reading
+ * of the setting makes of it, is {@see HowAStoredFigureReachesTheWallet} and nowhere else (e:396).
  *
  * Four near-identical copies of this write existed (App\Traits\CustomerTrait, App\Utils\OrderManager, App\Utils\CustomerManager
- * and App\Repositories\WalletTransactionRepository) and they did not agree. Every difference that any live caller could reach is
- * kept, and named, rather than quietly resolved — resolving one would move money on a path nobody asked about. The one
- * difference that is NOT kept is the choice between currencyConverter() and Convert::usd() for the final conversion: they are
- * the same formula (system default rate over the USD rate, dividing) and differ only when that rate is zero, where
- * currencyConverter() returns the amount unconverted and Convert::usd() raises DivisionByZeroError. currencyConverter() is used
- * throughout, as three of the four copies already did.
+ * and App\Repositories\WalletTransactionRepository) and they did not agree. Every difference that any live caller could reach was
+ * kept, and named, rather than quietly resolved. The one difference that was NOT kept is the choice between currencyConverter() and
+ * Convert::usd() for the final conversion: they are the same formula (system default rate over the USD rate, dividing) and differ only
+ * when that rate is zero, where currencyConverter() returns the amount unconverted and Convert::usd() raises DivisionByZeroError.
+ * currencyConverter() is used throughout, as three of the four copies already did.
  */
 final readonly class WalletPosting
 {
+    /** Money given back on an order: the word the row is written with, and the one a reader has to look for to find it. */
+    public const ORDER_REFUND = 'order_refund';
+
     /** The ledger row's `balance` is the balance the account ends with, so a posting may not carry a bonus the balance would not. */
     private function __construct(
         public string $transactionType,
@@ -40,9 +48,9 @@ final readonly class WalletPosting
     }
 
     /**
-     * The posting for a transaction type whose amount needs no conversion beyond the system's own.
+     * The posting for an amount in the store's own currency, which the default currency's rate divides into the unit the balance is kept in.
      *
-     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself, which is what the top-up hands over
+     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself
      */
     public static function of(string $transactionType, float $amount, ?string $reference = null, array|object $paymentData = []): self
     {
@@ -68,9 +76,68 @@ final readonly class WalletPosting
      * The two places are part of the same shape and not a rounding of convenience: that path settles both balances to the cent, which
      * is what it did before and what every figure it is handed already is ({@see $settlesBalancesToTwoPlaces}).
      *
-     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself, which is what the top-up hands over
+     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself
      */
     public static function alreadyInTheStoredUnit(string $transactionType, float $amount, ?string $reference = null, array|object $paymentData = []): self
+    {
+        return self::unconverted(
+            transactionType: $transactionType,
+            amount: $amount,
+            reference: $reference,
+            paymentData: $paymentData,
+            settlesBalancesToTwoPlaces: true,
+        );
+    }
+
+    /**
+     * The posting for a figure the platform STORES -- what a payment is worth, what an order edit owes or gives back, a refund request's
+     * amount -- which is already in the unit the balance is kept in (e:396).
+     *
+     * It converts nothing, like {@see alreadyInTheStoredUnit()}, and it leaves the balance at the precision the figure arrives in, which
+     * that one does not. Settling the balance to the cent is a property of the CHECKOUT, whose every figure is already at the cent; on
+     * any other path it would round whatever the customer held, so a dinar balance of 10.005 would lose five fils to a credit that had
+     * nothing to do with them.
+     *
+     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself, which is what the top-up hands over
+     */
+    public static function ofAStoredFigure(string $transactionType, float $amount, ?string $reference = null, array|object $paymentData = []): self
+    {
+        return self::unconverted(
+            transactionType: $transactionType,
+            amount: $amount,
+            reference: $reference,
+            paymentData: $paymentData,
+            settlesBalancesToTwoPlaces: false,
+        );
+    }
+
+    /**
+     * The posting that gives a customer back what an order took from them, to the digit (e:331).
+     *
+     * It converts nothing, like {@see ofAStoredFigure()}, and it is the one credit that is not counted in a market's unit either. What was
+     * taken has already been counted in it, by the checkout that took it. Counting it again would happen where the money is given back, which
+     * is a panel, and a panel serves no storefront: with `gcc.wallet.credits_in_the_markets_minor_unit` on, a dinar debit of 10.015 would
+     * come back as 10.02.
+     */
+    public static function givingBackWhatWasTaken(float $amount, string $reference): self
+    {
+        return new self(
+            transactionType: self::ORDER_REFUND,
+            credit: $amount,
+            debit: 0.0,
+            bonus: 0.0,
+            reference: $reference,
+            paymentMethod: null,
+        );
+    }
+
+    /**
+     * One posting whose amount is in the stored unit as it stands. Private, because the one thing the two factories above differ in is
+     * the one thing a caller must name rather than pass as a flag.
+     *
+     * @param array<string, mixed>|object $paymentData
+     */
+    private static function unconverted(string $transactionType, float $amount, ?string $reference, array|object $paymentData, bool $settlesBalancesToTwoPlaces): self
     {
         [$credit, $debit, $bonus] = self::movementOf(transactionType: $transactionType, amount: $amount, amountIsAlreadyStored: true);
 
@@ -82,14 +149,15 @@ final readonly class WalletPosting
             bonus: $bonus,
             reference: $reference,
             paymentMethod: $paymentData['payment_method'] ?? null,
-            settlesBalancesToTwoPlaces: true,
+            settlesBalancesToTwoPlaces: $settlesBalancesToTwoPlaces,
         );
     }
 
     /**
-     * Which way an amount moves for a transaction type, and what bonus it earns: the one shaping both factories above read.
+     * Which way an amount moves for a transaction type, and what bonus it earns: the one shaping every factory above reads.
      *
-     * An unrecognised type credits and debits nothing and still writes a row, which is what all four copies did with one.
+     * An unrecognised type credits and debits nothing and still writes a row, which is what all four copies did with one. A points
+     * conversion is a credit like the others once the points have been turned into money; the count of points is never an amount here.
      *
      * @return array{0: float, 1: float, 2: float} credit, debit, bonus
      */
@@ -101,7 +169,7 @@ final readonly class WalletPosting
             return [$amount, 0.0, (float) Helpers::add_fund_to_wallet_bonus($amountIsAlreadyStored ? $amount : Convert::usd($amount))];
         }
 
-        if (in_array($transactionType, ['add_fund_by_admin', 'order_refund', 'return_order_amount_by_admin'], true)) {
+        if (in_array($transactionType, ['add_fund_by_admin', 'order_refund', 'return_order_amount_by_admin', 'loyalty_point'], true)) {
             return [$amount, 0.0, 0.0];
         }
 
@@ -121,37 +189,49 @@ final readonly class WalletPosting
      * once more by session('currency_exchange_rate') and the API path does not. That disagreement is older than this class and
      * is not settled here: settling it would change what one of the two paths credits.
      *
-     * Both formulas now live in {@see WhatAPointIsWorth}, which keeps them and hands each path its own, so that the day the owner
-     * answers LF-1 the answer is one setting rather than a hunt through the call sites. Nothing about what either path credits today
-     * is changed by that move: the figures are asserted unchanged in PointsToWalletFormulaCharacterizationTest.
+     * Both formulas live in {@see WhatAPointIsWorth}, which hands each path its own until its setting names one rule for both.
      *
-     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself, which is what the top-up hands over
+     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself
      */
     public static function loyaltyPointsConvertedOnTheWeb(float $points, ?string $reference = null, array|object $paymentData = []): self
     {
-        return self::converted(
-            transactionType: 'loyalty_point',
-            credit: WhatAPointIsWorth::creditFor($points, WhatAPointIsWorth::WEB),
-            debit: 0.0,
-            bonus: 0.0,
-            reference: $reference,
-            paymentData: $paymentData,
-        );
+        return self::ofPoints(points: $points, formula: WhatAPointIsWorth::WEB, reference: $reference, paymentData: $paymentData);
     }
 
     /**
      * Points turned into wallet money the way the API controllers have always turned them. See loyaltyPointsConvertedOnTheWeb()
      * for why there are two.
      *
-     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself, which is what the top-up hands over
+     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself
      */
     public static function loyaltyPointsConvertedInTheApi(float $points, ?string $reference = null, array|object $paymentData = []): self
     {
-        return self::converted(
+        return self::ofPoints(points: $points, formula: WhatAPointIsWorth::API, reference: $reference, paymentData: $paymentData);
+    }
+
+    /**
+     * Points are a count until a rule says what one is worth. Where the rule in force names a stored figure they reach the wallet the way
+     * every other stored figure does, and where it does not they are money in the store's own currency, which is divided like any other.
+     *
+     * @param array<string, mixed>|object $paymentData
+     */
+    private static function ofPoints(float $points, string $formula, ?string $reference, array|object $paymentData): self
+    {
+        $storedFigure = WhatAPointIsWorth::storedFigureOf($points);
+
+        if ($storedFigure !== null) {
+            return HowAStoredFigureReachesTheWallet::posting(
+                path: HowAStoredFigureReachesTheWallet::LOYALTY_POINTS,
+                transactionType: 'loyalty_point',
+                storedFigure: $storedFigure,
+                reference: $reference,
+                paymentData: $paymentData,
+            );
+        }
+
+        return self::of(
             transactionType: 'loyalty_point',
-            credit: WhatAPointIsWorth::creditFor($points, WhatAPointIsWorth::API),
-            debit: 0.0,
-            bonus: 0.0,
+            amount: WhatAPointIsWorth::creditFor($points, $formula),
             reference: $reference,
             paymentData: $paymentData,
         );
@@ -161,7 +241,7 @@ final readonly class WalletPosting
      * Puts the credit and debit into the currency the balance is stored in. The bonus is already in it: the bonus categories are
      * read with a converted amount and answer in store currency, so all four copies added it to the balance untouched.
      *
-     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself, which is what the top-up hands over
+     * @param array<string, mixed>|object $paymentData the payment it belongs to: an array, or the payment row itself
      */
     private static function converted(string $transactionType, float $credit, float $debit, float $bonus, ?string $reference, array|object $paymentData): self
     {
