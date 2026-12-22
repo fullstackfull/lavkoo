@@ -176,6 +176,17 @@ foreach ($changed as $path) {
             }
         }
 
+        // A CONTROLLER is also named by the URL it serves, and a Feature test that drives a route by URL names no class at all. That
+        // blind spot cost a CI round: `V3PosPaidAmountGuardTest` posts to `/api/v3/seller/pos/place-order` and holds the word
+        // `POSController` nowhere, so DR-7(a) -- a change to that very controller -- ran a green local net of 2,024 tests and then went
+        // red in five CI shards on that one file. Measured over that change: **20 test files drive a v3 seller POS route by URL and the
+        // net named 13 of them**, the three real test files missed being `TheTillOfAStoppedMarketSellsNothingTest`,
+        // `ATillWalletDebitNamesItsSaleTest` and `V3PosPaidAmountGuardTest`.
+        foreach (routeUrlsServedBy($declared) as $url) {
+            $needles[$url] = $path;
+            $precise[$url] = true;
+        }
+
         continue;
     }
 
@@ -435,6 +446,83 @@ echo "    DB_STRICT_TESTS=1 EXPECT_DB_DRIVER=mysql ./vendor/bin/phpunit -c phpun
 echo "\nWithout `-c phpunit.mysql.xml` that run is SQLite whatever DB_CONNECTION says: phpunit.xml pins it.\n";
 
 /** @return string|null the class, trait, interface or enum this PHP source declares, if it declares one */
+/**
+ * The route URLs a controller serves, so a test that drives one by URL is in the net for a change to that controller.
+ *
+ * Read in two steps, and NEITHER of them parses braces -- a brace-counting reader of PHP source is the kind of fragile pattern this
+ * tool's own history argues against:
+ *
+ *  1. In each route file, the lines after `Route::controller(<Class>::class)` up to the next `Route::controller(` or `Route::group(`
+ *     give the SEGMENTS: the first string argument of each `Route::get|post|put|patch|delete|match|any(`. Over-collecting a segment that
+ *     belongs to the next block only WIDENS the net, which is the safe direction for a net; under-collecting is the defect being fixed.
+ *  2. Each segment is resolved against `tests/Fixtures/routes-on-main.txt` -- the route list this repository already keeps and guards --
+ *     by taking every URI that ENDS with `/<segment>`. So the prefixes are not assembled here either; they come from the live list.
+ *
+ * A segment that resolves to no URI is dropped rather than guessed at, and one that resolves to several contributes all of them: a
+ * `products` under two prefixes is two real URLs and a test naming either is about this controller.
+ *
+ * @return list<string>
+ */
+function routeUrlsServedBy(string $class): array
+{
+    $segments = [];
+
+    foreach (glob(dirname(__DIR__, 3) . '/routes/{,*/,*/*/,*/*/*/}*.php', GLOB_BRACE) ?: [] as $routeFile) {
+        $lines = file($routeFile) ?: [];
+        $inside = false;
+
+        foreach ($lines as $line) {
+            if (preg_match('/Route::controller\\(\\s*(?:[\\w\\\\]+\\\\)?' . preg_quote($class, '/') . '::class/', $line) === 1) {
+                $inside = true;
+
+                continue;
+            }
+
+            if ($inside && preg_match('/Route::(?:controller|group)\(/', $line) === 1) {
+                $inside = false;
+            }
+
+            if ($inside && preg_match('/Route::(?:get|post|put|patch|delete|match|any)\\(\\s*[\'"]([^\'"]+)[\'"]/', $line, $found) === 1) {
+                $segment = trim($found[1], '/');
+
+                // A segment must be DISTINCTIVE, which here means hyphenated, and that is the same argument this tool already makes
+                // about a bare class name and a bare tree name. Measured on POSController before the rule: its segments include
+                // `products`, `customers` and `/`, and resolving those against the route list gave 23 needles -- `products`, `/`,
+                // `admin/reviews/search-product`, `api/platform-admin/v1/products` -- of which `products` alone selects most of the
+                // suite. That is the whole-suite non-answer the tool was written to stop giving. `place-order`, `get-invoice`,
+                // `get-categories`, `product-list` and `customer-store` survive the rule and are what a test about this till holds.
+                if (!str_contains($segment, '-')) {
+                    continue;
+                }
+
+                $segments[$segment] = true;
+            }
+        }
+    }
+
+    if ($segments === []) {
+        return [];
+    }
+
+    $urls = [];
+    $routeList = @file(dirname(__DIR__, 3) . '/tests/Fixtures/routes-on-main.txt') ?: [];
+
+    foreach ($routeList as $row) {
+        $uri = trim(explode('|', $row, 2)[0]);
+        $uri = trim((string) preg_replace('/^[A-Z|]+\s+/', '', $uri));
+
+        foreach (array_keys($segments) as $segment) {
+            if ($uri !== $segment && !str_ends_with($uri, '/' . $segment)) {
+                continue;
+            }
+
+            $urls[$uri] = true;
+        }
+    }
+
+    return array_keys($urls);
+}
+
 function declaredNameIn(string $source): ?string
 {
     $found = preg_match('/^\s*(?:final\s+|abstract\s+|readonly\s+)*(?:class|trait|interface|enum)\s+(\w+)/m', $source, $m) === 1;
