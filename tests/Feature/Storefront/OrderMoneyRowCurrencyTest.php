@@ -355,8 +355,12 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
         $order = $this->sellAtTheTill(productId: self::KUWAITI_PRODUCT);
 
         $this->assertSame(self::SOLD_IN, $order->currency_code);
-        $this->assertSame(30.0, (float) $order->order_amount, 'the cart total, as the lines hold it');
-        $this->assertSame(30.0, (float) DB::table('order_details')->where('order_id', $order->id)->value('price'), 'the line, as the till typed it');
+        // 20, not 30: the cart carries a ten-dinar coupon and the sale now takes it off, because the total is the SERVER's
+        // (`SellerApiCartPrice`, DR-7). It used to be arithmetic over the figures the client echoed back, and this fixture echoed
+        // `coupon_discount: 0` on the line while the request asked for ten dinars off the cart -- so the coupon came off the order's
+        // `discount_amount` and off nothing else, and the shop charged 30 for a cart it had agreed cost 20.
+        $this->assertSame(20.0, (float) $order->order_amount, 'the cart total, as the shelf and the cart-level coupon make it');
+        $this->assertSame(30.0, (float) DB::table('order_details')->where('order_id', $order->id)->value('price'), 'the line, at the price the shelf holds');
         $this->assertSame(10.0, (float) $order->discount_amount, 'the ten dinars the coupon took off, not the 2.67 a conversion to the platform base makes of them');
         $this->assertSame(30.0, (float) $order->paid_amount, 'and the thirty dinars that were handed over, not 8');
     }

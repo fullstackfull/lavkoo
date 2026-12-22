@@ -9,13 +9,12 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\StorageRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
-use App\Services\CartService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
+use App\Services\Pos\SellerApiCartPrice;
 use App\Traits\API\v3\VendorPOSManagement;
 use App\Traits\CustomerTrait;
 use App\Traits\SellerOwnedRecords;
-use App\Utils\CartManager;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -123,44 +122,31 @@ class POSCartController extends Controller
                 $modifiedCart[] = $result;
             }
 
-            $totalDiscountedPrice = 0;
-            foreach ($modifiedCart as $cartItemKey => $cartItem) {
-                $totalDiscountedPrice += $cartItem['discounted_price'] * $cartItem['quantity'];
-            }
+            // The apportioning moved out whole to {@see SellerApiCartPrice::apportion()}, statement for statement, because the SALE
+            // needs the same answer and was reading it out of the request body instead (DR-7, SEC-E20-04). What it does is unchanged:
+            // one owner for a line's share of a cart-level discount, because the divisor is the trap -- a cart whose discounted total
+            // is zero made both shares a DivisionByZeroError -- and the percentage branch keeps its own formula, which is per-line by
+            // algebra equal to the panel's.
+            $priced = SellerApiCartPrice::apportion(
+                lines: array_map(static fn (array $line): array => [
+                    'quantity' => $line['quantity'],
+                    'price' => $line['price'],
+                    'discount' => $line['discount'],
+                    'product' => $line,
+                ], $modifiedCart),
+                taxConfig: $taxConfig,
+                couponDiscountAmount: $request['coupon_discount_amount'],
+                extraDiscount: $request['extra_discount'],
+                extraDiscountType: $request['extra_discount_type'],
+            );
 
-            $cartService = app(CartService::class);
-            $modifiedCart = collect($modifiedCart)->map(function ($product) use ($request, $taxConfig, $totalDiscountedPrice, $cartService) {
-                $productDiscountedPrice = $product['discounted_price'] * $product['quantity'];
-                // One owner for a line's share of a cart-level discount, and the reason is the divisor: a cart whose discounted total is
-                // zero -- a free line, a clearance discount that takes a price to nothing, a posted quantity of zero -- made both of
-                // these a DivisionByZeroError. The percentage branch keeps its own formula, which is per-line by algebra equal to the
-                // panel's (apportion the cart's percentage), and takes the coupon share from the same owner.
-                $couponDiscount = $cartService->aLinesShareOfACartDiscount(
-                    cartLevelAmount: $request['coupon_discount_amount'],
-                    lineSubtotal: $productDiscountedPrice,
-                    cartSubtotal: $totalDiscountedPrice,
-                );
-                if ($request['extra_discount_type'] == 'percent') {
-                    $extraDiscount = (($productDiscountedPrice - $couponDiscount) * (float) ($request['extra_discount'] ?? 0)) / 100;
-                } else {
-                    $extraDiscount = $cartService->aLinesShareOfACartDiscount(
-                        cartLevelAmount: $request['extra_discount'],
-                        lineSubtotal: $productDiscountedPrice,
-                        cartSubtotal: $totalDiscountedPrice,
-                    );
-                }
+            $modifiedCart = collect($modifiedCart)->map(static function (array $product, int $index) use ($priced): array {
+                $product['coupon_discount'] = $priced[$index]['coupon_discount'];
+                $product['extra_discount'] = $priced[$index]['extra_discount'];
+                $product['applied_tax_amount'] = $priced[$index]['applied_tax_amount'];
 
-                $product['coupon_discount'] = $couponDiscount;
-                $product['extra_discount'] = $extraDiscount;
-                $appliedTaxAmount = CartManager::getAppliedTaxAmount(
-                    product: $product,
-                    taxConfig: $taxConfig,
-                    totalDiscountedPrice: $productDiscountedPrice,
-                    appliedDiscountedAmount: $couponDiscount + $extraDiscount,
-                );
-                $product['applied_tax_amount'] = $appliedTaxAmount;
                 return $product;
-            });
+            })->values();
 
             $request['total_tax_amount'] = collect($modifiedCart)->sum('applied_tax_amount');
             $request['modified_cart'] = $modifiedCart;

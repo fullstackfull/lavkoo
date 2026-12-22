@@ -152,9 +152,16 @@ class PosWalletSaleTest extends ApiAddressTestCase
         $this->assertSame([60.0, 60.0], [(float) DB::table('orders')->value('order_amount'), (float) DB::table('orders')->value('paid_amount')]);
     }
 
-    /** A 37.54 SAR sale is 10.010667 USD at 3.75 SAR to the dollar; the wallet is debited that once, not converted a second time to 2.67 USD. */
+    /**
+     * A 37.54 SAR sale is 10.010667 USD at 3.75 SAR to the dollar; the wallet is debited that once, not converted a second time to 2.67 USD.
+     *
+     * The SHELF is put at 37.54 rather than the world's 30, because the sale is charged the shelf's own figure and not the body's
+     * (`SellerApiCartPrice`, DR-7): the 37.54 here is the price of the goods, which is what makes the arithmetic this test is about --
+     * one conversion of the server's total, not two -- a figure with a third decimal in it.
+     */
     public function test_a_seller_app_wallet_sale_in_a_store_currency_debits_the_usd_value_of_the_server_total_once(): void
     {
+        DB::table('products')->where('id', 1)->update(['unit_price' => 37.54]);
         DB::table('business_settings')->where('type', 'currency_model')->update(['value' => json_encode('multi_currency')]);
         DB::table('currencies')->where('id', 1)->update(['exchange_rate' => 3.75]);
         DB::table('currencies')->insert(['id' => 2, 'name' => 'US Dollar', 'code' => 'USD', 'symbol' => '$', 'exchange_rate' => 1, 'status' => 1]);

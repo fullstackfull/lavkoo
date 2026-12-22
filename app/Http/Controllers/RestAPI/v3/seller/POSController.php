@@ -27,6 +27,7 @@ use App\Services\Address\OrderAddressService;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
+use App\Services\Pos\SellerApiCartPrice;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
@@ -400,7 +401,12 @@ class POSController extends Controller
             return response()->json(['order_id' => $placedOrderId], 200);
         }
 
-        $orderTotal = self::cartsTotalAmount(modifiedCart: $request['modified_cart'] ?: []);
+        // What the sale COSTS, from the shelf. It used to be `cartsTotalAmount($request['modified_cart'])`, arithmetic over the
+        // figures the client posted: two units of a 100.00 product posting `discounted_price: 1` were sold for 2.00, the stock taken
+        // and the receipt printed (DR-7, SEC-E20-04). The lines are priced once here and the writer below walks the same list, so the
+        // figure charged, the figure recorded and the figures on the lines are one answer.
+        $pricedCart = $this->pricedCart(modifiedCart: $request['modified_cart'], sellerId: $seller->id, taxConfig: $taxConfig, request: $request);
+        $orderTotal = SellerApiCartPrice::total(lines: $pricedCart, priced: $pricedCart);
         if ($paymentMethod === 'wallet' && $orderTotal <= 0) {
             return response()->json(['errors' => [
                 ['code' => 'paid_amount', 'message' => translate('You cannot place an order with an amount of zero. Please enter a valid amount.')],
@@ -422,7 +428,7 @@ class POSController extends Controller
         $amountTendered = $payByWallet ? $orderTotal : $tenderedAmount;
 
         try {
-            $generateOrderID = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $seller, $customerId, $carts, $extraDiscount, $extraDiscountType, $couponDiscountAmount, $couponCode, $paymentMethod, $orderTotal, $amountTendered, $fulfillment, $isCashOnDelivery, $taxConfig, $deliveryShippingAddress, $payByWallet, $idempotencyKey) {
+            $generateOrderID = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $seller, $customerId, $carts, $extraDiscount, $extraDiscountType, $couponDiscountAmount, $couponCode, $paymentMethod, $orderTotal, $pricedCart, $amountTendered, $fulfillment, $isCashOnDelivery, $taxConfig, $deliveryShippingAddress, $payByWallet, $idempotencyKey) {
                 // Every product of the sale is locked here, in ascending id order, before a line is priced or taken and before the
                 // customer's wallet is touched. InventoryService::lockProductsForSale says why the order is the point.
                 app(InventoryService::class)->lockProductsForSale(productIds: collect($request['modified_cart'] ?? [])->pluck('id')->all());
@@ -449,37 +455,31 @@ class POSController extends Controller
                 // and a 500. The retry stays, because the locking read closes the common case and not every case.
                 $generateOrderID = OrderManager::generateNewOrderID();
 
-                if ($request['modified_cart']) {
-                    // Ascending product id, as generateOrder locks: two sales never lock the same product rows in opposite orders.
-                    foreach (collect($request['modified_cart'])->sortBy('id') as $cartItem) {
-                        if (is_array($cartItem)) {
-                            $product = $this->ownedCartProduct(cartItem: $cartItem, sellerId: $seller->id);
-                            if ($product) {
-                                $getProductArray = self::getOrderDetailsAddData(cartItem: $cartItem, product: $product);
-
-                                $orderDetailsData = [
-                                    'order_id' => $generateOrderID,
-                                    'product_id' => $cartItem['id'],
-                                    'product_details' => $getProductArray['product'],
-                                    'qty' => $cartItem['quantity'],
-                                    'price' => $cartItem['price'],
-                                    'seller_id' => $product['user_id'],
-                                    'tax' => $cartItem['applied_tax_amount'] * $cartItem['quantity'],
-                                    'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
-                                    'discount' => $cartItem['discount'] * $cartItem['quantity'],
-                                    'discount_type' => 'discount_on_product',
-                                    'delivery_status' => $fulfillment == 'delivery' ? 'pending' : 'delivered',
-                                    'payment_status' => $isCashOnDelivery ? 'unpaid' : 'paid',
-                                    'variant' => $getProductArray['variant'],
-                                    'variation' => json_encode($cartItem['variation']),
-                                    'created_at' => now(),
-                                    'updated_at' => now()
-                                ];
-                                self::getProductStockCalculate(cartItem: $cartItem, product: $product, orderId: $generateOrderID);
-                                DB::table('order_details')->insert($orderDetailsData);
-                            }
-                        }
-                    }
+                // The same priced list the total was taken from, already in ascending product id and already carrying the product each
+                // line was read from, so the lines record the shelf's figures and not the request's: `price` and `discount` come off the
+                // product through `getOrderDetailsAddData`, and `tax` off the apportioning that worked the total out.
+                foreach ($pricedCart as $line) {
+                    $cartItem = $line['item'];
+                    $orderDetailsData = [
+                        'order_id' => $generateOrderID,
+                        'product_id' => $cartItem['id'],
+                        'product_details' => $line['product_details'],
+                        'qty' => $cartItem['quantity'],
+                        'price' => $line['price'],
+                        'seller_id' => $line['product']['user_id'],
+                        'tax' => $line['applied_tax_amount'] * $cartItem['quantity'],
+                        'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
+                        'discount' => $line['discount'] * $cartItem['quantity'],
+                        'discount_type' => 'discount_on_product',
+                        'delivery_status' => $fulfillment == 'delivery' ? 'pending' : 'delivered',
+                        'payment_status' => $isCashOnDelivery ? 'unpaid' : 'paid',
+                        'variant' => $line['variant'],
+                        'variation' => json_encode($cartItem['variation']),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ];
+                    self::getProductStockCalculate(cartItem: $cartItem, product: $line['product'], orderId: $generateOrderID);
+                    DB::table('order_details')->insert($orderDetailsData);
                 }
 
                 $deliveryShippingResponsibility = $fulfillment == 'delivery' ? getWebConfig(name: 'shipping_method') : null;
@@ -654,20 +654,69 @@ class POSController extends Controller
             return $query->active();
         }])->withCount('reviews')->first();
     }
-    /** The total of the seller app's lines in the store currency. The sale is charged this, not the amount the client says it was paid. */
-    private static function cartsTotalAmount(array $modifiedCart): float
+    /**
+     * The sale's own lines, priced from the shelf: one entry per posted line, in ascending product id, each carrying the product the
+     * server read, the figures `getOrderDetailsAddData` took off it, and the shares {@see SellerApiCartPrice} apportioned.
+     *
+     * Ascending product id because `generateOrder` locks in that order and the line writer walks this same list: two sales never lock
+     * the same product rows in opposite orders.
+     *
+     * A posted line whose product this seller may not reach is left out, exactly as the line writer left it out -- `cartRefusalResponse`
+     * has already refused the whole sale in that case, so this is the shape of a path that cannot be reached rather than a second answer.
+     *
+     * @return list<array{item: array<string, mixed>, product: \App\Models\Product, quantity: int|float, price: float, discount: float,
+     *     product_details: mixed, variant: mixed, discounted_price: float, coupon_discount: float, extra_discount: float,
+     *     applied_tax_amount: float}>
+     */
+    private function pricedCart(mixed $modifiedCart, int|string $sellerId, array $taxConfig, Request $request): array
     {
-        $total = 0;
-        foreach (collect($modifiedCart)->sortBy('id') as $cartItem) {
-            if (is_array($cartItem)) {
-                $total += $cartItem['discounted_price'] * $cartItem['quantity'];
-                $total += $cartItem['applied_tax_amount'] * $cartItem['quantity'];
-                $total -= $cartItem['coupon_discount'] ?? 0;
-                $total -= $cartItem['extra_discount'] ?? 0;
+        $resolved = [];
+        foreach (collect($modifiedCart ?: [])->sortBy('id') as $cartItem) {
+            if (!is_array($cartItem)) {
+                continue;
             }
+
+            $product = $this->ownedCartProduct(cartItem: $cartItem, sellerId: $sellerId);
+            if (!$product) {
+                continue;
+            }
+
+            // The tax rates, and only where the platform's tax type actually reads them: `CartManager::applicableTaxPercent()` reads
+            // `taxVats` under `product_wise` and `category.taxVats` under `category_wise`, and nothing at all under `order_wise`,
+            // which is what this platform runs. Loaded on the row rather than eagerly in `ownedCartProduct()` so an order-wise sale --
+            // every sale today -- costs the queries it costs now, and `is_active` is asked exactly as `pos/get-tax-amount` asks it.
+            if (in_array($taxConfig['SystemTaxVatType'] ?? 'order_wise', ['product_wise', 'category_wise'], true)) {
+                $product->loadMissing([
+                    'taxVats' => fn ($query) => $query->with(['tax'])->whereHas('tax', fn ($query) => $query->where('is_active', 1)),
+                    'category.taxVats' => fn ($query) => $query->with(['tax'])->whereHas('tax', fn ($query) => $query->where('is_active', 1)),
+                ]);
+            }
+
+            $fromTheShelf = self::getOrderDetailsAddData(cartItem: $cartItem, product: $product);
+            $resolved[] = [
+                'item' => $cartItem,
+                'product' => $product,
+                'quantity' => $cartItem['quantity'],
+                'price' => (float) $fromTheShelf['price'],
+                'discount' => (float) $fromTheShelf['productDiscount'],
+                'product_details' => $fromTheShelf['product'],
+                'variant' => $fromTheShelf['variant'],
+            ];
         }
 
-        return $total;
+        $priced = SellerApiCartPrice::apportion(
+            lines: $resolved,
+            taxConfig: $taxConfig,
+            couponDiscountAmount: $request['coupon_discount_amount'],
+            extraDiscount: $request['extra_discount'],
+            extraDiscountType: $request['extra_discount_type'],
+        );
+
+        foreach ($priced as $index => $shares) {
+            $resolved[$index] += $shares;
+        }
+
+        return $resolved;
     }
 
     private function idempotencyKeyOf(Request $request): ?string

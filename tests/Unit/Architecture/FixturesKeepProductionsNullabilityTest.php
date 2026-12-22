@@ -102,7 +102,7 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         // 16 -> 15 on 2026-12-13: the five-column `digital_product_variations` this schema declared is now the owner's seven.
         // 15 -> 14 on 2026-12-14: and its own `taxes` now comes from `TaxesTable::createOnceAndWiden()` (d42b91cf).
         'tests/Support/BuildsStorefrontAddressSchema.php'                                             => 14,
-        'tests/Feature/Security/SellerApiPosOwnershipTest.php'                                        => 14,
+        'tests/Feature/Security/BuildsSellerApiPosWorld.php'                                          => 14,
         'tests/Feature/Storefront/OrderNotificationTestCase.php'                                      => 13,
         'tests/Support/BuildsMarketingConsentSchema.php'                                              => 13,
         'tests/Support/BuildsSellerApiOrders.php'                                                     => 13,
