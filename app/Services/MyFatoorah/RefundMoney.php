@@ -112,6 +112,24 @@ final class RefundMoney
         return $code === '' ? self::TWO_PLACES : app(StorefrontCurrency::class)->decimalsOf($code);
     }
 
+    /** The least that can be refunded in this currency, written as a number box and a validation rule write it: 0.01, or 0.001 for a dinar. */
+    public static function smallestUnitOf(?string $currencyCode): string
+    {
+        $places = self::places($currencyCode);
+
+        return $places === 0 ? '1' : '0.' . str_repeat('0', $places - 1) . '1';
+    }
+
+    /**
+     * Is a refund in this currency counted in the smallest coin the currency has?
+     *
+     * False only for a three-place currency while the switch above is off, where a payment of 10.005 dinars reads as 10.01 that may be given back.
+     */
+    public static function countsEveryCoinOf(string $currencyCode): bool
+    {
+        return self::places($currencyCode) === app(StorefrontCurrency::class)->decimalsOf($currencyCode);
+    }
+
     /**
      * Is this more than may still be refunded?
      *

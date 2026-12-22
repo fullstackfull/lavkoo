@@ -528,16 +528,32 @@ class PaymentSettlementService
      * an operator matches against. Our own attempt reference is the fallback so the field is never empty
      * — an empty transaction reference would make the order unmatchable and would break the duplicate
      * check above.
+     *
+     * An order is joined to its payment by this text alone, here and in every report, so it names one
+     * payment of the whole platform. A number another attempt carries too is therefore passed over: each
+     * merchant account numbers its own payments, and the order of the first would be read as proof that
+     * the hook of the second had already run. The id is saved before this is asked, so of two payments
+     * settling at once at least one sees the other and they never take the same reference.
      */
     private function transactionId(MyFatoorahPaymentAttempt $attempt): string
     {
-        foreach ([$attempt->payment_id, $attempt->invoice_id, $attempt->external_identifier] as $candidate) {
-            if (is_string($candidate) && trim($candidate) !== '') {
-                return trim($candidate);
+        foreach ([$attempt->payment_id, $attempt->invoice_id] as $candidate) {
+            $number = trim((string) $candidate);
+
+            if ($number !== '' && !$this->anotherAttemptCarries($number, $attempt)) {
+                return $number;
             }
         }
 
-        return (string) $attempt->getKey();
+        return trim((string) $attempt->external_identifier) ?: (string) $attempt->getKey();
+    }
+
+    private function anotherAttemptCarries(string $number, MyFatoorahPaymentAttempt $attempt): bool
+    {
+        return MyFatoorahPaymentAttempt::query()
+            ->whereKeyNot($attempt->getKey())
+            ->whereAny(['payment_id', 'invoice_id'], $number)
+            ->exists();
     }
 
     private function result(bool $settled, bool $already, string $reason, MyFatoorahPaymentAttempt $attempt): array

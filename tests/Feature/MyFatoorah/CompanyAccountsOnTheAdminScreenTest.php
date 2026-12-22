@@ -5,13 +5,12 @@ namespace Tests\Feature\MyFatoorah;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Models\Admin;
+use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\GatewayAccountRegistry;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Routing\Route as LaravelRoute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\RestoresLanguageFiles;
@@ -161,6 +160,19 @@ class CompanyAccountsOnTheAdminScreenTest extends CompanyAccountsTestCase
         $this->assertCount(3, $this->accountRowsOf($body), 'the three accounts of this gateway, and only those');
     }
 
+    /** D2-V1: the refund box takes the smallest coin of the payment beside it, so the last fils of a dinar can be given back from this screen. */
+    public function test_a_payment_is_refunded_here_to_the_smallest_coin_of_its_own_currency(): void
+    {
+        $this->fakePaymentCreated();
+        $dinars = $this->aPaidAttemptOf($this->kuwait);
+        $riyals = $this->aPaidAttemptOf($this->saudi);
+
+        $body = (string) $this->openTheScreenAs(self::THIRD_PARTY_ADMIN)->assertOk()->getContent();
+
+        $this->assertSame(['step' => '0.001', 'min' => '0.001'], $this->refundBoxOf($dinars, $body));
+        $this->assertSame(['step' => '0.01', 'min' => '0.01'], $this->refundBoxOf($riyals, $body));
+    }
+
     /**
      * Rendering the screen adds no key to the language files.
      *
@@ -249,6 +261,27 @@ class CompanyAccountsOnTheAdminScreenTest extends CompanyAccountsTestCase
         return $rows;
     }
 
+    private function aPaidAttemptOf(PaymentGatewayAccount $account): MyFatoorahPaymentAttempt
+    {
+        $attempt = $this->anAttemptStampedWith($account);
+        $attempt->forceFill([
+            'status' => 'paid',
+            'captured_amount' => $attempt->expected_amount,
+            'captured_currency' => $attempt->expected_currency,
+        ])->save();
+
+        return $attempt;
+    }
+
+    /** @return array{step: string, min: string} what the refund box of this payment lets an operator type */
+    private function refundBoxOf(MyFatoorahPaymentAttempt $attempt, string $body): array
+    {
+        $box = '/id="refund-' . $attempt->id . '".*?<input type="number" step="([^"]+)" min="([^"]+)" name="amount"/s';
+        $this->assertSame(1, preg_match($box, $body, $found), 'the payment has a refund box');
+
+        return ['step' => $found[1], 'min' => $found[2]];
+    }
+
     /** @return list<PaymentGatewayAccount> */
     private function theOtherAccountsBeside(PaymentGatewayAccount $account): array
     {
@@ -290,25 +323,7 @@ class CompanyAccountsOnTheAdminScreenTest extends CompanyAccountsTestCase
      */
     private function buildTheAdministrators(): void
     {
-        Schema::dropIfExists('admins');
-        Schema::dropIfExists('admin_roles');
-
-        Schema::create('admin_roles', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->text('module_access')->nullable();
-            $table->boolean('status')->default(1);
-            $table->timestamps();
-        });
-
-        Schema::create('admins', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->string('email')->nullable();
-            $table->unsignedBigInteger('admin_role_id')->default(1);
-            $table->boolean('status')->default(1);
-            $table->timestamps();
-        });
+        $this->installTheAdministratorTables();
 
         DB::table('admin_roles')->insert([
             ['id' => 1, 'name' => 'Master Admin', 'module_access' => null, 'status' => 1],

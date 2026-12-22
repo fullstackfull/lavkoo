@@ -13,8 +13,10 @@ use Illuminate\Support\Str;
  *
  * Rules this class enforces so no caller has to remember them:
  *
- *  - HTTPS to an allow-listed host only. The base URL already comes from GatewayConfigRepository, which
- *    pins it, and it is re-checked here because this is the last point before the API key goes out.
+ *  - HTTPS to an allow-listed host only: the platform's key to a host of `myfatoorah.allowed_hosts`, a
+ *    company account's key to the one host `myfatoorah.account_hosts` lists for its own country and
+ *    environment. Whoever built the connection already read the same lists, and they are read again
+ *    here because this is the last point before the API key goes out.
  *  - A write is never retried. `POST /v3/payments` creates an invoice; a retry after a timeout could
  *    create a second one and charge the customer twice. Only idempotent reads (`GET`) retry, with
  *    exponential backoff, and only on a connection failure, a 429 or a 5xx.
@@ -66,7 +68,7 @@ class MyFatoorahClient
 
         $url = $config->baseUrl . '/' . ltrim($path, '/');
 
-        if (!$this->urlIsAllowed($url)) {
+        if (!$this->urlIsAllowed($url, $config)) {
             // Refusing rather than calling: this is the check that stops a tampered settings row from
             // posting a live API key to somebody else's server.
             Log::warning('myfatoorah.blocked_host', ['endpoint' => $endpointKey]);
@@ -152,10 +154,14 @@ class MyFatoorahClient
         }
     }
 
-    private function urlIsAllowed(string $url): bool
+    private function urlIsAllowed(string $url, GatewayConfig $config): bool
     {
         if (!str_starts_with($url, 'https://')) {
             return false;
+        }
+
+        if ($config->isACompanyAccount()) {
+            return AccountHosts::lists(url: $url, country: $config->country, environment: $config->mode);
         }
 
         $host = parse_url($url, PHP_URL_HOST);

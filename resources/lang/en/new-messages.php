@@ -11946,4 +11946,9 @@ return [
 	'why_may_this_order_go_on' => 'Why may this order go on?',
 	'let_this_order_through' => 'Let this order through',
 	'dispatch_reason_placed_after_the_market_stopped' => 'The buyer ordered after the market had stopped. A person lets the order through on the page "Needs a person", or cancels it at the channel',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'The gateway account that took this payment no longer exists, and no other account may be used',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'The gateway account that took this payment holds no API key, and no other account may be used',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'This payment belongs to an account of another payment gateway',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'No MyFatoorah address is listed for the country and environment of this gateway account, so nothing is sent for it',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'This currency has three decimals: switch on exact gateway refunds (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) before refunding it',
 ];

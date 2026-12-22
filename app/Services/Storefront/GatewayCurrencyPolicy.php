@@ -3,6 +3,8 @@
 namespace App\Services\Storefront;
 
 use App\Exceptions\StorefrontPaymentNotSupportedException;
+use App\Services\MyFatoorah\GatewayConfigRepository;
+use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Payments\ThreeDecimalGateways;
 use App\Traits\PaymentGatewayTrait;
@@ -30,6 +32,7 @@ final class GatewayCurrencyPolicy
     public function __construct(
         private readonly StorefrontCurrency $storefrontCurrency,
         private readonly ThreeDecimalGateways $threeDecimals,
+        private readonly PaymentAccountBinding $accounts,
     ) {
     }
 
@@ -70,7 +73,18 @@ final class GatewayCurrencyPolicy
 
     private function isSupported(string $gateway, string $currency): bool
     {
-        return array_key_exists($currency, $this->getPaymentGatewaySupportedCurrencies(key: $gateway));
+        return array_key_exists($currency, $this->getPaymentGatewaySupportedCurrencies(key: $gateway))
+            || $this->ownAccountSettlesTheMarketsMoney(gateway: $gateway);
+    }
+
+    /**
+     * The list above says what the PLATFORM's account with a gateway is charged in. A company's own MyFatoorah account settles in the currency of its
+     * market whichever that is (App\Services\MyFatoorah\CompanyConnection), and the currency asked about here has already been found to be the
+     * market's, so having the account is the answer. No other gateway charges by the market of its account, so no other is asked.
+     */
+    private function ownAccountSettlesTheMarketsMoney(string $gateway): bool
+    {
+        return $gateway === GatewayConfigRepository::KEY && $this->accounts->accountForANewPayment(gateway: $gateway) !== null;
     }
 
     /**

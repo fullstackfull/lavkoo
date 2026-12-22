@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  *
  * Two rules, and the second is the one that keeps the first true:
  *
- *   1. **Every test file that names a provider endpoint has to fake HTTP in that file**, or be one of the five declared below with the
+ *   1. **Every test file that names a provider endpoint has to fake HTTP in that file**, or be one of the six declared below with the
  *      reason it is not a request. The declarations are the point: each says WHY that file names a live host without dialling it, so
  *      a seventh file has to be looked at rather than quietly joining them.
  *   2. **Every `http(s)://` host in the configuration is classified** -- a provider endpoint, or documentation and local. A host in
@@ -118,8 +118,9 @@ class NoTestReachesALiveProviderTest extends TestCase
     private const FAKES = '/Http::(fake|preventStrayRequests|recorded|assertSent|assertNothingSent)|Mockery|->shouldReceive\(|FakeClient|FakeHandler|stream_wrapper_register/';
 
     /**
-     * The five files that name a provider endpoint and make no request. Each is declared with the reason, so a sixth has to be read
-     * rather than assumed. These were opened and read one by one on 2026-11-30, and none of them dials anything.
+     * The six files that name a provider endpoint and make no request. Each is declared with the reason, so a seventh has to be read
+     * rather than assumed. The first five were opened and read one by one on 2026-11-30, and none of them dials anything; the sixth is
+     * a recording, which holds no code at all.
      */
     private const NOT_A_REQUEST = [
         'tests/Unit/Deploy/LeakGuardTest.php' =>
@@ -132,6 +133,8 @@ class NoTestReachesALiveProviderTest extends TestCase
             'the host is a constant the assertions compare topic names against; the test sends nothing',
         'tests/Feature/Concurrency/MyFatoorahConcurrencyTest.php' =>
             'the host appears inside a payment_url STORED on a row, which is read back and asserted, not fetched',
+        'tests/Fixtures/MyFatoorah/what-a-payment-with-no-account-sent.php' =>
+            'a recording of what was sent to a stand-in for the provider, kept as data for a test to compare with; nothing in it sends anything',
     ];
 
     public function test_every_test_that_names_a_provider_endpoint_fakes_it(): void

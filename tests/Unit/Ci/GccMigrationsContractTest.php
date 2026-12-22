@@ -115,6 +115,13 @@ class GccMigrationsContractTest extends TestCase
             . 'code creates still collides on the WIDE key exactly as it did on the narrow one, and the market is backfilled only by '
             . 'sales-channels:account-market-backfill. The column is an empty string and not NULL for the reason the inventory-pool entry '
             . 'records: two keys containing NULL do not collide on MySQL or MariaDB',
+        '2027_02_21_143800_number_myfatoorah_payments_per_merchant_account.php'
+            => 'the fifth of this shape, decided under the owner\'s delegation of 2026-12-20 on 2026-12-22. It replaces the key (payment_id) '
+            . 'with (payment_id, gateway_account_id, mode) so two merchant accounts may each keep their own payment of one number, which the '
+            . 'narrow key refuses, so the drop cannot be left out of the plan, only moved. Wide key added BEFORE the narrow one is dropped '
+            . 'and each step asks hasIndex() first, as the entries above do. Code running before the deploy is unaffected: the account '
+            . 'column defaults to 0 and not NULL, so a row that code writes still collides on the wide key, measured on SQLite and on '
+            . 'MariaDB by TwoMerchantsMayNumberTwoPaymentsAlikeTest',
     ];
 
     /**

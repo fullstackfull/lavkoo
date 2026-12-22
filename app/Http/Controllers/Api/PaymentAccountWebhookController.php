@@ -29,11 +29,11 @@ use Illuminate\Support\Facades\Log;
  *   WHOSE SECRET — the delivery must be signed with this account's own secret, and with nothing else.
  *
  *   WHOSE PAYMENT — the payment the delivery names must be one taken through THIS account. The notification names it by an identifier that carries no
- *   company (the reference, the gateway's payment id, the invoice id), and the attempts table has no company of its own, so the stamp the payment was
- *   given when it started is what answers this. Without it, one company's authentic delivery at its own address settles another company's payment.
+ *   company (the reference, or the gateway's payment id or invoice id, which another merchant may have given out as well), so the stamp the payment
+ *   was given when it started is what answers this. Without it, one company's authentic delivery at its own address settles another company's payment.
  *
- * What the platform-wide address at POST /api/myfatoorah/webhook does is unchanged — it is the address every notification goes to today — and this
- * address does nothing at all until a company has an account with a token and a secret of its own.
+ * This address does nothing at all until a company has an account with a token and a secret of its own. Until then every notification goes to the
+ * platform-wide address at POST /api/myfatoorah/webhook, which asks the same last question the same way: whose payment a signature may speak for.
  *
  * The rest of the treatment is deliberately the same as the platform address': one flat 401 for every refusal so a prober learns nothing from the
  * difference, a body cap, an event type whose signature cannot be computed refused rather than acted on, and a delivery that reaches the processor
@@ -99,7 +99,7 @@ class PaymentAccountWebhookController extends Controller
         }
 
         try {
-            $outcome = $this->processor->handle($payload, $raw, 'a' . (int) $resolved->id);
+            $outcome = $this->processor->handle($payload, $raw, (int) $resolved->id);
         } catch (\Throwable $e) {
             Log::error('payments.account_webhook_failed', ['account' => (int) $resolved->id, 'exception' => $e::class]);
 
@@ -152,8 +152,8 @@ class PaymentAccountWebhookController extends Controller
      * payment row is what says whose it is. Reading them is how the owner is found; writing them is what a delivery of another company's must not do.
      *
      * The payment behind the attempt must carry this account's stamp, which is the account the payment was STARTED against and is never re-derived, so
-     * an account edited or disabled since does not change the answer. Those two reads are both indexed, so the attempts table needs no column of its
-     * own for this.
+     * an account edited or disabled since does not change the answer. The attempt's own account column only says which merchant's number a delivery
+     * with no reference of ours means; whose payment it is stays the stamp's to say.
      *
      * A delivery that names no attempt of ours passes: it is this account's own authentic delivery about an invoice that is not ours — most often
      * another installation on the same merchant login — and the processor records it and acts on nothing. A payment carrying NO stamp was taken through
@@ -161,7 +161,7 @@ class PaymentAccountWebhookController extends Controller
      */
     private function namesAPaymentOfThisAccount(array $payload, PaymentGatewayAccount $account): bool
     {
-        $attempt = $this->processor->attemptFor(payload: $payload);
+        $attempt = $this->processor->attemptFor(payload: $payload, accountId: (int) $account->id);
 
         if ($attempt === null) {
             return true;

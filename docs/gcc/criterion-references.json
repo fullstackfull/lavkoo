@@ -8,6 +8,7 @@
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:360": "A guest order, cart or address cannot be reached by knowing ",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
+            "d:553": "An attempt keeps its account after the account is edited or ",
             "d:77": "The invoice is numbered per entity, with Saudi order numbers",
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",
             "e:375": "One reward is one amount on a multi-currency store (10.0 aga",
@@ -28,6 +29,7 @@
             "m:1387": "Each owner approval precedes the work it enables (**the reco",
             "m:1412": "A per-head CI table is published on GitHub and every open he",
             "m:541": "Promotions, storefront content, vendors, reviews, marketplac",
+            "m:930": "Integrations (Torod, M5AZN, MyFatoorah, channels, Odoo) keep",
             "m:946": "Every subsystem component of the reuse matrix carries a clas",
             "m:963": "The overlay path is the supported path by which a change rea"
         },

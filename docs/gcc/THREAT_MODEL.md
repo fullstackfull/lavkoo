@@ -117,7 +117,7 @@ control is behind a switch, the line says so, because the day the switch goes on
   (M1-V2) — the two repositories a leaked key would most plausibly be committed to. No key has been rotated (DR-1), so a
   key that leaked before any of this is still live.
 - **Owner.** The owner for rotation; engineering for the app repositories' CI.
-- **Risks the Discovery register already recorded.** R-016, R-050 (05 §3: MyFatoorah is structurally single-market; the fulfillment providers read ONE `integration_settings` row, so one set of credentials serves every market)
+- **Risks the Discovery register already recorded.** R-016, R-050 (05 §3: MyFatoorah was structurally single-market when the register was written, and since 2026-12-22 every call of a payment is made as the account it is stamped with; the fulfillment providers read ONE `integration_settings` row, so one set of credentials serves every market)
 - **Test axis in the Discovery test strategy.** **NONE IS DEFINED**, and this is the gap in the test strategy itself rather than in this document: report 09 defines axes A1 to A13 and packages B1 to B13, and not one of them is about a credential. The nearest is the secret scan inside package **B11** (the customer app's CI), which is about the app's own files. The control in this repository is the leak guard (`scripts/ci/leak-guard.php`, run on every change), so the class is pinned; what is missing is an axis that asks the question for the platform as a whole.
 
 ## 5. currency-context-errors

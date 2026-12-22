@@ -5,7 +5,17 @@ namespace App\Services\MyFatoorah;
 use App\Enums\MyFatoorah\GatewayStatus;
 
 /**
- * An immutable read of the MyFatoorah configuration as it is right now.
+ * An immutable read of ONE MyFatoorah connection as it is right now: the merchant account a call is made
+ * as, and everything that is only true of that account.
+ *
+ * There are two kinds, and every reader of one can tell them apart by `accountId`:
+ *
+ *   the PLATFORM's connection, null, built by GatewayConfigRepository from the one settings row -- the
+ *   account of every payment that names no other;
+ *
+ *   a COMPANY's connection, the id of its row in `payment_gateway_accounts`, built by CompanyConnection:
+ *   its own key and webhook secret, the host listed for its country, its market's currency, and only the
+ *   method list, test result and lookup proof learned from that very account.
  *
  * Secrets are already decrypted here, so an instance of this must never be serialised into a response,
  * a log line, a queued job payload or an exception message. `toDisplayArray()` is the only shape that
@@ -37,13 +47,45 @@ final class GatewayConfig
          *
          * Held per path, not per mode, because they are separate paths with separate permissions: one of
          * them answering says nothing about the other. And only for the connection it was earned on —
-         * the repository drops a proof whose API key, host or path template no longer match, because a
-         * different key may be a different merchant and a different path is a different request.
+         * a proof whose API key, host or path template no longer match is dropped when it is read
+         * (`fingerprint()`), because a different key may be a different merchant and a different path is
+         * a different request.
          *
          * @var array<string, string>
          */
         public readonly array $invoiceLookupProof,
+        /** The company gateway account this connection is, or null for the platform's own. */
+        public readonly ?int $accountId = null,
+        /** The storefront country that account belongs to, or null for the platform's own. */
+        public readonly ?string $country = null,
     ) {
+    }
+
+    /** Is this one company's own merchant account, rather than the platform's? */
+    public function isACompanyAccount(): bool
+    {
+        return $this->accountId !== null;
+    }
+
+    /**
+     * The identity of the connection something was learned on.
+     *
+     * Everything that decides what a request to this path hits, and who it is sent as: the environment, the host, the path template
+     * (env-overridable, so it can change under us) and the API key. Change any of them and what was learned is void -- a different key may
+     * be a different merchant with different permissions, and a different path is simply a different request.
+     *
+     * One rule for the platform's connection and for a company's, so a lookup proof, a method list or a test result can only ever be read
+     * back on the connection it came from. Hashed, because the API key is one of the inputs and this value is stored beside settings that
+     * are not secret.
+     */
+    public static function fingerprint(string $mode, string $baseUrl, ?string $apiKey, string $endpointKey): string
+    {
+        return hash('sha256', implode("\n", [
+            $mode,
+            $baseUrl,
+            (string) config('myfatoorah.endpoints.' . $endpointKey, ''),
+            (string) $apiKey,
+        ]));
     }
 
     /**
@@ -58,38 +100,6 @@ final class GatewayConfig
     public function invoiceLookupProvenAt(string $endpointKey): ?string
     {
         return $this->invoiceLookupProof[$endpointKey] ?? null;
-    }
-
-    /**
-     * The same connection, authenticated as one company's gateway account instead of as the platform (D2-07, D2-15).
-     *
-     * Everything that is a property of the INTEGRATION is carried over -- the host (already checked against the allow-list, so a
-     * registered account cannot point an outbound call anywhere of its own), the mode, the currency, the title and the method lists -- and
-     * the two things that are a property of the ACCOUNT are replaced.
-     *
-     * `invoiceLookupProof` is deliberately EMPTIED rather than carried over. The proof records which lookup path has been seen to answer
-     * on this connection, and the repository already drops a proof whose api key no longer matches, for the reason that a different key may
-     * be a different merchant: carrying the platform's proof onto a company's key would make a 404 from that merchant read as "no such
-     * invoice" when it may mean "that path is not permitted for this account".
-     */
-    public function authenticatedAs(string $apiKey, ?string $webhookSecret): self
-    {
-        return new self(
-            activeInAdmin: $this->activeInAdmin,
-            mode: $this->mode,
-            apiKey: $apiKey,
-            webhookSecret: $webhookSecret,
-            baseUrl: $this->baseUrl,
-            currency: $this->currency,
-            title: $this->title,
-            enabledMethods: $this->enabledMethods,
-            accountMethods: $this->accountMethods,
-            lastTestAt: $this->lastTestAt,
-            lastTestResult: $this->lastTestResult,
-            lastTestMessage: $this->lastTestMessage,
-            accountStatus: $this->accountStatus,
-            invoiceLookupProof: [],
-        );
     }
 
     public function hasApiKey(): bool

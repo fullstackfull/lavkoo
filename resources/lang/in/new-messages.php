@@ -425,4 +425,10 @@ return [
 	'why_may_this_order_go_on' => 'यह ऑर्डर आगे क्यों जा सकता है?',
 	'let_this_order_through' => 'इस ऑर्डर को जाने दें',
 	'dispatch_reason_placed_after_the_market_stopped' => 'खरीदार ने बाज़ार रुकने के बाद ऑर्डर दिया। कोई व्यक्ति "Needs a person" पेज से ऑर्डर को जाने देता है या उसे चैनल पर रद्द करता है',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'जिस गेटवे खाते ने यह भुगतान लिया था वह अब मौजूद नहीं है, और कोई दूसरा खाता इस्तेमाल नहीं किया जा सकता',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'जिस गेटवे खाते ने यह भुगतान लिया था उसमें कोई API कुंजी नहीं है, और कोई दूसरा खाता इस्तेमाल नहीं किया जा सकता',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'यह भुगतान किसी दूसरे भुगतान गेटवे के खाते का है',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'इस गेटवे खाते के देश और परिवेश के लिए MyFatoorah का कोई पता सूचीबद्ध नहीं है, इसलिए इसके लिए कुछ भी नहीं भेजा जाता',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'इस मुद्रा में तीन दशमलव स्थान हैं: रिफ़ंड करने से पहले गेटवे के सटीक रिफ़ंड (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) चालू करें',
+	'this_payment_method_is_not_available_for_this_order' => 'यह भुगतान विधि इस ऑर्डर के लिए उपलब्ध नहीं है',
 ];

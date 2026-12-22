@@ -29,6 +29,10 @@ use Illuminate\Container\Attributes\Singleton;
  * the base branch in a second worktree: six disturbances, each an ordinary administrative act, each confirmed and paid before this condition and each
  * left unconfirmed without it. Found by reviewer A and reviewer B of the stage-C round, from opposite ends.
  *
+ * LAST RESORT FOR THE ADDRESS AND NEVER FOR THE SIGNATURE. What is answered here is which address may confirm a payment. Whose signature may is
+ * another question, asked beside this one and never relaxed by it: a delivery about a company's payment has to be signed with that company's own
+ * secret wherever it arrives (App\Services\MyFatoorah\WebhookSigners).
+ *
  * `theAddressItExpectsIsLive()` is that second fact, and it asks the question the route itself answers rather than a copy of it: the account the
  * payment was STAMPED with, the address that account is named at RIGHT NOW (App\Services\Payments\GatewayAccountDirectory::webhookUrlOf, which
  * applies the route's four conditions), and the secret without which that address authenticates nothing.

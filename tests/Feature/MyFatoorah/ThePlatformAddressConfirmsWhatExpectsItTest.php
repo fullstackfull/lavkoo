@@ -30,6 +30,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * and each of them is a payment this address must keep confirming; each has a test of its own below, and
  * App\Services\Payments\PaymentAccountBinding::expectsAnAddressOtherThan() names what each one means.
  *
+ * AND WHOSE SIGNATURE, which this address asks beside the other question and which no switch moves. The gateway signs a delivery with the secret of the
+ * merchant account that took the payment, so a delivery about a company's payment carries that company's own signature wherever it arrives. The
+ * platform's signature speaks for the payments that name no company account, and for no other. So every delivery of a company's payment below is signed
+ * by its own account, and what then confirms or refuses it is the address and nothing else.
+ *
  * Tests\Support\RestoresLanguageFiles is deliberately NOT used: this file renders no Blade and calls translate() nowhere, and the three tracked
  * `new-messages.php` files are byte-identical before and after it runs (measured, md5). Whoever renders a view from here owes the file that trait,
  * with its restore wired into tearDown.
@@ -46,6 +51,15 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
     private const KUWAIT_WEBHOOK_SECRET = 'kuwait-account-webhook-secret';
 
     private const EMIRATES_WEBHOOK_SECRET = 'emirates-account-webhook-secret';
+
+    /** What confirms a payment whose account an operator has acted on since it started, for `levers()`. */
+    private const BY_ITS_OWN_SIGNATURE = 'at the platform address, signed by its own account';
+
+    private const BY_THE_PLATFORMS_SIGNATURE = 'at the platform address, signed by the platform';
+
+    private const BY_ITS_CUSTOMERS_RETURN = 'by its customer\'s return';
+
+    private const AT_ITS_OWN_ADDRESS = 'at its own address, and nowhere else';
 
     private PaymentGatewayAccount $kuwait;
 
@@ -91,9 +105,9 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
     /**
      * OBLIGATION 2. The same payment, the same gateway, the same signed body — offered at the PUBLIC address, which is not the address it expects.
      *
-     * The delivery is authentic by every test this address can make of its sender: it carries the platform's own signature, computed by the production
-     * verifier with the platform's own secret, so the signature is not what declines it. What declines it is that the payment names a company address
-     * of its own, and this is not that address.
+     * The delivery is authentic by every test this address can make of its sender: it carries the signature of the very account that took the payment,
+     * computed by the production verifier with that account's own secret, so the signature is not what declines it. What declines it is that the
+     * payment names a company address of its own, and this is not that address.
      *
      * The payment is left EXACTLY as it was, and that is asserted as a whole-world comparison rather than as a list of guesses: every column of the
      * attempt, every column of the payment row, the webhook event table, the orders table and each recorded side effect of the success hook. The
@@ -105,7 +119,7 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
         $this->fakePaidFor($attempt);
         $before = $this->theWorld($attempt);
 
-        $this->deliverToThePlatformAddress($attempt)
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)
             ->assertStatus(401)
             ->assertJsonPath('message', 'Unauthorized request');
 
@@ -113,6 +127,79 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
         $this->assertSame([], $this->paidPayments());
         $this->assertSame(0, $this->successHookCalls());
         $this->assertSame(0, MyFatoorahWebhookEvent::count(), 'and the delivery was not even recorded');
+    }
+
+    /**
+     * WHOSE SIGNATURE: the platform's own says nothing about a company's payment, with the rule of the one address on and with it off, and whether or
+     * not the address that payment recorded still reads deliveries.
+     *
+     * The account is deactivated in the second half, which is the state in which this address is where the payment is confirmed. It still is not
+     * confirmed by the platform's secret: the address is one of last resort and the signature never is. The company's own signature confirms it.
+     */
+    #[DataProvider('theSwitch')]
+    public function test_the_platforms_own_signature_says_nothing_about_a_companys_payment(bool $switch): void
+    {
+        config(['gcc.storefronts.payment_accounts.one_confirmation_address' => $switch]);
+        $attempt = $this->anAttemptStampedWith($this->kuwait);
+        $this->fakePaidFor($attempt);
+        $before = $this->theWorld($attempt);
+
+        $this->deliverToThePlatformAddress($attempt)->assertStatus(401)->assertJsonPath('message', 'Unauthorized request');
+        $this->assertEquals($before, $this->theWorld($attempt), 'with its own address live');
+
+        $this->applyTheLever('deactivated', $attempt);
+
+        $this->deliverToThePlatformAddress($attempt)->assertStatus(401)->assertJsonPath('message', 'Unauthorized request');
+        $this->assertEquals($before, $this->theWorld($attempt), 'and with no live address of its own');
+
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)->assertOk()->assertJsonPath('status', 'settled');
+        $this->assertSame([$attempt->payment_request_id], $this->paidPayments());
+    }
+
+    /**
+     * And a company's says nothing about a payment that is not its own: neither one that names no account, which is the platform's, nor another
+     * company's. Both are asked with the rule off, so that nothing but the signature is left to refuse them.
+     */
+    public function test_a_companys_signature_says_nothing_about_a_payment_that_is_not_its_own(): void
+    {
+        config(['gcc.storefronts.payment_accounts.one_confirmation_address' => false]);
+        $emirates = $this->anAccountFor(country: 'AE', webhookSecret: self::EMIRATES_WEBHOOK_SECRET, token: 'emirates-webhook-token');
+        $thePlatforms = $this->anAttemptOfAPaymentWhoseAdditionalDataIs(json_encode(['customer_id' => 7, 'order_note' => null]));
+
+        foreach (['the platform' => $thePlatforms, 'another company' => $this->anAttemptStampedWith($emirates)] as $whose => $attempt) {
+            $before = $this->theWorld($attempt);
+
+            $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)->assertStatus(401);
+
+            $this->assertEquals($before, $this->theWorld($attempt), 'a payment of ' . $whose);
+        }
+
+        $this->fakePaidFor($thePlatforms);
+        $this->deliverToThePlatformAddress($thePlatforms)->assertOk()->assertJsonPath('status', 'settled');
+        $this->assertSame([$thePlatforms->payment_request_id], $this->paidPayments(), 'while its own signature confirms it');
+    }
+
+    /**
+     * The sandbox waiver of the signature is the platform account's own, and covers no company's payment.
+     *
+     * It exists so a sandbox integration can be debugged before the portal's secret has been set up. A payment that names no company account is
+     * confirmed unsigned under it, as it always was, and a company's is not.
+     */
+    public function test_the_sandbox_waiver_of_the_signature_covers_no_companys_payment(): void
+    {
+        config(['myfatoorah.webhook.require_signature' => false, 'gcc.storefronts.payment_accounts.one_confirmation_address' => false]);
+        $companys = $this->anAttemptStampedWith($this->kuwait);
+        $thePlatforms = $this->anAttemptOfAPaymentWhoseAdditionalDataIs(json_encode(['customer_id' => 7, 'order_note' => null]));
+        $this->fakePaidFor($thePlatforms);
+        $before = $this->theWorld($companys);
+
+        $this->postJson('/api/myfatoorah/webhook', $this->webhookPayload((string) $companys->external_identifier))->assertStatus(401);
+        $this->assertEquals($before, $this->theWorld($companys));
+
+        $this->postJson('/api/myfatoorah/webhook', $this->webhookPayload((string) $thePlatforms->external_identifier))
+            ->assertOk()
+            ->assertJsonPath('status', 'settled');
+        $this->assertSame([$thePlatforms->payment_request_id], $this->paidPayments());
     }
 
     /**
@@ -162,28 +249,28 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
      * OBLIGATION 3, SECOND STORED SHAPE: a stamp that carries NO ADDRESS is still confirmed at the platform address.
      *
      * This payment positively belongs to a company's gateway account — the stamp names the account, and the credentials it was taken with are that
-     * account's — and it still expects the platform address, because its gateway is notified at no address of its own. That is not an edge case: it is
-     * every payment of the one gateway `config/gcc.php` ships on the per-company list, so it is the shape a first installation to turn this on is made
-     * of. `toStored()` leaves the key out rather than storing a null, and the account is a Paymob one here for exactly that reason.
+     * account's — and it still expects the platform address, because its account was given no notification address of its own: no token was typed into
+     * it. The gateway was told the platform address for it, and signs what it delivers there with the company's own secret. `toStored()` leaves the key
+     * out rather than storing a null.
      *
      * A refusal keyed on "this payment has a company account" instead of on "this payment expects another address" would strand every one of them.
-     *
-     * THE COMBINATION IS CONSTRUCTED, and the shape is not. The stamp is a Paymob account's, because that is the only writer of this application that
-     * produces a record with no address in it; the delivery is driven at THIS gateway's address, which a Paymob payment never reaches. What makes the
-     * conclusion hold anyway is that the rule reads the record and not the gateway, so the shape is what is under test and the route is only how it is
-     * reached. The file labels its other two constructed cases and did not label this one; reviewer B of the stage-C round found that.
      */
     public function test_a_payment_whose_stamp_carries_no_address_is_still_confirmed_at_the_platform_address(): void
     {
-        $paymob = $this->anAccountFor(country: 'AE', webhookSecret: self::EMIRATES_WEBHOOK_SECRET, token: 'emirates-paymob-token', gateway: 'paymob_accept');
-        $attempt = $this->anAttemptStampedWith($paymob);
+        $emirates = $this->anAccountFor(country: 'AE', webhookSecret: self::EMIRATES_WEBHOOK_SECRET, token: 'emirates-webhook-token');
+        PaymentGatewayAccount::query()->whereKey($emirates->id)->update(['webhook_path_token' => null]);
+        app(GatewayAccountRegistry::class)->flush();
+        $this->fakePaymentCreated();
+        $attempt = $this->anAttemptStampedWith($emirates->refresh());
+        $theAddressTheGatewayWasTold = $this->theLastCreatePaymentBody()['IntegrationUrls']['Webhook'];
         $this->fakePaidFor($attempt);
 
-        $this->assertSame((int) $paymob->id, $this->theRecordOf($attempt)?->accountId, 'the payment belongs to a company gateway account');
+        $this->assertSame((int) $emirates->id, $this->theRecordOf($attempt)?->accountId, 'the payment belongs to a company gateway account');
         $this->assertNull($this->theRecordOf($attempt)?->confirmationAddress, 'and its stamp carries no address');
         $this->assertStringNotContainsString('confirmation_address', (string) $this->paymentRow($attempt)->additional_data, 'the key is absent, not null');
+        $this->assertSame(route('myfatoorah.webhook'), $theAddressTheGatewayWasTold, 'so the gateway was told this address');
 
-        $this->deliverToThePlatformAddress($attempt)
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::EMIRATES_WEBHOOK_SECRET)
             ->assertOk()
             ->assertJsonPath('status', 'settled');
 
@@ -224,7 +311,7 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
         $this->assertNotNull($this->theRecordOf($attempt), 'the stamp is still there');
         $this->assertNull($this->theRecordOf($attempt)?->confirmationAddress, 'and it reads as no address');
 
-        $this->deliverToThePlatformAddress($attempt)
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)
             ->assertOk()
             ->assertJsonPath('status', 'settled');
 
@@ -262,7 +349,7 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
             'and it is not the address this payment\'s account is named at, so it is not an address it can be confirmed at',
         );
 
-        $this->deliverToThePlatformAddress($attempt)
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)
             ->assertOk()
             ->assertJsonPath('status', 'settled');
 
@@ -270,7 +357,8 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
 
         $this->deliverToTheCompanyAddress($this->kuwait, $attempt, self::KUWAIT_WEBHOOK_SECRET)
             ->assertOk()
-            ->assertJsonPath('status', 'already_settled');
+            ->assertJsonPath('status', 'duplicate');
+        $this->assertSame(1, $this->successHookCalls(), 'its own address takes it too, and knows the delivery it already acted on');
     }
 
     /** A payment of one company is not confirmed at another company's address either. The addresses are the account's, and the account is the stamp's. */
@@ -346,7 +434,7 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
      * turns every company address off with them. A payment that had already recorded one would then have no live address at all, and the public address
      * declining it as well is how money gets left unconfirmed by a configuration change. So enforcement requires the registry to be enabled too, and
      * this is that requirement measured rather than asserted: the recorded address is refused as an address, and the platform address confirms the
-     * payment.
+     * payment. Switching the accounts off does not make it the platform's payment: only its own account's signature speaks for it, before and after.
      */
     public function test_with_per_company_accounts_switched_off_a_recorded_payment_is_confirmed_at_the_platform_address(): void
     {
@@ -361,8 +449,10 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
         $this->deliverToTheCompanyAddress($this->kuwait, $attempt, self::KUWAIT_WEBHOOK_SECRET)
             ->assertStatus(401)
             ->assertJsonPath('message', 'Unauthorized request');
+        $this->deliverToThePlatformAddress($attempt)->assertStatus(401);
+        $this->assertSame([], $this->paidPayments(), 'and the platform\'s own signature does not speak for it now either');
 
-        $this->deliverToThePlatformAddress($attempt)
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)
             ->assertOk()
             ->assertJsonPath('status', 'settled');
 
@@ -371,14 +461,14 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
     }
 
     /**
-     * THE RULE OFF, which is the shipped default: the platform address confirms a company-bound payment exactly as it does on the base branch, and
-     * does not pay one read for a question it is not asking.
+     * THE RULE OFF, which is the shipped default: the platform address confirms a company-bound payment signed by its own account, whatever address
+     * that payment recorded.
      *
-     * The payment under test is the very one the rule refuses when it is on, so "nothing changed" is measured on the case that changes. The read count
-     * is the second claim and the one an argument cannot make: the switch is read before the attempt is looked up, so the delivery issues ONE lookup
-     * by reference — the processor's own, the one it issues on the base branch — and not two.
+     * The payment under test is the very one the rule refuses when it is on, so what the switch moves is measured on the case that moves. The read
+     * count is the second claim and the one an argument cannot make: the attempt is looked up ONCE by its reference, to ask whose payment it is, and
+     * handed on to the processor.
      */
-    public function test_with_the_rule_off_the_platform_address_confirms_a_company_payment_and_reads_no_attempt_for_the_question(): void
+    public function test_with_the_rule_off_the_platform_address_confirms_a_company_payment_and_looks_its_attempt_up_once(): void
     {
         config(['gcc.storefronts.payment_accounts.one_confirmation_address' => false]);
         $attempt = $this->anAttemptStampedWith($this->kuwait);
@@ -387,27 +477,28 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
         $this->assertFalse(app(ConfirmationAddresses::class)->isEnforced());
         $this->assertNotNull($this->theRecordOf($attempt)?->confirmationAddress, 'the payment does expect a company address');
 
-        $queries = $this->queriesWhile(fn (): TestResponse => $this->deliverToThePlatformAddress($attempt)
+        $queries = $this->queriesWhile(fn (): TestResponse => $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)
             ->assertOk()
             ->assertJsonPath('status', 'settled'));
 
-        $this->assertSame([$attempt->payment_request_id], $this->paidPayments(), 'confirmed, as it is today');
-        $this->assertSame(1, $this->attemptLookupsIn($queries), 'the processor\'s own lookup, and nothing asked on top of it');
+        $this->assertSame([$attempt->payment_request_id], $this->paidPayments(), 'confirmed, whatever address it recorded');
+        $this->assertSame(1, $this->attemptLookupsIn($queries), 'one lookup for both questions and for the processor');
     }
 
     /**
      * THE RULE ON: a refusal costs ONE ATTEMPT LOOKUP and writes nothing — no event row, no column of the attempt, nothing.
      *
-     * One attempt lookup, not one query: a refusal issues three, the addon settings, the attempt by its external identifier, and the payment row the
-     * question reads to find out what address it expects. The assertion counts the lookup by reference, which is the read the question costs and the
-     * one the rule being off saves. The name said "one read" and reviewer B of the stage-C round was right that a published test name is API.
+     * One attempt lookup, not one query: a refusal also reads the settings and the accounts the signature is checked against, and the payment row that
+     * says whose payment it is and what address it expects. The assertion counts the lookup by reference, which is the read the delivery chooses.
      */
     public function test_with_the_rule_on_a_refusal_costs_one_attempt_lookup_and_writes_nothing(): void
     {
         $attempt = $this->anAttemptStampedWith($this->kuwait);
         $this->fakePaidFor($attempt);
 
-        $queries = $this->queriesWhile(fn (): TestResponse => $this->deliverToThePlatformAddress($attempt)->assertStatus(401));
+        $queries = $this->queriesWhile(
+            fn (): TestResponse => $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)->assertStatus(401),
+        );
 
         $this->assertSame(1, $this->attemptLookupsIn($queries), 'asked once');
         $this->assertSame(
@@ -450,13 +541,13 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
     }
 
     /**
-     * THE RULE ON: a payment this address IS expected to confirm is looked up twice — once for the question, once by the processor.
-     *
-     * This is what makes the single lookup measured with the rule OFF a measurement of the switch rather than an accident of the route: the question
-     * really does cost one read, and the read it costs is this one.
+     * A payment this address IS expected to confirm is looked up once, with the rule on and with it off: the attempt the two questions read is the one
+     * the processor is handed, so the rule costs no read of its own.
      */
-    public function test_with_the_rule_on_a_payment_this_address_confirms_is_looked_up_once_more_than_without_it(): void
+    #[DataProvider('theSwitch')]
+    public function test_a_payment_this_address_confirms_is_looked_up_once_whatever_the_rule(bool $switch): void
     {
+        config(['gcc.storefronts.payment_accounts.one_confirmation_address' => $switch]);
         $attempt = $this->anAttemptOfAPaymentWhoseAdditionalDataIs(json_encode(['customer_id' => 7, 'order_note' => null]));
         $this->fakePaidFor($attempt);
 
@@ -464,15 +555,14 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
             ->assertOk()
             ->assertJsonPath('status', 'settled'));
 
-        $this->assertSame(2, $this->attemptLookupsIn($queries), 'the question\'s lookup and then the processor\'s');
+        $this->assertSame(1, $this->attemptLookupsIn($queries));
     }
 
     /**
      * THE POLICY IS COMPLETE ON ITS OWN while the rule is off, and does not lean on its caller having asked first.
      *
-     * The route asks whether the rule is in force before it looks a payment up, so that an installation which has not turned it on pays no read for a
-     * question nobody is asking. That is a saving, not the rule. `mayConfirm()` has to answer correctly by itself, because the next caller may not ask
-     * first — and a policy that enforced whenever it was called would enforce on an installation that had never turned it on.
+     * The route hands every payment it looked up to `mayConfirm()` without asking whether the rule is in force. So the method has to answer correctly by
+     * itself: a policy that enforced whenever it was called would enforce on an installation that had never turned it on.
      *
      * Measured with the registry ON and only the switch off, so what is isolated is the switch and nothing else, on a payment that positively expects
      * another address.
@@ -508,11 +598,10 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
     }
 
     /**
-     * ON THE SHIPPED GATEWAY LIST this address confirms exactly what it confirms today, with the rule on and with it off.
+     * WITH THE ACCOUNTS SWITCHED OFF, which is what ships, this address confirms exactly what it always confirmed, with the rule on and with it off.
      *
-     * The gateway this address serves is not on the list `config/gcc.php` ships, so a payment of it is stamped with nothing at all even with
-     * per-company accounts switched on — and a payment stamped with nothing expects this address. The list is read out of the repository's own file,
-     * so a later change that put this gateway on it fails this test rather than quietly making the address refuse live payments.
+     * The gateway this address serves is on the list `config/gcc.php` ships, and the switch over the accounts is what is off: a payment that starts
+     * while it is off is stamped with nothing, whatever accounts are registered, and a payment stamped with nothing is the platform's own.
      *
      * @return array<string, array{bool}>
      */
@@ -522,11 +611,12 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
     }
 
     #[DataProvider('theSwitch')]
-    public function test_on_the_shipped_gateway_list_this_address_confirms_what_it_confirms_today(bool $switch): void
+    public function test_with_the_accounts_switched_off_as_shipped_this_address_confirms_what_it_always_confirmed(bool $switch): void
     {
-        $this->assertNotContains(GatewayConfigRepository::KEY, $this->shippedGatewayList, 'the premise is the shipped list');
+        $this->assertContains(GatewayConfigRepository::KEY, $this->shippedGatewayList, 'the premise is that the list ships with this gateway');
 
         config([
+            'gcc.storefronts.payment_accounts.enabled' => false,
             'gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList,
             'gcc.storefronts.payment_accounts.one_confirmation_address' => $switch,
         ]);
@@ -535,7 +625,7 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
         $attempt = $this->anAttemptOfAPaymentWhoseAdditionalDataIs($this->theProductionWriterRunFor($this->kuwait));
         $this->fakePaidFor($attempt);
 
-        $this->assertNull($this->theRecordOf($attempt), 'a payment of a gateway off the list is stamped with nothing by the production writer');
+        $this->assertNull($this->theRecordOf($attempt), 'a payment that starts while the accounts are off is stamped with nothing');
 
         $this->deliverToThePlatformAddress($attempt)
             ->assertOk()
@@ -590,7 +680,7 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
             'and of any other address, no',
         );
 
-        $this->deliverToThePlatformAddress($attempt)
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)
             ->assertOk()
             ->assertJsonPath('status', 'settled');
 
@@ -638,27 +728,27 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
      * the payment ends up PAID — and the control is the one lever-free case, which must still be refused at the platform address or this provider
      * would prove nothing.
      *
-     * The base branch's answer for each was measured in a second worktree at 4504a41a before this was written: six disturbances, platform 200,
-     * settled, paid, in every case. Found by reviewer A and reviewer B of the stage-C round; two of the six (no webhook secret, and the account-id
-     * dropped from the stamp) were found measuring their findings out.
+     * WHAT CONFIRMS IT is part of each row, because it is never the platform's secret for a payment that names a company account. An account that still
+     * holds its own secret signs what arrives at the platform address. One that holds none signs nothing, and its customer's return confirms the
+     * payment by asking that account. A stamp that names no account at all is the platform's payment, and the platform's signature confirms it. The
+     * one act that leaves a payment confirmed by nobody is deleting its account, which has a test of its own below.
      *
-     * @return array<string, array{string, bool}>
+     * @return array<string, array{string, string}>
      */
     public static function levers(): array
     {
         return [
-            'the account is deactivated' => ['deactivated', true],
-            'the account row is deleted' => ['deleted', true],
-            'the owner takes its gateway off the covered list' => ['unlisted', true],
-            'its webhook token is retyped' => ['retyped', true],
-            'it holds no webhook secret' => ['no-secret', true],
-            'the stamp names no account, address kept' => ['no-account-id', true],
-            'CONTROL: nothing is disturbed' => ['none', false],
+            'the account is deactivated' => ['deactivated', self::BY_ITS_OWN_SIGNATURE],
+            'the owner takes its gateway off the covered list' => ['unlisted', self::BY_ITS_OWN_SIGNATURE],
+            'its webhook token is retyped' => ['retyped', self::BY_ITS_OWN_SIGNATURE],
+            'it holds no webhook secret' => ['no-secret', self::BY_ITS_CUSTOMERS_RETURN],
+            'the stamp names no account, address kept' => ['no-account-id', self::BY_THE_PLATFORMS_SIGNATURE],
+            'CONTROL: nothing is disturbed' => ['none', self::AT_ITS_OWN_ADDRESS],
         ];
     }
 
     #[DataProvider('levers')]
-    public function test_a_recorded_address_that_is_no_longer_live_does_not_strand_its_payment(string $lever, bool $expectPaidAtThePlatformAddress): void
+    public function test_a_recorded_address_that_is_no_longer_live_does_not_strand_its_payment(string $lever, string $confirmed): void
     {
         $attempt = $this->anAttemptStampedWith($this->kuwait);
         $recorded = (string) $this->theAddressExpectedBy($attempt);
@@ -669,20 +759,49 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
 
         $this->assertTrue(app(ConfirmationAddresses::class)->isEnforced(), 'with the rule in force');
         $this->deliverToTheAddressTheGatewayWasGiven($recorded, $attempt)
-            ->assertStatus($lever === 'none' ? 200 : 401, 'the address the gateway was given either still reads deliveries or does not');
+            ->assertStatus($confirmed === self::AT_ITS_OWN_ADDRESS ? 200 : 401, 'the address the gateway was given still reads deliveries, or does not');
 
-        $atThePlatformAddress = $this->deliverToThePlatformAddress($attempt);
+        $this->deliverToThePlatformAddress($attempt)->assertStatus($confirmed === self::BY_THE_PLATFORMS_SIGNATURE ? 200 : 401);
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)
+            ->assertStatus($confirmed === self::BY_ITS_OWN_SIGNATURE ? 200 : 401);
 
-        if ($expectPaidAtThePlatformAddress) {
-            $atThePlatformAddress->assertOk();
-            $this->assertSame([$attempt->payment_request_id], $this->paidPayments(), 'no money is left unconfirmed by this change');
-            $this->assertSame(1, $this->successHookCalls());
-
-            return;
+        if ($confirmed === self::BY_ITS_CUSTOMERS_RETURN) {
+            $this->assertSame([], $this->paidPayments(), 'no signature speaks for an account that holds no secret');
+            $this->get(route('myfatoorah.callback') . '?reference=' . $attempt->external_identifier . '&paymentId=PAY-1')->assertRedirect();
         }
 
-        $atThePlatformAddress->assertStatus(401);
-        $this->assertSame([$attempt->payment_request_id], $this->paidPayments(), 'the control was paid at its own live address and nowhere else');
+        $this->assertSame([$attempt->payment_request_id], $this->paidPayments(), 'no money is left unconfirmed by this change');
+        $this->assertSame(1, $this->successHookCalls());
+    }
+
+    /**
+     * The one act that does leave a payment waiting: its account's row is DELETED.
+     *
+     * No key and no secret of the merchant that took the money are held any more, so nothing here can ask about it and no signature can speak for it.
+     * The platform's account is another merchant's and is not asked instead. The payment stays open with the reason written on its attempt, for a person
+     * to put the account back or to settle it by hand, and nothing about it is sent anywhere meanwhile.
+     *
+     * No command of this application deletes an account: `gcc:payment-account:upsert --deactivate` is how one is retired.
+     */
+    public function test_a_payment_whose_account_was_deleted_is_confirmed_by_nobody_and_says_why(): void
+    {
+        $attempt = $this->anAttemptStampedWith($this->kuwait);
+        $recorded = (string) $this->theAddressExpectedBy($attempt);
+        $this->fakePaidFor($attempt);
+        $this->applyTheLever('deleted', $attempt);
+        $alreadySent = count(Http::recorded());
+
+        $this->deliverToTheAddressTheGatewayWasGiven($recorded, $attempt)->assertStatus(401);
+        $this->deliverToThePlatformAddress($attempt)->assertStatus(401);
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)->assertStatus(401);
+        $this->get(route('myfatoorah.callback') . '?reference=' . $attempt->external_identifier . '&paymentId=PAY-1')->assertRedirect();
+
+        $this->assertCount($alreadySent, Http::recorded(), 'nobody was asked about it');
+        $this->assertSame([], $this->paidPayments());
+        $this->assertSame(0, $this->successHookCalls());
+        $attempt->refresh();
+        $this->assertSame('account_gone', $attempt->last_error_code, 'and the attempt says why');
+        $this->assertTrue($attempt->statusEnum()->isInFlight(), 'while it stays open, so the next sweep asks again');
     }
 
     /**
@@ -690,7 +809,8 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
      *
      * Without this, the provider above could be passed by a method that simply never refuses anything. The one lever-free row of the provider says
      * the same thing, and this says it about the account's own state rather than about the absence of a disturbance: the account is active, listed,
-     * holds its secret and keeps its token, so the address the payment recorded reads deliveries, and this address is not it.
+     * holds its secret and keeps its token, so the address the payment recorded reads deliveries, and this address is not it. The delivery refused is
+     * signed by that very account, so its signature is not what is refused.
      */
     public function test_the_platform_address_still_refuses_a_payment_whose_recorded_address_is_live(): void
     {
@@ -709,7 +829,7 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
             'and the account holds the secret that address authenticates with',
         );
 
-        $this->deliverToThePlatformAddress($attempt)->assertStatus(401);
+        $this->deliverToThePlatformAddress($attempt, signedWith: self::KUWAIT_WEBHOOK_SECRET)->assertStatus(401);
 
         $this->assertEquals($before, $this->theWorld($attempt), 'and nothing moved');
         $this->deliverToTheAddressTheGatewayWasGiven($recorded, $attempt)->assertOk()->assertJsonPath('status', 'settled');
@@ -728,7 +848,9 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
         match ($lever) {
             'deactivated' => PaymentGatewayAccount::query()->whereKey($this->kuwait->id)->update(['status' => false]),
             'deleted' => PaymentGatewayAccount::query()->whereKey($this->kuwait->id)->delete(),
-            'unlisted' => config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]),
+            'unlisted' => config([
+                'gcc.storefronts.payment_accounts.gateways' => array_values(array_diff($this->shippedGatewayList, [GatewayConfigRepository::KEY])),
+            ]),
             'retyped' => PaymentGatewayAccount::query()->whereKey($this->kuwait->id)->update(['webhook_path_token' => 'a-token-typed-later']),
             'no-secret' => app(GatewayAccountSecrets::class)->put(
                 account: $this->kuwait,
@@ -817,11 +939,11 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
         config(['gcc.storefronts.payment_accounts.one_confirmation_address' => true]);
     }
 
-    private function deliverToThePlatformAddress(MyFatoorahPaymentAttempt $attempt): TestResponse
+    private function deliverToThePlatformAddress(MyFatoorahPaymentAttempt $attempt, string $signedWith = self::PLATFORM_WEBHOOK_SECRET): TestResponse
     {
         $payload = $this->webhookPayload((string) $attempt->external_identifier);
 
-        return $this->postJson('/api/myfatoorah/webhook', $payload, ['MyFatoorah-Signature' => $this->signatureFor($payload, self::PLATFORM_WEBHOOK_SECRET)]);
+        return $this->postJson('/api/myfatoorah/webhook', $payload, ['MyFatoorah-Signature' => $this->signatureFor($payload, $signedWith)]);
     }
 
     private function deliverToTheCompanyAddress(PaymentGatewayAccount $account, MyFatoorahPaymentAttempt $attempt, string $secret): TestResponse
@@ -840,7 +962,12 @@ class ThePlatformAddressConfirmsWhatExpectsItTest extends CompanyAccountsTestCas
     {
         Http::fake([
             '*/v3/invoices/*' => Http::response(['IsSuccess' => true, 'Data' => ['Transaction' => ['PaymentId' => 'PAY-1', 'Status' => 'SUCCESS']]]),
-            '*/v3/payments/*' => Http::response($this->paymentDetails((string) $attempt->external_identifier, amount: $amount)),
+            '*/v3/payments/*' => Http::response($this->paymentDetails(
+                externalIdentifier: (string) $attempt->external_identifier,
+                amount: $amount,
+                currency: (string) $attempt->expected_currency,
+                invoiceId: (string) ($attempt->invoice_id ?? 'INV-1'),
+            )),
         ]);
     }
 

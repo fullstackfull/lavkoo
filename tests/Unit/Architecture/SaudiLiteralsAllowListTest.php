@@ -104,6 +104,7 @@ class SaudiLiteralsAllowListTest extends TestCase
         ],
         'config/myfatoorah.php' => [
             'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); D2 payment gateways', 'why' => 'the gateway currency\'s own default'],
+            'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'D2-07 (gateway accounts per company)', 'why' => 'one row of `account_hosts`, beside AE, KW, QA, BH and OM: the host a company\'s own account is called on in each country'],
         ],
         'config/operational_costs.php' => [
             'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency)', 'why' => 'the base currency\'s own default'],

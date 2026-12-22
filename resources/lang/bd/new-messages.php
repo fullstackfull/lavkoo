@@ -586,4 +586,10 @@ return [
 	'why_may_this_order_go_on' => 'এই অর্ডার কেন এগোতে পারে?',
 	'let_this_order_through' => 'এই অর্ডারটি যেতে দিন',
 	'dispatch_reason_placed_after_the_market_stopped' => 'বাজার বন্ধ হওয়ার পরে ক্রেতা অর্ডারটি দিয়েছেন। একজন ব্যক্তি "Needs a person" পৃষ্ঠা থেকে অর্ডারটি যেতে দেন, অথবা চ্যানেলে বাতিল করেন',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'যে গেটওয়ে অ্যাকাউন্টে এই পেমেন্ট নেওয়া হয়েছিল সেটি আর নেই, এবং অন্য কোনো অ্যাকাউন্ট ব্যবহার করা যাবে না',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'যে গেটওয়ে অ্যাকাউন্টে এই পেমেন্ট নেওয়া হয়েছিল তাতে কোনো API কী নেই, এবং অন্য কোনো অ্যাকাউন্ট ব্যবহার করা যাবে না',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'এই পেমেন্টটি অন্য একটি পেমেন্ট গেটওয়ের অ্যাকাউন্টের',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'এই গেটওয়ে অ্যাকাউন্টের দেশ ও পরিবেশের জন্য MyFatoorah-এর কোনো ঠিকানা তালিকাভুক্ত নেই, তাই এর জন্য কিছুই পাঠানো হয় না',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'এই মুদ্রায় তিনটি দশমিক স্থান আছে: ফেরত দেওয়ার আগে গেটওয়ের নির্ভুল ফেরত (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) চালু করুন',
+	'this_payment_method_is_not_available_for_this_order' => 'এই পেমেন্ট পদ্ধতিটি এই অর্ডারের জন্য উপলব্ধ নয়',
 ];

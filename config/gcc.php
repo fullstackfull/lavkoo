@@ -774,18 +774,17 @@ return [
             // Which gateway keys may be configured per company. A gateway not listed is always read from the platform row, whatever the table holds, and has
             // no per-company notification address either.
             //
-            // Paymob only, for now, because it is the one gateway wired end to end: the account's credentials are what its payment starts with and its
-            // return is verified against the account's own secret. MyFatoorah's notification address IS per account (the mechanism is the same), but its
-            // outbound calls still read the one platform settings row through GatewayConfigRepository, so listing it would stamp a payment with an account
-            // whose credentials nothing reads. It joins this list in the same change that makes MyFatoorah read its api_key from the account.
+            // A gateway is listed once EVERY call it makes about a payment is made as the account that payment is stamped with, because half of it is worse
+            // than none: a sale started at one merchant and looked up or given back at another.
             //
-            // 2026-11-26, D2-15: MyFatoorah's REFUND now reads it (App\Services\MyFatoorah\AccountThatTookThePayment), and that is still not enough to
-            // list the gateway -- which is why it is not listed here. Its INITIATION and its VERIFICATION read the platform row, so a listed MyFatoorah
-            // would start a payment on the platform key, stamp it with the company account and then refund it on the account's key: a refund the provider
-            // refuses, or worse, one sent out of a merchant that never took the money. The refund was the one reader of the stamp that was missing and is
-            // the harder half; the three call sites left are PaymentInitiationService::start and PaymentVerificationService (twice). Until they move, the
-            // refund REFUSES a stamped payment it cannot authenticate as rather than falling back, so nothing is drawn on the platform account by mistake.
-            'gateways' => ['paymob_accept'],
+            //   paymob_accept  starts a payment with the account's credentials and verifies its return against the account's own secret.
+            //   fatoorah       starts, verifies, looks up, reconciles and refunds a payment as the stamped account, on the host listed for that account's
+            //                  country (config/myfatoorah.php, `account_hosts`) and in that market's currency, and takes a notification about it only
+            //                  when it is signed with that account's own secret (App\Services\MyFatoorah\AccountThatTookThePayment, WebhookSigners).
+            //
+            // Taking a gateway off this list sends the NEW payments of every market through its platform row again. A payment already stamped keeps being
+            // verified and refunded through its own account; it is only the account's own notification address that stops answering.
+            'gateways' => ['paymob_accept', 'fatoorah'],
             // A customer's return from a gateway proves nothing by itself. Off by default: the return is read exactly as it is today. When it is on, a
             // return settles only after the server has confirmed the payment with the gateway itself, and a return it cannot confirm settles nothing.
             'confirm_returns' => filter_var(env('GCC_PAYMENT_CONFIRM_RETURNS', false), FILTER_VALIDATE_BOOLEAN),
@@ -802,12 +801,12 @@ return [
             // this must not be turned on before that binding has been writing. With `enabled` off no new payment records an address AND the per-account
             // addresses resolve nothing, so enforcing here would leave an already-recorded payment with no live address at all.
             //
-            // WHAT THIS SWITCH DOES AND DOES NOT REVERSE. It governs which address CONFIRMS a payment, and turning it off restores exactly today's
-            // answer on every confirmation path -- measured, including the queries issued. It does NOT reverse the two conditions GCC-21 added to
-            // App\Services\Payments\GatewayAccountDirectory::webhookUrlOf(), which answers which address an account is NAMED at: those apply whatever
-            // this switch says, because an address that is named where nothing is delivered would be recorded onto a payment as the address its
-            // confirmation is expected at. Under the gateway list above they move no answer at all; they move one only once this gateway joins it.
-            // Reviewer B of the stage-C round found that "reversible by flipping one setting" did not hold of those two lines.
+            // WHAT THIS SWITCH DOES AND DOES NOT REVERSE. It governs which ADDRESS confirms a payment, and turning it off lets the platform-wide address
+            // confirm a company's payment as well as that company's own does. It does not govern WHOSE SIGNATURE may: whichever way this is set, a payment
+            // is confirmed on the signature of the merchant account that took it and on no other (App\Services\MyFatoorah\WebhookSigners). Nor does it
+            // reverse the conditions of App\Services\Payments\GatewayAccountDirectory::webhookUrlOf(), which answers which address an account is NAMED
+            // at: those apply whatever this switch says, because an address that is named where nothing is delivered would be recorded onto a payment as
+            // the address its confirmation is expected at.
             'one_confirmation_address' => filter_var(env('GCC_PAYMENT_ONE_CONFIRMATION_ADDRESS', false), FILTER_VALIDATE_BOOLEAN),
             // Whether a market's gateway account stops answering for that market's sales when the account belongs to ANOTHER legal
             // company (D1-03). Off by default, and the default is the whole point: the account the registry holds for a market takes the

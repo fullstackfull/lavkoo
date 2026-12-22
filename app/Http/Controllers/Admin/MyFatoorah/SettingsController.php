@@ -15,6 +15,7 @@ use App\Services\MyFatoorah\PaymentMethodCatalog;
 use App\Services\MyFatoorah\PaymentSettlementService;
 use App\Services\MyFatoorah\PaymentVerificationService;
 use App\Services\MyFatoorah\ReconciliationService;
+use App\Services\MyFatoorah\RefundMoney;
 use App\Services\MyFatoorah\RefundService;
 use App\Services\Refund\GatewayRefundLink;
 use App\Services\Payments\GatewayAccountDirectory;
@@ -216,9 +217,10 @@ class SettingsController extends Controller
     public function refund(Request $request, int $attempt, GatewayRefundLink $gatewayRefundLink): RedirectResponse
     {
         $row = MyFatoorahPaymentAttempt::query()->findOrFail($attempt);
+        $currency = $row->captured_currency ?? $row->expected_currency;
 
         $validator = Validator::make($request->all(), [
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:' . RefundMoney::smallestUnitOf($currency),
             'comment' => 'nullable|string|max:200',
         ]);
 
@@ -228,7 +230,9 @@ class SettingsController extends Controller
             return back();
         }
 
-        $amount = round((float) $request['amount'], 2);
+        // At the decimals a refund in the payment's own currency is counted in, so the last coin of a dinar can be given back too.
+        $places = RefundMoney::places($currency);
+        $amount = round((float) $request['amount'], $places);
 
         // Which sale this money is going back for (D2-15). The refund row has carried `order_id` and `refund_request_id` since it was
         // created and this screen passed neither, so every refund the platform sent through a gateway was filed against a payment attempt
@@ -250,7 +254,7 @@ class SettingsController extends Controller
             // Keyed on the attempt, the amount and the comment: resubmitting the same form is one refund,
             // while a deliberate second partial refund of the same amount needs a different comment —
             // which the form asks for, so the operator states their intent rather than guessing.
-            idempotencyKey: 'admin:' . $row->getKey() . ':' . number_format($amount, 2, '.', '') . ':' . md5((string) ($request['comment'] ?? '')),
+            idempotencyKey: 'admin:' . $row->getKey() . ':' . number_format($amount, $places, '.', '') . ':' . md5((string) ($request['comment'] ?? '')),
         );
 
         if (!$result['ok']) {

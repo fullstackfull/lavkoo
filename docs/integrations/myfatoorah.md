@@ -4,6 +4,9 @@ Hosted-payment-page integration for the storefront and the KSA customer app, aga
 API v3 on the Saudi production host (`api-sa.myfatoorah.com`) and the shared sandbox
 (`apitest.myfatoorah.com`).
 
+That is the **platform's** account, the Saudi one, and it takes every payment that names no other. A
+company of another country may have a MyFatoorah account of its own beside it: §2b.
+
 Everything below is switched **off** until someone deliberately turns it on. A fresh deployment of this
 change offers no new payment method to anybody.
 
@@ -52,7 +55,7 @@ queued link pointing at the old path still works.
    - Pick **Sandbox** or **Live**.
    - Paste the **Test API Key** and/or **Live API Key**. Create these in the MyFatoorah portal under
      *Integration Settings → API Key*. Each country on a multi-country account has its own token; use
-     the Saudi one for live.
+     the Saudi one for live. Another country's company is not entered here: §2b.
    - Paste the **Webhook Secret Key** for the mode you are using (portal → *Webhook*, enable the
      secure key).
    - Press **Test sandbox connection** / **Test live connection**. This is a read
@@ -131,6 +134,69 @@ MyFatoorah executes refunds after review.
 portal, a new webhook secret, Mode = Live, and one small real payment watched end to end before the
 gateway is left on.
 
+---
+
+## 2b. A company with a MyFatoorah account of its own
+
+Everything above configures ONE merchant account. Where a country's own company sells, the money belongs
+in that company's account: a second merchant, with its own key, webhook secret, host and currency. What
+such an account lacks is never filled in from the platform's.
+
+| What | The platform's account | A company's own account |
+|---|---|---|
+| Key and webhook secret | the settings row, from the admin page | its row in `payment_gateway_accounts`, from `gcc:payment-account:upsert` |
+| Host | `myfatoorah.hosts`, `myfatoorah.allowed_hosts` | the one `myfatoorah.account_hosts` lists for its country and environment |
+| Currency | `myfatoorah.currency` | its market's, `gcc.storefronts.countries` |
+| Environment | *Mode* on the admin page | its own row's; a new payment goes through the row of the environment *Mode* is on |
+| Method list, connection test, lookup proof | the settings row | its own row, `connection_facts` |
+| Webhook address | `/api/myfatoorah/webhook` | `/api/payments/account/{token}/webhook` |
+
+A payment is stamped with its account when it starts, and every later call about it — start,
+verification, invoice lookup, reconciliation, refund — is made through that account, whatever has been
+edited, disabled or switched off since. When the account cannot be used (its row is gone, it holds no key,
+no host is listed for its country) nothing is sent and no other account is asked: the customer is told the
+method is not available for the order, and the operator finds the reason on the attempt
+(`last_error_code`) and in the log as `myfatoorah.account_refused`. A payment that names no account is the
+platform's, as every payment was before.
+
+A webhook is believed only about a payment its own signer took, whichever address it arrives at: the
+platform's secret for the platform's payments, a company's for that company's.
+
+Each merchant numbers its own payments and invoices, so two of them may use one number. An attempt records
+whose account it was made through (`gateway_account_id`, 0 for the platform's) and a payment id is unique
+within that account and environment. The order's `transaction_ref` stays the payment id, except where
+another attempt already carries that number: then it is the invoice id, or failing that our own reference.
+Until the migration that adds the column has run, a company's account is not offered and starts nothing.
+
+### Opening a country
+
+1. **The host.** Put the address MyFatoorah gave that company into `account_hosts` in
+   `config/myfatoorah.php`, under its country and `live`. It is in the file and not in the panel on
+   purpose: it is where a live key is sent. Read it in the company's own agreement or portal. Name it in
+   `tests/Unit/Ci/NoTestReachesALiveProviderTest.php` too, whose list of provider hosts asks for it.
+2. **The account**, whose key and secret are typed at the prompt and never as options:
+   ```bash
+   php artisan gcc:payment-account:upsert KW fatoorah live --secrets=api_key,webhook_secret
+   ```
+3. **The test**, a read on that account's own host. It works before the account is active, lists the
+   methods the merchant has enabled and says so when none is in the market's currency:
+   ```bash
+   php artisan myfatoorah:test-account KW live
+   ```
+4. **Three decimals**, for KWD, BHD and OMR only. The method is not offered there until this gateway is
+   named in `gcc.storefronts.currency.verified_three_decimal_gateways` and
+   `GCC_MYFATOORAH_AMOUNTS_IN_THE_CURRENCYS_MINOR_UNIT` is on, and a payment is not refunded until
+   `GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT` is on. All three are the owner's decisions.
+5. **The switch.** `--activate` on the account, with `GCC_PAYMENT_ACCOUNTS`, `GCC_STOREFRONTS_ENABLED` and
+   `GCC_STOREFRONT_CURRENCY` on.
+6. **The webhook.** The admin page now shows the account's own address. Register it in *that company's*
+   portal beside its secure key, which is the `webhook_secret` of step 2. The address is sent with every
+   invoice of the account as well.
+
+To close it again, `--deactivate` the account: new payments stop going through it, and the ones it took
+are still verified and refunded there. Do not delete its row or take its host out of the list while it
+holds payments; until either is put back they can be neither confirmed nor refunded.
+
 ## 3. Webhook
 
 Register this URL in the MyFatoorah portal (*Integration Settings → Webhook*), and enable the
@@ -141,7 +207,9 @@ https://pharmacyksa.com/api/myfatoorah/webhook
 ```
 
 The admin page shows it with a copy button. The same URL is also sent with every invoice as
-`IntegrationUrls.Webhook`, so notifications work even before anyone pastes it into the portal.
+`IntegrationUrls.Webhook`, so notifications work even before anyone pastes it into the portal. It is the
+platform's account's address; a company's own account has one of its own (§2b), and that one is sent with
+that account's invoices.
 
 Subscribe at least to **PAYMENT_STATUS_CHANGED**.
 
@@ -176,7 +244,8 @@ warning while it is off.
 ## 4. How a payment is decided
 
 The only thing allowed to declare a payment real is `PaymentVerificationService`, over a
-server-to-server `GET /v3/payments/{paymentId}` authenticated with our own API key.
+server-to-server `GET /v3/payments/{paymentId}` authenticated with the key of the merchant account the
+payment was started through.
 
 Ownership is proved **before** the money is even read, and a payment that cannot be proved to be ours is
 never accepted however well the amount lines up:
@@ -194,7 +263,8 @@ one's payment settle the other's order. Only once ownership holds are the money 
 
 4. `Data.Invoice.Status` is `PAID`;
 5. the amount matches what was recorded when the attempt was created, to the halala;
-6. the currency matches (SAR).
+6. the currency matches the one that was asked for: SAR on the platform's account, its market's own on a
+   company's.
 
 If (4) holds but any other does not, the status becomes `mismatch` — never `paid`, never `failed`. Real
 money has moved and a human has to look. The admin page shows these in red at the top.
@@ -249,7 +319,8 @@ The proof is **per path** and **per connection**, and is never pooled:
   path". It is stored with a hash of the API key for the mode, the host and that path's template, and is
   ignored the moment any of them changes: a new key may be a different merchant with different
   permissions, and an overridden path (`MYFATOORAH_PATH_INVOICE_BY_REFERENCE`,
-  `MYFATOORAH_PATH_INVOICE_DETAILS`) is simply a different request. Sandbox and live never share one.
+  `MYFATOORAH_PATH_INVOICE_DETAILS`) is simply a different request. Sandbox and live never share one, and
+  neither do two merchants: a company's account keeps its proofs on its own row (§2b).
 
 Until a path is proven, the attempt stays in doubt, holds its order's live slot, is recorded with
 `lookup_unproven`, and is counted on the admin page under *these need a person*. An operator who has
@@ -375,6 +446,8 @@ Guarded against:
   idempotency key, so a double-submitted form collides in the database instead of sending two refunds.
 - an unknown outcome — if the call times out, the row stays `requested`, **not** failed, so nobody can
   send a second refund for the same money. It must be checked in the portal before retrying.
+
+It goes back out of the merchant account that took the payment, and out of no other (§2b).
 
 **A refund never returns anything to stock.** Money coming back is not evidence that goods did; the
 store's existing returns workflow owns that.

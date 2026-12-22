@@ -7855,4 +7855,10 @@ return [
 	'why_may_this_order_go_on' => '¿Por qué puede seguir este pedido?',
 	'let_this_order_through' => 'Dejar pasar este pedido',
 	'dispatch_reason_placed_after_the_market_stopped' => 'El comprador pidió después de que se detuviera el mercado. Una persona deja pasar el pedido en la página "Needs a person" o lo cancela en el canal',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'La cuenta de la pasarela que cobró este pago ya no existe, y no se puede usar ninguna otra cuenta',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'La cuenta de la pasarela que cobró este pago no tiene ninguna clave API, y no se puede usar ninguna otra cuenta',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'Este pago pertenece a una cuenta de otra pasarela de pago',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'No hay ninguna dirección de MyFatoorah para el país y el entorno de esta cuenta de la pasarela, así que no se envía nada en su nombre',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'Esta moneda tiene tres decimales: active los reembolsos exactos de la pasarela (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) antes de reembolsar',
+	'this_payment_method_is_not_available_for_this_order' => 'Este método de pago no está disponible para este pedido',
 ];

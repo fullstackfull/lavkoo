@@ -10,6 +10,7 @@ use App\Services\MyFatoorah\GatewayConfigRepository;
 use App\Services\MyFatoorah\RefundMoney;
 use App\Services\MyFatoorah\RefundService;
 use App\Services\Payments\GatewayAccountSecrets;
+use App\Services\Payments\PaymentAccountBinding;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -17,12 +18,12 @@ use Illuminate\Support\Facades\Schema;
 /**
  * D2-15's last criterion: a refund is sent through the gateway account and the currency that took the payment.
  *
- * **What was wrong, and it was the one reader of the stamp that was missing.** Everything else about a company's gateway account was
- * wired -- a payment is started, verified and settled through the account it was stamped with -- and
- * {@see \App\Services\Payments\PaymentAccountBinding} recorded in its own docblock that the refund was not: it went to the single
- * platform-wide `addon_settings` row. So company A's customer would have been refunded out of the platform merchant account: money
- * leaving the wrong company's balance, under the wrong trading licence, in a statement the company that took the payment cannot
- * reconcile. On this gateway the key is also what tells the provider WHICH merchant to refund from, so it is not bookkeeping.
+ * **Why the account matters to a refund.** Refunded through the one platform-wide `addon_settings` row, company A's customer would be paid
+ * out of the platform's merchant account: money leaving the wrong company's balance, under the wrong trading licence, in a statement the
+ * company that took the payment cannot reconcile. On this gateway the key is also what tells the provider WHICH merchant to refund from,
+ * so it is not bookkeeping. The refund asks {@see \App\Services\MyFatoorah\AccountThatTookThePayment}, as the start, the verification
+ * and the settlement of the same payment do, and `EveryCallOfAPaymentIsMadeAsTheAccountItIsStampedWithTest` follows one payment through
+ * all of them.
  *
  * **The refusal is the half worth reading.** Where this platform cannot authenticate as the account that took the payment -- the account
  * row has been deleted, or holds no key -- the refund is REFUSED. It is the opposite of every other fallback in this family, and
@@ -33,10 +34,8 @@ use Illuminate\Support\Facades\Schema;
  * settings row, so that row is the right answer for it and nothing moves: the first test asserts a Saudi refund is byte-identical, request
  * and stored row.
  *
- * Nothing here adds this gateway to `gcc.storefronts.payment_accounts.gateways`. The config's own comment says MyFatoorah joins that list
- * "in the same change that makes MyFatoorah read its api_key from the account", and this change makes the REFUND read it while initiation
- * and verification still read the platform row -- so listing it now would start a payment on one key and refund it on another, which is
- * worse than either. That is a finding for the owner and is recorded in the config beside the list.
+ * **And a currency counted to its own coin.** A company's refund is refused while refunds are counted in two decimals and its currency has
+ * three, because a payment of 10.005 dinars would then be refunded as 10.01.
  *
  * Engine: SQLite (PHP 8.3.6) and MariaDB 10.11.14 (`phpunit.mysql.xml`, database `pharmacy_testing_id`).
  */
@@ -79,13 +78,25 @@ class ARefundGoesOutOfTheAccountThatTookItTest extends CompanyAccountsTestCase
         self::assertSame(150.0, $sent['Amount']);
     }
 
-    public function test_the_gateway_ships_unlisted_so_no_payment_of_it_is_stamped_at_all(): void
+    /**
+     * The gateway ships LISTED, because every call about one of its payments is made as the account that payment is stamped with. What ships off is
+     * the switch over all the accounts, and while it is off no payment is stamped, so every refund is the platform's.
+     */
+    public function test_the_gateway_ships_listed_and_none_of_its_payments_is_stamped_while_company_accounts_are_off(): void
     {
-        self::assertNotContains(
-            GatewayConfigRepository::KEY,
-            $this->shippedGatewayList,
-            'this change makes the REFUND read the account; initiation and verification still read the platform row, so listing the'
-            . ' gateway would start a payment on one key and refund it on another',
+        $shippedSwitch = (bool) config('gcc.storefronts.payment_accounts.enabled');
+        $this->turnCompanyAccountsOn();
+        $account = $this->anAccountWithAnApiKey(country: 'KW', apiKey: 'kuwait-merchant-key');
+
+        self::assertContains(GatewayConfigRepository::KEY, $this->shippedGatewayList);
+        self::assertFalse($shippedSwitch, 'the switch over every company account ships off');
+
+        config(['gcc.storefronts.payment_accounts.enabled' => $shippedSwitch]);
+        $this->flushTheRegistries();
+
+        self::assertNull(
+            app(PaymentAccountBinding::class)->of(payment: ['additional_data' => $this->theProductionWriterRunFor($account)]),
+            'a payment that starts while it is off names no account, whatever accounts are registered',
         );
     }
 
@@ -152,7 +163,7 @@ class ARefundGoesOutOfTheAccountThatTookItTest extends CompanyAccountsTestCase
     public function test_an_account_that_holds_no_key_refuses_the_refund_instead_of_falling_back(): void
     {
         $this->turnCompanyAccountsOn();
-        $account = $this->anAccountFor(country: 'KW', webhookSecret: 'kw-hook', token: 'kw-token');
+        $account = $this->anAccountFor(country: 'KW', webhookSecret: 'kw-hook', token: 'kw-token', holdsAKey: false);
         $attempt = $this->aPaidAttemptStampedWith($account);
 
         Http::fake();
@@ -227,6 +238,38 @@ class ARefundGoesOutOfTheAccountThatTookItTest extends CompanyAccountsTestCase
         $sent = $this->theOneRefundRequest();
         self::assertSame(10.234, $sent['Amount'], 'and the provider is asked for the whole figure');
         self::assertSame('Bearer kuwait-merchant-key', $sent->header('Authorization')[0] ?? '', 'through the account that took it');
+    }
+
+    /**
+     * While refunds are counted in hundredths, a company's dinar refund waits for the owner's switch instead of leaving a few fils wrong.
+     *
+     * The riyal of the same kind of account has two decimals and is refunded either way, so what is refused is the currency and not the account.
+     */
+    public function test_a_companys_dinar_is_not_refunded_until_refunds_are_counted_to_the_fils(): void
+    {
+        $this->turnCompanyAccountsOn();
+        config([RefundMoney::EXACT_MINOR_UNIT_SWITCH => false]);
+        $kuwaiti = $this->aPaidAttemptStampedWith(
+            $this->anAccountWithAnApiKey(country: 'KW', apiKey: 'kuwait-merchant-key'),
+            capturedCurrency: 'KWD',
+            expectedCurrency: 'KWD',
+        );
+        $this->fakeRefundAccepted();
+
+        $refused = app(RefundService::class)->request($kuwaiti, 10.234);
+
+        self::assertFalse($refused['ok']);
+        self::assertSame('refund_not_exact', $refused['code']);
+        Http::assertNothingSent();
+        self::assertSame(0, MyFatoorahRefund::query()->count(), 'and nothing is held back from what may still be refunded');
+
+        $saudi = $this->aPaidAttempt(
+            overrides: ['external_identifier' => 'pk-paid-attempt-2', 'payment_id' => 'PAY-2'],
+            paymentOverrides: ['additional_data' => $this->stampedForTheMarketOf($this->anAccountWithAnApiKey(country: 'SA', apiKey: 'saudi-merchant-key'))],
+        );
+
+        self::assertTrue(app(RefundService::class)->request($saudi, 10.23)['ok']);
+        self::assertSame('Bearer saudi-merchant-key', $this->theOneRefundRequest()->header('Authorization')[0] ?? '');
     }
 
     // ---- the world ---------------------------------------------------------------------------------------------------------------------

@@ -73,13 +73,12 @@ class CompanyWebhookTakesOnlyItsOwnDeliveriesTest extends CompanyAccountsTestCas
             'Data' => ['InvoiceId' => 'INV-1', 'PaymentId' => null, 'PaymentURL' => 'https://sa.myfatoorah.com/KSA/ie/1'],
         ], 201)]);
 
-        $payment = $this->makePaymentRequest(['additional_data' => $this->stampedForTheMarketOf($this->kuwait)]);
-        app(PaymentInitiationService::class)->start(PaymentRequest::find($payment));
-        $this->attempt = MyFatoorahPaymentAttempt::firstOrFail();
+        $this->attempt = $this->anAttemptStampedWith($this->kuwait);
 
         $this->assertSame(
             (int) $this->kuwait->id,
-            app(PaymentAccountBinding::class)->of(payment: (array) DB::table('payment_requests')->where('id', $payment)->first())?->accountId,
+            app(PaymentAccountBinding::class)
+                ->of(payment: (array) DB::table('payment_requests')->where('id', $this->attempt->payment_request_id)->first())?->accountId,
             'the payment under test is taken through the Kuwait account, or none of the refusals below mean anything',
         );
     }
@@ -164,24 +163,24 @@ class CompanyWebhookTakesOnlyItsOwnDeliveriesTest extends CompanyAccountsTestCas
     }
 
     /**
-     * An account of another gateway does not take this gateway's notifications — and this is the case the SHIPPED default exposes.
+     * An account of another gateway does not take this gateway's notifications, whichever gateways an account may be configured for: a Paymob
+     * account's webhook secret is stored in the same column a MyFatoorah account's is.
      *
-     * `gcc.storefronts.payment_accounts.gateways` ships as `['paymob_accept']`, so Paymob is the one gateway an account may be configured for, and a
-     * Paymob account's webhook secret is stored in the same column a MyFatoorah account's is.
-     *
-     * Nothing else about this delivery is wrong, which is the point: it is signed with the Paymob account's own secret, posted to the Paymob account's
-     * own address, and it names a payment stamped with THAT account — so the secret and the stamp both check out and the gateway is the only objection
-     * left. An account is edited in place, so a gateway retyped on an account that has already taken payments reaches exactly this state.
+     * Nothing else about this delivery is wrong, which is the point: it is signed with the account's own secret, posted to the account's own address,
+     * and it names a payment stamped with THAT account — so the secret and the stamp both check out and the gateway is the only objection left. An
+     * account is edited in place, so a gateway retyped on an account that has already taken payments reaches exactly this state, and that is how it is
+     * reached here: a payment of this gateway is not started through an account registered for another.
      */
     public function test_an_account_of_another_gateway_does_not_take_this_gateways_notifications(): void
     {
-        config(['gcc.storefronts.payment_accounts.gateways' => ['paymob_accept']]);
-        $paymob = $this->anAccountFor(country: 'QA', webhookSecret: 'qatar-paymob-webhook-secret', token: 'qatar-paymob-token', gateway: 'paymob_accept');
-        $itsOwnAttempt = $this->anAttemptStampedWith($paymob);
+        $retyped = $this->anAccountFor(country: 'QA', webhookSecret: 'qatar-account-webhook-secret', token: 'qatar-webhook-token');
+        $itsOwnAttempt = $this->anAttemptStampedWith($retyped);
+        PaymentGatewayAccount::query()->whereKey($retyped->id)->update(['gateway' => 'paymob_accept']);
+        app(GatewayAccountRegistry::class)->flush();
         $this->fakePaid(attempt: $itsOwnAttempt);
         $payload = $this->webhookPayload($itsOwnAttempt->external_identifier);
 
-        $this->deliverTo($paymob, $payload, $this->signatureFor($payload, 'qatar-paymob-webhook-secret'))
+        $this->deliverTo($retyped, $payload, $this->signatureFor($payload, 'qatar-account-webhook-secret'))
             ->assertStatus(401)
             ->assertJsonPath('message', 'Unauthorized request');
 
@@ -191,29 +190,19 @@ class CompanyWebhookTakesOnlyItsOwnDeliveriesTest extends CompanyAccountsTestCas
     }
 
     /**
-     * THE SHIPPED CONFIGURATION: a gateway the owner has not listed per company has no notification address at all.
+     * A gateway the owner has taken off the list has no notification address at all.
      *
-     * `gcc.storefronts.payment_accounts.gateways` is a hardcoded list with no environment override, and this gateway is NOT on it as the branch ships —
-     * only Paymob is, because Paymob is the one gateway wired end to end. A server on the day the master flag is turned on is therefore in exactly this
-     * configuration, and in it this address must answer nothing: the owner's list is the switch, and a gateway off the list is read from the one
-     * platform row everywhere, notification address included.
+     * `gcc.storefronts.payment_accounts.gateways` is a hardcoded list with no environment override. This gateway is on it as the repository ships, and
+     * taking it off is how an owner returns every new payment of it to the platform's one account: from then on this address must answer nothing.
      *
-     * This test sets the list back to the SHIPPED value rather than to a list of its own, and every other thing about the delivery is right: the account's
-     * own secret, its own address, its own stamped payment, an event its scope takes. The owner's list is the only objection left, so it has to carry the
-     * refusal on its own. (The stamp was written while the gateway was listed, which is the state a server reaches by narrowing the list after payments
-     * have been taken — an account and its list are both edited in place.)
+     * Every other thing about the delivery is right: the account's own secret, its own address, its own stamped payment, an event its scope takes. The
+     * owner's list is the only objection left, so it has to carry the refusal on its own. The payment was stamped while the gateway was listed, which is
+     * the state a server reaches by narrowing the list after payments have been taken, and it is still this account's payment: what confirms it then is
+     * its customer's return and the reconciliation sweep, which ask this account whatever the list says.
      */
     public function test_a_company_address_answers_nothing_while_its_gateway_is_not_one_the_owner_lists(): void
     {
-        $this->assertNotContains(
-            GatewayConfigRepository::KEY,
-            $this->shippedGatewayList,
-            'this test measures the shipped list, and the shipped list has grown to include this gateway: the premise is gone, and whoever added it owes'
-            . ' this file a test of the state that replaces it',
-        );
-
-        config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
-        app(GatewayAccountRegistry::class)->flush();
+        $this->theOwnerTakesThisGatewayOffTheList();
 
         $this->fakePaid();
         $payload = $this->webhookPayload($this->attempt->external_identifier);
@@ -230,9 +219,31 @@ class CompanyWebhookTakesOnlyItsOwnDeliveriesTest extends CompanyAccountsTestCas
     }
 
     /**
+     * The shipped list serves this gateway: with the switch over the accounts on and nothing else arranged, a company's address reads its own deliveries.
+     *
+     * The list is set to what `config/gcc.php` ships rather than to one of this file's, so taking this gateway off it fails here and not only on the
+     * day an operator turns the accounts on.
+     */
+    public function test_on_the_list_the_repository_ships_a_company_address_reads_its_own_deliveries(): void
+    {
+        $this->assertContains(GatewayConfigRepository::KEY, $this->shippedGatewayList);
+
+        config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
+        app(GatewayAccountRegistry::class)->flush();
+        $this->fakePaid();
+        $payload = $this->webhookPayload($this->attempt->external_identifier);
+
+        $this->deliverTo($this->kuwait, $payload, $this->signatureFor($payload, self::KUWAIT_WEBHOOK_SECRET))
+            ->assertOk()
+            ->assertJsonPath('status', 'settled');
+
+        $this->assertSame([$this->attempt->payment_request_id], $this->paidPayments());
+    }
+
+    /**
      * The address the directory NAMES and the address the route SERVES are the same address, for a gateway the owner has not listed.
      *
-     * The route already refuses such an account outright (the test above). The directory used to name one all the same: it asked which gateway the
+     * The route already refuses such an account outright (two tests above). The directory used to name one all the same: it asked which gateway the
      * account belongs to and not whether that gateway is on the owner's list, so an operator's screen showed an address at which the account is told
      * nothing, and GCC-21 would have recorded that address onto a payment as the address its confirmation is expected at. Both halves are measured
      * here for the SAME account, in both states of the list, so the claim is that the two agree and not merely that each answers something.
@@ -249,10 +260,8 @@ class CompanyWebhookTakesOnlyItsOwnDeliveriesTest extends CompanyAccountsTestCas
         );
         $this->deliverTo($this->kuwait, $payload, $signature)->assertOk();
 
-        config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
-        app(GatewayAccountRegistry::class)->flush();
+        $this->theOwnerTakesThisGatewayOffTheList();
 
-        $this->assertNotContains(GatewayConfigRepository::KEY, $this->shippedGatewayList, 'the premise of the second half is the shipped list');
         $this->assertNull(
             app(GatewayAccountDirectory::class)->webhookUrlOf(account: $this->kuwait->refresh()),
             'and off the list it names none, which is what the route answers',
@@ -307,17 +316,17 @@ class CompanyWebhookTakesOnlyItsOwnDeliveriesTest extends CompanyAccountsTestCas
     }
 
     /**
-     * For an account of the gateway the SHIPPED list holds, the answer was null before this condition was added and is null after it.
+     * For an account of the OTHER gateway the shipped list holds, the answer was null before this condition was added and is null after it.
      *
      * The exact scope of what that one line moved, measured rather than described: the gateway on the account already decided this case, so the owner's
-     * list added to it changes nothing here. What the list changes is the case above — an account of the gateway that is OFF the list — and that
+     * list added to it changes nothing here. What the list changes is the case above — an account of a gateway that is OFF the list — and that
      * account is the one the route refuses. Both halves together are the whole of the difference.
      */
     public function test_an_account_of_the_shipped_gateway_was_named_no_address_before_this_condition_and_is_named_none_now(): void
     {
         $paymob = $this->anAccountFor(country: 'QA', webhookSecret: 'qatar-paymob-webhook-secret', token: 'qatar-paymob-token', gateway: 'paymob_accept');
 
-        $this->assertContains('paymob_accept', $this->shippedGatewayList, 'the premise is that this gateway is the one that ships');
+        $this->assertContains('paymob_accept', $this->shippedGatewayList, 'the premise is that this gateway ships on the list');
         $this->assertNull(
             app(GatewayAccountDirectory::class)->webhookUrlOf(account: $paymob),
             'on the list and served by another address: the gateway on the account decides it, as it did before',
@@ -333,38 +342,40 @@ class CompanyWebhookTakesOnlyItsOwnDeliveriesTest extends CompanyAccountsTestCas
      * NEITHER OF THE TWO CONDITIONS THIS STAGE ADDED to this method is behind the stage's own switch, so what each one moves is measured here.
      *
      * The switch governs which address CONFIRMS a payment; this method answers which address an account is NAMED at, and a payment reads that answer
-     * when it starts. Reviewer B of the stage-C round found that the body's "reversible by flipping one setting" did not hold of these two lines, and
-     * the body now says so. What is left is to measure the scope, which is this: under the gateway list `config/gcc.php` SHIPS, both conditions move
-     * nothing at all, active or deactivated, because the owner's list already answers no for every account of this gateway.
-     *
-     * So an operator who turns per-company accounts on with the shipped list sees exactly what the base branch shows them. The answers change only
-     * once the owner puts this gateway on the list, which is the change that also moves its api_key onto the account.
+     * when it starts. The scope, under the gateway list `config/gcc.php` SHIPS: an active account of this gateway is named its address, and a
+     * deactivated one is named none. Off the list both are named none, so there the status of the account moves nothing.
      */
-    public function test_under_the_shipped_gateway_list_neither_new_condition_moves_an_answer(): void
+    public function test_under_the_shipped_gateway_list_an_active_account_is_named_its_address_and_a_deactivated_one_none(): void
     {
         config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
         app(GatewayAccountRegistry::class)->flush();
 
-        $this->assertNotContains(GatewayConfigRepository::KEY, $this->shippedGatewayList, 'the premise is the shipped list');
-        $this->assertNull(app(GatewayAccountDirectory::class)->webhookUrlOf(account: $this->kuwait), 'active: none, as on the base branch');
+        $this->assertContains(GatewayConfigRepository::KEY, $this->shippedGatewayList, 'the premise is the shipped list');
+        $this->assertSame(
+            route('payments.account.webhook', ['account' => 'kuwait-webhook-token']),
+            app(GatewayAccountDirectory::class)->webhookUrlOf(account: $this->kuwait),
+        );
 
         PaymentGatewayAccount::query()->whereKey($this->kuwait->id)->update(['status' => false]);
         app(GatewayAccountRegistry::class)->flush();
 
-        $this->assertNull(
-            app(GatewayAccountDirectory::class)->webhookUrlOf(account: $this->kuwait->refresh()),
-            'deactivated: none -- so the status condition moves nothing under the shipped list either',
+        $this->assertNull(app(GatewayAccountDirectory::class)->webhookUrlOf(account: $this->kuwait->refresh()), 'deactivated: none');
+        $this->assertSame(
+            [route('payments.account.webhook', ['account' => 'saudi-webhook-token'])],
+            array_values(array_filter(array_column(app(GatewayAccountDirectory::class)->rows(gateway: GatewayConfigRepository::KEY), 'webhook_url'))),
+            'and the one operator row that carries an address is the account that is still active',
         );
-        $named = array_filter(array_column(app(GatewayAccountDirectory::class)->rows(gateway: GatewayConfigRepository::KEY), 'webhook_url'));
 
-        $this->assertSame([], $named, 'and no operator row of this gateway carries an address under the shipped list');
+        $this->theOwnerTakesThisGatewayOffTheList();
+
+        $this->assertNull(app(GatewayAccountDirectory::class)->webhookUrlOf(account: $this->kuwait->refresh()), 'off the list, deactivated: none');
+        $this->assertNull(app(GatewayAccountDirectory::class)->webhookUrlOf(account: $this->saudi->refresh()), 'and active: none either');
     }
 
     /** The row an operator is shown carries the same answer, so a screen cannot print an address the route refuses. */
     public function test_the_operator_row_carries_no_address_for_a_gateway_the_owner_has_not_listed(): void
     {
-        config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
-        app(GatewayAccountRegistry::class)->flush();
+        $this->theOwnerTakesThisGatewayOffTheList();
 
         $rows = app(GatewayAccountDirectory::class)->rows();
 
@@ -700,6 +711,13 @@ class CompanyWebhookTakesOnlyItsOwnDeliveriesTest extends CompanyAccountsTestCas
         return array_values((array) (RateLimiter::limiter('payment-account-webhooks'))($request));
     }
 
+    /** The list an owner narrows to take this gateway off per-company accounts, which is the reversal config/gcc.php names beside it. */
+    private function theOwnerTakesThisGatewayOffTheList(): void
+    {
+        config(['gcc.storefronts.payment_accounts.gateways' => array_values(array_diff($this->shippedGatewayList, [GatewayConfigRepository::KEY]))]);
+        app(GatewayAccountRegistry::class)->flush();
+    }
+
     private function deliverTo(PaymentGatewayAccount $account, array $payload, string $signature): TestResponse
     {
         return $this->postJson('/api/payments/account/' . $account->webhook_path_token . '/webhook', $payload, ['MyFatoorah-Signature' => $signature]);
@@ -708,9 +726,13 @@ class CompanyWebhookTakesOnlyItsOwnDeliveriesTest extends CompanyAccountsTestCas
     /** MyFatoorah answers "paid" for this attempt whenever asked, as the settlement tests arrange it. */
     private function fakePaid(string $amount = '150.00', ?MyFatoorahPaymentAttempt $attempt = null): void
     {
+        $attempt ??= $this->attempt;
+
         Http::fake([
             '*/v3/invoices/*' => Http::response(['IsSuccess' => true, 'Data' => ['Transaction' => ['PaymentId' => 'PAY-1', 'Status' => 'SUCCESS']]]),
-            '*/v3/payments/*' => Http::response($this->paymentDetails(($attempt ?? $this->attempt)->external_identifier, amount: $amount)),
+            '*/v3/payments/*' => Http::response(
+                $this->paymentDetails($attempt->external_identifier, amount: $amount, currency: $attempt->expected_currency),
+            ),
         ]);
     }
 

@@ -27,8 +27,11 @@ class PaymentGatewayAccount extends Model
         'status',
     ];
 
-    /** Never rendered, never logged, never serialised: the secrets are read only through GatewayAccountSecrets. */
-    protected $hidden = ['credentials', 'webhook_secret'];
+    /**
+     * Never rendered, never logged, never serialised: the secrets are read only through GatewayAccountSecrets, and what was learned on a connection
+     * only through App\Services\MyFatoorah\ConnectionFacts, because it carries a fingerprint made from the key.
+     */
+    protected $hidden = ['credentials', 'webhook_secret', 'connection_facts'];
 
     protected $casts = [
         'status' => 'boolean',
