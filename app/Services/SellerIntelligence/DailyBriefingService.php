@@ -231,7 +231,8 @@ class DailyBriefingService
         }
 
         $balances = $this->ledger->balances($sellerId);
-        $currency = $this->ledger->currencyOfSeller($sellerId) ?? $this->ledger->baseCurrency();
+        $currencies = $this->ledger->currenciesOf(labels: array_keys($account), sellerId: $sellerId);
+        $currency = current($currencies) ?: $this->ledger->baseCurrency();
 
         return [
             'currency' => $currency,

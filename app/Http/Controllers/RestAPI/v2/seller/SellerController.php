@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v2\seller;
 use App\Models\Shop;
 use App\Models\Review;
 use App\Models\Seller;
+use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\WithdrawRequestService;
 use App\Utils\Helpers;
 use App\Models\Product;
@@ -219,9 +220,11 @@ class SellerController extends Controller
         $wallet = SellerWallet::where('seller_id', $seller['id'])->first();
         $amountInWalletCurrency = app(WithdrawRequestService::class)->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
         if (!is_null($amountInWalletCurrency) && ($wallet->total_earning) >= $amountInWalletCurrency && $request['amount'] > 0) {
+            $walletMoney = app(WhatABalanceIsCountedIn::class)->theWalletOfTheShop(sellerId: $seller['id']);
             DB::table('withdraw_requests')->insert([
                 'seller_id' => $seller['id'],
                 'amount' => $amountInWalletCurrency,
+                ...app(WithdrawRequestService::class)->whatTheAmountIsIn(walletMoney: $walletMoney),
                 'transaction_note' => null,
                 'approved' => 0,
                 'created_at' => now(),

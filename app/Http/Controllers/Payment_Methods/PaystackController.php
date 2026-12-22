@@ -100,7 +100,8 @@ class PaystackController extends Controller
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
-        $state = $this->stateOf(transaction: $this->transaction(reference: $request->query('reference')));
+        $reference = $this->referenceNamedIn(request: $request);
+        $state = $this->stateOf(transaction: $this->transaction(reference: $reference), asked: $reference);
 
         return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
     }
@@ -117,11 +118,19 @@ class PaystackController extends Controller
             : $this->payment_response($payment, ConcludesAGatewayReturn::FAIL);
     }
 
-    /** What Paystack says of the transaction that was started under this reference. */
-    private function transaction(mixed $reference): GatewayAnswer
+    /** The reference the customer is sent back with, empty for anything that is none. */
+    private function referenceNamedIn(Request $request): string
     {
+        $reference = $request->query('reference');
+
         // Letters, digits and these three signs are all a reference may hold at Paystack.
-        if (!is_string($reference) || preg_match('/\A[A-Za-z0-9][A-Za-z0-9.=-]{0,99}\z/', $reference) !== 1) {
+        return is_string($reference) && preg_match('/\A[A-Za-z0-9][A-Za-z0-9.=-]{0,99}\z/', $reference) === 1 ? $reference : '';
+    }
+
+    /** What Paystack says of the transaction that was started under this reference. */
+    private function transaction(string $reference): GatewayAnswer
+    {
+        if ($reference === '') {
             return GatewayAnswer::of(decoded: null);
         }
 
@@ -132,27 +141,27 @@ class PaystackController extends Controller
      * PAID and REFUSED on Paystack's own word for the transaction, which is the status among its data. The one beside the data says only that the call
      * was carried out.
      */
-    private function stateOf(GatewayAnswer $transaction): GatewayTransactionState
+    private function stateOf(GatewayAnswer $transaction, string $asked): GatewayTransactionState
     {
+        $status = $transaction->text('data.status');
         $reference = $transaction->text('data.reference');
         $named = PaymentAttemptReference::paymentIdIn(reference: $reference);
         $payment = $named !== '' ? $named : $transaction->text('data.metadata.payment_id');
-        if (!Str::isUuid($payment)) {
-            return GatewayTransactionState::unknown();
-        }
 
         // A payment started before its reference named it was settled under that reference, and that is what its transaction goes on being known by.
         $known = $named !== '' ? $transaction->text('data.id') : $reference;
 
-        return match ($transaction->text('data.status')) {
-            'success' => GatewayTransactionState::paid(
+        $isOfThisShop = Str::isUuid($payment) && $known !== '';
+
+        return match (true) {
+            $isOfThisShop && $status === 'success' => GatewayTransactionState::paid(
                 reference: $known,
                 minorUnits: $transaction->text(WhatAGatewayTook::fieldOf(answer: $transaction, asked: 'data.requested_amount', taken: 'data.amount')),
                 currency: $transaction->text('data.currency'),
                 merchantReference: $payment,
             ),
-            'failed' => GatewayTransactionState::refused(reference: $known, merchantReference: $payment),
-            default => GatewayTransactionState::unknown(),
+            $isOfThisShop && $status === 'failed' => GatewayTransactionState::refused(reference: $known, merchantReference: $payment),
+            default => GatewayTransactionState::unknown(reference: $asked, said: $status, saysTaken: $status === 'success'),
         };
     }
 

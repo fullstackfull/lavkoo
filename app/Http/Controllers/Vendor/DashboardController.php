@@ -18,6 +18,7 @@ use App\Repositories\BrandRepository;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
 use App\Services\Marketplace\VendorWithdrawalMethod;
+use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\VendorWalletService;
 use App\Services\WithdrawRequestService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -50,6 +51,7 @@ class DashboardController extends BaseController
         private readonly DashboardService                            $dashboardService,
         private readonly RestockProductRepositoryInterface           $restockProductRepo,
         private readonly VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo,
+        private readonly WhatABalanceIsCountedIn                     $countedIn,
     )
     {
     }
@@ -155,6 +157,7 @@ class DashboardController extends BaseController
             'inventoryAlerts' => $inventoryAlerts,
             'salesComparison' => $salesComparison,
             'vendorWallet' => $vendorWallet,
+            'walletMoney' => $this->countedIn->theWalletOfTheShop(sellerId: $vendorId),
             'withdrawRequests' => $withdrawRequests,
             'vendorWithdrawMethods' => $vendorWithdrawMethods,
 
@@ -239,7 +242,11 @@ class DashboardController extends BaseController
         // `withdraw_request_update`, `close_withdraw_request`) -- which left the panel's create the one unlocked writer of six.
         $isFiled = DB::transaction(function () use ($request, $withdrawMethod, $vendorId): bool {
             $wallet = $this->vendorWalletRepo->getFirstWhereForUpdate(params: ['seller_id' => $vendorId]);
-            $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
+            $walletMoney = $this->countedIn->theWalletOfTheShop(sellerId: $vendorId);
+            $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(
+                requestedAmount: $request['amount'],
+                walletMoney: $walletMoney,
+            );
             if ($wallet === null || is_null($amountInWalletCurrency) || !($wallet['total_earning'] >= $amountInWalletCurrency && $request['amount'] > 0)) {
                 return false;
             }
@@ -249,7 +256,8 @@ class DashboardController extends BaseController
                 request: $request,
                 addedBy: 'vendor',
                 vendorId: $vendorId,
-                amountInWalletCurrency: $amountInWalletCurrency
+                amountInWalletCurrency: $amountInWalletCurrency,
+                walletMoney: $walletMoney,
             ));
             $this->vendorWalletRepo->update(
                 id: $wallet['id'],
@@ -299,7 +307,11 @@ class DashboardController extends BaseController
 
                 $totalEarning = $wallet['total_earning'] + $pendingRequest['amount'];
                 $pendingWithdraw = $wallet['pending_withdraw'] - $pendingRequest['amount'];
-                $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
+                $walletMoney = $this->countedIn->theWalletOfTheShop(sellerId: $vendorId);
+                $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(
+                    requestedAmount: $request['amount'],
+                    walletMoney: $walletMoney,
+                );
                 if (is_null($amountInWalletCurrency) || !($totalEarning >= $amountInWalletCurrency && $request['amount'] > 0)) {
                     return 'not_withdrawable';
                 }
@@ -311,7 +323,8 @@ class DashboardController extends BaseController
                         request: $request,
                         addedBy: 'vendor',
                         vendorId: $vendorId,
-                        amountInWalletCurrency: $amountInWalletCurrency
+                        amountInWalletCurrency: $amountInWalletCurrency,
+                        walletMoney: $walletMoney,
                     ),
                 );
                 if (!$isRequestUpdated) {

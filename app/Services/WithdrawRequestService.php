@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Services\Money\MoneyOfABalance;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Convert;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 class WithdrawRequestService
 {
@@ -25,24 +28,51 @@ class WithdrawRequestService
      *
      * That question moved out to {@see \App\Services\Money\TheStoresExchangeRate} unchanged, statement for statement, once the seven
      * other writers of converted money needed to ask it too. It is asked here exactly as it was.
+     *
+     * A page that shows the wallet in its own money ($walletMoney) is typed on in that money: 5.250 beside a dinar sign is 5.250 dinars. The seller
+     * apps show and send the store's own, and name none.
      */
-    public function getWithdrawAmountInWalletCurrency(mixed $requestedAmount): float|int|null
+    public function getWithdrawAmountInWalletCurrency(mixed $requestedAmount, ?MoneyOfABalance $walletMoney = null): float|int|null
     {
         if (!is_numeric($requestedAmount) || !TheStoresExchangeRate::isUsable()) {
             return null;
         }
 
-        return Convert::usd(amount: $requestedAmount);
+        return $walletMoney === null ? Convert::toStoredUnits(amount: $requestedAmount) : $walletMoney->typed(amount: $requestedAmount);
     }
 
     /**
-     * @return array[seller_id: int|string, amount: float|int, transaction_note: null, withdrawal_method_id: mixed, withdrawal_method_fields: false|string, approved: int, created_at: \Illuminate\Support\Carbon, updated_at: \Illuminate\Support\Carbon]
+     * What a request writes down of the money its amount is in. Nothing before the column exists.
+     *
+     * An amount drawn from a wallet that adds several currencies has none to write down, and the day it was asked for is all that tells it from an older
+     * request in one currency. The seller app rewrites a request in place, so the day is written here with it.
+     *
+     * @return array{currency_code?: string|null, created_at?: Carbon}
      */
-    public function getWithdrawRequestData(object $withdrawMethod, object $request, string $addedBy, int|string $vendorId, float|int $amountInWalletCurrency): array
+    public function whatTheAmountIsIn(MoneyOfABalance $walletMoney): array
     {
+        if (!Schema::hasColumn('withdraw_requests', 'currency_code')) {
+            return [];
+        }
+
+        return ['currency_code' => $walletMoney->currencyCode(), ...($walletMoney->addsSeveralCurrencies() ? ['created_at' => now()] : [])];
+    }
+
+    /**
+     * @return array[seller_id: int|string, amount: float|int, currency_code: string|null, transaction_note: null, withdrawal_method_id: mixed, withdrawal_method_fields: false|string, approved: int, created_at: \Illuminate\Support\Carbon, updated_at: \Illuminate\Support\Carbon]
+     */
+    public function getWithdrawRequestData(
+        object $withdrawMethod,
+        object $request,
+        string $addedBy,
+        int|string $vendorId,
+        float|int $amountInWalletCurrency,
+        MoneyOfABalance $walletMoney,
+    ): array {
         return [
             'seller_id' => $addedBy === 'vendor' ? $vendorId : '',
             'amount' => $amountInWalletCurrency,
+            ...$this->whatTheAmountIsIn(walletMoney: $walletMoney),
             'transaction_note' => null,
             'withdrawal_method_id' => $withdrawMethod['id'],
             'withdrawal_method_fields' => json_encode($this->getWithdrawMethodFields(request: $request, withdrawMethod: $withdrawMethod)),

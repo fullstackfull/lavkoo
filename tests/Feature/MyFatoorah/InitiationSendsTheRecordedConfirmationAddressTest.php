@@ -10,7 +10,6 @@ use App\Services\Payments\GatewayAccountDirectory;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Payments\PaymentTransactionRecord;
-use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -21,14 +20,14 @@ use Illuminate\Support\Facades\Http;
  * than out of the code that built it. Three cases, and the first of them is the one that must not move:
  *
  *   a payment carrying no stamp sends EXACTLY the platform address it sent before this change, byte for byte. That is every payment on a shipped
- *   configuration, because `config('gcc.storefronts.payment_accounts.gateways')` ships as Paymob alone and a gateway that is not on it stamps nothing;
+ *   configuration, because `config('gcc.storefronts.payment_accounts.enabled')` ships off and nothing is stamped while it is;
  *
  *   a payment stamped with a company account OF THIS GATEWAY sends THAT account's own address, and not the platform one;
  *
- *   a payment stamped with an account of ANOTHER gateway sends the platform address, because an account is notified at an address of its own only at
- *   the gateway that address serves — and on the shipped list the only account an installation can have is of another gateway;
+ *   a payment stamped with an account of ANOTHER gateway, or with one that is no longer there, sends nothing at all: this gateway cannot be called
+ *   as that merchant, and an invoice created as any other would be collected by the wrong company;
  *
- *   and with the gateway list the repository actually ships, this gateway is stamped with nothing at all — asserted, not assumed.
+ *   and with the gateway list the repository actually ships, the switch over the accounts alone decides which address is sent — asserted, not assumed.
  */
 class InitiationSendsTheRecordedConfirmationAddressTest extends CompanyAccountsTestCase
 {
@@ -75,7 +74,7 @@ class InitiationSendsTheRecordedConfirmationAddressTest extends CompanyAccountsT
     public function test_a_payment_stamped_with_a_company_account_sends_that_accounts_own_address(): void
     {
         $account = $this->anAccountFor(country: 'KW', webhookSecret: 'kuwait-webhook-secret', token: self::KUWAIT_TOKEN);
-        $payment = $this->makePaymentRequest(['additional_data' => $this->stampedForTheMarketOf($account)]);
+        $payment = $this->aPaymentStampedWith($account);
 
         app(PaymentInitiationService::class)->start(PaymentRequest::find($payment));
 
@@ -90,8 +89,8 @@ class InitiationSendsTheRecordedConfirmationAddressTest extends CompanyAccountsT
         $kuwait = $this->anAccountFor(country: 'KW', webhookSecret: 'kuwait-webhook-secret', token: self::KUWAIT_TOKEN);
         $emirates = $this->anAccountFor(country: 'AE', webhookSecret: 'emirates-webhook-secret', token: 'the-emirates-notification-token');
 
-        app(PaymentInitiationService::class)->start(PaymentRequest::find($this->makePaymentRequest(['additional_data' => $this->stampedForTheMarketOf($kuwait)])));
-        app(PaymentInitiationService::class)->start(PaymentRequest::find($this->makePaymentRequest(['additional_data' => $this->stampedForTheMarketOf($emirates)])));
+        app(PaymentInitiationService::class)->start(PaymentRequest::find($this->aPaymentStampedWith($kuwait)));
+        app(PaymentInitiationService::class)->start(PaymentRequest::find($this->aPaymentStampedWith($emirates)));
 
         $this->assertSame(
             [route('payments.account.webhook', ['account' => self::KUWAIT_TOKEN]), route('payments.account.webhook', ['account' => 'the-emirates-notification-token'])],
@@ -106,7 +105,7 @@ class InitiationSendsTheRecordedConfirmationAddressTest extends CompanyAccountsT
     public function test_an_account_retyped_after_the_payment_started_does_not_change_what_is_sent(): void
     {
         $account = $this->anAccountFor(country: 'KW', webhookSecret: 'kuwait-webhook-secret', token: self::KUWAIT_TOKEN);
-        $payment = $this->makePaymentRequest(['additional_data' => $this->stampedForTheMarketOf($account)]);
+        $payment = $this->aPaymentStampedWith($account);
 
         $account->forceFill(['webhook_path_token' => 'a-token-typed-later', 'status' => false])->save();
         app(GatewayAccountRegistry::class)->flush();
@@ -116,11 +115,11 @@ class InitiationSendsTheRecordedConfirmationAddressTest extends CompanyAccountsT
         $this->assertSame(route('payments.account.webhook', ['account' => self::KUWAIT_TOKEN]), $this->theAddressSent());
     }
 
-    /** And a deleted account does not turn the payment back into a platform-confirmable one on the way out either. */
-    public function test_a_deleted_account_does_not_turn_the_outgoing_address_back_into_the_platform_one(): void
+    /** And a deleted account does not turn the payment back into a platform one on the way out either: it is refused, and no address is sent. */
+    public function test_a_payment_whose_account_was_deleted_is_refused_and_sends_no_address(): void
     {
         $account = $this->anAccountFor(country: 'KW', webhookSecret: 'kuwait-webhook-secret', token: self::KUWAIT_TOKEN);
-        $payment = $this->makePaymentRequest(['additional_data' => $this->stampedForTheMarketOf($account)]);
+        $payment = $this->aPaymentStampedWith($account);
 
         PaymentGatewayAccount::query()->whereKey($account->id)->delete();
         app(GatewayAccountRegistry::class)->flush();
@@ -130,61 +129,61 @@ class InitiationSendsTheRecordedConfirmationAddressTest extends CompanyAccountsT
             'the account row is gone, which is the state that would re-derive the wrong address',
         );
 
-        app(PaymentInitiationService::class)->start(PaymentRequest::find($payment));
+        $result = app(PaymentInitiationService::class)->start(PaymentRequest::find($payment));
 
-        $this->assertSame(route('payments.account.webhook', ['account' => self::KUWAIT_TOKEN]), $this->theAddressSent());
-        $this->assertNotSame(route('myfatoorah.webhook'), $this->theAddressSent());
+        $this->assertFalse($result['ok']);
+        $this->assertSame('account_gone', $result['code']);
+        $this->assertSame([], $this->theAddressesSent(), 'no invoice was created as anybody, so neither address was sent');
     }
 
     /**
-     * A payment stamped with an account of ANOTHER gateway is told the platform address, and never that account's.
+     * A payment stamped with an account of ANOTHER gateway is refused here, and neither the platform's address nor that account's is sent.
      *
-     * An account is notified at an address of its own only at the gateway that address serves, so a payment taken through an account of any other
-     * gateway records none and this gateway's initiation sends the platform address. Without that, a payment stamped with a PAYMOB account — and
-     * Paymob is the one gateway the owner's shipped list holds, so it is the only account a shipped installation can have — would have had this
-     * gateway's invoice created with the Paymob account's address on it. That address answers 401 to every delivery of this gateway, by construction
-     * and not by configuration, so the confirmation of that payment could never arrive anywhere.
+     * The key that account holds is another provider's, and an address of its own is served only for its own gateway's deliveries. So there is no
+     * merchant of this gateway to create the invoice as, and the platform's merchant is another company's.
      */
-    public function test_a_payment_stamped_with_another_gateways_account_sends_the_platform_address(): void
+    public function test_a_payment_stamped_with_another_gateways_account_is_refused_and_sends_no_address(): void
     {
         $account = $this->anAccountFor(country: 'KW', webhookSecret: 'kuwait-webhook-secret', token: 'the-paymob-account-token', gateway: 'paymob_accept');
-        $payment = $this->makePaymentRequest(['additional_data' => $this->stampedForTheMarketOf($account, gateway: 'paymob_accept')]);
+        $payment = $this->aPaymentStampedWith($account);
 
         $this->assertSame((int) $account->id, $this->theRecordOf($payment)?->accountId, 'the payment is stamped with the other gateway account');
         $this->assertNull($this->theRecordOf($payment)?->confirmationAddress, 'which is notified at no address of its own, so none was recorded');
 
-        app(PaymentInitiationService::class)->start(PaymentRequest::find($payment));
+        $result = app(PaymentInitiationService::class)->start(PaymentRequest::find($payment));
 
-        $this->assertSame(route('myfatoorah.webhook'), $this->theAddressSent());
-        $this->assertStringNotContainsString('the-paymob-account-token', (string) $this->theAddressSent(), 'the other account address was not what the gateway was told');
+        $this->assertFalse($result['ok']);
+        $this->assertSame('account_of_another_gateway', $result['code']);
+        $this->assertSame([], $this->theAddressesSent());
     }
 
     /**
-     * The dormancy pin, asserted rather than assumed: with the gateway list config/gcc.php SHIPS, this gateway is configured from the one platform
-     * settings row, a payment of it is stamped with nothing, and the platform address is what the gateway is told.
+     * What the repository ships, asserted rather than assumed: the gateway is on the list, the switch over the accounts is off, and while it is off a
+     * payment is stamped with nothing and the platform address is what the gateway is told, whatever accounts are registered.
      *
-     * That list is Paymob alone. Until this gateway joins it — which, as the config says, is the same change that makes it read its api_key from the
-     * account — this gateway's payments are stamped with nothing whatsoever. That is one of the two halves of "no company address is sent on a shipped
-     * installation"; the other is the test above it, where a PAYMOB account IS stamped on a payment and is still notified at no address of its own.
+     * The same payment with the switch on is told the account's own address, so it is the switch that decides and not the list.
      */
-    public function test_with_the_gateway_list_the_repository_ships_a_payment_sends_the_platform_address(): void
+    public function test_with_the_gateway_list_the_repository_ships_the_switch_alone_decides_which_address_is_sent(): void
     {
-        $account = $this->anAccountFor(country: 'KW', webhookSecret: 'kuwait-webhook-secret', token: self::KUWAIT_TOKEN);
-        config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
-        app(GatewayAccountRegistry::class)->flush();
+        $account = $this->anAccountFor(country: 'SA', webhookSecret: 'saudi-webhook-secret', token: 'the-saudi-notification-token');
+        config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList, 'gcc.storefronts.payment_accounts.enabled' => false]);
+        $this->flushTheAccountRegistries();
 
-        $this->assertNotContains(GatewayConfigRepository::KEY, $this->shippedGatewayList, 'the shipped list does not cover this gateway');
+        $this->assertContains(GatewayConfigRepository::KEY, $this->shippedGatewayList, 'the shipped list covers this gateway');
 
-        $stamped = StorefrontResolver::fromConfig()
-            ->context(explicitChoice: (string) $account->storefront_country)
-            ->serve(static fn (): array => app(PaymentAccountBinding::class)->record(additionalData: ['customer_id' => 7], gateway: GatewayConfigRepository::KEY, currencyCode: 'SAR'));
+        $stamped = $this->theProductionWriterRunFor($account);
+        // MySQL keeps the keys of a JSON column in its own order, so the keys and values are compared and not their order.
+        $this->assertEquals(['customer_id' => 7, 'order_note' => null], json_decode($stamped, true), 'nothing is stamped while the switch is off');
 
-        $this->assertSame(['customer_id' => 7], $stamped, 'the production writer stamps nothing for a gateway the owner has not listed');
-
-        $payment = $this->makePaymentRequest(['additional_data' => json_encode($stamped)]);
-        app(PaymentInitiationService::class)->start(PaymentRequest::find($payment));
+        app(PaymentInitiationService::class)->start(PaymentRequest::find($this->makePaymentRequest(['additional_data' => $stamped])));
 
         $this->assertSame(route('myfatoorah.webhook'), $this->theAddressSent());
+
+        config(['gcc.storefronts.payment_accounts.enabled' => true]);
+        $this->flushTheAccountRegistries();
+        app(PaymentInitiationService::class)->start(PaymentRequest::find($this->aPaymentStampedWith($account)));
+
+        $this->assertSame(route('payments.account.webhook', ['account' => 'the-saudi-notification-token']), $this->theAddressSent());
     }
 
     /** The rest of the body is what it was: changing the notification address changed the notification address and nothing beside it. */

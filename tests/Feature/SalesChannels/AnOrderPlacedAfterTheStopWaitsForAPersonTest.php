@@ -3,6 +3,7 @@
 namespace Tests\Feature\SalesChannels;
 
 use App\Enums\SalesChannels\ChannelOrderStatus;
+use App\Enums\SalesChannels\DispatchState;
 use App\Enums\SalesChannels\FulfillmentMode;
 use App\Models\ChannelAttentionReview;
 use App\Models\ChannelOrderDispatch;
@@ -613,6 +614,54 @@ class AnOrderPlacedAfterTheStopWaitsForAPersonTest extends DispatchTestCase
 
         $this->assertSame([DispatchOutcome::BLOCKED, OrderPlacedAfterTheStop::BLOCKER], [$outcome->state, $outcome->reason]);
         $this->assertSame(0, DB::table('orders')->count());
+    }
+
+    /** @return array<string, array{Closure}> each lets the held order go on */
+    public static function waysOutOfTheHold(): array
+    {
+        return [
+            'a person lets it through' => [static fn (self $test, ExternalOrderMapping $order) => $test->assertTrue($test->release($order)['ok'])],
+            'its market sells again' => [static fn (self $test) => $test->resumeTheMarket('2026-11-11 12:00:00')],
+        ];
+    }
+
+    /** To hold an order is a decision about it and no failure of its own: it is not counted, or the last attempt would be spent on the hold. */
+    #[DataProvider('waysOutOfTheHold')]
+    public function test_an_order_held_on_its_last_attempt_is_still_carried_by_the_scheduled_run(Closure $letItGoOn): void
+    {
+        $this->dispatchesByItself();
+        $this->stopTheMarket();
+        $order = $this->ordered('trendyol', self::BOUGHT_AFTER);
+        $this->resumeTheMarket('2026-11-11 09:00:00');
+        $failedSoFar = (int) config('sales_channels.dispatch.max_attempts') - 1;
+        ChannelOrderDispatch::create([
+            'mapping_id' => $order->id, 'account_id' => $order->account_id, 'state' => DispatchState::Blocked->value,
+            'reason_code' => 'recipient_read_failed', 'attempts' => $failedSoFar,
+        ]);
+        $this->theMarketplacesAnswer(meanwhile: fn () => $this->stopTheMarket('2026-11-11 09:00:01'));
+
+        $this->artisan('channels:dispatch')->expectsOutputToContain('blocked 1')->assertSuccessful();
+
+        $row = ChannelOrderDispatch::sole();
+        $this->assertSame([OrderPlacedAfterTheStop::BLOCKER, $failedSoFar, null], [$row->reason_code, $row->attempts, $row->claim_token]);
+        $this->assertCount(1, $this->waiting());
+
+        $this->theMarketplacesAnswer();
+        $letItGoOn($this, $order);
+
+        $this->artisan('channels:dispatch')->expectsOutputToContain('materialized 1')->assertSuccessful();
+        $this->assertNotNull($order->refresh()->order_id);
+    }
+
+    public function test_any_other_refusal_found_after_the_buyer_was_read_counts_as_an_attempt(): void
+    {
+        $order = $this->ordered('trendyol', self::BOUGHT_BEFORE);
+        $this->theMarketplacesAnswer(meanwhile: fn () => self::theOrderBecomes(['status' => ChannelOrderStatus::Cancelled->value])($this, $order));
+
+        $this->dispatcher()->dispatch($order);
+
+        $row = ChannelOrderDispatch::sole();
+        $this->assertSame(['order_not_open', 1], [$row->reason_code, $row->attempts]);
     }
 
     // ---- helpers ------------------------------------------------------------------------------------------------------

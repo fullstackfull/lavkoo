@@ -173,7 +173,7 @@ class VendorTaxReportController extends Controller
      */
     private function oneNumberOf(array $figures, bool $currenciesDiffer): float|int
     {
-        return $currenciesDiffer ? $this->reportMoney->platformsOwnPartOf(figures: $figures) : $figures[0]['amount'];
+        return $currenciesDiffer ? $this->reportMoney->platformsOwnPartOf(figures: $figures) : $figures[0]['amount'] ?? 0;
     }
 
     /**

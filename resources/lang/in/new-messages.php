@@ -448,4 +448,12 @@ return [
 	'an_earlier_request_to_the_provider_has_no_answer_yet' => 'प्रदाता को भेजे गए पिछले अनुरोध का उत्तर अभी तक नहीं आया है।',
 	'this_provider_cannot_be_asked_right_now' => 'इस प्रदाता से अभी संपर्क नहीं किया जा सकता।',
 	'this_is_not_possible_for_this_payment_now' => 'इस भुगतान के लिए यह अभी संभव नहीं है।',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'जिस गेटवे खाते ने यह भुगतान लिया था वह अब मौजूद नहीं है, और कोई दूसरा खाता इस्तेमाल नहीं किया जा सकता',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'जिस गेटवे खाते ने यह भुगतान लिया था उसमें कोई API कुंजी नहीं है, और कोई दूसरा खाता इस्तेमाल नहीं किया जा सकता',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'यह भुगतान किसी दूसरे भुगतान गेटवे के खाते का है',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'इस गेटवे खाते के देश और परिवेश के लिए MyFatoorah का कोई पता सूचीबद्ध नहीं है, इसलिए इसके लिए कुछ भी नहीं भेजा जाता',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'इस मुद्रा में तीन दशमलव स्थान हैं: रिफ़ंड करने से पहले गेटवे के सटीक रिफ़ंड (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) चालू करें',
+	'this_payment_method_is_not_available_for_this_order' => 'यह भुगतान विधि इस ऑर्डर के लिए उपलब्ध नहीं है',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => ':currency की किसी राशि में दशमलव के बाद अधिकतम :decimals अंक होते हैं।',
+	'several_currencies_added_together' => 'कई मुद्राओं का जोड़',
 ];

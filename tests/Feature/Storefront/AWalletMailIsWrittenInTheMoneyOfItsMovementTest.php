@@ -18,9 +18,9 @@ use Tests\Support\BuildsLedgerTables;
  * The e-mail that tells a customer money came into the wallet names the money that came in.
  *
  * It is raised by the gateway's callback, which is served in no storefront, so 25.125 dinars paid in Kuwait were announced as `25.13SAR`. The movement the e-mail
- * is about says what it was made in, exactly as an order does, and is asked the same way. One that says nothing is announced as it always was. A market that
- * trades in its own currency keeps its wallet closed today and starts no top-up ({@see \App\Services\Storefront\StorefrontCurrency::OVERRIDDEN_SETTINGS}), so
- * the dinars are what the first of them will say.
+ * is about says what the gateway took, exactly as an order does, and is asked the same way. One that says nothing is announced as it always was, and so is the
+ * balance after it, which is one number over every market. A market that trades in its own currency keeps its wallet closed today and starts no top-up
+ * ({@see \App\Services\Storefront\StorefrontCurrency::OVERRIDDEN_SETTINGS}), so the dinars are what the first of them will say.
  */
 class AWalletMailIsWrittenInTheMoneyOfItsMovementTest extends OrderNotificationTestCase
 {
@@ -71,7 +71,7 @@ class AWalletMailIsWrittenInTheMoneyOfItsMovementTest extends OrderNotificationT
     public static function topUps(): array
     {
         $riyals = ['currency' => 'SAR', 'paid' => 100.5, 'announced' => ['100.50SAR', '0.00SAR', '100.50SAR']];
-        $dinars = ['currency' => 'KWD', 'paid' => 25.125, 'announced' => ['25.125KWD', '0.000KWD', '25.125KWD']];
+        $dinars = ['currency' => 'KWD', 'paid' => 25.125, 'announced' => ['25.125KWD', '0.000KWD', '25.13SAR']];
 
         return [
             'before there were markets' => ['converts' => false, 'country' => null] + $riyals,
@@ -80,6 +80,17 @@ class AWalletMailIsWrittenInTheMoneyOfItsMovementTest extends OrderNotificationT
             // 100.5 riyals are kept as 26.8 of the base currency: the riyal the movement names is what the gateway took, not what is kept.
             'riyals paid on a platform that converts' => ['converts' => true, 'country' => 'SA'] + $riyals,
         ];
+    }
+
+    /** The balance a customer has over every market is not in the currency of the last top-up: 100 riyals and 25.125 dinars are not 125.125 dinars. */
+    public function test_the_balance_over_every_market_is_not_announced_as_dinars(): void
+    {
+        $this->thePlatformKeepsAmounts(inABaseCurrency: false);
+        $this->switchStorefrontsOn(withTheirOwnCurrency: true);
+
+        $this->topUp(customer: $this->makeCustomer(['app_language' => 'en', 'wallet_balance' => 100]), country: 'KW', currency: 'KWD', paid: 25.125);
+
+        $this->assertSame(['25.125KWD', '0.000KWD', '125.13SAR'], $this->amountsOf(mail: $this->bodyOfTheEmailTheMailerSent()));
     }
 
     /** An operator's credit belongs to no market, whatever the markets are switched to, and is announced in the money of the platform. */

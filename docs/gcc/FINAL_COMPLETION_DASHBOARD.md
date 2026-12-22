@@ -58,9 +58,9 @@ could be believed.
 
 | the directive's list | what it holds | criteria |
 |---|---|---:|
-| **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (0) -- every one of those has now been read, and each named a ruling of the owner's | **0** |
-| **B — verification and testing** | waiting on a CI run that reads a test already written (0), and behind a switch that ships off or a migration not yet run (12) | **12** |
-| **C — owner decisions** | a decision that is the owner's (87), a human reviewer in law, accounting or translation (14) | **101** |
+| **A — remaining development** | work in one of our own three repositories (0), and the criteria whose text names no blocker of any kind (1) -- each read, and the blocked list says under `closable by code` what it still needs | **1** |
+| **B — verification and testing** | waiting on a CI run that reads a test already written (3), and behind a switch that ships off or a migration not yet run (12) | **15** |
+| **C — owner decisions** | a decision that is the owner's (83), a human reviewer in law, accounting or translation (14) | **97** |
 | **D — launch and operations** | production data or the deployed schema (29), a staging or pilot host (5), a device or an app store (7), the source of an add-on this repository does not hold (6) | **47** |
 | | **the four lists** | **160** |
 | | **total not MET** | **160** |
@@ -71,14 +71,14 @@ and that re-audit is now finished for all 160: what every axis of it found is th
 
 **List B was re-audited criterion by criterion on 2026-12-18, and it read 19.** The directive asks that a criterion not be assumed
 non-executable because an earlier report classified it so, and reading all 19 moved seven of them. Twelve say in their own words that
-a switch ships off or a migration has not run, and stay, so list B is 12. Four name an answer only the owner can give -- an
+a switch ships off or a migration has not run, and stay. List B is 15 today. Four name an answer only the owner can give -- an
 architectural key (`a:211`), a report's layout (`d:145`), what a refund owes after a rate change (`d:241`), and what counts as a large
 refund with who may be a second approver (`g:297`). One needs a second market with a shelf in a real installation (`m:757`), which is
 the deployed install. One needs a legal reading nobody has given (`m:1015`). The seventh, `d:143`, said it stays CODED because the
 per-row decimal places are "still read from the platform setting at print time", which "no run can close" -- and reading the CODE showed
 that sentence was false when it was written, and that the run the row itself cites had already run green on the three tests that
 disprove it. It was corrected and raised to MET, which is why the criteria not MET are 160 and not 186. No criterion of list B
-turned out to have code left in it, and the blocked list's `closable by code` table is empty again.
+turned out to have code left in it, and the blocked list's `closable by code` table was empty again that day.
 
 **List D was read the same way the next day, and it read 28.** One row was standing on a reason already answered: `m:979` said it
 stayed CODED on "ten undecided scopes, which no run can decide", and the register it is read from had FOUR of those the day that was
@@ -111,7 +111,7 @@ proved by reverting the service and watching three of eight cases go red. The la
 nothing at all, so there is no rate in them to take out. `d:553` was NOT real: this page said the gateway refund path still reads the one
 platform settings row, which that row had already struck out itself -- "what the row still waits on is therefore not the refund". It
 waited on a real engine and on settlement, and the engine half is retired too, by the same run 49193607120 whose `Payment tests` jobs run
-`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 12 with
+`tests/Feature/MyFatoorah` against bytes identical to `origin/main`. It stays CODED on settlement alone. So read list B as 15 with
 one row of list A inside it, and read this page as a thing that can be wrong about a row by quoting the oldest sentence the row holds.
 `e:415` named a record error this repository could fix: it said a stated test count "is false for one of two
 counts", and it was false for BOTH. Asking PHPUnit for the count of every `ClassName (N)` claim written under `docs/` found 25 stale
@@ -124,7 +124,8 @@ counting `public function test_`, because a `#[DataProvider]` method is as many 
 blocked list filed under `nothing of the kinds above` were counted here as REMAINING DEVELOPMENT, and that class says only that no
 pattern recognised the blocker -- never that there is work. Thirteen of the seventeen are not development. Nine are a question only
 the owner can answer: who owns a promotion's market (`a:234`), whether an Amazon listing gets a row per marketplace rather than one
-per account (`h:484`), whether report 10's test packages B14 to B17 and A14 are approved (`m:1193`), which branch each authorization
+per account (`h:484`), whether report 10's test packages B14 to B17 and A14 are approved (`m:1193`, decided on 2026-12-22 under the
+delegation: the one axis that was missing is written, and the packages are packages of tests and not axes), which branch each authorization
 covers (`m:1387`), whether a pull request is opened for the hotfix line so its tip can get a run at all (`m:287`), and four criterion
 restatements where the behaviour was chosen deliberately and the wording was never updated (`i:137`, `i:683`, `m:963`, `m:24`), which
 took that family in the register from five to nine. One needs the cast of `live_values` changed to `encrypted:array`, which rewrites
@@ -143,9 +144,10 @@ this repository's own CI. The row stays CODED because no machine can check the d
 **Then the seven rows of `one of the two app repositories` were read the same way, which took list A from 11 to 5.** That
 class is the other half of list A, and it says only that the criterion's sentence names an app repository -- never that the work is
 in one. Six of the seven were not. Four are an answer only the owner can give: branch protection on the apps, which is a
-repository-admin action nobody here can take (`m:376`); two verifier passes a container restart lost, neither re-runnable from here
-because the heads they ran on have moved (`m:1303`); whether "requests that leave" means the paths that START a sale, where five
-do leave and each was chosen deliberately (`i:660`); and one line to repoint once it is settled whether the seller app follows a
+repository-admin action nobody here can take (`m:376`); two verifier passes a container restart lost (`m:1303`), which this reading
+took for passes nobody could run again and which are run to the end instead, decided on 2026-12-22, because GitHub still answers for
+every head of that batch and the rows that are not MET can be read again; whether "requests that leave" means the paths that START
+a sale, where five do leave and each was chosen deliberately (`i:660`); and one line to repoint once it is settled whether the seller app follows a
 storefront theme at all, which is risk R-117 (`k:413`). One needs production's own schema: 70 of the 166 tables the code names are
 created by no migration, and the baseline dump is in no ref, so the shape cannot be built from this repository alone (`b:214`).
 One needs a device: its last clause is that nothing has run on one (`d:382`). **The seventh is real code and stays** -- `i:285`, the
@@ -153,7 +155,7 @@ vendor and seller coupon tools, which are still not given the storefront's money
 reclassification is anchored on a sentence quoted from the criterion itself and recorded in a tracker note, and each owner question
 went into the register, which is why the restatements family there is ten rows and not nine.
 
-**And the seventh was then written, the same day, which is what took list A from 5 to 0.** `i:285`'s last clause --
+**And the seventh was then written, the same day, which is what took list A from 5 to 4.** `i:285`'s last clause --
 the vendor and seller coupon tools not being given the storefront's money -- was measured before it was believed: a shop granted
 Kuwait alone, typing a minimum purchase of 10.505 dinars and a discount of 1.505, had both figures stored divided by the RIYAL's
 rate of 3.75 and the coupon stamped as the default storefront's, on BOTH seller surfaces -- so the market it was typed for would
@@ -208,7 +210,7 @@ the whole six-country body of work is written to be switched on a market at a ti
 
 | # | item | verdict | what it waits for |
 |---|---|---|---|
-| 1 | CI for all three repositories | **PARTLY MET** | the apps' secret scan reaches `main` only by a MERGE, which is forbidden; see C2 |
+| 1 | CI for all three repositories | **PARTLY MET** | the scan reads what a change adds, so the history of no repository has been swept; see C2 |
 | 2 | Security tests | **PARTLY MET** | the 222-row SEC triage still reads OPEN end to end and no row maps to a stage (C10 / M1-V1) |
 | 3 | Integration tests | **PARTLY MET** | each repository passing alone is not integration; the cross-repo run needs a host (item 6) |
 | 4 | Concurrency tests | **MET** | nothing |
@@ -243,9 +245,8 @@ One list, with the effect of each, rather than a question at the end of each tas
 ## 9. What "development complete" would mean
 
 The directive's point 9 sets the conditions, and this page exists so that nobody has to guess whether they are met. They are not
-met today. What is left, in the terms of section 3: list A is 0 criteria, of which 0 name no single blocking reason
-the classes above can carry. Those are not UNREAD, which is what this sentence said until round 25-S: round 25-P read all seventeen of that class one
-at a time and the ones that remain were kept there deliberately, each because more than one thing stands between it and MET. List B is 12.
+met today. What is left, in the terms of section 3: list A is 1 and list B is 15. In list A, criteria that name no blocker of the
+classes above: 1, and unread among them: 0. The blocked list says under `closable by code` what each one that was read still needs.
 A `DEVELOPMENT COMPLETE — LAUNCH READINESS PENDING` report is owed when lists A and B are empty and
 lists C and D are each written down in full against their owner, and not before.
 

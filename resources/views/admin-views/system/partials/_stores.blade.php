@@ -77,7 +77,7 @@
                                             <div class="d-flex align-items-center gap-2">
                                                 <i class="fi fi-sr-shopping-cart text-body-light"></i>
                                                 <h4 class="shop-sell mb-0 fw-bold text-primary">
-                                                    {{ setCurrencySymbol(amount: currencyConverter(amount: $vendor['total_earning'])) }}
+                                                    {{ $topVendorMoney[$vendor['seller_id']]->isTheStoresOwn() ? setCurrencySymbol(amount: currencyConverter(amount: $vendor['total_earning'])) : $topVendorMoney[$vendor['seller_id']]->written(amount: $vendor['total_earning']) }}
                                                 </h4>
                                             </div>
                                         </div>

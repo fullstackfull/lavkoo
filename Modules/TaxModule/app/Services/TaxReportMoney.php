@@ -48,12 +48,17 @@ final class TaxReportMoney
         return $this->currencyCodeOn($transaction) !== null ? $transaction : $transaction->order;
     }
 
-    /** The currency an order names, as `orderMoney()` prints it, or null for an order that names none. */
+    /**
+     * The currency the stored amounts of an order are in as they stand, or null for an order that names none. A record the platform does not
+     * honour, at a rate other than one or in a currency it does not have, answers null too: `orderMoney()` converts those amounts like any
+     * other stored one, so the name of a currency beside one of them would be a wrong amount.
+     */
     public function currencyNamedBy(OrderTransaction $transaction): ?string
     {
-        $record = $this->recordOf(transaction: $transaction);
-
-        return $this->currencyCodeOn($record) === null ? null : orderCurrencyCode(order: $record);
+        return $this->storefrontCurrency->withinOrderCurrency(
+            order: $this->recordOf(transaction: $transaction),
+            callback: fn (): ?string => $this->storefrontCurrency->currencyCodeInForce(),
+        );
     }
 
     /**
@@ -170,12 +175,13 @@ final class TaxReportMoney
 
     /**
      * What a figure prints in the place the one amount had: that amount while there is one, and a line for each currency while there are more.
+     * A figure no order is behind is one zero in the panel's own money.
      *
      * @param list<array{currency_code: ?string, currency_rate: float|int|string|null, amount: float|int}> $figures
      */
     public function printed(array $figures): HtmlString
     {
-        return new HtmlString(collect($figures)
+        return new HtmlString(collect($figures ?: [$this->figure(record: null, amount: 0)])
             ->map(static fn (array $figure): string => e(orderMoney(order: $figure, amount: $figure['amount'])))
             ->implode('<br>'));
     }
@@ -215,7 +221,8 @@ final class TaxReportMoney
 
     /**
      * The rows summed: once in all on the default reading and once per currency on the other, the codes in order and the rows that name none
-     * last.
+     * last. No rows are no currency there, and not a zero in the panel's: that zero would stand under every total it is added to as if
+     * something had been sold in riyals.
      *
      * @param Collection<int, mixed> $rows
      * @param Closure(mixed): (object|array<string, mixed>|null) $recordOf the record that names a row's money
@@ -224,7 +231,7 @@ final class TaxReportMoney
      */
     private function figuresOf(Collection $rows, string|Closure $column, Closure $recordOf): array
     {
-        if ($rows->isEmpty() || !$this->aFigurePerCurrency()) {
+        if (!$this->aFigurePerCurrency()) {
             return [$this->figure(record: null, amount: $rows->sum($column))];
         }
 

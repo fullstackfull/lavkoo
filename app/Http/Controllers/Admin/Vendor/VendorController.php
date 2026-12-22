@@ -15,6 +15,7 @@ use App\Services\AuditLogger;
 use App\Services\DeliveryCountryCodeService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\VendorLedger;
+use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\OrderEditService;
 use App\Services\OrderService;
 use App\Traits\OrderEditManager;
@@ -99,6 +100,7 @@ class VendorController extends BaseController
         private readonly OrderEditHistoryRepositoryInterface      $orderEditHistoryRepo,
         private readonly SensitiveAdminAction                     $sensitive,
         private readonly AuditLogger                              $audit,
+        private readonly WhatABalanceIsCountedIn                  $countedIn,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -517,6 +519,7 @@ class VendorController extends BaseController
 
         return view('admin-views.vendor.view', [
             'seller' => $seller,
+            'walletMoney' => $this->countedIn->theWalletOfTheShop(sellerId: $seller['id']),
             'productWiseTax' => $productWiseTax,
             'current_date' => date('Y-m-d'),
         ]);
@@ -709,7 +712,8 @@ class VendorController extends BaseController
         if ($withdrawRequest) {
             $withdrawalMethod = is_array($withdrawRequest['withdrawal_method_fields']) ? $withdrawRequest['withdrawal_method_fields'] : json_decode($withdrawRequest['withdrawal_method_fields']);
             $direction = session('direction');
-            return view('admin-views.vendor.withdraw-view', compact('withdrawRequest', 'withdrawalMethod', 'direction'));
+            $requestMoney = $this->countedIn->theRequests(requests: [$withdrawRequest]);
+            return view('admin-views.vendor.withdraw-view', compact('withdrawRequest', 'withdrawalMethod', 'direction', 'requestMoney'));
         }
         ToastMagic::error(translate('withdraw_request_not_found'));
         return back();
@@ -725,7 +729,10 @@ class VendorController extends BaseController
             relations: ['seller','seller.shop'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        return view('admin-views.vendor.withdraw', compact('withdrawRequests'));
+        return view('admin-views.vendor.withdraw', [
+            'withdrawRequests' => $withdrawRequests,
+            'requestMoney' => $this->countedIn->theRequests(requests: $withdrawRequests),
+        ]);
     }
 
     public function exportWithdrawList(Request $request): BinaryFileResponse
@@ -738,12 +745,13 @@ class VendorController extends BaseController
             dataLimit: 'all'
         );
 
-        $withdrawRequests->map(function ($query) {
+        $requestMoney = $this->countedIn->theRequests(requests: $withdrawRequests);
+        $withdrawRequests->map(function ($query) use ($requestMoney) {
             $query->shop_name = isset($query->seller) ? $query->seller->shop->name : '';
             $query->shop_phone = isset($query->seller) ? $query->seller->shop->contact : '';
             $query->shop_address = isset($query->seller) ? $query->seller->shop->address : '';
             $query->shop_email = isset($query->seller) ? $query->seller->email : '';
-            $query->withdrawal_amount = setCurrencySymbol(amount: usdToDefaultCurrency(amount: $query->amount), currencyCode: getCurrencyCode(type: 'default'));
+            $query->withdrawal_amount = $requestMoney[$query->id]->written(amount: $query->amount);
             $query->status = $query->approved == 0 ? 'Pending' : ($query->approved == 1 ? 'Approved' : 'Denied');
             $query->note = $query->transaction_note;
             $query->withdraw_method_name = isset($query->withdraw_method) ? $query->withdraw_method->method_name : '';
@@ -762,6 +770,7 @@ class VendorController extends BaseController
         return Excel::download(new VendorWithdrawRequest([
             'data-from' => 'admin',
             'withdraw_request' => $withdrawRequests,
+            'requestMoney' => $requestMoney,
             'filter' => session('withdraw_status_filter'),
             'pending' => $pending,
             'approved' => $approved,
@@ -812,10 +821,14 @@ class VendorController extends BaseController
             if ($request['approved'] == 1) {
                 // A legacy withdraw names no order, so it carries the company of the ledger rows it is mirrored against, and none
                 // while they name more than one. Read before the payout row is written, and inside this transaction, so the company
-                // the entry is filed under is the one the seller's own rows agreed on when the money moved. The currency is theirs for the same
-                // reason: an account of dinars paid out in riyals held two currencies from then on, and its statement added up no more.
+                // the entry is filed under is the one the seller's own rows agreed on when the money moved.
                 $company = $ledger->companyOfSeller(sellerId: $withdraw['seller_id']);
-                $currency = $ledger->currencyOfSeller(sellerId: $withdraw['seller_id']);
+
+                // The currency is the request's own, as its page says it: what was asked for in dinars is paid in dinars, also when the shop has sold in
+                // Riyadh since. Where a request can name none, it is the one the seller's rows agree on: an account of dinars paid out in riyals held two
+                // currencies from then on, and its statement added up no more.
+                $currency = $this->countedIn->theRequests(requests: [$pendingRequest])[$pendingRequest['id']]->currencyCode()
+                    ?? $ledger->currencyOfSeller(sellerId: $withdraw['seller_id']);
 
                 $wallet->withdrawn += $pendingRequest['amount'];
                 $wallet->pending_withdraw -= $pendingRequest['amount'];
@@ -824,8 +837,8 @@ class VendorController extends BaseController
                 // Consolidation bridge: mirror the legacy payout into the vendor ledger so the ledger is the
                 // single record of ALL money that has left, and its withdrawable() accounts for legacy
                 // withdrawals too — closing the double-withdraw gap between the two channels. The legacy
-                // amount is stored in USD; the ledger is in base currency, so convert, unless the account
-                // is in a currency of its own, whose amounts are stored as they are. Idempotent on the
+                // amount is stored in the store's own unit; the ledger is in base currency, so convert, unless the
+                // request is in a currency of its own, whose amounts are stored as they are. Idempotent on the
                 // withdraw-request id (VendorLedger::record dedupes on entry+reference). This can only lower
                 // ledger withdrawable, never raise it, so it can never enable an over-payment.
                 $ledger->record(

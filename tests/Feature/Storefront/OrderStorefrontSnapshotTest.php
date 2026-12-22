@@ -361,6 +361,10 @@ class OrderStorefrontSnapshotTest extends TestCase
             // of the settlement row itself. It stopped naming the column at 67c9da8c, which collapsed its forty inline lines into the one
             // row builder its own SCREEN already asked -- `TransactionReportService`, listed below, which reads the rate for it now. The
             // entry came out because this test failed on it: the list is only a guarantee while a name that leaves it fails here too.
+            // d:144: a line's share of a coupon and an edit of an order carry a currency_rate of their OWN, copied from the order by the snapshot.
+            // Both name the column in a docblock. Neither reads or writes orders.currency_rate.
+            'app/Models/OrderDetailsRewards.php',
+            'app/Models/OrderEditHistory.php',
             // Reads the order's rate to decide whether the row's stored amount can be shown in the order's own currency; writes nothing.
             'app/Models/RefundTransaction.php',
             // CARRIES the rate of each per-currency block of the two EXPENSE summary documents on to the view, as the block's pseudo-order --
@@ -397,6 +401,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // proving that by comparing the sum of order_amount before and after. Those four properties are why a backfill does not make the
             // record stop meaning what it says -- it fills rows that said nothing, and says so where it cannot know.
             'app/Services/Checkout/OrderCurrencyBackfill.php',
+            // READS it off the settled sales behind a wallet, as every document reads it: a rate other than one says nothing that is honoured,
+            // so the sale counts as the store's own money. Decides only which currency a balance is labelled with (d:144). Writes nothing.
+            'app/Services/Money/WhatABalanceIsCountedIn.php',
             // READS it to decide whether a stored amount may be counted as money of the recorded currency: an amount is priced only while the
             // rate is one, and any other rate is counted UNPRICED rather than re-scaled by a conversion rule nobody has approved.
             'app/Services/PlatformAdmin/PlatformMarketFigures.php',
@@ -433,14 +440,13 @@ class OrderStorefrontSnapshotTest extends TestCase
             // NAMES it as the key of the pair the money helpers read: a movement of a wallet records its currency and no rate, so it is handed over at the
             // rate of one, or at none where the movement names no currency. Reads no column of that name and writes none.
             'app/Services/Wallet/WalletRowMoney.php',
-            // NAMES it for the same pair, for the money of a seller's account, which is kept in the currency it was earned in: a rate of one, in an array
-            // that lives as long as one printed figure. Reads no column of that name and writes none.
-            'app/Utils/currency.php',
             // The migration that adds this column.
             'database/migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php',
             // D1-06 and D1-10: declare a currency_rate of their own on the four money-row tables and the two refund tables. Neither names orders.
             'database/migrations/2026_11_27_100000_add_order_currency_to_order_money_rows.php',
             'database/migrations/2026_12_03_100000_add_order_money_to_refund_tables.php',
+            // d:144: declares a currency_rate of its own on the rest of the tables that hold an order's money. It does not name orders.
+            'database/migrations/2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php',
             // A WRITER of INVENTED rows only: the six-market staging seeder sets the rate to one on the orders it makes up, and refuses to run
             // outside staging, testing and local as the first statement of run(). No order of a real shop passes through it.
             'database/seeders/GccStagingSeeder.php',

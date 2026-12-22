@@ -2,10 +2,12 @@
 
 use App\Models\Currency;
 use App\Services\Loyalty\WhatAPointIsWorth;
+use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Wallet\WalletRowMoney;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\Cache;
 
 if (!function_exists('getActiveCurrencies')) {
@@ -33,14 +35,14 @@ if (!function_exists('loadCurrency')) {
         $currentCurrencyInfo = session('system_default_currency_info');
         if (!session()->has('system_default_currency_info') || $defaultCurrency != $currentCurrencyInfo['id']) {
             $id = getWebConfig(name: 'system_default_currency');
-            $currency = Currency::find($id);
+            $currency = app(CurrenciesReadForAMarket::class)->ofId(id: $id);
             session()->put('system_default_currency_info', $currency);
             session()->put('currency_code', $currency->code);
             session()->put('currency_symbol', $currency->symbol);
             session()->put('currency_exchange_rate', $currency->exchange_rate);
             session()->forget('usd');
             session()->forget('default');
-            $usd = exchangeRate(USD);
+            $usd = app(CurrenciesReadForAMarket::class)->rateOf(currencyCode: USD);
             session()->put('usd', $usd);
         }
     }
@@ -99,14 +101,14 @@ if (!function_exists('usdAmountInDefaultCurrency')) {
         } else {
             // The same display shape as currencyConverter() above, and the session keeps whatever it is given, so the shape the
             // key `default` is written in does not change: `usd_to_currency()` reads the same two keys.
-            $default = Currency::find(getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
+            $default = app(CurrenciesReadForAMarket::class)->ofId(id: getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             session()->put('default', $default);
         }
 
         if (session()->has('usd')) {
             $usd = session('usd');
         } else {
-            $usd = exchangeRate(USD);
+            $usd = app(CurrenciesReadForAMarket::class)->rateOf(currencyCode: USD);
             session()->put('usd', $usd);
         }
 
@@ -372,7 +374,7 @@ if (!function_exists('getCurrencyCode')) {
                 $currencyCode = session('system_default_currency_info')->code;
             } else {
                 $currencyId = getWebConfig('system_default_currency');
-                $currencyCode = Currency::where('id', $currencyId)->first()->code;
+                $currencyCode = app(CurrenciesReadForAMarket::class)->ofId(id: $currencyId)->code;
             }
         }
         return $currencyCode;
@@ -394,6 +396,22 @@ if (!function_exists('orderMoney')) {
         return app(StorefrontCurrency::class)->withinOrderCurrency(
             order: $order,
             callback: fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode()),
+        );
+    }
+}
+
+if (!function_exists('webOrderMoney')) {
+    /**
+     * `orderMoney()` where a page of the website or an e-mail would have asked `webCurrencyConverter()`: an amount whose record names no currency is written by that
+     * same helper, exactly as it was.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function webOrderMoney(object|array|null $order, string|int|float|null $amount = 0): string
+    {
+        return app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): string => (string) webCurrencyConverter(amount: $amount),
         );
     }
 }
@@ -459,16 +477,31 @@ if (!function_exists('orderCurrencyCode')) {
 
 if (!function_exists('walletMoney')) {
     /**
-     * One amount of one movement of a customer's wallet, written in the money that movement was made in.
+     * The credit or the debit of one movement of a customer's wallet, written in the money that movement was made in.
      *
-     * `orderMoney()` for a row of `wallet_transactions`, for a document that lists the movements of more than one market at once: the row says which currency its
-     * amounts are in ({@see WalletRowMoney}), and one that says nothing prints exactly what it printed before.
+     * `orderMoney()` for a row of `wallet_transactions`, for a document that lists the movements of more than one market at once. {@see WalletRowMoney} knows
+     * whether the currency the row names is the one its amount is counted in; an amount that is not prints exactly what it printed before.
      *
      * @param object|array<string, mixed>|null $movement
      */
     function walletMoney(object|array|null $movement, string|int|float|null $amount = 0): string
     {
         return orderMoney(order: WalletRowMoney::of($movement), amount: $amount);
+    }
+}
+
+if (!function_exists('walletBalanceMoney')) {
+    /**
+     * The balance one movement of a customer's wallet leaves, or a bonus the platform adds to it, written in the money that balance is kept in.
+     *
+     * Not `walletMoney()`: 100 riyals and a refund of 5.505 dinars are one balance of 105.505 until the market keeps a balance of its own, and the row of the refund
+     * would name all of it dinars ({@see WalletRowMoney::ofTheBalance()}).
+     *
+     * @param object|array<string, mixed>|null $movement
+     */
+    function walletBalanceMoney(object|array|null $movement, string|int|float|null $amount = 0): string
+    {
+        return orderMoney(order: WalletRowMoney::ofTheBalance($movement), amount: $amount);
     }
 }
 
@@ -564,7 +597,7 @@ if (!function_exists('withinTheCurrencyOf')) {
 
         return $code === '' || $code === getCurrencyCode()
             ? $callback()
-            : app(StorefrontCurrency::class)->withinOrderCurrency(order: ['currency_code' => $code, 'currency_rate' => 1], callback: $callback);
+            : app(StorefrontCurrency::class)->withinCurrency(currencyCode: $code, callback: $callback);
     }
 }
 
@@ -847,14 +880,14 @@ if (!function_exists('defaultCurrencyRate')) {
             $default = session('default');
         } else {
             // The third and last copy of this read, same display shape, same session keys.
-            $default = Currency::find(getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
+            $default = app(CurrenciesReadForAMarket::class)->ofId(id: getWebConfig('system_default_currency'))?->exchange_rate ?? 1;
             session()->put('default', $default);
         }
 
         if (session()->has('usd')) {
             $usd = session('usd');
         } else {
-            $usd = exchangeRate(USD);
+            $usd = app(CurrenciesReadForAMarket::class)->rateOf(currencyCode: USD);
             session()->put('usd', $usd);
         }
 
@@ -888,6 +921,14 @@ if (!function_exists('defaultCurrencyDecimalPoints')) {
     function defaultCurrencyDecimalPoints(): int
     {
         return (int) (getWebConfig('decimal_point_settings') ?? 2);
+    }
+}
+
+if (!function_exists('smallestUnitOf')) {
+    /** The smallest sum of money a currency has, which nothing charged in it can be less than: "0.01" of a riyal, "0.001" of a dinar. */
+    function smallestUnitOf(string $currencyCode): string
+    {
+        return (string) BigDecimal::ofUnscaledValue(1, app(StorefrontCurrency::class)->decimalsOf($currencyCode));
     }
 }
 

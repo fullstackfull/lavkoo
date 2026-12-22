@@ -230,6 +230,7 @@ class PaytabsSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->theTransactionIs($this->aTransaction(about: $payment, letter: $letter));
 
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
+        $this->assertLeftOpen($payment, said: $letter);
         $this->theServerNotifies($payment)->assertStatus(503);
 
         $this->assertNothingHappenedTo($payment);
@@ -273,6 +274,7 @@ class PaytabsSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
+        $this->assertLeftOpen($payment, said: 'A', saysTaken: true);
     }
 
     /** The type is read to tell a refund from a sale, and an answer that leaves it out has said nothing of a refund. */
@@ -297,6 +299,7 @@ class PaytabsSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->theServerNotifies($payment);
 
         $this->assertNothingHappenedTo($payment);
+        $this->assertLeftOpen($payment, said: 'A');
     }
 
     /** @return array<string, array{array<string, string>, bool}> what was charged for a cart of 100.00 riyals, and whether that pays for it */

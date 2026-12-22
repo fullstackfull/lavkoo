@@ -1,0 +1,401 @@
+{
+  "written": "2026-12-22",
+  "why": "OPEN_QUESTIONS.md listed the 29 P0 entries of the gap register beside the pull request that names each id, and the column read \"none names it\" 29 times: the ledger holds requirement ids and no R- id, so the question the register is asked -- what closed this, and what is still open -- was answered nowhere. This file answers it, entry by entry. It is a judgement about subject matter: which acceptance criteria of the tracker are the handling an entry asks for.",
+  "how_to_read_it": "`criteria`: the acceptance criteria this entry stands or falls with, each named by its axis and the words it opens with, because a line number moves and the words do not. No mark is written here. `build_open_questions_register.php` finds the line, reads the mark the tracker gives it today, and works the state out: a criterion that is MET is what closed the entry, one that is CODED or MISSING is what stays open. `pull_requests`: the numbers of `lavkoo` (or `lavkooapp#n`, `lavkooappseller#n`) that carried the work. `documents_that_close`: a dated record that closes a part no criterion covers. `open_besides`: what stays open and no criterion asks for, each with the line that says so or the question it waits on. An entry with nothing that closes it is OPEN, one with nothing left open is CLOSED, any other is PART.",
+  "how_it_is_kept_honest": "The tool refuses to write the register when a criterion's words open no line of its axis or more than one, when quoted words are not on exactly one line of the document they name, when a pull request is not a row of PR_LEDGER.md that carries one of the entry's own requirement cards (or, for an app, is not cited on one of its criteria), when a question an entry waits on has been answered, and when the 29 ids of this file are not the 29 the gap register grades P0. tests/Unit/Ci/OpenQuestionsRegisterIsCurrentTest reads the tracker a second time, on its own, and holds every row to it.",
+  "what_it_does_not_say": "CLOSED is about the entry as the register of 2026-11-12 states it, in the code of this repository and of the two apps. Every switch behind it ships off, and nothing here says that a market may open, that a legal text is sufficient or that a security finding is safe. The three security entries name ids and no detail, as the register itself does.",
+  "entries": {
+    "R-001": {
+      "criteria": [
+        {"axis": "m", "opens": "Saudi behaviour is proven on a structure-only copy of the real Saudi schema"},
+        {"axis": "m", "opens": "Migrations are rehearsed on a structure-only snapshot of the real Saudi schema and fail closed when it differs"}
+      ],
+      "open_besides": [
+        {"what": "the file itself: a structure-only copy of the real Saudi schema, and where it is kept", "question": "Q-26"}
+      ]
+    },
+    "R-002": {
+      "criteria": [],
+      "open_besides": [
+        {
+          "what": "one read-only look at the server: whether the folder is there and whether the add-on is published",
+          "document": "docs/gcc/tracker/coverage-gaps.md",
+          "words": "the Modules/Gateways add-on on the server"
+        },
+        {"what": "the same look, asked of the owner with the other running settings", "question": "Q-29"}
+      ]
+    },
+    "R-003": {
+      "criteria": [
+        {"axis": "a", "opens": "An order records its storefront, legal entity and currency at sale"},
+        {"axis": "d", "opens": "Orders, order lines and money rows store the currency code in force at placement"},
+        {"axis": "d", "opens": "Existing Saudi orders read as SAR after a reconciled backfill with no change of amounts"},
+        {"axis": "d", "opens": "A refund request or transaction stores the currency and the selling company of the original payment"},
+        {"axis": "e", "opens": "A seller ledger entry records its currency, is never edited and a repeated event is recorded once"},
+        {"axis": "d", "opens": "The unit of the stored amounts is explicit and equals the order currency"},
+        {"axis": "e", "opens": "Each row carries storefront, legal entity and currency"}
+      ],
+      "pull_requests": ["87", "90", "153", "154"]
+    },
+    "R-004": {
+      "criteria": [
+        {"axis": "a", "opens": "Order is explicit choice, then header, then path prefix, then default"},
+        {"axis": "a", "opens": "Storefront-facing API v1 routes bind the storefront context and the list route does not"},
+        {"axis": "a", "opens": "Web storefront routes bind the storefront context through the web route group"},
+        {"axis": "a", "opens": "Webhook, callback and platform-API paths are classified deliberately and never narrowed to the default storefront by accident"},
+        {"axis": "a", "opens": "Console and queue code sees every country's rows and writes its own cache key, never the Saudi one"},
+        {"axis": "a", "opens": "A queued job or listener that renders per-market output carries its storefront or derives it from its entity"},
+        {"axis": "a", "opens": "Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order"}
+      ],
+      "pull_requests": ["8", "28", "37", "83"]
+    },
+    "R-005": {
+      "criteria": [
+        {"axis": "g", "opens": "The master admin is never restricted; an employee with no row is unrestricted; rows restrict to configured countries; an unknown, damaged or removed value grants nothing and never widens"},
+        {"axis": "g", "opens": "A restricted employee's lists, counters, pickers, filters and exports of products hold only their countries' products, also for a search ending in OR and a forged country filter"},
+        {"axis": "g", "opens": "Order lists, counters, details, neighbours and exports hold only orders with a line and every line in the employee's countries; a mixed order needs all its countries; no line, a deleted product or a product without a country is hidden"},
+        {"axis": "g", "opens": "Each covered dashboard and report screen of a restricted employee returns the figures an unrestricted request gives over a shop holding only their orders; no statement over an order table lacks the narrowing condition"},
+        {"axis": "g", "opens": "The customer screen lists only the orders of the employee's countries and counts only their refund requests; its order export holds only those"},
+        {"axis": "g", "opens": "Every admin controller that reads products or orders is classified as scoped, not needed or out with a slice and a reason; an unlisted new one fails the build"},
+        {"axis": "g", "opens": "Exports of reviews, employees, wallet and loyalty reports, marketplace, channel and cost screens hold only the employee's countries"},
+        {"axis": "g", "opens": "A scan of the route table fails for an export route that is neither scoped nor listed"},
+        {"axis": "g", "opens": "The same employee holds module permissions per country (role A in KW, role B in SA) and each request uses the one of the data it touches"},
+        {"axis": "g", "opens": "An employee is scoped by legal entity as well as by country and a request outside the entity is refused"},
+        {"axis": "a", "opens": "A seller's customer search returns only customers they may serve"}
+      ],
+      "pull_requests": ["74", "77", "82"]
+    },
+    "R-006": {
+      "criteria": [
+        {"axis": "a", "opens": "A product belongs to exactly one country"},
+        {"axis": "b", "opens": "With storefronts on, the AE storefront lists only AE products and the SA storefront only SA ones"},
+        {"axis": "b", "opens": "A test fails when a customer-facing product read bypasses the storefront narrowing"},
+        {"axis": "b", "opens": "Every search entry returns only the storefront's own country's products"},
+        {"axis": "b", "opens": "Auction module products belong to one country or are hidden outside the default storefront"}
+      ],
+      "pull_requests": ["47", "48"]
+    },
+    "R-007": {
+      "criteria": [
+        {"axis": "a", "opens": "Cart rows derive their market from the product and show only in their storefront"},
+        {"axis": "d", "opens": "Adding another country's product to a cart is refused with Product_is_unavailable and leaves the cart empty"},
+        {"axis": "d", "opens": "Each order stores its selling entity id and an identity snapshot at placement"},
+        {"axis": "d", "opens": "seller_id, seller_is and shop_id keep their legacy meaning on carts, orders and ledgers (in-house is seller 1, admin)"},
+        {"axis": "d", "opens": "An order carries storefront and entity keys that are separate from seller_id"},
+        {"axis": "d", "opens": "Each sub-order carries its own storefront and selling company"},
+        {"axis": "e", "opens": "The platform's own wallet is kept per legal entity and currency"},
+        {"axis": "d", "opens": "Checked rows spanning two countries or companies are refused at order time, with the switch off or an unbound request"}
+      ],
+      "pull_requests": ["48", "90"]
+    },
+    "R-008": {
+      "criteria": [
+        {"axis": "e", "opens": "A KWD top-up or credit on storefront KW leaves the same customer's SAR wallet balance and ledger unchanged"},
+        {"axis": "e", "opens": "A wallet checkout on a switched-over storefront is refused when only another market's wallet holds money"},
+        {"axis": "e", "opens": "A debit tagged storefront AE cannot reduce a KW account"},
+        {"axis": "e", "opens": "The expand migration adds only nullable columns and empty tables, changes no existing row, runs twice and rolls back"},
+        {"axis": "e", "opens": "The Saudi backfill gives each customer an account equal to users.wallet_balance and loyalty_point, and E-06 then reports zero unexplained"},
+        {"axis": "e", "opens": "In shadow mode every write updates the old column and the account in one transaction and compares them"},
+        {"axis": "e", "opens": "A gateway top-up of legal entity X credits only entity X's wallet"},
+        {"axis": "e", "opens": "Points earned on a KW order leave the SA points balance unchanged"},
+        {"axis": "e", "opens": "Converting KW points credits only the KW wallet at the KW exchange rate"},
+        {"axis": "m", "opens": "Wallet, loyalty, order and payment totals reconcile to the ledger with zero unexplained difference"}
+      ]
+    },
+    "R-009": {
+      "criteria": [
+        {"axis": "e", "opens": "A source-scan test fails when code assigns wallet_balance or loyalty_point outside the single writer"},
+        {"axis": "e", "opens": "A wallet balance change and its ledger row commit or roll back together (all four writers)"},
+        {"axis": "e", "opens": "Ten simultaneous debits or credits through each of the four wallet writers leave the exact balance with one ledger row each"},
+        {"axis": "e", "opens": "Ten simultaneous point credits reach the balance, and four simultaneous conversions of 60 of 100 points succeed once"},
+        {"axis": "e", "opens": "A wallet checkout whose debit is refused takes nothing (no order, no order line, stock unchanged, no ledger row); two simultaneous checkouts of 60 from 100 place one order"}
+      ],
+      "pull_requests": ["9", "10", "12", "145"]
+    },
+    "R-010": {
+      "criteria": [
+        {"axis": "e", "opens": "A seller ledger entry records its currency, is never edited and a repeated event is recorded once"},
+        {"axis": "e", "opens": "A settlement never nets entries of different currencies"},
+        {"axis": "e", "opens": "The platform's own wallet is kept per legal entity and currency"},
+        {"axis": "e", "opens": "A platform summary reports sales and settlements per entity and currency and never across currencies"},
+        {"axis": "e", "opens": "A ledger chain and a settlement are keyed by seller, legal entity and currency"}
+      ],
+      "pull_requests": ["135"]
+    },
+    "R-011": {
+      "criteria": [
+        {"axis": "d", "opens": "Cart and order totals are in the storefront's own currency, not the session default or USD base"},
+        {"axis": "d", "opens": "A payment that starts on a storefront is quoted in that storefront's currency"},
+        {"axis": "d", "opens": "A gateway that does not support the storefront's currency is REFUSED, not quietly given another currency"},
+        {"axis": "a", "opens": "A coupon or currency chosen in one storefront does not apply when the visitor moves to another"},
+        {"axis": "d", "opens": "No payment path falls back to USD or to the first active currency"},
+        {"axis": "d", "opens": "Amounts and fixed decimals follow the storefront's currency through the whole payment"}
+      ],
+      "pull_requests": ["87"]
+    },
+    "R-012": {
+      "criteria": [
+        {"axis": "j", "opens": "A KW, BH or OM price prints with three decimals and its own currency symbol"},
+        {"axis": "j", "opens": "No FX: no currency selector and no exchange-rate multiplication while storefronts are on"},
+        {"axis": "j", "opens": "Cart, checkout, order, wallet and coupon amounts all use one formatter"},
+        {"axis": "j", "opens": "SA, AE and QA prices print with two decimals and their own symbol"},
+        {"axis": "b", "opens": "The customer app shows the chosen storefront's currency with that currency's decimals"}
+      ],
+      "pull_requests": ["lavkooapp#19"]
+    },
+    "R-013": {
+      "criteria": [
+        {"axis": "a", "opens": "Each listed order names its market, currency and selling company"},
+        {"axis": "j", "opens": "Each order and its totals print in the order's own currency with its storefront shown"},
+        {"axis": "k", "opens": "Money on a market's screens uses that market's symbol, position and decimals (3 for KWD, BHD, OMR)"},
+        {"axis": "k", "opens": "Inputs that send money (payout, bulk price, POS discount) accept and send the market's decimals"},
+        {"axis": "k", "opens": "Seller config (currency, decimals, country code) is answered per market while old apps still receive the Saudi default"},
+        {"axis": "b", "opens": "The customer app shows the chosen storefront's currency with that currency's decimals"}
+      ],
+      "pull_requests": ["126", "lavkooappseller#12"],
+      "open_besides": [
+        {
+          "what": "a figure a seller types is still read in the platform's default currency, because the seller APIs are bound to no storefront",
+          "document": "docs/gcc/GCC-05-STOREFRONT-CURRENCY.md",
+          "words": "a process that serves no storefront (a panel, a queue, the console, the seller APIs)"
+        }
+      ]
+    },
+    "R-014": {
+      "criteria": [
+        {"axis": "d", "opens": "The computation returns exactly the amount paid across the refunds of an order, after a rate change and for a three-decimal currency"},
+        {"axis": "b", "opens": "On the KW storefront a Kuwaiti product shows its price in KWD (symbol, rate, three decimals) on web and API"},
+        {"axis": "d", "opens": "KWD, BHD and OMR amounts keep three decimals through order, wallet and commission"},
+        {"axis": "d", "opens": "Amounts are stored and compared in each currency's minor unit (three decimals for KWD, BHD, OMR)"},
+        {"axis": "d", "opens": "Amounts and fixed decimals follow the storefront's currency through the whole payment"}
+      ],
+      "pull_requests": ["103"]
+    },
+    "R-015": {
+      "criteria": [
+        {"axis": "d", "opens": "A Kuwait payment starts against the Kuwait account's credentials and never the Saudi account's"},
+        {"axis": "d", "opens": "The existing Saudi row works unchanged as the SA account with no data change"},
+        {"axis": "d", "opens": "A storefront has at most one live account per gateway and environment (unique key)"},
+        {"axis": "d", "opens": "Every gateway's credentials are encrypted per company account and environment, and test and live values can differ"},
+        {"axis": "d", "opens": "A payment names its selling company and gateway account"},
+        {"axis": "d", "opens": "An attempt keeps its account after the account is edited or disabled; verification, settlement and refund use that account"}
+      ],
+      "pull_requests": ["152"],
+      "open_besides": [
+        {
+          "what": "two gateways of the platform are wired to an account per company from their start to their end, Paymob and MyFatoorah",
+          "document": "config/gcc.php",
+          "words": "'gateways' => ['paymob_accept', 'fatoorah'],"
+        }
+      ]
+    },
+    "R-016": {
+      "criteria": [
+        {"axis": "d", "opens": "A refund goes back through the merchant account and company that took the payment"},
+        {"axis": "d", "opens": "A webhook signed with company A's secret is refused for company B's payment"},
+        {"axis": "d", "opens": "Each account shows its own webhook URL and secret status in the admin screen"},
+        {"axis": "d", "opens": "Webhook dedupe keys are unique per account"}
+      ],
+      "pull_requests": ["152"],
+      "open_besides": [
+        {
+          "what": "a production host is listed for the Saudi account alone; a company of another country gives its own",
+          "document": "config/myfatoorah.php",
+          "words": "country, so it is listed for all six. For production only Saudi Arabia is listed: the provider serves"
+        }
+      ]
+    },
+    "R-017": {
+      "criteria": [
+        {"axis": "i", "opens": "A row carries country, type, locale, version, status, approver, approval time, effective time and revocation time, and both migrations apply additively on SQLite, MySQL 8 and MariaDB 11.4.2"},
+        {"axis": "i", "opens": "Several versions of one text coexist; the newest effective one is current and older rows stay as history"},
+        {"axis": "i", "opens": "Only the newest effective text of each type and locale counts; superseded, draft, scheduled, archived and not-yet-effective texts never count"},
+        {"axis": "i", "opens": "Copying a template creates a draft row with the template hash and never publishes it"},
+        {"axis": "i", "opens": "An admin writes a draft, a different admin approves, sets the effective date and can revoke; each step is permission-gated and audited"},
+        {"axis": "i", "opens": "The web legal page of storefront KW shows KW's current effective text in the visitor's locale"},
+        {"axis": "i", "opens": "GET /api/v1/business-pages returns the storefront's texts to the apps"},
+        {"axis": "i", "opens": "A storefront with no text in a locale shows no other country's text"},
+        {"axis": "i", "opens": "The Saudi baseline pages exist as SA version 1 with their dates"},
+        {"axis": "i", "opens": "Each non-default country has a recorded independent legal review (reviewer, reference, date)"}
+      ],
+      "pull_requests": ["38", "105", "110", "114", "115"]
+    },
+    "R-018": {
+      "criteria": [
+        {"axis": "d", "opens": "The invoice prints the order's frozen entity identity and tax number, and an order with no record prints what it printed before"},
+        {"axis": "d", "opens": "The invoice prints the currency the order was sold in"},
+        {"axis": "d", "opens": "The selling company's tax registration is frozen on the order"},
+        {"axis": "d", "opens": "The invoice is numbered per entity, with Saudi order numbers unchanged"}
+      ],
+      "pull_requests": ["90"],
+      "open_besides": [
+        {"what": "a credit note for a refund: no criterion asks for one, and what each company must issue is a tax question", "question": "Q-11"}
+      ]
+    },
+    "R-019": {
+      "criteria": [
+        {"axis": "d", "opens": "The tax setup is chosen by the storefront's country, and a storefront with none is never taxed with the platform's Saudi setup"},
+        {"axis": "d", "opens": "A storefront cannot sell before its tax setup is approved or a documented decision that it charges no tax is recorded"},
+        {"axis": "d", "opens": "The included tax amount of a tax-included order is recorded"},
+        {"axis": "h", "opens": "Checkout tax follows the selling entity's setup chosen by country, not one global default"},
+        {"axis": "h", "opens": "Tax and duty lines (rate, basis, payer) are stored on the order and printed on the invoice"},
+        {"axis": "h", "opens": "A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment"}
+      ],
+      "pull_requests": ["99"]
+    },
+    "R-020": {
+      "criteria": [
+        {"axis": "g", "opens": "Each covered dashboard and report screen of a restricted employee returns the figures an unrestricted request gives over a shop holding only their orders; no statement over an order table lacks the narrowing condition"},
+        {"axis": "g", "opens": "The tax reports and the one raw sum over the order table are narrowed by the same rule"},
+        {"axis": "g", "opens": "The report exports"},
+        {"axis": "a", "opens": "The dashboard, the reports, the exports and the header search of a scoped admin cover only that admin's countries"},
+        {"axis": "e", "opens": "A platform summary reports sales and settlements per entity and currency and never across currencies"},
+        {"axis": "l", "opens": "No amount of money appears in any platform answer and no two currencies are ever added"},
+        {"axis": "l", "opens": "A report endpoint returns per-market summaries"}
+      ],
+      "pull_requests": ["82"],
+      "open_besides": [
+        {
+          "what": "one chart of the seller's own report still draws a line that adds currencies up: its figures are decided, and the chart is not built",
+          "document": "docs/gcc/DECISIONS.md",
+          "words": "THE CHART IS DECIDED AND DELIBERATELY NOT BUILT"
+        },
+        {
+          "what": "three analytics tables add a seller's revenue up with no currency beside it, and whether they get one is the owner's to say",
+          "document": "docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md",
+          "words": "do the three tables get a currency column before the second market starts selling"
+        }
+      ]
+    },
+    "R-021": {
+      "criteria": [
+        {"axis": "m", "opens": "Saudi wallet, loyalty, coupon, refund, stock, referral and permission behaviour is pinned as it runs today"},
+        {"axis": "m", "opens": "Saudi order totals, payment start and API answers are pinned by golden-response tests of the JSON the apps read"},
+        {"axis": "m", "opens": "A named Saudi baseline CI job runs the baseline pack on MySQL 8 and MariaDB 11.4.2 and no GCC PR may change its expectations"},
+        {"axis": "d", "opens": "A Paymob characterisation suite runs in CI on SQLite, MySQL 8 and MariaDB"},
+        {"axis": "m", "opens": "Saudi behaviour is proven on a structure-only copy of the real Saudi schema"}
+      ],
+      "pull_requests": ["97", "104"]
+    },
+    "R-022": {
+      "criteria": [
+        {"axis": "m", "opens": "The code, engine and APP_MODE the server runs are read before any change"}
+      ],
+      "open_besides": [
+        {"what": "the same reading, asked of the owner: the migrations table and the commit that is deployed", "question": "Q-28"}
+      ]
+    },
+    "R-023": {
+      "criteria": [
+        {"axis": "j", "opens": "iOS associated domains and Android App Links name the same production host"},
+        {"axis": "j", "opens": "The GCC branches leave the gate, appVersion, pubspec version, package id and Firebase settings untouched"}
+      ],
+      "open_besides": [
+        {"what": "which builds and which ids are in the stores today", "question": "Q-31"},
+        {"what": "whether the package ids and the Firebase settings stay as they are for the launch", "question": "Q-21"}
+      ]
+    },
+    "R-024": {
+      "criteria": [
+        {"axis": "a", "opens": "A product's JSON does not carry its country, so both apps keep parsing it"},
+        {"axis": "a", "opens": "An unprefixed request with the flag on is served as the default storefront"},
+        {"axis": "k", "opens": "An installed build that sends no X-Storefront is treated as the Saudi default"},
+        {"axis": "m", "opens": "Old app versions and old API answers keep working during the staged upgrade"},
+        {"axis": "m", "opens": "With the switches off, every current URL, API contract and id behaves as before and path or header choices are ignored"}
+      ],
+      "pull_requests": ["83"],
+      "open_besides": [
+        {"what": "an installed build that names no storefront follows the default one, so moving the default moves it: whether old builds are kept on Saudi Arabia is not decided", "question": "Q-25"}
+      ]
+    },
+    "R-025": {
+      "criteria": [
+        {"axis": "a", "opens": "While off, and for the Saudi storefront, every cache key is the key it has today"},
+        {"axis": "a", "opens": "Another storefront writes under storefront:XX:key, and an unbound request under storefront:*:key, never the Saudi entry"},
+        {"axis": "a", "opens": "A product, category or theme change forgets every storefront's copy"},
+        {"axis": "a", "opens": "No product-derived cache is written or cleared without the storefront key"},
+        {"axis": "a", "opens": "A cache of data that will differ per market is keyed per storefront or recorded as market-independent"}
+      ],
+      "pull_requests": ["37", "83"],
+      "open_besides": [
+        {
+          "what": "saving a platform setting still empties the whole store, every market's copies with it",
+          "document": "app/Services/Platform/Policy.php",
+          "words": "cache()->flush();"
+        }
+      ]
+    },
+    "R-026": {
+      "criteria": [
+        {"axis": "a", "opens": "The HTTP cache key ends with the storefront while on and is byte-identical to today while off"},
+        {"axis": "a", "opens": "Local database rows are filed per storefront and an answer for a storefront the customer has left is never shown or stored"},
+        {"axis": "a", "opens": "A storefront switch clears the left storefront's caches and makes 18 controllers drop and reload"},
+        {"axis": "a", "opens": "A new cache, store or controller fails a test until someone classifies it"},
+        {"axis": "j", "opens": "Two storefronts never read each other's theme page (HTTP cache and local row)"}
+      ],
+      "pull_requests": ["lavkooapp#7"]
+    },
+    "R-027": {
+      "criteria": [
+        {"axis": "m", "opens": "Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner"}
+      ],
+      "documents_that_close": [
+        {
+          "what": "SEC-E04-06, with a test",
+          "document": "docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md",
+          "words": "| SEC-E04-06 | E04:199 |"
+        }
+      ],
+      "open_besides": [
+        {
+          "what": "the ids of this family that no document in these repositories describes stay open, and nobody accepted them",
+          "document": "docs/gcc/DEFERRED_RISKS.md",
+          "words": "The 16 NOT-RECOVERABLE P0 ids"
+        }
+      ]
+    },
+    "R-028": {
+      "criteria": [
+        {"axis": "m", "opens": "Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner"}
+      ],
+      "documents_that_close": [
+        {
+          "what": "SEC-E05-02, with a test",
+          "document": "docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md",
+          "words": "| SEC-E05-02 | E05:88 |"
+        },
+        {
+          "what": "SEC-E05-03, with a test",
+          "document": "docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md",
+          "words": "| SEC-E05-03 | E05:315"
+        }
+      ],
+      "open_besides": [
+        {
+          "what": "the ids of this family that no document in these repositories describes stay open, and nobody accepted them",
+          "document": "docs/gcc/DEFERRED_RISKS.md",
+          "words": "The 16 NOT-RECOVERABLE P0 ids"
+        }
+      ]
+    },
+    "R-029": {
+      "criteria": [
+        {"axis": "m", "opens": "Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner"}
+      ],
+      "documents_that_close": [
+        {
+          "what": "SEC-E14-09, with a test",
+          "document": "docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md",
+          "words": "| SEC-E14-09 | E14:56"
+        }
+      ],
+      "open_besides": [
+        {
+          "what": "the ids of this family that no document in these repositories describes stay open, and nobody accepted them",
+          "document": "docs/gcc/DEFERRED_RISKS.md",
+          "words": "The 16 NOT-RECOVERABLE P0 ids"
+        }
+      ]
+    }
+  }
+}

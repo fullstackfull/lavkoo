@@ -70,8 +70,9 @@ to read it.
 
 ## 4. What is NOT true yet, said plainly
 
-- The two apps' `leak-guard` jobs are on their `gcc/development` branches and **not on `origin/main`**, so a pull
-  request cut from either app's `main` carries no scan. The backend's job is on `main` and runs on every pull request.
+- Nothing here waits for a merge any more: the `leak-guard` job of all three repositories is on `main` and runs on every
+  pull request (the customer app at `6fc98da3`, the seller app at `60b3efb4`, both read on 2026-12-22 and green there). This
+  line said until that day that the two apps had it on their development branches only.
 - `main` is unprotected in all three repositories (DR-4), so a red scan blocks nothing mechanically.
 - The apps carry nine pre-existing whole-history findings (Google API keys in `google-services.json`, both
   `GoogleService-Info.plist` files and `lib/firebase_options.dart`, and one e-mail address in app-store metadata). The

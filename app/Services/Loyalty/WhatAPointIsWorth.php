@@ -32,7 +32,8 @@ use App\Utils\Convert;
  * copy of `loyaltyPointToLocalCurrency()`'s MULTI-CURRENCY branch, applied whatever the currency model is. So on a single-currency store
  * the screen quoted 4 SAR for 100 points while the wallet received 1 SAR -- the same 3.75 factor, this time between what a customer is
  * promised and what they get. {@see quoteInTheCurrencyInForce} is now the one place that answers it, and under the default rule it
- * answers exactly what that screen has always shown: no figure a customer reads moves until the owner names a rule.
+ * answers exactly what that screen has always shown: no figure a customer reads moves until the owner names a rule. The legend printed
+ * beside the box has a figure of its own under that default, and {@see legendInTheCurrencyInForce} is the one place that answers it.
  *
  * Every formula here divides by `loyalty_point_exchange_rate`, and the admin field that writes it is `nullable`, so an admin who clears
  * it used to make the quote, the website conversion and the API conversion all raise `TypeError: Unsupported operand types: float /
@@ -103,6 +104,20 @@ final class WhatAPointIsWorth
         }
 
         return (string) webCurrencyConverter(WalletPosting::loyaltyPointsConvertedOnTheWeb(points: $points)->credit);
+    }
+
+    /**
+     * What the loyalty page's legend says these points are worth: `{rate} point = {money}`, beside the box, with its currency symbol.
+     *
+     * Under either named rule it is {@see quoteInTheCurrencyInForce()}, so the page has one promise and the wallet pays it. Under the
+     * default rule it keeps the display helper's figure, which is the one the page has always printed: on a store of one currency that is
+     * not the quote's, and which of the two is right is what naming a rule answers.
+     */
+    public static function legendInTheCurrencyInForce(float $points): string
+    {
+        return self::rule() === self::AS_EACH_PATH_DOES_TODAY
+            ? loyaltyPointToLocalCurrency(amount: $points, type: 'web')
+            : self::quoteInTheCurrencyInForce(points: $points);
     }
 
     /**

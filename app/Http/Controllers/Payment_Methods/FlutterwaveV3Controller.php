@@ -21,6 +21,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class FlutterwaveV3Controller extends Controller
@@ -31,6 +32,9 @@ class FlutterwaveV3Controller extends Controller
     private const GATEWAY = 'flutterwave';
 
     private const HOST = 'https://api.flutterwave.com';
+
+    /** What a customer reads who cannot be sent to pay. */
+    private const NO_PAGE = 'We can not process your payment';
 
     private $config_values = null;
 
@@ -65,6 +69,8 @@ class FlutterwaveV3Controller extends Controller
         }
         if (!app(PaymentGatewayCatalog::class)->declaresCurrency(gateway: self::GATEWAY, currencyCode: (string) $data->currency_code)) {
             // An amount of one currency is never asked for in another: 49.95 riyals are not 49.95 naira.
+            Log::warning('gateway.currency_not_taken', ['gateway' => self::GATEWAY, 'payment' => $data->id, 'currency' => $data->currency_code]);
+
             return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
         }
 
@@ -75,14 +81,15 @@ class FlutterwaveV3Controller extends Controller
             $business_name = "my_business";
         }
         $payer = json_decode($data['payer_information']);
-        $amount = CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $data->currency_code);
+        $currencyCode = strtoupper(trim((string) $data->currency_code));
+        $amount = CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $currencyCode);
 
         $page = GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
             ->withToken($this->config_values->secret_key ?? '')
             ->post(self::HOST . '/v3/payments', [
                 'tx_ref' => PaymentAttemptReference::for(payment: $data),
                 'amount' => $amount,
-                'currency' => $data->currency_code,
+                'currency' => $currencyCode,
                 'payment_options' => 'card',
                 'redirect_url' => route('flutterwave-v3.callback', ['payment_id' => $data->id]),
                 'customer' => [
@@ -98,7 +105,7 @@ class FlutterwaveV3Controller extends Controller
                 ]
             ]))->text('data.link');
 
-        return $page === '' ? 'We can not process your payment' : redirect()->away($page);
+        return $page === '' ? self::NO_PAGE : redirect()->away($page);
     }
 
     /**
@@ -114,15 +121,24 @@ class FlutterwaveV3Controller extends Controller
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
-        $state = $this->stateOf(transaction: $this->transaction(id: $request->input('transaction_id')));
+        $id = $this->transactionNamedIn(request: $request);
+        $state = $this->stateOf(transaction: $this->transaction(id: $id), id: $id);
 
         return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
     }
 
-    /** What Flutterwave says of the transaction it calls by this number. A customer who turned back brings none. */
-    private function transaction(mixed $id): GatewayAnswer
+    /** The number the customer is sent back with, empty for one who turned back and for anything that is no number of Flutterwave's. */
+    private function transactionNamedIn(Request $request): string
     {
-        if (!is_string($id) || preg_match('/\A[0-9]{1,20}\z/', $id) !== 1) {
+        $id = $request->input('transaction_id');
+
+        return is_string($id) && preg_match('/\A[0-9]{1,20}\z/', $id) === 1 ? $id : '';
+    }
+
+    /** What Flutterwave says of the transaction it calls by this number. */
+    private function transaction(string $id): GatewayAnswer
+    {
+        if ($id === '') {
             return GatewayAnswer::of(decoded: null);
         }
 
@@ -132,25 +148,27 @@ class FlutterwaveV3Controller extends Controller
     }
 
     /** PAID and REFUSED on Flutterwave's own word for the transaction, which is the status among its data and not the one beside them. */
-    private function stateOf(GatewayAnswer $transaction): GatewayTransactionState
+    private function stateOf(GatewayAnswer $transaction, string $id): GatewayTransactionState
     {
+        $status = $transaction->text('data.status');
         $reference = $transaction->text('data.tx_ref');
         $payment = PaymentAttemptReference::paymentIdIn(reference: $reference);
 
         // A payment started before its reference named it was started under the second it was started in. Anything else was not started by this shop.
-        if ($payment === '' && preg_match('/\A[0-9]{10}\z/', $reference) !== 1) {
-            return GatewayTransactionState::unknown();
-        }
+        $isOfThisShop = $payment !== '' || preg_match('/\A[0-9]{10}\z/', $reference) === 1;
 
-        return match ($transaction->text('data.status')) {
-            'successful' => $transaction->paidInWholeUnits(
+        return match (true) {
+            $isOfThisShop && $status === 'successful' => $transaction->paidInWholeUnits(
                 reference: 'data.id',
                 amount: WhatAGatewayTook::fieldOf(answer: $transaction, asked: 'data.amount', taken: 'data.charged_amount'),
                 currency: 'data.currency',
                 merchantReference: $payment,
             ),
-            'failed' => GatewayTransactionState::refused(reference: $transaction->text('data.id'), merchantReference: $payment),
-            default => GatewayTransactionState::unknown(),
+            $isOfThisShop && $status === 'failed' => GatewayTransactionState::refused(
+                reference: $transaction->text('data.id'),
+                merchantReference: $payment,
+            ),
+            default => GatewayTransactionState::unknown(reference: $id, said: $status, saysTaken: $status === 'successful'),
         };
     }
 }

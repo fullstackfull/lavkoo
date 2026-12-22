@@ -50,6 +50,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Catalog\ProductCodeScope;
@@ -65,6 +66,8 @@ class POSController extends Controller
 
     use VatTaxManagement;
     use VendorPOSManagement;
+
+    private const WAYS_A_TILL_TAKES_MONEY = ['cash', 'card', 'wallet'];
 
     /**
      * @param PasswordResetRepositoryInterface $passwordResetRepo
@@ -336,7 +339,11 @@ class POSController extends Controller
 
         $customerId = $request['customer_id'];
         $carts = $request['cart'];
-        $paymentMethodValidator = Validator::make($request->all(), ['payment_method' => 'nullable|string']);
+        // The three ways a till takes money, and no other: a sale said to be paid any other way was settled as money the platform holds, and the shop
+        // could withdraw what nobody had checked was paid. One that names none is cash, as the app's own receipt reads it.
+        $paymentMethod = is_string($request['payment_method']) ? strtolower(trim($request['payment_method'])) : $request['payment_method'];
+        $paymentMethod = $paymentMethod === null || $paymentMethod === '' ? 'cash' : $paymentMethod;
+        $paymentMethodValidator = Validator::make(['payment_method' => $paymentMethod], ['payment_method' => ['string', Rule::in(self::WAYS_A_TILL_TAKES_MONEY)]]);
         if ($paymentMethodValidator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($paymentMethodValidator)], 422);
         }
@@ -345,7 +352,6 @@ class POSController extends Controller
         if ($discountValidator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($discountValidator)], 403);
         }
-        $paymentMethod = is_string($request['payment_method']) ? strtolower(trim($request['payment_method'])) : null;
         $tenderedAmount = floatval($request['paid_amount'] ?? 0);
         // Same lifecycle contract as the panel POS: a delivery-fulfillment sale
         // starts pending and, when paid in cash, is stored as a COD/unpaid
@@ -563,7 +569,7 @@ class POSController extends Controller
                 // currency afterwards. Asked any earlier, a line would read an order that is not there yet and record nothing.
                 $storefrontSnapshot = app(OrderStorefrontSnapshot::class);
                 $storefrontSnapshot->record(orderId: $generateOrderID);
-                $storefrontSnapshot->stampMoneyRows(table: 'order_details', orderId: $generateOrderID);
+                $storefrontSnapshot->stampTheRowsOfASale(orderId: $generateOrderID);
 
                 // The debit above was taken before this order existed, so the ledger row it wrote named no sale (E-05). It does now: the
                 // order is stamped onto it here, inside the same transaction, which also copies the sale's market off the order's own

@@ -246,10 +246,11 @@ class VendorLedger
      */
     public function currenciesOf(iterable $labels, int|string $sellerId, string $sellerIs = 'seller'): array
     {
-        $own = (string) $this->baseCurrency();
         $codes = [];
 
         foreach ($labels as $label) {
+            // Asked for once, and not at all where there is no label to read.
+            $own ??= (string) $this->baseCurrency();
             $named = $this->currencyCode(label: $label);
             $isAnotherCurrency = !in_array($named, ['', $this->currencyCode(label: $own)], true)
                 && $this->hasSoldIn(currency: $named, sellerId: $sellerId, sellerIs: $sellerIs);

@@ -33,9 +33,13 @@ use Illuminate\Support\Str;
  *    database instead of sending two refunds.
  *
  * **And a refund goes back out of the merchant account that took the payment (D2-15)**, which is
- * {@see AccountThatTookThePayment}'s answer and not this class's: a payment with no company account stamp is refunded through the one
- * platform settings row exactly as before, and a payment stamped with an account this platform can no longer authenticate as is REFUSED
- * rather than refunded out of the platform's account.
+ * {@see AccountThatTookThePayment}'s answer and not this class's, the same one the payment was started and verified on: a payment with no
+ * company account stamp is refunded through the one platform settings row exactly as before, and a payment stamped with an account this
+ * platform can no longer authenticate as is REFUSED rather than refunded out of the platform's account.
+ *
+ * **What a company's account took is given back to the coin.** A dinar has three decimals, and while refunds are counted in two
+ * ({@see RefundMoney::EXACT_MINOR_UNIT_SWITCH}, the owner's to turn on) the ceiling of a payment of 10.005 dinars would read 10.01. So a
+ * refund of such a payment is refused until they are counted in the currency's own coin, instead of being sent a few fils wrong.
  *
  * Returning stock is deliberately NOT done here. Money going back and goods coming back are different
  * events with different evidence, and the store already has a returns workflow that owns the stock side.
@@ -90,8 +94,16 @@ class RefundService
         // settings row, exactly as before.
         $connection = $this->accountThatTookIt->connectionFor($attempt);
 
-        if (!$connection['ok']) {
-            return $connection;
+        if ($connection instanceof AccountRefused) {
+            return ['ok' => false, 'code' => $connection->code(), 'error' => $connection->forAnOperator()];
+        }
+
+        if ($connection->isACompanyAccount() && !RefundMoney::countsEveryCoinOf($currency)) {
+            return [
+                'ok' => false,
+                'code' => 'refund_not_exact',
+                'error' => translate('switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals'),
+            ];
         }
 
         $reference = $this->refundReference($attempt, $idempotencyKey);
@@ -112,7 +124,7 @@ class RefundService
             return ['ok' => true, 'refund' => $refund];
         }
 
-        $response = $this->client->post($connection['config'], 'create_refund', [
+        $response = $this->client->post($connection, 'create_refund', [
             'PaymentId' => (string) $attempt->payment_id,
             'Amount' => $money->toFloat(),
             'ExternalIdentifier' => $reference,
@@ -283,11 +295,11 @@ class RefundService
         // another merchant's key, so reading it with the platform's would answer "no such payment" about a payment that exists.
         $connection = $this->accountThatTookIt->connectionFor($attempt);
 
-        if (!$connection['ok']) {
-            return $connection['error'];
+        if ($connection instanceof AccountRefused) {
+            return $connection->sentence();
         }
 
-        $response = $this->client->get($connection['config'], 'payment_details', ['paymentId' => (string) $attempt->payment_id]);
+        $response = $this->client->get($connection, 'payment_details', ['paymentId' => (string) $attempt->payment_id]);
 
         if (!$response->succeeded) {
             return 'Could not reach MyFatoorah to check this refund.';

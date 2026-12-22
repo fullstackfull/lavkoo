@@ -52,7 +52,7 @@ class ActionOnSecretDetectionIsWrittenDownTest extends TestCase
             'rotation stays the owner\'s, under DR-1' => ['DR-1', 'no rotation, revocation or replacement now'],
             'removal alone is not enough, because the commit is published' => ['published history'],
             'the branch does not advance on a red scan, and history is not rewritten' => ['never a force-push'],
-            'the limits are stated rather than implied' => ['not on `origin/main`', 'unprotected'],
+            'the limits are stated rather than implied' => ['pre-existing whole-history findings', 'unprotected'],
         ];
         $cases = [];
 

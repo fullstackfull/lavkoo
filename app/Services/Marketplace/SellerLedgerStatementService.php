@@ -103,8 +103,8 @@ class SellerLedgerStatementService
         $account = $this->ledger->balancesByCurrency($sellerId);
 
         if (count($account) < 2) {
-            $currency = (string) ($this->ledger->currencyOfSeller($sellerId) ?? $this->ledger->baseCurrency());
-            $account = [$currency => current($account) ?: []];
+            $currencies = $this->ledger->currenciesOf(labels: array_keys($account), sellerId: $sellerId);
+            $account = [(string) (current($currencies) ?: $this->ledger->baseCurrency()) => current($account) ?: []];
         }
 
         $range = $this->rangeByCurrency($sellerId, $filters, array_map(strval(...), array_keys($account)));

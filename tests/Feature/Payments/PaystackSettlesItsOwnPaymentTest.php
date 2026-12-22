@@ -60,6 +60,12 @@ class PaystackSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         ]));
     }
 
+    /** Paystack is asked by the shop's own reference, which its dashboard is searched by as well. */
+    protected function whatWasAskedAbout(PaymentRequest $payment): string
+    {
+        return $this->aReferenceTo($payment);
+    }
+
     protected function theCustomerComesBack(PaymentRequest $to, ?string $from = null): TestResponse
     {
         return $this->theCustomerBrings($this->references[$from ?? self::TRANSACTION] ?? $this->aReferenceTo($to), to: $to);
@@ -169,6 +175,7 @@ class PaystackSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
+        $this->assertLeftOpen($payment, said: $status);
     }
 
     public function test_a_transaction_that_was_under_way_settles_the_payment_when_paystack_has_decided(): void
@@ -249,6 +256,18 @@ class PaystackSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->theCustomerBrings('re4lyvq3s3', to: $payment)->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
+        $this->assertAPersonIsToldToCompare($payment);
+    }
+
+    public function test_a_transaction_without_its_number_settles_nothing_and_a_person_is_told(): void
+    {
+        $payment = $this->aWaitingTopUp();
+        $this->theTransactionIs(['id' => null] + $this->aTransaction(about: $payment));
+
+        $this->theCustomerBrings($this->aReferenceTo($payment), to: $payment)->assertRedirectContains('payment-fail');
+
+        $this->assertNothingHappenedTo($payment);
+        $this->assertLeftOpen($payment, said: 'success', saysTaken: true);
     }
 
     /** @return array<string, array{string}> */

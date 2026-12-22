@@ -7878,4 +7878,12 @@ return [
 	'an_earlier_request_to_the_provider_has_no_answer_yet' => 'Una solicitud anterior al proveedor aún no tiene respuesta.',
 	'this_provider_cannot_be_asked_right_now' => 'No se puede consultar a este proveedor en este momento.',
 	'this_is_not_possible_for_this_payment_now' => 'Esto no es posible ahora para este pago.',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'La cuenta de la pasarela que cobró este pago ya no existe, y no se puede usar ninguna otra cuenta',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'La cuenta de la pasarela que cobró este pago no tiene ninguna clave API, y no se puede usar ninguna otra cuenta',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'Este pago pertenece a una cuenta de otra pasarela de pago',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'No hay ninguna dirección de MyFatoorah para el país y el entorno de esta cuenta de la pasarela, así que no se envía nada en su nombre',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'Esta moneda tiene tres decimales: active los reembolsos exactos de la pasarela (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) antes de reembolsar',
+	'this_payment_method_is_not_available_for_this_order' => 'Este método de pago no está disponible para este pedido',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => 'Un importe en :currency tiene como máximo :decimals decimales.',
+	'several_currencies_added_together' => 'varias monedas sumadas',
 ];

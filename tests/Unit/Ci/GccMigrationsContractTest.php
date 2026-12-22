@@ -115,6 +115,18 @@ class GccMigrationsContractTest extends TestCase
             . 'code creates still collides on the WIDE key exactly as it did on the narrow one, and the market is backfilled only by '
             . 'sales-channels:account-market-backfill. The column is an empty string and not NULL for the reason the inventory-pool entry '
             . 'records: two keys containing NULL do not collide on MySQL or MariaDB',
+        '2027_02_21_143800_number_myfatoorah_payments_per_merchant_account.php'
+            => 'the fifth of this shape, decided under the owner\'s delegation of 2026-12-20 on 2026-12-22. It replaces the key (payment_id) '
+            . 'with (payment_id, gateway_account_id, mode) so two merchant accounts may each keep their own payment of one number, which the '
+            . 'narrow key refuses, so the drop cannot be left out of the plan, only moved. Wide key added BEFORE the narrow one is dropped '
+            . 'and each step asks hasIndex() first, as the entries above do. Code running before the deploy is unaffected: the account '
+            . 'column defaults to 0 and not NULL, so a row that code writes still collides on the wide key, measured on SQLite and on '
+            . 'MariaDB by TwoMerchantsMayNumberTwoPaymentsAlikeTest',
+        '2027_03_08_100100_carry_three_decimals_and_a_currency_on_payment_routing_limits.php'
+            => 'widens the SCALE of the two limits of a payment routing rule (two places -> three), as the two entries above for shipments and '
+            . 'gateway refunds do and for the same reason: the rule screen writes these, and a limit of 10.005 dinars was rounded on the way '
+            . 'in. Widening a decimal is lossless (100.00 becomes 100.000), code running before the deploy goes on writing two places into '
+            . 'it, and change() to the scale a column already has is the same statement again, so the migration re-runs',
     ];
 
     /**
@@ -130,6 +142,9 @@ class GccMigrationsContractTest extends TestCase
         '2026_11_27_100000_add_order_currency_to_order_money_rows.php'
             => 'ADD COLUMN with ALGORITHM=INPLACE, LOCK=NONE so the money tables of a live shop are not locked for writes; the columns it '
             . 'adds are read with hasColumn() first and the statement is built only for the ones that are missing',
+        '2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php'
+            => 'the same statement, asked for in the same way, for the four tables that migration left out; it adds an index on order_id in the '
+            . 'same ALTER, only where getIndexes() shows none that begins with that column',
     ];
 
     /** A migration with no `down()`, and why nothing can be taken back. */

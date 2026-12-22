@@ -39,6 +39,10 @@ trait FollowsASaleThroughTheSellersAccounts
 
     protected const KUWAITI_PRODUCT = 3;
 
+    protected const BAHRAINI_PRODUCT = 5;
+
+    protected const OMANI_PRODUCT = 6;
+
     private const SELLER_APP_TOKEN = 'the-token-of-the-seller-app-longer-than-thirty-characters';
 
     /** What the wallet of the shop holds before the sale: seedThePlatformWallets(). */
@@ -98,12 +102,46 @@ trait FollowsASaleThroughTheSellersAccounts
     }
 
     /**
-     * One line of the vendor's product, bought by a customer of its storefront.
+     * One line of the vendor's product, bought by a customer of its storefront, who may hand in a coupon.
      *
      * @return object the order as the checkout saved it, with its `customer`
      */
-    protected function sellThroughTheCheckout(string $country, int $productId, float $price, float $discount = 0, ?int $tax = null, int $quantity = 1): object
+    protected function sellThroughTheCheckout(
+        string $country,
+        int $productId,
+        float $price,
+        float $discount = 0,
+        ?int $tax = null,
+        int $quantity = 1,
+        ?string $coupon = null,
+    ): object
     {
+        $customer = $this->makeCustomer();
+        $this->putTheLineInTheCartOf($customer, $country, $productId, $price, $discount, $tax, $quantity);
+
+        $this->asTheApp(customer: $customer, country: $country)->getJson('/api/v1/customer/order/place' . ($coupon === null ? '' : '?coupon_code=' . $coupon))->assertOk();
+
+        return $this->theOrderJustPlacedBy($customer);
+    }
+
+    protected function theOrderJustPlacedBy(User $customer): object
+    {
+        $order = DB::table('orders')->latest('id')->first();
+        $order->customer = $customer;
+
+        return $order;
+    }
+
+    /** The same line, as far as the cart: for a customer who has a cart and has not paid yet, whichever way they will. */
+    protected function putTheLineInTheCartOf(
+        User $customer,
+        string $country,
+        int $productId,
+        float $price,
+        float $discount = 0,
+        ?int $tax = null,
+        int $quantity = 1,
+    ): void {
         $this->giveTheTillItsOwnStock(productId: $productId);
         DB::table('products')->where('id', $productId)->update(['unit_price' => $price, 'discount' => $discount, 'discount_type' => 'flat']);
 
@@ -114,7 +152,6 @@ trait FollowsASaleThroughTheSellersAccounts
             $this->approveTheTaxSetupOf($country);
         }
 
-        $customer = $this->makeCustomer();
         $this->asTheApp(customer: $customer, country: $country)
             ->postJson('/api/v1/cart/add', ['id' => $productId, 'quantity' => $quantity])
             ->assertOk()
@@ -123,13 +160,6 @@ trait FollowsASaleThroughTheSellersAccounts
         foreach (DB::table('carts')->pluck('cart_group_id') as $group) {
             DB::table('cart_shippings')->insert(['cart_group_id' => $group, 'shipping_method_id' => 1, 'shipping_cost' => 25]);
         }
-
-        $this->asTheApp(customer: $customer, country: $country)->getJson('/api/v1/customer/order/place')->assertOk();
-
-        $order = DB::table('orders')->latest('id')->first();
-        $order->customer = $customer;
-
-        return $order;
     }
 
     /** The order's one line, saved by its seller from the seller app: with the units it had, or with others. */

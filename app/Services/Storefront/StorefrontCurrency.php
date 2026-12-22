@@ -195,6 +195,15 @@ final class StorefrontCurrency
     }
 
     /**
+     * Runs the callback in one named currency, for amounts that are kept in it and belong to no order: what is on a seller's account. They stand in it as
+     * the amounts of an order stand in the order's, so it is put in force the same way, whatever the switch says and whether or not it may still be sold in.
+     */
+    public function withinCurrency(string $currencyCode, Closure $callback): mixed
+    {
+        return $this->withinOrderCurrency(order: ['currency_code' => $currencyCode, 'currency_rate' => 1], callback: $callback);
+    }
+
+    /**
      * The currency an order's own figures are in, from the order's record, or null when that record cannot be honoured.
      *
      * currency_rate is the rate that turns a stored amount into that currency. Every order recorded so far holds its amounts in its own
@@ -250,6 +259,12 @@ final class StorefrontCurrency
                 session()->put($money);
             }
         }
+    }
+
+    /** Whether a callback is being run in the money of one market, which puts back what the session kept when it ends. */
+    public function isWithinAMarket(): bool
+    {
+        return $this->market !== null;
     }
 
     /**
@@ -426,6 +441,27 @@ final class StorefrontCurrency
         } finally {
             $this->readsThePlatform = false;
         }
+    }
+
+    /**
+     * The code of the currency the PLATFORM sells in, whatever market the request is served from, or null where none is named.
+     *
+     * For what is typed on a screen that sees every country and read again inside one of them: `system_default_currency` is a setting a market
+     * overrides, so inside a Kuwaiti request it answers the dinar.
+     */
+    public function platformCurrencyCode(): ?string
+    {
+        $this->readsThePlatform = true;
+
+        try {
+            $defaultCurrency = (int) getWebConfig('system_default_currency');
+        } finally {
+            $this->readsThePlatform = false;
+        }
+
+        $this->currenciesTableExists ??= Schema::hasTable('currencies');
+
+        return $this->currenciesTableExists ? Currency::query()->find($defaultCurrency)?->code : null;
     }
 
     /**

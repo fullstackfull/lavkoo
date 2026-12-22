@@ -87,13 +87,12 @@ class PaymentRecordsItsConfirmationAddressTest extends TestCase
     /**
      * An account of a gateway that is notified at no address of its own records NONE, and expects its gateway's platform-wide address.
      *
-     * This is the case a SHIPPED installation is made of. Paymob is the one gateway the owner's list holds, and Paymob is told no notification address
-     * at all: its confirmation is the customer's return to a platform-wide address. The per-account address is not this account's either — that address
-     * serves one gateway's processor and refuses an account of any other before it reads the body, which is asserted here by posting to the very
-     * address this account's token would have formed.
+     * Paymob is told no notification address at all: its confirmation is the customer's return to a platform-wide address. The per-account address is
+     * not this account's either — that address serves one gateway's processor and refuses an account of any other before it reads the body, which is
+     * asserted here by posting to the very address this account's token would have formed.
      *
-     * So recording that address would be writing an address this payment's confirmation cannot arrive at onto a financial record, for the only gateway
-     * a shipped installation can reach. The account is still the account the payment is taken through, and its credentials are still its own.
+     * So recording that address would be writing an address this payment's confirmation cannot arrive at onto a financial record. The account is still
+     * the account the payment is taken through, and its credentials are still its own.
      */
     public function test_an_account_of_a_gateway_notified_at_no_address_of_its_own_records_none(): void
     {
@@ -111,26 +110,27 @@ class PaymentRecordsItsConfirmationAddressTest extends TestCase
     }
 
     /**
-     * With the gateway list config/gcc.php SHIPS, NO payment records an address at all — asserted against the list read out of the config.
+     * With the gateway list config/gcc.php SHIPS, a payment records an address exactly where its gateway notifies one — asserted against the list read
+     * out of the config.
      *
-     * The one gateway on that list is notified at no address of its own, and the gateway that would have one is not on the list, so it is stamped with
-     * nothing whatsoever. Stage A is therefore inert on a shipped installation twice over, and not only because the master flag is off.
+     * Both gateways on that list are stamped. Paymob is notified at no address of its own and records none; a company's MyFatoorah account has one and
+     * its payment records it. What keeps this inert on a shipped installation is the master flag, which the next tests turn off.
      */
-    public function test_with_the_gateway_list_the_repository_ships_no_payment_records_an_address(): void
+    public function test_with_the_gateway_list_the_repository_ships_a_payment_records_an_address_only_where_its_gateway_notifies_one(): void
     {
         config(['gcc.storefronts.payment_accounts.gateways' => $this->shippedGatewayList]);
         $this->anAccountFor(country: 'KW', secrets: ['secret_key' => 'kuwait-key'], webhookToken: 'the-kuwait-token');
         $this->aNotifiedAccountFor(country: 'AE', token: 'the-emirates-token');
         $this->forgetWhatWasRemembered();
 
-        $this->assertContains(self::PAYMOB, $this->shippedGatewayList, 'the shipped list holds the gateway that is notified nowhere of its own');
-        $this->assertNotContains(GatewayConfigRepository::KEY, $this->shippedGatewayList, 'and not the one that would have an address');
+        $this->assertSame([self::PAYMOB, GatewayConfigRepository::KEY], $this->shippedGatewayList);
 
-        $shipped = $this->theRecordOf($this->aPaymentStartedIn(country: 'KW', currency: 'SAR', amount: 12.5));
+        $paymob = $this->theRecordOf($this->aPaymentStartedIn(country: 'KW', currency: 'SAR', amount: 12.5));
+        $myFatoorah = $this->theRecordOf($this->aPaymentOfTheNotifiedGatewayIn(country: 'AE'));
 
-        $this->assertNotNull($shipped, 'the gateway on the shipped list is stamped');
-        $this->assertNull($shipped->confirmationAddress, 'and records no address');
-        $this->assertNull($this->theRecordOf($this->aPaymentOfTheNotifiedGatewayIn(country: 'AE')), 'the gateway that is not on the list is stamped with nothing');
+        $this->assertNotNull($paymob, 'a payment of either gateway is stamped');
+        $this->assertNull($paymob->confirmationAddress, 'and the one whose gateway notifies no address records none');
+        $this->assertSame(route('payments.account.webhook', ['account' => 'the-emirates-token']), $myFatoorah?->confirmationAddress);
     }
 
     /**

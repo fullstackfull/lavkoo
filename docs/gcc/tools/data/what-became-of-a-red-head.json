@@ -1,0 +1,11 @@
+{
+  "written": "2026-12-22",
+  "why": "`docs/gcc/tools/build_ci_per_head.php` follows each head that did not pass to where its commits went, by asking GitHub whether it was merged, is in main, is in the head of a pull request that was merged, or is the same tree as one. A head none of those answers is written here, by its full SHA, with what a reader opens to check it. A head that is neither answered nor written is named by the tool, which then exits 1.",
+  "heads": {
+    "b518b047a626d18df42aa21c4214d38f01537e6d": {
+      "pull_request": 218,
+      "what_became_of_it": "closed; every commit of it but its last two is in pull request 219, merged into main on 2026-12-06, and 219 carries those two again as `07cd1488` and `ff5c881d`",
+      "how_a_reader_checks_it": "the one file the two touch, `docs/gcc/AFTER-THE-MERGE-WHAT-IS-ACTIONABLE.md`, is blob `dc6f415f` in both heads"
+    }
+  }
+}

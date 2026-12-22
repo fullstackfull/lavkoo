@@ -4,7 +4,9 @@ namespace Modules\TaxModule\app\Http\Controllers\Vendor\Reports;
 
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Models\OrderTransaction;
+use App\Models\Shop;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller;
@@ -50,26 +52,7 @@ class TaxReportController extends Controller
 
         $shop = $this->shopRepo->getFirstWhere(params: ['seller_id' => $seller['id']]);
 
-        $orderTransactions = OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
-            ->where(['status' => 'disburse'])
-            ->whereHas('order', function ($query) {
-                return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
-            })
-            // A vendor who has no shop has sold nothing: asking for no shop at all would answer everybody's sales.
-            ->when($shop, fn ($query) => $query->where('shop_id', $shop['id']), fn ($query) => $query->whereRaw('1 = 0'))
-            ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
-                // In brackets of its own: an OR beside the shop, the status and the period would answer rows of every one of them.
-                return $query->where(function ($query) use ($request) {
-                    return $query->whereHas('order', function ($query) use ($request) {
-                        return $query->where('id', 'like', "%{$request['search']}%");
-                    })->orWhereHas('orderTaxes', function ($query) use ($request) {
-                        return $query->where('tax_name', 'like', "%{$request['search']}%");
-                    });
-                });
-            })
-            ->when(!empty($startDate) && !empty($endDate), function ($query) use ($startDate, $endDate) {
-                return $query->whereBetween('updated_at', [$startDate, $endDate]);
-            })
+        $orderTransactions = $this->settledSalesOf(shop: $shop, search: $request['search'], startDate: $startDate, endDate: $endDate)
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -132,21 +115,7 @@ class TaxReportController extends Controller
         $seller = auth()->guard('seller')->user();
         $shop = $this->shopRepo->getFirstWhere(params: ['seller_id' => $seller['id']]);
 
-        $orderTransactions = OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
-            ->where(['status' => 'disburse'])
-            ->whereHas('order', function ($query) {
-                return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
-            })
-            // A vendor who has no shop has sold nothing: asking for no shop at all would answer everybody's sales.
-            ->when($shop, fn ($query) => $query->where('shop_id', $shop['id']), fn ($query) => $query->whereRaw('1 = 0'))
-            ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
-                return $query->whereHas('shop', function ($query) use ($request) {
-                    return $query->where('name', 'like', "%{$request['search']}%");
-                });
-            })
-            ->when(!empty($startDate) && !empty($endDate), function ($query) use ($startDate, $endDate) {
-                return $query->whereBetween('updated_at', [$startDate, $endDate]);
-            })
+        $orderTransactions = $this->settledSalesOf(shop: $shop, search: $request['search'], startDate: $startDate, endDate: $endDate)
             ->latest('updated_at')->get();
 
         $totalOrders = count($orderTransactions);
@@ -167,10 +136,31 @@ class TaxReportController extends Controller
         ];
 
         if ($request->export_type == 'excel') {
-            return Excel::download(new VendorTaxExport($data), $shop['name'] . 's TaxExport.xlsx');
+            return Excel::download(new VendorTaxExport($data), ($shop['name'] ?? '') . 's TaxExport.xlsx');
         } else if ($request->export_type == 'csv') {
-            return Excel::download(new VendorTaxExport($data), $shop['name'] . 's TaxExport.csv');
+            return Excel::download(new VendorTaxExport($data), ($shop['name'] ?? '') . 's TaxExport.csv');
         }
     }
 
+    /** The sales of the shop that were paid out in the period, narrowed to the order number or the name of a tax: the screen's rows and the sheet's. */
+    private function settledSalesOf(?Shop $shop, ?string $search, Carbon $startDate, Carbon $endDate): Builder
+    {
+        return OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
+            ->where(['status' => 'disburse'])
+            ->whereHas('order', function ($query) {
+                return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
+            })
+            // A vendor who has no shop has sold nothing: asking for no shop at all would answer everybody's sales.
+            ->when($shop, fn ($query) => $query->where('shop_id', $shop['id']), fn ($query) => $query->whereRaw('1 = 0'))
+            ->when(!empty($search), function ($query) use ($search) {
+                return $query->where(function ($query) use ($search) {
+                    return $query->whereHas('order', function ($query) use ($search) {
+                        return $query->where('id', 'like', "%{$search}%");
+                    })->orWhereHas('orderTaxes', function ($query) use ($search) {
+                        return $query->where('tax_name', 'like', "%{$search}%");
+                    });
+                });
+            })
+            ->whereBetween('updated_at', [$startDate, $endDate]);
+    }
 }

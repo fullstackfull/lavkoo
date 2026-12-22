@@ -13,10 +13,12 @@ use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\PaymentRequest;
 use Closure;
 use Illuminate\Http\Client\Request;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -70,6 +72,9 @@ abstract class AskedGatewayTestCase extends TestCase
     /** What happens while the provider is still thinking about the first question it is asked. */
     protected ?Closure $meanwhile = null;
 
+    /** @var list<MessageLogged> what this shop wrote down for a person to read */
+    private array $written = [];
+
     /** The status every answer comes with, where it is not the one the answer is printed with. */
     private ?int $statusOfEveryAnswer = null;
 
@@ -84,6 +89,12 @@ abstract class AskedGatewayTestCase extends TestCase
 
     /** The provider says that it did not take the money of this payment. */
     abstract protected function theProviderRefused(PaymentRequest $payment): void;
+
+    /** What this shop calls the transaction by when it asks about it, as a person finds it at the provider. */
+    protected function whatWasAskedAbout(PaymentRequest $payment): string
+    {
+        return static::TRANSACTION;
+    }
 
     /** The provider sends the customer back to the address of this payment, naming its transaction. */
     abstract protected function theCustomerComesBack(PaymentRequest $to, ?string $from = null): TestResponse;
@@ -102,6 +113,9 @@ abstract class AskedGatewayTestCase extends TestCase
             RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class,
         ]);
         Event::fake([AddFundToWalletEvent::class]);
+        Log::listen(function (MessageLogged $line): void {
+            $this->written[] = $line;
+        });
         Http::preventStrayRequests();
         Http::fake(function (Request $request, array $options): mixed {
             $this->terms[] = Arr::only($options, ['connect_timeout', 'timeout', 'allow_redirects']);
@@ -142,6 +156,7 @@ abstract class AskedGatewayTestCase extends TestCase
 
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-success');
         $this->assertSettledOnce($payment);
+        $this->assertSame([], $this->linesThatSay('gateway.outcome_not_known'), 'there is nothing to look into for a payment that is settled');
     }
 
     /** A second tab, or the provider's own notification: it settles the payment while this return is still asking about it. */
@@ -180,6 +195,7 @@ abstract class AskedGatewayTestCase extends TestCase
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
+        $this->assertAPersonIsToldToCompare($payment);
     }
 
     public function test_money_that_was_taken_for_another_payment_settles_neither_and_fails_neither(): void
@@ -256,6 +272,7 @@ abstract class AskedGatewayTestCase extends TestCase
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
+        $this->assertLeftOpen($payment);
     }
 
     /** A slow provider does not hold the customer's page for as long as it likes, and the shop's key is for nobody it points to. */
@@ -283,6 +300,7 @@ abstract class AskedGatewayTestCase extends TestCase
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
+        $this->assertLeftOpen($payment);
     }
 
     public function test_a_return_that_names_no_payment_of_this_shop_is_answered_and_nothing_is_asked(): void
@@ -340,6 +358,39 @@ abstract class AskedGatewayTestCase extends TestCase
     {
         $this->assertStillWaiting($payment);
         $this->assertNotContains($payment->id, $this->failedPayments(), 'and nobody said it failed');
+    }
+
+    /**
+     * The payment stays open, and one line says which one it is, what to look it up by and the provider's own word for it. Nobody else tells this
+     * shop what became of it, so whoever looks into it starts from that line.
+     */
+    protected function assertLeftOpen(PaymentRequest $payment, string $said = '', bool $saysTaken = false): void
+    {
+        $this->assertStillWaiting($payment);
+        $this->assertSame([[$saysTaken ? 'critical' : 'warning', [
+            'gateway' => static::GATEWAY,
+            'payment' => $payment->id,
+            'reference' => $this->whatWasAskedAbout($payment),
+            'said' => $said,
+            'says_taken' => $saysTaken,
+        ]]], $this->linesThatSay('gateway.outcome_not_known'));
+    }
+
+    /** The provider says that it took money, and this payment is not settled by it: that is for a person to compare. */
+    protected function assertAPersonIsToldToCompare(PaymentRequest $payment): void
+    {
+        $told = array_filter($this->written, static fn (MessageLogged $line): bool => $line->level === 'critical'
+            && ($line->context['payment'] ?? null) === $payment->id);
+
+        $this->assertNotSame([], $told, 'nothing that was written down names the payment');
+    }
+
+    /** @return list<array{string, array<string, mixed>}> how loud each line is, and what it says */
+    protected function linesThatSay(string $message): array
+    {
+        $lines = array_filter($this->written, static fn (MessageLogged $line): bool => $line->message === $message);
+
+        return array_values(array_map(static fn (MessageLogged $line): array => [$line->level, $line->context], $lines));
     }
 
     protected function assertFailedOnce(PaymentRequest $payment): void

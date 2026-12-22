@@ -1,0 +1,387 @@
+{
+  "what_this_is": "The rows of the feature list whose own mark names none of the six reuse classes, and the class each one carries all the same. The feature list is the reuse matrix of report 04 (Discovery-01) with the rows of the annexes it condenses; every other row of it is read from its own mark.",
+  "written": "2026-12-22",
+  "how_a_place_is_written": "`04:44` is line 44 of report 04 and `E02:359` is line 359 of annex E02. The reports are dated and are not rewritten, so a line of one stays where it is.",
+  "how_it_is_kept_honest": "docs/gcc/tools/build_reuse_classification.php takes no class from this file on its word. A row cites the lines it was read from as `evidence`, with words that must be on each line, and the class typed here must be the class those lines record; an undecided row says who settles it instead. The tool refuses the file when a row moved, when the words are not there, when the classes differ, and when a row carries a class of its own and needs no entry.",
+  "the_order_of_reading": [
+    "A row of report 04 that names the mechanism by its number or its name.",
+    "A row of the same annex that classes the same component for the same reason.",
+    "A row of report 04 that classes the same lines of the same file.",
+    "Nothing of these: the class is not decided, the row is named, and who settles it is named beside it. No class is chosen to complete a count."
+  ],
+  "rows": [
+    {
+      "row": "E02:377",
+      "names": "كتلة الإعدادات الواحدة في الكاش",
+      "class": "Extend Existing",
+      "evidence": [
+        {
+          "at": "04:44",
+          "words": "(E02 L1)"
+        }
+      ],
+      "why": "Report 04 names this mechanism by its number."
+    },
+    {
+      "row": "E02:378",
+      "names": "`View::share('web_config')`",
+      "class": "Refactor Carefully",
+      "evidence": [
+        {
+          "at": "04:45",
+          "words": "(E02 L2)"
+        }
+      ],
+      "why": "Report 04 names this mechanism by its number."
+    },
+    {
+      "row": "E02:379",
+      "names": "الجلسة المشتركة",
+      "class": "Extend Existing",
+      "evidence": [
+        {
+          "at": "04:48",
+          "words": "(E02 L3)"
+        }
+      ],
+      "why": "Report 04 names this mechanism by its number."
+    },
+    {
+      "row": "E02:380",
+      "names": "تعريف السلة بالعميل/الضيف فقط",
+      "class": "Extend Existing",
+      "evidence": [
+        {
+          "at": "04:105",
+          "words": "`lavkoo:app/Utils/CartManager.php:163-173`"
+        }
+      ],
+      "why": "Report 04 classes the component at the same lines of the same file: how a basket is keyed to its customer or guest."
+    },
+    {
+      "row": "E02:381",
+      "names": "كاش القوائم والأسعار بلا بُعد متجر",
+      "class": "Refactor Carefully",
+      "evidence": [
+        {
+          "at": "04:51",
+          "words": "(E02 L5)"
+        }
+      ],
+      "why": "Report 04 names this mechanism by its number."
+    },
+    {
+      "row": "E02:382",
+      "names": "كاش الثيم بلا بُعد متجر",
+      "class": "Extend Existing",
+      "evidence": [
+        {
+          "at": "04:211",
+          "words": "`lavkoo:app/Services/Theme/StorefrontThemeRenderer.php:88-92`"
+        },
+        {
+          "at": "04:210",
+          "words": "`ThemeDelivery`"
+        }
+      ],
+      "why": "Report 04 classes both of the files the row cites, the renderer and the delivery, and gives both the same class."
+    },
+    {
+      "row": "E02:383",
+      "names": "حالة الصيانة العامة",
+      "class": "Refactor Carefully",
+      "evidence": [
+        {
+          "at": "E02:359",
+          "words": "حالة في الكاش فقط وعامة"
+        }
+      ],
+      "read_and_not_taken": [
+        {
+          "at": "04:274",
+          "words": "صيانة المنصة كلها حاجة قائمة"
+        },
+        {
+          "at": "04:275",
+          "words": "إيقاف المتجر (GCC-12)"
+        }
+      ],
+      "why": "The same annex classes the maintenance mode itself in its own table, for the reason this row gives: one state for every shop."
+    },
+    {
+      "row": "E02:384",
+      "names": "التفريغ الشامل للكاش من أحداث محلية",
+      "class": "Refactor Carefully",
+      "evidence": [
+        {
+          "at": "04:52",
+          "words": "(E02 L8)"
+        }
+      ],
+      "why": "Report 04 names this mechanism by its number."
+    },
+    {
+      "row": "E02:385",
+      "names": "إعدادات البريد والدفع والدخول الاجتماعي",
+      "class": "Refactor Carefully",
+      "evidence": [
+        {
+          "at": "04:270",
+          "words": "E02 L9"
+        }
+      ],
+      "why": "Report 04 names this mechanism by its number."
+    },
+    {
+      "row": "E02:386",
+      "names": "الوظائف بلا سياق",
+      "class": "Extend Existing",
+      "evidence": [
+        {
+          "at": "E02:368",
+          "words": "الوظائف والمستمعون"
+        }
+      ],
+      "why": "The same annex classes the jobs and listeners themselves, for the reason this row gives: they carry no context."
+    },
+    {
+      "row": "E02:387",
+      "names": "مواضيع FCM العامة",
+      "class": "Reuse As-Is",
+      "evidence": [
+        {
+          "at": "04:267",
+          "words": "`lavkoo:app/Utils/settings.php:264-269`"
+        }
+      ],
+      "why": "Report 04 classes the topics at the same lines of the same file: published app versions are pinned to their names, so a topic per market is added beside them."
+    },
+    {
+      "row": "E02:388",
+      "names": "مقاييس العميل المجمَّعة من كل الطلبات",
+      "class": "Unknown / Requires Verification",
+      "evidence": [
+        {
+          "at": "E02:335",
+          "words": "`lavkoo:app/Services/Commerce/SegmentResolver.php:105-112`"
+        }
+      ],
+      "why": "No row of report 04 and no other row of an annex classes the figures a customer segment is built from. Two places of the annex describe the fact, that an amount spent is summed over every order whatever its currency, and neither says what is done with the component.",
+      "who_settles_it": "Whoever designs customer segments per country, before the design: the figures are split per country and currency, or segments stop reading an amount. Adding amounts of different currencies into one number is not one of the choices."
+    },
+    {
+      "row": "E02:389",
+      "names": "نقطة `/api/v1/config` الواحدة",
+      "class": "Reuse As-Is",
+      "evidence": [
+        {
+          "at": "04:301",
+          "words": "`lavkoo:app/Http/Controllers/RestAPI/v1/ConfigController.php:133-291`"
+        },
+        {
+          "at": "04:314",
+          "words": "شكل رد `/api/v1/config`"
+        },
+        {
+          "at": "04:346",
+          "words": "المشترك مع تطبيق العميل"
+        }
+      ],
+      "why": "Report 04 classes the same answer at the same lines three times, once per reader of it, and each time with the same class: fields are only added."
+    },
+    {
+      "row": "E02:390",
+      "names": "الحدود المالية المخزّنة كأرقام عامة",
+      "class": "Reuse As-Is",
+      "evidence": [
+        {
+          "at": "E02:365",
+          "words": "`PolicyRegistry` / `Policy`"
+        },
+        {
+          "at": "E02:350",
+          "words": "جدول `business_settings`"
+        }
+      ],
+      "why": "The same annex classes both holders of these limits, the policy register the row cites and the settings table, and gives both the same class: the global figure stays and a value of the shop is read before it."
+    },
+    {
+      "row": "E03:568",
+      "names": "`Country`",
+      "class": "New Capability Required",
+      "evidence": [
+        {
+          "at": "04:72",
+          "words": "`Country`"
+        }
+      ],
+      "why": "Report 04 classes the five proposed anchors in one row and names this one."
+    },
+    {
+      "row": "E03:569",
+      "names": "`Legal Entity`",
+      "class": "New Capability Required",
+      "evidence": [
+        {
+          "at": "04:72",
+          "words": "`Legal Entity`"
+        }
+      ],
+      "why": "Report 04 classes the five proposed anchors in one row and names this one."
+    },
+    {
+      "row": "E03:570",
+      "names": "`Storefront`",
+      "class": "New Capability Required",
+      "evidence": [
+        {
+          "at": "04:72",
+          "words": "`Storefront`"
+        }
+      ],
+      "why": "Report 04 classes the five proposed anchors in one row and names this one."
+    },
+    {
+      "row": "E03:571",
+      "names": "`Provider (Fulfillment) Account`",
+      "class": "New Capability Required",
+      "evidence": [
+        {
+          "at": "04:72",
+          "words": "`Provider Account`"
+        }
+      ],
+      "why": "Report 04 classes the five proposed anchors in one row and names this one."
+    },
+    {
+      "row": "E03:572",
+      "names": "`Payment Gateway Account`",
+      "class": "New Capability Required",
+      "evidence": [
+        {
+          "at": "04:72",
+          "words": "`Gateway Account`"
+        }
+      ],
+      "why": "Report 04 classes the five proposed anchors in one row and names this one."
+    },
+    {
+      "row": "E03:573",
+      "names": "`Customer Balance Account`",
+      "class": "New Capability Required",
+      "evidence": [
+        {
+          "at": "04:234",
+          "words": "رصيد لكل (عميل، متجر أو كيان، عملة)"
+        }
+      ],
+      "why": "Report 04 classes the same account: one balance per customer, shop or company, and currency."
+    },
+    {
+      "row": "E03:574",
+      "names": "`Staff Scope`",
+      "class": "New Capability Required",
+      "evidence": [
+        {
+          "at": "04:258",
+          "words": "`Staff Scope`"
+        }
+      ],
+      "why": "Report 04 classes the table of staff scopes and names it."
+    },
+    {
+      "row": "E03:575",
+      "names": "جداول ربط خفيفة",
+      "class": "New Capability Required",
+      "evidence": [
+        {
+          "at": "04:24",
+          "words": "غير موجود في الشجرة اليوم"
+        },
+        {
+          "at": "E03:564",
+          "words": "لا يوجد أي من هذه الجداول في المستودع"
+        }
+      ],
+      "why": "The annex says of its eight proposals that none of the tables is in the repository, and that is report 04's own definition of the class: not in the tree today, and built."
+    },
+    {
+      "row": "E07:271",
+      "names": "`SectionDataResolver`",
+      "class": "Refactor Carefully",
+      "evidence": [
+        {
+          "at": "04:219",
+          "words": "`SectionDataResolver`"
+        }
+      ],
+      "why": "The annex marks it as depending on ANOTHER ANNEX, the scope of the catalogue, and not on a pull request, so its mark is none of the six. Report 04 classes the same component and says the same of it."
+    },
+    {
+      "row": "E11:398",
+      "names": "Delivery Syria",
+      "class": "Unknown / Requires Verification",
+      "evidence": [
+        {
+          "at": "04:156",
+          "words": "قرار مالك"
+        },
+        {
+          "at": "E01:468",
+          "words": "Delivery Syria"
+        },
+        {
+          "at": "E09:234",
+          "words": "`DeliverySyria`"
+        },
+        {
+          "at": "E06:292",
+          "words": "DeliverySyria"
+        },
+        {
+          "at": "E03:560",
+          "words": "وجداول الإرث السوري"
+        }
+      ],
+      "why": "The mark is \"an owner decision\" and report 04 carries the same words. Four rows class PARTS of the integration and disagree: refactored for the code at two of them, left untouched for the notices and the tables at the other two.",
+      "who_settles_it": "**The owner**: Q-24, decision D-19 of report 11, the fate of Delivery Syria inside the checkout."
+    },
+    {
+      "row": "E12:286",
+      "names": "`App\\Services\\Marketplace`",
+      "class": "Reuse As-Is",
+      "evidence": [
+        {
+          "at": "04:177",
+          "words": "Preserve (خارج النطاق)"
+        }
+      ],
+      "why": "The annex says only that the domain is outside its own scope. Report 04 carries the row over and classes it."
+    },
+    {
+      "row": "04:156",
+      "names": "Delivery Syria",
+      "class": "Unknown / Requires Verification",
+      "evidence": [
+        {
+          "at": "E11:398",
+          "words": "قرار مالك (عزل أو إزالة لاحقاً)"
+        }
+      ],
+      "why": "The one component of the matrix whose class cell says \"an owner decision\" instead of a class, which the census of `m:946` declares by name.",
+      "who_settles_it": "**The owner**: Q-24, decision D-19 of report 11, the fate of Delivery Syria inside the checkout."
+    }
+  ],
+  "classes_the_row_itself_holds_back": [
+    {
+      "row": "E11:394",
+      "words": "Preserve (لم تُفحص)",
+      "what_the_row_says_against_its_own_class": "The batch and expiry layer and the seller's stock screens were NOT inspected (E11-F20): the class is what the annex would keep, not what a reading found. It is still the coverage gap `G1-E11-13`, and it is read before anything is designed on it."
+    },
+    {
+      "row": "E15:256",
+      "words": "New (Dependent-On-PR)",
+      "what_the_row_says_against_its_own_class": "The mark names two classes: the customer app's CI and six tests were not in `lavkooapp`, and where they would come from depended on an old pull request. The leading word is read here; report 04 files the same work under `Dependent-On-PR` at its line 404."
+    }
+  ]
+}

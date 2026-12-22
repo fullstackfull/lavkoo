@@ -69,7 +69,8 @@
         },
         "docs/gcc/OWNER_DECISIONS_AR.md": {
             "d:144": "The unit of the stored amounts is explicit and equals the or",
-            "d:424": "A return whose success is not 'true' marks nothing paid and "
+            "d:424": "A return whose success is not 'true' marks nothing paid and ",
+            "m:1259": "One register shows today's open questions with status and an"
         },
         "docs/gcc/OWNER_DECISION_REGISTER.md": {
             "a:211": "A Storefront has an identity distinct from its Country (The ",
@@ -199,6 +200,16 @@
             "m:996": "The ALTER time is measured on EVERY engine in use (docs/gcc/",
             "m:997": "Each step is rehearsed on a disposable copy before it touche"
         },
+        "docs/gcc/REUSE_CLASSIFICATION.md": {
+            "m:427": "Each feature is classified (preserve, extend, refactor, new,",
+            "m:946": "Every subsystem component of the reuse matrix carries a clas",
+            "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
+        "docs/gcc/REUSE_CLASSIFICATION_REGISTER.md": {
+            "m:427": "Each feature is classified (preserve, extend, refactor, new,",
+            "m:946": "Every subsystem component of the reuse matrix carries a clas",
+            "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
         "docs/gcc/SERVER_PREFLIGHT.md": {
             "m:883": "Each step can be rolled back and recovered, and the ALTER do"
         },
@@ -214,6 +225,9 @@
             "m:541": "Promotions, storefront content, vendors, reviews, marketplac",
             "m:946": "Every subsystem component of the reuse matrix carries a clas",
             "m:963": "The overlay path is the supported path by which a change rea"
+        },
+        "docs/gcc/THREAT_MODEL.md": {
+            "g:341": "Legacy gateway and SMS credentials are masked in the admin f"
         },
         "docs/gcc/WHAT-WAITS-ON-A-HUMAN-REVIEWER.md": {
             "a:737": "Registration and the account page show and store the choices",

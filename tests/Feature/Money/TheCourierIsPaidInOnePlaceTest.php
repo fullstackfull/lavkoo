@@ -24,8 +24,11 @@ class TheCourierIsPaidInOnePlaceTest extends TestCase
 
     private const THE_CREDIT = 'creditTheDelivery(';
 
+    /** The conditional write that moves an order's status, as a CALL: a comment that names it claims nothing. */
+    private const THE_CLAIM = '->claimOrderStatus(';
+
     /** How a screen claims a move: by itself, or through the one service that claims it and pays back what a cancellation owes. */
-    private const THE_CLAIMS = ['claimOrderStatus(', 'claimAndPay('];
+    private const THE_CLAIMS = [self::THE_CLAIM, '->claimAndPay('];
 
     private const THE_SERVICE_THAT_CLAIMS_FOR_A_SCREEN = 'app/Services/Refund/CancellationRefund.php';
 
@@ -74,7 +77,7 @@ class TheCourierIsPaidInOnePlaceTest extends TestCase
     /** What a panel is given back as claimed has to be the same conditional write, or the panels would have stopped claiming at all. */
     public function test_the_service_a_screen_claims_through_makes_that_claim_itself(): void
     {
-        $this->assertStringContainsString('claimOrderStatus(', $this->sourceOf(self::THE_SERVICE_THAT_CLAIMS_FOR_A_SCREEN));
+        $this->assertStringContainsString(self::THE_CLAIM, $this->sourceOf(self::THE_SERVICE_THAT_CLAIMS_FOR_A_SCREEN));
     }
 
     #[DataProvider('everySurfaceThatPaysACourier')]

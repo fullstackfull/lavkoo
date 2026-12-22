@@ -383,25 +383,10 @@ class GatewayConfigRepository
         return $proven;
     }
 
-    /**
-     * The identity of the connection a lookup proof belongs to.
-     *
-     * Everything that decides what a request to this path hits, and who it is sent as: the host, the
-     * path template (env-overridable, so it can change under us) and the API key for the mode. Change
-     * any of them and the proof is void — a different key may be a different merchant with different
-     * permissions, and a different path is simply a different request.
-     *
-     * Hashed, because the API key is one of the inputs and this value is stored in `addon_settings`
-     * alongside the rest of the non-secret configuration.
-     */
+    /** The identity of the platform's connection for a mode and a path, which is what a stored lookup proof is bound to. */
     private function connectionFingerprint(string $mode, ?string $apiKey, string $endpointKey): string
     {
-        return hash('sha256', implode("\n", [
-            $mode,
-            $this->baseUrlFor($mode),
-            (string) config('myfatoorah.endpoints.' . $endpointKey, ''),
-            (string) $apiKey,
-        ]));
+        return GatewayConfig::fingerprint(mode: $mode, baseUrl: $this->baseUrlFor($mode), apiKey: $apiKey, endpointKey: $endpointKey);
     }
 
     /** Cache the catalogue of methods the account actually has enabled. Non-secret. */

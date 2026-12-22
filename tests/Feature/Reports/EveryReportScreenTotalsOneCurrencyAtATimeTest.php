@@ -323,7 +323,8 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
             'the admin order transactions' => $panel,
             'the admin expense list' => ['884.13SAR', '340.05SAR', '476.07SAR', '68.01SAR'],
             'the admin product report' => ['136.02SAR'],
-            'what the vendors earned' => ['11,833.74SAR', 'SAR0.00', '0.00SAR', '0.00SAR', '0.00SAR'],
+            // The one sum, and no figure of the wallets beside it: they add the two currencies too, and a balance that does names neither (d:144).
+            'what the vendors earned' => ['11,833.74SAR'],
             'the vendor order report' => ['21,083.10SAR', '10,881.60SAR', '10,201.50SAR', ...$panel],
             'the vendor order transactions' => $panel,
             'the vendor expense list' => ['1,020.15SAR', '408.06SAR', '612.09SAR'],
@@ -354,7 +355,7 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
                 ['KWD', 'SAR', 'KWD', 'SAR', 'KWD', 'SAR', 'KWD', 'SAR'],
             ],
             'the admin product report' => [['20.272KD', '60.00SAR'], ['KWD', 'SAR']],
-            'what the vendors earned' => [['1,763.664KD', '5,220.00SAR', 'SAR0.00', '0.00SAR', '0.00SAR', '0.00SAR'], ['KWD', 'SAR']],
+            'what the vendors earned' => [['1,763.664KD', '5,220.00SAR'], ['KWD', 'SAR']],
             'the vendor order report' => [
                 ['3,142.160KD', '1,621.760KD', '1,520.400KD', '9,300.00SAR', '4,800.00SAR', '4,500.00SAR', ...$panel],
                 ['KWD', 'SAR', 'KWD', 'SAR'],

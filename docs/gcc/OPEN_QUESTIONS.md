@@ -4,123 +4,271 @@
 `tests/Unit/Ci/OpenQuestionsRegisterIsCurrentTest` fails while the committed file is not what the tool produces.**
 
 The questions put to the owner were in five lists in three numbering schemes, so nobody could say what is still open. This reads those
-lists where they live and states, for each id, whether an answer is recorded in a live document and which document gives it. It decides
-nothing: an id is ANSWERED here only because a file in this tree says so, and the file is named so the answer can be read rather than
+lists where they live and states, for each id, whether a live document records an answer, the line of it, and what stays open. It decides
+nothing: an id is ANSWERED here only because a line of this tree says so, and the line is named so that the answer can be read rather than
 trusted.
 
-- **Questions and decisions:** 60, of which **57 are OPEN**, **2 are answered in PART** by a decision recorded against a criterion, and
-  **1 have a recorded answer** against their own id.
-- **PART** is not a softer OPEN. It names the question's own id beside the decision record that settles some of it, and the map that
-  joins the two says in writing what is settled and what is not:
-  [`which-decisions-answer-which-questions.json`](tools/data/which-decisions-answer-which-questions.json). A decision recorded under the
-  owner's delegation is headed by the CRITERION it changes, not by a Q- id, so without that map this register reported every one of them
-  as nothing at all.
-- **P0 entries of the gap register:** 29, of which **0 are named by at least one pull request** in [`PR_LEDGER.md`](PR_LEDGER.md).
+- **Questions and decisions:** 60, of which **20 are OPEN**, **36 are answered in PART**, **3 are ANSWERED** and **1 is DEFERRED** by
+  the owner.
+- **PART** is not a softer OPEN. Its row says what is settled and by which lines, and its last column says what they do not settle. A person
+  writes both, and names the record, in one place:
+  [`which-decisions-answer-which-questions.json`](tools/data/which-decisions-answer-which-questions.json).
+- **DEFERRED** means that the owner answered "not now". The question is closed and the risk is not: it stays open in
+  [`DEFERRED_RISKS.md`](DEFERRED_RISKS.md).
+- **"Settled, says the source"** is the source list's own column of 2026-11-12, "settled by GCC-07..GCC-20?": yes for 1, in part for 28 and
+  no for 21. The D- decisions have no such column. A question it calls settled cannot read OPEN here without the tool refusing to run.
+- **P0 entries of the gap register:** 29, of which **2 are CLOSED**, **24 are closed in PART** and **3 are OPEN**.
 - Sources: [`04-owner-questions-q01-q50.md`](audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md) (Q-01..Q-50 and
   the D-01..D-10 decision pack), [`05-gap-risk-register.md`](audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md) (the R- ids and
-  their grades), and, for answers, `docs/gcc/DECISIONS.md`, `docs/gcc/DEFERRED_RISKS.md`, `docs/gcc/EXECUTION_STATE.md`, `docs/gcc/AUTONOMOUS_DEVELOPMENT_CHARTER.md`, `docs/gcc/tracker/owner-decisions.md`, `docs/gcc/PHASE0-COUPON-GTE-SELLER-VERSION-OWNER-APPROVAL.md`, `docs/gcc/PHASE0-B-SAUDI-REGRESSION-CI-AUTHORIZATION.md`, `docs/gcc/PHASE0-D01B-LIMITED-AUTHORIZATION.md`, `docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md`, `docs/gcc/OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`.
+  their grades), and, for answers, `docs/gcc/DECISIONS.md`, `docs/gcc/DEFERRED_RISKS.md`, `docs/gcc/EXECUTION_STATE.md`, `docs/gcc/OWNER_DECISIONS_AR.md`, `docs/gcc/AUTONOMOUS_DEVELOPMENT_CHARTER.md`, `docs/gcc/tracker/owner-decisions.md`, `docs/gcc/PHASE0-COUPON-GTE-SELLER-VERSION-OWNER-APPROVAL.md`, `docs/gcc/PHASE0-B-SAUDI-REGRESSION-CI-AUTHORIZATION.md`, `docs/gcc/PHASE0-D01B-LIMITED-AUTHORIZATION.md`, `docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md`, `docs/gcc/OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`.
 - An id with no recorded answer is not a dormant one: it blocks whatever its own row in the source list says it blocks. This register
   deliberately does not repeat that column, so that the phase an id blocks is read from the list that owns it.
 
 ## 1. Questions and decisions
 
-| id | grade | question (short, as the source states it) | status | the file that answers it |
-|---|---|---|---|---|
-| Q-01 | P0 | توجيه جذر المتجر السعودي: بقاء الجذر، أم `/sa` بتحويل دائم، أم المتجر الافتراضي على الجذر | **OPEN** | — |
-| Q-02 | P1 | هوية البائع عبر الدول: هوية عالمية، أم حساب مستقل لكل دولة | **OPEN** | — |
-| Q-03 | P1 | تفرّد الباركود وSKU وslug، وما يُنسخ عند نسخ منتج بين الدول | **OPEN** | — |
-| Q-04 | P1 | حدود الكوبونات و"أول طلب": لكل متجر أم لكل هوية عبر الدول | **OPEN** | — |
-| Q-05 | P1 | مكافأة الإحالة والنقاط: قواعد ومعدل وصرف لكل سوق | **PART** | `docs/gcc/DECISIONS.md` — Financial decision 1 — what a loyalty point is worth; Financial decision 5 — what happens when a refund takes back more loyalty points than the customer still holds; Financial decision 11 — what the first-order referral reward pays, when five writers disagree about the unit |
-| Q-06 | P0 | أساس الأرصدة التاريخية السعودية: إعادة بناء من الدفتر أم العمود الحالي | **OPEN** | — |
-| Q-07 | P0 | التقريب وعدد الخانات لكل عملة، وبقاء عرض السعودية بصفر خانات | **OPEN** | — |
-| Q-08 | P0 | تحويل العملة للمتاجر الجديدة في العرض أو الدفع | **PART** | `docs/gcc/DECISIONS.md` — Financial decision 9 — whether a payment a gateway cannot take in the cart's currency is refused or converted |
-| Q-09 | P1 | Tabby وTamara: دراسة فقط أم تنفيذ مبدئي | **OPEN** | — |
-| Q-10 | P0 | نموذج الكيان القانوني الأول: هل يُعرَّف الكيان السعودي الحالي كأول كيان، وكم كياناً | **OPEN** | — |
-| Q-11 | P0 | الضريبة والفوترة لكل كيان: شاملة أم لا، والترقيم، والإشعارات الدائنة | **OPEN** | — |
-| Q-12 | P1 | مرجع تسوية مستحقات البائعين: `seller_wallets` أم دفتر `vendor_ledger` | **OPEN** | — |
-| Q-13 | P0 | الشحن العابر والسلع المنظّمة: الفئات المسموحة لكل وجهة ومن يعتمدها | **OPEN** | — |
-| Q-14 | P0 | حذف الحساب والاحتفاظ بالسجلات المالية والطلبات | **OPEN** | — |
-| Q-15 | P0 | الموافقة التسويقية لكل قناة وسوق، وتذكير السلة قبل تسجيل الموافقة | **OPEN** | — |
-| Q-16 | P0 | الصفحات القانونية لكل متجر، وهل شروط البائع منفصلة عن شروط العميل | **OPEN** | — |
-| Q-17 | P0 | نطاقات صلاحيات الموظفين: هل يبقى المشرف الأعلى على كل الدول، أم يُستحدث مشرف كيان | **OPEN** | — |
-| Q-18 | P1 | تطبيق البائع: مبدِّل متجر أم بناءات منفصلة لكل دولة | **OPEN** | — |
-| Q-19 | P1 | نسخ الثيم والبانرات والأصول، والنشر المنفصل لكل متجر | **OPEN** | — |
-| Q-20 | P1 | الوضع الافتراضي عند إيقاف متجر: تصفح فقط، صفحة صيانة، أم إعادة توجيه | **OPEN** | — |
-| Q-21 | P0 | معرّفات حزم التطبيقين وإعدادات Firebase: إبقاء أم تغيير لإطلاق GCC | **OPEN** | — |
-| Q-22 | P1 | ترتيب تفعيل الأسواق بعد السعودية، ومن يعتمد الجاهزية | **OPEN** | — |
-| Q-23 | P1 | وضع العنوان الموحّد للسعودية (`off`، `soft`، `strict`)، وهل رقم العنوان الوطني إلزامي | **OPEN** | — |
-| Q-24 | P1 | القنوات والتكاملات الإقليمية لكل سوق (Amazon وNoon وTrendyol وOdoo وDelivery Syria) | **OPEN** | — |
-| Q-25 | P0 | الحد الأدنى للإصدار وسياسة التحديث لكل متجر، وبقاء النسخ القديمة تعمل على السعودية | **OPEN** | — |
-| Q-26 | P0 | لقطة بنية الإنتاج (DDL بلا بيانات) خارج المستودع العام | **OPEN** | — |
-| Q-27 | P0 | القيم الحية لإعدادات العملة والتقريب والنموذج التجاري والبلد والعنوان ولغات الواجهة ونسخ التطبيقين الدنيا | **OPEN** | — |
-| Q-28 | P0 | جدول `migrations` والكوميت المنشور على الإنتاج | **OPEN** | — |
-| Q-29 | P0 | إعدادات التشغيل: الطابور والكاش والجلسة و`APP_URL`، وتشغيل المجدول وعامل الطابور، وحالة الوحدات المنشورة | **OPEN** | — |
-| Q-30 | P0 | وصول القراءة للمستودع القديم `pharmacyksa98` | **OPEN** | — |
-| Q-31 | P1 | إصدارات التطبيقين المنشورين ومعرّفاتهما، وأصل تطبيق البائع | **OPEN** | — |
-| Q-32 | P1 | مشروع Firebase للإرسال الخلفي، والنطاق الحي، وملفات `.well-known` المنشورة | **OPEN** | — |
-| Q-33 | P0 | مزوّدو الدفع والتنفيذ لكل سوق: التغطية والعقود ومعرّفات الشركات | **OPEN** | — |
-| Q-34 | P1 | القنوات وOdoo: هل توجد حسابات حية، وهل الاتصال مفعّل، وهل يعمل مُدرِج المهام، وكم شركة | **OPEN** | — |
-| Q-35 | P0 | عيّنة مطابقة من بيانات الإنتاج المجهّلة (عدّ فقط) | **OPEN** | — |
-| Q-36 | P0 | CI وإعدادات GitHub وحماية الفروع وسكربتات النشر | **OPEN** | — |
-| Q-37 | P1 | استهلاك العقود القديمة والمستهلكون الخارجيون: نسخ أقدم من `3.1.6+49`، ومفاتيح API، والـ webhooks | **OPEN** | — |
-| Q-38 | P0 | قيد "لا تحويل آلي" المؤقت: هل يشمل الدفع والعرض، أم الكتالوج فقط | **OPEN** | — |
-| Q-39 | P0 | قيد "سلة لكيان واحد" المؤقت مقابل تقسيم البائعين القديم | **OPEN** | — |
-| Q-40 | P1 | تفسير GCC-12 لواجهات الاسترداد والدعم أثناء الإيقاف | **OPEN** | — |
-| Q-41 | P1 | نافذة المراقبة قبل إيقاف المسارات القديمة (الجذرية وصيغ الواجهات الكلاسيكية) | **OPEN** | — |
-| Q-42 | P0 | بيئتا staging وإعادة الإنتاج، وشروط الوصول إليهما | **OPEN** | — |
-| Q-43 | P2 | نطاق الثيم لتطبيق البائع: عرض الثيم أم شروط الصور فقط | **OPEN** | — |
-| Q-44 | P1 | مواضيع FCM لتطبيق البائع: إلغاء `lavkoo_seller` أو مواضيع مسماة بنطاق المتجر | **OPEN** | — |
-| Q-45 | P1 | ترويسة `Idempotency-Key` عند إنشاء الطلب، وسلوك 401 لحالات السياق | **OPEN** | — |
-| Q-46 | P1 | أولوية `SYP` في اشتقاق عملة العرض لتطبيق العميل | **OPEN** | — |
-| Q-47 | P0 | نطاق فحص الأسرار وتوسيع Leak Guard لكل الأسواق (P0-D) | **OPEN** | — |
-| Q-48 | P0 | أحجام الجداول وإصدار محرك قاعدة البيانات وRPO/RTO (M-05) | **OPEN** | — |
-| Q-49 | P0 | تاريخ تغيير الإعدادات المالية والإثبات المطلوب (M-14) | **OPEN** | — |
-| Q-50 | P0 | بقايا جداول المحافظ القديمة وأثرها على المطابقة (M-15) | **OPEN** | — |
-| D-01 | — | نطاق المرحلة 0 (شرط C1) | ANSWERED | `docs/gcc/PHASE0-D01B-LIMITED-AUTHORIZATION.md:4` |
-| D-02 | — | إغلاق G0 دون وصول إلى `pharmacyksa98` (Q-30) | **OPEN** | — |
-| D-03 | — | أدلة الإنتاج لـ P0-A وP0-B (Q-28 وQ-36) | **OPEN** | — |
-| D-04 | — | نطاق فحص الأسرار (Q-47، P0-D) | **OPEN** | — |
-| D-05 | — | الاعتماد المكشوف SEC-E21-04 (إجراء المالك، عاجل) | **OPEN** | — |
-| D-06 | — | قرار force push (للمالك وحده) | **OPEN** | — |
-| D-07 | — | لقطة البنية وبيئة الاستعادة (Q-26 وQ-42) | **OPEN** | — |
-| D-08 | — | صلاحية قياسات P0-E (Q-27 وQ-29 وQ-35 وQ-48 وQ-49 وQ-50) | **OPEN** | — |
-| D-09 | — | قرارات المرحلة 1 (Q-01 وQ-02 وQ-10، P0-F) | **OPEN** | — |
-| D-10 | — | قرارات المال: التقريب والعملة وتحويل FX (Q-07 وQ-08 وQ-38، P0-F ومرحلة 3) | **OPEN** | — |
+| id | grade | question (short, as the source states it) | settled, says the source | status | the answer | the line that answers it | what stays open |
+|---|---|---|---|---|---|---|---|
+| Q-01 | P0 | توجيه جذر المتجر السعودي: بقاء الجذر، أم `/sa` بتحويل دائم، أم المتجر الافتراضي على الجذر | in part | **PART** | The root stays the address of the Saudi store and does not redirect; `/sa` stands beside the five other paths. | `docs/gcc/DECISIONS.md:10`, `docs/gcc/DECISIONS.md:34`, `docs/gcc/OWNER_DECISIONS_AR.md:94` | What the root answers on the day an administrator moves the default away from Saudi Arabia, which GCC-19 allows. |
+| Q-02 | P1 | هوية البائع عبر الدول: هوية عالمية، أم حساب مستقل لكل دولة | in part | **PART** | A seller's id is never reused as a country, a storefront or a company. | `docs/gcc/DECISIONS.md:11` | Whether a seller is one identity over the countries or holds one account in each. |
+| Q-03 | P1 | تفرّد الباركود وSKU وslug، وما يُنسخ عند نسخ منتج بين الدول | in part | **PART** | Each country has its own products, SKUs, prices and stock, and an administrator may copy a product on purpose. | `docs/gcc/DECISIONS.md:13` | How far a barcode and a slug are unique, and which fields a copy carries. |
+| Q-04 | P1 | حدود الكوبونات و"أول طلب": لكل متجر أم لكل هوية عبر الدول | yes | ANSWERED | Per store: each store has its own amounts, currency, limits, eligible items and redemption, so a use and a first order are counted inside it. | `docs/gcc/DECISIONS.md:32` | — |
+| Q-05 | P1 | مكافأة الإحالة والنقاط: قواعد ومعدل وصرف لكل سوق | in part | **PART** | PER MARKET: points and wallet are separate in each country, with no transfer between them, and the market's own account becomes the authority market by market. The RULES: what a point is worth, what a refund does to a balance too small for it, what a first-order referral pays, and that a new market neither earns nor converts until it adopts a programme. | `docs/gcc/DECISIONS.md:30`, `docs/gcc/DECISIONS.md:105`, `docs/gcc/DECISIONS.md:110`, `docs/gcc/DECISIONS.md:174`, `docs/gcc/DECISIONS.md:742`, `docs/gcc/DECISIONS.md:875`, `docs/gcc/DECISIONS.md:1130`, `docs/gcc/EXECUTION_STATE.md:1664` | The FIGURES of each market: its rate, what an order earns there and what a referral pays there. The place for them is built and empty, and no market writes to its own account yet (`writes_for` ships empty). |
+| Q-06 | P0 | أساس الأرصدة التاريخية السعودية: إعادة بناء من الدفتر أم العمود الحالي | in part | **PART** | The column stays, and stays the sum of the market accounts for as long as any market is listed; no balance is rebuilt over it. | `docs/gcc/DECISIONS.md:41`, `docs/gcc/DECISIONS.md:174`, `docs/gcc/DECISIONS.md:222` | What becomes of a balance the ledger does not explain: the reconciliation on a copy of the real data has not been run. |
+| Q-07 | P0 | التقريب وعدد الخانات لكل عملة، وبقاء عرض السعودية بصفر خانات | no | **OPEN** | — | — | the whole question |
+| Q-08 | P0 | تحويل العملة للمتاجر الجديدة في العرض أو الدفع | in part | **PART** | The PAYMENT half: a payment in a currency the gateway does not take, or that the store has retired, is refused before anything is charged and never converted. The CATALOGUE half: no market's prices are made by converting another's. | `docs/gcc/DECISIONS.md:39`, `docs/gcc/DECISIONS.md:1055` | The DISPLAY half: whether a new storefront may show an indicative converted price beside its own. |
+| Q-09 | P1 | Tabby وTamara: دراسة فقط أم تنفيذ مبدئي | in part | **PART** | The existing work on both is to be examined, and an account belongs to a company and a market. | `docs/gcc/DECISIONS.md:15` | Whether either is offered to customers, in which markets, and on whose merchant account. |
+| Q-10 | P0 | نموذج الكيان القانوني الأول: هل يُعرَّف الكيان السعودي الحالي كأول كيان، وكم كياناً | in part | **PART** | One selling company per country, with the historical snapshots kept. | `docs/gcc/DECISIONS.md:12` | Whether today's Saudi company is registered as the first entity and the old records are tied to it. |
+| Q-11 | P0 | الضريبة والفوترة لكل كيان: شاملة أم لا، والترقيم، والإشعارات الدائنة | in part | **PART** | Invoices and taxes belong to the company that sells, and no company inherits another's. | `docs/gcc/DECISIONS.md:12`, `docs/gcc/DECISIONS.md:42` | For each company: whether prices include the tax, the form of the invoice number, when a credit note is issued, and a tax adviser's approval of all three. |
+| Q-12 | P1 | مرجع تسوية مستحقات البائعين: `seller_wallets` أم دفتر `vendor_ledger` | no | **OPEN** | — | — | the whole question |
+| Q-13 | P0 | الشحن العابر والسلع المنظّمة: الفئات المسموحة لكل وجهة ومن يعتمدها | in part | **PART** | A cross-border sale is judged on the product, the destination and the provider, and nothing passes because a courier covers the address. | `docs/gcc/DECISIONS.md:31`, `docs/gcc/DECISIONS.md:43` | The list itself: which regulated products may be sent to which country, and who approves it. |
+| Q-14 | P0 | حذف الحساب والاحتفاظ بالسجلات المالية والطلبات | in part | **PART** | Orders, invoices, balances and their legal snapshots are kept. | `docs/gcc/DECISIONS.md:12`, `docs/gcc/DECISIONS.md:50` | How long they are kept in each country, and what a deletion erases from the customer's own record. |
+| Q-15 | P0 | الموافقة التسويقية لكل قناة وسوق، وتذكير السلة قبل تسجيل الموافقة | in part | **PART** | Consent is scoped to a market, and so are the push topics and the marketing notifications. | `docs/gcc/DECISIONS.md:40`, `docs/gcc/EXECUTION_STATE.md:1662` | The form of the consent for each channel, and whether a cart reminder may be sent before one is recorded. |
+| Q-16 | P0 | الصفحات القانونية لكل متجر، وهل شروط البائع منفصلة عن شروط العميل | in part | **PART** | A store does not sell before its own approved texts are published, and a copied template is a draft. | `docs/gcc/DECISIONS.md:26` | Who approves a text, and whether the seller's terms are a document of their own. |
+| Q-17 | P0 | نطاقات صلاحيات الموظفين: هل يبقى المشرف الأعلى على كل الدول، أم يُستحدث مشرف كيان | in part | **PART** | One login with the existing roles and a scope by country and company; the platform administrator is a separate principal and never a seller's. | `docs/gcc/DECISIONS.md:29`, `docs/gcc/DECISIONS.md:65` | Who holds the widest scope, and whether an administrator of one company exists. |
+| Q-18 | P1 | تطبيق البائع: مبدِّل متجر أم بناءات منفصلة لكل دولة | in part | **PART** | One seller app; a build for each country is refused. | `docs/gcc/DECISIONS.md:9` | How a seller who holds shops in several countries moves between them inside it. |
+| Q-19 | P1 | نسخ الثيم والبانرات والأصول، والنشر المنفصل لكل متجر | in part | **PART** | Each store drafts and publishes its own theme, and copying a theme is a choice. | `docs/gcc/DECISIONS.md:22` | Whether a copied theme takes the banners and other files with it or goes on sharing them. |
+| Q-20 | P1 | الوضع الافتراضي عند إيقاف متجر: تصفح فقط، صفحة صيانة، أم إعادة توجيه | in part | **PART** | The three modes, set for one store through its own settings and never through the master switch. | `docs/gcc/DECISIONS.md:27`, `docs/gcc/DECISIONS.md:133` | Which of the three a store takes when nobody chose. |
+| Q-21 | P0 | معرّفات حزم التطبيقين وإعدادات Firebase: إبقاء أم تغيير لإطلاق GCC | no | **OPEN** | — | — | the whole question |
+| Q-22 | P1 | ترتيب تفعيل الأسواق بعد السعودية، ومن يعتمد الجاهزية | in part | **PART** | Countries open one by one, each on its readiness and a deliberate approval. | `docs/gcc/DECISIONS.md:9`, `docs/gcc/DECISIONS.md:44` | Which country is next, and whose approval that is. |
+| Q-23 | P1 | وضع العنوان الموحّد للسعودية (`off`، `soft`، `strict`)، وهل رقم العنوان الوطني إلزامي | no | **OPEN** | — | — | the whole question |
+| Q-24 | P1 | القنوات والتكاملات الإقليمية لكل سوق (Amazon وNoon وTrendyol وOdoo وDelivery Syria) | in part | **PART** | One source for a product in a store with no automatic fallback, accounts by company, and the channels and Odoo stay. | `docs/gcc/DECISIONS.md:14`, `docs/gcc/DECISIONS.md:15`, `docs/gcc/DECISIONS.md:16` | Which channel runs in which country, and whether Delivery Syria stays. |
+| Q-25 | P0 | الحد الأدنى للإصدار وسياسة التحديث لكل متجر، وبقاء النسخ القديمة تعمل على السعودية | in part | **PART** | The seller app's behaviour is kept, and a version is raised to meet the published minimum: the minimum is never lowered to clear the lock. | `docs/gcc/DECISIONS.md:52`, `docs/gcc/DECISIONS.md:129` | The minimum and the update policy of each store, and whether an old build that names no store is kept on Saudi Arabia. |
+| Q-26 | P0 | لقطة بنية الإنتاج (DDL بلا بيانات) خارج المستودع العام | no | **PART** | A copy of the real database, structure and data, may be taken to a disposable host. | `docs/gcc/DECISIONS.md:291` | The copy has not been taken (it is an operator's act), and nobody has said where a structure-only file is kept. |
+| Q-27 | P0 | القيم الحية لإعدادات العملة والتقريب والنموذج التجاري والبلد والعنوان ولغات الواجهة ونسخ التطبيقين الدنيا | no | **OPEN** | — | — | the whole question |
+| Q-28 | P0 | جدول `migrations` والكوميت المنشور على الإنتاج | no | **OPEN** | — | — | the whole question |
+| Q-29 | P0 | إعدادات التشغيل: الطابور والكاش والجلسة و`APP_URL`، وتشغيل المجدول وعامل الطابور، وحالة الوحدات المنشورة | no | **OPEN** | — | — | the whole question |
+| Q-30 | P0 | وصول القراءة للمستودع القديم `pharmacyksa98` | no | **OPEN** | — | — | the whole question |
+| Q-31 | P1 | إصدارات التطبيقين المنشورين ومعرّفاتهما، وأصل تطبيق البائع | no | **OPEN** | — | — | the whole question |
+| Q-32 | P1 | مشروع Firebase للإرسال الخلفي، والنطاق الحي، وملفات `.well-known` المنشورة | no | **OPEN** | — | — | the whole question |
+| Q-33 | P0 | مزوّدو الدفع والتنفيذ لكل سوق: التغطية والعقود ومعرّفات الشركات | in part | **PART** | Accounts follow the company, the market and the merchant's eligibility, and no provider is assumed to serve a country or a method. | `docs/gcc/DECISIONS.md:15` | What each provider really covers, the contracts and the companies' identifiers. |
+| Q-34 | P1 | القنوات وOdoo: هل توجد حسابات حية، وهل الاتصال مفعّل، وهل يعمل مُدرِج المهام، وكم شركة | in part | **PART** | The channels and Odoo stay. | `docs/gcc/DECISIONS.md:16` | Which accounts are live, whether the connection is on, whether the scheduler runs, and for how many companies. |
+| Q-35 | P0 | عيّنة مطابقة من بيانات الإنتاج المجهّلة (عدّ فقط) | no | **PART** | The reconciliation and the rehearsal may read real rows, on the disposable copy only. | `docs/gcc/DECISIONS.md:291` | The copy has not been taken, and a sample that holds counts with nobody's data in it is not covered by the authorisation. |
+| Q-36 | P0 | CI وإعدادات GitHub وحماية الفروع وسكربتات النشر | no | **PART** | The rule for `main` is approved as `BRANCH_PROTECTION.md` writes it, and the repair of the CI was authorised. | `docs/gcc/DECISIONS.md:170`, `docs/gcc/PHASE0-B-SAUDI-REGRESSION-CI-AUTHORIZATION.md:10` | The rule is not applied (it needs an administrator of the repositories), and the other settings and the scripts that deploy have not been read. |
+| Q-37 | P1 | استهلاك العقود القديمة والمستهلكون الخارجيون: نسخ أقدم من `3.1.6+49`، ومفاتيح API، والـ webhooks | in part | **PART** | The existing contracts are kept: they are widened and never rewritten. | `docs/gcc/DECISIONS.md:49`, `docs/gcc/DECISIONS.md:50`, `docs/gcc/DECISIONS.md:52` | Who still calls them: installed builds older than today's, API keys and webhooks. |
+| Q-38 | P0 | قيد "لا تحويل آلي" المؤقت: هل يشمل الدفع والعرض، أم الكتالوج فقط | in part | **PART** | It covers the catalogue, the payment and the wallet: none of the three is converted. | `docs/gcc/DECISIONS.md:39`, `docs/gcc/DECISIONS.md:1055`, `docs/gcc/DECISIONS.md:105` | Whether it covers the price a visitor is shown. |
+| Q-39 | P0 | قيد "سلة لكيان واحد" المؤقت مقابل تقسيم البائعين القديم | in part | **PART** | One checkout holds one store and one selling company. | `docs/gcc/DECISIONS.md:38` | How the old split of a cart over several shops stands inside one company. |
+| Q-40 | P1 | تفسير GCC-12 لواجهات الاسترداد والدعم أثناء الإيقاف | in part | **PART** | A stop ends new orders only: orders, payments, refunds, support and webhooks that exist go on. | `docs/gcc/DECISIONS.md:27`, `docs/gcc/DECISIONS.md:145` | Which pages a customer still finds open in a stopped store: asking for a refund, writing to support. |
+| Q-41 | P1 | نافذة المراقبة قبل إيقاف المسارات القديمة (الجذرية وصيغ الواجهات الكلاسيكية) | no | **OPEN** | — | — | the whole question |
+| Q-42 | P0 | بيئتا staging وإعادة الإنتاج، وشروط الوصول إليهما | no | **PART** | A disposable host for the rehearsal, with the real copy on it and nowhere else. | `docs/gcc/DECISIONS.md:291` | A staging host, and who may reach either of the two. |
+| Q-43 | P2 | نطاق الثيم لتطبيق البائع: عرض الثيم أم شروط الصور فقط | no | **OPEN** | — | — | the whole question |
+| Q-44 | P1 | مواضيع FCM لتطبيق البائع: إلغاء `lavkoo_seller` أو مواضيع مسماة بنطاق المتجر | no | **OPEN** | — | — | the whole question |
+| Q-45 | P1 | ترويسة `Idempotency-Key` عند إنشاء الطلب، وسلوك 401 لحالات السياق | in part | **PART** | What the seller app does on a 401 is kept. | `docs/gcc/DECISIONS.md:52` | Whether an order is created under an idempotency header, and what the customer app says on a 401 of the storefront's making. |
+| Q-46 | P1 | أولوية `SYP` في اشتقاق عملة العرض لتطبيق العميل | in part | **PART** | One currency for each of the six countries, and a catalogue priced in it. | `docs/gcc/DECISIONS.md:9`, `docs/gcc/DECISIONS.md:39` | The customer app still prefers `SYP` when it works a currency out, and nobody has said to take it away. |
+| Q-47 | P0 | نطاق فحص الأسرار وتوسيع Leak Guard لكل الأسواق (P0-D) | no | **OPEN** | — | — | the whole question |
+| Q-48 | P0 | أحجام الجداول وإصدار محرك قاعدة البيانات وRPO/RTO (M-05) | no | **OPEN** | — | — | the whole question |
+| Q-49 | P0 | تاريخ تغيير الإعدادات المالية والإثبات المطلوب (M-14) | no | **OPEN** | — | — | the whole question |
+| Q-50 | P0 | بقايا جداول المحافظ القديمة وأثرها على المطابقة (M-15) | no | **OPEN** | — | — | the whole question |
+| D-01 | — | نطاق المرحلة 0 (شرط C1) | — | ANSWERED | Option B: P0-A, P0-C and P0-E, for reading and for documents only. | `docs/gcc/PHASE0-D01B-LIMITED-AUTHORIZATION.md:4` | — |
+| D-02 | — | إغلاق G0 دون وصول إلى `pharmacyksa98` (Q-30) | — | **OPEN** | — | — | the whole question |
+| D-03 | — | أدلة الإنتاج لـ P0-A وP0-B (Q-28 وQ-36) | — | **OPEN** | — | — | the whole question |
+| D-04 | — | نطاق فحص الأسرار (Q-47، P0-D) | — | **OPEN** | — | — | the whole question |
+| D-05 | — | الاعتماد المكشوف SEC-E21-04 (إجراء المالك، عاجل) | — | DEFERRED | The owner decided on 2026-11-18 to rotate, revoke and replace nothing now. | `docs/gcc/DEFERRED_RISKS.md:9` | The risk itself, as DR-1: open, and not considered safe. |
+| D-06 | — | قرار force push (للمالك وحده) | — | ANSWERED | No force push, and the history is not rewritten. | `docs/gcc/PHASE0-D01B-LIMITED-AUTHORIZATION.md:85` | — |
+| D-07 | — | لقطة البنية وبيئة الاستعادة (Q-26 وQ-42) | — | **PART** | A structure snapshot (P0-C) and a disposable host for a full copy are both authorised. | `docs/gcc/DECISIONS.md:291`, `docs/gcc/PHASE0-D01B-LIMITED-AUTHORIZATION.md:5` | Who takes either of them, and where the structure-only file is kept outside the public repository. |
+| D-08 | — | صلاحية قياسات P0-E (Q-27 وQ-29 وQ-35 وQ-48 وQ-49 وQ-50) | — | **PART** | The measurements (P0-E) may be made on an authorised isolated copy. | `docs/gcc/DECISIONS.md:291`, `docs/gcc/PHASE0-D01B-LIMITED-AUTHORIZATION.md:5` | What only a reading of the live system can give, and who does it. |
+| D-09 | — | قرارات المرحلة 1 (Q-01 وQ-02 وQ-10، P0-F) | — | **PART** | The path half, as Q-01 has it: the root stays and `/sa` stands beside it. | `docs/gcc/DECISIONS.md:10`, `docs/gcc/OWNER_DECISIONS_AR.md:94`, `docs/gcc/DECISIONS.md:11`, `docs/gcc/DECISIONS.md:12` | The seller's identity over the countries (Q-02) and whether today's Saudi company is the first entity (Q-10). |
+| D-10 | — | قرارات المال: التقريب والعملة وتحويل FX (Q-07 وQ-08 وQ-38، P0-F ومرحلة 3) | — | **PART** | The payment half, as Q-08 and Q-38 have it: refused and never converted. | `docs/gcc/DECISIONS.md:39`, `docs/gcc/DECISIONS.md:1055` | The rounding rule of each currency and whether Saudi prices stay without decimals (Q-07), and the display half of Q-08. |
 
-## 2. The P0 entries, and the pull request that names each
+## 2. The P0 entries, and what closed each
 
-A pull request "names" an entry when its row of the ledger carries that id. **none names it** is a statement about the ledger and not
-about the work: an entry may well be closed by code whose pull request does not cite the id, and the id is then still unmapped, which is
-exactly what this column is for.
+What an entry needs is written as the acceptance criteria it stands or falls with, in
+[`what-closed-each-p0-entry.json`](tools/data/what-closed-each-p0-entry.json), and the mark of each is read from the tracker every time this
+file is built: a criterion that is MET is what closed the entry, and one that is CODED or MISSING is what stays open. The pull requests are
+the ones that carried the work; how each ended, and that many reached `main` inside an integration branch, is in
+[`PR_LEDGER.md`](PR_LEDGER.md).
 
-| id | category | entry (short, as the register states it) | pull request | tracker axes naming it |
-|---|---|---|---|---|
-| R-001 | data | P0 | **none names it** | — |
-| R-002 | integration | P0 | **none names it** | D |
-| R-003 | financial | P0 | **none names it** | — |
-| R-004 | country-context | P0 | **none names it** | M |
-| R-005 | country-context | P0 | **none names it** | M |
-| R-006 | country-context | P0 | **none names it** | M |
-| R-007 | financial | P0 | **none names it** | D, M |
-| R-008 | financial | P0 | **none names it** | — |
-| R-009 | financial | P0 | **none names it** | — |
-| R-010 | financial | P0 | **none names it** | M |
-| R-011 | financial | P0 | **none names it** | M |
-| R-012 | financial | P0 | **none names it** | — |
-| R-013 | financial | P0 | **none names it** | — |
-| R-014 | financial | P0 | **none names it** | M |
-| R-015 | integration | P0 | **none names it** | D |
-| R-016 | integration | P0 | **none names it** | D, M |
-| R-017 | legal-compliance | P0 | **none names it** | I |
-| R-018 | legal-compliance | P0 | **none names it** | — |
-| R-019 | legal-compliance | P0 | **none names it** | — |
-| R-020 | country-context | P0 | **none names it** | M |
-| R-021 | process | P0 | **none names it** | — |
-| R-022 | process | P0 | **none names it** | M |
-| R-023 | mobile-compat | P0 | **none names it** | — |
-| R-024 | mobile-compat | P0 | **none names it** | — |
-| R-025 | cache | P0 | **none names it** | M |
-| R-026 | cache | P0 | **none names it** | M |
-| R-027 | security | P0 | **none names it** | — |
-| R-028 | security | P0 | **none names it** | — |
-| R-029 | security | P0 | **none names it** | — |
+**CLOSED** is about the entry as the register of 2026-11-12 states it, in the code. Every switch behind it ships off, and nothing here says
+that a market may open or that a security finding is safe.
+
+| id | category | entry (as the register's short list states it) | state | what closed it | what stays open |
+|---|---|---|---|---|---|
+| R-001 | data | مخطط قاعدة البيانات غير قابل لإعادة البناء من المستودع | **OPEN** | — | `m:491` MISSING; `m:860` MISSING; the file itself: a structure-only copy of the real Saudi schema, and where it is kept (Q-26) |
+| R-002 | integration | حالة إضافة Gateways على الخادم غير معروفة وتتحكم في مسارات الدفع | **OPEN** | — | one read-only look at the server: whether the folder is there and whether the add-on is published (`docs/gcc/tracker/coverage-gaps.md:45`); the same look, asked of the owner with the other running settings (Q-29) |
+| R-003 | financial | العملة غير مُختومة على السجلات المالية وتُفسَّر من إعدادات عامة | **PART** | `a:233`, `d:143`, `d:147`, `d:235`, `e:413`; in [87](https://github.com/fullstackfull/lavkoo/pull/87), [90](https://github.com/fullstackfull/lavkoo/pull/90), [153](https://github.com/fullstackfull/lavkoo/pull/153), [154](https://github.com/fullstackfull/lavkoo/pull/154) | `d:144` MISSING; `e:119` CODED |
+| R-004 | country-context | لا يوجد حامل لسياق المتجر أو الدولة أو الكيان في أي نقطة دخول | **PART** | `a:105`, `a:253`, `a:256`, `a:258`, `a:322`, `a:325`; in [8](https://github.com/fullstackfull/lavkoo/pull/8), [28](https://github.com/fullstackfull/lavkoo/pull/28), [37](https://github.com/fullstackfull/lavkoo/pull/37), [83](https://github.com/fullstackfull/lavkoo/pull/83) | `a:302` MISSING |
+| R-005 | country-context | لا عزل لنطاق الموظف: كل مشرف يرى كل المتاجر | **PART** | `g:43`, `g:62`, `g:85`, `g:108`, `g:152`, `g:192`, `g:218`, `g:219`; in [74](https://github.com/fullstackfull/lavkoo/pull/74), [77](https://github.com/fullstackfull/lavkoo/pull/77), [82](https://github.com/fullstackfull/lavkoo/pull/82) | `g:254` MISSING; `g:255` MISSING; `a:780` CODED |
+| R-006 | country-context | الكتالوج بلا بُعد متجر وقاعدة الظهور ليست نقطة مرور إلزامية | **PART** | `a:231`, `b:25`, `b:30`, `b:317`; in [47](https://github.com/fullstackfull/lavkoo/pull/47), [48](https://github.com/fullstackfull/lavkoo/pull/48) | `b:29` MISSING |
+| R-007 | financial | السلة والطلب والقيود بلا كيان قانوني؛ البائع الداخلي ومحفظة المنصة بمفاتيح ثابتة | **PART** | `a:232`, `d:51`, `d:74`, `d:97`, `d:98`, `d:292`, `e:416`; in [48](https://github.com/fullstackfull/lavkoo/pull/48), [90](https://github.com/fullstackfull/lavkoo/pull/90) | `d:55` CODED |
+| R-008 | financial | أرصدة المحافظ والنقاط عامة لكل عميل بلا كيان أو عملة | **PART** | `e:26`, `e:27`, `e:70`, `e:161`, `e:162`, `e:163` | `e:28` CODED; `e:48` CODED; `e:49` CODED; `m:882` MISSING |
+| R-009 | financial | كتّاب متعددون لدفتر المحفظة والولاء دون كاتب موحّد | CLOSED | `e:73`, `e:114`, `e:206`, `e:207`, `e:231`; in [9](https://github.com/fullstackfull/lavkoo/pull/9), [10](https://github.com/fullstackfull/lavkoo/pull/10), [12](https://github.com/fullstackfull/lavkoo/pull/12), [145](https://github.com/fullstackfull/lavkoo/pull/145) | — |
+| R-010 | financial | محافظ الإدارة والبائعين ودفاتر التسوية بمفاتيح لا تحمل الكيان أو العملة | **PART** | `e:413`, `e:414`, `e:416`, `e:417`; in [135](https://github.com/fullstackfull/lavkoo/pull/135) | `e:415` CODED |
+| R-011 | financial | عملة الدفع تُشتق من إعداد عام أو الجلسة مع تحويل تلقائي | **PART** | `d:123`, `d:809`, `d:810`, `a:280`; in [87](https://github.com/fullstackfull/lavkoo/pull/87) | `d:811` CODED; `d:812` CODED |
+| R-012 | financial | العرض بصفر خانات وتحويل صرف في العميل على كل مبلغ | **PART** | `j:108`, `j:110`, `j:111`; in [lavkooapp#19](https://github.com/fullstackfull/lavkooapp/pull/19) | `j:109` MISSING; `b:75` CODED |
+| R-013 | financial | عقد المال في API بلا عملة ولا خانات في الاتجاهين | **PART** | `a:671`, `j:286`, `k:227`, `k:229`, `k:388`; in [126](https://github.com/fullstackfull/lavkoo/pull/126), [lavkooappseller#12](https://github.com/fullstackfull/lavkooappseller/pull/12) | `b:75` CODED; a figure a seller types is still read in the platform's default currency, because the seller APIs are bound to no storefront (`docs/gcc/GCC-05-STOREFRONT-CURRENCY.md:77`) |
+| R-014 | financial | منطق الدفع مبني على خانتين وتُرسل مبالغ مُقرَّبة للبوابات | **PART** | `d:240`, `b:74`; in [103](https://github.com/fullstackfull/lavkoo/pull/103) | `d:146` MISSING; `d:614` MISSING; `d:812` CODED |
+| R-015 | integration | حساب بوابة دفع واحد عام لكل مزوّد وصفوف الدفع بلا كيان | **PART** | `d:552`, `d:554`, `d:555`, `d:575`, `d:613`; in [152](https://github.com/fullstackfull/lavkoo/pull/152) | `d:553` CODED; two gateways of the platform are wired to an account per company from their start to their end, Paymob and MyFatoorah (`config/gcc.php:786`) |
+| R-016 | integration | MyFatoorah أحادي السوق بنيوياً | **PART** | `d:239`, `d:592`, `d:593`, `d:594`; in [152](https://github.com/fullstackfull/lavkoo/pull/152) | a production host is listed for the Saudi account alone; a company of another country gives its own (`config/myfatoorah.php:89`) |
+| R-017 | legal-compliance | الصفحات القانونية نموذج عالمي بلا دولة أو إصدار أو اعتماد | **PART** | `i:451`, `i:452`, `i:475`, `i:502`, `i:503`, `i:522`, `i:523`, `i:524`; in [38](https://github.com/fullstackfull/lavkoo/pull/38), [105](https://github.com/fullstackfull/lavkoo/pull/105), [110](https://github.com/fullstackfull/lavkoo/pull/110), [114](https://github.com/fullstackfull/lavkoo/pull/114), [115](https://github.com/fullstackfull/lavkoo/pull/115) | `i:455` CODED; `i:590` CODED |
+| R-018 | legal-compliance | الفاتورة ليست مستنداً قانونياً ثابتاً | **PART** | `d:75`, `d:76`, `d:178`; in [90](https://github.com/fullstackfull/lavkoo/pull/90) | `d:77` CODED; a credit note for a refund: no criterion asks for one, and what each company must issue is a tax question (Q-11) |
+| R-019 | legal-compliance | الضريبة إعداد عام واحد ونمط شمول واحد | **PART** | `d:174`, `d:175`, `d:176`, `h:188`, `h:190`; in [99](https://github.com/fullstackfull/lavkoo/pull/99) | `h:189` MISSING |
+| R-020 | country-context | تقارير وتجميعات عامة تعبر الكيانات والعملات | **PART** | `g:108`, `g:111`, `g:216`, `a:798`, `e:417`, `l:177`, `l:309`; in [82](https://github.com/fullstackfull/lavkoo/pull/82) | one chart of the seller's own report still draws a line that adds currencies up: its figures are decided, and the chart is not built (`docs/gcc/DECISIONS.md:1216`); three analytics tables add a seller's revenue up with no currency beside it, and whether they get one is the owner's to say (`docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md:27`) |
+| R-021 | process | خط أساس الانحدار الآلي للتجارة الأساسية غير موجود | **PART** | `m:488`, `m:489`, `m:490`, `d:426`; in [97](https://github.com/fullstackfull/lavkoo/pull/97), [104](https://github.com/fullstackfull/lavkoo/pull/104) | `m:491` MISSING |
+| R-022 | process | الـ commit المنشور والـ migrations المطبّقة على الإنتاج غير معروفة | **OPEN** | — | `m:29` MISSING; the same reading, asked of the owner: the migrations table and the commit that is deployed (Q-28) |
+| R-023 | mobile-compat | هوية التطبيقات متباينة بين السلالتين وداخل تطبيق العميل | **PART** | `j:218`, `j:369` | which builds and which ids are in the stores today (Q-31); whether the package ids and the Firebase settings stay as they are for the launch (Q-21) |
+| R-024 | mobile-compat | النسخ المثبَّتة من تطبيق العميل لا ترسل سياق متجر وتحلّل config بصرامة | **PART** | `a:190`, `a:192`, `k:321`, `m:884`, `m:926`; in [83](https://github.com/fullstackfull/lavkoo/pull/83) | an installed build that names no storefront follows the default one, so moving the default moves it: whether old builds are kept on Saudi Arabia is not decided (Q-25) |
+| R-025 | cache | مفاتيح الكاش في الخلفية بلا بُعد سوق أو متجر وإبطال عام | **PART** | `a:344`, `a:345`, `a:346`, `a:347`, `a:348`; in [37](https://github.com/fullstackfull/lavkoo/pull/37), [83](https://github.com/fullstackfull/lavkoo/pull/83) | saving a platform setting still empties the whole store, every market's copies with it (`app/Services/Platform/Policy.php:119`) |
+| R-026 | cache | مخازن العميل المحلية بلا بُعد متجر وتعرض المخزَّن قبل الاتصال | CLOSED | `a:365`, `a:366`, `a:367`, `a:368`, `j:131`; in [lavkooapp#7](https://github.com/fullstackfull/lavkooapp/pull/7) | — |
+| R-027 | security | مسائل أمنية مقيّدة في المصادقة وإدارة الحساب وتفويض عمليات المحفظة | **PART** | SEC-E04-06, with a test (`docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md:65`) | `m:450` MISSING; the ids of this family that no document in these repositories describes stay open, and nobody accepted them (`docs/gcc/DEFERRED_RISKS.md:16`) |
+| R-028 | security | مسائل أمنية مقيّدة في صلاحيات الموظفين وتفويض الإدارة | **PART** | SEC-E05-02, with a test (`docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md:67`); SEC-E05-03, with a test (`docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md:68`) | `m:450` MISSING; the ids of this family that no document in these repositories describes stay open, and nobody accepted them (`docs/gcc/DEFERRED_RISKS.md:16`) |
+| R-029 | security | مسائل أمنية مقيّدة في مجال البائع (14 بنداً) | **PART** | SEC-E14-09, with a test (`docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md:77`) | `m:450` MISSING; the ids of this family that no document in these repositories describes stay open, and nobody accepted them (`docs/gcc/DEFERRED_RISKS.md:16`) |
+
+## 3. The criteria section 2 reads
+
+| criterion | mark today | what it says | the entries that stand on it |
+|---|---|---|---|
+| `a:105` | MET | Order is explicit choice, then header, then path prefix, then default | R-004 |
+| `a:190` | MET | A product's JSON does not carry its country, so both apps keep parsing it | R-024 |
+| `a:192` | MET | An unprefixed request with the flag on is served as the default storefront | R-024 |
+| `a:231` | MET | A product belongs to exactly one country | R-006 |
+| `a:232` | MET | Cart rows derive their market from the product and show only in their storefront | R-007 |
+| `a:233` | MET | An order records its storefront, legal entity and currency at sale | R-003 |
+| `a:253` | MET | Storefront-facing API v1 routes bind the storefront context and the list route does not | R-004 |
+| `a:256` | MET | Web storefront routes bind the storefront context through the web route group | R-004 |
+| `a:258` | MET | Webhook, callback and platform-API paths are classified deliberately and never narrowed to the default storefront by accident | R-004 |
+| `a:280` | MET | A coupon or currency chosen in one storefront does not apply when the visitor moves to another | R-011 |
+| `a:302` | MISSING | Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order | R-004 |
+| `a:322` | MET | Console and queue code sees every country's rows and writes its own cache key, never the Saudi one | R-004 |
+| `a:325` | MET | A queued job or listener that renders per-market output carries its storefront or derives it from its entity | R-004 |
+| `a:344` | MET | While off, and for the Saudi storefront, every cache key is the key it has today | R-025 |
+| `a:345` | MET | Another storefront writes under storefront:XX:key, and an unbound request under storefront:*:key, never the Saudi entry | R-025 |
+| `a:346` | MET | A product, category or theme change forgets every storefront's copy | R-025 |
+| `a:347` | MET | No product-derived cache is written or cleared without the storefront key | R-025 |
+| `a:348` | MET | A cache of data that will differ per market is keyed per storefront or recorded as market-independent | R-025 |
+| `a:365` | MET | The HTTP cache key ends with the storefront while on and is byte-identical to today while off | R-026 |
+| `a:366` | MET | Local database rows are filed per storefront and an answer for a storefront the customer has left is never shown or stored | R-026 |
+| `a:367` | MET | A storefront switch clears the left storefront's caches and makes 18 controllers drop and reload | R-026 |
+| `a:368` | MET | A new cache, store or controller fails a test until someone classifies it | R-026 |
+| `a:671` | MET | Each listed order names its market, currency and selling company | R-013 |
+| `a:780` | CODED | A seller's customer search returns only customers they may serve | R-005 |
+| `a:798` | MET | The dashboard, the reports, the exports and the header search of a scoped admin cover only that admin's countries | R-020 |
+| `b:25` | MET | With storefronts on, the AE storefront lists only AE products and the SA storefront only SA ones | R-006 |
+| `b:29` | MISSING | Auction module products belong to one country or are hidden outside the default storefront | R-006 |
+| `b:30` | MET | A test fails when a customer-facing product read bypasses the storefront narrowing | R-006 |
+| `b:74` | MET | On the KW storefront a Kuwaiti product shows its price in KWD (symbol, rate, three decimals) on web and API | R-014 |
+| `b:75` | CODED | The customer app shows the chosen storefront's currency with that currency's decimals | R-012, R-013 |
+| `b:317` | MET | Every search entry returns only the storefront's own country's products | R-006 |
+| `d:51` | MET | Adding another country's product to a cart is refused with Product_is_unavailable and leaves the cart empty | R-007 |
+| `d:55` | CODED | Checked rows spanning two countries or companies are refused at order time, with the switch off or an unbound request | R-007 |
+| `d:74` | MET | Each order stores its selling entity id and an identity snapshot at placement | R-007 |
+| `d:75` | MET | The invoice prints the order's frozen entity identity and tax number, and an order with no record prints what it printed before | R-018 |
+| `d:76` | MET | The invoice prints the currency the order was sold in | R-018 |
+| `d:77` | CODED | The invoice is numbered per entity, with Saudi order numbers unchanged | R-018 |
+| `d:97` | MET | seller_id, seller_is and shop_id keep their legacy meaning on carts, orders and ledgers (in-house is seller 1, admin) | R-007 |
+| `d:98` | MET | An order carries storefront and entity keys that are separate from seller_id | R-007 |
+| `d:123` | MET | Cart and order totals are in the storefront's own currency, not the session default or USD base | R-011 |
+| `d:143` | MET | Orders, order lines and money rows store the currency code in force at placement | R-003 |
+| `d:144` | MISSING | The unit of the stored amounts is explicit and equals the order currency | R-003 |
+| `d:146` | MISSING | KWD, BHD and OMR amounts keep three decimals through order, wallet and commission | R-014 |
+| `d:147` | MET | Existing Saudi orders read as SAR after a reconciled backfill with no change of amounts | R-003 |
+| `d:174` | MET | The tax setup is chosen by the storefront's country, and a storefront with none is never taxed with the platform's Saudi setup | R-019 |
+| `d:175` | MET | A storefront cannot sell before its tax setup is approved or a documented decision that it charges no tax is recorded | R-019 |
+| `d:176` | MET | The included tax amount of a tax-included order is recorded | R-019 |
+| `d:178` | MET | The selling company's tax registration is frozen on the order | R-018 |
+| `d:235` | MET | A refund request or transaction stores the currency and the selling company of the original payment | R-003 |
+| `d:239` | MET | A refund goes back through the merchant account and company that took the payment | R-016 |
+| `d:240` | MET | The computation returns exactly the amount paid across the refunds of an order, after a rate change and for a three-decimal currency | R-014 |
+| `d:292` | MET | Each sub-order carries its own storefront and selling company | R-007 |
+| `d:426` | MET | A Paymob characterisation suite runs in CI on SQLite, MySQL 8 and MariaDB | R-021 |
+| `d:552` | MET | A Kuwait payment starts against the Kuwait account's credentials and never the Saudi account's | R-015 |
+| `d:553` | CODED | An attempt keeps its account after the account is edited or disabled; verification, settlement and refund use that account | R-015 |
+| `d:554` | MET | The existing Saudi row works unchanged as the SA account with no data change | R-015 |
+| `d:555` | MET | A storefront has at most one live account per gateway and environment (unique key) | R-015 |
+| `d:575` | MET | Every gateway's credentials are encrypted per company account and environment, and test and live values can differ | R-015 |
+| `d:592` | MET | A webhook signed with company A's secret is refused for company B's payment | R-016 |
+| `d:593` | MET | Each account shows its own webhook URL and secret status in the admin screen | R-016 |
+| `d:594` | MET | Webhook dedupe keys are unique per account | R-016 |
+| `d:613` | MET | A payment names its selling company and gateway account | R-015 |
+| `d:614` | MISSING | Amounts are stored and compared in each currency's minor unit (three decimals for KWD, BHD, OMR) | R-014 |
+| `d:809` | MET | A payment that starts on a storefront is quoted in that storefront's currency | R-011 |
+| `d:810` | MET | A gateway that does not support the storefront's currency is REFUSED, not quietly given another currency | R-011 |
+| `d:811` | CODED | No payment path falls back to USD or to the first active currency | R-011 |
+| `d:812` | CODED | Amounts and fixed decimals follow the storefront's currency through the whole payment | R-011, R-014 |
+| `e:26` | MET | A KWD top-up or credit on storefront KW leaves the same customer's SAR wallet balance and ledger unchanged | R-008 |
+| `e:27` | MET | A wallet checkout on a switched-over storefront is refused when only another market's wallet holds money | R-008 |
+| `e:28` | CODED | A gateway top-up of legal entity X credits only entity X's wallet | R-008 |
+| `e:48` | CODED | Points earned on a KW order leave the SA points balance unchanged | R-008 |
+| `e:49` | CODED | Converting KW points credits only the KW wallet at the KW exchange rate | R-008 |
+| `e:70` | MET | A debit tagged storefront AE cannot reduce a KW account | R-008 |
+| `e:73` | MET | A source-scan test fails when code assigns wallet_balance or loyalty_point outside the single writer | R-009 |
+| `e:114` | MET | A wallet balance change and its ledger row commit or roll back together (all four writers) | R-009 |
+| `e:119` | CODED | Each row carries storefront, legal entity and currency | R-003 |
+| `e:161` | MET | The expand migration adds only nullable columns and empty tables, changes no existing row, runs twice and rolls back | R-008 |
+| `e:162` | MET | The Saudi backfill gives each customer an account equal to users.wallet_balance and loyalty_point, and E-06 then reports zero unexplained | R-008 |
+| `e:163` | MET | In shadow mode every write updates the old column and the account in one transaction and compares them | R-008 |
+| `e:206` | MET | Ten simultaneous debits or credits through each of the four wallet writers leave the exact balance with one ledger row each | R-009 |
+| `e:207` | MET | Ten simultaneous point credits reach the balance, and four simultaneous conversions of 60 of 100 points succeed once | R-009 |
+| `e:231` | MET | A wallet checkout whose debit is refused takes nothing (no order, no order line, stock unchanged, no ledger row); two simultaneous checkouts of 60 from 100 place one order | R-009 |
+| `e:413` | MET | A seller ledger entry records its currency, is never edited and a repeated event is recorded once | R-003, R-010 |
+| `e:414` | MET | A settlement never nets entries of different currencies | R-010 |
+| `e:415` | CODED | A ledger chain and a settlement are keyed by seller, legal entity and currency | R-010 |
+| `e:416` | MET | The platform's own wallet is kept per legal entity and currency | R-007, R-010 |
+| `e:417` | MET | A platform summary reports sales and settlements per entity and currency and never across currencies | R-010, R-020 |
+| `g:43` | MET | The master admin is never restricted; an employee with no row is unrestricted; rows restrict to configured countries; an unknown, damaged or removed value grants nothing and never widens | R-005 |
+| `g:62` | MET | A restricted employee's lists, counters, pickers, filters and exports of products hold only their countries' products, also for a search ending in OR and a forged country filter | R-005 |
+| `g:85` | MET | Order lists, counters, details, neighbours and exports hold only orders with a line and every line in the employee's countries; a mixed order needs all its countries; no line, a deleted product or a product without a country is hidden | R-005 |
+| `g:108` | MET | Each covered dashboard and report screen of a restricted employee returns the figures an unrestricted request gives over a shop holding only their orders; no statement over an order table lacks the narrowing condition | R-005, R-020 |
+| `g:111` | MET | The tax reports and the one raw sum over the order table are narrowed by the same rule | R-020 |
+| `g:152` | MET | The customer screen lists only the orders of the employee's countries and counts only their refund requests; its order export holds only those | R-005 |
+| `g:192` | MET | Every admin controller that reads products or orders is classified as scoped, not needed or out with a slice and a reason; an unlisted new one fails the build | R-005 |
+| `g:216` | MET | The report exports | R-020 |
+| `g:218` | MET | Exports of reviews, employees, wallet and loyalty reports, marketplace, channel and cost screens hold only the employee's countries | R-005 |
+| `g:219` | MET | A scan of the route table fails for an export route that is neither scoped nor listed | R-005 |
+| `g:254` | MISSING | The same employee holds module permissions per country (role A in KW, role B in SA) and each request uses the one of the data it touches | R-005 |
+| `g:255` | MISSING | An employee is scoped by legal entity as well as by country and a request outside the entity is refused | R-005 |
+| `h:188` | MET | Checkout tax follows the selling entity's setup chosen by country, not one global default | R-019 |
+| `h:189` | MISSING | A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment | R-019 |
+| `h:190` | MET | Tax and duty lines (rate, basis, payer) are stored on the order and printed on the invoice | R-019 |
+| `i:451` | MET | A row carries country, type, locale, version, status, approver, approval time, effective time and revocation time, and both migrations apply additively on SQLite, MySQL 8 and MariaDB 11.4.2 | R-017 |
+| `i:452` | MET | Several versions of one text coexist; the newest effective one is current and older rows stay as history | R-017 |
+| `i:455` | CODED | The Saudi baseline pages exist as SA version 1 with their dates | R-017 |
+| `i:475` | MET | Only the newest effective text of each type and locale counts; superseded, draft, scheduled, archived and not-yet-effective texts never count | R-017 |
+| `i:502` | MET | Copying a template creates a draft row with the template hash and never publishes it | R-017 |
+| `i:503` | MET | An admin writes a draft, a different admin approves, sets the effective date and can revoke; each step is permission-gated and audited | R-017 |
+| `i:522` | MET | The web legal page of storefront KW shows KW's current effective text in the visitor's locale | R-017 |
+| `i:523` | MET | GET /api/v1/business-pages returns the storefront's texts to the apps | R-017 |
+| `i:524` | MET | A storefront with no text in a locale shows no other country's text | R-017 |
+| `i:590` | CODED | Each non-default country has a recorded independent legal review (reviewer, reference, date) | R-017 |
+| `j:108` | MET | A KW, BH or OM price prints with three decimals and its own currency symbol | R-012 |
+| `j:109` | MISSING | SA, AE and QA prices print with two decimals and their own symbol | R-012 |
+| `j:110` | MET | No FX: no currency selector and no exchange-rate multiplication while storefronts are on | R-012 |
+| `j:111` | MET | Cart, checkout, order, wallet and coupon amounts all use one formatter | R-012 |
+| `j:131` | MET | Two storefronts never read each other's theme page (HTTP cache and local row) | R-026 |
+| `j:218` | MET | iOS associated domains and Android App Links name the same production host | R-023 |
+| `j:286` | MET | Each order and its totals print in the order's own currency with its storefront shown | R-013 |
+| `j:369` | MET | The GCC branches leave the gate, appVersion, pubspec version, package id and Firebase settings untouched | R-023 |
+| `k:227` | MET | Money on a market's screens uses that market's symbol, position and decimals (3 for KWD, BHD, OMR) | R-013 |
+| `k:229` | MET | Inputs that send money (payout, bulk price, POS discount) accept and send the market's decimals | R-013 |
+| `k:321` | MET | An installed build that sends no X-Storefront is treated as the Saudi default | R-024 |
+| `k:388` | MET | Seller config (currency, decimals, country code) is answered per market while old apps still receive the Saudi default | R-013 |
+| `l:177` | MET | No amount of money appears in any platform answer and no two currencies are ever added | R-020 |
+| `l:309` | MET | A report endpoint returns per-market summaries | R-020 |
+| `m:29` | MISSING | The code, engine and APP_MODE the server runs are read before any change | R-022 |
+| `m:450` | MISSING | Each P0 of the security triage is closed by a named pull request with a test, or accepted by the owner | R-027, R-028, R-029 |
+| `m:488` | MET | Saudi wallet, loyalty, coupon, refund, stock, referral and permission behaviour is pinned as it runs today | R-021 |
+| `m:489` | MET | Saudi order totals, payment start and API answers are pinned by golden-response tests of the JSON the apps read | R-021 |
+| `m:490` | MET | A named Saudi baseline CI job runs the baseline pack on MySQL 8 and MariaDB 11.4.2 and no GCC PR may change its expectations | R-021 |
+| `m:491` | MISSING | Saudi behaviour is proven on a structure-only copy of the real Saudi schema | R-001, R-021 |
+| `m:860` | MISSING | Migrations are rehearsed on a structure-only snapshot of the real Saudi schema and fail closed when it differs | R-001 |
+| `m:882` | MISSING | Wallet, loyalty, order and payment totals reconcile to the ledger with zero unexplained difference | R-008 |
+| `m:884` | MET | Old app versions and old API answers keep working during the staged upgrade | R-024 |
+| `m:926` | MET | With the switches off, every current URL, API contract and id behaves as before and path or header choices are ignored | R-024 |

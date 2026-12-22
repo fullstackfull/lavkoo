@@ -7,6 +7,7 @@ use App\Services\Pos\HowATillCountsASale;
 use App\Services\Pos\PosSaleTotal;
 use App\Services\Pos\SaleCountedAsTheCheckout;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Traits\CalculatorTrait;
 use App\Utils\CartManager;
 use Carbon\Carbon;
@@ -499,7 +500,13 @@ class CartService
         $cartList = $this->filterSessionCartList(cart: session($cartName));
         $totalDiscountedPrice = $this->getCartTotalDiscountPrice(session($cartName), $products, $customerId);
 
-        $total = PosSaleTotal::inDefaultCurrency();
+        // Counted in the money of its goods, as the screen the cashier reads it off is and as the order records it: a panel serves no storefront, so
+        // asked bare it counts a dinar sale at the riyal's rate and decimals. Only the counting is. The lines are priced and taxed below as the
+        // screen and the sale's own loop price and tax them, because the market in force also decides the tax, and one sale has one.
+        $total = withinTheMarketOf(
+            market: StorefrontCatalog::soleMarketOf(products: $products),
+            callback: static fn (): PosSaleTotal => PosSaleTotal::inDefaultCurrency(),
+        );
         foreach ($cartList as $cartItem) {
             $product = $products->firstWhere('id', $cartItem['id']);
             if (!$product) {
@@ -704,6 +711,7 @@ class CartService
             }
         }
 
+        $market = StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen);
         $totalCalculation = $this->getTotalCalculation(subTotalCalculation: $subTotalCalculation, cartName: $cartName);
         $countedSale = HowATillCountsASale::followsTheCheckout()
             ? $this->getSaleCountedAsTheCheckout(cartList: $cartItemValue, cartName: $cartName, products: collect($cartProductsOnScreen))
@@ -717,17 +725,33 @@ class CartService
             // What the cashier is told to collect and the tax inside it: the total, the payment fields and the tax row are printed from these
             // two, so that the figure a customer pays is the one the sale is counted at.
             'saleTotal' => $countedSale?->amount ?? $totalCalculation['total'] + $subTotalCalculation['totalTax'] - $totalCalculation['couponDiscount'],
-            'saleTax' => $countedSale?->taxAmount ?? round($subTotalCalculation['totalTax'], 2),
+            'saleTax' => $countedSale?->taxAmount ?? $this->taxAsTheScreenStatesIt(tax: $subTotalCalculation['totalTax'], market: $market),
             'discountOnProduct' => $subTotalCalculation['discountOnProduct'],
             'productSubtotal' => $subTotalCalculation['productSubtotal'],
             'cartItemValue' => $cartItemValue,
             // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
             // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
-            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
+            StorefrontCatalog::COLUMN => $market,
             'couponDiscount' => $totalCalculation['couponDiscount'],
             'extraDiscount' => $totalCalculation['extraDiscount'],
             'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,
         ];
+    }
+
+    /**
+     * The tax of the counter, for a screen that cuts it to the decimals of the money it prints.
+     *
+     * Two decimals are what the platform's own money has always been rounded to here. A market that sells in its own money is left to the screen,
+     * which cuts the tax where the sale cuts it ({@see PosSaleTotal::taxAmount()}): rounded to two first, 3.837 dinars were shown as 3.840.
+     */
+    private function taxAsTheScreenStatesIt(float|int $tax, ?string $market): float|int
+    {
+        $isInTheMarketsOwnMoney = withinTheMarketOf(
+            market: $market,
+            callback: static fn (): bool => app(StorefrontCurrency::class)->currencyCodeInForce() !== null,
+        );
+
+        return $isInTheMarketsOwnMoney ? $tax : round($tax, 2);
     }
 
     /**

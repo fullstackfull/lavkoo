@@ -49,6 +49,7 @@ class UserLoyaltyController extends Controller
                 'totalLoyaltyPoint' => $totalLoyaltyPoint,
                 'loyaltyPointMinimumPoint' => $loyaltyPointMinimumPoint,
                 'loyaltyPointExchangeRate' => $loyaltyPointExchangeRate,
+                'loyaltyPointExchangeWorth' => WhatAPointIsWorth::legendInTheCurrencyInForce(points: (float) $loyaltyPointExchangeRate),
                 'loyaltyPointList' => $loyaltyPointList,
                 'loyaltyPointStatus' => $loyaltyPointStatus,
                 'walletStatus' => $walletStatus,

@@ -5,6 +5,7 @@ use App\Models\Color;
 use App\Models\LoginSetup;
 use App\Models\Shop;
 use App\Models\User;
+use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLegalPages;
@@ -594,6 +595,7 @@ if (!function_exists('cacheRemoveByType')) {
             // panel's mass updates, which raise no model event at all.
             Cache::forget(CACHE_FOR_CURRENCY_TABLE);
             Cache::forget('active_currency_list');
+            app(CurrenciesReadForAMarket::class)->forget();
         } else if ($type == 'categories') {
             cacheForgetInEveryStorefront(key: CACHE_MAIN_CATEGORIES_LIST);
             Cache::forget(FIND_WHAT_YOU_NEED_CATEGORIES_LIST);

@@ -24,22 +24,7 @@ trait BuildsMyFatoorahSchema
     protected function buildMyFatoorahSchema(): void
     {
         $this->startFromCleanMyFatoorahTables();
-
-        // Shared gateway settings table. `live_values`/`test_values` are JSON text; the Setting model
-        // casts them to arrays.
-        Schema::dropIfExists('addon_settings');
-        Schema::create('addon_settings', function (Blueprint $t): void {
-            $t->string('id', 36)->primary();
-            $t->string('key_name')->nullable();
-            $t->text('live_values')->nullable();
-            $t->text('test_values')->nullable();
-            $t->string('settings_type')->nullable();
-            $t->string('mode')->default('test');
-            $t->integer('is_active')->default(0);
-            $t->text('additional_data')->nullable();
-            $t->timestamps();
-        });
-
+        $this->createTheGatewaySettingsTable();
         $this->createPaymentRequestsTable(fresh: true);
 
         if (!Schema::hasTable('currencies')) {
@@ -100,6 +85,28 @@ trait BuildsMyFatoorahSchema
     }
 
     /**
+     * Shared gateway settings table. `live_values`/`test_values` are JSON text; the Setting model casts them to arrays.
+     *
+     * On its own so that a case which built its shop another way can add this gateway to it, together with
+     * `runMyFatoorahMigrations()`, without the rest of that shop being dropped.
+     */
+    protected function createTheGatewaySettingsTable(): void
+    {
+        Schema::dropIfExists('addon_settings');
+        Schema::create('addon_settings', function (Blueprint $t): void {
+            $t->string('id', 36)->primary();
+            $t->string('key_name')->nullable();
+            $t->text('live_values')->nullable();
+            $t->text('test_values')->nullable();
+            $t->string('settings_type')->nullable();
+            $t->string('mode')->default('test');
+            $t->integer('is_active')->default(0);
+            $t->text('additional_data')->nullable();
+            $t->timestamps();
+        });
+    }
+
+    /**
      * On a real database the schema and its rows outlive the test, so everything is dropped and rebuilt.
      * In-memory SQLite needs none of this — each test gets a brand new database because the application
      * is rebuilt per test, which is also why none of the problems this prevents ever showed there.
@@ -140,6 +147,8 @@ trait BuildsMyFatoorahSchema
             '2026_12_15_100000_carry_three_decimals_on_myfatoorah_refund_money.php',
             // The order GROUP a refund belongs to, so a multi-vendor payment's refund is findable from the purchase (D2-15, 7A).
             '2026_12_21_100000_carry_the_order_group_on_a_gateway_refund.php',
+            // Whose merchant account an attempt was made through, and the payment number unique within it.
+            '2027_02_21_143800_number_myfatoorah_payments_per_merchant_account.php',
         ] as $file) {
             (require database_path('migrations/' . $file))->up();
         }

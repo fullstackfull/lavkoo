@@ -216,9 +216,9 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * was whether that is what it is. **One of them was.** `i:285` is the Kuwaiti coupon in dinars, and its own words say what is left:
  * "the vendor and seller coupon tools are still not given the storefront's money" -- which is work in THIS repository, not an app's.
  * The other six are not app work at all, and each is read into the class its own sentence names:
- *  - `m:376` and `m:1303` name no app. Setting branch protection is a repository-admin action, and the two verifier passes a container
- *    restart lost cannot be re-run from here -- the first wants the CI of heads that have since moved, the second a judgement over
- *    documents that have since been superseded.
+ *  - `m:376` and `m:1303` name no app. Setting branch protection is a repository-admin action. The two verifier passes a container
+ *    restart lost were filed here as the owner's question, because this reading believed the row, which says neither can be run again.
+ *    **That was false, read 2026-12-22**: the sixth reading below says why, and where the row is filed now.
  *  - `b:214`'s two halves are each built and tested; what the row waits on is proving them against each other end to end on one running
  *    pair, and its own words say why that cannot happen here: 70 of the 166 tables the code names are created by no migration and the
  *    baseline dump is in no ref.
@@ -229,6 +229,21 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  *  - `k:413` is one line to repoint once risk R-117 -- whether the seller app follows a storefront theme at all -- is answered.
  * Branch coding in both app repositories is authorised, so none of the six is waiting on that authorisation. The list's app class is
  * 7 rows lighter and reads 5, which is what list A measures.
+ *
+ * **2026-12-22, the sixth reading: four rows of the owner class on which nobody owes an answer any more.** Each asked for a ruling that
+ * the owner's delegation of 2026-12-20 covers, the rulings are in `DECISIONS.md`, and what was built on them is in this repository:
+ *  - `m:427` offered two ways to close, and the ruling is the second: the feature list is the matrix of report 04 with the annex rows it
+ *    condenses, the list decision 37 had already accepted for `m:946`. Every row of it carries one of the six classes in
+ *    `docs/gcc/REUSE_CLASSIFICATION_REGISTER.md`.
+ *  - `m:1193` wanted one axis nobody had written. It is A15 of `docs/gcc/THREAT_MODEL.md`.
+ *  - `m:1259` was filed by the `Q-01` inside "Q-01..Q-46", which is a list of ids and not a blocker. Its criterion asks what one register
+ *    SHOWS, and `docs/gcc/OPEN_QUESTIONS.md` now shows each question's answer, or what is open.
+ *  - `m:1303` said that neither lost pass could be run again. GitHub still answers for every head of that batch, the ones that have moved
+ *    included, and `docs/gcc/CI_OF_THE_BATCH_OF_2026-11-17.md` is that pass finished. The other is one reading of the rows that are not
+ *    MET at one commit, which a session makes, so the row is in `nothing of the kinds above` and under `CLOSABLE_BY_CODE` with what it
+ *    still needs.
+ * The first three wait on a run that reads their tests and on nothing else, so that is where they are filed. The sentence each entry
+ * quotes is the one that said what was missing: when the row is rewritten, its entry goes with it.
  */
 /*
  * FIVE ENTRIES WENT FROM THIS TABLE ON 2026-12-20, AND THEY WENT BECAUSE THEY WERE DEAD, NOT BECAUSE THE READING WAS WRONG.
@@ -293,6 +308,10 @@ const READ_RATHER_THAN_MATCHED = [
         "a decision that is the owner's",
         "Setting protection is a repository-admin action and the owner's",
     ],
+    'm:427' => [
+        'a CI run reading a test already written',
+        "or the owner rules that report 04's 316 rows ARE the feature list",
+    ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
     'm:949' => [
         'a human reviewer (legal, accounting, translation)',
@@ -303,11 +322,12 @@ const READ_RATHER_THAN_MATCHED = [
         'a human reviewer (legal, accounting, translation)',
         "closing it is a pass over those reports with the author's agreement",
     ],
-    'm:1193' => ["a decision that is the owner's", "one waits on the owner's approval of B15"],
-    'm:1303' => [
-        "a decision that is the owner's",
-        'Neither can be re-run from here -- the first needs the CI of heads that have since moved',
+    'm:1193' => ['a CI run reading a test already written', 'and one needs a keys axis that nobody has written'],
+    'm:1259' => [
+        'a CI run reading a test already written',
+        'the register shows that 59 of the 60 are still unanswered, which is a measurement and not a state the code can close',
     ],
+    'm:1303' => ['nothing of the kinds above', 'What is STILL missing is unchanged: the two lost verifier passes.'],
     'm:1387' => [
         "a decision that is the owner's",
         'the charter and the D-01B authorization name no branch of their own',
@@ -374,12 +394,18 @@ const HEADLINE_LIMIT = 150;
  * 48179846798 on `05e728af`, the storefront shard on PHP 8.3 and 8.2. The row had been carrying a reason its own citation had already
  * refuted, which is why reading the code is part of reading a row, and why an entry here is a claim about the tree and not about a sentence.
  *
- * **THE TABLE IS EMPTY, and that is a finding and not an oversight.** Of the criteria whose own text names no blocker of the kinds above,
- * a reading on 2026-12-16 found none left that a session could close by writing code. What remains unmatched is unread, which the list
- * below says in those words. The next session's work is therefore either reading those rows or waiting on a run, not picking an entry off
- * this table -- and the day a reading finds one, it goes here with what it needs.
+ * **From 2026-12-18 to 2026-12-22 the table was empty, and that was a finding and not an oversight.** Of the criteria whose own text names
+ * no blocker of the kinds above, a reading found none left that a session could close by writing code. The day a reading finds one, it
+ * goes here with what it needs.
+ *
+ * **2026-12-22: ONE IS HERE.** `m:1303` had been filed as the owner's question because its own text says that neither lost verifier pass
+ * can be run again. Both can. One is finished, and the other is a reading a session makes and not code it types; it is in this table
+ * because this is the part of the list a session acts on.
  */
 const CLOSABLE_BY_CODE = [
+    'm:1303' => 'the answers of the completeness pass, `docs/gcc/tools/data/completeness-pass.json`: one verdict and one outcome for every'
+        . ' row that was not MET at the commit the pass names, which `TheTwoLostVerifierPassesAreFinishedTest` asks of it. The CI half is'
+        . ' finished: `docs/gcc/CI_OF_THE_BATCH_OF_2026-11-17.md`',
 ];
 
 /**
@@ -388,9 +414,9 @@ const CLOSABLE_BY_CODE = [
  * `tests/Unit/Ci/TheBlockedListIsWhatItsToolProducesTest` requires this to be set when the table is empty and to be empty when it is not.
  * That is its own message's instruction -- "if every one of them really is closed, say so in the tool rather than emptying the table" --
  * and it is the difference that matters: a table emptied by accident, or by an id drifting, still fails, while one emptied by a reading
- * passes with a date a reader can check against the round that did the reading.
+ * passes with a date a reader can check against the round that did the reading. It was '2026-12-18' until `m:1303` came back.
  */
-const NOTHING_LEFT_TO_CLOSE_BY_CODE = '2026-12-18';
+const NOTHING_LEFT_TO_CLOSE_BY_CODE = '';
 
 /**
  * Every criterion of the tracker that is not MET, as `axis-file.md:line` => the criterion's whole line.
@@ -530,10 +556,15 @@ function buildList(): string
  */
 function closableSection(array $unclassified): string
 {
+    $unread = array_diff(array_map(shortIdOf(...), array_keys($unclassified)), array_keys(CLOSABLE_BY_CODE));
+
     $out = sprintf("\n## Of those, closable by code — %d\n\n", count(CLOSABLE_BY_CODE));
-    $out .= "Read one by one rather than matched by a pattern. " . ($unclassified === []
-        ? "`nothing of the kinds above` is now EMPTY: the last four rows were read on 2026-12-19 and each named a ruling of the\nowner's, so each is filed under that class and none is offered here as code.\n\n"
-        : "The rest of `nothing of the kinds above` is UNREAD, which is not the same\nas actionable.\n\n");
+    $out .= 'Read one by one rather than matched by a pattern. ' . match (true) {
+        $unclassified === [] => "`nothing of the kinds above` is now EMPTY: the last four rows were read on 2026-12-19 and each named a"
+            . " ruling of the\nowner's, so each is filed under that class and none is offered here as code.\n\n",
+        $unread === [] => "This is the whole of `nothing of the kinds above`, so no row of that\nclass is unread.\n\n",
+        default => "The rest of `nothing of the kinds above` is UNREAD, which is not the same\nas actionable.\n\n",
+    };
 
     foreach (CLOSABLE_BY_CODE as $id => $needs) {
         [$letter, $line] = explode(':', $id);

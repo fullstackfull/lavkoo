@@ -31,6 +31,8 @@ use Throwable;
  * Nothing the channel does leaves the claim held: a rate limit hands it straight back with the wait the channel asked for and without spending an attempt, and any other failure of the
  * read releases it as a retryable reason. An order is never left claimed for a whole claim window because a channel was unreachable, and one unreachable account never stops the sweep.
  *
+ * Nor does the hold of {@see OrderPlacedAfterTheStop} spend an attempt when the market stops while the buyer is being read: an order that waits for a person must still have its turn afterwards.
+ *
  * The provider is never called from here. From step 4 on the existing fulfilment owns the shipment: it claims before it sends, never retries a write inside the client, and an answer it cannot
  * read becomes a reconciliation by our reference, never a second send.
  */
@@ -86,7 +88,7 @@ class ChannelOrderDispatcher
         try {
             $orderId = $this->materializer->materialize($mapping, (string) $verdict->provider, $recipient, $claimed);
         } catch (DispatchRefused $refused) {
-            return $this->release($mapping, $claimed, $refused->reason, retry: $refused->retryable);
+            return $this->release($mapping, $claimed, $refused->reason, retry: $refused->retryable, countsAsAnAttempt: $refused->reason !== OrderPlacedAfterTheStop::BLOCKER);
         }
 
         // The order now has an internal order: whoever counts the units it promised (the channel hold, or the store's own provider items) is told to look again.
@@ -156,7 +158,7 @@ class ChannelOrderDispatcher
         return DispatchOutcome::waiting('channel_rate_limited');
     }
 
-    private function release(ExternalOrderMapping $mapping, string $token, string $reason, bool $retry): DispatchOutcome
+    private function release(ExternalOrderMapping $mapping, string $token, string $reason, bool $retry, bool $countsAsAnAttempt = true): DispatchOutcome
     {
         $row = ChannelOrderDispatch::where('mapping_id', $mapping->id)->where('claim_token', $token)->first();
         if ($row === null) {
@@ -167,6 +169,7 @@ class ChannelOrderDispatcher
         $waitsMinutes = $retry && $delays !== [] && $row->attempts < (int) config('sales_channels.dispatch.max_attempts', 5) ? $delays[min($row->attempts - 1, count($delays) - 1)] : null;
         ChannelOrderDispatch::where('id', $row->id)->where('claim_token', $token)->update([
             'state' => DispatchState::Blocked->value, 'reason_code' => mb_substr($reason, 0, 80), 'claim_token' => null, 'claimed_at' => null,
+            'attempts' => $countsAsAnAttempt ? $row->attempts : max(0, $row->attempts - 1),
             'next_attempt_at' => $waitsMinutes === null ? null : now()->addMinutes($waitsMinutes),
         ]);
         $this->audit->record(action: 'sales_channel.dispatch_blocked', subject: $mapping, context: ['mapping_id' => $mapping->id, 'reason' => mb_substr($reason, 0, 80), 'attempt' => $row->attempts]);

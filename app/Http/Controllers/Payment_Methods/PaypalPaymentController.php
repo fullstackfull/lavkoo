@@ -18,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Redirector;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Ramsey\Uuid\Uuid;
@@ -43,7 +44,7 @@ class PaypalPaymentController extends Controller
     /** PayPal's reasons for not capturing an order that say no to the money. Its other reasons are about the request. */
     private const DECLINED_FOR = ['INSTRUMENT_DECLINED', 'TRANSACTION_REFUSED'];
 
-    /** Where a payment counts, among its additional data, the captures PayPal has refused it. */
+    /** Where a payment keeps, among its additional data, what PayPal has refused it: by the capture, or by the request where none was made. */
     private const REFUSED_CAPTURES = 'paypal_refused_captures';
 
     private mixed $config_values = null;
@@ -147,18 +148,30 @@ class PaypalPaymentController extends Controller
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
-        $order = $this->order(id: $request->input('token'));
-        $state = $this->mayBeCaptured(order: $order, payment: $payment)
-            ? $this->capture(orderId: $order->text('id'), payment: $payment)
-            : $this->stateOf(order: $order);
+        $id = $this->orderNamedIn(request: $request);
+        $order = $this->order(id: $id);
+        if ($this->mayBeCaptured(order: $order, payment: $payment)) {
+            $state = $this->capture(orderId: $id, payment: $payment);
+        } else {
+            $this->keepTheRefusalsIn(order: $order, payment: $payment);
+            $state = $this->stateOf(order: $order, id: $id);
+        }
 
         return $this->payment_response($payment, app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state));
     }
 
-    /** What PayPal says of the order it calls by this id. */
-    private function order(mixed $id): GatewayAnswer
+    /** The order the customer is sent back with, empty for anything that is none of PayPal's. */
+    private function orderNamedIn(Request $request): string
     {
-        if (!is_string($id) || preg_match('/\A[A-Z0-9]{1,36}\z/', $id) !== 1) {
+        $id = $request->input('token');
+
+        return is_string($id) && preg_match('/\A[A-Z0-9]{1,36}\z/', $id) === 1 ? $id : '';
+    }
+
+    /** What PayPal says of the order it calls by this id. */
+    private function order(string $id): GatewayAnswer
+    {
+        if ($id === '') {
             return GatewayAnswer::of(decoded: null);
         }
 
@@ -189,13 +202,17 @@ class PaypalPaymentController extends Controller
      *
      * This shop is sent no notification by PayPal, so this is the last it hears of the payment. An answer that does not say whether the money was taken
      * -- none at all, or that another request was quicker -- is therefore followed by a look at PayPal's record of the order.
+     *
+     * That answer may be about an order the customer agreed to before, whose capture PayPal was still looking at: it is the first answer to this request
+     * id. What became of that order comes first. Where it was paid it settles the payment, and only where it was refused is this one captured.
      */
     private function capture(string $orderId, PaymentRequest $payment): GatewayTransactionState
     {
+        $captureId = $this->captureIdOf(payment: $payment);
         $refusal = '';
-        $captured = $this->ask(call: function (PendingRequest $http) use ($orderId, $payment, &$refusal): Response {
+        $captured = $this->ask(call: function (PendingRequest $http) use ($orderId, $captureId, &$refusal): Response {
             $response = $http
-                ->withHeaders(['PayPal-Request-Id' => $this->captureIdOf(payment: $payment), 'Prefer' => 'return=representation'])
+                ->withHeaders(['PayPal-Request-Id' => $captureId, 'Prefer' => 'return=representation'])
                 ->withBody('', 'application/json')
                 ->post($this->base_url . '/v2/checkout/orders/' . rawurlencode($orderId) . '/capture');
             $refusal = $response->unprocessableContent() ? GatewayAnswer::of(decoded: $response->json())->text('details.0.issue') : '';
@@ -203,18 +220,20 @@ class PaypalPaymentController extends Controller
             return $response;
         });
 
-        $state = in_array($refusal, self::DECLINED_FOR, true)
-            ? GatewayTransactionState::refused(reference: $orderId, merchantReference: $payment->id)
-            : $this->stateOf(order: $captured);
-        if ($state->isUnknown()) {
-            $state = $this->stateOf(order: $this->order(id: $orderId));
+        if ($refusal !== '') {
+            $this->keepAsRefused(payment: $payment, refused: [$captureId]);
+        }
+        if (in_array($refusal, self::DECLINED_FOR, true)) {
+            return GatewayTransactionState::refused(reference: $orderId, merchantReference: $payment->id);
         }
 
-        if ($state->isRefused() || $refusal !== '') {
-            $this->countTheRefusal(payment: $payment);
-        }
+        $answeredFor = $captured->text('id') ?: $orderId;
+        $order = $this->stateOf(order: $captured, id: $answeredFor)->isUnknown() ? $this->order(id: $answeredFor) : $captured;
+        $isARefusalNotKnownBefore = $this->keepTheRefusalsIn(order: $order, payment: $payment);
 
-        return $state;
+        return $isARefusalNotKnownBefore && $answeredFor !== $orderId
+            ? $this->capture(orderId: $orderId, payment: $payment)
+            : $this->stateOf(order: $order, id: $answeredFor);
     }
 
     /**
@@ -222,30 +241,36 @@ class PaypalPaymentController extends Controller
      *
      * Its word for the order is not enough: one that PayPal calls completed may hold a capture that was declined, or that it is still looking at.
      */
-    private function stateOf(GatewayAnswer $order): GatewayTransactionState
+    private function stateOf(GatewayAnswer $order, string $id): GatewayTransactionState
     {
         $payment = $order->text('purchase_units.0.reference_id');
-        if (!Str::isUuid($payment)) {
-            return GatewayTransactionState::unknown();
-        }
-
-        $captures = $this->placesOf(answer: $order, list: 'purchase_units.0.payments.captures', named: 'status');
-        if (isset($captures[self::TAKEN])) {
-            return $order->paidInWholeUnits(
-                reference: 'id',
-                amount: $captures[self::TAKEN] . '.amount.value',
-                currency: $captures[self::TAKEN] . '.amount.currency_code',
-                merchantReference: $payment,
-            );
-        }
-
+        $isOfThisShop = Str::isUuid($payment);
+        $captures = $this->capturesOf(order: $order);
+        $isTaken = isset($captures[self::TAKEN]);
         $tookNothing = $captures === []
             ? $order->text('status') === self::VOIDED
             : array_diff(array_keys($captures), self::NOT_TAKEN) === [];
 
-        return $tookNothing
-            ? GatewayTransactionState::refused(reference: $order->text('id'), merchantReference: $payment)
-            : GatewayTransactionState::unknown();
+        return match (true) {
+            $isOfThisShop && $isTaken => $order->paidInWholeUnits(
+                reference: 'id',
+                amount: $captures[self::TAKEN] . '.amount.value',
+                currency: $captures[self::TAKEN] . '.amount.currency_code',
+                merchantReference: $payment,
+            ),
+            $isOfThisShop && $tookNothing => GatewayTransactionState::refused(reference: $order->text('id'), merchantReference: $payment),
+            default => GatewayTransactionState::unknown(
+                reference: $id,
+                said: implode(', ', array_keys($captures)) ?: $order->text('status'),
+                saysTaken: $isTaken,
+            ),
+        };
+    }
+
+    /** @return array<string, string> PayPal's word for what became of a capture of this order => where the capture stands in its answer */
+    private function capturesOf(GatewayAnswer $order): array
+    {
+        return $this->placesOf(answer: $order, list: 'purchase_units.0.payments.captures', named: 'status');
     }
 
     /**
@@ -271,19 +296,47 @@ class PaypalPaymentController extends Controller
      */
     private function captureIdOf(PaymentRequest $payment): string
     {
-        return Uuid::uuid5($payment->id, 'capture after refusals: ' . $this->refusedCapturesOf(payment: $payment))->toString();
+        return Uuid::uuid5($payment->id, 'capture after refusals: ' . count($this->refusalsOf(payment: $payment)))->toString();
     }
 
-    private function refusedCapturesOf(PaymentRequest $payment): int
+    /** @return list<string> */
+    private function refusalsOf(PaymentRequest $payment): array
     {
-        return (int) (json_decode((string) $payment->additional_data, true)[self::REFUSED_CAPTURES] ?? 0);
+        return json_decode((string) $payment->additional_data, true)[self::REFUSED_CAPTURES] ?? [];
     }
 
-    private function countTheRefusal(PaymentRequest $payment): void
+    /** Keeps what PayPal refused of this payment's order, whenever it is that PayPal says so. False where nothing of it is news. */
+    private function keepTheRefusalsIn(GatewayAnswer $order, PaymentRequest $payment): bool
     {
+        if ($order->text('purchase_units.0.reference_id') !== $payment->id) {
+            return false;
+        }
+
+        $refused = Arr::only($this->capturesOf(order: $order), self::NOT_TAKEN);
+
+        return $this->keepAsRefused(
+            payment: $payment,
+            refused: array_map(static fn (string $capture): string => $order->text($capture . '.id'), array_values($refused)),
+        );
+    }
+
+    /**
+     * A refusal is kept by its name and once, because the page of a refused order may be opened again, and that is no reason for a new request id.
+     *
+     * @param list<string> $refused
+     */
+    private function keepAsRefused(PaymentRequest $payment, array $refused): bool
+    {
+        $known = $this->refusalsOf(payment: $payment);
+        $news = array_diff($refused, $known);
+        if ($news === []) {
+            return false;
+        }
+
         $data = (object) json_decode((string) $payment->additional_data);
-        $data->{self::REFUSED_CAPTURES} = $this->refusedCapturesOf(payment: $payment) + 1;
-        $payment->update(['additional_data' => json_encode($data)]);
+        $data->{self::REFUSED_CAPTURES} = [...$known, ...$news];
+
+        return $payment->update(['additional_data' => json_encode($data)]);
     }
 
     /**

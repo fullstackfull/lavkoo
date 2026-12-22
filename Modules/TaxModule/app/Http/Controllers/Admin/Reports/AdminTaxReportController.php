@@ -74,7 +74,10 @@ class AdminTaxReportController extends Controller
                     'type' => $resultKey,
                     'amount' => $result['amount'],
                     'total_tax_percentage' => collect($taxRateIds)?->sum('tax_rate'),
-                    'total_tax_amount' => $this->reportMoney->added(figures: array_column($taxes, 'applicable_amount')),
+                    // Counted from a zero in each currency of the base: an income no rate was chosen for owes nothing in the money it was earned in.
+                    'total_tax_amount' => $this->reportMoney->added(figures: [
+                        $this->reportMoney->taxOn(base: $result['amount'], rate: 0), ...array_column($taxes, 'applicable_amount'),
+                    ]),
                     'taxes' => $taxes,
                     'transactions' => $result['transactions'] ?? []
                 ];
@@ -139,14 +142,13 @@ class AdminTaxReportController extends Controller
                 return $query->orWhere(['delivered_by' => 'admin']);
             })
             ->when(isset($request['search']) & !empty($request['search']), function ($query) use ($request) {
-                // In brackets of its own: an OR beside the shop, the status and the period would answer rows of every one of them.
                 return $query->where(function ($query) use ($request) {
                     return $query->where('transaction_id', 'like', "%{$request['search']}%")
-                    ->orWhereHas('order', function ($query) use ($request) {
-                        return $query->where('id', 'like', "%{$request['search']}%");
-                    })->orWhereHas('orderTaxes', function ($query) use ($request) {
-                        return $query->where('tax_name', 'like', "%{$request['search']}%");
-                    });
+                        ->orWhereHas('order', function ($query) use ($request) {
+                            return $query->where('id', 'like', "%{$request['search']}%");
+                        })->orWhereHas('orderTaxes', function ($query) use ($request) {
+                            return $query->where('tax_name', 'like', "%{$request['search']}%");
+                        });
                 });
             })
             ->when(!empty($startDate) && !empty($endDate), function ($query) use ($startDate, $endDate) {

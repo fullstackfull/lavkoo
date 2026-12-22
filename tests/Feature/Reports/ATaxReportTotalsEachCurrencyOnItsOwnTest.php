@@ -140,6 +140,57 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
         ], $this->totalsOnTheScreens());
     }
 
+    /**
+     * A period that sold in dinars alone is a report in dinars. An income the administrator chose no rate for owes no tax in the money it was
+     * earned in, and the riyals of the panel, which nobody paid, are not a second currency under the total.
+     */
+    public function test_an_income_without_a_rate_owes_nothing_in_the_money_it_was_earned_in(): void
+    {
+        $this->buildTaxReportWorld();
+        $this->sellInDinars();
+        $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
+        $commissionsOnly = 'date_range_type=this_fiscal_year&calculate_tax_on=individual_source&tax_on_order_commission[]=1';
+
+        $this->assertSame(['7.111KD', '0.699KD', '4.665KD', '0.699KD', '0.699KD', '2.445KD', '0.000KD'],
+            $this->amountsOn($this->asTheAdmin('get-tax-report?' . $commissionsOnly)));
+        foreach (['excel', 'csv'] as $format) {
+            $cells = $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . $commissionsOnly . '&export_type=' . $format));
+            $this->assertStringStartsWith("Total Tax Amount - 0.699KD\nTotal amount - 7.111KD\nFrom - ", $cells['D2'], $format);
+            $this->assertSame('Total (0%):0.000KD', $cells['D5'], $format);
+        }
+
+        $this->sellInRiyals();
+        $this->assertSame(['7.111KD + 137.54SR', '0.699KD + 13.20SR', '4.665KD + 88.00SR', '0.699KD + 13.20SR', '0.699KD + 13.20SR',
+            '2.445KD + 49.53SR', '0.000KD + 0.00SR'], $this->amountsOn($this->asTheAdmin('get-tax-report?' . $commissionsOnly)));
+    }
+
+    /** An income no order brought in is a zero in its own row, and adds no line to the totals of the income that did come in. */
+    #[DataProvider('moneyOfOneSale')]
+    public function test_an_income_nobody_paid_adds_no_currency_to_the_totals(string $soldIn, array $totals): void
+    {
+        $this->buildTaxReportWorld();
+        $this->sell(order: 203, shop: self::IN_HOUSE_SHOP, money: [9.8765, 0, 2.4455, 1.2882], in: $soldIn);
+        $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
+        $printed = [...$totals, '0.00SR', '0.00SR', '0.00SR', '0.00SR'];
+
+        foreach (['multi_currency', 'single_currency'] as $model) {
+            $this->set(['currency_model' => $model]);
+
+            $this->assertSame($printed, array_slice($this->amountsOn($this->asTheAdmin('get-tax-report?' . self::EVERY_SOURCE)), 0, 6), $model);
+            $cells = $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . self::EVERY_SOURCE . '&export_type=csv'));
+            $this->assertSame([$totals[1], $totals[0]], $this->amountsIn($cells['D2']), $model);
+        }
+    }
+
+    /** @return array<string, array{0: string, 1: list<string>}> the currency of the one sale, and the income and the tax above the table */
+    public static function moneyOfOneSale(): array
+    {
+        return [
+            'a sale in dinars' => ['KWD', ['2.445KD', '0.489KD']],
+            'a sale that records riyals' => ['SAR', ['2.44SR', '0.48SR']],
+        ];
+    }
+
     /** A figure for each currency is a line of its own in the cell the one amount had, so a sheet keeps the rows it has. */
     public function test_the_sheets_keep_the_currencies_apart_too(): void
     {

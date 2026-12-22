@@ -62,7 +62,7 @@
                     @if ($data['type'] == 'wallet')
                         <td>{{walletMoney(movement: $item, amount: $item->credit ?? 0)}}</td>
                         <td>{{walletMoney(movement: $item, amount: $item->debit ?? 0)}}</td>
-                        <td>{{walletMoney(movement: $item, amount: $item->balance ?? 0)}}</td>
+                        <td>{{walletBalanceMoney(movement: $item, amount: $item->balance ?? 0)}}</td>
                     @elseif($data['type'] == 'loyalty')
                         <td>{{$item->credit}}</td>
                         <td>{{$item->debit}}</td>

@@ -50,9 +50,9 @@ final class WhenACancellationRefundsTheWallet
      * What cancelling this order gives its customer's wallet back, in the amounts the order is stored in: nothing where the rule in force
      * leaves the order to a person, or where the order holds nothing any more.
      *
-     * A guest's order never pays a wallet, under any rule. It carries the GUEST's id in `customer_id`, and the customer who happens to have
-     * that number is somebody else. Both options also want the order's payment on record: one that an operator has put back to unpaid says
-     * the money never came, and who is owed what is then a person's to find out. Today's rule asks for no such thing and is left as it is.
+     * A guest's order never pays a wallet, under any rule ({@see hasAWalletToPay()}). Both options also want the order's payment on record:
+     * one that an operator has put back to unpaid says the money never came, and who is owed what is then a person's to find out. Today's
+     * rule asks for no such thing and is left as it is.
      *
      * @param array<string, mixed>|ArrayAccess<string, mixed> $order
      */
@@ -67,6 +67,17 @@ final class WhenACancellationRefundsTheWallet
             self::WALLET_PAYMENTS_ONLY => self::isPaid($order) ? WhatAnOrderStillHolds::of($order)->fromTheWallet : 0.0,
             default => self::isACounterSaleFromTheWallet($order) ? WhatAnOrderStillHolds::of($order)->inAll : 0.0,
         };
+    }
+
+    /**
+     * Whether the order is a customer's, who has a wallet to pay. A guest's is not: it carries the GUEST's id in `customer_id`, and the
+     * customer who happens to have that number is somebody else. Neither is a walk-in's at the counter, which carries nobody's.
+     *
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     */
+    public static function hasAWalletToPay(array|ArrayAccess $order): bool
+    {
+        return !($order['is_guest'] ?? false) && (int) ($order['customer_id'] ?? 0) !== 0;
     }
 
     /**
@@ -98,12 +109,6 @@ final class WhenACancellationRefundsTheWallet
     public static function referencesOf(int|string $orderId): array
     {
         return [self::COUNTER_SALE_PREFIX . $orderId, self::ORDER_PREFIX . $orderId];
-    }
-
-    /** @param array<string, mixed>|ArrayAccess<string, mixed> $order */
-    private static function hasAWalletToPay(array|ArrayAccess $order): bool
-    {
-        return !($order['is_guest'] ?? false) && (int) ($order['customer_id'] ?? 0) !== 0;
     }
 
     /** @param array<string, mixed>|ArrayAccess<string, mixed> $order */

@@ -30,6 +30,8 @@ class PaypalSettlesItsOwnPaymentTest extends AskedGatewayTestCase
 
     protected const ANOTHER_TRANSACTION = '8MC585209K746392H';
 
+    private const A_THIRD_TRANSACTION = '2GG279541U471931P';
+
     private const APPROVAL_PAGE = 'https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T';
 
     /** @var array<string, array<string, mixed>> the orders PayPal holds, by their id */
@@ -224,6 +226,7 @@ class PaypalSettlesItsOwnPaymentTest extends AskedGatewayTestCase
 
         $this->assertNothingHappenedTo($payment);
         $this->assertNothingHappenedTo($another);
+        $this->assertSame($payment->additional_data, $payment->fresh()->additional_data, 'and it is no refusal of this payment');
     }
 
     /** An order that was opened without a reference carries PayPal's own word for that, and this shop opens none without one. */
@@ -237,6 +240,7 @@ class PaypalSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
+        $this->assertLeftOpen($payment, said: 'COMPLETED', saysTaken: true);
     }
 
     public function test_an_order_that_was_called_off_fails_the_payment(): void
@@ -294,6 +298,7 @@ class PaypalSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
+        $this->assertLeftOpen($payment, said: str_contains($outcome, 'ORDER_') ? 'APPROVED' : $outcome);
     }
 
     public function test_a_capture_that_was_under_review_settles_the_payment_when_paypal_has_decided(): void
@@ -330,6 +335,19 @@ class PaypalSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-success');
 
         $this->assertSettledOnce($payment);
+    }
+
+    /** The money was taken, and neither the answer nor PayPal's record could be read: what is left is a line that says which payment it is. */
+    public function test_a_capture_nobody_could_say_anything_about_is_written_down(): void
+    {
+        $payment = $this->aWaitingTopUp();
+        $this->theProviderTook(for: $payment);
+        $this->theAnswerToTheCaptureGetsLost(isTaken: true, andTheRecordOfTheOrder: true);
+
+        $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
+
+        $this->assertNothingHappenedTo($payment);
+        $this->assertLeftOpen($payment);
     }
 
     /** Nothing was taken and nobody knows it yet. The next return asks for the same capture again, so that what was taken is not taken twice. */
@@ -422,10 +440,86 @@ class PaypalSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->outcome = 'COMPLETED';
         $this->theCustomerComesBack(to: $payment, from: self::ANOTHER_TRANSACTION)->assertRedirectContains('payment-success');
 
-        $settled = DB::table('payment_requests')->where('id', $payment->id)->first();
-        $this->assertSame([1, self::ANOTHER_TRANSACTION], [(int) $settled->is_paid, $settled->transaction_id]);
+        $settled = $this->assertSettledUnder(self::ANOTHER_TRANSACTION, $payment);
         $this->assertSame('web', json_decode($settled->additional_data)->payment_mode, 'what the payment carried before is still there');
         $this->assertCount(2, array_unique($this->requestIdsOfTheCaptures()));
+    }
+
+    /** PayPal looked at the first capture for a while and then declined it. The customer learned that from the page, and comes back with another card. */
+    public function test_a_customer_whose_capture_was_declined_after_a_review_can_still_pay(): void
+    {
+        $payment = $this->aWaitingTopUp();
+        $this->aCaptureUnderReview(of: $payment);
+        $this->payPalDecides('DECLINED');
+        $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
+        $this->assertFailedOnce($payment);
+
+        $this->theProviderTook(for: $payment, in: self::ANOTHER_TRANSACTION);
+        $this->theCustomerComesBack(to: $payment, from: self::ANOTHER_TRANSACTION)->assertRedirectContains('payment-success');
+
+        $this->assertSettledUnder(self::ANOTHER_TRANSACTION, $payment);
+        $this->assertCount(2, array_unique($this->requestIdsOfTheCaptures()));
+    }
+
+    /** The same, and the customer did not wait for the page: the shop learns of the refusal from the answer to the second capture. */
+    public function test_a_customer_who_did_not_wait_for_the_refusal_can_still_pay(): void
+    {
+        $payment = $this->aWaitingTopUp();
+        $this->aCaptureUnderReview(of: $payment);
+        $this->payPalDecides('DECLINED');
+
+        $this->theProviderTook(for: $payment, in: self::ANOTHER_TRANSACTION);
+        $this->theCustomerComesBack(to: $payment, from: self::ANOTHER_TRANSACTION)->assertRedirectContains('payment-success');
+
+        $this->assertSettledUnder(self::ANOTHER_TRANSACTION, $payment);
+    }
+
+    /** The first money was taken after all, so that is what the payment is settled by, and the second stays where it is. */
+    public function test_a_second_order_is_not_captured_when_the_first_one_was_paid_after_its_review(): void
+    {
+        $payment = $this->aWaitingTopUp();
+        $this->aCaptureUnderReview(of: $payment);
+        $this->payPalDecides('COMPLETED');
+
+        $this->theProviderTook(for: $payment, in: self::ANOTHER_TRANSACTION);
+        $this->theCustomerComesBack(to: $payment, from: self::ANOTHER_TRANSACTION)->assertRedirectContains('payment-success');
+
+        $this->assertSettledOnce($payment);
+        $this->assertSame('APPROVED', $this->orders[self::ANOTHER_TRANSACTION]['status'], 'the customer pays once');
+    }
+
+    public function test_a_second_order_is_not_captured_while_paypal_still_looks_at_the_first(): void
+    {
+        $payment = $this->aWaitingTopUp();
+        $this->aCaptureUnderReview(of: $payment);
+
+        $this->theProviderTook(for: $payment, in: self::ANOTHER_TRANSACTION);
+        $this->theCustomerComesBack(to: $payment, from: self::ANOTHER_TRANSACTION)->assertRedirectContains('payment-fail');
+
+        $this->assertNothingHappenedTo($payment);
+        $this->assertSame('APPROVED', $this->orders[self::ANOTHER_TRANSACTION]['status'], 'the first may still be paid');
+        $this->assertCount(1, array_unique($this->requestIdsOfTheCaptures()));
+        $lines = $this->linesThatSay('gateway.outcome_not_known');
+        $this->assertSame([self::TRANSACTION, self::TRANSACTION], [$lines[0][1]['reference'], $lines[1][1]['reference']], 'it is the one to look up');
+    }
+
+    /** Opening the page of a refused order again is no second refusal: a capture whose answer got lost in the meantime is still asked for as itself. */
+    public function test_a_refusal_that_is_read_again_does_not_let_the_money_be_taken_twice(): void
+    {
+        $payment = $this->aWaitingTopUp();
+        $this->aCaptureUnderReview(of: $payment);
+        $this->payPalDecides('DECLINED');
+        $this->theCustomerComesBack(to: $payment);
+        $this->theProviderTook(for: $payment, in: self::ANOTHER_TRANSACTION);
+        $this->theAnswerToTheCaptureGetsLost(isTaken: true, of: self::ANOTHER_TRANSACTION, andTheRecordOfTheOrder: true);
+        $this->theCustomerComesBack(to: $payment, from: self::ANOTHER_TRANSACTION)->assertRedirectContains('payment-fail');
+        $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
+
+        $this->theProviderTook(for: $payment, in: self::A_THIRD_TRANSACTION);
+        $this->theCustomerComesBack(to: $payment, from: self::A_THIRD_TRANSACTION)->assertRedirectContains('payment-success');
+
+        $this->assertSettledUnder(self::ANOTHER_TRANSACTION, $payment);
+        $this->assertSame('APPROVED', $this->orders[self::A_THIRD_TRANSACTION]['status'], 'the customer pays once');
     }
 
     /** @return array<string, array{string}> */
@@ -542,8 +636,33 @@ class PaypalSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->orders[$order['id']] = $order;
         $this->provider = [
             'POST /v1/oauth2/token' => Http::response($this->aToken()),
-            "GET /v2/checkout/orders/{$order['id']}" => fn (): PromiseInterface => Http::response($this->orders[$order['id']]),
         ];
+        foreach (array_keys($this->orders) as $id) {
+            $this->provider["GET /v2/checkout/orders/{$id}"] = fn (): PromiseInterface => Http::response($this->orders[$id]);
+        }
+    }
+
+    /** The customer agreed to an order and came back, and PayPal has yet to say whether it takes the money. */
+    private function aCaptureUnderReview(PaymentRequest $of): void
+    {
+        $this->theProviderTook(for: $of);
+        $this->outcome = 'PENDING';
+        $this->theCustomerComesBack(to: $of)->assertRedirectContains('payment-fail');
+        $this->outcome = 'COMPLETED';
+    }
+
+    /** PayPal has finished looking at the first order. What it answered to the capture back then stays what it answered. */
+    private function payPalDecides(string $status): void
+    {
+        $this->orders[self::TRANSACTION] = $this->captured($this->orders[self::TRANSACTION], $status);
+    }
+
+    private function assertSettledUnder(string $order, PaymentRequest $payment): object
+    {
+        $settled = DB::table('payment_requests')->where('id', $payment->id)->first();
+        $this->assertSame([1, $order], [(int) $settled->is_paid, $settled->transaction_id]);
+
+        return $settled;
     }
 
     private function capture(string $id, Request $request): PromiseInterface
@@ -564,12 +683,15 @@ class PaypalSettlesItsOwnPaymentTest extends AskedGatewayTestCase
     }
 
     /** The shop's request to capture is answered by nobody, whether PayPal carried it out or not. */
-    private function theAnswerToTheCaptureGetsLost(bool $isTaken): void
+    private function theAnswerToTheCaptureGetsLost(bool $isTaken, string $of = self::TRANSACTION, bool $andTheRecordOfTheOrder = false): void
     {
-        $capture = 'POST /v2/checkout/orders/' . self::TRANSACTION . '/capture';
+        $capture = "POST /v2/checkout/orders/{$of}/capture";
         $answer = $this->provider[$capture];
-        $this->provider[$capture] = static function (Request $request) use ($answer, $isTaken): Closure {
+        $this->provider[$capture] = function (Request $request) use ($answer, $isTaken, $of, $andTheRecordOfTheOrder): Closure {
             !$isTaken || $answer($request);
+            if ($andTheRecordOfTheOrder) {
+                $this->provider["GET /v2/checkout/orders/{$of}"] = Http::failedConnection();
+            }
 
             return Http::failedConnection('cURL error 28: Operation timed out after 30001 milliseconds');
         };

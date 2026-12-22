@@ -106,6 +106,18 @@ class WhatACancellationGaveBackTest extends TestCase
         $this->assertNull($this->gaveBack(), 'the desk\'s own refund among them: that one is found on the refund request');
     }
 
+    /** The number a guest's order carries is the guest's. What the customer who has the same one was ever paid is not this order's money. */
+    public function test_a_guests_order_has_given_nobody_anything_back(): void
+    {
+        RefundFlows::seedOrderLine(orderStatus: 'canceled');
+        $this->aLedgerRow('order_cancel_' . RefundFlows::ORDER_ID);
+        $this->assertSame(25.0, (new WhatACancellationGaveBack())->forTheOrderHeld(orderId: RefundFlows::ORDER_ID));
+
+        DB::table('orders')->where('id', RefundFlows::ORDER_ID)->update(['is_guest' => 1]);
+
+        $this->assertNull((new WhatACancellationGaveBack())->forTheOrderHeld(orderId: RefundFlows::ORDER_ID));
+    }
+
     /** The desk's way in: the order's row is taken before the ledger is read, or what it reads may be older than the row it waited for. */
     public function test_the_desk_holds_the_order_before_it_looks(): void
     {

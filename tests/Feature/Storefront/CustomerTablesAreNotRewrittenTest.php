@@ -328,6 +328,8 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         'database/migrations/2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php' => ['wallet_transactions', 'loyalty_point_transactions'],
         // H1-11: the country whose account a carrier's credentials are, and whose list a cached city belongs to. Neither is a customer table.
         'database/migrations/2026_12_23_100000_add_country_to_provider_credentials_and_cities.php' => ['integration_settings', 'provider_cities'],
+        // d:144: currency_code and currency_rate on the rest of the tables that hold an order's money. None of the four is a customer table.
+        'database/migrations/2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php' => ['transactions', 'order_taxes', 'order_details_rewards', 'order_edit_histories'],
     ];
 
     /**

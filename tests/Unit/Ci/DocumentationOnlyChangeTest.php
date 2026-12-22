@@ -36,6 +36,7 @@ class DocumentationOnlyChangeTest extends TestCase
      */
     private const DATABASE_JOBS_THAT_NO_PULL_REQUEST_CAN_START = [
         'alter-time-measurement' => 'inputs.measure_alter_time',
+        'hotfix-tip-whole-suite' => 'inputs.run_hotfix_suite',
     ];
 
     #[DataProvider('changes')]

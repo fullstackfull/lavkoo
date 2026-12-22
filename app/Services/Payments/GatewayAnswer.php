@@ -114,7 +114,7 @@ final readonly class GatewayAnswer
     public function paidInWholeUnits(string $reference, string $amount, string $currency, string $merchantReference): GatewayTransactionState
     {
         if ($this->text($reference) === '' || $this->text($currency) === '' || !is_numeric($this->text($amount))) {
-            return GatewayTransactionState::unknown();
+            return GatewayTransactionState::unknown(reference: $this->text($reference), saysTaken: true);
         }
 
         return GatewayTransactionState::paid(

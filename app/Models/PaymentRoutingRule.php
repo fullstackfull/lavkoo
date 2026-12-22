@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Scopes\StaffCountryPaymentRoutingScope;
 use App\Services\Address\AddressCountry;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -16,27 +17,48 @@ class PaymentRoutingRule extends Model
     public const STATUS_ACTIVE = 'active';
 
     protected $fillable = [
-        'name', 'gateway_code', 'action', 'min_amount', 'max_amount', 'country', 'storefront', 'priority', 'status', 'created_by',
+        'name', 'gateway_code', 'action', 'min_amount', 'max_amount', 'currency_code', 'country', 'storefront', 'priority', 'status', 'created_by',
     ];
 
+    // Three places, which is what the column holds: the dinars and the Omani rial have three (d:614).
     protected $casts = [
-        'min_amount' => 'decimal:2',
-        'max_amount' => 'decimal:2',
+        'min_amount' => 'decimal:3',
+        'max_amount' => 'decimal:3',
         'priority' => 'integer',
         'created_by' => 'integer',
     ];
 
-    /** Does this rule's conditions match the given order context? */
-    public function matches(float $amount, ?string $country, ?string $storefront = null): bool
+    /**
+     * Does this rule's conditions match the given order context?
+     *
+     * @param BigDecimal|null $amount what the order comes to in the currency of this rule's limits, or null where it is counted in another
+     */
+    public function matches(?BigDecimal $amount, ?string $country, ?string $storefront = null): bool
     {
-        if ($this->min_amount !== null && $amount < (float) $this->min_amount) {
-            return false;
-        }
-        if ($this->max_amount !== null && $amount > (float) $this->max_amount) {
-            return false;
+        return $this->amountMatches($amount) && $this->storefrontMatches($storefront) && $this->countryMatches($country);
+    }
+
+    /** Does this rule act on orders of some amounts only? */
+    public function namesAnAmount(): bool
+    {
+        return $this->min_amount !== null || $this->max_amount !== null;
+    }
+
+    /**
+     * Is the order inside this rule's two limits, both of them included? A rule that names neither covers every amount.
+     *
+     * An order that is not counted in the limits' currency is not inside them: 100 riyals and 100 dinars are not one limit, and a rule that acted
+     * on such an order would take a way of paying from a customer on a figure nobody compared (d:614).
+     */
+    private function amountMatches(?BigDecimal $amount): bool
+    {
+        if (!$this->namesAnAmount()) {
+            return true;
         }
 
-        return $this->storefrontMatches($storefront) && $this->countryMatches($country);
+        return $amount !== null
+            && ($this->min_amount === null || $amount->isGreaterThanOrEqualTo($this->min_amount))
+            && ($this->max_amount === null || $amount->isLessThanOrEqualTo($this->max_amount));
     }
 
     /**
@@ -122,8 +144,7 @@ class PaymentRoutingRule extends Model
     /** A rule that names no amount band, no country and no storefront, so it applies wherever it is read. */
     public function appliesEverywhere(): bool
     {
-        return $this->min_amount === null
-            && $this->max_amount === null
+        return !$this->namesAnAmount()
             && ($this->country === null || trim($this->country) === '')
             && ($this->storefront === null || trim((string) $this->storefront) === '');
     }

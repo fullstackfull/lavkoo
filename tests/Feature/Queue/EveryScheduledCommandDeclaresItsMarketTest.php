@@ -240,7 +240,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         ],
         'myfatoorah:reconcile' => [
             'market' => self::EVERY_MARKET_AT_ONCE,
-            'reason' => 'READ 2026-12-03. `MyFatoorahPaymentAttempt::inFlight()` is narrowed by age and by the interval between verifications and by nothing else, and the attempts table carries no market, so one sweep verifies every market\'s payments in flight -- which is right, since a customer who paid must get their order whichever market they paid in. The credentials question the earlier note reserved has an answer: there is ONE deployment-wide configuration (`GatewayAvailability` reads `config(\'myfatoorah.*\')` and nothing in that namespace reads a storefront), so no market\'s attempt can be verified with another market\'s account because no second account exists.',
+            'reason' => 'READ 2026-12-03. `MyFatoorahPaymentAttempt::inFlight()` is narrowed by age and by the interval between verifications and by nothing else, and the attempts table carries no market, so one sweep verifies every market\'s payments in flight -- which is right, since a customer who paid must get their order whichever market they paid in. Which merchant account a payment is asked of is not the sweep\'s to choose: each attempt is verified through the account its payment is stamped with, a company\'s own or the platform\'s where it names none (`AccountThatTookThePayment`), so one run asks several merchants and each of them only about its own payments.',
         ],
         'payments:reconcile-bnpl' => [
             'market' => self::THE_RECORD_IT_SWEEPS,

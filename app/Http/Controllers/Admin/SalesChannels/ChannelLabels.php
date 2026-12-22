@@ -74,8 +74,6 @@ final class ChannelLabels
             'may_have_sent', 'needs_review', 'may_have_posted', 'dead', 'blocked', 'failed', 'unknown', 'mismatch', 'rejected',
             'new', 'processing', 'awaiting_review',
         ],
-        // What a person needs to see beside those, for a row that waits for a decision.
-        'attention_fact_' => ['market', 'stopped_since', 'ordered_at'],
         // Why a row cannot simply be sent again -- a fact about the integration, which is why it is a code and not a sentence
         // in the view. Every source but the stock outbox has one.
         'attention_why_' => [
@@ -169,7 +167,6 @@ final class ChannelLabels
         'attention_state_may_have_sent', 'attention_state_needs_review', 'attention_state_may_have_posted', 'attention_state_dead',
         'attention_state_blocked', 'attention_state_failed', 'attention_state_unknown', 'attention_state_mismatch',
         'attention_state_rejected', 'attention_state_new', 'attention_state_processing', 'attention_state_awaiting_review',
-        'attention_fact_market', 'attention_fact_stopped_since', 'attention_fact_ordered_at',
         'attention_why_return_decisions', 'attention_why_package_splits', 'attention_why_shipment_sends', 'attention_why_dispatches',
         'attention_why_odoo_postings', 'attention_why_amazon_reports', 'attention_why_payment_mismatches', 'attention_why_refunds',
         'attention_why_order_links', 'attention_why_orders_after_a_stop',

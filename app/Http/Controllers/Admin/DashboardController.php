@@ -16,6 +16,7 @@ use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\Marketplace\PlatformWalletChain;
+use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\DashboardService;
 use App\Utils\Helpers;
 use Carbon\Carbon;
@@ -47,6 +48,7 @@ class DashboardController extends BaseController
         private readonly RestockProductRepositoryInterface   $restockProductRepo,
         private readonly DashboardService                    $dashboardService,
         private readonly ChattingRepositoryInterface          $chattingRepo,
+        private readonly WhatABalanceIsCountedIn             $countedIn,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -103,6 +105,7 @@ class DashboardController extends BaseController
             'topSellProduct' => $topSellProduct,
             'mostRatedProducts' => $mostRatedProducts,
             'topVendorByEarning' => $topVendorByEarning,
+            'topVendorMoney' => $this->countedIn->theWalletsOfTheShops(sellerIds: $topVendorByEarning->pluck('seller_id')),
             'vendorTopSellProduct' => $vendorTopSellProduct,
             'vendorMostRatedProducts' => $vendorMostRatedProducts,
             'top_customer' => $topCustomer,
@@ -117,6 +120,7 @@ class DashboardController extends BaseController
             'getTotalVendorCount' => $this->vendorRepo->getListWhere(dataLimit: 'all')->count(),
             'getTotalDeliveryManCount' => $this->deliveryManRepo->getListWhere(filters: ['seller_id' => 0], dataLimit: 'all')->count(),
             'wallet_figures_hidden' => $walletFiguresHidden,
+            'walletMoney' => $walletFiguresHidden ? null : $this->countedIn->theWalletOfThePlatform(),
         ];
 
         $data = array_merge($data, $walletFiguresHidden ? ['auction_wallet_visible' => false] : $this->getAdminAuctionWalletStats());

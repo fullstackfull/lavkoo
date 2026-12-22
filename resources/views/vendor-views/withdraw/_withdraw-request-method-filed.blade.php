@@ -51,17 +51,17 @@
 <div class="form-group">
     <label class="form-label text-dark">
         {{ translate('Withdraw_Amount ') }}
-        ({{ getCurrencySymbol() }})
+        ({{ $walletMoney->sign() }})
         <span class="text-danger">*</span>
     </label>
     <input type="number" class="form-control" name="amount" step="any" min=".01" required
            @if(isset($withdrawalTotalAmount))
-                placeholder="{{ translate('Ex') }}: {{ usdToDefaultCurrency(amount: $withdrawalTotalAmount) }}"
-                max="{{ usdToDefaultCurrency(amount: $withdrawalTotalAmount + ($vendorWallet?->total_earning ?? 0)) }}"
-                value="{{ usdToDefaultCurrency(amount: $withdrawalTotalAmount) }}"
+                placeholder="{{ translate('Ex') }}: {{ $walletMoney->figure(amount: $withdrawalTotalAmount) }}"
+                max="{{ $walletMoney->figure(amount: $withdrawalTotalAmount + ($vendorWallet?->total_earning ?? 0)) }}"
+                value="{{ $walletMoney->figure(amount: $withdrawalTotalAmount) }}"
            @else
-                placeholder="{{ translate('Ex') }}: {{ usdToDefaultCurrency(amount: ($vendorWallet?->total_earning ?? 0)) }}"
-                max="{{ usdToDefaultCurrency(amount: ($vendorWallet?->total_earning ?? 0)) }}"
+                placeholder="{{ translate('Ex') }}: {{ $walletMoney->figure(amount: ($vendorWallet?->total_earning ?? 0)) }}"
+                max="{{ $walletMoney->figure(amount: ($vendorWallet?->total_earning ?? 0)) }}"
            @endif
            >
 </div>

@@ -204,14 +204,14 @@
                             @if ($transaction['transaction_type'] == 'add_fund' && $transaction['admin_bonus'] > 0)
                                 <div class="fw-semibold lh-sm text-success">
                                     <div class="k-num">
-                                        + {{ walletMoney(movement: $transaction, amount: $transaction['admin_bonus']) }}
+                                        + {{ walletBalanceMoney(movement: $transaction, amount: $transaction['admin_bonus']) }}
                                     </div>
                                     <div>{{ translate('admin_bonus') }}</div>
                                 </div>
                             @endif
                         </td>
                         <td class="k-table__num"><span class="k-num">{{ walletMoney(movement: $transaction, amount: $transaction['debit']) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ walletMoney(movement: $transaction, amount: $transaction['balance']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ walletBalanceMoney(movement: $transaction, amount: $transaction['balance']) }}</span></td>
                         <td class="text-capitalize">
                             @php($walletTxnTones = ['order_refund' => 'danger', 'loyalty_point' => 'warning', 'order_place' => 'info'])
                             <x-k.badge :tone="$walletTxnTones[$transaction['transaction_type']] ?? 'success'">

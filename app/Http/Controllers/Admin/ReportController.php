@@ -8,6 +8,7 @@ use App\Exports\VendorEarningReportExport;
 use App\Services\Admin\Reports\EarningReportsService;
 use App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted;
 use App\Services\Admin\Reports\WhatThePlatformEarnedInBlocks;
+use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
@@ -17,6 +18,7 @@ use App\Models\Product;
 use App\Models\RefundTransaction;
 use App\Models\Seller;
 use App\Models\SellerWallet;
+use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\TotalsInCurrencyBlocks;
 use Carbon\Carbon;
@@ -1086,7 +1088,7 @@ class ReportController extends Controller
     }
 
     /**
-     * The figures the earning document prints, and the only fields this route reads.
+     * The figures the earning document prints. Beside them this route reads only the currency of the line they are from.
      *
      * `duration` names the window the screen was showing; the eight others are the figures of that window. The document indexes all nine by name
      * ({@see resources/views/admin-views/report/admin-earning-duration-wise-pdf.blade.php}), so a POST that omits one was an `Undefined array key`
@@ -1104,11 +1106,14 @@ class ReportController extends Controller
      * at: the screen computed them and the two must not be able to disagree. What the route does now is REFUSE a request that does not carry them,
      * instead of answering a 500 -- the nine fields are declared, `duration` as the window's name and the other eight as the numbers they are, so a
      * word in a money column of a printed document is refused as well.
+     *
+     * Each line of that screen is the sales of ONE currency, whichever way its cards are set to print a total (§3.7), so a line that names its currency
+     * posts it, and the document is printed in it.
      */
     public function admin_earning_duration_download_pdf(Request $request)
     {
         $request->validate(
-            ['duration' => 'required|string|max:191']
+            ['duration' => 'required|string|max:191', 'currency_code' => 'nullable|string|max:8', 'currency_rate' => 'nullable|numeric']
             + array_fill_keys(self::EARNING_DOCUMENT_FIGURES, 'required|numeric'),
         );
 
@@ -1117,11 +1122,26 @@ class ReportController extends Controller
         $company_email = getWebConfig(name: 'company_email');
         $company_name = getWebConfig(name: 'company_name');
 
-        $mpdf_view = View::make('admin-views.report.admin-earning-duration-wise-pdf', compact('earning_data', 'company_name', 'company_email', 'company_phone'));
+        $inTheMoneyOfItsRow = fn (string|int|float $amount): string => $this->earningInTheMoneyOfItsRow(row: $earning_data, amount: $amount);
+
+        $mpdf_view = View::make('admin-views.report.admin-earning-duration-wise-pdf', compact('earning_data', 'inTheMoneyOfItsRow', 'company_name', 'company_email', 'company_phone'));
         Helpers::gen_mpdf($mpdf_view, 'admin_earning_', $earning_data['duration']);
     }
 
-    public function vendorEarning(Request $request, TotalsInCurrencyBlocks $totals): PageView
+    /**
+     * A figure of one line of the earning screen, written as the screen writes it. A line that names no currency keeps the writing this document has
+     * always had, which rounds a figure the screen cuts.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function earningInTheMoneyOfItsRow(array $row, string|int|float $amount): string
+    {
+        return empty($row['currency_code'])
+            ? BackEndHelper::set_symbol(BackEndHelper::usd_to_currency($amount))
+            : orderMoney(order: $row, amount: $amount);
+    }
+
+    public function vendorEarning(Request $request, TotalsInCurrencyBlocks $totals, WhatABalanceIsCountedIn $countedIn): PageView
     {
         $from = $request['from'];
         $to = $request['to'];
@@ -1192,6 +1212,7 @@ class ReportController extends Controller
         return view('admin-views.report.seller-earning', [
             'data' => $data,
             'payment_data' => $payment_data,
+            'walletMoney' => $countedIn->theWalletsOfEveryShop(),
             'seller_earn_table' => $sellerEarnTable,
             'total_earning_blocks' => $totals->ofRows(rows: $sellerEarnTable, statistics: ['total_earning' => $totalEarning]),
             'chart_earning_statistics' => $chartEarningStatistics,

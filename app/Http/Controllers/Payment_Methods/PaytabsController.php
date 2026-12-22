@@ -123,7 +123,7 @@ class PaytabsController extends Controller
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
-        $state = $this->stateOf(transaction: $this->ask(path: 'payment/query', fields: ['tran_ref' => $reference]));
+        $state = $this->stateOf(transaction: $this->ask(path: 'payment/query', fields: ['tran_ref' => $reference]), asked: $reference);
         $page = app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state);
 
         return $request->isJson() ? $this->answerToTheNotification(payment: $payment, state: $state) : $this->payment_response($payment, $page);
@@ -170,29 +170,28 @@ class PaytabsController extends Controller
     }
 
     /** PAID and REFUSED on PayTabs' own letter for a sale, about the payment whose id it was started with as the cart. */
-    private function stateOf(GatewayAnswer $transaction): GatewayTransactionState
+    private function stateOf(GatewayAnswer $transaction, string $asked): GatewayTransactionState
     {
         $payment = $transaction->text('cart_id');
+        $letter = $transaction->text('payment_result.response_status');
 
         // A refund is a transaction of its own under the cart it gives back, and its letter is about that.
         $isASale = in_array(strtolower($transaction->text('tran_type')), ['', self::SALE], true);
-        if (!$isASale || !Str::isUuid($payment)) {
-            return GatewayTransactionState::unknown();
-        }
+        $isOfThisShop = $isASale && Str::isUuid($payment);
 
-        $letter = $transaction->text('payment_result.response_status');
-        if (in_array($letter, self::NOT_TAKEN, true)) {
-            return GatewayTransactionState::refused(reference: $transaction->text('tran_ref'), merchantReference: $payment);
-        }
-
-        return $letter === self::TAKEN
-            ? $transaction->paidInWholeUnits(
+        return match (true) {
+            $isOfThisShop && $letter === self::TAKEN => $transaction->paidInWholeUnits(
                 reference: 'tran_ref',
                 amount: $this->amountTakenIn(transaction: $transaction),
                 currency: 'cart_currency',
                 merchantReference: $payment,
-            )
-            : GatewayTransactionState::unknown();
+            ),
+            $isOfThisShop && in_array($letter, self::NOT_TAKEN, true) => GatewayTransactionState::refused(
+                reference: $transaction->text('tran_ref'),
+                merchantReference: $payment,
+            ),
+            default => GatewayTransactionState::unknown(reference: $asked, said: $letter, saysTaken: $isASale && $letter === self::TAKEN),
+        };
     }
 
     /** The field that says how much of the cart was paid. A card charged in its owner's currency is charged another figure for the same cart. */

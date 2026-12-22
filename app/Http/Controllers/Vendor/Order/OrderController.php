@@ -353,7 +353,7 @@ class OrderController extends BaseController
                     'order_due_payment_method' => 'marked_as_paid',
                     'order_due_transaction_ref' => '',
                     'order_due_payment_note' => 'Marked as paid by seller',
-                    'order_return_amount' => '',
+                    'order_return_amount' => 0,
                     'order_return_payment_status' => '',
                     'order_return_payment_method' => '',
                 ]);

@@ -198,7 +198,7 @@ production data, or a legal review — not on effort here.
 | Each step is rehearsed on a disposable copy before it touches live data | `axis-m-security-tests-and-deployment.md`:994 | the card names production, a provider, a device or human review |
 | No migration is created and run on live data | `axis-m-security-tests-and-deployment.md`:995 | the card names production, a provider, a device or human review |
 | Each finding names a file, a line and VERIFIED or INFERRED | `axis-m-security-tests-and-deployment.md`:1086 | another Claude account's audit report, usable only with the author's agreement |
-| The lost verifiers finished and the checker is in the repository | `axis-m-security-tests-and-deployment.md`:1298 | neither can be re-run from here |
+| The lost verifiers finished and the checker is in the repository | `axis-m-security-tests-and-deployment.md`:1298 | corrected 2026-12-22: both can be run. The CI re-read is finished ([`CI_OF_THE_BATCH_OF_2026-11-17.md`](CI_OF_THE_BATCH_OF_2026-11-17.md)); the completeness pass is one reading of every row that is not MET, and its answers are awaited |
 | A per-head CI table is published on GitHub and every head has a run | `axis-m-security-tests-and-deployment.md`:1407 | dispatching runs is not this round's to do: eight app heads lack runs |
 
 ## How to use this

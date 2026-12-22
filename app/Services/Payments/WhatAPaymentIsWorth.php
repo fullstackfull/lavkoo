@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Log;
  * What a payment a gateway took in some currency is worth in the unit this platform STORES money in (E-V1, finding
  * "a 100 riyal top-up reads back as 375").
  *
- * The stored unit is the dollar: `usdToDefaultCurrency()` multiplies a stored figure by `default_rate / usd_rate` to
+ * The stored unit is the one the rates are quoted against, which under `multi_currency` is the currency of the `USD` row and in every
+ * other store is the store's own: `usdToDefaultCurrency()` multiplies a stored figure by `default_rate / usd_rate` to
  * show it, and `usdToAnotherCurrencyConverter()` multiplies it by `code_rate / usd_rate` to charge it. The inverse of
  * both is therefore `amount * usd_rate / rate_of_the_currency_paid`, and that is the one arithmetic every other
  * conversion on the platform agrees with.

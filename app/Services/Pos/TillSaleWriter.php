@@ -26,6 +26,7 @@ use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Utils\OrderManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Collection;
@@ -122,6 +123,11 @@ final class TillSaleWriter
         // so an exception out of this action shows the cashier a stopped spinner and nothing else. That is a
         // pre-existing hole this lane does not widen: every refusal it adds answers in a shape the panel displays.
         $cartProducts = $this->cartProductsForPricing(cartId: $cartId, panel: $panel);
+        // The figures of the sale are in the money of its goods, and so are converted to the stored unit in it. A panel serves no storefront, so asked
+        // bare it would convert dinars at the riyal's rate: 30.702 handed over in cash would be recorded as 8.1872 paid. Nothing is put in force for
+        // goods of the default market, or of none. Only a conversion goes in here: the market in force also decides the TAX, and the lines, the tax
+        // rows and the screen are taxed outside it.
+        $market = StorefrontCatalog::soleMarketOf(products: $cartProducts);
         try {
             $saleTotal = $this->cartService->getPosSaleTotal(
                 cartName: $cartId,
@@ -201,7 +207,10 @@ final class TillSaleWriter
             }
             $isShortOfTheSale = $countedSale !== null
                 ? !$countedSale->isCoveredBy(walletBalance: $customerBalance['wallet_balance'])
-                : $customerBalance['wallet_balance'] < currencyConverter(amount: $saleAmount);
+                : $customerBalance['wallet_balance'] < withinTheMarketOf(
+                    market: $market,
+                    callback: static fn (): float|int => currencyConverter(amount: $saleAmount),
+                );
             if ($isShortOfTheSale) {
                 ToastMagic::error(translate('need_Sufficient_Amount_Balance'));
                 return response()->json();
@@ -215,7 +224,7 @@ final class TillSaleWriter
 
         if (count($cartListSession) > 0) {
             try {
-                $orderId = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $cartId, $cartListSession, $cart, $taxConfig, $userId, $saleTotal, $countedSale, $saleAmount, $paidAmount, $fulfillment, $payByWallet, $panel) {
+                $orderId = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($request, $cartId, $cartListSession, $cart, $taxConfig, $userId, $saleTotal, $countedSale, $saleAmount, $paidAmount, $fulfillment, $payByWallet, $panel, $market) {
                 // Every product of the sale is locked here, in ascending id order, before a line is priced or taken. See
                 // InventoryService::lockProductsForSale for why the order is the point.
                 $this->inventoryService->lockProductsForSale(productIds: $cartListSession->pluck('id')->all());
@@ -234,7 +243,16 @@ final class TillSaleWriter
                     // measured at this branch's base and at its head alike (reviewer A, F6). Throwing here rolls the
                     // whole sale back the way an InsufficientStockException already does, which is the only honest
                     // answer: a wallet sale that took nothing is not a sale.
-                    $walletDebit = $this->debitTheWallet(customerId: $userId, amount: $saleAmount, isAStoredFigure: $countedSale !== null, panel: $panel);
+                    $walletDebit = $this->debitTheWallet(
+                        customerId: $userId,
+                        posting: $countedSale !== null
+                            ? WalletPosting::ofAStoredFigure(transactionType: 'order_place', amount: $saleAmount, reference: 'order_place_in_pos')
+                            : withinTheMarketOf(
+                                market: $market,
+                                callback: static fn (): WalletPosting => WalletPosting::of(transactionType: 'order_place', amount: $saleAmount, reference: 'order_place_in_pos'),
+                            ),
+                        panel: $panel,
+                    );
                     if (!$walletDebit) {
                         throw new WalletDebitFailedException(userId: $userId, amount: $saleAmount);
                     }
@@ -340,6 +358,7 @@ final class TillSaleWriter
                     userId: $userId,
                     fulfillment: $fulfillment,
                     figuresAreStored: $countedSale !== null,
+                    market: $market,
                 );
                 $this->orderRepo->add(data: $order);
 
@@ -355,7 +374,7 @@ final class TillSaleWriter
                 // line says nothing -- so a Kuwaiti till sale had its dinars printed as riyals line by line, under an order row that said
                 // dinars. The seller API's till already did this (RestAPI/v3/seller/POSController); these two panel tills did not. It has
                 // to come AFTER record(), which is what gives it the code to copy, and it writes nothing for an order that records none.
-                $storefrontSnapshot->stampMoneyRows(table: 'order_details', orderId: $orderId);
+                $storefrontSnapshot->stampTheRowsOfASale(orderId: $orderId);
 
                 // The debit above was taken before this order existed, so the ledger row it wrote named no sale (E-05). It does now: the
                 // order is stamped onto it here, inside the same transaction, which also copies the sale's market off the order's own
@@ -458,17 +477,9 @@ final class TillSaleWriter
      * The copies called `CustomerTrait::createWalletTransaction`, which is a one-line delegation to this writer for every type but
      * `loyalty_point`; both POS order controllers already imported the writer without using it. The posting is built exactly as that
      * delegation builds it for a sale, so the row, the balance check and the rollback are the ones the copies had.
-     *
-     * @param bool $isAStoredFigure whether the amount is in the unit the balance is kept in already, and so is debited as it stands
      */
-    private function debitTheWallet(int $customerId, float $amount, bool $isAStoredFigure, LedgerActor $panel): bool|WalletTransaction
+    private function debitTheWallet(int $customerId, WalletPosting $posting, LedgerActor $panel): bool|WalletTransaction
     {
-        return CustomerWalletWriter::write(
-            customerId: $customerId,
-            posting: $isAStoredFigure
-                ? WalletPosting::ofAStoredFigure(transactionType: 'order_place', amount: $amount, reference: 'order_place_in_pos')
-                : WalletPosting::of(transactionType: 'order_place', amount: $amount, reference: 'order_place_in_pos'),
-            origin: LedgerOrigin::by(actor: $panel),
-        );
+        return CustomerWalletWriter::write(customerId: $customerId, posting: $posting, origin: LedgerOrigin::by(actor: $panel));
     }
 }

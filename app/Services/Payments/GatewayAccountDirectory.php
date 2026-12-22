@@ -77,14 +77,10 @@ final class GatewayAccountDirectory
      *   account was still shown its address, which is the one state where the screen said a delivery would be read and the route refused it. Found by
      *   reviewer B of the stage-C round.
      *
-     * The one gateway the owner's shipped list holds is Paymob, which sends no server-to-server notification at all -- its confirmation is the
-     * customer's return to a platform-wide address -- so a payment taken through a Paymob account records no address and expects the platform one
-     * (GCC-21).
-     *
-     * WHAT ADDING THE FIRST CONDITION MOVED, exactly. For an account of the gateway the shipped list HOLDS the answer was null before and is null now:
-     * the second condition already said so. The answer changes for an account of the gateway that is OFF the list, which used to be named an address
-     * and now is not -- and that is the account the route refuses, so the address it was named was one at which it is told nothing. On a shipped
-     * installation nothing of this is observable at all, because per-company accounts are off and `rows()` is then empty.
+     * Of the two gateways the owner's shipped list holds, MyFatoorah's accounts are named their own address here and Paymob's are not: Paymob sends no
+     * server-to-server notification at all -- its confirmation is the customer's return to a platform-wide address -- so a payment taken through a
+     * Paymob account records no address and expects the platform one (GCC-21). On a shipped installation nothing of this is observable, because
+     * per-company accounts are off and `rows()` is then empty.
      */
     public function webhookUrlOf(PaymentGatewayAccount $account): ?string
     {

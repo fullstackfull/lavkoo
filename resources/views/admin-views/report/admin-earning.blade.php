@@ -196,7 +196,7 @@
                                         <form action="{{ route('admin.report.admin-earning-duration-download-pdf') }}"
                                               method="post">
                                             @csrf
-                                            <input type="hidden" name="duration" value="{{ $earning['duration']}}">
+                                            @if($earning['currency_code'] ?? null)<input type="hidden" name="currency_code" value="{{ $earning['currency_code'] }}"><input type="hidden" name="currency_rate" value="{{ $earning['currency_rate'] }}">@endif<input type="hidden" name="duration" value="{{ $earning['duration']}}">
                                             <input type="hidden" name="inhouse_earning" value="{{ $earning['in_house_earning'] }}">
                                             <input type="hidden" name="admin_commission"
                                                    value="{{ $earning['commission_earning'] }}">

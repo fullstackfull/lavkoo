@@ -90,8 +90,8 @@
                                     {{-- Printed as TEXT. A reason is a code this version may not know, and an unknown code is shown as it came rather than becoming a translation key. --}}
                                     <div class="fs-12">{{ $item->reason ?? '—' }}</div>
                                     @if ($item->detail)<div class="fs-12 text-muted">{{ str($item->detail)->limit(160) }}</div>@endif
-                                    @foreach ($item->facts as $code => $fact)
-                                        <div class="fs-12 text-muted">{{ translate('attention_fact_' . $code) }}: {{ $fact instanceof \DateTimeInterface ? $fact->format('Y-m-d H:i') : ($fact ?? translate('not_recorded')) }}</div>
+                                    @foreach (array_intersect_key(['market' => translate('attention_fact_market'), 'stopped_since' => translate('attention_fact_stopped_since'), 'ordered_at' => translate('attention_fact_ordered_at')], $item->facts) as $code => $word)
+                                        <div class="fs-12 text-muted">{{ $word }}: {{ $item->facts[$code] instanceof \DateTimeInterface ? $item->facts[$code]->format('Y-m-d H:i') : ($item->facts[$code] ?? translate('not_recorded')) }}</div>
                                     @endforeach
                                 </td>
                                 <td class="fs-12">

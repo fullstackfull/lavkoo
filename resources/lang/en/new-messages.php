@@ -11970,4 +11970,11 @@ return [
 	'an_earlier_request_to_the_provider_has_no_answer_yet' => 'An earlier request to the provider has no answer yet.',
 	'this_provider_cannot_be_asked_right_now' => 'This provider cannot be asked right now.',
 	'this_is_not_possible_for_this_payment_now' => 'This is not possible for this payment now.',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'The gateway account that took this payment no longer exists, and no other account may be used',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'The gateway account that took this payment holds no API key, and no other account may be used',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'This payment belongs to an account of another payment gateway',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'No MyFatoorah address is listed for the country and environment of this gateway account, so nothing is sent for it',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'This currency has three decimals: switch on exact gateway refunds (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) before refunding it',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => 'An amount in :currency has at most :decimals decimals.',
+	'several_currencies_added_together' => 'several currencies added together',
 ];

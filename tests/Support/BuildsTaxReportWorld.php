@@ -85,6 +85,7 @@ trait BuildsTaxReportWorld
 
         Schema::table('orders', fn (Blueprint $table) => $table->unsignedBigInteger('shop_id')->nullable());
         Schema::table('sellers', fn (Blueprint $table) => $table->text('auth_token')->nullable());
+        Schema::table('shops', fn (Blueprint $table) => $table->string('contact')->nullable());
 
         if ($ordersRecordTheirCurrency) {
             (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();

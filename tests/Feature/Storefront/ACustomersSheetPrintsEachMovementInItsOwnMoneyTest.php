@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Events\AddFundToWalletEvent;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\AdminMiddleware;
@@ -18,6 +19,9 @@ use App\Models\PaymentRequest;
 use App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Wallet\CustomerMarketBalances;
+use App\Utils\CustomerManager;
+use App\Utils\OrderManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -38,9 +42,10 @@ use Tests\TestCase;
  * opens it.
  *
  * A wallet movement records the currency it was made in (E-05), and the sheet printed every one of them in the platform's: five dinars and a half were `SAR5.50`.
- * Each line is now printed in the money its own row names, and a row that names none prints what it printed. The two totals above the table are a total like any
- * other: one figure while owner-register decision §3.7 is off, and one per currency once it is on. Points are never money, and the points of two markets are not
- * one balance either.
+ * The amount of a sale, of what was given back for one, and of a top-up is now printed in the money its own row names. What the platform fixes in its own money (a
+ * reward for a referral, a bonus) and a balance the customer has over every market print what they printed, until the market keeps a balance of its own: ten riyals
+ * are not ten dinars because the order behind them was Kuwaiti. The two totals above the table are a total like any other: one figure while owner-register decision
+ * §3.7 is off, and one per currency once it is on. Points are never money, and the points of two markets are not one balance either.
  */
 class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 {
@@ -63,6 +68,13 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         parent::setUp();
 
         $this->rememberLanguageFiles();
+        array_push(
+            $this->ledgerWorldTables,
+            'storages',
+            'referral_reward_grants',
+            'customer_market_wallet_accounts',
+            'customer_market_loyalty_accounts',
+        );
         $this->buildLedgerWorld();
         $this->thePlatformShows(['decimal_point_settings' => 2, 'currency_symbol_position' => 'left', 'pagination_limit' => 25]);
         $this->ledgerCustomer(id: self::SAUDI_CUSTOMER, wallet: 1000.0, points: 500.0);
@@ -91,22 +103,140 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 
         $this->assertSame(['SAR0.00', 'SAR100.50', 'SAR899.50'], $printed[$unrecorded], 'a sale that records no currency prints what it always printed');
         $this->assertSame(['SAR0.00', 'SAR50.25', 'SAR849.25'], $printed[$recorded], 'a recorded riyal is the riyal the sheet has always printed');
-        $this->assertSame(['KWD5.505', 'KWD0.000', 'KWD5.505'], $printed[$kuwaiti], 'a dinar is printed as a dinar, with its three decimals');
+        $this->assertSame(['KWD5.505', 'KWD0.000', 'SAR5.50'], $printed[$kuwaiti], 'a dinar is printed as a dinar, with its three decimals');
     }
 
-    /** The other half of the platform's configurations: amounts are kept in a base currency and shown at the rate of the default one. */
-    public function test_on_a_platform_that_converts_a_recorded_dinar_is_not_converted_again(): void
+    /** Every movement the wallet's writer takes from an order: what it cost, what an edit left to pay, and the two ways money of it comes back. */
+    #[DataProvider('movementsOfAnOrder')]
+    public function test_whatever_an_order_moves_is_printed_in_the_money_of_the_order(string $type, array $printed): void
     {
-        $this->thePlatformConvertsFromTheDollar();
-        $unrecorded = $this->walletMovement(customer: self::SAUDI_CUSTOMER, type: 'add_fund_by_admin', amount: 375.0);
-        $kuwaiti = $this->theLedgerHolds(customer: self::KUWAITI_CUSTOMER, columns: [
-            'credit' => 5.505, 'balance' => 5.505, 'source_type' => LedgerOrigin::REFUND, 'storefront_country' => 'KW', 'currency_code' => 'KWD',
-        ]);
+        $this->walletMovement(customer: self::KUWAITI_CUSTOMER, type: 'add_fund_by_admin', amount: 100.0);
+        $order = $this->ledgerOrder(id: 3, country: 'KW', currency: 'KWD');
+
+        $movement = $this->walletMovement(customer: self::KUWAITI_CUSTOMER, type: $type, amount: 5.505, origin: LedgerOrigin::order(id: $order));
+
+        $this->assertSame($printed, array_slice($this->linesOf($this->sheet(self::WALLET_SHEET))[$movement], 0, 2));
+    }
+
+    /** @return array<string, array{type: string, printed: list<string>}> */
+    public static function movementsOfAnOrder(): array
+    {
+        [$given, $taken] = [['KWD5.505', 'KWD0.000'], ['KWD0.000', 'KWD5.505']];
+
+        return [
+            'a sale' => ['type' => 'order_place', 'printed' => $taken],
+            'what an edit left to pay' => ['type' => 'due_payment_for_order', 'printed' => $taken],
+            'a refund' => ['type' => 'order_refund', 'printed' => $given],
+            'what an edit gives back' => ['type' => 'return_order_amount_by_admin', 'printed' => $given],
+        ];
+    }
+
+    /**
+     * What is one balance over every market is not in the currency of the last movement: 100 riyals and 5.505 dinars are 105.505 of nothing, and the row that
+     * brought the dinars in would have shown the riyals as dinars.
+     */
+    public function test_a_balance_over_every_market_is_never_printed_as_the_dinars_of_one_movement(): void
+    {
+        $this->walletMovement(customer: self::KUWAITI_CUSTOMER, type: 'add_fund_by_admin', amount: 100.0);
+        $kuwaiti = $this->givenBackInDinars(amount: 5.505);
+
+        $this->assertSame(['KWD5.505', 'KWD0.000', 'SAR105.50'], $this->linesOf($this->sheet(self::WALLET_SHEET))[$kuwaiti]);
+        $this->assertSame(['KWD5.505', 'KWD0.000', 'SAR105.50'], $this->screen()['lines'][$kuwaiti]);
+    }
+
+    /** A market that keeps its customers' balances itself keeps them in its own money, and whatever was added to one, a reward included, was added as that money. */
+    public function test_a_market_that_keeps_its_own_balance_prints_it_in_its_own_money(): void
+    {
+        $this->walletMovement(customer: self::KUWAITI_CUSTOMER, type: 'add_fund_by_admin', amount: 100.0);
+        $this->kuwaitKeepsItsOwnBalances(opening: 40.0);
+        $kuwaiti = $this->givenBackInDinars(amount: 5.505);
+        $reward = $this->rewardedForAKuwaitiReferral(amount: 10.0);
 
         $printed = $this->linesOf($this->sheet(self::WALLET_SHEET));
 
-        $this->assertSame('SAR375.00', $printed[$unrecorded][0]);
-        $this->assertSame(['KWD5.505', 'KWD0.000', 'KWD5.505'], $printed[$kuwaiti]);
+        $this->assertSame(['KWD5.505', 'KWD0.000', 'KWD45.505'], $printed[$kuwaiti]);
+        $this->assertSame(['KWD10.000', 'KWD0.000', 'KWD55.505'], $printed[$reward]);
+        $this->assertSame($printed, $this->screen()['lines']);
+    }
+
+    /**
+     * What a referral pays is one figure the platform sets in its own money, whatever the referred customer bought: the row says the order was Kuwaiti, and the ten
+     * riyals are ten riyals.
+     */
+    public function test_a_reward_for_a_referral_is_printed_in_the_money_the_platform_set_it_in(): void
+    {
+        $this->walletMovement(customer: self::KUWAITI_CUSTOMER, type: 'add_fund_by_admin', amount: 100.0);
+        $reward = $this->rewardedForAKuwaitiReferral(amount: 10.0);
+
+        $this->assertSame('KWD', DB::table('wallet_transactions')->where('transaction_id', $reward)->value('currency_code'), 'the row names the order behind it');
+        $this->assertSame(['SAR10.00', 'SAR0.00', 'SAR110.00'], $this->linesOf($this->sheet(self::WALLET_SHEET))[$reward]);
+        $this->assertSame(['SAR10.00', 'SAR0.00', 'SAR110.00'], $this->screen()['lines'][$reward]);
+    }
+
+    public function test_a_reward_for_a_referral_is_not_added_to_the_dinars_once_the_decision_is_on(): void
+    {
+        $this->givenBackInDinars(amount: 5.505);
+        $this->rewardedForAKuwaitiReferral(amount: 10.0);
+        $this->theTotalsAreTakenApart();
+
+        $this->assertSame("Total Credit (KWD) - KWD5.505\nTotal Credit (SAR) - SAR10.00", $this->totalsOf($this->sheet(self::WALLET_SHEET))[1]);
+    }
+
+    /**
+     * The other half of the platform's configurations: amounts are kept in a base currency and shown at the rate of the default one. Everything the wallet's writer is
+     * handed is divided by that rate there, a return of 5.505 dinars included, which is kept as 1.468 and would be told as a quarter of itself. Only the debit of a
+     * checkout is handed over as it is stored ({@see \App\Services\Customer\WalletPosting::alreadyInTheStoredUnit()}), and only it is printed as its dinars.
+     */
+    public function test_on_a_platform_that_converts_only_what_is_kept_as_it_was_sold_is_printed_as_it_was_sold(): void
+    {
+        $this->thePlatformConvertsFromTheDollar();
+        $order = $this->ledgerOrder(id: 3, country: 'KW', currency: 'KWD', group: 'checkout-3');
+        $byHand = $this->walletMovement(customer: self::KUWAITI_CUSTOMER, type: 'add_fund_by_admin', amount: 375.0);
+
+        CustomerManager::create_wallet_transaction(
+            self::KUWAITI_CUSTOMER,
+            5.505,
+            'return_order_amount_by_admin',
+            'add_wallet_amount',
+            ['payment_method' => 'wallet'],
+            origin: LedgerOrigin::order(id: $order),
+        );
+        $returned = $this->newestMovement(ledger: 'wallet_transactions');
+        CustomerManager::create_wallet_transaction(
+            self::KUWAITI_CUSTOMER,
+            5.505,
+            'order_place',
+            'order payment',
+            amountInUsd: true,
+            origin: LedgerOrigin::checkout(orderIds: [$order]),
+        );
+        $sold = $this->newestMovement(ledger: 'wallet_transactions');
+
+        $printed = $this->linesOf($this->sheet(self::WALLET_SHEET));
+
+        $this->assertSame('KWD', DB::table('wallet_transactions')->where('transaction_id', $returned)->value('currency_code'), 'the row names the order behind it');
+        $this->assertEqualsWithDelta(1.468, (float) DB::table('wallet_transactions')->where('transaction_id', $returned)->value('credit'), 0.000001);
+        $this->assertSame('SAR375.00', $printed[$byHand][0]);
+        $this->assertSame(['SAR5.50', 'SAR0.00', 'SAR380.50'], $printed[$returned], 'the line reads as it always has');
+        $this->assertSame(['KWD0.000', 'KWD5.505'], array_slice($printed[$sold], 0, 2));
+        $this->assertStringStartsWith('SAR', $printed[$sold][2]);
+    }
+
+    /** An account of Kuwait's own is moved there by the divided figure, so what it holds is no more a number of dinars than the movement is. */
+    public function test_on_a_platform_that_converts_a_balance_is_not_printed_in_the_money_of_its_market(): void
+    {
+        $this->thePlatformConvertsFromTheDollar();
+        $this->kuwaitKeepsItsOwnBalances(opening: 40.0);
+
+        $returned = $this->walletMovement(
+            customer: self::KUWAITI_CUSTOMER,
+            type: 'return_order_amount_by_admin',
+            amount: 5.505,
+            origin: LedgerOrigin::order(id: $this->ledgerOrder(id: 3, country: 'KW', currency: 'KWD')),
+        );
+
+        $this->assertEqualsWithDelta(41.468, (float) DB::table('wallet_transactions')->where('transaction_id', $returned)->value('balance'), 0.000001);
+        $this->assertSame(['SAR5.50', 'SAR0.00', 'SAR155.50'], $this->linesOf($this->sheet(self::WALLET_SHEET))[$returned]);
     }
 
     /**
@@ -224,17 +354,22 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $screen = $this->screen();
 
         $this->assertSame($this->linesOf($this->sheet(self::WALLET_SHEET)), $screen['lines']);
-        $this->assertContains(['KWD5.505', 'KWD0.000', 'KWD5.505'], $screen['lines']);
+        $this->assertContains(['KWD5.505', 'KWD0.000', 'SAR5.50'], $screen['lines']);
         $this->assertSame(['Credit', 'Debit', 'Balance'], $screen['headings'], 'no one sign is the sign of every line');
     }
 
-    public function test_the_bonus_the_screen_prints_beside_a_top_up_is_in_the_money_of_the_top_up(): void
+    /** The bonus of a top-up is worked out of figures the platform keeps in its own money, and is added to the balance as that money. */
+    public function test_the_bonus_the_screen_prints_beside_a_top_up_is_in_the_money_of_the_balance_it_was_added_to(): void
     {
         $topUp = $this->theLedgerHolds(customer: self::KUWAITI_CUSTOMER, columns: [
-            'credit' => 25.125, 'admin_bonus' => 1.5, 'balance' => 26.625, 'transaction_type' => 'add_fund', 'currency_code' => 'KWD',
+            'credit' => 25.125, 'admin_bonus' => 10, 'balance' => 35.125, 'transaction_type' => 'add_fund', 'storefront_country' => 'KW', 'currency_code' => 'KWD',
         ]);
 
-        $this->assertSame([$topUp => ['KWD25.125 + KWD1.500 Admin bonus', 'KWD0.000', 'KWD26.625']], $this->screen()['lines']);
+        $this->assertSame([$topUp => ['KWD25.125 + SAR10.00 Admin bonus', 'KWD0.000', 'SAR35.12']], $this->screen()['lines']);
+
+        $this->kuwaitKeepsItsOwnBalances(opening: 0.0);
+
+        $this->assertSame([$topUp => ['KWD25.125 + KWD10.000 Admin bonus', 'KWD0.000', 'KWD35.125']], $this->screen()['lines']);
     }
 
     /** A page in one currency names it at the head of its columns, as it always has. */
@@ -275,6 +410,47 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $refund = $this->ledgerRefund(id: 1, orderId: $this->ledgerOrder(id: 3, country: 'KW', currency: 'KWD'));
 
         return $this->walletMovement(customer: self::KUWAITI_CUSTOMER, type: 'order_refund', amount: $amount, origin: LedgerOrigin::refund(id: $refund));
+    }
+
+    /** The first delivered order of a customer somebody referred, through the writer the panels pay the referrer with. */
+    private function rewardedForAKuwaitiReferral(float $amount): string
+    {
+        Schema::table('orders', static function (Blueprint $table): void {
+            $table->boolean('is_guest')->default(0);
+            $table->string('order_status', 50)->default('pending');
+            $table->string('payment_status', 15)->default('unpaid');
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->unsignedBigInteger('delivery_man_id')->nullable();
+        });
+        Schema::table('users', static function (Blueprint $table): void {
+            $table->integer('referred_by')->nullable();
+        });
+        (require database_path('migrations/2026_11_23_100000_create_referral_reward_grants_table.php'))->up();
+        $this->thePlatformShows(['ref_earning_status' => 1, 'ref_earning_exchange_rate' => $amount]);
+        DB::table('users')->where('id', self::SAUDI_CUSTOMER)->update(['referred_by' => self::KUWAITI_CUSTOMER]);
+        $order = $this->ledgerOrder(id: 4, country: 'KW', currency: 'KWD');
+        DB::table('orders')->where('id', $order)->update([
+            'customer_id' => self::SAUDI_CUSTOMER, 'order_status' => 'delivered', 'payment_status' => 'paid',
+        ]);
+
+        OrderManager::generateReferBonusForFirstOrder(orderId: $order);
+
+        $this->assertSame('earned_by_referral', DB::table('wallet_transactions')->orderByDesc('id')->value('reference'));
+
+        return $this->newestMovement(ledger: 'wallet_transactions');
+    }
+
+    /** Kuwait switched over to accounts of its own, with one open for its customer. */
+    private function kuwaitKeepsItsOwnBalances(float $opening): void
+    {
+        (require database_path('migrations/2026_12_05_120000_create_customer_market_balance_accounts.php'))->up();
+        $this->switchMarketsOn(currency: true);
+        config([
+            'gcc.storefronts.market_accounts.enabled' => true,
+            'gcc.storefronts.market_accounts.answers_for' => ['KW'],
+            'gcc.storefronts.market_accounts.writes_for' => ['KW'],
+        ]);
+        app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::KUWAITI_CUSTOMER, market: 'KW', amount: $opening);
     }
 
     private function theTotalsAreTakenApart(): void
@@ -373,6 +549,10 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 
     private function theScreenHasWhatItReadsBesideTheLedger(): void
     {
+        if (Schema::hasTable('storages')) {
+            return;
+        }
+
         $this->teachSqliteTheStringFunctionsOfMysql();
         View::getFinder()->prependLocation(base_path('tests/Support/panel-views'));
         Schema::table('users', static function (Blueprint $table): void {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Storefront\OrderStorefrontSnapshot;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -27,6 +28,8 @@ use Illuminate\Support\Str;
  * @property string|null $order_return_payment_method
  * @property string|null $order_return_transaction_ref
  * @property string|null $order_return_payment_note
+ * @property string|null $currency_code the currency the three amounts are in, copied from the order's own record
+ * @property float|null $currency_rate
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -81,6 +84,11 @@ class OrderEditHistory extends Model
             if (empty($model->u_id)) {
                 $model->u_id = (string)Str::uuid();
             }
+        });
+
+        // Here because the row has two writers, an edit of the order and a vendor recording that what an edit left due was paid (d:144).
+        static::created(static function (self $history): void {
+            app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_edit_histories', orderId: $history->order_id);
         });
     }
 }

@@ -15,9 +15,11 @@ use Illuminate\Support\Str;
  *
  *   - PAID settles the payment only when the answer is about THIS payment: where it carries a payment id of ours it is this one, the amount
  *     and the currency are the payment's, and the transaction has settled no other payment ({@see SettlesAConfirmedPayment});
- *   - REFUSED runs the failure hook of a payment that is still waiting, and only of this payment;
+ *   - REFUSED runs the failure hook of a payment that is still waiting, and only of this payment. One that another transaction has settled is
+ *     paid, and its page says so: a customer may have been declined once and have paid at the second attempt;
  *   - UNKNOWN settles nothing and fails nothing, because a dropped connection says nothing about whether the money moved. The page then says
- *     what is known of the payment itself, which another delivery of the same news may have settled while this one was asking.
+ *     what is known of the payment itself, which another delivery of the same news may have settled while this one was asking. One that is
+ *     still open is written down, because many a gateway tells this shop nothing more and a person has to be able to find it.
  *
  * The success hook runs exactly once, for the return that settled the payment. The same customer opening the same return again is told what is
  * still true of it, and nothing runs a second time.
@@ -44,7 +46,7 @@ final class ConcludesAGatewayReturn
     public function pageFor(string $gateway, PaymentRequest $payment, GatewayTransactionState $state): string
     {
         if ($state->isUnknown()) {
-            return $payment->refresh()->is_paid ? self::SUCCESS : self::FAIL;
+            return $payment->refresh()->is_paid ? self::SUCCESS : $this->leaveOpen(gateway: $gateway, payment: $payment, state: $state);
         }
 
         if ($this->namesAnotherPayment(gateway: $gateway, payment: $payment, state: $state)) {
@@ -54,10 +56,25 @@ final class ConcludesAGatewayReturn
         if ($state->isRefused()) {
             $this->runTheFailureHook(payment: $payment);
 
-            return self::FAIL;
+            return $payment->is_paid ? self::SUCCESS : self::FAIL;
         }
 
         return $this->isSettledBy(gateway: $gateway, payment: $payment, state: $state) ? self::SUCCESS : self::FAIL;
+    }
+
+    /** An open payment whose customer may have paid. The line is louder where the gateway says it took the money, and not what for or how much. */
+    private function leaveOpen(string $gateway, PaymentRequest $payment, GatewayTransactionState $state): string
+    {
+        $line = [
+            'gateway' => $gateway,
+            'payment' => $payment->id,
+            'reference' => (string) $state->reference,
+            'said' => (string) $state->said,
+            'says_taken' => $state->saysTaken,
+        ];
+        $state->saysTaken ? Log::critical('gateway.outcome_not_known', $line) : Log::warning('gateway.outcome_not_known', $line);
+
+        return self::FAIL;
     }
 
     /**

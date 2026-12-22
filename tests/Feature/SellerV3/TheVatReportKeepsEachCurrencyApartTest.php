@@ -16,7 +16,8 @@ use Tests\TestCase;
  * money they are in. All three added dinars to riyals. Those keys keep their names and types, and what tells the currencies apart stands
  * beside them.
  *
- *  - An order that names its currency is answered with that name and with ITS tax. No setting decides that, as none does on the panels.
+ *  - Each order is answered ITS tax, and one that names its currency is answered that name beside it. No setting decides that, as none does
+ *    on the panels.
  *  - The totals follow {@see HowATotalOverManyCurrenciesIsPrinted}: the numbers of before on its default, and on a block per currency a row
  *    for each currency, with the platform's own money alone in the keys the released build reads.
  */
@@ -35,7 +36,10 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         $this->buildTaxReportWorld();
     }
 
-    /** A Saudi seller's answer of today, whole: the keys, the numbers, and the same reads. */
+    /**
+     * A Saudi seller's answer of today, whole: the keys and the totals. What moved is the tax beside each order. It was 41.6913 on both rows,
+     * the tax of every shop on the platform, read by one more sum over the whole table for each row.
+     */
     public function test_an_answer_about_riyals_is_the_one_it_was(): void
     {
         $this->sellInRiyals();
@@ -44,7 +48,7 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         $answer = $this->asTheVendorsApp()->assertOk()->json();
 
         $reads = array_filter(DB::getQueryLog(), static fn (array $sent): bool => str_contains($sent['query'], 'order_transactions'));
-        $this->assertCount(1, $reads, 'one read of the window, and no sum over the whole table for each of its orders');
+        $this->assertCount(1, $reads, 'the window is read once, and no row adds the whole table up');
         $this->assertSame(self::KEYS_OF_BEFORE, array_keys($answer));
         $this->assertTotals(tax: 23.0939, orderAmount: 173.1103, taxes: [
             'Order Tax' => ['VAT' => 18.333, 'Municipality Fee' => 3.7609], 'Tax On Delivery Charge' => ['VAT' => 1.0],
@@ -53,11 +57,7 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         foreach ($answer['order_transactions'] as $row) {
             $this->assertSame(['total_vat_amount', 'all_vat_groups'], array_keys($row['vat_amount_formats']));
         }
-        $this->assertSame(
-            ['8.0505', '15.0434'],
-            array_column(array_column($answer['order_transactions'], 'vat_amount_formats'), 'total_vat_amount'),
-            'each order is answered its own tax and not a sum over the table',
-        );
+        $this->assertSame(['8.0505', '15.0434'], $this->taxOfEachOrder($answer));
     }
 
     /** A Saudi platform of one currency records its riyals: the totals of before, and beside each order the money it names and its own tax. */
@@ -101,6 +101,37 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         $this->assertArrayNotHasKey('currency_code', $rows[101], 'an order that records no currency was given one');
     }
 
+    /**
+     * A currency beside an amount says the amount is in it as it stands. A record the platform does not honour, at a rate other than one or in
+     * a currency it no longer has, leaves the amount in the unit the platform stores: the panels print 56.25 riyals for this tax of 15, so a
+     * 15 with SAR beside it would be a wrong amount. The row names no currency then, and is read as one that records none.
+     */
+    #[DataProvider('recordsThatAreNotHonoured')]
+    public function test_a_row_names_no_currency_its_amounts_are_not_in(string $code, float $rate): void
+    {
+        $this->sell(order: 301, shop: self::SHOP, money: [100, 10, 5, 15], in: $code, taxes: ['basic' => [self::VAT => 15]]);
+        foreach (['orders', 'order_transactions'] as $table) {
+            DB::table($table)->update(['currency_rate' => $rate]);
+        }
+        $this->assertSame(['375.00SR', '56.25SR'], array_slice($this->amountsOn($this->asTheVendor('get-vat-report')), 0, 2));
+
+        foreach (self::readings() as [$reading]) {
+            $this->printEachTotal($reading);
+            $answer = $this->asTheVendorsApp()->assertOk()->json();
+
+            $this->assertSame(['total_vat_amount', 'all_vat_groups'], array_keys($answer['order_transactions'][0]['vat_amount_formats']), $reading);
+            $this->assertSame(['15'], $this->taxOfEachOrder($answer), $reading);
+        }
+        $this->assertEquals([['currency_code' => 'SAR', 'total_orders' => 1, 'total_order_amount' => 375, 'total_tax' => 56.25]],
+            $answer['totals_by_currency']);
+    }
+
+    /** @return array<string, array{0: string, 1: float}> */
+    public static function recordsThatAreNotHonoured(): array
+    {
+        return ['riyals at a rate' => ['SAR', 3.75], 'a currency the platform does not have' => ['XYZ', 1.0]];
+    }
+
     /** Dinars in the window change none of the totals until the setting is on, and add no key. */
     public function test_the_default_reading_keeps_the_numbers_of_before(): void
     {
@@ -114,7 +145,7 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
             'Order Tax' => ['VAT' => 19.5675, 'Municipality Fee' => 4.1724], 'Tax On Delivery Charge' => ['VAT' => 1.0],
         ], answer: $answer);
         $this->assertArrayNotHasKey('total_amount_by_currency', $answer['type_wise_taxes_list'][0]['data'][0]);
-        $this->assertSame('8.0505', $answer['order_transactions'][1]['vat_amount_formats']['total_vat_amount'], 'and an order without a record is answered its own tax');
+        $this->assertSame(['1.646', '8.0505', '15.0434'], $this->taxOfEachOrder($answer), 'a seller is told his own orders\' tax, not the platform\'s');
     }
 
     /** With the setting on, the window is answered once for each currency, and no key of the released build adds one to another. */
@@ -141,8 +172,7 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         $this->assertTotals(tax: 23.0939, orderAmount: 173.1103, taxes: [
             'Order Tax' => ['VAT' => 18.333, 'Municipality Fee' => 3.7609], 'Tax On Delivery Charge' => ['VAT' => 1.0],
         ], answer: $answer);
-        $this->assertSame(['1.646', '8.0505', '15.0434'],
-            array_column(array_column($answer['order_transactions'], 'vat_amount_formats'), 'total_vat_amount'));
+        $this->assertSame(['1.646', '8.0505', '15.0434'], $this->taxOfEachOrder($answer));
     }
 
     /** A tax only the Kuwaiti orders were charged is no riyals at all. It is a number still: the released build formats it without asking. */
@@ -176,6 +206,17 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         $this->assertNull($answer['totals_refused_because']);
     }
 
+    /** A window nobody bought anything in was sold in no currency: the keys of before say zero, and none is named beside them. */
+    public function test_a_window_without_a_sale_names_no_currency(): void
+    {
+        $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
+
+        $answer = $this->asTheVendorsApp()->assertOk()->json();
+
+        $this->assertSame([0, 0, 0], [$answer['total_tax'], $answer['total_orders'], $answer['total_order_amount']]);
+        $this->assertSame([[], null], [$answer['totals_by_currency'], $answer['totals_refused_because']]);
+    }
+
     /** What `VatReportModel.fromJson` does with each key: a value it takes without converting has to be of the type it declares. */
     #[DataProvider('readings')]
     public function test_the_released_build_can_still_read_every_answer(string $reading): void
@@ -186,6 +227,12 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         $this->sellInRiyals();
         $this->sellInDinars();
         $this->assertReleasedBuildReads($this->asTheVendorsApp()->assertOk()->json(), orders: 3);
+    }
+
+    /** @return list<string> the tax beside each order, the newest order first */
+    private function taxOfEachOrder(array $answer): array
+    {
+        return array_column(array_column($answer['order_transactions'], 'vat_amount_formats'), 'total_vat_amount');
     }
 
     private function assertReleasedBuildReads(array $answer, int $orders): void
@@ -206,6 +253,7 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         foreach ($answer['order_transactions'] as $row) {
             $this->assertIsNumeric($row['order_amount']);
             $this->assertIsNumeric($row['tax']);
+            $this->assertIsString($row['vat_amount_formats']['total_vat_amount'], 'a `String?` throws on a number');
             $this->assertIsArray($row['vat_amount_formats']['all_vat_groups']);
         }
     }

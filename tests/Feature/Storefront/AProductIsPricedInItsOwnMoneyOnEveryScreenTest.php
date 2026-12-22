@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\AssertsNarrowedOrderReads;
 use Tests\Support\BuildsPanelOrderEditTables;
 use Tests\Support\BuildsReportScreenSales;
 use Tests\Support\BuildsTheRestockRequestTables;
@@ -25,6 +26,7 @@ use Tests\Support\ReadsPdfText;
  */
 class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
 {
+    use AssertsNarrowedOrderReads;
     use BuildsPanelOrderEditTables;
     use BuildsReportScreenSales;
     use BuildsTheRestockRequestTables;
@@ -102,6 +104,58 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
         $this->openThePanel(of: 'admin');
 
         $this->assertEqualsCanonicalizing(array_values(self::PRINTED['price']), $this->amountsOf('/admin/products/request-restock-list'));
+    }
+
+    /**
+     * The search a clearance sale is filled from states what a product costs today and what it cost before its discount. It rounds as the shop does,
+     * and does not cut: 15% off 12.128 is 10.3088, which the shop sells at 10.309 dinars, or 38.66 riyals at the operator's rate.
+     */
+    public function test_the_search_a_clearance_sale_is_filled_from_prices_each_product_in_its_own_money(): void
+    {
+        DB::table('stock_clearance_products')->delete();
+        DB::table('products')->update(['discount' => 15, 'discount_type' => 'percent']);
+
+        foreach (['vendor' => '/vendor/clearance-sale', 'admin' => '/admin/deal/clearance-sale'] as $panel => $sale) {
+            DB::table('products')->update(['added_by' => $panel === 'admin' ? 'admin' : 'seller']);
+            $this->openThePanel(of: $panel);
+            $search = $sale . '/search?searchValue=serum';
+
+            config(['gcc.storefronts.currency.enabled' => true]);
+            $this->assertSame(['10.309KD', '12.128KD', '38.66SAR', '45.48SAR'], $this->amountsOf($search), $panel);
+
+            config(['gcc.storefronts.currency.enabled' => false]);
+            $this->assertSame(['38.66SAR', '45.48SAR', '38.66SAR', '45.48SAR'], $this->amountsOf($search), $panel);
+        }
+    }
+
+    /**
+     * Each amount puts the market of its product in force and takes it out again. The rows of `currencies` that takes are read for the page, and not
+     * for the amount: a list of a hundred products asks the database about money as often as a list of two.
+     */
+    #[DataProvider('screens')]
+    public function test_a_longer_list_does_not_read_the_currencies_more_often(string $url, array $figures): void
+    {
+        $this->openThePanel(of: explode('/', $url)[1]);
+        $readsOfTheMoney = function () use (&$url): array {
+            // As a request of its own, and the first of its session: nothing has left the platform's own money there yet.
+            $this->app->forgetScopedInstances();
+            cache()->forget('active_currency_list');
+            session()->forget(['system_default_currency_info', 'currency_code', 'currency_symbol', 'currency_exchange_rate', 'usd', 'default']);
+
+            return array_values(preg_grep('/from \W?currencies/', $this->statementsOf(fn (): array => $this->amountsOf($url))));
+        };
+
+        $forTwo = $readsOfTheMoney();
+        foreach (range(41, 48) as $product) {
+            $this->stock(product: $product, market: $product % 2 === 0 ? 'KW' : 'SA');
+            $this->sell(100 + $product, 12.128, self::NOTHING_RECORDED, line: ['product_id' => $product]);
+        }
+        $url .= str_contains($url, 'productIds') ? '&productIds[]=' . implode('&productIds[]=', range(41, 48)) : '';
+
+        $forTen = $readsOfTheMoney();
+
+        $this->assertNotSame([], $forTwo);
+        $this->assertSame($forTwo, $forTen);
     }
 
     /** The page of one product, the sheet of labels its seller prints, and the same sheet asked for from the seller's phone. */
@@ -197,9 +251,18 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             $this->assertSame($figures, substr_count($document, 'productMoney('), "{$screen} prints each figure in the money of its product");
             $this->assertSame(
                 0,
-                preg_match_all('/usdToDefaultCurrency\(|setCurrencySymbol\(/', $document),
+                preg_match_all('/usdToDefaultCurrency\(|setCurrencySymbol\(|webCurrencyConverter\(/', $document),
                 "{$screen} converts a figure of ONE product at the rate of whichever currency is in force",
             );
+        }
+
+        // The search of a clearance sale rounds as the shop does, so its two figures keep the shop's converter, each inside the market of its product.
+        $inItsMarket = '/withinTheMarketOfProduct\(\s*product: \$product,\s*callback: fn \(\) => webCurrencyConverter\(/';
+        foreach (['admin-views/deal', 'vendor-views/promotion'] as $panel) {
+            $search = (string) file_get_contents(resource_path("views/{$panel}/clearance-sale/partials/_search-product.blade.php"));
+
+            $this->assertSame(2, preg_match_all($inItsMarket, $search), "{$panel}: the search prints each figure in the money of its product");
+            $this->assertSame(2, preg_match_all('/usdToDefaultCurrency\(|setCurrencySymbol\(|webCurrencyConverter\(/', $search), $panel);
         }
     }
 

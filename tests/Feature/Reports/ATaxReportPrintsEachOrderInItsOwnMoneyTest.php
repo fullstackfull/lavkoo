@@ -133,7 +133,10 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
         $this->assertSame($asTheVendorOwesIt, $this->amountsIn($cells['D4'] . ' ' . $cells['F4']));
     }
 
-    /** An order whose checkout filed no tax rows prints the tax the order itself carries, and that is money of the order too. */
+    /**
+     * An order whose checkout filed no tax rows prints the tax the order itself carries, and that is money of the order too. The
+     * administrator's screen printed a tax of nothing for it, under a card that counted the tax.
+     */
     public function test_a_tax_that_was_filed_without_its_rows_is_the_orders_own(): void
     {
         $this->buildTaxReportWorld();
@@ -141,8 +144,12 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
         $theOrder = ['7.673KD', '1.001KD'];
 
         $this->assertSame([...$theOrder, ...$theOrder], array_slice($this->amountsOn($this->asTheVendor('get-vat-report')), 2));
+        $this->assertSame($theOrder, array_slice($this->amountsOn($this->asTheAdmin('vendor-tax-report?shop_id=7')), 2));
         $cells = $this->cellsOf($this->asTheVendor('get-vat-report-export?export_type=excel'));
         $this->assertSame($theOrder, [...$this->amountsIn($cells['D4']), ...$this->amountsIn($cells['F4'])]);
+
+        $this->sell(order: 105, shop: self::OTHER_SHOP, money: [77.7777, 7.7777, 1.1111, 9.9999]);
+        $this->assertSame(['291.66SR', '37.49SR'], array_slice($this->amountsOn($this->asTheAdmin('vendor-tax-report?shop_id=8')), 2));
     }
 
     /**

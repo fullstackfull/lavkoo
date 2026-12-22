@@ -372,7 +372,7 @@
                             @if($loyaltyPointExchangeRate)
                                 <div class="text-center mb-3 text-primary">
                                 <span>
-                                    {{ $loyaltyPointExchangeRate }} {{ translate('point') }} = {{ loyaltyPointToLocalCurrency(amount: $loyaltyPointExchangeRate, type: 'web') }}
+                                    {{ $loyaltyPointExchangeRate }} {{ translate('point') }} = {{ $loyaltyPointExchangeWorth }}
                                 </span>
                                 </div>
                             @endif

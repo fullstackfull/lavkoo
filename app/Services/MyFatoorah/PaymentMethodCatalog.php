@@ -15,25 +15,38 @@ use Illuminate\Support\Str;
  *
  * The identifier used when creating a payment is `ApiName`, which is what MyFatoorah documents for that
  * purpose. `Name` is for display only.
+ *
+ * A list is one merchant's and says nothing about another's, so it is asked for on ONE connection and kept
+ * beside the account it came from (ConnectionFacts): the platform's in the gateway settings, a company's
+ * on the row of its own account.
  */
 class PaymentMethodCatalog
 {
     public function __construct(
         private readonly GatewayConfigRepository $configRepo,
         private readonly MyFatoorahClient $client,
+        private readonly ConnectionFacts $facts,
     ) {
     }
 
     /**
-     * Ask MyFatoorah and cache the answer.
+     * Ask MyFatoorah which methods the platform's own account has, and cache the answer.
      *
      * @return array{ok: bool, methods: list<array<string,mixed>>, error?: string}
      */
     public function refresh(?string $mode = null): array
     {
-        $config = $mode !== null ? $this->configRepo->forMode($mode) : $this->configRepo->get();
+        return $this->refreshFor(connection: $mode !== null ? $this->configRepo->forMode($mode) : $this->configRepo->get());
+    }
 
-        $response = $this->client->get($config, 'payment_methods');
+    /**
+     * Ask MyFatoorah which methods the merchant of this connection has, and cache the answer beside that account.
+     *
+     * @return array{ok: bool, methods: list<array<string,mixed>>, error?: string}
+     */
+    public function refreshFor(GatewayConfig $connection): array
+    {
+        $response = $this->client->get($connection, 'payment_methods');
 
         if (!$response->succeeded) {
             return ['ok' => false, 'methods' => [], 'error' => $response->message];
@@ -72,17 +85,18 @@ class PaymentMethodCatalog
             ];
         }
 
-        $this->configRepo->storeAccountMethods($methods);
+        $this->facts->methodsListed(connection: $connection, methods: $methods);
+        $this->configRepo->forget();
 
-        Log::info('myfatoorah.payment_methods_refreshed', ['count' => count($methods), 'mode' => $config->mode]);
+        Log::info('myfatoorah.payment_methods_refreshed', ['count' => count($methods), 'mode' => $connection->mode, 'account' => $connection->accountId]);
 
         return ['ok' => true, 'methods' => $methods];
     }
 
-    /** The cached catalogue, for the admin panel. Never calls out. */
-    public function cached(): array
+    /** The cached catalogue of the merchant of this connection, or of the platform's own where none is named. Never calls out. */
+    public function cached(?GatewayConfig $connection = null): array
     {
-        return $this->configRepo->get()->accountMethods;
+        return ($connection ?? $this->configRepo->get())->accountMethods;
     }
 
     private function yes(mixed $value): bool

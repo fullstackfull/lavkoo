@@ -147,7 +147,11 @@
                                             </td>
                                             <td>
                                                 <span class="px-2">:</span>
-                                                {{ orderMoney(order: $reportMoney->recordOf(transaction: $orderTransaction), amount: $orderTransaction?->orderTaxes?->sum('tax_amount')) }}
+                                                @if(count($orderTransaction?->orderTaxes) > 0)
+                                                    {{ orderMoney(order: $reportMoney->recordOf(transaction: $orderTransaction), amount: $orderTransaction?->orderTaxes?->sum('tax_amount')) }}
+                                                @else
+                                                    {{ orderMoney(order: $reportMoney->recordOf(transaction: $orderTransaction), amount: $orderTransaction?->order?->total_tax_amount) }}
+                                                @endif
                                             </td>
                                         </tr>
 

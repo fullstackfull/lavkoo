@@ -145,7 +145,7 @@ class GatewayReturnIsConfirmedWithTheGatewayTest extends TestCase
     {
         config(['gcc.storefronts.payment_accounts.confirm_returns' => true]);
         $kuwait = $this->aKuwaitPayment(amount: 12.5);
-        Http::fake(['*' => Http::response(['success' => true, 'pending' => false, 'amount_cents' => 1250, 'currency' => 'KWD'], 200)]);
+        $this->paymobSaysTheTransactionPaid($kuwait);
 
         $this->openTheReturn($this->aSignedReturn(transaction: '4455667', amount: 12.5, secret: self::KUWAIT_HMAC, currency: 'KWD'), forPayment: $kuwait)
             ->assertRedirectContains('payment-success');
@@ -174,7 +174,7 @@ class GatewayReturnIsConfirmedWithTheGatewayTest extends TestCase
     {
         config(['gcc.storefronts.payment_accounts.confirm_returns' => true]);
         $kuwait = $this->aKuwaitPayment(amount: 12.5);
-        Http::fake(['*' => Http::response(['success' => true, 'pending' => false, 'amount_cents' => 500000, 'currency' => 'KWD'], 200)]);
+        Http::fake(['*' => Http::response(['success' => true, 'pending' => false, 'amount_cents' => 500000, 'currency' => 'KWD', 'merchant_order_id' => $kuwait->id], 200)]);
 
         $this->openTheReturn($this->aSignedReturn(transaction: '4455667', amount: 12.5, secret: self::KUWAIT_HMAC, currency: 'KWD'), forPayment: $kuwait)
             ->assertRedirectContains('payment-fail');
@@ -242,7 +242,7 @@ class GatewayReturnIsConfirmedWithTheGatewayTest extends TestCase
     {
         config(['gcc.storefronts.payment_accounts.confirm_returns' => true]);
         $kuwait = $this->aKuwaitPayment(amount: 12.5);
-        Http::fake(['*' => Http::response(['success' => false, 'pending' => false, 'amount_cents' => 1250, 'currency' => 'KWD'], 200)]);
+        Http::fake(['*' => Http::response(['success' => false, 'pending' => false, 'amount_cents' => 1250, 'currency' => 'KWD', 'merchant_order_id' => $kuwait->id], 200)]);
 
         $this->openTheReturn($this->aSignedReturn(transaction: '4455667', amount: 12.5, secret: self::KUWAIT_HMAC, currency: 'KWD'), forPayment: $kuwait)
             ->assertRedirectContains('payment-fail');
@@ -250,7 +250,7 @@ class GatewayReturnIsConfirmedWithTheGatewayTest extends TestCase
         $this->assertWasNotPaid($kuwait);
     }
 
-    /** A pending answer is an unknown answer, not a refusal. */
+    /** A pending answer is an unknown answer, not a refusal, and its money may still be taken: the customer is told it is being checked. */
     public function test_a_pending_confirmation_settles_nothing(): void
     {
         config(['gcc.storefronts.payment_accounts.confirm_returns' => true]);
@@ -258,23 +258,26 @@ class GatewayReturnIsConfirmedWithTheGatewayTest extends TestCase
         Http::fake(['*' => Http::response(['success' => true, 'pending' => true, 'amount_cents' => 1250, 'currency' => 'KWD'], 200)]);
 
         $this->openTheReturn($this->aSignedReturn(transaction: '4455667', amount: 12.5, secret: self::KUWAIT_HMAC, currency: 'KWD'), forPayment: $kuwait)
-            ->assertRedirectContains('payment-fail');
+            ->assertOk()->assertViewIs('payment.myfatoorah-pending')->assertViewHas('reference', $kuwait->id);
 
         $this->assertWasNotPaid($kuwait);
     }
 
-    /** D2-12's half that was already built, reused rather than rebuilt: a confirmed return settles once and a replay settles nothing further. */
+    /**
+     * D2-12's half that was already built, reused rather than rebuilt: a confirmed return settles once and a replay settles nothing further. The replay
+     * of a settled payment's own return is told what is still true of it, and another payment's session is told nothing was paid.
+     */
     public function test_a_confirmed_return_settles_once_and_a_replay_settles_nothing_further(): void
     {
         config(['gcc.storefronts.payment_accounts.confirm_returns' => true]);
         $first = $this->aKuwaitPayment(amount: 12.5);
         $second = $this->aPaymentStartedIn(country: 'KW', currency: 'KWD', amount: 12.5);
         $this->paymentIsAWalletTopUpOf($second);
-        Http::fake(['*' => Http::response(['success' => true, 'pending' => false, 'amount_cents' => 1250, 'currency' => 'KWD'], 200)]);
+        $this->paymobSaysTheTransactionPaid($first);
         $return = $this->aSignedReturn(transaction: '4455667', amount: 12.5, secret: self::KUWAIT_HMAC, currency: 'KWD');
 
         $this->openTheReturn($return, forPayment: $first)->assertRedirectContains('payment-success');
-        $this->openTheReturn($return, forPayment: $first)->assertRedirectContains('payment-fail');
+        $this->openTheReturn($return, forPayment: $first)->assertRedirectContains('payment-success');
         $this->openTheReturn($return, forPayment: $second)->assertRedirectContains('payment-fail');
 
         $this->assertWasPaid($first);

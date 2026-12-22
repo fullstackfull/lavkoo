@@ -261,7 +261,7 @@
                                 <td>
                                     <div class="d-flex justify-content-center gap-3">
                                         <a class="btn btn-outline-info btn-outline-info-dark icon-btn" target="_blank"
-                                           href="{{ route('admin.report.getTaxDetails', ['source' => $reportItem['type'], 'totalTaxAmount'=> $reportItem['amount'][0]['amount'], request()->getQueryString()]) }}">
+                                           href="{{ route('admin.report.getTaxDetails', ['source' => $reportItem['type'], 'totalTaxAmount'=> $reportItem['amount'][0]['amount'] ?? 0, request()->getQueryString()]) }}">
                                             <i class="fi fi-sr-eye"></i>
                                         </a>
                                     </div>

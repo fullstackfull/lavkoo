@@ -191,8 +191,9 @@ class AGatewaysAnswerConcludesOnlyItsOwnPaymentTest extends TestCase
         $payment = $this->aWaitingTopUp(amount: 100);
         $this->conclude($payment, $this->paid(reference: 'T-1', amount: 100, about: $payment));
 
-        $this->conclude($payment, GatewayTransactionState::refused(reference: 'T-0', merchantReference: $payment->id));
+        $page = $this->conclude($payment, GatewayTransactionState::refused(reference: 'T-0', merchantReference: $payment->id));
 
+        $this->assertSame(ConcludesAGatewayReturn::SUCCESS, $page, 'the customer is told what is true of the payment, and it is paid');
         $this->assertSame([], self::$failed);
         $this->assertSame(1, (int) DB::table('payment_requests')->where('id', $payment->id)->value('is_paid'));
     }
@@ -202,6 +203,39 @@ class AGatewaysAnswerConcludesOnlyItsOwnPaymentTest extends TestCase
         $payment = $this->aWaitingTopUp(amount: 100);
 
         $this->assertSame(ConcludesAGatewayReturn::FAIL, $this->conclude($payment, GatewayTransactionState::unknown()));
+        $this->assertNothingHappenedTo($payment);
+    }
+
+    /** @return array<string, array{GatewayTransactionState, string, array<string, mixed>}> the answer, how loud the line is, and what it says */
+    public static function anOutcomeNobodyKnows(): array
+    {
+        return [
+            'no answer' => [GatewayTransactionState::unknown(), 'warning', ['reference' => '', 'said' => '', 'says_taken' => false]],
+            'an answer that is neither a yes nor a no' => [
+                GatewayTransactionState::unknown(reference: 'T-1', said: 'pending'),
+                'warning',
+                ['reference' => 'T-1', 'said' => 'pending', 'says_taken' => false],
+            ],
+            'a yes nobody can tell the payment from' => [
+                GatewayTransactionState::unknown(reference: 'T-1', said: 'paid', saysTaken: true),
+                'critical',
+                ['reference' => 'T-1', 'said' => 'paid', 'says_taken' => true],
+            ],
+        ];
+    }
+
+    /** Many gateways tell this shop once. Whoever finds out what became of the payment starts from a line that says which one it is. */
+    #[DataProvider('anOutcomeNobodyKnows')]
+    public function test_an_unknown_outcome_is_written_down_with_the_payment_it_leaves_open(
+        GatewayTransactionState $answer,
+        string $level,
+        array $says,
+    ): void {
+        $payment = $this->aWaitingTopUp(amount: 100);
+        Log::shouldReceive($level)->once()->with('gateway.outcome_not_known', ['gateway' => self::GATEWAY, 'payment' => $payment->id] + $says);
+
+        $this->assertSame(ConcludesAGatewayReturn::FAIL, $this->conclude($payment, $answer));
+
         $this->assertNothingHappenedTo($payment);
     }
 

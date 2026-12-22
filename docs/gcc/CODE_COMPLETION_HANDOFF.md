@@ -20,7 +20,10 @@ prove it**, which is what the instruction asked for, so every criterion it close
 Of the 101 that are still MISSING, **89 name a blocker that is not code** — an owner decision, production data or access, a device run, a
 native Arabic reader, a licensed data set, or another repository — and the 12 that do not name one in those words state the condition itself: no staging environment, `main`'s CI not green, a native Arabic
 reader's approval, the live seller-app version values, vendor documentation, the two verifier passes a container restart lost, and CI runs on
-other repositories' heads. **Nothing programmable is left unattempted.**
+other repositories' heads. **Nothing programmable is left unattempted.** (Read again on 2026-12-22: the two verifier passes were not a
+condition nobody here could meet. GitHub still answers for every head of that batch, and the CI re-read is finished:
+[`CI_OF_THE_BATCH_OF_2026-11-17.md`](CI_OF_THE_BATCH_OF_2026-11-17.md). The completeness pass is run to the end as well, and its answers are
+awaited.)
 
 ## 2. What was written in this pass
 
@@ -99,7 +102,8 @@ Deferred, and in this order:
    is the first thing to check for each.
 4. Rehearse `gcc:storefront:backfill-saudi` on the authorised copy (P0-C) — dry run, then `--apply --batches=1`, then `--verify` — and read
    the journal. It must never be run against production without the owner's separate approval.
-5. Take the owner's answers to the ten decisions of section 3. `OPEN_QUESTIONS.md` lists all 60 ids with their status; 59 are open.
+5. Take the owner's answers to the ten decisions of section 3. `OPEN_QUESTIONS.md` lists all 60 ids with their status; 59 read as open that
+   day, and since 2026-12-22 the register reads the records that answer them, so take the figure from it and not from here.
 
 ## 6. Launch risks this pass did not remove
 

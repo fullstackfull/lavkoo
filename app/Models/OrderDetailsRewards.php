@@ -15,7 +15,9 @@ use Illuminate\Support\Carbon;
  * @property int $order_details_id
  * @property string|null $reward_type (coupon or loyalty_point)
  * @property array|null $reward_details
- * @property float $reward_amount
+ * @property float $reward_amount money for a coupon, a number of points for loyalty
+ * @property string|null $currency_code the currency a coupon's reward_amount is in, copied from the order's own record
+ * @property float|null $currency_rate
  * @property int $reward_delivered (0 = not delivered, 1 = delivered)
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

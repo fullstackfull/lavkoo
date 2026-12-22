@@ -7,6 +7,7 @@ use App\Enums\MyFatoorah\AttemptStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * One attempt to pay one `payment_requests` row through MyFatoorah.
@@ -15,10 +16,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $external_identifier
  * @property string|null $invoice_id
  * @property string|null $payment_id
+ * @property int|null $gateway_account_id
  * @property string $status
  */
 class MyFatoorahPaymentAttempt extends Model
 {
+    /** Which merchant account an attempt was made through: a company's own (`payment_gateway_accounts.id`), or the platform's. */
+    public const ACCOUNT_COLUMN = 'gateway_account_id';
+
+    /** The platform's own merchant account, which is no row of payment_gateway_accounts. */
+    public const THE_PLATFORMS_ACCOUNT = 0;
+
     protected $table = 'myfatoorah_payment_attempts';
 
     protected $guarded = ['id'];
@@ -31,6 +39,7 @@ class MyFatoorahPaymentAttempt extends Model
         'expected_amount' => PaymentAmountInItsCurrency::class . ':expected_currency',
         'captured_amount' => PaymentAmountInItsCurrency::class . ':captured_currency',
         'attempt_number' => 'integer',
+        'gateway_account_id' => 'integer',
         'verification_attempts' => 'integer',
         'last_response_summary' => 'array',
         'verified_at' => 'datetime',
@@ -80,6 +89,25 @@ class MyFatoorahPaymentAttempt extends Model
             AttemptStatus::Redirected->value,
             AttemptStatus::Pending->value,
         ]);
+    }
+
+    /** Can an attempt say whose merchant account it was made through? Not before the migration that adds the column has run. */
+    public static function sayWhoseTheyAre(): bool
+    {
+        return Schema::hasColumn((new self())->getTable(), self::ACCOUNT_COLUMN);
+    }
+
+    /**
+     * Attempts made through the merchant account this one was made through, the sandbox being another merchant than production. Invoices and
+     * payments are numbered by each merchant for itself, so a number is only ever compared among these.
+     *
+     * Every attempt, for a row read before the migration that adds the column has run: until then the table holds the platform's alone.
+     */
+    public function scopeOfTheMerchantOf(Builder $query, self $attempt): Builder
+    {
+        return array_key_exists(self::ACCOUNT_COLUMN, $attempt->getAttributes())
+            ? $query->where(self::ACCOUNT_COLUMN, $attempt->getAttribute(self::ACCOUNT_COLUMN))->where('mode', $attempt->mode)
+            : $query;
     }
 
     /**

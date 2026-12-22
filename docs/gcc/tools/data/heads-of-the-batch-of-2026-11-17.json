@@ -1,0 +1,91 @@
+{
+  "written": "2026-12-22",
+  "title": "the CI of the batch of 17 November 2026, read again",
+  "named_by": "docs/gcc/handoffs/2026-11-17-2320-release-readiness-claude-exciting-shannon.md",
+  "record": "docs/gcc/CI_OF_THE_BATCH_OF_2026-11-17.md",
+  "why": "Five verifiers were started over that batch and a container restart lost two of them. One was the pass that was to read its CI again (`axis-m`: 1303). GitHub still answers for every head of it, so this is that pass, finished: each head the handoff names, read as it was named, whether or not its pull request has moved since.",
+  "statements": [
+    {
+      "repository": "fullstackfull/lavkoo",
+      "verdict": "only the deployment jobs are red",
+      "words": "Every lavkoo head above is green except that job: #71, #72, #74, #76, #77, #79, #80, #82, #84, #13, #75, #81, and #83 at its final head.",
+      "heads": {
+        "71": "b83a8151",
+        "72": "1c779d27",
+        "74": "712509a1",
+        "76": "0ad49d2a",
+        "77": "81a28367",
+        "79": "ebf59d2c",
+        "80": "cb3db363",
+        "82": "d1fc5f4c",
+        "84": "630d28e1",
+        "13": "516881c5",
+        "75": "47b78ab8",
+        "81": "e1f083cc",
+        "83": "8ff34109"
+      }
+    },
+    {
+      "repository": "fullstackfull/lavkoo",
+      "verdict": "NOT GREEN",
+      "words": "#78 shows one MySQL job cancelled by the baseline's 25-minute timeout; #81 is the same tree with a 45-minute timeout and is green.",
+      "heads": {
+        "78": "665057a5"
+      }
+    },
+    {
+      "repository": "fullstackfull/lavkoo",
+      "verdict": "only the deployment jobs are red",
+      "words": "#20, #21, #22, #23, #24 and #35 (the pushes of 2026-11-17) finished at 01:48Z at the latest: every job green except the overlay job",
+      "heads": {
+        "20": "75afe858",
+        "21": "af862ff3",
+        "22": "20a99a50",
+        "23": "59aa9789",
+        "24": "eebb5884",
+        "35": "7c75b7f4"
+      }
+    },
+    {
+      "repository": "fullstackfull/lavkoo",
+      "verdict": "every job success or skipped",
+      "words": "PR 85 finished all green",
+      "heads": {
+        "85": "b83fd189"
+      }
+    },
+    {
+      "repository": "fullstackfull/lavkoo",
+      "verdict": "only the deployment jobs are red",
+      "words": "PR 86 finished green except its overlay job",
+      "heads": {
+        "86": "57900ccb"
+      }
+    },
+    {
+      "repository": "fullstackfull/lavkooapp",
+      "verdict": "every job success or skipped",
+      "words": "`lavkooapp#7` is green.",
+      "heads": {
+        "7": "56deea72"
+      }
+    },
+    {
+      "repository": "fullstackfull/lavkooappseller",
+      "verdict": "NOT GREEN",
+      "words": "`analyze-and-test` is red on lavkooappseller#1, lavkooappseller#3 and lavkooappseller#4 for one test only",
+      "heads": {
+        "4": "716f84d9"
+      }
+    },
+    {
+      "repository": "fullstackfull/lavkooappseller",
+      "verdict": "NO RUN",
+      "words": "lavkooappseller#5 and lavkooappseller#6 are stacked, so the workflow does not run for them",
+      "heads": {
+        "5": "90b9d334",
+        "6": "e4d7d029"
+      }
+    }
+  ]
+}

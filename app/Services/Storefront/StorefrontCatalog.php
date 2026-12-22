@@ -23,7 +23,7 @@ final class StorefrontCatalog
 {
     public const COLUMN = 'storefront_country';
 
-    /** The company that sells a product, once products carry one (D1-03). No migration adds it yet, so the company half of a selling scope is dormant. */
+    /** The company that sells a product (D1-03). Its migration ships, and a new product is stamped with it while legal entities are switched on. */
     public const ENTITY_COLUMN = 'legal_entity_id';
 
     private const TABLE = 'products';

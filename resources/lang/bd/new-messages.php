@@ -609,4 +609,12 @@ return [
 	'an_earlier_request_to_the_provider_has_no_answer_yet' => 'প্রদানকারীর কাছে আগের একটি অনুরোধের উত্তর এখনও আসেনি।',
 	'this_provider_cannot_be_asked_right_now' => 'এই মুহূর্তে এই প্রদানকারীর সঙ্গে যোগাযোগ করা যাচ্ছে না।',
 	'this_is_not_possible_for_this_payment_now' => 'এই পেমেন্টের জন্য এখন এটি সম্ভব নয়।',
+	'the_gateway_account_that_took_this_payment_no_longer_exists' => 'যে গেটওয়ে অ্যাকাউন্টে এই পেমেন্ট নেওয়া হয়েছিল সেটি আর নেই, এবং অন্য কোনো অ্যাকাউন্ট ব্যবহার করা যাবে না',
+	'the_gateway_account_that_took_this_payment_holds_no_api_key' => 'যে গেটওয়ে অ্যাকাউন্টে এই পেমেন্ট নেওয়া হয়েছিল তাতে কোনো API কী নেই, এবং অন্য কোনো অ্যাকাউন্ট ব্যবহার করা যাবে না',
+	'this_payment_belongs_to_an_account_of_another_gateway' => 'এই পেমেন্টটি অন্য একটি পেমেন্ট গেটওয়ের অ্যাকাউন্টের',
+	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'এই গেটওয়ে অ্যাকাউন্টের দেশ ও পরিবেশের জন্য MyFatoorah-এর কোনো ঠিকানা তালিকাভুক্ত নেই, তাই এর জন্য কিছুই পাঠানো হয় না',
+	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'এই মুদ্রায় তিনটি দশমিক স্থান আছে: ফেরত দেওয়ার আগে গেটওয়ের নির্ভুল ফেরত (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) চালু করুন',
+	'this_payment_method_is_not_available_for_this_order' => 'এই পেমেন্ট পদ্ধতিটি এই অর্ডারের জন্য উপলব্ধ নয়',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => ':currency মুদ্রার কোনো অঙ্কে দশমিকের পরে সর্বোচ্চ :decimalsটি ঘর থাকে।',
+	'several_currencies_added_together' => 'একাধিক মুদ্রা একসঙ্গে যোগ করা',
 ];

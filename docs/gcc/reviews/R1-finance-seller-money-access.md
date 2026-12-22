@@ -1,17 +1,19 @@
 # R1: Finance, seller money access
 
-As of 2026-11-18. **Not requested. No reviewer is named. No outcome is recorded.** The register is [REVIEW_GATES.md](../REVIEW_GATES.md). Nothing here approves anything: a review is a person's, and neither Claude nor CI fills the outcome.
+As of 2026-11-18; the pull requests read again on 2026-12-22. **Not requested. No reviewer is named. No outcome is recorded.** The work is on `main` all the same: it was merged with this gate open, and the reading is still owed. The register is [REVIEW_GATES.md](../REVIEW_GATES.md). Nothing here approves anything: a review is a person's, and neither Claude nor CI fills the outcome.
 
 ## What the reviewer decides
 
 Whether a seller may read or change what these pull requests stop them reading or changing, and whether anything a seller legitimately needs was cut off.
 
-## Pull requests (read 2026-12-01: **merged into `main`**, not drafts, base `main`)
+## Pull requests (read 2026-12-22: **on `main` since 2026-11-23, merged with the gate open**)
 
-| PR | Head | What it is | CI of that head |
-|---|---|---|---|
-| [lavkoo 52](https://github.com/fullstackfull/lavkoo/pull/52) | `ead8e2a8` | the seller APIs act only on the seller's own products and reviews (130 files; the seller order tests and the shared product rule) | 20 of 21 jobs green, the deployment-overlay job red by design (read 2026-11-18) |
-| [lavkoo 100](https://github.com/fullstackfull/lavkoo/pull/100) | `9908240c` | a customer embedded in an order, refund, review, chat message, order transaction, restock request or support ticket is serialized without `wallet_balance`, `loyalty_point` and `referral_code` | not read (queued) |
+| PR | Head that went in | What it is | On `main` with | CI of that head |
+|---|---|---|---|---|
+| [lavkoo 52](https://github.com/fullstackfull/lavkoo/pull/52) | `ead8e2a8` | the seller APIs act only on the seller's own products and reviews (130 files; the seller order tests and the shared product rule) | `ebe35e87`, the integration branch; by its own name as `66358d61` | 20 of 21 jobs green, the deployment-overlay job red by design (read 2026-11-18) |
+| [lavkoo 100](https://github.com/fullstackfull/lavkoo/pull/100) | `9908240c` | a customer embedded in an order, refund, review, chat message, order transaction, restock request or support ticket is serialized without `wallet_balance`, `loyalty_point` and `referral_code` | `ebe35e87`; by its own name as `59cb2910` | not read (queued) |
+
+**`main` has moved since.** [What went into `main`, and which gate was open](../REVIEW_GATES.md#what-went-into-main-and-which-gate-was-open) names every later step that touches this review.
 
 ## What changes for a seller (money and access)
 

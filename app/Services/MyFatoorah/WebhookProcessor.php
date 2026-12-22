@@ -5,6 +5,7 @@ namespace App\Services\MyFatoorah;
 use App\Enums\MyFatoorah\AttemptStatus;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\MyFatoorahWebhookEvent;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -38,13 +39,14 @@ class WebhookProcessor
 
     /**
      * @param array<string,mixed> $payload
-     * @param ?string              $accountScope the company gateway account the delivery was addressed to (D2-09), so two companies' accounts on one
-     *                                           merchant login do not swallow each other's deliveries. Null for the platform-wide address, which keeps
-     *                                           the key it has always had.
+     * @param ?int                 $accountId the company gateway account the delivery was addressed to (D2-09), so two companies' accounts on one
+     *                                        merchant login do not swallow each other's deliveries, or the one that signed it where the address is the
+     *                                        platform's. Null for a delivery the platform's own account signed, which keeps the key it has always had.
+     * @param ?MyFatoorahPaymentAttempt $attempt what `attemptFor()` answered a caller that already had to ask, so it is not looked up twice
      *
      * @return array{result: string, note: string, http: int}
      */
-    public function handle(array $payload, string $rawBody, ?string $accountScope = null): array
+    public function handle(array $payload, string $rawBody, ?int $accountId = null, ?MyFatoorahPaymentAttempt $attempt = null): array
     {
         $eventCode = $this->verifier->eventCode($payload);
         $data = is_array($payload['Data'] ?? null) ? $payload['Data'] : [];
@@ -65,7 +67,7 @@ class WebhookProcessor
             'payment_id' => $paymentId,
             'invoice_status' => $invoiceStatus !== '' ? $invoiceStatus : null,
             'transaction_status' => $transactionStatus !== '' ? $transactionStatus : null,
-            'dedupe_key' => $this->dedupeKey($payload, $eventCode, $invoiceId, $paymentId, $invoiceStatus, $transactionStatus, $accountScope),
+            'dedupe_key' => $this->dedupeKey($payload, $eventCode, $invoiceId, $paymentId, $invoiceStatus, $transactionStatus, $accountId),
             // Proves two deliveries were byte-identical without keeping the body, which carries a
             // cardholder name and a masked card number we have no reason to store.
             'payload_digest' => hash('sha256', $rawBody),
@@ -84,7 +86,10 @@ class WebhookProcessor
         }
 
         $outcome = match ($eventCode) {
-            MyFatoorahWebhookEvent::EVENT_PAYMENT_STATUS_CHANGED => $this->handlePaymentStatusChanged($externalIdentifier, $paymentId, $invoiceId),
+            MyFatoorahWebhookEvent::EVENT_PAYMENT_STATUS_CHANGED => $this->handlePaymentStatusChanged(
+                attempt: $attempt ?? $this->findAttempt($externalIdentifier, $paymentId, $invoiceId, $accountId),
+                paymentId: $paymentId,
+            ),
             default => ['result' => 'unsupported', 'note' => 'This event type is recorded but not acted on.'],
         };
 
@@ -105,8 +110,9 @@ class WebhookProcessor
      * second lookup that could answer differently.
      *
      * @param array<string,mixed> $payload
+     * @param ?int                $accountId the company gateway account that signed the delivery, or null for the platform's own
      */
-    public function attemptFor(array $payload): ?MyFatoorahPaymentAttempt
+    public function attemptFor(array $payload, ?int $accountId = null): ?MyFatoorahPaymentAttempt
     {
         $data = is_array($payload['Data'] ?? null) ? $payload['Data'] : [];
 
@@ -114,18 +120,17 @@ class WebhookProcessor
             externalIdentifier: $this->str($data, 'Invoice.ExternalIdentifier'),
             paymentId: $this->str($data, 'Transaction.PaymentId'),
             invoiceId: $this->str($data, 'Invoice.Id'),
+            accountId: $accountId,
         );
     }
 
     /**
-     * A payment changed state. Find the attempt, verify it properly, settle it if it is genuinely paid.
+     * A payment changed state. Verify its attempt properly, and settle it if it is genuinely paid.
      *
      * @return array{result: string, note: string}
      */
-    private function handlePaymentStatusChanged(?string $externalIdentifier, ?string $paymentId, ?string $invoiceId): array
+    private function handlePaymentStatusChanged(?MyFatoorahPaymentAttempt $attempt, ?string $paymentId): array
     {
-        $attempt = $this->findAttempt($externalIdentifier, $paymentId, $invoiceId);
-
         if ($attempt === null) {
             // Not ours, or a payment created by another installation sharing the merchant account. Not
             // an error: answering 200 stops pointless retries.
@@ -174,12 +179,15 @@ class WebhookProcessor
      * Find the attempt this event is about.
      *
      * `external_identifier` is ours, is unique, and MyFatoorah echoes it back, so it is tried first and
-     * is the only one that cannot be ambiguous. The payment id is next (unique in our table too). The
-     * invoice id is last and is matched only when it identifies exactly one attempt: an invoice can
-     * carry several transactions, so a second attempt on the same invoice would otherwise be settled
-     * against the wrong row.
+     * is the only one that cannot be ambiguous. The payment id is next, and the invoice id is last. Each
+     * is matched only when it identifies exactly one attempt: an invoice can carry several transactions,
+     * so a second attempt on the same invoice would otherwise be settled against the wrong row.
+     *
+     * Those two are numbers a merchant gives its own payments and invoices, so they are looked up among
+     * the attempts of the merchant that sent the delivery. Only when it has none is an attempt of another
+     * merchant answered, which is for the caller to refuse.
      */
-    private function findAttempt(?string $externalIdentifier, ?string $paymentId, ?string $invoiceId): ?MyFatoorahPaymentAttempt
+    private function findAttempt(?string $externalIdentifier, ?string $paymentId, ?string $invoiceId, ?int $accountId): ?MyFatoorahPaymentAttempt
     {
         if ($externalIdentifier !== null) {
             $byReference = MyFatoorahPaymentAttempt::query()->where('external_identifier', $externalIdentifier)->first();
@@ -198,27 +206,38 @@ class WebhookProcessor
             return null;
         }
 
-        if ($paymentId !== null) {
-            $byPayment = MyFatoorahPaymentAttempt::query()->where('payment_id', $paymentId)->first();
+        $sender = $accountId ?? MyFatoorahPaymentAttempt::THE_PLATFORMS_ACCOUNT;
+        [$ownByPayment, $othersByPayment] = $this->numbered('payment_id', $paymentId, $sender);
+        [$ownByInvoice, $othersByInvoice] = $this->numbered('invoice_id', $invoiceId, $sender);
 
-            if ($byPayment !== null) {
-                return $byPayment;
-            }
-        }
+        $theSenders = $ownByPayment->isNotEmpty() || $ownByInvoice->isNotEmpty();
 
-        if ($invoiceId !== null) {
-            $matches = MyFatoorahPaymentAttempt::query()->where('invoice_id', $invoiceId)->limit(2)->get();
-
+        foreach ($theSenders ? [$ownByPayment, $ownByInvoice] : [$othersByPayment, $othersByInvoice] as $matches) {
             if ($matches->count() === 1) {
                 return $matches->first();
             }
 
             if ($matches->count() > 1) {
-                Log::warning('myfatoorah.ambiguous_invoice_in_webhook', ['invoice_id' => $invoiceId]);
+                Log::warning('myfatoorah.ambiguous_number_in_webhook', ['payment_id' => $paymentId, 'invoice_id' => $invoiceId]);
             }
         }
 
         return null;
+    }
+
+    /**
+     * The attempts that carry this number: those made through the account that sent the delivery, and those of every other account.
+     *
+     * @return array{0: Collection<int, MyFatoorahPaymentAttempt>, 1: Collection<int, MyFatoorahPaymentAttempt>}
+     */
+    private function numbered(string $column, ?string $number, int $sender): array
+    {
+        $attempts = $number === null ? new Collection() : MyFatoorahPaymentAttempt::query()->where($column, $number)->get();
+
+        // Compared here and not in the query, which could not name the column before the migration that adds it has run.
+        return $attempts
+            ->partition(static fn (MyFatoorahPaymentAttempt $attempt): bool => (int) $attempt->getAttribute(MyFatoorahPaymentAttempt::ACCOUNT_COLUMN) === $sender)
+            ->all();
     }
 
     /**
@@ -228,15 +247,15 @@ class WebhookProcessor
      * event and is processed, while a retry of one we already have is not. `Event.Reference` is included
      * when MyFatoorah supplies it, since that is their own id for the delivery.
      *
-     * The company's gateway account leads the key when the delivery named one, so the keys of two accounts cannot collide (D2-09). A delivery to the
-     * platform-wide address names none and its key is byte for byte the one it has always been.
+     * The company's gateway account leads the key when the delivery is one of its, so the keys of two accounts cannot collide (D2-09). A delivery the
+     * platform's own account signed names none and its key is byte for byte the one it has always been.
      */
-    private function dedupeKey(array $payload, ?int $eventCode, ?string $invoiceId, ?string $paymentId, string $invoiceStatus, string $transactionStatus, ?string $accountScope = null): string
+    private function dedupeKey(array $payload, ?int $eventCode, ?string $invoiceId, ?string $paymentId, string $invoiceStatus, string $transactionStatus, ?int $accountId = null): string
     {
         $reference = (string) ($payload['Event']['Reference'] ?? '');
 
         $parts = array_filter([
-            $accountScope,
+            $accountId === null ? null : 'a' . $accountId,
             'e' . ($eventCode ?? 0),
             $reference !== '' ? 'r' . $reference : 'r-',
             'i' . ($invoiceId ?? '-'),

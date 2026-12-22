@@ -17,7 +17,7 @@ work) — so the two documents can be read against each other.
 
 | # | item | verdict | where it lives | what it waits for |
 |---|---|---|---|---|
-| 1 | CI for all three repositories | **PARTLY MET** | this repo: the full matrix, SQLite under PHP 8.2/8.3 and every group on MySQL 8 + MariaDB 11.4.2. Both Flutter repos carry `ci.yml` on `main` and the leak guard on their GCC branches | the apps' secret scan reaches `main` only by a MERGE, which is forbidden; see C2 |
+| 1 | CI for all three repositories | **PARTLY MET** | this repo: the full matrix, SQLite under PHP 8.2/8.3 and every group on MySQL 8 + MariaDB 11.4.2. Both Flutter repos carry `ci.yml` on `main`, and the leak guard in it | the scan reads what a change adds, so the history of no repository has been swept; see C2 |
 | 2 | Security tests | **PARTLY MET** | `tests/Feature/Security/` — **157 files** | the 222-row SEC triage still reads OPEN end to end and no row maps to a stage (C10 / M1-V1) |
 | 3 | Integration tests | **PARTLY MET** | the all-in-one integration audit, the six-country matrices, `StaffSixCountryReportMatrixTest` | each repository passing alone is not integration; the cross-repo run needs a host (item 6) |
 | 4 | Concurrency tests | **MET** | `tests/Feature/Concurrency/` — **35 files**, both engines | nothing |
@@ -92,7 +92,7 @@ most of those are code, and code is not a launch gate. It is this:
 | production ancestry and measurements (C3, C6) | the owner | access, which the charter forbids until granted |
 | the characterization baseline (C7) | the owner | written acceptance of the golden-answer pack |
 | E-01, the approved balance source | the owner | one answer; it unblocks 6 MISSING and the 8 wallet currency cells |
-| the apps' secret scan on `main` (C2) | the owner | a merge, which is forbidden; the scan itself is built and tested on both GCC branches |
+| what the histories held before the scans existed (C2) | the owner | rotation, which DR-1 defers; the scan itself is on `main` in all three repositories |
 | no external error sink (item 9) | the owner | a decision on which service, and its credential, which never enters the repository |
 | a market activation, a real payment, a real shipment | the owner | each is an act, not a decision — listed in `OWNER_DECISION_REGISTER.md` §4 |
 

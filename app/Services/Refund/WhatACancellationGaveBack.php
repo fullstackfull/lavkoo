@@ -26,6 +26,10 @@ final class WhatACancellationGaveBack
      */
     public function forOrder(array|ArrayAccess $order): ?float
     {
+        if (!WhenACancellationRefundsTheWallet::hasAWalletToPay($order)) {
+            return null;
+        }
+
         $credits = DB::table('wallet_transactions')
             ->where('user_id', $order['customer_id'])
             ->where('transaction_type', WalletPosting::ORDER_REFUND)

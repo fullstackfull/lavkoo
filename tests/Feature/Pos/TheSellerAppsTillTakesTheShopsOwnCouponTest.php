@@ -188,9 +188,10 @@ class TheSellerAppsTillTakesTheShopsOwnCouponTest extends SellerAppTillTestCase
      */
     public static function couponsThatLapsed(): array
     {
+        // Two days, not one: this list is made before the application has set its clock, and the shop's day can be the next one already.
         return [
-            'expired' => [['expire_date' => now()->subDay()->toDateString()], 'Coupon invalid'],
-            'not started' => [['start_date' => now()->addDay()->toDateString()], 'Coupon invalid'],
+            'expired' => [['expire_date' => now()->subDays(2)->toDateString()], 'Coupon invalid'],
+            'not started' => [['start_date' => now()->addDays(2)->toDateString()], 'Coupon invalid'],
             'switched off' => [['status' => 0], 'Coupon invalid'],
             'used up' => [['limit' => 0], 'Coupon invalid'],
             'made for another customer than the one served now' => [['customer_id' => self::CUSTOMER + 1], 'Coupon invalid'],
