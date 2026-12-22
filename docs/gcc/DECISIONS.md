@@ -1238,12 +1238,35 @@ measured, not asserted in prose.
 shape as `WhatTheStoreEarnedInBlocks`: it owns both the addition and the choice of reading, so the controller keeps only the passes.
 `ReportController::addEarningStatistics()` and its `EARNING_COUNTS_NOT_MONEY` constant moved into it and are gone from the controller,
 which is why the addition can now be proved with no database at all.
-`Tests\Feature\Reports\TheEarningCardsTotalOneCurrencyAtATimeTest`, 10 cases.
+`Tests\Feature\Reports\TheEarningCardsTotalOneCurrencyAtATimeTest`, 12 cases. Teeth, each applied and restored: defaulting the decision
+ON -> 1 red; making the two counts money -> 1 red; dropping the empty-window block -> 1 red; taking `return_amount` out of the money keys,
+so the panel's total stops being the four groups less the return -> 2 red; dropping `inEarningCurrency()` from ONE of the payment
+method's five reads -> 1 red. That last tooth is why the test reads the method's source as well as its figures: the service is handed
+passes already separated, so a read that forgot to narrow would leave every figure assertion green while each pass totalled the whole
+window.
 
-**WHAT IS STILL NOT BUILT ON THIS SCREEN, named so it is not mistaken for finished:** the PAYMENT STATISTICS panel beside these cards.
-`ReportController::getAdminEarningPaymentFormattedData()` sums `init_order_amount` over four payment groups and the order-edit history's
-`order_due_amount` over four more, with no currency in any of them, and the view prints six of those figures -- the pie chart's total
-and the five legend amounts. It is the same defect and the same decision; it is a seventh surface, measured here and not yet built.
+**THE SEVENTH SURFACE IS BUILT TOO, in the same change: the PAYMENT STATISTICS panel beside these cards.**
+`getAdminEarningPaymentFormattedData()` summed `init_order_amount` over four payment groups and the order-edit history's
+`order_due_amount` over four more, with no currency in any of them, and the view printed six of those figures. It now takes an
+`?array $earningCurrency` and narrows all five of its reads through the same `inEarningCurrency()` the earning filter uses, so every one
+of its nine accumulations stays exactly where it was; narrowing the ORDERS narrows their edit history with them, because an edit row's
+money is the money of the order it edits. `paymentPerCurrency()` then hands the passes to the SAME service the cards use, so the panel
+and the cards cannot disagree about what a block is, and every one of its six keys is money, so every one is added. `total_payment` is
+the four groups less the amount returned, and the test asserts that identity survives the addition.
+
+**WHAT ON THIS SCREEN IS DELIBERATELY NOT PER-CURRENCY:** the two CHARTS. The earning chart plots one series and the payment pie draws
+one set of slices, both for the reason recorded above -- `apexcharts-data-show.js` is shared by the admin and vendor dashboards, and a
+legend with N series is a change to what four screens LOOK like, not to a figure's truth. Both read the SUM, which both services keep,
+and the five `data-text` spans at the foot of `admin-earning.blade.php` that feed the pie still read `$payment_data`. A reader of this
+record now knows those two lines are sums across currencies while every figure printed as text beside them is not.
+
+**MEASURED AND NOT BUILT, so the family is not mistaken for closed: `$payment_data` HAS SIX PRODUCERS, and this record settles ONE.**
+`Admin/ReportController:65` is this one. The other five are `Admin/ReportController:1176` (the vendor earning page),
+`Admin/OrderReportController:103`, `Admin/TransactionReportController:108`, `Vendor/OrderReportController:53` and
+`Vendor/TransactionReportController:98`; the six views that read the array are `admin-views/report/{admin-earning,seller-earning,order-index}`,
+`admin-views/transaction/order-list`, `vendor-views/report/order-report` and `vendor-views/transaction/order-list`. All six build the same
+six keys. Two of them already come from a service (`$report['payments']`), which is where a shared fix would start. Same defect, same
+decision, five surfaces open.
 
 ### Owner-register decision §3.19 — whose coupon a `first_order` coupon is, when one write path left the column unanswered
 

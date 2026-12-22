@@ -32,6 +32,7 @@ use Tests\TestCase;
  *      either reading.
  *   7. **One currency at two rates stays two blocks**, as everywhere in this decision: two rates print in two different currencies.
  *   8. **An empty window still yields a block under either reading**, so the cards never render blank.
+ *   9. **The payment-statistics panel beside them reads through the same service**, which is the SEVENTH surface of the same decision.
  */
 class TheEarningCardsTotalOneCurrencyAtATimeTest extends TestCase
 {
@@ -180,6 +181,59 @@ class TheEarningCardsTotalOneCurrencyAtATimeTest extends TestCase
             $this->service(perCurrency: true)->blocks(passes: []),
             'A card that disappears is a worse answer than a card reading zero, under either reading.',
         );
+    }
+
+    /**
+     * The SEVENTH surface, on the same screen: the payment-statistics panel's six figures go through this same service, so the panel and
+     * the cards cannot disagree about what a block is. Every one of its keys is money -- none is a count -- so every one is added, and
+     * `total_payment`, which is the four payment groups less the amount returned, adds across passes to what the whole window holds.
+     */
+    public function test_the_payment_panels_six_figures_go_through_the_same_service(): void
+    {
+        $saudi = ['cash_payment' => 100.0, 'wallet_payment' => 10.0, 'offline_payment' => 5.0, 'digital_payment' => 20.0,
+                  'total_payment' => 128.0, 'return_amount' => 7.0];
+        $kuwait = ['cash_payment' => 30.0, 'wallet_payment' => 3.0, 'offline_payment' => 1.0, 'digital_payment' => 6.0,
+                   'total_payment' => 38.0, 'return_amount' => 2.0];
+        $passes = [$this->pass('SAR', 1.0, $saudi), $this->pass('KWD', 1.0, $kuwait)];
+
+        $blocks = $this->service(perCurrency: true)->blocks(passes: $passes);
+        self::assertSame(['SAR', 'KWD'], array_column($blocks, 'currency_code'));
+        self::assertSame($saudi, $blocks[0]['statistics']);
+        self::assertSame($kuwait, $blocks[1]['statistics']);
+
+        $summed = $this->service(perCurrency: false)->summed(passes: $passes);
+        self::assertSame(130.0, $summed['cash_payment']);
+        self::assertSame(13.0, $summed['wallet_payment']);
+        self::assertSame(6.0, $summed['offline_payment']);
+        self::assertSame(26.0, $summed['digital_payment']);
+        self::assertSame(9.0, $summed['return_amount']);
+        self::assertSame(
+            ($summed['cash_payment'] + $summed['wallet_payment'] + $summed['offline_payment'] + $summed['digital_payment']) - $summed['return_amount'],
+            $summed['total_payment'],
+            'The total is the four groups less what was returned, and adding the passes must not break that.',
+        );
+    }
+
+    /**
+     * The narrowing itself, which no figure test can see: the service is handed passes already separated, so dropping
+     * `inEarningCurrency()` from the payment method would leave every assertion above green while every pass read the WHOLE window and
+     * the panel printed the same total once per currency. Read from the source because that is where the defect would be -- a read that
+     * forgot to narrow -- and the method's shape is five reads, visible at a glance.
+     */
+    public function test_every_read_of_the_payment_panel_is_narrowed_to_one_currency(): void
+    {
+        $source = (string) file_get_contents(base_path('app/Http/Controllers/Admin/ReportController.php'));
+        $start = strpos($source, 'public function getAdminEarningPaymentFormattedData(');
+        self::assertNotFalse($start, 'The payment method has been renamed; this guard has to be repointed, not deleted.');
+        $body = substr($source, $start, (int) strpos($source, 'public function earning_common_query(') - $start);
+
+        self::assertSame(
+            substr_count($body, 'self::earning_common_query('),
+            substr_count($body, '$this->inEarningCurrency(self::earning_common_query('),
+            'Every read of this method must be narrowed to the pass it belongs to, or that pass totals the whole window.',
+        );
+        self::assertSame(5, substr_count($body, 'self::earning_common_query('), 'Five reads: four payment groups and the edit history.');
+        self::assertStringContainsString('?array $earningCurrency = null', $body, 'It must still answer the whole window when asked for no currency.');
     }
 
     public function test_the_window_with_no_currency_recorded_reads_as_it_always_did(): void

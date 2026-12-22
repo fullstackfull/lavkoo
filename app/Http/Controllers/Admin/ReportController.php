@@ -47,6 +47,7 @@ class ReportController extends Controller
 
         $inhouseEarningResult = $this->inhouseEarningPerCurrency(request: $request, type: 'admin', dateType: $dateType, from: $from, to: $to);
         $earningData = $inhouseEarningResult['statistics'];
+        $paymentResult = $this->paymentPerCurrency(request: $request, dateType: $dateType, from: $from, to: $to);
 
         $totalEarningStatisticsLabel = array_values(collect(array_keys($earningData['total_earning_statistics']))->map(function ($item) use ($request) {
             if ($request['date_type'] == 'this_month') {
@@ -62,7 +63,8 @@ class ReportController extends Controller
             'from' => $from,
             'to' => $to,
             'date_type' => $dateType,
-            'payment_data' => $this->getAdminEarningPaymentFormattedData(request: $request),
+            'payment_data' => $paymentResult['statistics'],
+            'payment_blocks' => $paymentResult['statistics_blocks'],
             'totalEarningStatisticsLabel' => $totalEarningStatisticsLabel,
         ]);
     }
@@ -141,21 +143,24 @@ class ReportController extends Controller
         ];
     }
 
-    public function getAdminEarningPaymentFormattedData(object|array $request): array
+    /**
+     * @param array{code: string|null, rate: float|null}|null $earningCurrency ONE currency's payments, or every one of them together.
+     */
+    public function getAdminEarningPaymentFormattedData(object|array $request, ?array $earningCurrency = null): array
     {
         $digitalPaymentQuery = Order::where(['order_status' => 'delivered'])->whereNotIn('payment_method', ['cash', 'cash_on_delivery', 'pay_by_wallet', 'offline_payment']);
-        $digitalPayment = self::earning_common_query($request, $digitalPaymentQuery)->sum('init_order_amount');
+        $digitalPayment = $this->inEarningCurrency(self::earning_common_query($request, $digitalPaymentQuery), $earningCurrency)->sum('init_order_amount');
 
         $cashPaymentQuery = Order::where(['order_status' => 'delivered'])->whereIn('payment_method', ['cash', 'cash_on_delivery']);
-        $cashPayment = self::earning_common_query($request, $cashPaymentQuery)->sum('init_order_amount');
+        $cashPayment = $this->inEarningCurrency(self::earning_common_query($request, $cashPaymentQuery), $earningCurrency)->sum('init_order_amount');
 
         $walletPaymentQuery = Order::where(['order_status' => 'delivered'])->where(['payment_method' => 'pay_by_wallet']);
-        $walletPayment = self::earning_common_query($request, $walletPaymentQuery)->sum('init_order_amount');
+        $walletPayment = $this->inEarningCurrency(self::earning_common_query($request, $walletPaymentQuery), $earningCurrency)->sum('init_order_amount');
 
         $offlinePaymentQuery = Order::where(['order_status' => 'delivered'])->where(['payment_method' => 'offline_payment']);
-        $offlinePayment = self::earning_common_query($request, $offlinePaymentQuery)->sum('init_order_amount');
+        $offlinePayment = $this->inEarningCurrency(self::earning_common_query($request, $offlinePaymentQuery), $earningCurrency)->sum('init_order_amount');
 
-        $orderEditHistory = self::earning_common_query($request, Order::where(['order_status' => 'delivered'])->with(['orderEditHistory']))->get();
+        $orderEditHistory = $this->inEarningCurrency(self::earning_common_query($request, Order::where(['order_status' => 'delivered'])->with(['orderEditHistory'])), $earningCurrency)->get();
         $orderEditDigitalPayment = 0;
         $orderEditCashPayment = 0;
         $orderEditWalletPayment = 0;
@@ -1419,6 +1424,39 @@ class ReportController extends Controller
 
         return [
             'formatted_data' => $rows,
+            'statistics' => $this->platformEarning->summed(passes: $passes),
+            'statistics_blocks' => $this->platformEarning->blocks(passes: $passes),
+        ];
+    }
+
+    /**
+     * The payment-statistics panel beside those cards, read one currency at a time.
+     *
+     * The SEVENTH surface of owner-register decision §3.7, measured while the sixth was being built and the last money on this screen
+     * that was still added across currencies. Its six figures are four sums of `init_order_amount` by payment method, the same four over
+     * the order-edit history's `order_due_amount`, and the amount returned -- and not one of them carried a currency, so a Kuwaiti
+     * delivery and a Saudi one went into one pie under one symbol.
+     *
+     * It is narrowed exactly as the earning filter is, one pass per currency through `inEarningCurrency()`, which leaves all nine of that
+     * method's accumulations where they are. Narrowing the ORDERS narrows their edit history with them, because an edit row's money is
+     * the money of the order it edits. The passes are then added or kept apart by the same service the cards use, so the panel and the
+     * cards cannot disagree about what a block is; every one of the six keys is money, so every one is added.
+     *
+     * @return array{statistics: array<string, mixed>, statistics_blocks: list<array{currency_code: ?string, currency_rate: float|null, statistics: array<string, mixed>}>}
+     */
+    private function paymentPerCurrency(Request $request, mixed $dateType, mixed $from, mixed $to): array
+    {
+        $passes = [];
+
+        foreach ($this->earningReportCurrencies(dateType: $dateType, from: $from, to: $to) as $earningCurrency) {
+            $passes[] = [
+                'currency_code' => $earningCurrency['code'] ?? null,
+                'currency_rate' => $earningCurrency['rate'] ?? null,
+                'statistics' => $this->getAdminEarningPaymentFormattedData(request: $request, earningCurrency: $earningCurrency),
+            ];
+        }
+
+        return [
             'statistics' => $this->platformEarning->summed(passes: $passes),
             'statistics_blocks' => $this->platformEarning->blocks(passes: $passes),
         ];
