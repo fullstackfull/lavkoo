@@ -31,7 +31,7 @@ between two collectors reached **neither**.
 **One source for "how many decimals".** `gcc.storefronts.currency.decimals` already held the answer (`KWD`, `BHD`, `OMR` → 3) and
 `StorefrontCurrency::decimalsOf()` already read it, answering 2 for every currency it is not told about — the riyal included. Nothing new
 was invented: the number comes from there, through `ProviderCurrency::decimals()` for a calculation and through the row's own currency for
-a stored figure.
+a stored figure. Since 2026-12-22 `StorefrontCurrency::decimalsKeptIn()` answers it for a seller's money, through `SellerMoney`.
 
 **Why the row and not the configuration.** A shipment records the currency it is in. Reading the decimals off the row means a riyal
 shipment and a dinar shipment can sit in the same table, the same screen and the same export and each be right — which is what will

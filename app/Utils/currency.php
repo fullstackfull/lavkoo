@@ -576,8 +576,8 @@ if (!function_exists('productPriceDecimals')) {
     {
         $currencies = app(StorefrontCurrency::class);
 
-        return withinTheMarketOf(
-            market: ProductCountry::isTracked() ? data_get($product, StorefrontCatalog::COLUMN) : null,
+        return withinTheMarketOfProduct(
+            product: $product,
             callback: static fn (): int => $currencies->decimalsKeptIn($currencies->currencyCodeInForce()),
         );
     }

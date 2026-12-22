@@ -28,7 +28,8 @@ anywhere:
 
 - **D, "orders and money rows store the currency code in force at placement"** — the implementer wrote four reasons it is not MET,
   and none is a missing measurement: no independent verification step exists so every figure is self-measured;
-  `order_item_commissions.currency` still writes the system default over an amount in the storefront's currency; three
+  `order_item_commissions.currency` still writes the system default over an amount in the storefront's currency
+  (it takes the currency of the order's record since 2026-12-22); three
   order-creating paths record no currency because their orders carry none; and per-row decimal places are still read from the
   platform setting at print time.
 - **I, "cart add, wishlist and order viewing are not gated"** — names uncovered routes: order-again, six other API cart routes, the

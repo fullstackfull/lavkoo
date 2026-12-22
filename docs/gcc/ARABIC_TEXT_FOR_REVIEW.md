@@ -869,12 +869,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-279 lines in 2 pull requests.
+285 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 235 | 208 | stacked on 234: who may do what in the panel, whose shop is whose, and the money of a sale |
+| 235 | 214 | stacked on 234: who may do what in the panel, whose shop is whose, and the money of a sale |
 
 ## PR 220
 
@@ -1024,6 +1024,8 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ae/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
 | `resources/lang/ae/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
 | `resources/lang/ae/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
+| `resources/lang/ae/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
+| `resources/lang/ae/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
 | `resources/lang/ks/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
 | `resources/lang/ks/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
 | `resources/lang/ks/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
@@ -1095,6 +1097,8 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ks/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
 | `resources/lang/ks/new-messages.php` | `environment` | البيئة |
 | `resources/lang/ks/new-messages.php` | `company` | الشركة |
+| `resources/lang/ks/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
+| `resources/lang/ks/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
 | `resources/lang/sa/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
 | `resources/lang/sa/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
 | `resources/lang/sa/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
@@ -1164,6 +1168,8 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
 | `resources/lang/sa/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
 | `resources/lang/sa/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
+| `resources/lang/sa/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
+| `resources/lang/sa/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
 
 ## The Flutter apps
 

@@ -415,6 +415,8 @@ Options: (a) give refunds their own three-decimal money type and leave verificat
 (b) widen `Money` and re-prove every verification path. **Recommendation: (a)** -- narrower blast
 radius, and verification keeps the behaviour it has today. This is a financial behaviour change,
 so nothing beyond the reproducer was done.
+**Decided under the delegation, and not by the owner:** "An amount is stored and compared in its own
+currency's minor unit (d:614)" in DECISIONS.md. Refunds and payment verification each have a setting, both off.
 
 **The leak-guard allow list stayed yours, and here is what was done instead.** Track H/A/C's
 branch tripped the guard's per-commit pass with 7 findings: four comments held the SHAPE of a

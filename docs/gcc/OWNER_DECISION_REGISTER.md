@@ -28,7 +28,7 @@ Ranked by what each unblocks, with the recommendation first.
 | # | The question in one line | Recommendation | What it unblocks |
 |---|---|---|---|
 | 1 | **E-01: which balance is the authority** — the customer row's column, or the per-market account? | Three costed options are written out; no session will choose it | **5 criteria not MET** (`e:28` `e:48` `e:49` `e:377` `e:438`; `e:375` is MET since 2026-12-22) and the sixth slice of GCC-15. Five slices are built |
-| 2 | **Financial decision 1: what a loyalty point is worth** — and with it `Convert::default()`'s two decimals | Options A and B are costed; A makes both writers credit one dollar's worth | `d:146`, `e:396`, `e:437` — and it is the last clause of three-decimal money |
+| 2 | **Financial decision 1: what a loyalty point is worth** (`Convert::default()`'s two decimals are no longer part of it: DECISIONS.md, "axis-d:146's last clause") | Options A and B are costed; A makes both writers credit one dollar's worth | `e:396`, `e:437` |
 | 3 | **An authorised structure-only copy of the Saudi schema (P0-C)** | Grant it, read-only and data-free | **5 MISSING criteria** (`m:491` `m:860` `m:882` `m:997`, and `m:881`'s run) -- and, measured 2026-12-04, **`b:75` and `b:214` as well**, plus the ability of ANY clean environment to serve this application: 427 migrations create 146 tables while the code names 166, and **70 are created by no migration**, `users`, `products`, `orders`, `currencies`, `shops`, `sellers`, `admins` and `business_settings` among them. `installation/backup/database.sql`, which `CLAUDE.md` says to import before migrating, is in no ref this repository has ever held. See `audits/2026-12-04-the-schema-baseline-is-not-in-the-repository/` |
 | 4 | **Is there to be a staging server at all** | Yes, behind authentication with outbound channels at sinks | `m:332` `m:335`, the release rehearsal, and most of G0 |
 | 5 | **The restricted security annex, and the 222 SEC rows that all read OPEN** | Name a reader for the security role and record the P0 outcomes | `m:453` `m:452` `m:453` |
@@ -255,8 +255,9 @@ undecided. All three sat behind financial decision 1 and the E-01 family, which 
 - **`d:146` — the commission half is fixed** (`Helpers::seller_sales_commission()` charged 1.23 where 1.235 was
   owed — four fils in every dinar the platform is owed — and now rounds to the order's own currency). What is left is
   `Convert::default()`, read by the loyalty credit: on today's riyal platform that rounding loses nothing; on a
-  three-decimal default currency it loses a tenth of a fils per unit. **That two-decimal clause is still OPEN and is
-  still yours** — it changes what a customer earns, and it is financial decision 1 above.
+  three-decimal default currency it loses a tenth of a fils per unit. **That two-decimal clause was
+  decided under the delegation on 2026-12-22, and not by the owner**, behind a setting that ships at two decimals; what a point
+  is worth stays financial decision 1 above.
   **The RATE clause of this row was DECIDED on 2026-12-21 under the delegation and is no longer open.** It was a
   separate question the code itself had written down: what the credit does when the store holds NO factor to convert at.
   Measured, three of the four such stores were a 500 after the order was already delivered and settled, and the fourth
@@ -268,8 +269,8 @@ undecided. All three sat behind financial decision 1 and the E-01 family, which 
 ### Reserved money rules (D18 and its family)
 
 `e:377` (who earns, across four delivery paths), `e:353` (per-line recorded points), `e:395` (the cent the three POS
-paths and checkout disagree on), `e:397` (one arithmetic helper across three credits: built on 2026-12-22 behind a setting, financial decision 12), `d:144` (the stored unit — a
-data migration over every order, payment and ledger row), `d:614`, `c:353` (per-account fulfilment currency),
+paths and checkout disagree on), `e:397` (one arithmetic helper across three credits: built on 2026-12-22 behind a setting, financial decision 12), `d:144` (the stored unit: built
+without rewriting a stored figure), `d:614` (built; its three gateway settings ship off), `c:353` (per-account fulfilment currency),
 `j:109` (Saudi whole numbers), `j:427` (a per-market points rate), `b:363` (a fixed-amount deal has no minor-unit
 field anywhere in the codebase), `m:930` (provider defaults). Each is pinned by a characterisation test; none was
 changed.

@@ -112,6 +112,7 @@ return [
     'app/Services/Fulfillment/ProviderStorefrontCountry.php' => ['STOREFRONT' => ['-' => 1]],
     'app/Services/Fulfillment/Support/DestinationCountry.php' => ['COUNTRY' => ['ofOrder' => 1, 'nameOf' => 1]],
     'app/Services/Fulfillment/Support/ProductsOfAnAccount.php' => ['COUNTRY' => ['-' => 1, 'marketOf' => 1, 'marketOfTheProduct' => 1]],
+    'app/Services/Marketplace/FeeSimulatorService.php' => ['STOREFRONT' => ['currencyOfTheSale' => 1]],
     'app/Services/Marketplace/SellerAuditTrailService.php' => ['STOREFRONT' => ['ofMarkets' => 2]],
     'app/Services/Marketplace/SellerMarketScope.php' => [
         'STOREFRONT' => [

@@ -224,6 +224,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Fulfillment/ProviderStorefrontCountry.php' => 'a connection says whose catalogue its products are looked for in',
         'app/Services/Marketing/MarketingMarket.php' => 'a customer answers one shop, and an answer to it is none to another',
         'app/Services/Marketing/MarketingStorefront.php' => 'a message is sent as the shop it speaks for',
+        'app/Services/Marketplace/FeeSimulatorService.php' => 'the sale it works out is one of the shop the product is sold in, in the money of that shop',
         'app/Services/Marketplace/PaymentRoutingService.php' => 'a rule is written for the shop an order is placed in',
         'app/Services/Marketplace/SellerAuditTrailService.php' => 'a seller reads the trail of the shops they are let into',
         'app/Services/Marketplace/SellerMarketListing.php' => 'a seller is let into shops',

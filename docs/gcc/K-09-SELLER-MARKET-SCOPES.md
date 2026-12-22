@@ -132,7 +132,8 @@ post, and the panel's form still has no market picker, so a web seller of two ma
 `SellerMarketTotals` carries the rule, which is the one `SettlementCurrency` already applies to the seller ledger ("the net is kept
 by currency so the page never adds two", E-17.1) and `ABalanceCannotBeLeftUnknown` applies to a settlement of a mixed ledger.
 
-- **The statement** answers the five keys of before while the account is in one currency — every seller today. Where it holds two,
+- **The statement** answers the five keys of before while the whole ACCOUNT, and not the filter in use, is in one currency — every
+  seller today. The count of its entries is always given, and each line's balance is of its own currency, named by `currency_code`. Where it holds two,
   it answers **no** single `range`, `buckets` or `withdrawable` figure: the real figures per currency, and `totals_refused_because`
   where the reader is. Printing the sum silently is the one outcome that can mislead an operator into a wrong decision.
 - **The stock screen** counts per market and adds the counts, because a unit in Riyadh and a unit in Dubai are two units, and values
@@ -159,9 +160,8 @@ by currency so the page never adds two", E-17.1) and `ABalanceCannotBeLeftUnknow
   its own `withdrawable`.
 - **The seller's own reconciliation** compared `recorded.net` with `credited.amount` and published `reconciles` — a verdict on
   whether one mixed-currency sum matched another. Over more than one currency the three money figures and the verdict are
-  withheld with the reason, and the two sides that can be split are given per currency. `recorded` cannot be: neither
-  `order_item_commissions` nor `order_transactions` carries a currency column, so the middle hand-off of the chain has no
-  currency to group by. Named in section 8 rather than guessed at.
+  withheld with the reason, and all three sides are given per currency. `recorded` is split under `recorded_by_currency`, from
+  the currency on the order's own record (`d:146`, 2026-12-22).
 - **The printed report** is refused outright (409, with the reason) when the period holds two currencies: a PDF carries totals at
   its foot and has no way to say a figure is missing. The seller names a market and gets that market's report.
 - **The app** reads the refusal. `StatementSummaryModel` turned the null `withdrawable` into `0` and the null `range` and `buckets`
@@ -217,11 +217,7 @@ a market the grant does not hold is moved to one it does and the screens are rel
   *screen* now refuses to print. The screen is fixed because that figure is read and acted on; the guard is `PayoutService`'s own
   arithmetic, with its own currency snapshot and conversion (E-12.5), and changing what a payout may draw against is a decision
   in that lane rather than a presentation fix here. Named rather than quietly left: a shop holding two currencies can still ask
-  for a payout sized against the sum of them.
-- **`recorded.net` in the seller's reconciliation cannot be split by currency**, because neither `order_item_commissions` nor
-  `order_transactions` has a currency column. The screen therefore withholds that figure over two currencies rather than
-  publishing a mixed sum, and the two sides that can be split are given. Splitting it needs a currency on the commission
-  snapshot, which is a schema decision in the ledger's own lane and not a line here.
+  for a payout sized against the sum of them through the API; the vendor panel closes its form for such an account (E-17.2 is open).
 - **`top_products` and the per-product `sold_amount` of the product report are each in the money of that product's own market.**
   A product carries exactly one `storefront_country`, so a per-product figure is one currency by construction; what was refused
   above is the figure that added *across* products of different markets. Recorded because it rests on products not being sold

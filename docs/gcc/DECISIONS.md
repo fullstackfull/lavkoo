@@ -2302,3 +2302,87 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20, inside "GCC-20 l
 **What stays open.** The push ships switched off by `GCC_PLATFORM_ADMIN_ALERT_PUSH`, and the owner still names its severities and its project. No transport that sends is built, and the app neither asks the phone's permission nor registers a token. A phone hears only while its session is open.
 
 **Proof.** `AnAlertLeadsToWhatItCountedTest`, `AWebhookThatCameToNothingIsCountedInItsMarketTest`, `AnAlertIsToldToThePhonesOnceTest`, `AGrantAboveMonitoringNamesTheOwnersApprovalTest`, `OnlyTheConsoleMakesAPlatformAdminGrantTest`, `EveryActIsScopedAndAuditedWithBeforeAndAfterTest`.
+
+### A seller's money keeps the decimals of the currency it is in, and no statement adds two currencies (`d:146`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. The principle is the owner's: each currency keeps its own decimals and minor unit, and different currencies are never summed in one number.
+
+**The option taken.** Every figure of a seller's money goes through `SellerMoney`, which asks `StorefrontCurrency::decimalsKeptIn()` for the currency of the ROW, never of the page or the store. In KWD, BHD and OMR the books hold whole coins; in two-decimal currencies they keep the four decimals they had and show two. In whole-coin currencies the lines of one order are settled together (`LinesOfOneOrder`): each line is given what it moves the settled total by, so ledger, breakdown and statement say what the order, the payment and the wallet say. A statement gives one total only where the whole account is in one currency. A ledger label is believed only where the seller has a commission in that currency; where a seller sells in exactly one other currency and nothing but payout bookkeeping stands under the store's own money, those payouts are read in the currency the seller sells in.
+
+**The option refused, and why.** Rounding only where a figure is shown: the books would then add up to another number than the order. Changing what an order is charged so that its lines add up: the customer would pay for it. Rewriting old rows: history stays as it is and is read by a rule.
+
+**What changes in behaviour.** In every country, five defects are corrected without a setting: a whole-line discount or tax was multiplied by the quantity in the breakdown, the referral share of a refund and the customs value; an edited line was saved with a tax of 0; reconciliation took a returned commission off the recorded net; a return listed the sale's commission in place of the refund's two entries; and a ledger entry, a commission record and a payout did not ask which currency the order or the account was in. No other Saudi figure moves.
+
+**How to reverse it.** Revert the code; nothing was migrated or rewritten. `SellerMoney::isKeptInWholeCoins()` answering false brings back parts of a fils, and `StorefrontCurrency::decimalsKeptIn()` answering 2 brings back two decimals.
+
+**What stays open.** A payout from an account of two currencies (E-17.2), whether the ledger follows an edited order, and whether a refund gives the seller the commission back. In riyals an order and its books can still differ by a cent, as before.
+
+**Proof.** `TheLinesOfAnOrderAddUpToTheOrderTest`, `EveryMoneyHelperSaysOneFigureOfAnOrderTest`, `ALineOfSeveralUnitsIsBrokenDownOnceTest`, `AnEditedOrderIsChargedInItsOwnMoneyTest`, `ASellersStatementAddsUpToTheLastFilsTest`, `AnAccountIsPaidOutInTheMoneyItIsInTest`, `ASaleGivenBackInPartsIsGivenBackWholeTest`, `ASellersReconciliationComparesMoneyWithItselfTest`, `ThePlatformsBooksAreCheckedInTheirOwnMoneyTest`, `TheAccountPagesPrintEachCurrencyTest`.
+
+### The unit of a stored amount is its own order's currency, and every row that holds one says so (d:144)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
+
+**The option taken: each row that holds an order's money carries the order's own currency and rate, copied from the order's record.** The settlement's expense rows (`transactions`), the tax rows (`order_taxes`), each line's share of a coupon (`order_details_rewards`) and the edit history (`order_edit_histories`) get the two nullable columns that the lines, the payment transactions and the two refund tables already had, and an index on the order's number where none served, because each order's rows are searched for inside the transaction that places it. The same writer fills them, and `orders:backfill-currency` completes the rows of orders that already carry a record. Loyalty points name no currency. The stored unit is the store's own and is no longer called the dollar: `Convert::toStoredUnits()` is the name, `usd()` and `usdPaymentModule()` stay as aliases, and a guard refuses a new caller of them.
+
+**The option refused, and why.** Rewriting stored amounts: nothing is converted here, a price is already in its market's currency (foundation decision), and history must stay as it is. Reading the currency from today's settings: they change, and a queue worker has no request to read them from.
+
+**What changes in behaviour.** An order of a storefront that trades in its own currency leaves rows that all name it. A Saudi order under the shipped settings records no currency, so its new columns stay empty and every other value is what it was (measured: 1,718 values, no difference).
+
+**How to reverse it.** Revert the code. The migration rolls back only while no row names a currency, because that cannot be worked out again from the amount; it takes back its own indexes and no other.
+
+**Proof.** `EveryRowOfAnOrdersMoneyNamesTheCurrencyItWasSoldInTest`, `ExistingOrdersAreGivenTheirCurrencyTest`.
+
+### A running balance names a currency only while every sale behind it was made in that one, and a withdrawal is paid in the currency it was asked in (d:144)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
+
+**The option taken: the currency of a balance is read from the settled sales behind it.** One currency among them is the balance's own, printed with its sign and decimals. Two make a number that is in none, printed without a sign and followed by "several currencies added together". A shop's withdrawal request records its currency when it is filed or rewritten, and an amount typed on the seller panel is taken in the currency shown beside the box. A request that recorded none is read from what its shop had sold in by the day it was asked for, and no decision on it changes that. When the platform approves a request, the ledger's payout entry is in the request's currency; only a request that can name none is booked as before, in the one currency of the seller's ledger or else in the store's own. What a shop holds in each currency is the ledger's to say (E-01).
+
+**The option refused, and why.** A currency column on `seller_wallets`: one row per shop adds every market, so the column would claim something untrue after the second sale abroad. Hiding a mixed balance: the shop still needs the figure. Printing the ledger's balances instead: E-01 moves that authority market by market, and Q-12 is still open. Asking the ledger for the currency of a payout first: after a sale in a second country it has no one answer, although the request does.
+
+**What changes in behaviour.** The seller's dashboard and withdrawal pages, the admin's vendor page, withdrawal list, request page, dashboard, vendor-earning page and both exports label a balance this way. Dinars asked for before a first sale in Riyadh are taken off the dinars the shop is owed. A request rewritten from the seller app while its wallet adds two currencies takes the date of the rewriting, as one rewritten in the panel always did. A shop that sold only in the store's own currency reads exactly what it read before.
+
+**How to reverse it.** Revert the code; the column on `withdraw_requests` may stay, empty or not. Its migration refuses to roll back while a request names a currency.
+
+**Proof.** `ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest`.
+
+### An amount is stored and compared in its own currency's minor unit (d:614)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
+
+**The option taken: one table, `gcc.storefronts.currency.decimals`, says how many decimals an amount has, and every comparison is made at those decimals and only between amounts of one currency.** The limits of a payment routing rule keep three places, record the currency they are typed in, refuse a decimal that currency does not have, and are compared with an order of the same currency on the payment page and at the payment start alike. The smallest top-up is the smallest coin of the currency it is typed in. The same rule covers three gateway settings, and all three keep shipping OFF until their gateway has been confirmed with a real three-decimal payment: `gcc.payments.amount_in_the_currencys_minor_unit`, `gcc.payments.myfatoorah_amounts_in_the_currencys_minor_unit` and `gcc.refunds.gateway_refunds_in_the_currencys_minor_unit`. The "option A" of 2026-11-26 that `config/gcc.php` cited was a recommendation in the register and not a decision; this record replaces that citation.
+
+**The option refused, and why.** Two decimals everywhere: it loses up to five fils of an amount and turns a limit of 10.005 into 10.01. Converting a limit into the basket's currency: no rate is approved for it, and nothing is converted between markets. Letting a limit act on an order of another currency: it would take a way of paying away on a figure nobody compared.
+
+**What changes in behaviour.** A limit of 10.005 dinars covers a basket of 10.005 and not one of 10.004. A limit of 10.005 riyals is refused with a sentence. A rule with a limit no longer touches orders of another currency; a rule with none acts as before. No stored limit changes value.
+
+**How to reverse it.** Each gateway setting is reversed by its own switch. For the limits, revert the code; the migration rolls back only while no rule holds a third decimal or names a currency.
+
+**Plain defects corrected with these three records, without a setting.**
+
+- The payment start compared a limit with the order's total in the stored unit, and the payment page did the same in a store that converts by rates. Both now compare in the currency the limit was typed in.
+- The rule list printed limits as whole numbers.
+- The smallest top-up was 0.01 in every currency.
+- One line of the admin earning report, printed as a document, showed a dinar line as the store's own money.
+- A vendor's "mark as paid" row stored an empty string in a money column, which a strict database refuses. It now stores 0, which is what a non-strict server stored already.
+- A two-currency wallet total was printed with a riyal sign.
+- An approved withdrawal was booked in the store's own currency once the seller's ledger held two, whatever the request was in.
+
+**Proof.** `ALimitOnAPaymentIsKeptAndJudgedInItsCurrencysSmallestCoinTest`, `ATopUpAmountIsANumberNotAWordTest`.
+
+### Seven more gateways settle a payment only on their provider's own confirmation of it (D2-11)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. The rule is the one recorded for Paymob (R-071, D2-11), applied as written to SSLCommerz, Paytm, LiqPay, senangPay, MercadoPago, RazorPay and bKash. No setting is added and MyFatoorah and Paymob are not touched.
+
+**The option taken.** A payment is settled by the provider's own word that it took the money, read from an answer the provider signed or from its answer to the server's own question. That word must be about this payment, at its amount and in its currency, and one transaction settles one payment: `ConcludesAGatewayReturn` compares and settles for all seven, so no controller writes `is_paid`. The provider's own refusal runs the failure hook. A timeout, an error page, and a payment that is pending, held or under review run nothing, leave the payment waiting, and are written to the log by `GatewayReturnLog`. Amounts are asked for and compared through `CurrencyMinorUnit`, whose switch still ships off.
+
+**The option refused, and why.** Reading an unknown outcome as a failure: the customer would pay twice. Starting a payment in a currency the provider does not take: it could be paid for and then never settled.
+
+**What changes in behaviour.** Paytm takes rupees, senangPay ringgit and bKash taka, and MercadoPago the currency of the country saved with its keys; a payment in another currency is not started with them. A page opened twice gives one settlement and says twice that the payment succeeded. `payment/liqpay/pay`, the address the shop always sent a LiqPay customer to, is registered.
+
+**How to reverse it.** Revert the change; there is no migration, no setting and no stored figure.
+
+**Before a shop relies on one of the seven.** One payment in the provider's test mode. senangPay's dashboard must send `status_id`, `order_id`, `transaction_id`, `msg` and `hash` to the return address, with SHA256 as the hash type. Paytm must be reachable from the server, because it is asked after every return. LiqPay must be switched to live before selling. A MercadoPago payment under review is settled by a person. The log lines that need a person are `gateway.outcome_is_not_known`, `gateway.confirmation_names_another_payment`, `gateway.confirmation_for_another_amount`, `gateway.confirmation_presented_again`, `gateway.payment_taken_by_a_second_transaction`, and any `return_does_not_hold`, which with real payments means that the saved key is the wrong one. RazorPay stays out of the verified three-decimal list: it asks for a last digit of zero there.
+
+**Proof.** One class for each gateway under `tests/Feature/Payments`, and `AnOutcomeThatIsNotKnownIsWrittenDownTest`. No provider was called.

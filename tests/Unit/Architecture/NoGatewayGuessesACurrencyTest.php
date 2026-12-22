@@ -24,8 +24,7 @@ class NoGatewayGuessesACurrencyTest extends TestCase
      * App\Services\Payments\ConcludesAGatewayReturn, which compares the payment, its amount and its currency, and settles once.
      */
     private const SETTLES_BY_ITS_OWN_HAND = [
-        'BkashPaymentController.php', 'LiqPayController.php', 'MercadoPagoController.php', 'MtnCashPaymentController.php', 'PaymeraController.php',
-        'PaytmController.php', 'RazorPayController.php', 'SenangPayController.php', 'SslCommerzPaymentController.php', 'StripePaymentController.php',
+        'MtnCashPaymentController.php', 'PaymeraController.php', 'StripePaymentController.php',
     ];
 
     public function test_no_currency_is_written_where_a_payments_own_is_missing(): void

@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**73 criteria hang off a decision: 66 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 42 questions, and every one of those is in the register today.**
+**71 criteria hang off a decision: 64 filed under the owner class and 7 filed elsewhere while waiting on one first. They are answered by 42 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -29,7 +29,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Financial decision 1: what a loyalty point is worth | 1 |
 | 1 | Financial decision 2: which currency a courier is paid in for a non-Saudi order | 0 |
 | 1 | Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself | 1 |
-| 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 3 |
+| 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 1 |
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 1 |
 | 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 1 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **73** |
+| | **total** | **71** |
 
 ## Criteria this page maps to no question — 0
 
@@ -89,12 +89,13 @@ be removed rather than left standing as a question somebody still owes an answer
 
 _None._
 
-## Where the decision is only part of what the row waits on — 4
+## Where the decision is only part of what the row waits on — 5
 
 Read these before reading the rest as "nothing to do until an answer comes". A class name answers "what has to move FIRST", and on
 these rows something else has to move as well.
 
 - `b:52` — a world holding two copies of one product in two markets, which no fixture builds, and three writers driven through their own routes
+- `d:146` — a sale at a till still counts at the store's display decimals, and the code that ends that is not on this branch yet
 - `d:238` — the payout it would use ships behind two switches, both off
 - `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
@@ -160,12 +161,10 @@ Register section 1.
 
 - `e:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refu ...
 
-## Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) — 3
+## Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) — 1
 
 Register section 1.
 
-- `d:144` — The unit of the stored amounts is explicit and equals the order currency
-- `d:614` — Amounts are stored and compared in each currency's minor unit
 - `e:257` — The admin and vendor POS charge the server-computed sale total in whole cents
 
 ## Financial decision 5: what happens when a refund takes back more points than are held — 1

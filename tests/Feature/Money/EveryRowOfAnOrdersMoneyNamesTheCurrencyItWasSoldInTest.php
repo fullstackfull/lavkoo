@@ -179,7 +179,8 @@ class EveryRowOfAnOrdersMoneyNamesTheCurrencyItWasSoldInTest extends ApiAddressT
 
         $this->assertSame('KWD', $order->currency_code, 'the premise: the till stamps its order');
         $said = $this->whatTheRowsSay($order);
-        $this->assertSame(['KWD at 1'], $said['order_taxes'] ?? 'the sale left no tax row', 'the tax of the line');
+        // The seller app's till keeps its tax on the line alone: it writes no row of the tax table that could name a currency.
+        $this->assertSame($till === 'the seller app' ? null : ['KWD at 1'], $said['order_taxes'] ?? null, 'the tax of the line');
         $this->assertSame(['KWD at 1'], $said['order_details'], 'the line');
     }
 

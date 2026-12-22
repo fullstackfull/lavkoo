@@ -86,6 +86,9 @@
             "m:407": "The behaviour changes the release does make are listed for t",
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
         },
+        "docs/gcc/K-09-SELLER-MARKET-SCOPES.md": {
+            "d:146": "KWD, BHD and OMR amounts keep three decimals through order, "
+        },
         "docs/gcc/MISSING_CLASSIFICATION.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar"
         },
@@ -411,6 +414,8 @@
             "c:350": "The currency stamped on a provider fulfillment is the order'"
         },
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
+            "d:144": "The unit of the stored amounts is explicit and equals the or",
+            "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "d:466": "A BNPL method is offered only where the storefront's account",
             "d:614": "Amounts are stored and compared in each currency's minor uni",
