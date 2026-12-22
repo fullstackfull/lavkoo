@@ -1668,6 +1668,12 @@ and the audit README. Never type a number that script can print.
 
 ## Owner decisions still open (build the mechanism dormant, move on)
 
+**This is the list of 2026-11-26 and most of it is settled since; read `DECISIONS.md`, which holds every decision, before asking any of
+these again.** LF-1 is financial decision 1, E11-F02 is financial decision 2 and E04-F10 is financial decision 3, all three taken on
+2026-12-20 under the owner's delegation and shipped off. The remainder of I2-09 is criterion `i:636`, ruled under the same delegation. Q-33
+(carriers, contracts and company ids) and Q-13 (who may clear a regulated product, and where) are still open and wait on contracts and on a
+qualified reviewer, not on code.
+
 - **LF-1** — what a loyalty point is worth. Seam ready (`WhatAPointIsWorth`, `gcc.loyalty.point_value`), nothing adopted.
 - **E11-F02** — which currency a courier settles in. Seam ready (`WhatACourierIsPaidIn`), nothing adopted; a mislabelled
   shipment is held rather than sent.

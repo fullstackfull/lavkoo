@@ -660,6 +660,52 @@ platform's decision is a change to what a seller is TOLD, and it belongs with th
 
 ---
 
+## 2026-12-22 — Decisions that stood in two other files, copied here so that this file holds them all
+
+Nothing in this section is decided today. Each decision was taken on the date it carries, and its only record until now was
+`EXECUTION_STATE.md` ("Owner decisions taken (do not re-ask)") or section 2 of `OWNER_DECISIONS_AR.md`. The owner's instruction of
+2026-12-22, not to reopen what this file records, can only be kept if a reader finds every decision in one place; one that stands in another
+file is asked again. The decision column keeps the words it was recorded in; the column on the code was read at `510baca6`.
+
+### The owner's, recorded on 2026-11-24
+
+| Id | The decision | What it refuses | Where it stands in the code | How it is undone |
+|---|---|---|---|---|
+| F-13 | The LAVKOO identity is global by default; a market may override its marketing name, logos and colours. The legal identity of each company stays separate, and legal use needs review | One brand that no market may touch, and a marketing name standing in for a company's legal one | `App\Services\Theme\StorefrontBrand`: a field a market names is its own, every other field is the platform's; the default storefront has no record, so nothing Saudi changes | Clear the market's field (`php artisan storefront:brand <CC> <field>` with no value) |
+| I2-09 | Every NEW point-of-sale sale follows the country of its products and their legal company, and respects the sale gate and the market's state. Orders placed before a stop keep being processed, sales-channel obligations included, without opening new sales in an unauthorised way | A till that sells for a stopped market, and a stop that abandons an order already taken | `App\Services\Checkout\PointOfSaleSaleRule` in all three tills, behind `gcc.sale_gate.at_the_till`, one of the few switches declared to ship on. These words leave one thing open, a marketplace order placed AFTER the stop; it is criterion `i:636` and is ruled under the delegation | `GCC_SALE_GATE_AT_THE_TILL=false` |
+| A1-17 | Push topics and marketing notifications are separate per market, and the customer app subscribes to its own market's topic. A notification an existing order needs keeps going even when the market has stopped selling | One topic for six countries, and a stop that silences an order | `App\Services\Storefront\StorefrontPushTopics`, `App\Services\Notification\BroadcastMarkets`, and `lib/push_notification/storefront_topics.dart` in the customer app | Nothing to undo while storefronts are off: the platform's own topics are used |
+| E-02 | Preserve Saudi behaviour, and never switch on earning or converting loyalty points automatically in a new market that has not adopted its own programme | A new market that inherits the Saudi rates by saying nothing | **Not yet.** A market that was given no programme runs the platform's (`App\Services\Storefront\StorefrontCurrency::LOYALTY_SETTINGS`), which is what these words refuse. As the platform ships, no market but Saudi Arabia is open; the correction belongs to this round | Give the market its programme (`php artisan gcc:storefront:money`) |
+| A1-02 | Legacy mode stays; a market is closed through its own country settings and lifecycle | The master switch used as a kill switch | Recorded above under its own date | — |
+| A1-03 | The default storefront is a recorded decision, read at boot, not a deploy | An environment value that only a deploy can change | `App\Services\Storefront\StorefrontDefault` and `php artisan gcc:storefront:default`; Saudi Arabia while nothing is recorded | The same command with `--withdraw` |
+
+### The owner's, of 2026-11-26, on the findings of the five-track round
+
+| What | The decision | Where it stands in the code |
+|---|---|---|
+| A coupon's limits and budget (I1-14) | Option A: enforced atomically, inside the transaction, under a lock on the coupon's row; two orders at once that together pass the limit are not accepted. Proved with two connections on an engine that locks, not by a sequential test. The customer is told the coupon's own reason | `App\Services\Coupon\CouponGrant` takes the lock and asks again under it; `CouponGrantConcurrencyTest`. The limits themselves ship off (`GCC_COUPON_LIMITS`) |
+| A percentage compared with an amount of money | Fix it: the discount is a share of the eligible value. The minimum purchase, the maximum discount, the budget and the third decimal are kept and proved. Not released to production without the owner's approval | `GCC_COUPON_PERCENTAGE_OF_ELIGIBLE_TOTAL`, off, which is how the release waits for that approval; `CouponPercentageOfTheEligibleTotalTest` |
+| `OrderStatusListener` | Fix it after measuring: queued, sent only after the change is committed, neither twice nor lost | Queued with `afterCommit`; `OrderStatusNotificationWaitsOnTheQueueTest` |
+| `ApplySeoRedirects` | Investigate and fix: no country's rule reaches another's visitors, and no loop can be reached | The market is read from the request and a chain that comes back serves the page; `StorefrontSeoRedirectWebsiteTest` |
+| The stop mode "redirect" without a switch of its own | Accepted as designed, on proof that it never fires outside the market whose own setting chose it and never leads to an unsafe address | `StorefrontStopRedirectTest` |
+
+### Taken under the charter on 2026-12-19 (`OWNER_DECISIONS_AR.md`, section 2)
+
+- **D2, criterion `b:404`: the Saudi root stays at `/`, with no redirect to `/sa`.** Refused: moving every Saudi address to a prefix, because
+  every link, bookmark and search result of a live shop would then answer through a redirect. Nothing changes for a visitor. `/sa` may be
+  served as well (the core foundation above names it), and then it must name the bare address as its canonical one; that part is code still to
+  be written and its row says so. Undone by one redirect rule per address, at any time.
+- **D4, criterion `m:1387`: the charter and the limited permission of 2026-11-12 cover this branch and the branches that succeed it.** This is a
+  reading, not a new grant: the charter authorises "isolated feature branches" and names none. It lets nobody merge, release or touch
+  production. Undone by one word from the owner.
+- **D5, criterion `a:576`: one number is recognised by a canonical COLUMN on the account, not by scanning for a suffix.** Refused: the scan,
+  because it reads every account on every sign-up and still misses a number stored with separators. The column comes with the code of the
+  criterion, and its migration and its backfill are not run on live data without the owner's separate permission. Undone by dropping the
+  column: the number as it was typed stays where it is.
+- D1 (the test packs report 10 proposes) and D3 (the two verifier passes a restart lost) are carried out in this round with the registers they
+  belong to, and are recorded with that work.
+
+---
+
 ## 2026-12-20 — The owner DELEGATED list C, and the first three money rulings under it
 
 > **The financial series under this delegation skips 8.** It runs 1–7 then 9–11, and no record anywhere in this file is
