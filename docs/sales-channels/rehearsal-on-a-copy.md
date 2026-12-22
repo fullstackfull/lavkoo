@@ -36,30 +36,22 @@ The owner asked for the rehearsal to run on an isolated copy of the real schema 
 sensitive data scrubbed**. The dump carries patients' names, addresses, telephone numbers and what
 they ordered, so the scrub is part of making the copy, not a step afterwards.
 
-Run these on the COPY, never on production, and before any of steps 1 to 7:
+Run this on the COPY, never on production, and before any of steps 1 to 7. The statements are written for the tables and columns that copy
+really has, and nothing is changed until a person has read them and runs them:
 
-```sql
--- customers and the orders' own copies of their details
-UPDATE customers SET f_name = CONCAT('Test', id), l_name = 'Customer', email = CONCAT('c', id, '@example.invalid'),
-       phone = CONCAT('+9665', LPAD(id, 8, '0')), street_address = NULL, city = city, zip = NULL;
-UPDATE orders SET shipping_address_data = JSON_OBJECT('city', JSON_UNQUOTE(JSON_EXTRACT(shipping_address_data, '$.city')), 'redacted', true),
-       billing_address_data = NULL;
-UPDATE shipping_addresses SET contact_person_name = CONCAT('Test', id), phone = CONCAT('+9665', LPAD(id, 8, '0')),
-       address = NULL, latitude = NULL, longitude = NULL;
--- anything the channels stored about a buyer
-UPDATE external_order_mappings SET buyer_name = NULL, buyer_email = NULL, buyer_phone = NULL;
-DELETE FROM sales_channel_api_logs;
+```bash
+php artisan fulfillment:sanitization-plan --connection=<copy> --expect-database=<copy_db_name> > sanitize.sql
+# read sanitize.sql, run it on the copy as its database administrator, then prove it bit:
+php artisan fulfillment:outbound-audit --connection=<copy> --expect-database=<copy_db_name> --production-host=<the shop's host name>
 ```
 
-Then check the scrub actually bit, because a scrub that silently matched nothing is worse than none:
+Every verification line the plan prints must answer zero, and the audit must report no failure: a scrub that silently matched nothing is worse
+than none. The audit also reads the host's own `.env`, so it asks for `APP_DEBUG=false`, `MAIL_DRIVER=log` and `DEVELOPMENT_ENVIRONMENT=true`.
+Run it before anybody signs in and before a worker starts, because one session or one queued job is something it counts.
 
-```sql
-SELECT COUNT(*) FROM customers WHERE email NOT LIKE '%@example.invalid';
-SELECT COUNT(*) FROM external_order_mappings WHERE buyer_phone IS NOT NULL;
-```
-
-Both must be zero. If a column above does not exist on the dump, that is a schema difference worth
-reporting rather than skipping: step 1 (`channels:check-platform-schema`) is the place it shows up.
+**Do not use the SQL that used to be printed here.** Until 2026-12-22 this section rewrote a table called `customers`, which this platform does
+not have (its customers are rows of `users`, with their names, telephone numbers and addresses), and three `buyer_*` columns that no migration
+creates. Run by hand it would have stopped at an error or, with errors ignored, left every customer's details in place.
 
 **And the credentials.** Point `DB_*` at the copy, leave every `SALES_CHANNELS_*`, `ODOO_*` and
 `AMAZON_*` switch unset, and put no real Amazon, Trendyol, noon, Torod, M5AZN or MyFatoorah
