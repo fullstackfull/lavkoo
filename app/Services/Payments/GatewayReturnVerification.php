@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentRequest;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\Log;
@@ -20,8 +21,9 @@ use Illuminate\Support\Facades\Log;
  *      own "paid" with the amount and currency of the stored payment. A return the server cannot confirm — a timeout, an unreachable gateway, a
  *      transaction the gateway does not know — settles nothing and fails nothing.
  *
- *   3. And that answer is about THIS payment: where the gateway names the reference we gave it when the payment started, it is the payment being
- *      settled. The signature cannot carry this, because it is the account's and not the payment's.
+ *   3. And that answer is about THIS payment: the reference we gave the gateway when the payment started, which it reports back, is the id of the
+ *      payment being settled. The signature cannot carry this, because it is the account's and not the payment's. An answer that reports no reference
+ *      is not a match: the gateway is asked once more, by our own reference, and the SAME transaction has to come back.
  *
  * The refusal is the default of each step: this answers "not confirmed" unless a step positively says otherwise.
  *
@@ -97,43 +99,77 @@ final class GatewayReturnVerification
 
         $state = $inquiry->transaction(account: $account, reference: $reference);
 
+        if ($state->isUnknown() && !$state->isOpen()) {
+            return $state;
+        }
+
+        if (trim((string) $state->merchantReference) === '') {
+            // A transaction that is not concluded settles nothing whoever it belongs to, so whose it is need not be asked yet.
+            return $state->isOpen()
+                ? $state
+                : $this->answerToOurReference(inquiry: $inquiry, account: $account, returned: $state, payment: $payment, gateway: $gateway);
+        }
+
         return $this->namesThisPayment(state: $state, payment: $payment, gateway: $gateway) ? $state : GatewayTransactionState::unknown();
     }
 
     /**
-     * Whether what the gateway answered is about THIS payment.
+     * Whether the payment the gateway names is THIS payment.
      *
      * The signature on a return is the ACCOUNT's, not the payment's, and the return's own identifiers are the gateway's -- Paymob's `order` is
-     * Paymob's order id, never the reference we gave the intention. So a signed return of one payment, presented in another payment's session,
-     * is confirmed for that other payment whenever the amount and the currency happen to match, and two customers topping up the same amount in
-     * the same market is ordinary rather than contrived. What closes it is the reference WE gave the intention, which the gateway's own answer
-     * reports back (`special_reference` out, `merchant_order_id` back) and which a browser cannot choose.
+     * Paymob's order id, never the reference we gave the intention. Two customers topping up the same amount in the same market is ordinary rather
+     * than contrived, so a matching amount says nothing about whose money it is. What does is the reference WE gave the intention, which the
+     * gateway's own answer reports back (`special_reference` out, `merchant_order_id` back) and which a browser cannot choose.
      *
-     * An answer naming no reference of ours is read exactly as it was before this check existed: the field is the gateway's to send, and reading
-     * "absent" as "another payment's" would refuse every payment on an endpoint that leaves it out. A mismatch is UNKNOWN rather than refused,
-     * because another payment's refusal says nothing about this one either.
+     * A mismatch is UNKNOWN rather than refused, because what became of another payment says nothing about this one.
      */
     private function namesThisPayment(GatewayTransactionState $state, PaymentRequest|array|null $payment, string $gateway): bool
     {
-        $named = $state->merchantReference;
-
-        if ($named === null || trim($named) === '') {
-            return true;
-        }
-
+        $named = trim((string) $state->merchantReference);
         $ours = $this->idOf(payment: $payment);
 
-        if ($ours !== null && strcasecmp(trim($named), $ours) === 0) {
+        if ($ours !== null && strcasecmp($named, $ours) === 0) {
             return true;
         }
 
-        Log::warning('gateway.confirmation_names_another_payment', [
-            'gateway' => $gateway,
-            'payment' => $ours,
-            'named' => trim($named),
-        ]);
+        Log::warning('gateway.confirmation_names_another_payment', ['gateway' => $gateway, 'payment' => $ours, 'named' => $named]);
 
         return false;
+    }
+
+    /**
+     * What the gateway says when it is asked by our own reference, after an answer about the returned transaction that names no payment (D2-11).
+     *
+     * The field is the gateway's to send, so its absence is neither "this payment's" nor "another payment's". It is a question, and there is one more
+     * way to put it: the inquiry a recovery sweep settles by. Asked once. The transaction is this payment's when the same transaction comes back with
+     * the same outcome, and that second answer, which IS about our reference, is the one whose amount and currency are then judged.
+     *
+     * Anything else leaves the payment unknown. The money may have moved, so nothing is settled and nothing is failed on it; the log names both ends
+     * for a person, and the sweep asks again by the same reference.
+     */
+    private function answerToOurReference(
+        GatewayTransactionInquiry $inquiry,
+        ?PaymentGatewayAccount $account,
+        GatewayTransactionState $returned,
+        PaymentRequest|array|null $payment,
+        string $gateway,
+    ): GatewayTransactionState {
+        $ours = $this->idOf(payment: $payment);
+        $transaction = trim((string) $returned->reference);
+        $ofOurs = $ours === null ? GatewayTransactionState::unknown() : $inquiry->transactionOfOurReference(account: $account, ourReference: $ours);
+
+        if ($ofOurs->outcome === $returned->outcome && trim((string) $ofOurs->reference) === $transaction) {
+            return $ofOurs;
+        }
+
+        Log::warning('gateway.confirmation_names_no_payment', [
+            'gateway' => $gateway,
+            'payment' => $ours,
+            'transaction' => $transaction,
+            'transaction_of_our_reference' => $ofOurs->reference,
+        ]);
+
+        return GatewayTransactionState::open(reference: $transaction);
     }
 
     /** This payment's own id, which is the reference the intention was created with, in either shape a caller holds the payment in. */

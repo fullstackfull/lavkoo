@@ -226,7 +226,7 @@ are held by, which is why they are listed here and not only on their cards:
 
 | what holds it | rows |
 |---|---|
-| an **owner decision** (C in this file's buckets) | `axis-i`:329 (waits on Q-04, both halves built and driven), `axis-d`:53 (needs a writer for `products.legal_entity_id`, and what a product's company should be is the owner's), `axis-m`:775 (needs the list of document types) |
+| an **owner decision** (C in this file's buckets) | `axis-i`:329 (waits on Q-04, both halves built and driven), `axis-d`:53 (left this bucket on 2026-12-22: the writer exists and stamps the company registered for the product's country), `axis-m`:775 (needs the list of document types) |
 | **another of our own repositories' CI** (D, and the kind this file's round-12 note asked to be checked) | `axis-m`:130 and M2-14's first clause, whose five Dart tests belong to the app track |
 | **production or staging access** (D) | `axis-m`:288, :332, :1011, :1148 |
 | a **process fact no repository test can see** (D) | `axis-m`:24, :45, :46, :48, :428, :1382, :1402 -- what somebody typed at a shell, the order of approvals in git history |

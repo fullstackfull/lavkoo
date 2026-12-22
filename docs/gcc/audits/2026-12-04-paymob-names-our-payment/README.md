@@ -55,7 +55,7 @@ failures and one failure to green. The whole of `tests/Feature/Payments` and `te
   A mismatch is **UNKNOWN, not refused**: another payment's refusal says nothing about this one, and the rule this
   codebase already keeps is that telling a paying customer their payment failed is the worse of the two mistakes.
 
-**An answer that names no reference of ours is read exactly as it was before.** Treating absent as "another
+**Superseded on 2026-12-22 (DECISIONS.md, `d:637`):** such an answer is no longer a match. Paymob is asked once more by our own reference, and the payment stays open unless the same transaction comes back. As it was decided on this day: **an answer that names no reference of ours is read exactly as it was before.** Treating absent as "another
 payment's" would refuse every payment on an endpoint that does not send the field, which is how a security check
 becomes an outage. That is the one deliberate hole in the check, and it is the gateway's to close by sending the
 field — which Paymob does send on both endpoints this code asks.

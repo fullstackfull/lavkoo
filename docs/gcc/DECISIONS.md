@@ -1953,3 +1953,19 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. The rule is the 
 **Before a shop relies on one of the four.** One payment in the provider's test mode: paid, declined, left open. PayTabs' server must reach the shop over HTTPS. A shop that prices in one currency Flutterwave does not list should switch Flutterwave off, and any unsettled payment already sent there in another currency needs a person. The log lines that need a person are `gateway.confirmation_names_another_payment`, `gateway.confirmation_for_another_amount`, `gateway.confirmation_presented_again`, `gateway.payment_taken_by_a_second_transaction`, and `gateway.outcome_not_known` when it is critical. The list of gateways verified for three decimals stays empty.
 
 **Proof.** `PaytabsSettlesItsOwnPaymentTest`, `PaypalSettlesItsOwnPaymentTest`, `PaystackSettlesItsOwnPaymentTest`, `FlutterwaveSettlesItsOwnPaymentTest`, `AGatewaysAnswerConcludesOnlyItsOwnPaymentTest`, `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest`. No provider was called.
+
+### What counts as Paymob's confirmation of a return, and what the customer is told meanwhile (`d:637`, D2-11)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It completes R-071 (a return is accepted only after Paymob confirms it), which ships off behind `GCC_PAYMENT_CONFIRM_RETURNS`.
+
+**The options taken.** (1) An answer that carries no reference of ours is not a match. Paymob is asked once more by our own reference, and the payment is concluded only when the same transaction comes back with the same outcome, at the amount and currency of that second answer. (2) A successful transaction whose money went back (refunded, voided, or itself a refund or a void) settles nothing, and neither does one that is authorised and not captured. (3) While the money may have been taken, or may yet be, the customer sees the existing page that says the payment is being checked and is not to be paid again. (4) A payment that is settled is reported as paid, also on the return of an earlier declined attempt, at every gateway `ConcludesAGatewayReturn` serves. (5) The checking page names its own payment, so another payment started in the same browser is not confused with it.
+
+**The options refused, and why.** Reading a missing reference as a match: an equal amount and currency do not say whose payment it is. Reading it as another payment's: that would refuse every payment where the provider leaves the field out. Trusting `success` alone: the shop would write a paid order for money it does not hold. Showing the failed page for an open transaction: the customer would pay twice.
+
+**What changes in behaviour.** With the switch as shipped, only this: a return in a browser whose session holds no payment goes to the payment-failed page, where it ended in an error page. The rest acts once the switch, or `GCC_PAYMENT_RECOVERY_SWEEP`, is on.
+
+**How to reverse it.** `GCC_PAYMENT_CONFIRM_RETURNS=false`. Point (4) and the error page have no switch and are reversed by reverting the change.
+
+**For whoever turns the switch on.** Turn on `GCC_PAYMENT_RECOVERY_SWEEP` with it: without the sweep, a payment left to be checked is finished only if the customer opens the page again. An account that authorises first and captures later must be checked against the real provider before the switch is turned on. No call to a real Paymob was made.
+
+**Proof.** `APaymobReturnSettlesOnlyWhatPaymobConfirmsTest`; beside it `APaymobPaymentKeepsItsAccountTest` (`d:553`, Paymob's half) and `TwoCompaniesAreNeverOneCheckoutTest` (`d:55`), which prove rules already recorded.

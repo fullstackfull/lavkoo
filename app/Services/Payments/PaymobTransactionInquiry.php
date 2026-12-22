@@ -70,13 +70,13 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
                 ->get($url);
         } catch (ConnectionException) {
             // A dropped connection says nothing about whether the money moved.
-            Log::warning('paymob.inquiry_unreachable', ['account' => (int) $account->id]);
+            Log::warning('paymob.inquiry_unreachable', ['account' => $account?->id]);
 
             return GatewayTransactionState::unknown();
         }
 
         if (!$response->successful()) {
-            Log::warning('paymob.inquiry_refused_to_answer', ['account' => (int) $account->id, 'status' => $response->status()]);
+            Log::warning('paymob.inquiry_refused_to_answer', ['account' => $account?->id, 'status' => $response->status()]);
 
             return GatewayTransactionState::unknown();
         }
@@ -96,17 +96,30 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
         $amount = $body['amount_cents'] ?? null;
         $currency = $body['currency'] ?? null;
 
-        if ($this->isTrue(value: $pending)) {
-            return GatewayTransactionState::unknown();
-        }
-
         $ours = $this->ourReferenceIn(body: $body);
+
+        if ($this->isTrue(value: $pending)) {
+            return GatewayTransactionState::open(reference: $reference, merchantReference: $ours);
+        }
 
         if (!$this->isTrue(value: $success)) {
             // Paymob said so itself: this transaction did not take the money.
             return $success === null
                 ? GatewayTransactionState::unknown()
                 : GatewayTransactionState::refused(reference: $reference, merchantReference: $ours);
+        }
+
+        if ($this->wasGivenBack(body: $body)) {
+            Log::warning('paymob.transaction_was_given_back', ['transaction' => $reference, 'reference' => $ours]);
+
+            return GatewayTransactionState::unknown();
+        }
+
+        if ($this->isTrue(value: $body['is_auth'] ?? null) && !$this->isTrue(value: $body['is_capture'] ?? null)) {
+            // The bank holds the money and nobody has taken it yet.
+            Log::warning('paymob.transaction_is_authorised_and_not_captured', ['transaction' => $reference, 'reference' => $ours]);
+
+            return GatewayTransactionState::open(reference: $reference, merchantReference: $ours);
         }
 
         if (!is_numeric($amount) || !is_string($currency) || $currency === '') {
@@ -120,6 +133,24 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
             currency: strtoupper($currency),
             merchantReference: $ours,
         );
+    }
+
+    /**
+     * Whether the money of a successful transaction is with the customer again. `success` says how the transaction went on the day, and Paymob keeps it
+     * true on one that was voided or refunded since; a void and a refund are successful transactions of their own as well. None of them is money this
+     * shop holds.
+     *
+     * @param array<string, mixed> $body
+     */
+    private function wasGivenBack(array $body): bool
+    {
+        foreach (['is_voided', 'is_refunded', 'is_void', 'is_refund'] as $flag) {
+            if ($this->isTrue(value: $body[$flag] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

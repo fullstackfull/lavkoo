@@ -8,8 +8,10 @@
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:360": "A guest order, cart or address cannot be reached by knowing ",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
+            "d:55": "Checked rows spanning two countries or companies are refused",
             "d:553": "An attempt keeps its account after the account is edited or ",
             "d:614": "Amounts are stored and compared in each currency's minor uni",
+            "d:637": "Paymob: a return is accepted only after the provider confirm",
             "d:77": "The invoice is numbered per entity, with Saudi order numbers",
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",
             "e:375": "One reward is one amount on a multi-currency store (10.0 aga",
@@ -340,6 +342,7 @@
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "d:614": "Amounts are stored and compared in each currency's minor uni",
+            "d:637": "Paymob: a return is accepted only after the provider confirm",
             "d:77": "The invoice is numbered per entity, with Saudi order numbers",
             "d:812": "Amounts and fixed decimals follow the storefront's currency ",
             "j:393": "Cart, checkout, chooser, RTL and payment return are run on a",

@@ -191,8 +191,9 @@ class AGatewaysAnswerConcludesOnlyItsOwnPaymentTest extends TestCase
         $payment = $this->aWaitingTopUp(amount: 100);
         $this->conclude($payment, $this->paid(reference: 'T-1', amount: 100, about: $payment));
 
-        $this->conclude($payment, GatewayTransactionState::refused(reference: 'T-0', merchantReference: $payment->id));
+        $page = $this->conclude($payment, GatewayTransactionState::refused(reference: 'T-0', merchantReference: $payment->id));
 
+        $this->assertSame(ConcludesAGatewayReturn::SUCCESS, $page, 'the customer is told what is true of the payment, and it is paid');
         $this->assertSame([], self::$failed);
         $this->assertSame(1, (int) DB::table('payment_requests')->where('id', $payment->id)->value('is_paid'));
     }
