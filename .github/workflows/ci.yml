@@ -483,6 +483,59 @@ jobs:
       - name: Check the Arabic lines this change adds against docs/gcc/ARABIC_TEXT_FOR_REVIEW.md
         run: php scripts/ci/arabic-review-guard.php --base="${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}"
 
+  # Runs what every other job skips. A test that reads the history of this repository, or a file of one of the two app repositories, skips
+  # itself where it finds neither, and every other job that runs tests clones one commit of one repository. So sixteen cases of four classes
+  # were skipped on every run while the tracker cited those runs as their proof (axis-m: 287, 1172, 1303, 1387). Here the clone is whole, both
+  # apps stand beside it (public repositories, read with no token), and `--fail-on-skipped` makes a skip a failure, so the job cannot go
+  # quiet. tests/Unit/Ci/EveryTestThatNeedsTheHistoryRunsWhereThereIsOneTest holds the list to the tests that need it.
+  history-and-app-repositories:
+    name: Tests that read the whole history and the two app repositories
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The two app repositories beside this one
+        run: |
+          for repository in lavkooapp lavkooappseller; do
+            git clone --quiet "https://github.com/fullstackfull/$repository.git" "../$repository"
+          done
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment (the example file carries a throwaway APP_KEY; no secret is used)
+        run: cp .env.example .env
+      - name: The tests that skip themselves everywhere else
+        env:
+          EXPECT_DB_DRIVER: sqlite
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 600 vendor/bin/phpunit --display-skipped --fail-on-skipped \
+            tests/Feature/Notifications/MarketPushTopicCaseMismatchTest.php \
+            tests/Unit/Ci/ActionOnSecretDetectionIsWrittenDownTest.php \
+            tests/Unit/Ci/AuditCitationsResolveTest.php \
+            tests/Unit/Ci/EachApprovalPrecedesTheWorkItEnablesTest.php || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 600s: not a pass and not a test failure."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
+
   # Refuses a pull request that leaves its own template's reuse-class question unanswered (M2-V1, axis-m:949). The template ASKED from
   # 2026-12-01 and nothing checked, so an empty one passed: this is the half that was missing. It reads the six classes out of the
   # template, requires exactly one, and requires the "where the class was recorded, and when" field to carry an answer -- "Decided here"
@@ -1275,6 +1328,7 @@ jobs:
       - saudi-baseline-expectations
       - leak-guard
       - arabic-review-guard
+      - history-and-app-repositories
       - reuse-class-declared
       - release-stage-rehearsal
       - alter-time-measurement
