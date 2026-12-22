@@ -118,7 +118,7 @@ use Illuminate\Support\Facades\Session;
                                     <div class="row justify-content-center">
                                         <div class="col-md-12">
                                             <label class="title-color d-flex" for="cost">{{translate('cost')}}</label>
-                                            <input type="number" min="0" step="0.01" max="1000000" name="cost" class="form-control" placeholder="{{translate('ex').':'.usdToDefaultCurrency('10')}}" required>
+                                            <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000" name="cost" class="form-control" placeholder="{{translate('ex').':'.usdToDefaultCurrency('10')}}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -273,7 +273,7 @@ use Illuminate\Support\Facades\Session;
                                             </td>
                                             <td>
                                                 <input type="hidden" class="form-control w-auto" name="ids[]" value="{{$item->id}}">
-                                                <input type="number" class="form-control w-auto" min="0" step="0.01" name="cost[]" value="{{usdToDefaultCurrency($item->cost)}}">
+                                                <input type="number" class="form-control w-auto" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="cost[]" value="{{usdToDefaultCurrency($item->cost)}}">
                                             </td>
                                             <td>
                                                 <label class="switcher mx-auto">

@@ -111,7 +111,7 @@
                                 <label class="form-label" for="minimum-cart-value">
                                     {{ translate('minimum_cart_value_to_send_a_reminder') }}
                                 </label>
-                                <input type="number" step="0.01" min="0" class="form-control"
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" class="form-control"
                                        id="minimum-cart-value" name="minimum_cart_value" required
                                        value="{{ old('minimum_cart_value', $minimumValue) }}">
                             </div>

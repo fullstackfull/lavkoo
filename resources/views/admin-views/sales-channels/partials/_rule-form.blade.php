@@ -95,12 +95,12 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label fs-12" for="{{ $prefix }}min-total">{{ translate('min_order_total') }}</label>
-                <input class="form-control form-control-sm" type="number" step="0.01" min="0" id="{{ $prefix }}min-total" name="min_order_total" value="{{ $value('min_order_total') }}">
+                <input class="form-control form-control-sm" type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" id="{{ $prefix }}min-total" name="min_order_total" value="{{ $value('min_order_total') }}">
                 @if ($error('min_order_total'))<div class="text-danger fs-12" role="alert">{{ $error('min_order_total') }}</div>@endif
             </div>
             <div class="col-md-3">
                 <label class="form-label fs-12" for="{{ $prefix }}max-total">{{ translate('max_order_total') }}</label>
-                <input class="form-control form-control-sm" type="number" step="0.01" min="0" id="{{ $prefix }}max-total" name="max_order_total" value="{{ $value('max_order_total') }}">
+                <input class="form-control form-control-sm" type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" id="{{ $prefix }}max-total" name="max_order_total" value="{{ $value('max_order_total') }}">
                 @if ($error('max_order_total'))<div class="text-danger fs-12" role="alert">{{ $error('max_order_total') }}</div>@endif
             </div>
             <div class="col-md-3">

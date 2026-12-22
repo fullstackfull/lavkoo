@@ -253,7 +253,7 @@
                                                             <i class="fi fi-sr-info"></i>
                                                         </span>
                                                     </label>
-                                                    <input type="number" min="0" step="0.01" max="1000000"
+                                                    <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000"
                                                            name="cost" class="form-control"
                                                            placeholder="{{ translate('define_the_cost_based_on_the_time_frame') }}:"   data-required-msg="{{ translate('shipping_cost_is_required') }}" required="">
                                                 </div>
@@ -446,7 +446,7 @@
                                                                    name="category_ids[]"
                                                                    value="{{ $item->category->id }}">
                                                             <input type="number" class="form-control w-auto"
-                                                                   min="0" step="0.01" name="cost[]"
+                                                                   min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="cost[]"
                                                                    placeholder="{{ translate('ex:_50') }}"
                                                                    value="{{ usdToDefaultCurrency(amount: $item->cost) }}">
                                                         </td>

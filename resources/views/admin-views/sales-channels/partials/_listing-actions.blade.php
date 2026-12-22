@@ -44,7 +44,7 @@
                 </div>
                 <div>
                     <label class="form-label fs-12 mb-0" for="manual-price-{{ $listing->id }}">{{ translate('manual_price') }}</label>
-                    <input class="form-control form-control-sm" type="number" step="0.01" min="0" id="manual-price-{{ $listing->id }}" name="manual_price" value="{{ $manualPrice === null ? '' : number_format((float) $manualPrice, 2, '.', '') }}">
+                    <input class="form-control form-control-sm" type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" id="manual-price-{{ $listing->id }}" name="manual_price" value="{{ $manualPrice === null ? '' : number_format((float) $manualPrice, 2, '.', '') }}">
                     @if ($manualPrice === null)<span class="fs-12 text-muted">{{ translate('not_set') }}</span>@endif
                     @if ($errors->getBag($bag)->has('manual_price'))<div class="text-danger fs-12" role="alert">{{ $errors->getBag($bag)->first('manual_price') }}</div>@endif
                 </div>

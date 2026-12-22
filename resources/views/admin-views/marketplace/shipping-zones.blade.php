@@ -42,11 +42,11 @@
                             <div class="col-12"><label class="form-label fs-12">{{ translate('regions_comma_separated') }} <span class="text-muted">({{ translate('optional') }})</span></label>
                                 <input type="text" name="regions" class="form-control form-control-sm" placeholder="Latakia, Tartus"></div>
                             <div class="col-4"><label class="form-label fs-12">{{ translate('base_cost') }} *</label>
-                                <input type="number" step="0.01" name="base_cost" class="form-control form-control-sm" min="0" value="0" required></div>
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="base_cost" class="form-control form-control-sm" min="0" value="0" required></div>
                             <div class="col-4"><label class="form-label fs-12">{{ translate('per_kg') }}</label>
-                                <input type="number" step="0.01" name="per_kg_cost" class="form-control form-control-sm" min="0" value="0"></div>
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="per_kg_cost" class="form-control form-control-sm" min="0" value="0"></div>
                             <div class="col-4"><label class="form-label fs-12">{{ translate('free_over') }}</label>
-                                <input type="number" step="0.01" name="free_over" class="form-control form-control-sm" min="0" placeholder="—"></div>
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="free_over" class="form-control form-control-sm" min="0" placeholder="—"></div>
                             <div class="col-6"><label class="form-label fs-12">{{ translate('priority') }}</label>
                                 <input type="number" name="priority" class="form-control form-control-sm" min="0" value="10"></div>
                             <div class="col-6 d-flex align-items-end justify-content-end"><button class="btn btn-primary btn-sm">{{ translate('save') }}</button></div>
@@ -61,7 +61,7 @@
                             <div class="col-6"><input type="text" name="country" value="{{ $preview['input']['country'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('country') }}"></div>
                             <div class="col-6"><input type="text" name="region" value="{{ $preview['input']['region'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('region') }}"></div>
                             <div class="col-6"><input type="number" step="0.01" name="weight" value="{{ $preview['input']['weight'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('weight') }} (kg)"></div>
-                            <div class="col-6"><input type="number" step="0.01" name="order_value" value="{{ $preview['input']['order_value'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('order_value') }}"></div>
+                            <div class="col-6"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="order_value" value="{{ $preview['input']['order_value'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('order_value') }}"></div>
                             <div class="col-12 d-flex justify-content-end"><button class="btn btn-outline-primary btn-sm">{{ translate('preview') }}</button></div>
                         </form>
                         @if ($preview)

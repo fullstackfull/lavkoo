@@ -35,7 +35,7 @@
                         <span class="text-danger">*</span>
                     </label>
                     <input type="number" class="form-control" name="amount" id="amount"
-                        step=".01" placeholder="{{ translate('ex') . ':' . '500' }}" data-required-msg="{{ translate('amount_field_is_required')}}" required>
+                        step="{{ smallestUnitOfTheDefaultCurrency() }}" placeholder="{{ translate('ex') . ':' . '500' }}" data-required-msg="{{ translate('amount_field_is_required')}}" required>
                     <small id="amount_error" class="text-danger d--none">
                         {{ translate('Amount_cannot_be_zero_or_negative') }}
                     </small>

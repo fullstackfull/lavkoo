@@ -35,11 +35,11 @@
                             <div class="col-6"><label class="form-label fs-12">{{ translate('percentage') }} (%)</label>
                                 <input type="number" step="0.01" name="percentage" class="form-control form-control-sm" min="0" max="100" value="0"></div>
                             <div class="col-6"><label class="form-label fs-12">{{ translate('fixed_amount') }}</label>
-                                <input type="number" step="0.01" name="fixed_amount" class="form-control form-control-sm" min="0" value="0"></div>
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="fixed_amount" class="form-control form-control-sm" min="0" value="0"></div>
                             <div class="col-6"><label class="form-label fs-12">{{ translate('min_amount') }}</label>
-                                <input type="number" step="0.01" name="min_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
                             <div class="col-6"><label class="form-label fs-12">{{ translate('max_amount') }}</label>
-                                <input type="number" step="0.01" name="max_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_amount" class="form-control form-control-sm" min="0" placeholder="—"></div>
                             <div class="col-6"><label class="form-label fs-12">{{ translate('priority') }}</label>
                                 <input type="number" name="priority" class="form-control form-control-sm" min="0" value="10"></div>
                             <div class="col-6 d-flex align-items-end">
@@ -61,7 +61,7 @@
                     <div class="card-header"><h5 class="mb-0">{{ translate('resolution_preview') }}</h5></div>
                     <div class="card-body">
                         <form method="get" class="row g-2">
-                            <div class="col-6"><input type="number" step="0.01" name="preview_amount" value="{{ $preview['input']['preview_amount'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('commissionable_amount') }}"></div>
+                            <div class="col-6"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="preview_amount" value="{{ $preview['input']['preview_amount'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('commissionable_amount') }}"></div>
                             <div class="col-6"><input type="number" name="preview_product_id" value="{{ $preview['input']['preview_product_id'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('product_id') }}"></div>
                             <div class="col-6"><input type="number" name="preview_seller_id" value="{{ $preview['input']['preview_seller_id'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('seller_id') }}"></div>
                             <div class="col-6"><input type="number" name="preview_category_id" value="{{ $preview['input']['preview_category_id'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('category_id') }}"></div>
