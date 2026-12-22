@@ -4,7 +4,7 @@
 
     $recordedValuesOf = static function ($attributeId): array {
         $market = app()->bound(StorefrontContext::class)
-            ? app(StorefrontContext::class)->country
+            ? app(StorefrontContext::class)->storefront
             : null;
 
         return app(AttributeOptionValues::class)->valuesFor($attributeId, $market);

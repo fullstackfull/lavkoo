@@ -4,6 +4,7 @@ namespace App\Services\PlatformAdmin;
 
 use App\Services\Marketplace\MarketShopFigures;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontShippingMethods;
 use App\Services\Storefront\StorefrontShippingReadiness;
 use Illuminate\Container\Attributes\Scoped;
@@ -103,7 +104,8 @@ final class PlatformMarketOperations
         return [
             'recorded' => true,
             'enforced' => $enforced,
-            'scoped_to_this_market' => DB::table(StaffCountryScope::TABLE)->where('country', $market)->distinct()->count('admin_id'),
+            // An employee is given a country, and works with every shop in it.
+            'scoped_to_this_market' => DB::table(StaffCountryScope::TABLE)->where('country', StorefrontCountry::of($market))->distinct()->count('admin_id'),
             'without_a_scope' => DB::table('admins')
                 ->whereNotIn('id', DB::table(StaffCountryScope::TABLE)->select('admin_id'))
                 ->count(),

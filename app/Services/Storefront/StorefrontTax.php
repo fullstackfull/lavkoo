@@ -10,11 +10,12 @@ use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Modules\TaxModule\app\Models\Tax;
 
 /**
- * GCC-05 and D1-07: the tax an order is placed under follows the storefront it is placed from, and is never the Saudi platform's. The tax module keeps one default
- * setup for the whole platform, which is Saudi. A storefront other than the default one is taxed by the active default setup whose `country_code` is its own and, while
- * it has none, by nothing: its orders carry no tax and no row is written for it. That holds whether or not the currency switch is on, because the Saudi rates are not a
- * legal substitute for another country's. The platform's setup is the row no storefront owns: a row carrying the code of one of the other configured storefronts is
- * never the platform's, so adding a storefront's setup cannot change what the Saudi storefront, a panel or a queue reads. While storefronts are off, and for the default
+ * GCC-05 and D1-07: the tax an order is placed under follows the COUNTRY of the storefront it is placed from, and is never the Saudi platform's. The tax module keeps one default
+ * setup for the whole platform, which is Saudi. A storefront in another country is taxed by the active default setup whose `country_code` is that country's and, while
+ * it has none, by nothing: its orders carry no tax and no row is written for it. Every shop of one country is taxed alike, so a second shop in the default storefront's
+ * country is taxed by the platform's setup. That holds whether or not the currency switch is on, because the Saudi rates are not a
+ * legal substitute for another country's. The platform's setup is the row no storefront owns: a row carrying the code of one of the other configured countries is
+ * never the platform's, so adding a country's setup cannot change what the Saudi storefront, a panel or a queue reads. While storefronts are off, and for the default
  * storefront, a request and a console command read exactly what they read before.
  *
  * The rates themselves are the owner's to give per country and per selling company; nothing here chooses one. Whether a storefront may sell on the tax it has is
@@ -32,10 +33,10 @@ final class StorefrontTax
     {
     }
 
-    /** The storefront whose own tax setup the request reads, or null while the platform's setup stands: the default storefront, a panel, a queue and storefronts that are off. */
+    /** The country whose own tax setup the request reads, or null while the platform's setup stands: the default storefront's country, a panel, a queue and storefronts that are off. */
     public function countryInForce(): ?string
     {
-        return $this->currency->storefrontInForce();
+        return $this->currency->countryInForce();
     }
 
     /**
@@ -47,7 +48,7 @@ final class StorefrontTax
         return $this->currency->withinOrder(order: $order, callback: $callback);
     }
 
-    /** The key the tax configuration of one payer is cached under: the key the platform has always used, with the country of a storefront in force added. */
+    /** The key the tax configuration of one payer is cached under: the key the platform has always used, with the country of the storefront in force added. */
     public function cacheKey(string $payer, bool $withVat): string
     {
         $country = $this->countryInForce();
@@ -85,7 +86,7 @@ final class StorefrontTax
      */
     public function of(string $country): array
     {
-        $setup = $this->tracksSetups() ? $this->ownSetup(payer: self::PAYER, country: strtoupper($country)) : null;
+        $setup = $this->tracksSetups() ? $this->ownSetup(payer: self::PAYER, country: StorefrontCountry::of($country)) : null;
 
         if ($setup === null) {
             return ['own' => false, 'type' => self::NO_TAX_TYPE, 'included' => false, 'rates' => [], 'shipping' => []];
@@ -133,12 +134,12 @@ final class StorefrontTax
             ->where('is_default', 1);
     }
 
-    /** @return list<string> the configured storefronts other than the default one: the countries whose rows are never the platform's */
+    /** @return list<string> the countries the platform has a storefront in, other than the default one's: the countries whose rows are never the platform's */
     public function storefrontCountries(): array
     {
         $resolver = StorefrontResolver::fromConfig();
 
-        return array_values(array_diff($resolver->configuredCountries(), [$resolver->defaultCountry()]));
+        return array_values(array_diff($resolver->countriesServed(), [$resolver->defaultCountry()]));
     }
 
     /**

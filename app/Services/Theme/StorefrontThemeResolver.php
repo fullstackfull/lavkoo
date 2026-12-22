@@ -289,7 +289,7 @@ final class StorefrontThemeResolver
     /** The storefront the request is served from. While storefronts are off the only storefront is the default one, whatever a payment callback bound the request to: the page caches key on it the same way. */
     private function requestStorefront(): string
     {
-        return StorefrontResolver::fromConfig()->isEnabled() ? StorefrontContext::current()->country : $this->defaultStorefront();
+        return StorefrontResolver::fromConfig()->isEnabled() ? StorefrontContext::current()->storefront : $this->defaultStorefront();
     }
 
     private function columnReady(): bool

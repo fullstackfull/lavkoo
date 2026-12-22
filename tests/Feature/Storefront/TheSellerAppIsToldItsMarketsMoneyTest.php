@@ -185,6 +185,17 @@ class TheSellerAppIsToldItsMarketsMoneyTest extends TestCase
         $this->assertSame('AED', $answer->json('currency_symbol'));
     }
 
+    /** `market` is what the app sends back to be served there, and `country_code` is what it reads a phone number and an address by. */
+    public function test_a_seller_in_a_second_shop_is_told_the_shop_and_the_country_it_stands_in(): void
+    {
+        $this->switchTheResolutionOn();
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+
+        $answer = $this->theConfig(market: 'XA');
+
+        $this->assertSame(['XA', 'SA', 'SAR'], [$answer->json('market'), $answer->json('country_code'), $answer->json('currency_code')]);
+    }
+
     /**
      * The decimals are the MARKET's and not the platform's, which is the figure this endpoint exists for: a Kuwaiti seller's app rounding a
      * dinar at two places loses a third of a fils on every amount it prints.

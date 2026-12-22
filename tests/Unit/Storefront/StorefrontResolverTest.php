@@ -259,6 +259,58 @@ class StorefrontResolverTest extends TestCase
         $this->assertSame('KW', $this->resolver(defaultCountry: 'kw')->defaultCountry());
     }
 
+    public function test_the_context_of_a_second_shop_carries_the_shop_and_the_country_it_stands_in(): void
+    {
+        $context = $this->resolver(countries: $this->withAnOutletInSaudiArabia())->context(headerChoice: 'xa');
+
+        $this->assertSame(['XA', 'SA', 'SAR'], [$context->storefront, $context->country, $context->currency]);
+        $this->assertSame('storefront:XA:x', $context->scopedCacheKey('x'), 'what is cached is the shop\'s');
+        $this->assertSame('XA', $this->resolver(countries: $this->withAnOutletInSaudiArabia())->resolve(path: '/sa-outlet/cart'));
+    }
+
+    public function test_the_context_of_a_countrys_own_shop_carries_one_code_twice(): void
+    {
+        $context = $this->resolver(countries: $this->withAnOutletInSaudiArabia())->context(path: '/sa/cart');
+
+        $this->assertSame(['SA', 'SA'], [$context->storefront, $context->country]);
+    }
+
+    /** A payment taken in a shop is finished there after the shop has closed, and after its entry is gone the shop is its own country, which nothing is filed under. */
+    public function test_a_second_shop_a_record_names_keeps_its_country_for_as_long_as_its_entry_stands(): void
+    {
+        $closed = $this->withAnOutletInSaudiArabia();
+        $closed['XA']['active'] = false;
+
+        $afterItClosed = $this->resolver(countries: $closed)->contextOfRecordedCountry(countryCode: 'XA');
+        $afterItsEntryWasDeleted = $this->resolver()->contextOfRecordedCountry(countryCode: 'XA');
+
+        $this->assertSame(['XA', 'SA'], [$afterItClosed->storefront, $afterItClosed->country]);
+        $this->assertSame(['XA', 'XA'], [$afterItsEntryWasDeleted->storefront, $afterItsEntryWasDeleted->country]);
+    }
+
+    public function test_a_second_shop_is_listed_as_a_shop_and_never_as_a_country(): void
+    {
+        $resolver = $this->resolver(countries: $this->withAnOutletInSaudiArabia());
+
+        $this->assertSame([...array_keys(self::COUNTRIES), 'XA'], $resolver->configuredCountries());
+        $this->assertSame(array_keys(self::COUNTRIES), $resolver->countriesServed());
+        $this->assertSame(['country' => 'XA', 'path' => 'sa-outlet', 'currency' => 'SAR', 'is_default' => false], $resolver->activeStorefronts()[6]);
+    }
+
+    /** The default storefront's money, wallet and tax setup are the platform's own, and a second shop has none of its own to be the platform's. */
+    public function test_a_second_shop_is_refused_as_the_default(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('is a second shop in a country');
+
+        $this->resolver(defaultCountry: 'XA', countries: $this->withAnOutletInSaudiArabia());
+    }
+
+    private function withAnOutletInSaudiArabia(): array
+    {
+        return self::COUNTRIES + ['XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']];
+    }
+
     private function withInactive(string $countryCode): array
     {
         $countries = self::COUNTRIES;

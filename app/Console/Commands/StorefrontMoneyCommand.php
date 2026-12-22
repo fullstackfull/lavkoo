@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\BusinessSetting;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Console\Command;
@@ -65,6 +66,8 @@ class StorefrontMoneyCommand extends Command
     {
         return match (true) {
             $country === $defaultCountry => "{$country} is the default storefront: its amounts are the platform's, set in the admin panel.",
+            StorefrontCountry::of($country) === $defaultCountry => "{$country} is a second shop in {$defaultCountry}, the country of the default storefront: its amounts are the platform's, set in the admin panel.",
+            StorefrontCountry::isASecondShop($country) && $this->isOfTheCountry($setting) => StorefrontCountry::refusalToFileUnder($country),
             $currencyCode === '' => "{$country} is not a configured storefront.",
             in_array($setting, StorefrontCurrency::AMOUNT_SETTINGS, true) && !in_array($setting, StorefrontCurrency::STOREFRONT_AMOUNTS, true) => "{$setting} is not set per storefront: the seller threshold is the Saudi sellers'.",
             !$this->isSettable($setting) => "{$setting} is not something a storefront can be given. Use " . implode(' or ', [...StorefrontCurrency::STOREFRONT_AMOUNTS, ...StorefrontCurrency::LOYALTY_SETTINGS]) . '.',
@@ -81,6 +84,12 @@ class StorefrontMoneyCommand extends Command
     private function isLoyalty(string $setting): bool
     {
         return in_array($setting, StorefrontCurrency::LOYALTY_SETTINGS, true);
+    }
+
+    /** A setting of the wallet or of the points, which a customer has once in a country and not once in each of its shops. */
+    private function isOfTheCountry(string $setting): bool
+    {
+        return $this->isLoyalty($setting) || in_array($setting, StorefrontCurrency::TOP_UP_LIMITS, true);
     }
 
     private function isSettable(string $setting): bool

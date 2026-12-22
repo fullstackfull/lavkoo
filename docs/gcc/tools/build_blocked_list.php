@@ -257,7 +257,8 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * entry has to go with it, and leaving a dead one in place is how a tool starts describing a world that is not there.
  */
 const READ_RATHER_THAN_MATCHED = [
-    'a:211' => ["a decision that is the owner's", "which is GCC-01's design decision and a migration across the whole schema"],
+    'a:211' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'b:404' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:234' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:302' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:52' => [

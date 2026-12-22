@@ -173,7 +173,7 @@ class ProductDestinationPermissionController extends Controller
     /** The countries this platform serves, which are the only destinations a permission may name. */
     private function destinations(): array
     {
-        return StorefrontResolver::fromConfig()->configuredCountries();
+        return StorefrontResolver::fromConfig()->countriesServed();
     }
 
     private function tableReady(): bool

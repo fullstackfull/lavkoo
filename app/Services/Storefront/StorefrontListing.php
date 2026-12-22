@@ -13,6 +13,9 @@ use App\Services\Theme\LocalisedSettings;
  * Each listed storefront also says which LANGUAGES it presents, which of them it writes in by default and which way that one reads (I1-16),
  * so an app can offer a market's own languages instead of the platform's and can keep a customer's language across a market switch where the
  * new market presents it. A market that names no list of its own is listed with the platform's languages, which is every market today.
+ *
+ * `country` is the storefront's own key, the one an app sends back in `X-Storefront`. A second shop in a country also says which country it `stands_in`, whose
+ * regions, phone numbers and wallet its customers use; a country's own shop has nothing to add, so its row keeps its shape.
  */
 final class StorefrontListing
 {
@@ -48,7 +51,8 @@ final class StorefrontListing
             fn (array $storefront): array => $storefront
                 + ['sellable' => $this->sellingGate->maySell(country: $storefront['country'], currencyCode: $storefront['currency'])]
                 + $this->languagesOf(country: $storefront['country'])
-                + $this->lifecycleOf(country: $storefront['country']),
+                + $this->lifecycleOf(country: $storefront['country'])
+                + (StorefrontCountry::isASecondShop($storefront['country']) ? ['stands_in' => StorefrontCountry::of($storefront['country'])] : []),
             $this->resolver->activeStorefronts(),
         );
     }

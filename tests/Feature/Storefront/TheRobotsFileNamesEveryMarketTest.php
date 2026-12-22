@@ -61,6 +61,25 @@ final class TheRobotsFileNamesEveryMarketTest extends TestCase
         }
     }
 
+    /** A sitemap is a file at the web root and no page of a market, so its address is the same one when the panel is open under a market's path. */
+    public function test_a_sitemap_is_advertised_at_the_web_root_when_the_file_is_written_under_a_markets_path(): void
+    {
+        $this->serveMarketsUnderTheirPaths();
+
+        $written = null;
+        app(ServeStorefrontPathPrefix::class)->handle(
+            Request::create('https://lavkoo.test/kw/admin/seo-settings/sitemap'),
+            function () use (&$written) {
+                $written = $this->linesOf($this->compose(self::OPERATORS_FILE, self::PUBLISHED));
+
+                return response('served');
+            },
+        );
+
+        $advertised = array_values(array_filter($written, static fn (string $line): bool => str_starts_with($line, 'Sitemap:')));
+        $this->assertSame(array_map(static fn (string $file): string => "Sitemap: https://lavkoo.test/{$file}", self::PUBLISHED), $advertised);
+    }
+
     public function test_a_stale_sitemap_line_is_replaced_rather_than_added_to(): void
     {
         $stale = "User-agent: *\nDisallow: /login/admin/\nSitemap: http://127.0.0.1:8000/sitemap.xml\n";

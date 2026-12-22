@@ -135,7 +135,7 @@ final class StorefrontMarketRows
             return null;
         }
 
-        $market = strtoupper(trim((string) ($country ?? StorefrontContext::current()->country)));
+        $market = strtoupper(trim((string) ($country ?? StorefrontContext::current()->storefront)));
 
         return $market === '' ? null : $market;
     }

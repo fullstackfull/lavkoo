@@ -139,6 +139,6 @@ final class OdooConnections
 
         // A company registered for a country this platform has no storefront configured for keeps the platform's own books: it is a
         // configuration this installation has not finished, and guessing a currency for it would put a figure in the wrong money.
-        return in_array($country, $resolver->configuredCountries(), true) ? strtoupper($resolver->currencyOf($country)) : $configured;
+        return in_array($country, $resolver->countriesServed(), true) ? strtoupper($resolver->currencyOf($country)) : $configured;
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services\Marketing;
 use App\Models\ShippingAddress;
 use App\Services\Address\AddressCountry;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
@@ -42,9 +43,9 @@ final class MarketingMarket
     }
 
     /**
-     * The market of the shop a message or an answer is about: the country that shop stands in.
+     * The market of the shop a message or an answer is about: that shop's own key, because a yes to one shop is no yes to another of its country.
      *
-     * Null, an empty value and one that names none of the six markets name no shop.
+     * Null, an empty value and one that names no market name no shop.
      */
     public static function ofTheShop(?string $country, ?int $customerId = null, bool $isGuest = false): string
     {
@@ -54,7 +55,7 @@ final class MarketingMarket
             return self::homeMarket();
         }
 
-        $market = (string) $storefronts->contextOfRecordedCountry(countryCode: $country)?->country;
+        $market = (string) $storefronts->contextOfRecordedCountry(countryCode: $country)?->storefront;
 
         return MarketingConsent::isMarket($market) ? $market : self::forCustomer(customerId: $customerId, isGuest: $isGuest);
     }
@@ -62,7 +63,7 @@ final class MarketingMarket
     /** The market of the shop this request is served from: where a form is filled in, a box is ticked or an account is opened. */
     public static function ofTheShopBeingServed(?int $customerId = null): string
     {
-        return self::ofTheShop(country: StorefrontCatalog::country(), customerId: $customerId);
+        return self::ofTheShop(country: StorefrontCatalog::storefront(), customerId: $customerId);
     }
 
     /**
@@ -72,7 +73,11 @@ final class MarketingMarket
      */
     public static function ofEveryShop(): array
     {
-        return StorefrontResolver::fromConfig()->isEnabled() ? MarketingConsent::MARKETS : [self::homeMarket()];
+        $storefronts = StorefrontResolver::fromConfig();
+
+        return $storefronts->isEnabled()
+            ? [...MarketingConsent::MARKETS, ...array_filter($storefronts->configuredCountries(), StorefrontCountry::isASecondShop(...))]
+            : [self::homeMarket()];
     }
 
     /** The market of a customer's newest address, or the home market when they have none that names a market. */

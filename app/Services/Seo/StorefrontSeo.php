@@ -4,12 +4,17 @@ namespace App\Services\Seo;
 
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontSellingGate;
 use App\Services\Storefront\StorefrontUrl;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\URL;
 
 /**
  * What a search engine is told about one page of one storefront (B-17, B-03).
@@ -35,6 +40,12 @@ final class StorefrontSeo
     /** What an offer was published with before a storefront could have money of its own, and still is wherever the platform's own settings stand. */
     private const PLATFORM_OFFER_DECIMALS = 2;
 
+    /** The words of a query that say nothing about the page: which market and language it is read in, and where the reader came from. */
+    private const NOT_PART_OF_THE_PAGE = [
+        'storefront', 'language', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+        'gclid', 'gbraid', 'wbraid', 'msclkid', 'ttclid', 'fbclid',
+    ];
+
     public function __construct(
         private readonly StorefrontUrl $urls,
         private readonly StorefrontCurrency $currency,
@@ -50,6 +61,45 @@ final class StorefrontSeo
     }
 
     /**
+     * The canonical address of a page served under a market's path, or null for a page asked for at a bare address, whose head says what
+     * it has always said.
+     *
+     * Under a path the page is one of several at the same route, so it says which address is its own: `/kw/contacts` is Kuwait's page and
+     * no copy of the Saudi one, and `/sa/contacts` is the page at `/contacts`. The query stays, because the category, the brand and the
+     * second page of a list are in it.
+     *
+     * An address an operator typed for the page is its canonical here as at the bare address, in the market the page is served in. The
+     * fallback row's is the exception: it is the home page's, and every page without a row of its own is handed it.
+     *
+     * @param Model|null $pageMeta the row an operator wrote for this page's head, when there is one
+     */
+    public function canonicalOfAMarketPage(Request $request, ?Model $pageMeta = null): ?string
+    {
+        $servedIn = $request->attributes->get(StorefrontPathPrefix::SERVED_COUNTRY);
+
+        if (!is_string($servedIn)) {
+            return null;
+        }
+
+        $isAnotherPagesRow = $pageMeta?->page_name === StorefrontPageMeta::FALLBACK_PAGE && !$request->routeIs('home');
+        $typed = $isAnotherPagesRow ? null : $pageMeta?->canonicals_url;
+
+        return $this->canonical(url: $typed ?: URL::current() . $this->queryOfThePage($request), country: $servedIn);
+    }
+
+    /**
+     * What was ASKED after the question mark, without the words that are not the page's. Read from the address itself: a list page adds words
+     * of its own to the request while it is being built, and an address nobody asked for is no page's address.
+     */
+    private function queryOfThePage(Request $request): string
+    {
+        parse_str((string) $request->getQueryString(), $asked);
+        $query = Arr::query(Arr::except($asked, self::NOT_PART_OF_THE_PAGE));
+
+        return $query === '' ? '' : '?' . $query;
+    }
+
+    /**
      * The same page in every storefront that carries it and every published language.
      *
      * $carriedBy is the caller's answer to *which markets carry this page*, never *which markets may be indexed*: a market whose
@@ -60,6 +110,9 @@ final class StorefrontSeo
      *
      * One market carrying the page keeps the language-only alternates the page carries today, down to the key and the query string,
      * at that market's own address: the bare address for the default storefront and while the markets are switched off.
+     *
+     * The region of a tag is the COUNTRY a market stands in, because that is what a crawler reads there and a second shop's own code is no
+     * region. Two shops of one country cannot both be its page, so the country's own shop keeps the tag.
      *
      * @param list<string> $languageCodes
      * @param list<string> $carriedBy the markets whose catalogue holds this page
@@ -89,9 +142,9 @@ final class StorefrontSeo
             foreach ($languages as $language) {
                 // One rule for what a valid hreflang is, the one the sitemap markup already applies, so the page head and the sitemap
                 // cannot disagree and a language code the store was given cannot produce a tag a crawler rejects.
-                $tag = $this->hreflang->languageCode($language . '-' . $country);
+                $tag = $this->hreflang->languageCode($language . '-' . StorefrontCountry::of($country));
 
-                if ($tag !== null) {
+                if ($tag !== null && !(isset($alternates[$tag]) && StorefrontCountry::isASecondShop($country))) {
                     $alternates[$tag] = $this->withLanguage(url: $address, language: $language);
                 }
             }
@@ -162,7 +215,7 @@ final class StorefrontSeo
             return true;
         }
 
-        $code = strtoupper(trim((string) ($country ?? StorefrontContext::current()->country)));
+        $code = strtoupper(trim((string) ($country ?? StorefrontContext::current()->storefront)));
 
         foreach ($resolver->activeStorefronts() as $storefront) {
             if ($storefront['country'] === $code) {

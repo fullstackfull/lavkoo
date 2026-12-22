@@ -4,6 +4,7 @@ namespace App\Services\Seo;
 
 use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
+use App\Services\Storefront\StorefrontUrl;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\File;
 
@@ -99,8 +100,9 @@ final class StorefrontRobotsFile
             }
         }
 
+        // A published sitemap is a file at the web root and no page, so its address carries no market, whatever address the panel is open at.
         foreach ($sitemapFileNames as $fileName) {
-            $generated[] = 'Sitemap: ' . url('/' . ltrim($fileName, '/'));
+            $generated[] = 'Sitemap: ' . app(StorefrontUrl::class)->root() . '/' . ltrim($fileName, '/');
         }
 
         $kept = rtrim(implode("\n", $operators));

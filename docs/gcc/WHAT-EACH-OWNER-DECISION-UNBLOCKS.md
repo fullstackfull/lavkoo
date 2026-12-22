@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**81 criteria hang off a decision: 73 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 46 questions, and every one of those is in the register today.**
+**79 criteria hang off a decision: 71 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 44 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -38,9 +38,9 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 2 |
 | 1 | Whose money is a rider's cash-in-hand figure | 1 |
-| 2 | Does a storefront need an identity distinct from its country | 1 |
+| 2 | Does a storefront need an identity distinct from its country | 0 |
 | 2 | The canonical phone column, or a suffix scan | 1 |
-| 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 1 |
+| 2 | The chosen canonical URL form, and whether the Saudi root stays at `/` | 0 |
 | 2 | PERM-05: the per-guest secret on every guest route | 0 |
 | 2 | The shape of an invoice number, and the moment it is issued | 1 |
 | 2 | One role plus a set of countries, or a role per country and company | 3 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **81** |
+| | **total** | **79** |
 
 ## Criteria this page maps to no question — 0
 
@@ -226,23 +226,11 @@ Register section 1.
 
 - `i:140` — Amounts shown in a push
 
-## Does a storefront need an identity distinct from its country — 1
-
-Register section 2.
-
-- `a:211` — A Storefront has an identity distinct from its Country
-
 ## The canonical phone column, or a suffix scan — 1
 
 Register section 2.
 
 - `a:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service pa ...
-
-## The chosen canonical URL form, and whether the Saudi root stays at `/` — 1
-
-Register section 2.
-
-- `b:404` — Old Saudi URLs resolve to the chosen canonical form (301 or stay) with redirect rules per storefront
 
 ## The shape of an invoice number, and the moment it is issued — 1
 

@@ -104,7 +104,7 @@ themselves — which are authoritative, as the closing section of this file says
 |---|---|
 | **E** — the admin-cancelled wallet refund, one points rule, points per line, one credit helper | every one of them `OWNER-RESERVED` or an owner decision (E 306 names E04-F10; E 327, E 328, E 370, E 372 are recorded OWNER-RESERVED; E 325 and E 412 are **built and dormant**, waiting on LF-1 and on the policy) |
 | **D** — BNPL has no code on any branch | round 15 wrote the platform half; what is left of D 143 is `Convert::default()`, which is **open financial decision 1** |
-| **A** — a storefront identity distinct from its country | A 209 is `ARCHITECTURAL, reserved`: a `storefronts` table and a new key across a dozen tables, which cannot be built dormant because the point of it is that the key changes. Nothing is blocked by it while each market is one storefront per country |
+| **A** — a storefront identity distinct from its country | A 209 is `ARCHITECTURAL, reserved`: a `storefronts` table and a new key across a dozen tables, which cannot be built dormant because the point of it is that the key changes. Nothing is blocked by it while each market is one storefront per country **Built on 2026-12-22, additively and dormant** |
 | **F** — a publish in AE not clearing SA's cached theme | the cache half closed in PR 112; the wake half is the **documented-global branch of I1-05**, pinned by `BeaconsThatWakeEveryMarketTest` |
 | **B** — auction-module products belonging to one country | `Modules/Auction` is in **no tree of this repository** (`git log --all -- Modules/Auction` is empty), so there is no product, model or query to scope |
 

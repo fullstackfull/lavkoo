@@ -2,6 +2,7 @@
     "prefix_length": 60,
     "references": {
         "docs/gcc/DECISIONS.md": {
+            "a:211": "A Storefront has an identity distinct from its Country (The ",
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "a:576": "A second account for the same canonical number is refused in",
@@ -386,6 +387,7 @@
             "m:949": "A feature is classified BEFORE it is designed (The order hel"
         },
         "docs/gcc/tracker/axis-a-six-country-base-and-customer-identity.md": {
+            "a:211": "A Storefront has an identity distinct from its Country (The ",
             "a:232": "Cart rows derive their market from the product and show only",
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
@@ -397,7 +399,8 @@
             "m:905": "Queued jobs, mail, push, scheduled commands and search reind"
         },
         "docs/gcc/tracker/axis-b-catalogue-and-products.md": {
-            "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and"
+            "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
+            "b:404": "Old Saudi URLs resolve to the chosen canonical form (301 or "
         },
         "docs/gcc/tracker/axis-c-inventory-and-fulfillment.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",

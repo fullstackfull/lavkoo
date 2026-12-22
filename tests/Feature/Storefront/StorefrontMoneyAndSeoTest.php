@@ -689,6 +689,37 @@ class StorefrontMoneyAndSeoTest extends TestCase
     }
 
     /**
+     * The region of a tag is a COUNTRY, and a second shop's code is none, so its page is filed under the country it stands in. Two addresses under one tag would
+     * contradict each other: the country's own shop keeps it, whichever of the two the configuration names first.
+     */
+    #[DataProvider('ordersOfTheTwoSaudiShops')]
+    public function test_a_second_shop_in_a_country_leaves_the_countrys_tag_to_its_own_shop(array $shops): void
+    {
+        $this->openSixMarkets();
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+
+        $alternatesIn = fn (array $carriedBy): array => $this->inStorefront('XA', fn (): array => app(StorefrontSeo::class)->alternates(
+            url: route('home'),
+            languageCodes: ['en', 'ar'],
+            carriedBy: $carriedBy,
+        ));
+
+        $this->assertEqualsCanonicalizing([
+            'en-SA' => 'https://lavkoo.test/?language=en',
+            'ar-SA' => 'https://lavkoo.test/?language=ar',
+            'en-KW' => 'https://lavkoo.test/kw?language=en',
+            'ar-KW' => 'https://lavkoo.test/kw?language=ar',
+        ], $alternatesIn([...$shops, 'KW']));
+        $this->assertSame('https://lavkoo.test/sa-outlet?language=en', $alternatesIn(['XA', 'KW'])['en-SA'], 'and a page the Saudi shop does not have is the outlet\'s');
+    }
+
+    /** @return array<string, array{0: list<string>}> */
+    public static function ordersOfTheTwoSaudiShops(): array
+    {
+        return ['its own shop first' => [['SA', 'XA']], 'the second shop first' => [['XA', 'SA']]];
+    }
+
+    /**
      * Which markets may be indexed and which markets carry a page are two different questions, and a product page must answer the
      * second. Every product belongs to one country, so the Saudi storefront serves no page at all for a Kuwaiti product — its own
      * controller takes the not-found branch — and an `en-SA` alternate, or an `x-default` built from one, would point a crawler at a
@@ -783,6 +814,29 @@ class StorefrontMoneyAndSeoTest extends TestCase
 
         $this->assertSame($url, app(StorefrontUrl::class)->of(url: $url, country: 'KW'));
         $this->assertSame($url, app(StorefrontUrl::class)->of(url: $url, country: 'ZZ'), 'a country this installation does not serve, for comparison');
+    }
+
+    /**
+     * An address may name its market already: the page of a market asked for its own address, or a canonical an operator typed. It is left as it is and the
+     * segment is never put on twice. One market is taken off for another only where pages are served under their markets' paths: anywhere else the first word
+     * of an address names no market.
+     */
+    public function test_an_address_that_already_names_its_market_is_left_as_it_is(): void
+    {
+        $this->openSixMarkets();
+        $urls = app(StorefrontUrl::class);
+        $ofKuwait = ['https://lavkoo.test/kw', 'https://lavkoo.test/kw/', 'https://lavkoo.test/kw?page=2', 'https://lavkoo.test/kw/brands?page=2'];
+
+        foreach ([false, true] as $pathsAreServed) {
+            config(['gcc.storefronts.paths.enabled' => $pathsAreServed]);
+            $this->assertSame($ofKuwait, array_map(static fn (string $url): string => $urls->of(url: $url, country: 'KW'), $ofKuwait));
+        }
+        $this->assertSame('https://lavkoo.test/ae/brands', $urls->of(url: 'https://lavkoo.test/KW/brands', country: 'AE'), 'a path is read whatever case it was typed in');
+        $this->assertSame('https://lavkoo.test/brands', $urls->of(url: 'https://lavkoo.test/kw/brands', country: 'SA'));
+
+        config(['gcc.storefronts.paths.enabled' => false]);
+
+        $this->assertSame('https://lavkoo.test/kw/brands', $urls->of(url: 'https://lavkoo.test/kw/brands', country: 'SA'));
     }
 
     /** One implementation of the offer, read by the page's structured data and by the app, so neither can state a price the other does not. */

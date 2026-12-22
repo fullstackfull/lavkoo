@@ -11,6 +11,7 @@ use App\Services\AuditLogger;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
 use App\Services\Staff\AdminStepUp;
 use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontMarketRows;
 use ArrayAccess;
@@ -262,7 +263,8 @@ final class RefundApproval
     }
 
     /**
-     * The market of the order, by the rule its screens read it by: an order that names none is the default storefront's.
+     * The country of the shop the order was placed in, which decides who may approve: an order that names none is the default storefront's, as its
+     * screens read it.
      *
      * @param array<string, mixed>|ArrayAccess<string, mixed>|null $order
      */
@@ -272,7 +274,7 @@ final class RefundApproval
             return null;
         }
 
-        $market = strtoupper(trim((string) ($order[OrderStorefrontSnapshot::COLUMN] ?? '')));
+        $market = StorefrontCountry::of((string) ($order[OrderStorefrontSnapshot::COLUMN] ?? ''));
 
         return $market === '' ? $this->markets->defaultCountry() : $market;
     }

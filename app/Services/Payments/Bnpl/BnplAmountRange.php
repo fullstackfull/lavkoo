@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments\Bnpl;
 
+use App\Services\Storefront\StorefrontCountry;
 use Brick\Math\BigDecimal;
 use Illuminate\Container\Attributes\Singleton;
 
@@ -79,7 +80,7 @@ final class BnplAmountRange
     private function limitsFor(string $gateway, string $country, string $currency): array|string
     {
         $ranges = (array) config('gcc.payments.bnpl.amount_ranges', []);
-        $market = $ranges[strtolower($gateway)][strtoupper($country)] ?? null;
+        $market = $ranges[strtolower($gateway)][StorefrontCountry::of($country)] ?? null;
         if (!is_array($market) || $market === []) {
             return self::NO_RANGE;
         }

@@ -171,7 +171,7 @@ class LocalisedSettings
      */
     public static function localeOfferedToVisitor(string $requested): ?string
     {
-        $market = StorefrontCatalog::country();
+        $market = StorefrontCatalog::storefront();
 
         if (MarketLanguage::listOf($market) === []) {
             return null;

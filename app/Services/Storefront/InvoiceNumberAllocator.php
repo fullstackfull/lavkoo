@@ -26,7 +26,8 @@ use Throwable;
  *
  * Available tokens of the format, each replaced once: `{series}` the company's series key, `{number}` the number, `{number:N}` the number
  * padded with zeros to N digits, `{year}` the four-digit year the order was placed in (its `created_at`, not today), `{country}` the
- * market the order was sold in where the order carries one.
+ * country the order was sold in where the order carries a market. The country and not the shop, because the series is the company's and a
+ * company has one in its country: two shops there number their invoices in one sequence, and the sequence reads the same whichever sold.
  */
 final class InvoiceNumberAllocator
 {
@@ -238,7 +239,7 @@ final class InvoiceNumberAllocator
 
         $text = str_replace(
             ['{series}', '{number}', '{year}', '{country}'],
-            [$series, (string) $number, $year, is_string($country) ? strtoupper($country) : ''],
+            [$series, (string) $number, $year, is_string($country) ? StorefrontCountry::of($country) : ''],
             $text,
         );
 

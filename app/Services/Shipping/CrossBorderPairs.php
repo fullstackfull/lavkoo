@@ -117,12 +117,12 @@ final class CrossBorderPairs
         return $rows->get()->all();
     }
 
-    /** The code of a market this platform serves, or a refusal. */
+    /** The code of a country this platform has a storefront in, or a refusal: a pair is recorded between countries, for every shop of its source. */
     private function marketNamed(string $value): string
     {
         $code = DestinationCountryCode::of($value);
 
-        if ($code === null || !in_array($code, StorefrontResolver::fromConfig()->configuredCountries(), true)) {
+        if ($code === null || !in_array($code, StorefrontResolver::fromConfig()->countriesServed(), true)) {
             throw new PairNotRecorded('this platform has no storefront for ' . trim($value));
         }
 

@@ -247,6 +247,19 @@ class StaffShippingRoutesTest extends TestCase
         $this->assertNull($scope->whyItMayNotCreateAShippingRow(), 'as is being unrestricted');
     }
 
+    /** Two shops of one country are one country: whoever works for it is still somebody with ONE country, and what they make belongs to its own shop. */
+    public function test_an_employee_of_a_country_with_two_shops_creates_for_its_own_shop(): void
+    {
+        config(['gcc.storefronts.countries.XB' => ['path' => 'kw-outlet', 'currency' => 'KWD', 'active' => true, 'country' => 'KW']]);
+        $this->boundStaffHolding('KW');
+        $scope = app(StaffCountryScope::class);
+
+        $this->assertSame(['KW', 'XB'], $scope->boundCountries());
+        $this->assertNull($scope->whyItMayNotCreateAShippingRow());
+        $this->assertSame('KW', $scope->countryOfNewShippingRow());
+        $this->assertSame('KW', $scope->countryOfImportedRows(countriesAreTracked: true));
+    }
+
     /**
      * The LISTING half of the criterion, and the half a refusal alone does not give: a screen that shows a restricted employee the rows it
      * will not let them touch is a screen that invites the refusal.

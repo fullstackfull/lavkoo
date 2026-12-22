@@ -99,7 +99,7 @@ production data, or a legal review — not on effort here.
 
 | criterion | tracker line | what blocks it |
 |---|---|---|
-| A Storefront has an identity distinct from its Country | `axis-a-six-country-base-and-customer-identity.md`:209 | GCC-01's design decision: storefront identity needs a new key across the whole schema |
+| A Storefront has an identity distinct from its Country | `axis-a-six-country-base-and-customer-identity.md`:209 | GCC-01's design decision: storefront identity needs a new key across the whole schema Built on 2026-12-22 without a new key |
 | Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope -- FOUR of the six do, and what is left is exactly th | `axis-a-six-country-base-and-customer-identity.md`:232 | giving either a column is GCC-17's decision -- who owns a promotion's market |
 | Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order | `axis-a-six-country-base-and-customer-identity.md`:300 | built, all four surfaces, and decided on 2026-12-22 (DECISIONS.md, `a:302`) |
 | A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other | `axis-a-six-country-base-and-customer-identity.md`:574 | the canonical column needs the owner's open decision and a migration over live data |

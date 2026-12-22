@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Carbon;
 
@@ -61,8 +62,9 @@ final class GatewayCapabilityRegistry
     public const METHOD_NOT_CONFIRMED = 'this_method_is_not_one_the_entry_confirms';
 
     /**
-     * The six GCC markets, written here rather than read from `gcc.storefronts.countries` because this is called WHILE that file is being
-     * loaded and the configuration does not exist yet.
+     * The six GCC COUNTRIES, written here rather than read from `gcc.storefronts.countries` because this is called WHILE that file is being
+     * loaded and the configuration does not exist yet. A provider confirms a merchant account for a country, so a second shop in one of them
+     * has no cell of its own here: {@see entryFor()} reads its country's.
      */
     public const MARKETS = ['SA', 'AE', 'KW', 'QA', 'BH', 'OM'];
 
@@ -216,7 +218,7 @@ final class GatewayCapabilityRegistry
     /** @return array<string, mixed>|null */
     private function entryFor(string $gateway, string $country): ?array
     {
-        $entry = config('gcc.payments.capabilities.gateways.' . $gateway . '.' . strtoupper(trim($country)));
+        $entry = config('gcc.payments.capabilities.gateways.' . $gateway . '.' . StorefrontCountry::of($country));
 
         return is_array($entry) ? $entry : null;
     }

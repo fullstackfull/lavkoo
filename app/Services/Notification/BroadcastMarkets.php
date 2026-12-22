@@ -300,7 +300,7 @@ final class BroadcastMarkets
             return $query;
         }
 
-        $market = strtoupper(trim(StorefrontContext::current()->country));
+        $market = strtoupper(trim(StorefrontContext::current()->storefront));
 
         return $this->onlyReachingAnyOf(query: $query, markets: [$market]);
     }

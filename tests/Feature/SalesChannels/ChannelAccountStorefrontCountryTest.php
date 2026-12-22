@@ -178,6 +178,30 @@ class ChannelAccountStorefrontCountryTest extends TestCase
         );
     }
 
+    /** A marketplace is a COUNTRY's, and every shop that stands in that country may be the one its account sells for (a:211). */
+    public function test_an_account_of_a_countrys_marketplace_may_declare_a_second_shop_there(): void
+    {
+        $this->storefrontsAreOn();
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+        $saudi = [
+            'noon' => ['country_code' => 'sa'],
+            'trendyol' => ['storefront_code' => 'SA', 'integration_name' => 'PharmacyHub'],
+            'amazon' => ['region' => 'eu', 'marketplace_ids' => [self::AMAZON_SAUDI_MARKETPLACE]],
+        ];
+
+        foreach ($saudi as $channel => $settings) {
+            $this->assertSame('', $this->refusalFor($channel, $settings + [ChannelSettings::MARKET => 'XA']), $channel);
+            $this->assertSame('XA', ChannelSettings::validate($channel, $settings + [ChannelSettings::MARKET => 'XA'])[ChannelSettings::MARKET], $channel . ' keeps the shop, not its country');
+        }
+        $this->assertSame('XA', app(ChannelAccountCountry::class)->of($this->amazonAccountWith($saudi['amazon'] + [ChannelSettings::MARKET => 'XA'])), 'and it is that shop\'s catalogue it sells');
+
+        $this->assertStringContainsString(
+            'sells in AE, so it cannot declare the XA storefront',
+            $this->refusalFor('noon', ['country_code' => 'ae', ChannelSettings::MARKET => 'XA']),
+            'a marketplace of another country is refused to the second shop as it is to the first',
+        );
+    }
+
     /** An empty Trendyol storefront code is not silence: Trendyol's own setting means the Turkish marketplace, which has no storefront here. */
     public function test_a_trendyol_account_of_the_turkish_marketplace_declares_no_gulf_storefront(): void
     {

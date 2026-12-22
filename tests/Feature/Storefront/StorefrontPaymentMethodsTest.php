@@ -177,6 +177,18 @@ class StorefrontPaymentMethodsTest extends TestCase
         $this->assertSame(self::ON, $this->settingIn('SA', StorefrontPaymentMethods::CASH_ON_DELIVERY));
     }
 
+    /** What a country switches off is off in every shop of that country, and a second shop there switches off more for itself and never less. */
+    public function test_a_second_shop_in_a_country_adds_to_what_the_country_switched_off(): void
+    {
+        config(['gcc.storefronts.countries.XB' => ['path' => 'kw-outlet', 'currency' => 'KWD', 'active' => true, 'country' => 'KW']]);
+        $this->switchOff(['KW' => [StorefrontPaymentMethods::CASH_ON_DELIVERY], 'XB' => [StorefrontPaymentMethods::OFFLINE_PAYMENT]]);
+
+        $this->assertSame(self::OFF, $this->settingIn('XB', StorefrontPaymentMethods::CASH_ON_DELIVERY));
+        $this->assertSame(self::OFF, $this->settingIn('XB', StorefrontPaymentMethods::OFFLINE_PAYMENT));
+        $this->assertSame(self::ON, $this->settingIn('XB', StorefrontPaymentMethods::DIGITAL_PAYMENT));
+        $this->assertSame(self::ON, $this->settingIn('KW', StorefrontPaymentMethods::OFFLINE_PAYMENT), 'and the country\'s own shop keeps what its second shop gave up');
+    }
+
     public function test_a_lower_case_country_and_a_single_name_are_understood(): void
     {
         $this->switchOff(['kw' => StorefrontPaymentMethods::OFFLINE_PAYMENT]);

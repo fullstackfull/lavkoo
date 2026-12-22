@@ -4,6 +4,7 @@ namespace App\Services\Marketplace;
 
 use App\Models\PaymentRoutingRule;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -146,8 +147,8 @@ class PaymentRoutingService
      * The same list, judged for a STOREFRONT rather than for an order (J-09.4).
      *
      * This sits between `resolve()` and `resolveWithoutAnOrder()`, and the difference is what is known. The config answer of a market
-     * knows its COUNTRY -- the app says which storefront it is asking for -- so a rule bound to a country can be judged there, which is
-     * exactly what `resolveWithoutAnOrder()` had to skip. What is still unknown is the AMOUNT: there is no cart yet, so a rule bound to an
+     * knows its COUNTRY -- the app says which storefront it is asking for, and that storefront stands in one -- so a rule bound to a country
+     * can be judged there, which is exactly what `resolveWithoutAnOrder()` had to skip. What is still unknown is the AMOUNT: there is no cart yet, so a rule bound to an
      * amount band might or might not apply to the order the customer goes on to place, and hiding a method on that maybe would hide a
      * method the customer is entitled to. Such a rule is left alone here too.
      *
@@ -157,20 +158,22 @@ class PaymentRoutingService
      * @param array<int, string> $availableGateways
      * @return array<int, string>
      */
-    public function resolveForStorefront(array $availableGateways, string $country): array
+    public function resolveForStorefront(array $availableGateways, string $storefront): array
     {
         $available = array_values(array_unique($availableGateways));
         if ($available === [] || !Schema::hasTable('payment_routing_rules')) {
             return $available;
         }
 
+        $country = StorefrontCountry::of($storefront);
         $hidden = [];
         foreach ($this->activeRules() as $rule) {
             $boundToAnAmount = $rule->min_amount !== null || $rule->max_amount !== null;
 
             // The storefront is the one being asked about, which is the whole input this method has, so a
-            // rule bound to a storefront is judged here as well as one bound to a destination.
-            if ($rule->action === PaymentRoutingRule::ACTION_HIDE && !$boundToAnAmount && $rule->storefrontMatches($country) && $rule->countryMatches($country) && in_array($rule->gateway_code, $available, true)) {
+            // rule bound to a storefront is judged here as well as one bound to a destination -- which is
+            // the country that storefront stands in, and not its own code.
+            if ($rule->action === PaymentRoutingRule::ACTION_HIDE && !$boundToAnAmount && $rule->storefrontMatches($storefront) && $rule->countryMatches($country) && in_array($rule->gateway_code, $available, true)) {
                 $hidden[$rule->gateway_code] = true;
             }
         }
@@ -183,14 +186,14 @@ class PaymentRoutingService
      *
      * @return \Illuminate\Support\Collection
      */
-    public function applyToModelsForStorefront($models, string $country, string $codeAttribute = 'key_name')
+    public function applyToModelsForStorefront($models, string $storefront, string $codeAttribute = 'key_name')
     {
         $models = collect($models);
         if ($models->isEmpty()) {
             return $models;
         }
 
-        $kept = $this->resolveForStorefront($models->pluck($codeAttribute)->filter()->values()->all(), $country);
+        $kept = $this->resolveForStorefront($models->pluck($codeAttribute)->filter()->values()->all(), $storefront);
         $byCode = $models->keyBy($codeAttribute);
 
         return collect($kept)->map(fn ($code) => $byCode->get($code))->filter()->values();
@@ -227,7 +230,7 @@ class PaymentRoutingService
      */
     private function storefrontBeingServed(): ?string
     {
-        return StorefrontCatalog::country();
+        return StorefrontCatalog::storefront();
     }
 
     /** The active rules in the order they are judged. */

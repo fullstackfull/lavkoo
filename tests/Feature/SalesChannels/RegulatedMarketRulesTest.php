@@ -6,6 +6,7 @@ use App\Models\ChannelListingDraft;
 use App\Models\SalesChannelAccount;
 use App\Services\SalesChannels\Listings\ListingDraftService;
 use App\Services\SalesChannels\Listings\RegulatedProductGate;
+use App\Services\SalesChannels\Support\ChannelSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\BuildsSalesChannelSchema;
@@ -141,6 +142,45 @@ class RegulatedMarketRulesTest extends TestCase
         foreach ([null, 'KW', 'SA'] as $market) {
             $this->assertSame(RegulatedProductGate::MODE_STRICT, app(RegulatedProductGate::class)->modeFor('noon', $market), (string) $market);
         }
+    }
+
+    /** A regulator decides for a COUNTRY, so an account of a second shop there is held to every rule of it (a:211). */
+    public function test_an_account_of_a_second_shop_is_held_to_the_rules_of_its_country(): void
+    {
+        $outlet = $this->accountOfASecondSaudiShop();
+        $this->globalRules(mode: 'off');
+        $this->marketRules('SA', ['mode' => 'strict', 'name_patterns' => ['Vitamin']]);
+
+        $this->assertSame('XA', app(RegulatedProductGate::class)->marketOf($this->draftFor($outlet)), 'the account sells the second shop\'s catalogue');
+        $this->assertSame(RegulatedProductGate::NEEDS_CLEARANCE, $this->refusalFor($outlet), 'and Saudi Arabia says what it may list');
+        $this->assertTrue(app(RegulatedProductGate::class)->needsClearance($this->product, 'noon', 'XA'), 'which the screen is told before the attempt');
+        $this->assertNull($this->refusalFor($this->kuwaiti), 'while Kuwait closed nothing');
+    }
+
+    /** What is written under the shop's own key ADDS to the country's rules: it may close more, and it opens nothing the country closed. */
+    public function test_a_second_shops_own_rules_add_to_its_countrys_and_open_nothing_it_closed(): void
+    {
+        $outlet = $this->accountOfASecondSaudiShop();
+        $this->globalRules(mode: 'off');
+        $this->marketRules('SA', ['mode' => 'strict', 'name_patterns' => ['Vitamin']]);
+        $this->marketRules('XA', ['mode' => 'off', 'channels' => ['noon' => ['mode' => 'off']]]);
+
+        $this->assertSame(RegulatedProductGate::NEEDS_CLEARANCE, $this->refusalFor($outlet), 'the shop cannot switch its country\'s regulator off');
+
+        $this->marketRules('SA', ['mode' => 'off']);
+        $this->marketRules('XA', ['mode' => 'strict', 'name_patterns' => ['Vitamin']]);
+
+        $this->assertSame(RegulatedProductGate::NEEDS_CLEARANCE, $this->refusalFor($outlet), 'and may close what its country leaves open');
+        $this->assertNull($this->refusalFor($this->saudi), 'for itself alone');
+    }
+
+    private function accountOfASecondSaudiShop(): SalesChannelAccount
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+        $account = $this->noonAccount(partnerCode: 'partner-xa');
+        $account->forceFill(['settings' => ChannelSettings::validate('noon', ['warehouse_code' => 'WH-1', 'country_code' => 'sa', ChannelSettings::MARKET => 'XA'])])->save();
+
+        return $account->fresh();
     }
 
     /** A noon account of one country, which is how noon says which country an account sells in. */

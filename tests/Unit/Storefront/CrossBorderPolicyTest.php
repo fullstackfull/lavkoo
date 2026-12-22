@@ -77,6 +77,21 @@ class CrossBorderPolicyTest extends TestCase
         $this->assertTrue(CrossBorderPolicy::allows('SA', 'Saudi Arabia'), 'and one country spelt two ways is still not a border');
     }
 
+    /** A route runs between countries, so a second shop sells where its country does: at home always, and abroad into the pairs opened for the country. */
+    public function test_a_second_shop_in_a_country_is_on_no_other_side_of_any_border(): void
+    {
+        config([
+            'gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA'],
+            'gcc.shipping.cross_border.pairs' => ['SA' => ['KW']],
+        ]);
+
+        $this->assertTrue(CrossBorderPolicy::allows('XA', 'SA'), 'a shop never stops selling inside the country it stands in');
+        $this->assertTrue(CrossBorderPolicy::allows('XA', 'KW'));
+        $this->assertFalse(CrossBorderPolicy::allows('XA', 'BH'));
+        $this->assertFalse(CrossBorderPolicy::allows('KW', 'XA'), 'and nobody reaches Saudi Arabia through it who may not reach Saudi Arabia');
+        $this->assertSame(['SA', 'KW'], CrossBorderPolicy::destinationsOpenTo('XA'), 'the shop itself is no destination');
+    }
+
     public function test_a_destination_nobody_named_is_refused_rather_than_guessed(): void
     {
         config(['gcc.shipping.cross_border.pairs' => ['SA' => [CrossBorderPolicy::EVERY_DESTINATION]]]);

@@ -209,7 +209,7 @@ final class CheckoutLegalAcceptance
     private function marketBeingServed(): string
     {
         $resolver = StorefrontResolver::fromConfig();
-        $country = StorefrontCatalog::country();
+        $country = StorefrontCatalog::storefront();
 
         return is_string($country) && trim($country) !== '' ? strtoupper($country) : $resolver->defaultCountry();
     }

@@ -130,12 +130,13 @@ final class BnplMode
     }
 
     /**
-     * The markets this platform sells in, from the one place that says so.
+     * The countries this platform sells in, from the one place that says so: a provider confirms a country and records its limits for it, so a second
+     * shop in one of them is not a cell of its own.
      *
      * @return list<string>
      */
     public function markets(): array
     {
-        return StorefrontResolver::fromConfig()->configuredCountries();
+        return StorefrontResolver::fromConfig()->countriesServed();
     }
 }

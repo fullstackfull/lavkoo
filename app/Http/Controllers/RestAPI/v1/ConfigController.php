@@ -389,17 +389,17 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
      */
     private function paymentMethodsOfTheStorefront($paymentMethods)
     {
-        // StorefrontCatalog::country(), not StorefrontContext::current(): this route binds no storefront context, and the catalog's
+        // StorefrontCatalog::storefront(), not StorefrontContext::current(): this route binds no storefront context, and the catalog's
         // reader is the one that falls back to resolving the REQUEST -- which is where the app's `X-Storefront` header is. Asking the
         // bound context would have answered the default market for every market, which is the trap this platform has paid for before.
         // Null while storefronts are off, where the one storefront there is answers.
-        $country = StorefrontCatalog::country() ?? StorefrontContext::current()->country;
+        $storefront = StorefrontCatalog::storefront() ?? StorefrontContext::current()->storefront;
 
         // The currency and merchant-account halves are `MethodsThisMarketCanCollectWith`, which the WEBSITE's payment page asks too: one
         // rule in one place, because a list the app is offered and a list the website offers must not be able to disagree about which
         // methods this market can take money with.
         return app(MethodsThisMarketCanCollectWith::class)->keep(
-            (new PaymentRoutingService())->applyToModelsForStorefront($paymentMethods, $country),
+            (new PaymentRoutingService())->applyToModelsForStorefront($paymentMethods, $storefront),
         );
     }
 

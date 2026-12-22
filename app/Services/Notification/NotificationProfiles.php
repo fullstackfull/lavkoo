@@ -169,7 +169,7 @@ final class NotificationProfiles
     private function marketKey(?string $country): string
     {
         $resolver = StorefrontResolver::fromConfig();
-        $code = strtoupper(trim((string) ($country ?? ($resolver->isEnabled() ? StorefrontContext::current()->country : ''))));
+        $code = strtoupper(trim((string) ($country ?? ($resolver->isEnabled() ? StorefrontContext::current()->storefront : ''))));
 
         return preg_match('/^[A-Z]{2}$/', $code) === 1 && $code !== $resolver->defaultCountry() ? $code : self::PLATFORM_WIDE;
     }

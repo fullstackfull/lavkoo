@@ -2222,3 +2222,35 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It is the second
 **What stays open.** Which of the five to switch on and the six amounts are the owner's. A refund of a pay-later payment does not ask a second person yet; that mode ships closed.
 
 **Proof.** `ARoleOrModuleChangeWaitsForASecondPersonTest`, `AStaffCountryGrantWaitsForASecondPersonTest`, `ACredentialChangeWaitsForASecondPersonTest`, `EveryCredentialWriteOfThePanelAsksAgainTest`, `AStoreSwitchWaitsForASecondPersonTest`, `AStorefrontStepWaitsForASecondPersonTest`, `ARefundOfTheDeskWaitsForASecondPersonTest`, `AGatewayRefundWaitsForASecondPersonTest`, `ACancellationThatRefundsWaitsForASecondPersonTest`, `TheMoneyOfAnEditedOrderWaitsForASecondPersonTest`, `ASettingThatAsksForASecondPersonGuardsItselfTest`, `AnApprovalIsAnsweredByItsOwnModuleAndCountryTest`, and on MariaDB `AnApprovalCountsOnceConcurrencyTest`.
+
+### A storefront is a shop and the country is where it stands (`a:211`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. The approved design says that Country, Storefront and Legal Entity are three things; until now a storefront had no key of its own.
+
+**The option taken.** The identity is additive. The key of an entry in `gcc.storefronts.countries` is the storefront, and the entry may name the `country` it stands in. The six keys are the codes of their countries, so nothing stored moves. A second shop in a country takes a code ISO 3166 leaves to its users (XA to XZ). An entry is believed only when the country it names has a shop of its own that trades in the same currency; otherwise it is read as absent and `gcc:storefront:state` says so.
+
+**What belongs to which.** Once for a COUNTRY: the address lists, the border, the company, the tax setup, the gateway and carrier accounts, phone and postal rules, the wallet and the points, and what an employee may reach. For each SHOP: catalogue, price, stock, theme, cart, orders, delivery methods, legal pages, coupons, promotions, marketplace accounts, notification texts and the consent to be written to. A country's settlement names its company and no shop, so it is reported once, with the country's own shop.
+
+**The options refused, and why.** A new key across the schema and the `X-Storefront` header: every row and both apps would move for a shop nobody has opened. A `storefronts` table: it would hold what the configuration already says. Waiting until a seventh shop is wanted: the two meanings would then have to be told apart under pressure.
+
+**What changes in behaviour.** Nothing until an entry names a country, and none does.
+
+**How to reverse it.** Pause the second shop with `gcc:storefront:state` and set `active` to false on its entry. Its rows keep their key.
+
+**What stays open.** Whether to open a second shop anywhere is the owner's. The seller app has a fixed list of the six markets and no words for a country with two shops.
+
+**Proof.** `AStorefrontIsNotItsCountryTest`, and `EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest`, which lists every reader of the key with the one it means and counts every reading of the stored key, so a new reader that has not decided fails.
+
+### The bare Saudi address stays, and every page under a market path names its own (`b:404`)
+
+Built on 2026-12-22. It is the code half of D2 in the delegated decisions above, which kept the Saudi root at `/`.
+
+**What was built.** No old address is redirected. `/sa` answers and names the bare address as its canonical one. Every page under a market path has exactly one canonical, its own, and one typed by an employee is kept. A redirect rule belongs to its market.
+
+**The options refused, and why.** A prefix for every Saudi address: every link and search result of a live shop would answer through a redirect. A canonical written on the bare pages: they are what they were, and nothing asked for a change to them.
+
+**What changes in behaviour.** Only while `GCC_STOREFRONT_PATHS` is on, and it ships switched off. Addresses that were built on the installation's own root instead of the request's (list pages, the market chooser, the sitemap, e-mails, the return of a wallet payment) are corrected without a setting.
+
+**How to reverse it.** Turn the paths off. Storefronts and paths are switched on together.
+
+**Proof.** `AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest`, `StorefrontPathRoutingTest`.

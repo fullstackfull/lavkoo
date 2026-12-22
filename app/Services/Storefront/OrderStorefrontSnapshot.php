@@ -81,7 +81,7 @@ final class OrderStorefrontSnapshot
 
     private function currencyOf(string $country): ?Currency
     {
-        $requestCountry = StorefrontCatalog::country();
+        $requestCountry = StorefrontCatalog::storefront();
 
         return $requestCountry === null || $requestCountry === $country ? $this->storefrontCurrency->currencyOfSales($country) : null;
     }

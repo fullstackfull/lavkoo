@@ -25,7 +25,7 @@ class EnsureStorefrontIsAvailable
         }
 
         $lifecycle = app(StorefrontLifecycle::class);
-        $country = StorefrontContext::current()->country;
+        $country = StorefrontContext::current()->storefront;
 
         if ($lifecycle->stopModeOf($country) !== StorefrontLifecycle::MAINTENANCE) {
             return $next($request);

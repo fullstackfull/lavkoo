@@ -7,7 +7,7 @@ use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Who sells in a storefront (GCC-13, D1-03): the one legal entity of each country. Switched off by default, and it ships empty: while it is off, or
+ * Who sells in a storefront (GCC-13, D1-03): the one legal entity of each country, which is the seller in every shop of that country. Switched off by default, and it ships empty: while it is off, or
  * before its migrations have run, or while a country has no active entity, nothing reads it and nothing is recorded, so every order keeps being
  * read as an order of the Saudi company in the platform's own settings. The entities themselves are facts the owner and counsel supply.
  *
@@ -48,14 +48,17 @@ final class LegalEntityRegistry
         return $this->isEnabled() && (bool) config('gcc.storefronts.legal_entities.required_to_sell');
     }
 
-    /** The active entity of a country, or null while the registry is off, not migrated, or has none for that country. */
+    /**
+     * The active entity of a country, or null while the registry is off, not migrated, or has none for that country. A company is registered in a
+     * country, so a storefront's key is read as the country that storefront stands in: a second shop there is sold by the same company.
+     */
     public function forCountry(string $country): ?LegalEntity
     {
         if (!$this->isEnabled() || !$this->tableReady()) {
             return null;
         }
 
-        $code = strtoupper(trim($country));
+        $code = StorefrontCountry::of($country);
         $remembered = $this->entities[$code] ?? null;
 
         if ($remembered !== null && time() - $remembered['at'] < self::ANSWER_SECONDS) {
@@ -173,7 +176,8 @@ final class LegalEntityRegistry
     }
 
     /**
-     * One row for each configured country, whatever the switch says: what the registry holds for it. Read by the report command before the switch is turned on.
+     * One row for each configured storefront, whatever the switch says: what the registry holds for the country it stands in. Read by the report command
+     * before the switch is turned on.
      *
      * @return list<array{country: string, storefront_active: bool, is_default: bool, status: string, legal_name: ?string, tax_registration_number: ?string}>
      */
@@ -184,7 +188,7 @@ final class LegalEntityRegistry
         $rows = [];
 
         foreach ((array) config('gcc.storefronts.countries') as $country => $storefront) {
-            $entity = $entities->get($country);
+            $entity = $entities->get(StorefrontCountry::of((string) $country));
 
             $rows[] = [
                 'country' => (string) $country,

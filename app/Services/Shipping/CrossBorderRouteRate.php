@@ -2,6 +2,7 @@
 
 namespace App\Services\Shipping;
 
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -106,9 +107,10 @@ final class CrossBorderRouteRate
         $this->usable = null;
     }
 
+    /** The country one end of the route names: a route runs between countries, so a storefront is read as the country it stands in. */
     private function code(string $country): ?string
     {
-        $code = strtoupper(trim($country));
+        $code = StorefrontCountry::of($country);
 
         return preg_match('/^[A-Z]{2}$/', $code) === 1 ? $code : null;
     }

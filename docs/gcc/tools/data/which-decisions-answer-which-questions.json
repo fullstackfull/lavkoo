@@ -13,7 +13,8 @@
         {
           "document": "docs/gcc/OWNER_DECISIONS_AR.md",
           "words": "شكل الرابط المعياري: جذر السعودية يبقى `/`"
-        }
+        },
+        "The bare Saudi address stays, and every page under a market path names its own (`b:404`)"
       ],
       "what_is_answered": "The root stays the address of the Saudi store and does not redirect; `/sa` stands beside the five other paths.",
       "what_is_still_open": "What the root answers on the day an administrator moves the default away from Saudi Arabia, which GCC-19 allows."
@@ -455,6 +456,7 @@
     "Whose a promotion is, and who may change it (`a:234`)": "It applies GCC-17, which the owner had already answered: a central campaign selects several markets. What it settles is where the choice is kept and which employee may change it, and no question of these lists asks that.",
     "Whose a marketplace order is, and whose work a webhook does (`a:302`, `m:618`)": "It answers the open half of I2-09 and A1-13 in the tracker, whose market a marketplace order and a webhook's report are filed under. Neither has a question of its own in these lists.",
     "A shipment travels, is paid and is settled under one account of its carrier (`c:350`, `c:353`, the carriers' half of `m:930`, the provider clause of `g:342`)": "Q-33 is the closest and asks which carriers cover which countries and under which company. The record leaves that open: it settles which account a shipment travels under once a country has one, and completes financial decision 2, which has no id in these lists.",
-    "A critical action of the panel asks again and, by the shop's policy, a second person approves it (`g:297`)": "It answers the second half of question 43 of OWNER_DECISIONS_AR.md, which has no Q-, D- or R- number in these lists: which actions of the panel need a second approver and what a large refund is. Each is a setting that ships switched off, and which to switch on and the six amounts stay the owner's."
+    "A critical action of the panel asks again and, by the shop's policy, a second person approves it (`g:297`)": "It answers the second half of question 43 of OWNER_DECISIONS_AR.md, which has no Q-, D- or R- number in these lists: which actions of the panel need a second approver and what a large refund is. Each is a setting that ships switched off, and which to switch on and the six amounts stay the owner's.",
+    "A storefront is a shop and the country is where it stands (`a:211`)": "It is question 30 of OWNER_DECISIONS_AR.md, which has no Q-, D- or R- number in these lists: whether a storefront needs an identity distinct from its country. Q-02 is the closest and asks about the SELLER over the countries, which this record leaves open."
   }
 }

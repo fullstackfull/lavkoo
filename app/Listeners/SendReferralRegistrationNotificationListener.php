@@ -70,7 +70,7 @@ class SendReferralRegistrationNotificationListener
         if ($this->marketingStop->skips(
             channel: NotificationTypeRegistry::PUSH,
             type: self::TYPE,
-            country: StorefrontCatalog::country() ?? StorefrontContext::current()->country,
+            country: StorefrontCatalog::storefront() ?? StorefrontContext::current()->storefront,
         )) {
             return;
         }

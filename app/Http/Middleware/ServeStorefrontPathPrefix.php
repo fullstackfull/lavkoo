@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Services\Storefront\StorefrontPathPrefix;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -46,6 +47,10 @@ class ServeStorefrontPathPrefix
      * a long-running server all serve one request after another in one process, and a formatter left behind would put one market's segment
      * in front of the next request's links. The same reason `StorefrontContext::serve` puts back what it found.
      *
+     * The links of a list's pages need the second line: the framework reads the path of a list off the REQUEST, which is the one rebuilt
+     * below at the path behind the segment, so the second page of a Kuwaiti list would be the default storefront's. Asked of the generator
+     * instead, it is a path like every other one here.
+     *
      * @param Closure(): Response $serve
      */
     private function generatingPathsWithin(string $country, Closure $serve): Response
@@ -54,11 +59,13 @@ class ServeStorefrontPathPrefix
         $previous = $urls->pathFormatter();
 
         $urls->formatPathUsing(fn (string $path): string => $this->prefix->pathWithin(path: $path, country: $country));
+        Paginator::currentPathResolver(static fn (): string => URL::current());
 
         try {
             return $serve();
         } finally {
             $urls->formatPathUsing($previous);
+            Paginator::currentPathResolver(static fn (): string => request()->url());
         }
     }
 

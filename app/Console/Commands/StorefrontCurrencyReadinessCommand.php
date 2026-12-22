@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLaunchChecks;
 use App\Services\Storefront\StorefrontLegalReadiness;
@@ -42,6 +43,9 @@ class StorefrontCurrencyReadinessCommand extends Command
                 $unsafe = $this->launchLine(checks: $checks, country: $row['country']) || $unsafe;
                 $this->taxLine(tax: $tax, country: $row['country']);
                 $unsafe = $this->taxApprovalLine(approval: $approval, country: $row['country']) || $unsafe;
+                $unsafe = $this->legalLine(readiness: $legalReadiness, review: $legalReview, country: $row['country']) || $unsafe;
+            } elseif ($row['active'] && StorefrontCountry::isASecondShop($row['country'])) {
+                // A second shop in the default storefront's country: its money and its tax are the platform's, and its legal texts are its own.
                 $unsafe = $this->legalLine(readiness: $legalReadiness, review: $legalReview, country: $row['country']) || $unsafe;
             }
         }

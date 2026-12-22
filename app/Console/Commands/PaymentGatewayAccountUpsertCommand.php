@@ -6,6 +6,7 @@ use App\Models\PaymentGatewayAccount;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Storefront\LegalEntityRegistry;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
@@ -94,8 +95,8 @@ class PaymentGatewayAccountUpsertCommand extends Command
             return 'The payment_gateway_accounts table is not there yet. Run the migrations first.';
         }
 
-        if (!in_array($country, StorefrontResolver::fromConfig()->configuredCountries(), true)) {
-            return sprintf('%s is not one of the configured storefront countries.', $country);
+        if (!in_array($country, StorefrontResolver::fromConfig()->countriesServed(), true)) {
+            return StorefrontCountry::refusalToFileUnder($country) ?? sprintf('%s is not one of the configured storefront countries.', $country);
         }
 
         if (!$registry->covers(gateway: $gateway)) {

@@ -14,11 +14,11 @@ use Illuminate\Support\Collection;
  * integration. Searching works in Arabic and English and tolerates the usual spelling variants (see AddressText); choosing a
  * city always goes through its id.
  *
- * **A LIST belongs to the market that is being served (A2-06, A2-12).** A region carries its own `country_code` and a city takes
- * its region's, so a storefront offers the places of its own country and no other: without this, the Kuwaiti storefront's
- * checkout offered Saudi regions, and a customer could have picked Riyadh as their Kuwaiti city. The market comes from
- * {@see StorefrontCatalog::country()}, which is the one reader that already knows which requests belong to a storefront and
- * which work across every country -- so the admin and vendor panels, the seller APIs, a webhook, a queue and a console command
+ * **A LIST belongs to the country that is being served (A2-06, A2-12).** A region carries its own `country_code` and a city takes
+ * its region's, so a storefront offers the places of the country it stands in and no other: without this, the Kuwaiti storefront's
+ * checkout offered Saudi regions, and a customer could have picked Riyadh as their Kuwaiti city. Every shop of one country offers the
+ * same list. The country comes from {@see StorefrontCatalog::country()}, which is the one reader that already knows which requests
+ * belong to a storefront and which work across every country -- so the admin and vendor panels, the seller APIs, a webhook, a queue and a console command
  * read every country's list exactly as they do today, and a market is never guessed for them.
  *
  * It is dormant while storefronts are switched off: the country is then null, nothing is narrowed, and the lists are the lists
@@ -129,7 +129,7 @@ class AddressCatalog
     }
 
     /**
-     * Keeps the regions of the market this request is served from. Untouched for a request that belongs to no one market: a panel, a
+     * Keeps the regions of the country this request is served in. Untouched for a request that belongs to no one market: a panel, a
      * seller API, a webhook, a queue, a console command, and every request while storefronts are off.
      *
      * @param Builder<AddressRegion> $regions
@@ -137,9 +137,9 @@ class AddressCatalog
      */
     private function ofTheMarketBeingServed(Builder $regions): Builder
     {
-        $market = StorefrontCatalog::country();
+        $country = StorefrontCatalog::country();
 
-        return $market === null ? $regions : $regions->where($regions->getModel()->qualifyColumn('country_code'), $market);
+        return $country === null ? $regions : $regions->where($regions->getModel()->qualifyColumn('country_code'), $country);
     }
 
     /**

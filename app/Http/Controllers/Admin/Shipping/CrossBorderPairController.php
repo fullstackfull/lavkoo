@@ -44,9 +44,9 @@ class CrossBorderPairController extends Controller
             'ready' => $this->pairs->available(),
             'engineOn' => ShippingEligibility::isOn(),
             'killSwitch' => CrossBorderPolicy::isClosed(),
-            // The markets this employee may change, which for an unrestricted one is every market the platform serves.
-            'sources' => $this->staff->narrow($resolver->configuredCountries()),
-            'destinations' => $resolver->configuredCountries(),
+            // The countries this employee may change, which for an unrestricted one is every country the platform serves: a pair is between countries.
+            'sources' => $this->staff->narrow($resolver->countriesServed()),
+            'destinations' => $resolver->countriesServed(),
             'recorded' => $this->pairs->recorded(),
             'declared' => (array) config('gcc.shipping.cross_border.pairs', []),
         ]);

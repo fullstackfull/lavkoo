@@ -284,7 +284,7 @@ final class StorefrontVisibility
     /** The storefront whose answer this query must give, or null when nothing is narrowed for this entity type. */
     private static function narrowedCountry(string $entityType): ?string
     {
-        return self::narrows($entityType) ? StorefrontCatalog::country() : null;
+        return self::narrows($entityType) ? StorefrontCatalog::storefront() : null;
     }
 
     /**

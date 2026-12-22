@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Services\Storefront\StorefrontChoice;
-use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +22,6 @@ class StorefrontChoiceController extends Controller
 {
     public function __construct(
         private readonly StorefrontChoice $choice,
-        private readonly StorefrontPathPrefix $prefix,
         private readonly StorefrontUrl $urls,
     ) {
     }
@@ -44,8 +42,8 @@ class StorefrontChoiceController extends Controller
     }
 
     /**
-     * The page the visitor was on, with any market's segment taken off it, so the market they chose can be put on instead -- a visitor
-     * switching from `/kw/contacts` to Emirates belongs at `/ae/contacts`, never at `/ae/kw/contacts`.
+     * The page the visitor was on, whichever market's address it was: {@see StorefrontUrl::of()} puts the market they chose in the place of
+     * the one they were in, so a visitor switching from `/kw/contacts` to Emirates belongs at `/ae/contacts`, never at `/ae/kw/contacts`.
      *
      * A referer from anywhere but this installation, and no referer at all, answer the installation's own root: the choice is still kept,
      * and they land on the home page of the market they asked for.
@@ -53,16 +51,7 @@ class StorefrontChoiceController extends Controller
     private function pageTheyWereOn(Request $request): string
     {
         $back = (string) $request->headers->get('referer', '');
-        $root = rtrim(url('/'), '/');
 
-        if ($back !== $root && !str_starts_with($back, $root . '/')) {
-            return $root;
-        }
-
-        $rest = substr($back, strlen($root));
-        $query = parse_url($rest, PHP_URL_QUERY);
-
-        return $root . $this->prefix->withoutAnyPrefix((string) (parse_url($rest, PHP_URL_PATH) ?: '/'))
-            . ($query === null || $query === '' ? '' : '?' . $query);
+        return $this->urls->isOfThisInstallation($back) ? $back : $this->urls->root();
     }
 }

@@ -9,6 +9,7 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Enums\Wallet\MarketBalanceRefusal;
 use App\Models\User;
 use App\Services\Storefront\LegalEntityRegistry;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
@@ -29,9 +30,10 @@ use Illuminate\Support\Facades\Schema;
  * debit touches the account of the market it names and no other, and no path here moves or converts money between two markets. A market
  * with no account yet reads zero; a credit opens the account before it adds to it, and a debit never opens one, so a refusal writes nothing.
  *
- * A market here is one of `gcc.storefronts.countries`, configured, which is not the same as active: a credit to a market an operator has
+ * A market here is a COUNTRY the platform has a storefront in, configured, which is not the same as active: a credit to a market an operator has
  * switched off still opens an account, because the money exists whether or not the storefront is serving visitors. Only a market the
- * configuration does not name at all is refused.
+ * configuration does not name at all is refused. A second shop in a country has no account of its own: a caller that names it is answered by
+ * the one account of its country, because a customer has one wallet in a country and not one per shop.
  *
  * Nothing in the application calls this service yet. The writers are wired market by market in a later slice (E-07), and a caller that pays
  * for an order has to answer a refusal with the refusal its own transaction rolls back on (E-10), never ignore it.
@@ -153,7 +155,7 @@ final class CustomerMarketBalances
      */
     private function change(MarketBalanceKind $kind, int|string $customerId, string $market, float $amount, bool $isDebit, bool $openWhenMissing = true): MarketBalanceChange
     {
-        $code = strtoupper(trim($market));
+        $code = StorefrontCountry::of($market);
 
         if (!$this->answersFromAccounts($kind)) {
             return MarketBalanceChange::refused(refusal: MarketBalanceRefusal::Dormant, market: $code);
@@ -225,12 +227,12 @@ final class CustomerMarketBalances
         };
     }
 
-    /** The market as `gcc.storefronts.countries` names it, or null when it names no such market. */
+    /** The country of this market, as `gcc.storefronts.countries` configures it, or null when it configures no storefront there. */
     private function configuredMarket(string $market): ?string
     {
-        $code = strtoupper(trim($market));
+        $code = StorefrontCountry::of($market);
 
-        return in_array($code, StorefrontResolver::fromConfig()->configuredCountries(), true) ? $code : null;
+        return in_array($code, StorefrontResolver::fromConfig()->countriesServed(), true) ? $code : null;
     }
 
     /**

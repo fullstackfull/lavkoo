@@ -37,7 +37,7 @@ class ServeInItsStorefront
             return null;
         }
 
-        return app()->bound(StorefrontContext::class) ? app(StorefrontContext::class)->country : null;
+        return app()->bound(StorefrontContext::class) ? app(StorefrontContext::class)->storefront : null;
     }
 
     public function handle(object $job, Closure $next): mixed

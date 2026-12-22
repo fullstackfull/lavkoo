@@ -5,14 +5,15 @@ namespace App\Services\Wallet\Reconciliation;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Fulfillment\Readiness\Compatibility\CompatibilityCheck;
 use App\Services\Fulfillment\Readiness\Compatibility\ReadOnlyProbe;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Wallet\CustomerMarketBalances;
 use Closure;
 use Illuminate\Database\Query\Builder;
 
 /**
- * The per-market half of the balance reconciliation (E-06, E-07): for each market, what its accounts hold against the net of the ledger
- * rows that name that market, plus how much of each ledger still names no market at all.
+ * The per-market half of the balance reconciliation (E-06, E-07): for each country, what its accounts hold against the net of the ledger
+ * rows of every shop there, plus how much of each ledger still names no market at all.
  *
  * It does not reconcile the one global balance: `App\Services\Wallet\Reconciliation\BalanceReconciler`, on the branch
  * gcc/p1-wallet-reconcile-command, already does that and classifies every difference. This class returns checks of the same shape from the
@@ -69,13 +70,12 @@ final class MarketAccountReconciler
         }
 
         $resolver = StorefrontResolver::fromConfig();
-        $markets = $resolver->configuredCountries();
         $checks = [];
 
-        foreach ($markets as $market) {
+        foreach ($resolver->countriesServed() as $market) {
             $currencyCode = $resolver->currencyOf($market);
             $held = $probe->sum($accounts, $kind->amountColumn(), static fn (Builder $query) => $query->where('market', $market));
-            $moved = $this->netOfLedger(probe: $probe, kind: $kind, where: static fn (Builder $query) => $query->where(MarketBalanceKind::MARKET_COLUMN, $market));
+            $moved = $this->netOfLedger(probe: $probe, kind: $kind, where: static fn (Builder $query) => StorefrontCountry::onlyRowsOf(country: $market, rows: $query, column: MarketBalanceKind::MARKET_COLUMN));
             $difference = $held - $moved;
             $equal = abs($difference) <= $tolerance;
             $inAnotherCurrency = $this->accountsInAnotherCurrency(probe: $probe, accounts: $accounts, market: $market, currencyCode: $currencyCode);
@@ -105,7 +105,7 @@ final class MarketAccountReconciler
             ['rows' => $unattributed],
         );
 
-        $foreign = $probe->count($ledger, static fn (Builder $query) => $query->whereNotNull(MarketBalanceKind::MARKET_COLUMN)->whereNotIn(MarketBalanceKind::MARKET_COLUMN, $markets));
+        $foreign = $probe->count($ledger, static fn (Builder $query) => $query->whereNotNull(MarketBalanceKind::MARKET_COLUMN)->whereNotIn(MarketBalanceKind::MARKET_COLUMN, $resolver->configuredCountries()));
         $checks[] = new CompatibilityCheck(
             $section,
             'ledger rows that name a market this platform does not serve',

@@ -53,7 +53,7 @@ final class NewsletterMarkets
     /** The market a signup made now belongs to, or null while the mechanism is dormant. */
     public function marketOfThisSignup(): ?string
     {
-        return $this->applies() ? strtoupper(trim(StorefrontContext::current()->country)) : null;
+        return $this->applies() ? strtoupper(trim(StorefrontContext::current()->storefront)) : null;
     }
 
     /**

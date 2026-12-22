@@ -12,7 +12,7 @@ use InvalidArgumentException;
  * document, that they carry none. The Saudi setup belongs to the default storefront and is never a legal substitute for another country's, so a storefront with no
  * decision on record cannot sell however complete its currency and its legal texts are, and a storefront taxed by nothing sells only on a recorded decision of no tax.
  *
- * The decision is a business setting per storefront (`storefront_tax_approval_<country>`): what was decided, who approved it, where it is written down and when, and for a
+ * The decision is a business setting per COUNTRY (`storefront_tax_approval_<country>`), and every shop of the country is answered by it: what was decided, who approved it, where it is written down and when, and for a
  * setup the fingerprint of what the storefront is taxed with at that moment. A decision counts only while it still describes what the storefront is taxed with: changing
  * a rate, the type, the included flag or the shipping tax after the approval makes it stale, and so does a storefront that was approved as taxed-by-nothing getting a rate.
  * The rates of a product-wise setup sit on each product, so the approval covers the setup and not the products' own rates.
@@ -51,13 +51,13 @@ final class StorefrontTaxApproval
     ) {
     }
 
-    /** The name of the business setting that holds the decision of one storefront. */
+    /** The name of the business setting that holds the decision of one country. */
     public static function settingName(string $country): string
     {
         return self::SETTING_PREFIX . strtolower(trim($country));
     }
 
-    /** Whether the storefront has a tax decision that still holds. The default storefront needs none. */
+    /** Whether the storefront's country has a tax decision that still holds. The default storefront's needs none. */
     public function isApproved(string $country): bool
     {
         return in_array($this->statusOf($country)['status'], [self::NOT_REQUIRED, self::APPROVED], true);
@@ -68,7 +68,7 @@ final class StorefrontTaxApproval
      */
     public function statusOf(string $country): array
     {
-        $code = strtoupper(trim($country));
+        $code = StorefrontCountry::of($country);
 
         if ($code === StorefrontResolver::fromConfig()->defaultCountry()) {
             return $this->status(status: self::NOT_REQUIRED);
@@ -153,7 +153,7 @@ final class StorefrontTaxApproval
     /** What the storefront is taxed with now, as a value that changes when anything an approval covers changes. */
     public function fingerprintOf(string $country): string
     {
-        $code = strtoupper(trim($country));
+        $code = StorefrontCountry::of($country);
         $effective = $this->tax->of(country: $code);
 
         return hash('sha256', json_encode([
@@ -199,8 +199,9 @@ final class StorefrontTaxApproval
         $resolver = StorefrontResolver::fromConfig();
 
         return match (true) {
+            StorefrontCountry::isASecondShop($country) => StorefrontCountry::refusalToFileUnder($country),
             $country === $resolver->defaultCountry() => "{$country} is the default storefront: its tax is the platform's, set in the admin panel, and needs no approval here.",
-            !in_array($country, $resolver->configuredCountries(), true) => "{$country} is not a configured storefront.",
+            !in_array($country, $resolver->countriesServed(), true) => "{$country} is not a configured storefront.",
             !in_array($decision, self::DECISIONS, true) => 'The decision must be ' . self::DECISION_SETUP . ' (the rates it has now are approved) or ' . self::DECISION_NO_TAX . ' (it is decided, in a document, that it charges no tax).',
             $approvedBy === '' || mb_strlen($approvedBy) > StorefrontDecisionRecord::MAXIMUM_TEXT_LENGTH => 'Say who approved it: the name or the role of the person with the authority, in at most ' . StorefrontDecisionRecord::MAXIMUM_TEXT_LENGTH . ' characters.',
             StorefrontDecisionRecord::namesATool($approvedBy) => 'An approval names a person or a role with the authority to give it, not a tool or an assistant.',
@@ -217,6 +218,7 @@ final class StorefrontTaxApproval
         $resolver = StorefrontResolver::fromConfig();
 
         return match (true) {
+            StorefrontCountry::isASecondShop($country) => StorefrontCountry::refusalToFileUnder($country),
             $country === $resolver->defaultCountry() => "{$country} is the default storefront: its tax is the platform's and has no approval to withdraw.",
             !Schema::hasTable('business_settings') => 'There is no business_settings table.',
             default => null,

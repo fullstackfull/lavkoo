@@ -209,6 +209,21 @@ class CrossBorderPairsScreenTest extends TestCase
         $response->assertViewHas('destinations', ['SA', 'KW']);
     }
 
+    /** A pair is between countries, and it is opened for every shop of its source: a second shop is offered at neither end, and what names it is kept under its country. */
+    public function test_a_second_shop_in_a_country_is_no_end_of_a_pair_of_its_own(): void
+    {
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+        $this->signInAsStaff(self::MASTER);
+
+        $response = $this->get(route('admin.shipping.cross-border-pairs.index'));
+        $response->assertViewHas('sources', ['SA', 'KW']);
+        $response->assertViewHas('destinations', ['SA', 'KW']);
+
+        $this->post(route('admin.shipping.cross-border-pairs.record'), ['source_country' => 'XA', 'destination_country' => 'KW', 'open' => 1]);
+
+        $this->assertSame([['SA', 'KW']], DB::table(CrossBorderPolicy::TABLE)->get()->map(static fn (object $pair): array => [$pair->source_country, $pair->destination_country])->all());
+    }
+
     public function test_the_screen_lists_only_the_pairs_of_the_markets_the_employee_works_with(): void
     {
         $this->signInAsStaff(self::MASTER);

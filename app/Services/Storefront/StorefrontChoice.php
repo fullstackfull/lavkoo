@@ -72,7 +72,7 @@ final class StorefrontChoice
             return [];
         }
 
-        $here = StorefrontContext::current()->country;
+        $here = StorefrontContext::current()->storefront;
 
         return array_map(fn (string $country): array => [
             'country' => $country,
@@ -81,14 +81,18 @@ final class StorefrontChoice
         ], StorefrontResolver::fromConfig()->reachableCountries());
     }
 
-    /** The country's name as the platform already spells it (GlobalConstant::COUNTRIES), or the code when it spells it nowhere. */
+    /**
+     * The country's name as the platform already spells it (GlobalConstant::COUNTRIES), or the code when it spells it nowhere. A second
+     * shop in a country carries its own key beside that name, because two entries of one name in a list cannot be told apart.
+     */
     public static function nameOf(string $country): string
     {
         $code = strtoupper(trim($country));
+        $standsIn = StorefrontCountry::of($code);
 
         foreach (GlobalConstant::COUNTRIES as $listed) {
-            if (($listed['code'] ?? null) === $code) {
-                return (string) $listed['name'];
+            if (($listed['code'] ?? null) === $standsIn) {
+                return $listed['name'] . ($standsIn === $code ? '' : ' (' . $code . ')');
             }
         }
 

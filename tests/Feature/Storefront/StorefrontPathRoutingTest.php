@@ -14,7 +14,10 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
+use App\Services\Storefront\StorefrontUrl;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Route;
@@ -94,6 +97,12 @@ class StorefrontPathRoutingTest extends TestCase
                     'panel_link' => url('/admin/settings', secure: false),
                     'api_link' => url('/api/v1/config', secure: false),
                     'asset_link' => asset('public/assets/front-end/img/logo.png'),
+                    'this_page_in' => array_map(
+                        fn (string $market): string => app(StorefrontUrl::class)->of(url: route('contacts'), country: $market),
+                        ['SA' => 'SA', 'KW' => 'KW', 'AE' => 'AE', 'OM' => 'OM'],
+                    ),
+                    'root' => app(StorefrontUrl::class)->root(),
+                    'list_link' => Paginator::resolveCurrentPath(),
                 ]);
             }
         };
@@ -147,6 +156,28 @@ class StorefrontPathRoutingTest extends TestCase
         $this->assertSame('/kw/contacts', $links['page_link'], 'a named route keeps the market');
         $this->assertSame('/kw', $links['home_link'], 'and so does the home page of that market');
         $this->assertStringEndsWith('/kw/shop-cart', $links['url_helper'], 'and so does url()');
+    }
+
+    /**
+     * The address of one page in one market is one address, whichever market's page is asking for it: what is given is a link of the page being
+     * served, which carries that page's market, and the market asked for takes its place. Emirates is switched on here so that a third market can be
+     * named from the other two; Oman is not, so its page has no address of its own to publish and is the platform's.
+     */
+    public function test_a_page_has_one_address_in_each_market_wherever_it_is_asked_from(): void
+    {
+        config(['gcc.storefronts.countries.AE.active' => true]);
+        $host = rtrim((string) url('/'), '/');
+
+        foreach (['/contacts', '/sa/contacts', '/kw/contacts', '/ae/contacts'] as $address) {
+            $page = $this->get($address)->assertOk();
+
+            $this->assertSame($host, $page->json('root'), "the root of the installation, asked for at {$address}");
+            $this->assertSame(
+                ['SA' => "{$host}/contacts", 'KW' => "{$host}/kw/contacts", 'AE' => "{$host}/ae/contacts", 'OM' => "{$host}/contacts"],
+                $page->json('this_page_in'),
+                "the addresses asked for at {$address}",
+            );
+        }
     }
 
     /** A market in a panel, an API or an asset address would mean nothing, and would carry one market into a screen that serves all of them. */
@@ -210,14 +241,19 @@ class StorefrontPathRoutingTest extends TestCase
      *
      * The path formatter lives on the URL generator, which is a singleton: one web request per process never notices, but a worker, a test
      * and a long-running server serve one request after another in one process, and a formatter left behind would put Kuwait in front of
-     * the next request's links.
+     * the next request's links. The address a list turns its pages at is kept beside it, on the paginator, and is put back with it.
      */
     public function test_a_markets_links_do_not_reach_the_request_after_it(): void
     {
-        $this->get('/kw/contacts')->assertOk();
+        $this->assertStringEndsWith('/kw/contacts', $this->get('/kw/contacts')->assertOk()->json('list_link'));
 
-        $this->assertSame('/contacts', $this->get('/contacts')->assertOk()->json('page_link'));
+        $saudi = $this->get('/contacts')->assertOk();
+        $this->assertSame('/contacts', $saudi->json('page_link'));
+        $this->assertSame(url('/contacts'), $saudi->json('list_link'));
         $this->assertSame('/contacts', route('contacts', absolute: false), 'and nothing outside a request is addressed in a market either');
+        $this->app->instance('request', Request::create('https://a-list-of-its-own.test/orders?page=2'));
+        $this->app['url']->forceRootUrl('https://where-links-are-written.test');
+        $this->assertSame('https://a-list-of-its-own.test/orders', Paginator::resolveCurrentPath(), 'nor is a list, which reads the request again');
     }
 
     /**

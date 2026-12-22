@@ -109,13 +109,11 @@ const QUESTIONS = [
 
 /** Where each criterion that hangs off a decision is answered, as `axis:line => the key of the question above`. */
 const ANSWERED_BY = [
-    'a:211' => 'gcc-01',
     'a:576' => 'phone-column',
     'a:734' => 'consent-model',
     'a:780' => 'seller-customer-search',
     'b:52' => 'digital-stock-writer',
     'b:363' => 'd18',
-    'b:404' => 'url-form',
     'd:77' => 'invoice-number',
     'd:144' => 'stored-unit',
     'd:145' => 'six-currency-layout',

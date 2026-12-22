@@ -2,6 +2,7 @@
 
 namespace App\Services\PlatformAdmin;
 
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * A company is read by its country for "who sells here now", which is the active row, and by its id for a figure of the past, whatever that row's
  * state is today: an order sold by a company that has since been closed was still sold by it.
+ *
+ * A company is registered once for a COUNTRY and sells in every storefront that stands there, so a market is asked about by the country it stands in.
  *
  * One instance serves a whole request, so the markets list, the health answer and the sales figures ask the table once.
  */
@@ -34,7 +37,7 @@ final class PlatformLegalEntities
             return null;
         }
 
-        return $this->active()[strtoupper(trim($market))] ?? null;
+        return $this->active()[StorefrontCountry::of($market)] ?? null;
     }
 
     public function nameOf(?string $market): ?string

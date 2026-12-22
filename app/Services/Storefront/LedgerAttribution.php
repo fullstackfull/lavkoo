@@ -172,7 +172,7 @@ final class LedgerAttribution
         $payment = DB::table('payment_requests')->where('id', $paymentId)->first(['additional_data', 'currency_code']);
         $additionalData = json_decode((string) $payment?->additional_data, true);
         $recorded = is_array($additionalData) ? ($additionalData[PaymentStorefront::KEY] ?? null) : null;
-        $country = StorefrontResolver::fromConfig()->contextOfRecordedCountry(is_string($recorded) ? $recorded : null)?->country;
+        $country = StorefrontResolver::fromConfig()->contextOfRecordedCountry(is_string($recorded) ? $recorded : null)?->storefront;
 
         if ($country === null) {
             return [];
@@ -184,7 +184,7 @@ final class LedgerAttribution
     /** The storefront the request is served from, with the currency and the company the sale there would carry. */
     private function marketOfRequest(): array
     {
-        $country = StorefrontCatalog::country();
+        $country = StorefrontCatalog::storefront();
 
         if ($country === null) {
             return [];

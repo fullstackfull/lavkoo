@@ -52,6 +52,19 @@ class CityAliasNamespaceTest extends AddressTestCase
         $this->assertSame('KW', $namespaces->of('kw'), 'and a market of our own keeps its own, upper case');
     }
 
+    /** A city has one list of spellings, whichever shop of its country a customer typed one in. */
+    public function test_every_shop_of_a_country_shares_the_spellings_of_that_country(): void
+    {
+        config([
+            'gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA'],
+            'gcc.storefronts.countries.XB' => ['path' => 'kw-outlet', 'currency' => 'KWD', 'active' => true, 'country' => 'KW'],
+        ]);
+        $namespaces = app(CityAliasNamespace::class);
+
+        $this->assertSame(CityAliasNamespace::DEFAULT_STOREFRONT, $namespaces->of('XA'));
+        $this->assertSame('KW', $namespaces->of('XB'));
+    }
+
     /** Before the migration there is one namespace, which is the same answer: nothing is narrowed and nothing is stamped. */
     public function test_before_the_migration_nothing_is_narrowed_or_stamped(): void
     {

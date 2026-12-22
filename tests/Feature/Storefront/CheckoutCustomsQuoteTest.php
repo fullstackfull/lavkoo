@@ -108,6 +108,18 @@ class CheckoutCustomsQuoteTest extends TestCase
         $this->assertNull($this->quote(destination: self::HOME));
     }
 
+    /** Nor does the basket of a second shop in the country it delivers to: it is another storefront, and no other country. */
+    public function test_a_basket_of_a_second_shop_is_not_told_about_duty_in_its_own_country_and_is_told_it_abroad(): void
+    {
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => self::HOME]]);
+        $this->dutyIs(CustomsDuty::MODE_DECLARE, ['SA:KW' => ['percentage' => 5, 'payer' => CustomsDutyQuote::BUYER_ON_DELIVERY]]);
+        $this->aLine(price: 100.0);
+        DB::table('products')->update([StorefrontCatalog::COLUMN => 'XA']);
+
+        $this->assertNull($this->quote(destination: self::HOME));
+        $this->assertSame(5.0, $this->quote()?->amount);
+    }
+
     public function test_the_customer_is_told_the_amount_and_who_pays_it(): void
     {
         $this->dutyIs(CustomsDuty::MODE_DECLARE, ['SA:KW' => ['percentage' => 5, 'payer' => CustomsDutyQuote::BUYER_ON_DELIVERY]]);

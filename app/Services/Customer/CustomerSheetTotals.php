@@ -6,6 +6,7 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted;
 use App\Services\Reports\RowsByCurrency;
 use App\Services\Storefront\StorefrontChoice;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontMarketRows;
 use App\Services\Wallet\WalletRowMoney;
 use Illuminate\Support\Collection;
@@ -91,6 +92,6 @@ final class CustomerSheetTotals
     /** A movement that names no market is the default storefront's, as every reader of the ledgers takes it ({@see StorefrontMarketRows}). */
     private function marketOf(object $movement): string
     {
-        return strtoupper(trim((string) data_get($movement, MarketBalanceKind::MARKET_COLUMN))) ?: $this->marketRows->defaultCountry();
+        return StorefrontCountry::of((string) data_get($movement, MarketBalanceKind::MARKET_COLUMN)) ?: $this->marketRows->defaultCountry();
     }
 }

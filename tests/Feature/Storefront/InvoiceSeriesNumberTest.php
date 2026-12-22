@@ -99,14 +99,33 @@ class InvoiceSeriesNumberTest extends TestCase
         );
     }
 
+    /** The sequence is the company's, and a company has one in its country: what two shops there sell is numbered in one series that reads the same. */
+    public function test_two_shops_of_one_company_number_their_invoices_in_one_sequence_that_names_the_country(): void
+    {
+        config([
+            'gcc.invoice.series.enabled' => true,
+            'gcc.invoice.series.format' => '{country}-{number:4}',
+            'gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA'],
+        ]);
+        $allocator = app(InvoiceNumberAllocator::class);
+
+        $numbers = array_map(
+            fn (string $soldIn, int $id): ?string => $allocator->allocate($this->anOrder(id: $id, series: 'SA01', soldIn: $soldIn)),
+            ['SA', 'XA', 'SA'],
+            [20, 21, 22],
+        );
+
+        $this->assertSame(['SA-0001', 'SA-0002', 'SA-0003'], $numbers);
+    }
+
     /** An order as the invoice reads one: the company frozen on it carries the series key. */
-    private function anOrder(int $id, ?string $series, string $placedAt = '2026-01-02 03:04:05'): object
+    private function anOrder(int $id, ?string $series, string $placedAt = '2026-01-02 03:04:05', string $soldIn = 'SA'): object
     {
         return (object) [
             'id' => $id,
             'legal_entity_id' => $series === null ? null : 7,
             'entity_snapshot' => json_encode($series === null ? ['legal_name' => 'A shop'] : ['legal_name' => 'A shop', 'invoice_series_key' => $series]),
-            'storefront_country' => 'SA',
+            'storefront_country' => $soldIn,
             'created_at' => $placedAt,
         ];
     }

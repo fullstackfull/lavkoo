@@ -14,6 +14,7 @@ use App\Services\Fulfillment\Support\ProductsOfAnAccount;
 use App\Services\Fulfillment\Support\ProviderRouteSupport;
 use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -233,7 +234,8 @@ class ProductProviderAssignmentService
      * already asks, at the one moment where the answer costs nothing.
      *
      * The DOMESTIC route is what is asked for: a product fulfilled from its own market needs that carrier to serve market-to-market.
-     * Where a parcel may then cross a border is a different question, asked per order against the destination, and H1-02 owns it.
+     * Where a parcel may then cross a border is a different question, asked per order against the destination, and H1-02 owns it. A route
+     * runs between COUNTRIES, so a product of a second shop in a country asks for the route of the country that shop stands in.
      *
      * Two deliberate silences. A product that records NO market is not judged at all -- that is every row of a single-market
      * installation and every row written before the column existed, so this cannot refuse an assignment that works today. And taking a
@@ -247,12 +249,14 @@ class ProductProviderAssignmentService
     {
         $market = strtoupper(trim((string) ($product->{StorefrontCatalog::COLUMN} ?? '')));
 
-        if ($market === '' || ProviderRouteSupport::serves($target->value, $market, $market)) {
+        $country = StorefrontCountry::of($market);
+
+        if ($market === '' || ProviderRouteSupport::serves($target->value, $country, $country)) {
             return null;
         }
 
-        // The market is named in the detail, because an operator who sees only "not served" cannot tell what to declare.
-        return AssignmentResult::refused('fulfillment_provider_does_not_serve_the_products_market', $market);
+        // The country is named in the detail, because an operator who sees only "not served" cannot tell what to declare.
+        return AssignmentResult::refused('fulfillment_provider_does_not_serve_the_products_market', $country);
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Models\PaymentGatewayAccount;
 use App\Models\PaymentRequest;
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Payments\PaymentTransactionRecord;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -108,7 +109,7 @@ final class BnplPaymentStart
         $asked = new BnplStoredPayment($payment);
         $gateway = (string) $payment->payment_method;
         $stamp = $this->accounts->of(payment: $payment);
-        $market = (string) $stamp?->market;
+        $market = StorefrontCountry::of((string) $stamp?->market);
         $account = $this->accounts->accountOf(payment: $payment);
 
         $refusal = $this->eligibility->refusalFor($gateway, $market, $asked->currency, $asked->amount)
@@ -184,7 +185,7 @@ final class BnplPaymentStart
     ): BnplStartResult {
         $intent = new BnplPaymentIntent(
             paymentRequestId: (string) $payment->id,
-            storefrontCountry: (string) $attempt->storefront_country,
+            storefrontCountry: StorefrontCountry::of((string) $attempt->storefront_country),
             amount: (string) $attempt->requested_amount,
             currency: (string) $attempt->requested_currency,
             returnUrl: $this->returnPageOf($attempt),

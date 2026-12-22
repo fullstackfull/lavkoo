@@ -189,7 +189,7 @@ class AuditLogger
     /** The storefront this request was narrowed to, or null where nothing narrowed it: a panel, a console command, a queued job. */
     private function storefrontOfTheRequest(): ?string
     {
-        return app()->bound(StorefrontContext::class) ? app(StorefrontContext::class)->country : null;
+        return app()->bound(StorefrontContext::class) ? app(StorefrontContext::class)->storefront : null;
     }
 
     private function companyOf(string $market): ?int

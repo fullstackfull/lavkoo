@@ -44,13 +44,13 @@ class CrossBorderRouteRateController extends Controller
     public function index(): View
     {
         $resolver = StorefrontResolver::fromConfig();
-        $sources = $this->staff->narrow($resolver->configuredCountries());
+        $sources = $this->staff->narrow($resolver->countriesServed());
 
         return view('admin-views.shipping.cross-border-route-rates', [
             'ready' => $this->book->available(),
             'charging' => $this->book->chargesAnything(),
             'sources' => $sources,
-            'destinations' => $resolver->configuredCountries(),
+            'destinations' => $resolver->countriesServed(),
             // What each market this employee may price types its figures in, so the form can say it rather than ask for it.
             'money' => collect($sources)
                 ->mapWithKeys(fn (string $source): array => [$source => [

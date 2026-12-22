@@ -3,13 +3,15 @@
 namespace App\Services\Payments;
 
 use App\Models\PaymentGatewayAccount;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Whose account a gateway takes a payment through (D2-07): the account registered for a storefront country, a gateway and an environment.
+ * Whose account a gateway takes a payment through (D2-07): the account registered for a country, a gateway and an environment. A merchant account
+ * is opened by the company that sells, and that is one company for a country, so every shop of the country takes its money through the same one.
  *
  * Switched off by default, and it ships empty. While it is off, before its migration has run, while the gateway is not one the owner has listed, or
  * while a country has no active account, this answers null and every caller reads the one platform-wide addon_settings row exactly as today — which is
@@ -58,7 +60,7 @@ final class GatewayAccountRegistry
 
     /**
      * The active account a storefront takes this gateway's payments through, or null while the registry is off, not migrated, not covering the gateway,
-     * or holding no active row for that country, gateway and environment.
+     * or holding no active row for that country, gateway and environment. Handed a storefront's key, it answers for the country that storefront stands in.
      */
     public function forStorefront(string $country, string $gateway, string $environment): ?PaymentGatewayAccount
     {
@@ -66,7 +68,7 @@ final class GatewayAccountRegistry
             return null;
         }
 
-        $country = strtoupper(trim($country));
+        $country = StorefrontCountry::of($country);
         $environment = self::environment($environment);
         $key = $country . '|' . $gateway . '|' . $environment;
         $remembered = $this->accounts[$key] ?? null;

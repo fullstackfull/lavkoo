@@ -131,6 +131,19 @@ class StorefrontPaymentMethodsOnTheConfigAnswerTest extends ApiAddressTestCase
         $this->assertSame(self::GATEWAYS, $this->methodsOf('KW', 'payment_methods'), 'the global key is what it always was, for every market');
     }
 
+    /** A rule names a destination country or a shop. A second shop is ruled by what its country is, and a rule of its own reaches no other shop. */
+    public function test_a_second_shop_in_a_country_is_ruled_by_its_country_and_by_its_own_rules(): void
+    {
+        (require database_path('migrations/2026_12_31_100000_add_storefront_to_payment_routing_rules.php'))->up();
+        config(['gcc.storefronts.countries.XB' => ['path' => 'kw-outlet', 'currency' => 'KWD', 'active' => true, 'country' => 'KW']]);
+        $this->aHideRuleFor(gateway: 'paytabs', country: 'KW');
+        $this->aHideRuleFor(gateway: 'stripe', country: null);
+        PaymentRoutingRule::query()->where('gateway_code', 'stripe')->update(['storefront' => 'XB']);
+
+        $this->assertSame(['ssl_commerz', 'paymob_accept'], $this->methodsOf('XB'));
+        $this->assertSame(['ssl_commerz', 'stripe', 'paymob_accept'], $this->methodsOf('KW'), 'the Kuwaiti shop is not ruled by the rule of the outlet');
+    }
+
     public function test_a_rule_that_names_no_country_takes_the_gateway_off_both_lists_as_it_always_did(): void
     {
         $this->aHideRuleFor(gateway: 'paytabs', country: null);

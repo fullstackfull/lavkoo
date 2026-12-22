@@ -3,7 +3,7 @@
     "scopes": {
         "global": "One row set serves the whole platform. There is nothing per country to carry.",
         "country": "The row belongs to one of the six markets and says so in a column of its own.",
-        "storefront": "The row belongs to one storefront. The storefront key is the ISO country code today (A1-09 records that it has no identity of its own yet).",
+        "storefront": "The row belongs to one storefront and carries its key: the name of its entry in gcc.storefronts.countries. For the six that is the ISO code of their country; a second shop in a country has a key of its own and names the country it stands in (App\\Services\\Storefront\\StorefrontCountry), so this scope and `country` are two answers.",
         "storefronts": "The row is shown in a SET of storefronts, and in every one of them while the set is empty. The set is kept in the one mapping table, `storefront_entity_visibility`, and never in a column of the row: one column cannot hold a set, and a second place for the same fact is a second owner.",
         "legal_entity": "The row belongs to one selling company.",
         "customer": "The row belongs to one customer identity, which GCC-13 keeps single across markets.",
@@ -1372,7 +1372,7 @@
                 "class": "Storefront",
                 "class_from": "inventory_proposed_anchors",
                 "scope_today": "nothing_yet",
-                "why": "Nothing carries it: the storefront key is the ISO country code on the rows themselves (A1-09), so the storefront has no row and no identity of its own yet."
+                "why": "Nothing carries it: a storefront is an entry of gcc.storefronts.countries, which may name the country it stands in, and the rows carry its key. It has an identity of its own (a:211) and no row, so no table is owed."
             },
             "transactions": {
                 "class": "Storefront / Legal Entity",

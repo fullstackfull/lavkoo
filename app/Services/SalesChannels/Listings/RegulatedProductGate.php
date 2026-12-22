@@ -5,6 +5,7 @@ namespace App\Services\SalesChannels\Listings;
 use App\Models\Admin;
 use App\Models\ChannelListingDraft;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -29,6 +30,10 @@ use Illuminate\Support\Facades\Schema;
  * sold, not where it came from. An account that names no country is judged by the global and per-channel rules alone, which is every
  * account of this installation today -- and the gate still fails closed in `strict` mode for all of them, so no rule is weakened by a
  * market nobody named.
+ *
+ * An account sells for a STOREFRONT and a regulator decides for a COUNTRY, so an account of a second shop in a country is judged by the rules
+ * of the country that shop stands in. What is written under the shop's own key is read beside them and only ever adds: it may close what its
+ * country leaves open and opens nothing its country closed.
  *
  * A mode is the most specific one anybody set: (market, channel), then market, then channel, then global. A MARKET's mode beats a
  * CHANNEL's, because a country's regulator outranks a marketplace's policy. The four lists are ADDED together, so naming a market never
@@ -81,7 +86,7 @@ class RegulatedProductGate
         return $product === null || !$this->isClassified($product) || $this->matchesTheOwnersRules($product, $channel, $market);
     }
 
-    /** The market a draft is judged in: the country its account sells in, or null when the account names none (or is gone). */
+    /** The market a draft is judged in: the storefront its account sells for, or null when the account names none (or is gone). */
     public function marketOf(ChannelListingDraft $draft): ?string
     {
         $account = $draft->account;
@@ -112,11 +117,25 @@ class RegulatedProductGate
      *
      * A market's setting outranks a channel's on purpose. A country's regulator decides what may be sold in that country, and a
      * marketplace's policy cannot open what the regulator closed -- so an operator who puts one market in `strict` has put it in
-     * `strict` on every channel, including one whose own entry says `off`.
+     * `strict` on every channel, including one whose own entry says `off`. A second shop in a country may be put in `strict` by itself, and
+     * is otherwise in whatever mode its country is in.
      */
     public function modeFor(string $channel, ?string $market = null): string
     {
-        foreach ([$this->marketKey($market) . '.channels.' . $channel, $this->marketKey($market), 'channels.' . $channel] as $path) {
+        [$country, $shop] = $this->marketKeys($market);
+
+        if ($this->modeWrittenAt($shop . '.channels.' . $channel, $shop) === self::MODE_STRICT) {
+            return self::MODE_STRICT;
+        }
+
+        return $this->modeWrittenAt($country . '.channels.' . $channel, $country, 'channels.' . $channel)
+            ?? (config('sales_channels.listing.regulated.mode') === self::MODE_STRICT ? self::MODE_STRICT : self::MODE_OFF);
+    }
+
+    /** The first mode anybody wrote at these places, asked in this order, or null when nobody wrote one. */
+    private function modeWrittenAt(string ...$paths): ?string
+    {
+        foreach ($paths as $path) {
             $mode = (string) (config('sales_channels.listing.regulated.' . $path . '.mode') ?? '');
 
             if (in_array($mode, [self::MODE_OFF, self::MODE_STRICT], true)) {
@@ -124,7 +143,7 @@ class RegulatedProductGate
             }
         }
 
-        return config('sales_channels.listing.regulated.mode') === self::MODE_STRICT ? self::MODE_STRICT : self::MODE_OFF;
+        return null;
     }
 
     private function productOf(int $productId): ?object
@@ -147,14 +166,15 @@ class RegulatedProductGate
 
     /**
      * One rule list: the global entries, the channel's own, the market's own and the market's own for that channel, all together -- so
-     * naming a channel never loses a global rule and naming a market never loses either.
+     * naming a channel never loses a global rule and naming a market never loses either. The market is the country and the shop in it.
      *
      * @return list<string>
      */
     private function rule(string $name, string $channel, ?string $market = null): array
     {
+        [$country, $shop] = $this->marketKeys($market);
         $entries = [];
-        foreach (['', 'channels.' . $channel . '.', $this->marketKey($market) . '.', $this->marketKey($market) . '.channels.' . $channel . '.'] as $path) {
+        foreach (['', "channels.{$channel}.", "{$country}.", "{$country}.channels.{$channel}.", "{$shop}.", "{$shop}.channels.{$channel}."] as $path) {
             $entries = [...$entries, ...(array) config('sales_channels.listing.regulated.' . $path . $name, [])];
         }
 
@@ -162,15 +182,18 @@ class RegulatedProductGate
     }
 
     /**
-     * The configuration path of a market's own rules. A caller that names no market gets a path that cannot exist -- `markets.` with
-     * nothing after it -- so `config()` answers null for it and the market level is simply skipped, rather than every market's rules
-     * being read for an account that belongs to none.
+     * The configuration paths of a market's own rules: those of the country it stands in, then those of the shop itself, which are one path
+     * for a country's own shop. A caller that names no market gets a path that cannot exist -- `markets.` with nothing after it -- so
+     * `config()` answers null for it and the market level is simply skipped, rather than every market's rules being read for an account
+     * that belongs to none.
+     *
+     * @return array{0: string, 1: string}
      */
-    private function marketKey(?string $market): string
+    private function marketKeys(?string $market): array
     {
         $code = strtoupper(trim((string) $market));
 
-        return 'markets.' . ($code === '' ? '-' : $code);
+        return $code === '' ? ['markets.-', 'markets.-'] : ['markets.' . StorefrontCountry::of($code), 'markets.' . $code];
     }
 
     /**

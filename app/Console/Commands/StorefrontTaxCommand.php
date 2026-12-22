@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontTax;
 use App\Services\Storefront\StorefrontTaxApproval;
@@ -95,8 +96,9 @@ class StorefrontTaxCommand extends Command
         $given = $rates !== null || $this->option('no-tax') || $type === 'product_wise';
 
         return match (true) {
+            StorefrontCountry::isASecondShop($country) => StorefrontCountry::refusalToFileUnder($country),
             $country === $resolver->defaultCountry() => "{$country} is the default storefront: its tax is the platform's, set in the admin panel.",
-            !in_array($country, $resolver->configuredCountries(), true) => "{$country} is not a configured storefront.",
+            !in_array($country, $resolver->countriesServed(), true) => "{$country} is not a configured storefront.",
             !in_array($type, self::TYPES, true) => 'The type must be ' . implode(' or ', self::TYPES) . '.',
             !$tax->tracksSetups() => 'The tax module has no system_tax_setups table.',
             (bool) $this->option('unset') && ($rates !== null || $this->option('no-tax') || $this->option('included')) => 'Give the options of a setup or --unset, not both.',

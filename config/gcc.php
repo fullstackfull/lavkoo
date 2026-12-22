@@ -393,6 +393,19 @@ return [
         // o'clock in Dhaka -- six in the morning in Dubai. The stored moment stays absolute and in the platform's zone, as every other
         // timestamp of this database is; what the market's zone decides is how the operator's wall clock is read and written back to them.
         // The six are the GCC's, none of which observes daylight saving, so no market's schedule moves twice a year.
+        //
+        // A key of this map is a STOREFRONT, which is not its country (docs/gcc/DECISIONS.md: Country, Storefront and Legal Entity are three things). An entry
+        // may name the `country` it stands in, and no entry does: absent, the key is the country, which is what each of the six is. A second shop in a country
+        // is an entry of its own that names that country, under a two-letter code ISO 3166-1 leaves to its users (XA to XZ), so its key fits every column,
+        // header and path that holds one today:
+        //
+        //     'XA' => ['path' => 'sa-wholesale', 'currency' => 'SAR', 'active' => false, 'country' => 'SA', 'name' => '...', 'timezone' => 'Asia/Riyadh'],
+        //
+        // It then has a catalogue, prices, stock, a theme, carts, a cache, a path and orders of its own, and shares what belongs to the country: its addresses,
+        // its selling company, its tax setup, its gateways, its phone and postal rules, its employees and a customer's one wallet there. Which reader decides by
+        // which is registered in tests/Unit/Architecture/EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest.php. The named country must be an entry of
+        // its own here that trades in the same currency, and the default storefront is always a country's own shop; anything else is read as if `country` were
+        // absent, and such a shop stays unable to sell. To take a second shop back, pause it, then set `active` to false: its rows keep its key.
         'countries' => [
             'SA' => ['path' => 'sa', 'currency' => 'SAR', 'active' => true, 'name' => 'Saudi Arabia', 'timezone' => 'Asia/Riyadh'],
             'AE' => ['path' => 'ae', 'currency' => 'AED', 'active' => false, 'name' => 'United Arab Emirates', 'timezone' => 'Asia/Dubai'],
@@ -2277,7 +2290,7 @@ return [
     | prints the order id exactly as it does today -- the Saudi invoice is unchanged.
     |
     | Tokens, each replaced once: {series} the company's series key, {number} the number, {number:N} the number zero-padded to N digits,
-    | {year} the year the order was PLACED in, {country} the market it was sold in. A format that names no {number} is not a series and is
+    | {year} the year the order was PLACED in, {country} the country it was sold in. A format that names no {number} is not a series and is
     | ignored. For example `{series}-{year}-{number:6}`.
     |
     */

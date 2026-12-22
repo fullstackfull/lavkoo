@@ -71,6 +71,6 @@ final class PaymentReturnsToItsStorefront
         $additionalData = is_array($raw) ? $raw : json_decode((string) $raw, true);
         $recorded = is_array($additionalData) ? ($additionalData[PaymentStorefront::KEY] ?? null) : null;
 
-        return StorefrontResolver::fromConfig()->contextOfRecordedCountry(is_string($recorded) ? $recorded : null)?->country;
+        return StorefrontResolver::fromConfig()->contextOfRecordedCountry(is_string($recorded) ? $recorded : null)?->storefront;
     }
 }

@@ -64,7 +64,7 @@ final class PaymentAccountBinding
             return $additionalData;
         }
 
-        $market = StorefrontCatalog::country();
+        $market = StorefrontCatalog::storefront();
 
         if ($market === null) {
             return $additionalData;

@@ -199,7 +199,7 @@ class ApplySeoRedirects
             return null;
         }
 
-        return StorefrontResolver::fromConfig()->contextForRequest(request: $request)->country;
+        return StorefrontResolver::fromConfig()->contextForRequest(request: $request)->storefront;
     }
 
     /**

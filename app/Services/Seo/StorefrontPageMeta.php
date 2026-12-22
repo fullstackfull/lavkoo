@@ -113,7 +113,7 @@ final class StorefrontPageMeta
     private function marketToDress(): ?string
     {
         $resolver = StorefrontResolver::fromConfig();
-        $code = strtoupper(trim((string) StorefrontContext::current()->country));
+        $code = strtoupper(trim((string) StorefrontContext::current()->storefront));
 
         return $code !== $resolver->defaultCountry() && in_array($code, $resolver->configuredCountries(), true) ? $code : null;
     }

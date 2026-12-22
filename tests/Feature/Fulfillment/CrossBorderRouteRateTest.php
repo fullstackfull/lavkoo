@@ -63,6 +63,19 @@ class CrossBorderRouteRateTest extends TestCase
         $this->assertNull($service->quote('SA', 'SA', 'KWD', '0', '0'), 'a market was given a cross-border rate to itself');
     }
 
+    public function test_a_second_shop_in_a_country_is_charged_the_route_of_its_country(): void
+    {
+        config([
+            'gcc.shipping.cross_border_rates.enabled' => true,
+            'gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA'],
+        ]);
+        $this->rate(['source' => 'SA', 'destination' => 'KW', 'base_cost' => '5.250']);
+        $service = app(CrossBorderRouteRate::class);
+
+        $this->assertSame('5.250', $service->quote('XA', 'KW', 'KWD', '0', '0')['cost']);
+        $this->assertNull($service->quote('XA', 'SA', 'KWD', '0', '0'), 'and its own country is no route at all');
+    }
+
     public function test_the_band_that_fits_is_the_one_used_and_the_fils_survives(): void
     {
         config(['gcc.shipping.cross_border_rates.enabled' => true]);

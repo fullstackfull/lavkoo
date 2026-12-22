@@ -141,7 +141,7 @@ final class AddressNotFound
     private function marketItWasAskedIn(Request $request): ?string
     {
         return $this->rows->applies(self::TABLE)
-            ? StorefrontResolver::fromConfig()->contextForRequest(request: $request)->country
+            ? StorefrontResolver::fromConfig()->contextForRequest(request: $request)->storefront
             : null;
     }
 

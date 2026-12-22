@@ -124,7 +124,7 @@ final class MessageLanguage
 
         $language = DB::table($where['table'])->where($where['address'], $address)->value(self::LANGUAGE_COLUMN);
         $language = is_string($language) && trim($language) !== '' ? trim($language) : null;
-        $market = StorefrontContext::current()->country;
+        $market = StorefrontContext::current()->storefront;
 
         if ($language !== null && !MarketLanguage::presents(country: $market, locale: $language)) {
             return MarketLanguage::of($market);

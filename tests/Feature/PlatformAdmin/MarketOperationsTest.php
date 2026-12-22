@@ -159,6 +159,19 @@ class MarketOperationsTest extends PlatformAdminTestCase
         }
     }
 
+    /** An employee is given a COUNTRY and works in every shop there, so a second shop is held by the employees of the country it stands in. */
+    public function test_a_second_shop_is_held_by_the_employees_of_its_country(): void
+    {
+        config(['gcc.storefronts.countries.XA' => ['path' => 'sa-outlet', 'currency' => 'SAR', 'active' => true, 'country' => 'SA']]);
+        $this->ownerToken();
+        $this->buildStaffCountryTable();
+        $this->switchStaffScopes(on: true);
+        $this->employeeWithGrant(staffCountries: ['SA']);
+        $this->employeeWithGrant(staffCountries: ['KW']);
+
+        $this->assertSame(1, $this->ask('sellers', '?market=XA')->assertOk()->json('data.allowed_staff.admin.scoped_to_this_market'));
+    }
+
     public function test_a_scope_switch_that_is_off_is_said_rather_than_reported_as_a_market_nobody_holds(): void
     {
         $this->buildStaffCountryTable();

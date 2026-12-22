@@ -4,6 +4,7 @@ namespace App\Services\Address;
 
 use App\Models\AddressCity;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontMarketRows;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,10 +17,11 @@ use Illuminate\Support\Facades\Schema;
  * normalises that way, so one alias table shared across six markets has to keep the spellings apart or the legacy matcher resolves a
  * customer's typed city to another country's city -- which is how a parcel crosses a border with nothing to say so.
  *
- * **One market, one namespace.** `''` is the DEFAULT storefront's, which is where every alias on this platform already is, and the
- * default storefront's own code normalises BACK to `''` so that a market can never end up with two namespaces (some rows `''`, some
- * `'SA'`) and the unique key stop biting. A country the platform has no storefront for gets `''` too: there is nowhere else to put it,
- * and the default market is where the legacy data is.
+ * **One country, one namespace.** `''` is the DEFAULT storefront's, which is where every alias on this platform already is, and the
+ * default storefront's own code normalises BACK to `''` so that a country can never end up with two namespaces (some rows `''`, some
+ * `'SA'`) and the unique key stop biting. A second shop in a country is given its country's namespace for the same reason: a city has one
+ * list of spellings, whichever shop a customer typed one in. A country the platform has no storefront for gets `''` too: there is nowhere
+ * else to put it, and the default market is where the legacy data is.
  *
  * It is dormant before the migration: `applies()` is false, nothing is narrowed, nothing is written, and the table behaves exactly as it
  * does today -- one namespace, which is the same answer.
@@ -49,9 +51,9 @@ final class CityAliasNamespace
             return self::DEFAULT_STOREFRONT;
         }
 
-        $code = strtoupper(trim((string) $country));
+        $code = StorefrontCountry::of((string) $country);
 
-        if ($code === '' || $code === $this->defaultCountry() || !in_array($code, $this->configuredCountries(), true)) {
+        if ($code === '' || $code === $this->defaultCountry() || !in_array($code, StorefrontCountry::served(), true)) {
             return self::DEFAULT_STOREFRONT;
         }
 
@@ -71,7 +73,7 @@ final class CityAliasNamespace
         return $this->of($row?->region?->country_code);
     }
 
-    /** The namespace of the storefront this request is being served from, which is the default one everywhere it is not bound. */
+    /** The namespace of the country this request is being served in, which is the default storefront's everywhere it is not bound. */
     public function ofTheRequest(): string
     {
         return $this->of(StorefrontContext::current()->country);
@@ -108,11 +110,5 @@ final class CityAliasNamespace
     private function defaultCountry(): string
     {
         return app(StorefrontMarketRows::class)->defaultCountry();
-    }
-
-    /** @return list<string> */
-    private function configuredCountries(): array
-    {
-        return array_map(strtoupper(...), array_keys((array) config('gcc.storefronts.countries', [])));
     }
 }

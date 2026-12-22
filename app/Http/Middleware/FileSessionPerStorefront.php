@@ -22,7 +22,7 @@ class FileSessionPerStorefront
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->hasSession()) {
-            app(StorefrontSession::class)->serve(country: StorefrontContext::current()->country);
+            app(StorefrontSession::class)->serve(country: StorefrontContext::current()->storefront);
         }
 
         return $next($request);

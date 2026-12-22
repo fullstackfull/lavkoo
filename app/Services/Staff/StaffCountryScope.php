@@ -11,6 +11,7 @@ use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCategoryShippingCosts;
+use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontMarketRows;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontShippingMethods;
@@ -30,6 +31,9 @@ use Illuminate\Support\Facades\Schema;
  * An employee with no row is unrestricted, so turning the switch on changes nothing until a country is assigned. With rows the employee is restricted to the
  * countries that are still configured; a stored value that names none grants nothing, and an employee whose values all grant nothing is restricted to nothing,
  * never widened. The master admin is never restricted.
+ *
+ * A row names a COUNTRY, and what it becomes is the storefronts that stand in it ({@see StorefrontCountry}): the rows an employee is narrowed over record the
+ * storefront they belong to, and somebody who works for a country works with every shop in it. For a country with one shop the two are the same code.
  *
  * What a request is narrowed to lives on that request alone (never in the container, a static or the cache), so the next request of the same process, a queue
  * worker and a console command start unbound.
@@ -211,8 +215,8 @@ final class StaffCountryScope
     }
 
     /**
-     * What the rows of an employee make of their scope, whatever the switch says: null for the master admin and for an employee with no row, otherwise the stored
-     * countries that are configured, which may be none.
+     * What the rows of an employee make of their scope, whatever the switch says: null for the master admin and for an employee with no row, otherwise the
+     * storefronts of the stored countries that are configured, which may be none.
      *
      * @return list<string>|null
      */
@@ -231,7 +235,8 @@ final class StaffCountryScope
             return null;
         }
 
-        $granted = array_values(array_unique(array_intersect($this->countriesStillInForceFor(adminId: $adminId), $this->configuredCountries())));
+        $countries = array_intersect($this->countriesStillInForceFor(adminId: $adminId), $this->configuredCountries());
+        $granted = array_values(array_unique(array_merge([], ...array_map(StorefrontCountry::storefrontsIn(...), array_values($countries)))));
         sort($granted);
 
         return $granted;
@@ -288,13 +293,14 @@ final class StaffCountryScope
     }
 
     /**
-     * Every country the platform knows, open or not: a country's catalogue is prepared before its storefront opens.
+     * Every country the platform knows, open or not: a country's catalogue is prepared before its storefront opens. A second shop in a country is not one of
+     * them: its rows are reached through the country it stands in.
      *
      * @return list<string>
      */
     public function configuredCountries(): array
     {
-        return array_values(array_map('strval', array_keys((array) config('gcc.storefronts.countries'))));
+        return StorefrontCountry::served();
     }
 
     /**
@@ -416,8 +422,8 @@ final class StaffCountryScope
 
     /**
      * The country the rows of a bulk import are saved in for the current request, or null when the request is not narrowed. The sheet has no country column, so every row
-     * takes one country: with countries tracked, the only country of the employee; while they are not, the default of the table, which has to be one of theirs. An employee
-     * with several countries, or none, has no such country and may not import.
+     * takes one country: with countries tracked, the only country of the employee, as its own shop; while they are not, the default of the table, which has to be one of
+     * theirs. An employee with several countries, or none, has no such country and may not import.
      */
     public function countryOfImportedRows(bool $countriesAreTracked): ?string
     {
@@ -425,7 +431,7 @@ final class StaffCountryScope
 
         return match (true) {
             $bound === null => null,
-            $countriesAreTracked => count($bound) === 1 ? $bound[0] : null,
+            $countriesAreTracked => $this->theOnlyCountryOf(storefronts: $bound),
             default => in_array(self::TABLE_DEFAULT_COUNTRY, $bound, true) ? self::TABLE_DEFAULT_COUNTRY : null,
         };
     }
@@ -673,7 +679,20 @@ final class StaffCountryScope
     {
         $bound = $this->boundCountries();
 
-        return $bound !== null && count($bound) === 1 ? $bound[0] : null;
+        return $bound === null ? null : $this->theOnlyCountryOf(storefronts: $bound);
+    }
+
+    /**
+     * The one country these storefronts stand in, which is the key of its own shop, or null when they stand in several or there are none. A second shop in a
+     * country does not make somebody who works for that country alone one who works with two.
+     *
+     * @param list<string> $storefronts
+     */
+    private function theOnlyCountryOf(array $storefronts): ?string
+    {
+        $countries = array_values(array_unique(array_map(StorefrontCountry::of(...), $storefronts)));
+
+        return count($countries) === 1 ? $countries[0] : null;
     }
 
     /** @return string|null the language key of why a narrowed request may not create a shipping row, or null when it may */
@@ -681,7 +700,7 @@ final class StaffCountryScope
     {
         $bound = $this->boundCountries();
 
-        if ($bound === null || count($bound) === 1) {
+        if ($bound === null || $this->countryOfNewShippingRow() !== null) {
             return null;
         }
 

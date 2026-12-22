@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  * The rate and the switch are per-market settings already: `StorefrontCurrency::LOYALTY_SETTINGS` puts all four of them in the overridden
  * list, `getWebConfig` routes them, and the customer app reads the rate the server publishes. What was missing is the market to read them
  * FOR. The two copies that credited an order's points were both reached from a panel or a seller API -- the admin order page, the vendor
- * order page and the seller API's three status changes -- and `StorefrontCatalog::country()` answers null for all of those, correctly: a
+ * order page and the seller API's three status changes -- and `StorefrontCatalog::storefront()` answers null for all of those, correctly: a
  * panel sees every market at once. So both earned at the PLATFORM rate whatever market the order was sold in, and a market whose programme
  * was switched off earned anyway. They are one writer now ({@see \App\Services\Customer\CustomerPointsWriter}), which asks this class.
  *
