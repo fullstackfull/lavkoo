@@ -1129,6 +1129,15 @@ the sum by one more rate. The register names five surfaces for this question; **
 cells.** The expense summary document (5 cells), the vendor earning page's chart, and the two scalars above it are the same decision and
 are NOT yet built -- they are named here so the remainder is not mistaken for finished.
 
+**THE EXPENSE DOCUMENT IS NOW BUILT TOO, 2026-12-22, and this paragraph is corrected rather than left reading as it did.** Both halves of
+it: the operator's 5 cells and the vendor's 4, through `ExpenseReportService::expenseBorneByInBlocks()`, which groups the orders by the
+same block key this record's order half uses and then calls the EXISTING `expenseBorneBy()` once per group -- so the grouped answer and
+the ungrouped one accumulate by the same four questions and cannot drift. Proven by
+`tests/Feature/Reports/TheExpenseDocumentTotalsEachCurrencyOnItsOwnTest`, 8 cases and no database, including that all five figures are
+grouped and that the four parts of each block sum to that block's own total. **What is still NOT built is the vendor earning page's chart
+and the two scalars beside it** (`total_earning`, `total_store_earning`): those are four SQL aggregates with no currency in any GROUP BY,
+which is a larger change than this one and is named here so the remainder is still not mistaken for finished.
+
 **It ships OFF**, under the owner's rule of 2026-12-20 that new behaviour goes behind a switch shipped off and that Saudi behaviour stays
 as it is. On a Saudi-only platform there is one currency and therefore one block, so no figure moves -- but the symbol beside it would,
 wherever the panel's default currency is not the one its orders were sold in, and a change to a Saudi document is what that rule reserves.
