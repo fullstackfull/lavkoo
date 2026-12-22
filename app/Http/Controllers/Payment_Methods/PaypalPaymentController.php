@@ -85,7 +85,8 @@ class PaypalPaymentController extends Controller
         }
 
         $data = $this->payment::where(['id' => $request['payment_id']])->where(['is_paid' => 0])->first();
-        if (!isset($data)) {
+        // A payment that names no currency is not asked for at all: any currency put in its place would be a guess about somebody's money.
+        if (blank($data?->currency_code)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
@@ -98,7 +99,7 @@ class PaypalPaymentController extends Controller
                     [
                         'reference_id' => $data->id,
                         'amount' => [
-                            'currency_code' => $data->currency_code ?? 'USD',
+                            'currency_code' => $data->currency_code,
                             'value' => number_format($amount, CurrencyMinorUnit::places($data->currency_code), '.', '')
                         ],
                         'description' => 'payment ID :' . $data->id

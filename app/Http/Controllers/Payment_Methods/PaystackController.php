@@ -71,7 +71,8 @@ class PaystackController extends Controller
         }
 
         $data = $this->payment::where(['id' => $request['payment_id']])->where(['is_paid' => 0])->first();
-        if (!isset($data)) {
+        // A payment that names no currency is not asked for at all: any currency put in its place would be a guess about somebody's money.
+        if (blank($data?->currency_code)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
@@ -80,7 +81,7 @@ class PaystackController extends Controller
         $page = $this->ask(call: fn (PendingRequest $http): Response => $http->asForm()->post(self::HOST . '/transaction/initialize', [
             'email' => $payer['email'] ?? "customer@email.com",
             'amount' => (int) CurrencyMinorUnit::of(amount: $data['payment_amount'], currencyCode: $data['currency_code']),
-            'currency' => $data['currency_code'] ?? 'XOF',
+            'currency' => $data['currency_code'],
             'reference' => PaymentAttemptReference::for(payment: $data),
             'callback_url' => route('paystack.callback', ['payment_id' => $data['id']]),
             'metadata' => [

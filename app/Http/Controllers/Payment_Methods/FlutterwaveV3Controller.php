@@ -10,6 +10,7 @@ use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\PaymentAttemptReference;
+use App\Services\Payments\PaymentGatewayCatalog;
 use App\Services\Payments\WhatAGatewayTook;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
@@ -62,6 +63,10 @@ class FlutterwaveV3Controller extends Controller
         if (!isset($data)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
+        if (!app(PaymentGatewayCatalog::class)->declaresCurrency(gateway: self::GATEWAY, currencyCode: (string) $data->currency_code)) {
+            // An amount of one currency is never asked for in another: 49.95 riyals are not 49.95 naira.
+            return $this->payment_response($data, ConcludesAGatewayReturn::FAIL);
+        }
 
         if ($data['additional_data'] != null) {
             $business = json_decode($data['additional_data']);
@@ -70,22 +75,14 @@ class FlutterwaveV3Controller extends Controller
             $business_name = "my_business";
         }
         $payer = json_decode($data['payer_information']);
-
-        $supportedCurrencies = [
-            "NGN", "GHS", "KES", "ZAR", "USD", "EUR", "GBP", "CAD",
-            "XAF", "CLP", "COP", "EGP", "GNF", "MWK", "MAD", "RWF",
-            "SLL", "STD", "TZS", "UGX", "XOF", "ZMW"
-        ];
-
-        $currencyCode = in_array($data->currency_code, $supportedCurrencies) ? $data->currency_code : 'NGN';
-        $amount = CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $currencyCode);
+        $amount = CurrencyMinorUnit::inWholeUnits(amount: $data->payment_amount, currencyCode: $data->currency_code);
 
         $page = GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
             ->withToken($this->config_values->secret_key ?? '')
             ->post(self::HOST . '/v3/payments', [
                 'tx_ref' => PaymentAttemptReference::for(payment: $data),
                 'amount' => $amount,
-                'currency' => $currencyCode,
+                'currency' => $data->currency_code,
                 'payment_options' => 'card',
                 'redirect_url' => route('flutterwave-v3.callback', ['payment_id' => $data->id]),
                 'customer' => [

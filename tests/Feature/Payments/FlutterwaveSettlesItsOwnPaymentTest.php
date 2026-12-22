@@ -56,15 +56,13 @@ class FlutterwaveSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         ], to: $to);
     }
 
-    /** @return array<string, array{string, string, bool, string, int|float}> the stored amount, its currency, the switch, and what it is asked for as */
+    /** @return array<string, array{string, string, bool, int|float}> the stored amount, its currency, the switch, and the amount it is asked for as */
     public static function whatFlutterwaveIsAskedFor(): array
     {
         return [
-            'dollars' => ['100', 'USD', false, 'USD', 100],
-            'dollars and cents' => ['1234.56', 'USD', false, 'USD', 1234.56],
-            'an unrounded amount' => ['33.3333333333', 'NGN', false, 'NGN', 33.33],
-            'a currency that is not in its list' => ['49.95', 'SAR', false, 'NGN', 49.95],
-            'a currency of three places that is not in its list' => ['10.234', 'KWD', true, 'NGN', 10.23],
+            'dollars' => ['100', 'USD', false, 100],
+            'dollars and cents' => ['1234.56', 'USD', false, 1234.56],
+            'an unrounded amount' => ['33.3333333333', 'NGN', false, 33.33],
         ];
     }
 
@@ -73,7 +71,6 @@ class FlutterwaveSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         string $amount,
         string $currency,
         bool $exact,
-        string $askedIn,
         int|float $asked,
     ): void {
         config([CurrencyMinorUnit::SWITCH => $exact]);
@@ -90,7 +87,7 @@ class FlutterwaveSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->assertSame([
             'tx_ref' => $sent['tx_ref'],
             'amount' => $asked,
-            'currency' => $askedIn,
+            'currency' => $currency,
             'payment_options' => 'card',
             'redirect_url' => route('flutterwave-v3.callback', ['payment_id' => $payment->id]),
             'customer' => ['email' => 'noura@example.test', 'name' => 'Noura Customer'],
@@ -101,7 +98,7 @@ class FlutterwaveSettlesItsOwnPaymentTest extends AskedGatewayTestCase
 
     public function test_every_start_of_a_payment_has_a_reference_of_its_own(): void
     {
-        $payment = $this->aWaitingTopUp();
+        $payment = $this->aWaitingTopUp(currency: 'USD');
         $this->flutterwaveOpensAPage();
 
         $this->start('flutterwave-v3/pay', $payment);
@@ -126,11 +123,12 @@ class FlutterwaveSettlesItsOwnPaymentTest extends AskedGatewayTestCase
     #[DataProvider('noPageToPayOn')]
     public function test_a_payment_flutterwave_opens_no_page_for_is_answered_and_stays_as_it_was(array $answer, int $status): void
     {
-        $payment = $this->aWaitingTopUp();
+        $payment = $this->aWaitingTopUp(currency: 'USD');
         $this->provider = ['*' => Http::response($answer, $status)];
 
         $this->start('flutterwave-v3/pay', $payment)->assertOk()->assertSeeText('We can not process your payment');
 
+        $this->assertCount(1, $this->askedAt('POST /v3/payments'), 'and Flutterwave was asked');
         $this->assertNothingHappenedTo($payment);
     }
 
@@ -145,15 +143,12 @@ class FlutterwaveSettlesItsOwnPaymentTest extends AskedGatewayTestCase
         $this->assertSame('Bearer the-secret-key-of-this-test', $question->header('Authorization')[0]);
     }
 
-    /** A payment whose currency is not in Flutterwave's list is asked for in naira, and what was paid in naira is not a payment in riyals. */
+    /** What was paid in naira is not a payment in riyals, however alike the figures: a payment asked for before riyals were refused may still come back so. */
     public function test_a_payment_that_was_charged_in_another_currency_is_not_settled_in_its_own(): void
     {
         $payment = $this->aWaitingTopUp();
-        $this->flutterwaveOpensAPage();
-        $this->start('flutterwave-v3/pay', $payment);
-        [$request] = $this->askedAt('POST /v3/payments');
 
-        $this->theProviderTook(for: $payment, amount: $request->data()['amount'], currency: $request->data()['currency']);
+        $this->theProviderTook(for: $payment, currency: 'NGN');
         $this->theCustomerComesBack(to: $payment)->assertRedirectContains('payment-fail');
 
         $this->assertNothingHappenedTo($payment);
@@ -317,7 +312,7 @@ class FlutterwaveSettlesItsOwnPaymentTest extends AskedGatewayTestCase
     /** An operator who has not filled the settings in yet has a gateway that takes no payment, and not a shop that breaks. */
     public function test_a_shop_without_flutterwaves_settings_is_answered_at_both_ends(): void
     {
-        $payment = $this->aWaitingTopUp();
+        $payment = $this->aWaitingTopUp(currency: 'USD');
         $this->switchOn(settings: []);
         $this->provider = ['*' => Http::response(['status' => 'error', 'message' => 'Authorization required', 'data' => null], 401)];
 
