@@ -30,6 +30,8 @@ return new class extends Migration {
 
     private const MAPPINGS = 'odoo_account_mappings';
 
+    private const RECONCILIATIONS = 'odoo_reconciliations';
+
     /** @var array<string, array{old: string, new: string, columns: list<string>}> each table's key as it was, and the name it has with the company in it */
     private const KEYS = [
         self::MAPPINGS => [
@@ -37,7 +39,7 @@ return new class extends Migration {
             'new' => 'oam_company_fact_unique',
             'columns' => ['seller_id', 'odoo_company_id', 'fact_kind', 'fact_code', 'sales_channel', 'currency'],
         ],
-        'odoo_reconciliations' => [
+        self::RECONCILIATIONS => [
             'old' => 'orc_period_unique',
             'new' => 'orc_company_period_unique',
             'columns' => ['seller_id', 'odoo_company_id', 'sales_channel', 'period_start', 'period_end', 'currency', 'fact_kind'],

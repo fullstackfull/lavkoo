@@ -139,7 +139,8 @@ class AConfirmedPaymentIsFinishedInItsOwnStorefrontTest extends OrderNotificatio
         $this->assertStringContainsString(self::TITLE_IN_ARABIC_OF_THE_TOP_UP, (string) $mail->getHtmlBody());
         $this->assertStringNotContainsString(self::TITLE_IN_ENGLISH_OF_THE_TOP_UP, (string) $mail->getHtmlBody());
         $this->assertStringContainsString('25.500KWD', (string) $mail->getHtmlBody(), 'the dinar has three decimals');
-        $this->assertStringNotContainsString('SAR', (string) $mail->getHtmlBody());
+        preg_match_all('/[\d.,]+SAR/', (string) $mail->getHtmlBody(), $inRiyals);
+        $this->assertSame([webCurrencyConverter(amount: 25.5)], $inRiyals[0], 'the balance alone is in the money of the platform, as the wallet page prints it');
     }
 
     /** The other way round: a top-up of the default storefront settled by a request that serves Kuwait is the default storefront's. */
