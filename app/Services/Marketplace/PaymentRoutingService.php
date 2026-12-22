@@ -27,7 +27,10 @@ class PaymentRoutingService
      * of; a rule naming no storefront governs every shop, which is how every rule written before the
      * column behaved.
      *
+     * A rule that names an amount is judged in the currency its limits are in ({@see RoutingLimitCurrency}).
+     *
      * @param array<int, string> $availableGateways gateway codes the platform offers
+     * @param float $amount the order's total in the currency its shop prices in, never the unit it is stored in where the two differ
      * @return array<int, string> the resolved list — hidden gateways removed, preferred ones first
      */
     public function resolve(array $availableGateways, float $amount = 0.0, ?string $country = null): array
@@ -39,12 +42,19 @@ class PaymentRoutingService
 
         $rules = $this->activeRules();
         $storefront = $this->storefrontBeingServed();
+        $limits = app(RoutingLimitCurrency::class);
 
         $hidden = [];
         $preferredOrder = [];   // gateway_code => priority
 
         foreach ($rules as $rule) {
-            if (!in_array($rule->gateway_code, $available, true) || !$rule->matches($amount, $country, $storefront)) {
+            if (!in_array($rule->gateway_code, $available, true)) {
+                continue;
+            }
+
+            $total = $rule->namesAnAmount() ? $limits->orderTotalFor(rule: $rule, amount: $amount) : null;
+
+            if (!$rule->matches(amount: $total, country: $country, storefront: $storefront)) {
                 continue;
             }
             if ($rule->action === PaymentRoutingRule::ACTION_HIDE) {
@@ -168,12 +178,10 @@ class PaymentRoutingService
         $country = StorefrontCountry::of($storefront);
         $hidden = [];
         foreach ($this->activeRules() as $rule) {
-            $boundToAnAmount = $rule->min_amount !== null || $rule->max_amount !== null;
-
             // The storefront is the one being asked about, which is the whole input this method has, so a
             // rule bound to a storefront is judged here as well as one bound to a destination -- which is
             // the country that storefront stands in, and not its own code.
-            if ($rule->action === PaymentRoutingRule::ACTION_HIDE && !$boundToAnAmount && $rule->storefrontMatches($storefront) && $rule->countryMatches($country) && in_array($rule->gateway_code, $available, true)) {
+            if ($rule->action === PaymentRoutingRule::ACTION_HIDE && !$rule->namesAnAmount() && $rule->storefrontMatches($storefront) && $rule->countryMatches($country) && in_array($rule->gateway_code, $available, true)) {
                 $hidden[$rule->gateway_code] = true;
             }
         }

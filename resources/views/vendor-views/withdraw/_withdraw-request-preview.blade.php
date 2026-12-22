@@ -17,7 +17,7 @@
                     <div class="d-flex gap-2 mb-2">
                         <span>{{ translate('Withdraw_Amount') }}</span> : <span
                             class="fw-medium text-dark">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawRequest['amount']), currencyCode: getCurrencyCode(type: 'default')) }}
+                                {{ $requestMoney[$withdrawRequest['id']]->written(amount: $withdrawRequest['amount']) }}
                             </span>
                     </div>
                     <div class="d-flex gap-2">

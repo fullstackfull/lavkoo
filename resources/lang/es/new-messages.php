@@ -8009,4 +8009,6 @@ return [
 	'environment' => 'Entorno',
 	'label' => 'Etiqueta',
 	'company' => 'Empresa',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => 'Un importe en :currency tiene como máximo :decimals decimales.',
+	'several_currencies_added_together' => 'varias monedas sumadas',
 ];

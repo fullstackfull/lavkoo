@@ -41,7 +41,7 @@
     @foreach ($data['withdraw_request'] as $key=>$item)
         <tr>
             <td> {{++$key}}    </td>
-            <td> {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item['amount'] ?? 0))}} </td>
+            <td> {{$data['requestMoney'][$item['id']]->written(amount: $item['amount'] ?? 0)}} </td>
             @if(isset($data['data-from']) && $data['data-from'] == 'admin')
             <td>{{ ucwords(($item?->seller?->f_name ?? translate('not_found')) . ' ' . $item?->seller?->l_name) }}</td>
             @endif

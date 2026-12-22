@@ -88,6 +88,8 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2027_02_22_083100_add_the_change_to_approval_requests_table.php',
         '2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php',
         '2027_02_22_100100_keep_each_accounts_lists_apart.php',
+        '2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php',
+        '2027_03_08_100100_carry_three_decimals_and_a_currency_on_payment_routing_limits.php',
     ];
 
     /**

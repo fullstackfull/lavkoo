@@ -463,6 +463,27 @@ final class StorefrontCurrency
     }
 
     /**
+     * The code of the currency the PLATFORM sells in, whatever market the request is served from, or null where none is named.
+     *
+     * For what is typed on a screen that sees every country and read again inside one of them: `system_default_currency` is a setting a market
+     * overrides, so inside a Kuwaiti request it answers the dinar.
+     */
+    public function platformCurrencyCode(): ?string
+    {
+        $this->readsThePlatform = true;
+
+        try {
+            $defaultCurrency = (int) getWebConfig('system_default_currency');
+        } finally {
+            $this->readsThePlatform = false;
+        }
+
+        $this->currenciesTableExists ??= Schema::hasTable('currencies');
+
+        return $this->currenciesTableExists ? Currency::query()->find($defaultCurrency)?->code : null;
+    }
+
+    /**
      * Whether the platform shows as many decimals as a currency needs.
      *
      * The operator-facing surfaces -- both panels and the seller API -- see every country, so they read the PLATFORM's

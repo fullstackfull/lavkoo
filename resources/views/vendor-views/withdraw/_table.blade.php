@@ -16,7 +16,7 @@
                     <tr>
                         <td><span class="k-num">{{ $withdrawRequests->firstitem() + $key }}</span></td>
                         <td class="k-table__num">
-                            <span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawRequest['amount']), currencyCode: getCurrencyCode(type: 'default')) }}</span>
+                            <span class="k-num">{{ $requestMoney[$withdrawRequest['id']]->written(amount: $withdrawRequest['amount']) }}</span>
                         </td>
                         <td>
                             <div class="k-num">{{ date('d M Y', strtotime($withdrawRequest->created_at)) }}</div>

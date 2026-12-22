@@ -7,6 +7,7 @@ use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Wallet\WalletRowMoney;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\Cache;
 
 if (!function_exists('getActiveCurrencies')) {
@@ -936,6 +937,14 @@ if (!function_exists('defaultCurrencyDecimalPoints')) {
     function defaultCurrencyDecimalPoints(): int
     {
         return (int) (getWebConfig('decimal_point_settings') ?? 2);
+    }
+}
+
+if (!function_exists('smallestUnitOf')) {
+    /** The smallest sum of money a currency has, which nothing charged in it can be less than: "0.01" of a riyal, "0.001" of a dinar. */
+    function smallestUnitOf(string $currencyCode): string
+    {
+        return (string) BigDecimal::ofUnscaledValue(1, app(StorefrontCurrency::class)->decimalsOf($currencyCode));
     }
 }
 

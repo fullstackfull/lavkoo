@@ -638,7 +638,7 @@ class WebController extends Controller
         $gateways = payment_gateways()->concat(app(BnplOffer::class)->rowsFor(amount: $amount));
 
         return app(MethodsThisMarketCanCollectWith::class)->keep(
-            (new PaymentRoutingService())->applyToModels($gateways, $amount, $country),
+            (new PaymentRoutingService())->applyToModels($gateways, usdAmountInDefaultCurrency(amount: $amount), $country),
         );
     }
 

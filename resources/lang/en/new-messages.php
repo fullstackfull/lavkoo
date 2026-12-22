@@ -12075,4 +12075,6 @@ return [
 	'the_gateway_accounts_of_the_companies_are_not_installed_yet' => 'The gateway accounts of the companies are not installed yet: their database migration has not run',
 	'this_country_gateway_or_mode_has_no_account_of_its_own' => 'This country, gateway or mode cannot have an account of its own',
 	'this_country_already_has_an_account_for_this_gateway_and_mode' => 'This country already has an account for this gateway and mode. Change that one',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => 'An amount in :currency has at most :decimals decimals.',
+	'several_currencies_added_together' => 'several currencies added together',
 ];

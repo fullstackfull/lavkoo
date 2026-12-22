@@ -98,17 +98,25 @@ trait FollowsASaleThroughTheSellersAccounts
     }
 
     /**
-     * One line of the vendor's product, bought by a customer of its storefront.
+     * One line of the vendor's product, bought by a customer of its storefront, who may hand in a coupon.
      *
      * @return object the order as the checkout saved it, with its `customer`
      */
-    protected function sellThroughTheCheckout(string $country, int $productId, float $price, float $discount = 0, ?int $tax = null, int $quantity = 1): object
-    {
+    protected function sellThroughTheCheckout(
+        string $country,
+        int $productId,
+        float $price,
+        float $discount = 0,
+        ?int $tax = null,
+        int $quantity = 1,
+        ?string $coupon = null,
+    ): object {
         return $this->sellSeveralThroughTheCheckout(
             country: $country,
             productId: $productId,
             lines: [['price' => $price, 'discount' => $discount, 'quantity' => $quantity]],
             tax: $tax,
+            coupon: $coupon,
         );
     }
 
@@ -119,7 +127,32 @@ trait FollowsASaleThroughTheSellersAccounts
      * @param list<array{price: float, discount?: float, discount_type?: string, quantity?: int}> $lines
      * @return object the order as the checkout saved it, with its `customer`
      */
-    protected function sellSeveralThroughTheCheckout(string $country, int $productId, array $lines, ?int $tax = null): object
+    protected function sellSeveralThroughTheCheckout(string $country, int $productId, array $lines, ?int $tax = null, ?string $coupon = null): object
+    {
+        $customer = $this->makeCustomer();
+        $this->putTheLinesInTheCartOf(customer: $customer, country: $country, productId: $productId, lines: $lines, tax: $tax);
+
+        $this->asTheApp(customer: $customer, country: $country)
+            ->getJson('/api/v1/customer/order/place' . ($coupon === null ? '' : '?coupon_code=' . $coupon))
+            ->assertOk();
+
+        return $this->theOrderJustPlacedBy($customer);
+    }
+
+    protected function theOrderJustPlacedBy(User $customer): object
+    {
+        $order = DB::table('orders')->latest('id')->first();
+        $order->customer = $customer;
+
+        return $order;
+    }
+
+    /**
+     * The same lines, as far as the cart: for a customer who has a cart and has not paid yet, whichever way they will.
+     *
+     * @param list<array{price: float, discount?: float, discount_type?: string, quantity?: int}> $lines
+     */
+    protected function putTheLinesInTheCartOf(User $customer, string $country, int $productId, array $lines, ?int $tax = null): void
     {
         $this->giveTheTillItsOwnStock(productId: $productId);
 
@@ -129,8 +162,6 @@ trait FollowsASaleThroughTheSellersAccounts
         if ($tax !== null && $country !== 'SA') {
             $this->approveTheTaxSetupOf($country);
         }
-
-        $customer = $this->makeCustomer();
 
         foreach ($lines as $position => $line) {
             $id = $this->theProductOfALine(productId: $productId, position: $position, line: $line);
@@ -143,13 +174,6 @@ trait FollowsASaleThroughTheSellersAccounts
         foreach (DB::table('carts')->distinct()->pluck('cart_group_id') as $group) {
             DB::table('cart_shippings')->insert(['cart_group_id' => $group, 'shipping_method_id' => 1, 'shipping_cost' => 25]);
         }
-
-        $this->asTheApp(customer: $customer, country: $country)->getJson('/api/v1/customer/order/place')->assertOk();
-
-        $order = DB::table('orders')->latest('id')->first();
-        $order->customer = $customer;
-
-        return $order;
     }
 
     /** @param array{price: float, discount?: float, discount_type?: string} $line */

@@ -414,7 +414,7 @@
                                         src="{{ dynamicAsset(path: 'public/assets/back-end/img/withdraw.png') }}"
                                         alt="">
                                     <h3 class="for-card-count mb-0 fz-24">
-                                        {{ $seller->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller->wallet->total_earning)) : 0 }}
+                                        {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->total_earning) : 0 }}
                                     </h3>
                                     <div class="font-weight-bold text-capitalize mb-30">
                                         {{ translate('withdrawable_balance') }}
@@ -429,7 +429,7 @@
                                         <div class="d-flex gap-2 justify-content-between align-items-center">
                                             <div class="d-flex flex-column align-items-start">
                                                 <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller->wallet->pending_withdraw)) : 0 }}
+                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->pending_withdraw) : 0 }}
                                                 </h3>
                                                 <div class="text-capitalize mb-0">{{ translate('pending_Withdraw') }}
                                                 </div>
@@ -447,7 +447,7 @@
                                         <div class="d-flex gap-2 justify-content-between align-items-center">
                                             <div class="d-flex flex-column align-items-start">
                                                 <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller->wallet->commission_given)) : 0 }}
+                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->commission_given) : 0 }}
                                                 </h3>
                                                 <div class="text-capitalize mb-0">
                                                     {{ translate('total_Commission_given') }}</div>
@@ -465,7 +465,7 @@
                                         <div class="d-flex gap-2 justify-content-between align-items-center">
                                             <div class="d-flex flex-column align-items-start">
                                                 <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller->wallet->withdrawn)) : 0 }}
+                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->withdrawn) : 0 }}
                                                 </h3>
                                                 <div class="text-capitalize mb-0">
                                                     {{ translate('already_Withdrawn') }}
@@ -484,7 +484,7 @@
                                         <div class="d-flex gap-2 justify-content-between align-items-center">
                                             <div class="d-flex flex-column align-items-start">
                                                 <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller->wallet->delivery_charge_earned)) : 0 }}
+                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->delivery_charge_earned) : 0 }}
                                                 </h3>
                                                 <div class="text-capitalize mb-0">
                                                     {{ translate('total_delivery_charge_earned') }}</div>
@@ -502,7 +502,7 @@
                                         <div class="d-flex gap-2 justify-content-between align-items-center">
                                             <div class="d-flex flex-column align-items-start">
                                                 <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller->wallet->total_tax_collected)) : 0 }}
+                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->total_tax_collected) : 0 }}
                                                 </h3>
                                                 <div class="text-capitalize mb-0">{{ translate('total_tax_given') }}
                                                 </div>
@@ -520,7 +520,7 @@
                                         <div class="d-flex gap-2 justify-content-between align-items-center">
                                             <div class="d-flex flex-column align-items-start">
                                                 <h3 class="mb-1 fz-24">
-                                                    {{ $seller->wallet ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller->wallet->collected_cash)) : 0 }}
+                                                    {{ $seller->wallet ? $walletMoney->written(amount: $seller->wallet->collected_cash) : 0 }}
                                                 </h3>
                                                 <div class="text-capitalize mb-0">{{ translate('collected_cash') }}</div>
                                             </div>

@@ -140,6 +140,7 @@
                     @include('admin-views.system.partials._stores', [
                         'topVendorListByWishlist' => $data['topVendorListByWishlist'],
                         'topVendorByEarning' => $data['topVendorByEarning'],
+                        'topVendorMoney' => $data['topVendorMoney'],
                     ])
                 </div>
                 <div class="col-12">

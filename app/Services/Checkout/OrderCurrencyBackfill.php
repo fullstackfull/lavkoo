@@ -5,6 +5,7 @@ namespace App\Services\Checkout;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -29,6 +30,9 @@ use Illuminate\Support\Facades\Schema;
  * `storefront_country`, `currency_code` and `currency_rate` and nothing else, and it proves that rather than
  * claiming it: the sum of `orders.order_amount` is read before and after and the two must be identical, or the run
  * reports that it does not balance. The same for each money-row table it stamps.
+ *
+ * **AN ORDER THAT CARRIES A RECORD KEEPS IT, AND GIVES IT TO THE ROWS THAT LACK ONE.** The money-row tables were not all given their two columns
+ * on the same day (d:144), so an order recorded in between has rows that say nothing. They take what the order says; nothing is worked out.
  *
  * **IT IS A READ UNTIL SOMEBODY SAYS OTHERWISE.** {@see plan()} writes nothing and is what the command runs by
  * default. Only {@see apply()} writes, and it writes only where the three columns are still empty, so running it
@@ -68,7 +72,7 @@ final class OrderCurrencyBackfill
 
         $moneyRows = [];
         foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
-            $moneyRows[$table] = $this->moneyRowsWaiting(table: $table);
+            $moneyRows[$table] = $this->saysItsCurrency(table: $table) ? $this->moneyRowsWaiting(table: $table)->count() : 0;
         }
 
         return [
@@ -101,6 +105,7 @@ final class OrderCurrencyBackfill
         $before = $this->totalOfEveryOrder();
 
         $ids = $this->ordersWaiting()->orderBy('id')->limit($limit ?? PHP_INT_MAX)->pluck('id')->all();
+        $recordedAlready = $this->recordedOrdersWithRowsWaiting(limit: $limit);
         $stamped = 0;
 
         foreach (array_chunk($ids, 500) as $chunk) {
@@ -113,9 +118,10 @@ final class OrderCurrencyBackfill
 
         $moneyRows = array_fill_keys(OrderStorefrontSnapshot::MONEY_ROW_TABLES, 0);
 
-        foreach ($ids as $orderId) {
+        foreach ([...$ids, ...$recordedAlready] as $orderId) {
             foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
-                $moneyRows[$table] += $this->stampTheMoneyRowsOf(table: $table, orderId: $orderId);
+                // The snapshot writer's own stamping, so a backfilled row is written by the same code a new order's row is.
+                $moneyRows[$table] += $this->snapshot->stampMoneyRows(table: $table, orderId: $orderId);
             }
         }
 
@@ -152,29 +158,43 @@ final class OrderCurrencyBackfill
         return DB::table('orders')->whereNull(self::COUNTRY)->whereNull(self::CURRENCY);
     }
 
-    private function moneyRowsWaiting(string $table): int
+    /**
+     * The orders that say what they were sold in, while a money row of theirs does not.
+     *
+     * @return list<int|string>
+     */
+    private function recordedOrdersWithRowsWaiting(?int $limit): array
     {
-        if (!Schema::hasColumn($table, self::CURRENCY)) {
-            return 0;
+        $tables = array_filter(OrderStorefrontSnapshot::MONEY_ROW_TABLES, $this->saysItsCurrency(...));
+
+        if ($tables === []) {
+            return [];
         }
 
-        return DB::table($table)
-            ->whereNull(self::CURRENCY)
-            ->whereIn('order_id', $this->ordersWaiting()->select('id'))
-            ->count();
+        return DB::table('orders')
+            ->whereNotNull(self::CURRENCY)
+            ->where(function (Builder $order) use ($tables): void {
+                foreach ($tables as $table) {
+                    $order->orWhereIn('id', OrderStorefrontSnapshot::moneyRowsIn(table: $table)->whereNull(self::CURRENCY)->select('order_id'));
+                }
+            })
+            ->orderBy('id')
+            ->limit($limit ?? PHP_INT_MAX)
+            ->pluck('id')
+            ->all();
     }
 
-    /** The snapshot writer's own stamping, so a backfilled row is written by the same code a new order's row is. */
-    private function stampTheMoneyRowsOf(string $table, int|string $orderId): int
+    /** The money rows that say nothing, of the orders a run would stamp and of the ones that carry a currency already. */
+    private function moneyRowsWaiting(string $table): Builder
     {
-        if (!Schema::hasColumn($table, self::CURRENCY)) {
-            return 0;
-        }
+        return OrderStorefrontSnapshot::moneyRowsIn(table: $table)
+            ->whereNull(self::CURRENCY)
+            ->whereIn('order_id', DB::table('orders')->whereNull(self::COUNTRY)->orWhereNotNull(self::CURRENCY)->select('id'));
+    }
 
-        $before = DB::table($table)->where('order_id', $orderId)->whereNull(self::CURRENCY)->count();
-        $this->snapshot->stampMoneyRows(table: $table, orderId: $orderId);
-
-        return $before - DB::table($table)->where('order_id', $orderId)->whereNull(self::CURRENCY)->count();
+    private function saysItsCurrency(string $table): bool
+    {
+        return Schema::hasTable($table) && Schema::hasColumns($table, [self::CURRENCY, self::RATE]);
     }
 
     /** As text, and summed in the database: a wide decimal read into a float and added is how a total stops matching its rows. */

@@ -25,7 +25,7 @@
                                 <div class="d-flex gap-1 flex-wrap">
                                     <h5 class="text-capitalize">{{translate('amount').':'.' '}}</h5>
                                     <h5>
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawRequest->amount), currencyCode: getCurrencyCode(type: 'default')) }}
+                                        {{ $requestMoney[$withdrawRequest['id']]->written(amount: $withdrawRequest['amount']) }}
                                     </h5>
                                 </div>
                                 <div class="d-flex gap-1 flex-wrap">

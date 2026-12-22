@@ -336,6 +336,8 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         'database/migrations/2027_02_22_100100_keep_each_accounts_lists_apart.php' => [
             'provider_catalog_items', 'provider_product_mappings', 'provider_sync_states', 'provider_city_aliases', 'provider_city_sync_runs',
         ],
+        // d:144: currency_code and currency_rate on the rest of the tables that hold an order's money. None of the four is a customer table.
+        'database/migrations/2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php' => ['transactions', 'order_taxes', 'order_details_rewards', 'order_edit_histories'],
     ];
 
     /**

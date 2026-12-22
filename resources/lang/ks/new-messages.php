@@ -3092,4 +3092,6 @@ return [
 	'this_country_already_has_an_account_for_this_gateway_and_mode' => 'لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب',
 	'environment' => 'البيئة',
 	'company' => 'الشركة',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => 'عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals.',
+	'several_currencies_added_together' => 'مجموع أكثر من عملة',
 ];

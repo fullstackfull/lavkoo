@@ -740,4 +740,6 @@ return [
 	'environment' => 'পরিবেশ',
 	'label' => 'লেবেল',
 	'company' => 'কোম্পানি',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => ':currency মুদ্রার কোনো অঙ্কে দশমিকের পরে সর্বোচ্চ :decimalsটি ঘর থাকে।',
+	'several_currencies_added_together' => 'একাধিক মুদ্রা একসঙ্গে যোগ করা',
 ];

@@ -34,7 +34,7 @@
                                 alt="">
                             <div class="d-flex flex-column align-items-start">
                                 <h3 class="mb-1 text-primary">
-                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $vendorWallet?->total_earning ?? 0), currencyCode: getCurrencyCode(type: 'default')) }}
+                                    {{ $walletMoney->written(amount: $vendorWallet?->total_earning ?? 0) }}
                                 </h3>
                                 <div class="text-capitalize mb-0">{{ translate('Current_Balance') }}</div>
                             </div>
@@ -70,7 +70,7 @@
                             alt="">
                         <div class="d-flex flex-column align-items-start">
                             <h3 class="mb-1 text-warning">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $vendorWallet?->pending_withdraw ?? 0), currencyCode: getCurrencyCode(type: 'default')) }}
+                                {{ $walletMoney->written(amount: $vendorWallet?->pending_withdraw ?? 0) }}
                             </h3>
                             <div class="text-capitalize mb-0">{{ translate('Requested_Balance') }}</div>
                         </div>
@@ -84,7 +84,7 @@
                             alt="">
                         <div class="d-flex flex-column align-items-start">
                             <h3 class="mb-1 text-success">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $vendorWallet?->withdrawn ?? 0), currencyCode: getCurrencyCode(type: 'default')) }}
+                                {{ $walletMoney->written(amount: $vendorWallet?->withdrawn ?? 0) }}
                             </h3>
                             <div class="text-capitalize mb-0">{{ translate('Withdrawn_Balance') }}</div>
                         </div>

@@ -10,6 +10,7 @@ use App\Contracts\Repositories\WithdrawRequestRepositoryInterface;
 use App\Enums\PagedList;
 use App\Exports\VendorWithdrawRequest;
 use App\Http\Controllers\BaseController;
+use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\VendorWalletService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
@@ -33,6 +34,7 @@ class WithdrawController extends BaseController
      * @param VendorRepositoryInterface $vendorRepo
      * @param VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo
      * @param WithdrawalMethodRepositoryInterface $withdrawalMethodRepo
+     * @param WhatABalanceIsCountedIn $countedIn
      */
     public function __construct(
         private readonly WithdrawRequestRepositoryInterface          $withdrawRequestRepo,
@@ -41,6 +43,7 @@ class WithdrawController extends BaseController
         private readonly VendorRepositoryInterface                   $vendorRepo,
         private readonly VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo,
         private readonly WithdrawalMethodRepositoryInterface         $withdrawalMethodRepo,
+        private readonly WhatABalanceIsCountedIn                     $countedIn,
     )
     {
 
@@ -101,7 +104,9 @@ class WithdrawController extends BaseController
         updateSetupGuideCacheKey(key: 'withdraw_setup', panel: 'vendor');
         return view('vendor-views.withdraw.index', [
             'vendorWallet' => $vendorWallet,
+            'walletMoney' => $this->countedIn->theWalletOfTheShop(sellerId: $vendorId),
             'withdrawRequests' => $withdrawRequests,
+            'requestMoney' => $this->countedIn->theRequests(requests: $withdrawRequests),
             'withdrawalMethods' => $withdrawalMethods,
             'vendorWithdrawMethods' => $vendorWithdrawMethods,
         ]);
@@ -111,6 +116,7 @@ class WithdrawController extends BaseController
     {
         $vendorId = auth('seller')->id();
         $vendorWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $vendorId]);
+        $walletMoney = $this->countedIn->theWalletOfTheShop(sellerId: $vendorId);
 
         $withdrawRequest = $request['current_request'] ? $this->withdrawRequestRepo->getFirstWhere(params: [
             'seller_id' => $vendorId,
@@ -127,6 +133,7 @@ class WithdrawController extends BaseController
                 'htmlView' => view('vendor-views.withdraw._withdraw-request-method-filed', [
                     'method_type' => $request['method_type'],
                     'vendorWallet' => $vendorWallet,
+                    'walletMoney' => $walletMoney,
                     'withdrawalMethod' => $withdrawalMethod,
                     'vendorWithdrawMethod' => $vendorWithdrawMethod,
                     'withdrawRequest' => $withdrawRequest,
@@ -139,6 +146,7 @@ class WithdrawController extends BaseController
                 'htmlView' => view('vendor-views.withdraw._withdraw-request-method-filed', [
                     'method_type' => $request['method_type'],
                     'vendorWallet' => $vendorWallet,
+                    'walletMoney' => $walletMoney,
                     'withdrawalMethod' => $withdrawalMethod,
                     'withdrawRequest' => $withdrawRequest,
                     'withdrawalTotalAmount' => $withdrawRequest['amount'] ?? 0,
@@ -165,7 +173,10 @@ class WithdrawController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         return response()->json([
-            'view' => view('vendor-views.withdraw._table', compact('withdrawRequests'))->render(),
+            'view' => view('vendor-views.withdraw._table', [
+                'withdrawRequests' => $withdrawRequests,
+                'requestMoney' => $this->countedIn->theRequests(requests: $withdrawRequests),
+            ])->render(),
             'count' => $withdrawRequests->count(),
         ], 200);
     }
@@ -240,6 +251,7 @@ class WithdrawController extends BaseController
             'data-from' => 'vendor',
             'vendor' => $vendor,
             'withdraw_request' => $withdrawRequests,
+            'requestMoney' => $this->countedIn->theRequests(requests: $withdrawRequests),
             'filter' => $request['status'],
             'searchValue' => $request['searchValue'],
             'pending' => $pendingRequest,

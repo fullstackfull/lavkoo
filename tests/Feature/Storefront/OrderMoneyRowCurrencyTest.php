@@ -47,6 +47,12 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
 
     private const PLATFORM_DEFAULT = 'SAR';
 
+    /**
+     * The four tables the migration this class runs gives their columns to. The four that were given theirs later (d:144) are followed from the
+     * checkout to the settlement by {@see \Tests\Feature\Money\EveryRowOfAnOrdersMoneyNamesTheCurrencyItWasSoldInTest}.
+     */
+    private const TABLES = ['order_details', 'order_transactions', 'refund_requests', 'refund_transactions'];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -187,7 +193,7 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
 
         $this->assertSame(self::SOLD_IN, DB::table('orders')->where('id', $order->id)->value('currency_code'), 'the order itself is stamped');
 
-        foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
+        foreach (self::TABLES as $table) {
             $rows = DB::table($table)->where('order_id', $order->id)->get();
 
             $this->assertNotEmpty($rows, $table . ' has no money row of this order, so this test proves nothing about it');
@@ -209,7 +215,7 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
     {
         $order = $this->liveThroughAnOrder(country: 'KW', productId: self::KUWAITI_PRODUCT);
 
-        foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
+        foreach (self::TABLES as $table) {
             $this->assertSame(
                 [],
                 DB::table($table)->where('order_id', $order->id)->where('currency_code', self::PLATFORM_DEFAULT)->pluck('id')->all(),
@@ -463,7 +469,7 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
 
         $this->assertNull(DB::table('orders')->where('id', $order->id)->value('currency_code'), 'the order itself records no currency');
 
-        foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
+        foreach (self::TABLES as $table) {
             $rows = DB::table($table)->where('order_id', $order->id)->get();
 
             $this->assertNotEmpty($rows, $table . ' has no money row of this order, so this test proves nothing about it');
@@ -482,7 +488,7 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
 
         $before = $this->storedAmountsOf($this->liveThroughAnOrder(country: 'KW', productId: self::KUWAITI_PRODUCT)->id);
 
-        foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
+        foreach (self::TABLES as $table) {
             $this->assertFalse(Schema::hasColumn($table, 'currency_code'), $table . ' still has the column this test runs without');
         }
 
@@ -510,16 +516,16 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
             $this->assertStringContainsString('Rolling this migration back would forget', $refusal->getMessage());
         }
 
-        foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
+        foreach (self::TABLES as $table) {
             $this->assertTrue(Schema::hasColumn($table, 'currency_code'), $table . ' lost its column to a rollback that was refused');
         }
 
-        foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
+        foreach (self::TABLES as $table) {
             DB::table($table)->update(['currency_code' => null, 'currency_rate' => null]);
         }
         $migration->down();
 
-        foreach (OrderStorefrontSnapshot::MONEY_ROW_TABLES as $table) {
+        foreach (self::TABLES as $table) {
             $this->assertFalse(Schema::hasColumn($table, 'currency_code'), $table . ' kept currency_code through a rollback');
             $this->assertFalse(Schema::hasColumn($table, 'currency_rate'), $table . ' kept currency_rate through a rollback');
         }

@@ -548,7 +548,7 @@ class POSController extends Controller
                 // The till writes its lines before the order row exists, so the order is stamped from them here and the lines take that
                 // currency afterwards. Asked any earlier, a line would read an order that is not there yet and record nothing.
                 $storefrontSnapshot->record(orderId: $generateOrderID);
-                $storefrontSnapshot->stampMoneyRows(table: 'order_details', orderId: $generateOrderID);
+                $storefrontSnapshot->stampTheRowsOfASale(orderId: $generateOrderID);
 
                 // The debit above was taken before this order existed, so the ledger row it wrote named no sale (E-05). It does now: the
                 // order is stamped onto it here, inside the same transaction, which also copies the sale's market off the order's own

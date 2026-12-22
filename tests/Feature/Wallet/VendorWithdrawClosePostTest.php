@@ -5,6 +5,7 @@ namespace Tests\Feature\Wallet;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Seller;
 use App\Models\WithdrawRequest;
+use App\Services\Money\WhatABalanceIsCountedIn;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
@@ -152,8 +153,11 @@ class VendorWithdrawClosePostTest extends TestCase
         $this->actingAsSeller(self::OWNER_ID);
         $this->session(['_token' => self::CSRF_TOKEN]);
 
+        $withdrawRequest = WithdrawRequest::query()->findOrFail($requestId);
+
         return view('vendor-views.withdraw._withdraw-request-preview', [
-            'withdrawRequest' => WithdrawRequest::query()->findOrFail($requestId),
+            'withdrawRequest' => $withdrawRequest,
+            'requestMoney' => app(WhatABalanceIsCountedIn::class)->theRequests(requests: [$withdrawRequest]),
         ])->render();
     }
 

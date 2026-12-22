@@ -25,6 +25,7 @@ use App\Models\User;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
 use App\Services\Marketplace\VendorWithdrawalMethod;
+use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\WithdrawRequestService;
 use App\Traits\ClosesASellerAccountOnlyWhenNothingIsOutstanding;
 use App\Traits\FileManagerTrait;
@@ -56,6 +57,7 @@ class SellerController extends Controller
         private readonly ReviewRepositoryInterface  $reviewRepo,
         private readonly WithdrawRequestService     $withdrawRequestService,
         private readonly SellerMarketScope          $markets,
+        private readonly WhatABalanceIsCountedIn    $countedIn,
     )
     {
     }
@@ -482,6 +484,7 @@ class SellerController extends Controller
             DB::table('withdraw_requests')->insert([
                 'seller_id' => $seller['id'],
                 'amount' => $amountInWalletCurrency,
+                ...$this->withdrawRequestService->whatTheAmountIsIn(walletMoney: $this->countedIn->theWalletOfTheShop(sellerId: $seller['id'])),
                 'transaction_note' => null,
                 'withdrawal_method_id' => $method->id,
                 'withdrawal_method_fields' => json_encode($data),
@@ -539,6 +542,7 @@ class SellerController extends Controller
                 $updatedRows = WithdrawRequest::where(['id' => $withdrawRequest['id'], 'seller_id' => $seller['id'], 'approved' => 0])->update([
                     'seller_id' => $seller['id'],
                     'amount' => $amountInWalletCurrency,
+                    ...$this->withdrawRequestService->whatTheAmountIsIn(walletMoney: $this->countedIn->theWalletOfTheShop(sellerId: $seller['id'])),
                     'transaction_note' => null,
                     'withdrawal_method_id' => $method->id,
                     'withdrawal_method_fields' => json_encode($data),

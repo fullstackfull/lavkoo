@@ -28,9 +28,9 @@ use Tests\TestCase;
  * The second half is the unconfigured shop. `minimum_add_fund_amount` and `maximum_add_fund_amount` are `nullable` on the admin
  * screen that writes them, and the handler reads each as `?? 0`, so a shop whose customer-settings screen has never been saved has
  * the range `0..0` -- and `0 >= 0 && 0 <= 0` passes. A word, which floatval reads as 0.0, therefore STARTED a top-up for nothing.
- * `min:0.01` is what closes that, and it is the floor its own siblings use.
+ * A floor of one coin is what closes that: the smallest one of the currency the amount is typed in, 0.01 of a riyal and 0.001 of a dinar.
  *
- * `required|numeric|min:0.01` is how the other money writers of this programme ask: `SellerPayoutController` asks
+ * `required|numeric|min:` is how the other money writers of this programme ask: `SellerPayoutController` asks
  * `required|numeric|min:` its policy minimum, `DeliveryManCashCollectController` asks `required|numeric|gt:0`. This field was the odd
  * one out among the figures a customer or seller names and the platform then charges.
  */
@@ -104,6 +104,25 @@ class ATopUpAmountIsANumberNotAWordTest extends TestCase
         $this->assertSame(['amount'], $this->whatTheTopUpRefuses($posted));
     }
 
+    /** @return iterable<string, array{string, string, string}> */
+    public static function theSmallestCoinOfEachStore(): iterable
+    {
+        yield 'a store of dinars: one fils' => ['KWD', '0.001', '0.0009'];
+        yield 'a store of riyals: one halala' => ['SAR', '0.01', '0.009'];
+    }
+
+    /** The floor is one coin and not one hundredth: a store of dinars may be asked for a fils, and nobody for less than a coin (d:614). */
+    #[DataProvider('theSmallestCoinOfEachStore')]
+    public function test_the_floor_is_the_smallest_coin_of_the_currency_the_amount_is_typed_in(string $currency, string $coin, string $less): void
+    {
+        $this->theStoreTradesIn($currency);
+        $this->settingIs('minimum_add_fund_amount', '100000');
+        $this->settingIs('maximum_add_fund_amount', '200000');
+
+        $this->assertSame(202, $this->topUpOf($coin)->getStatusCode(), 'one coin was refused by the floor and not by the range');
+        $this->assertSame(['amount'], $this->whatTheTopUpRefuses($less));
+    }
+
     public function test_a_plain_figure_still_gets_past_the_validator_to_the_range_check(): void
     {
         // Measured by making the RANGE refuse it: a 202 carrying the configured minimum and maximum is only reachable once the
@@ -149,7 +168,7 @@ class ATopUpAmountIsANumberNotAWordTest extends TestCase
         foreach ([
             'app/Http/Controllers/RestAPI/v3/seller/SellerPayoutController.php' => "'amount' => 'required|numeric|min:",
             'app/Http/Controllers/RestAPI/v3/seller/DeliveryManCashCollectController.php' => "'amount' => 'required|numeric|gt:0'",
-            'app/Http/Controllers/Customer/PaymentController.php' => "'amount' => 'required|numeric|min:0.01'",
+            'app/Http/Controllers/Customer/PaymentController.php' => "'amount' => 'required|numeric|min:' . smallestUnitOf(currencyCode: \$typedIn)",
         ] as $path => $rule) {
             $this->assertStringContainsString($rule, (string) file_get_contents(base_path($path)), $path . ' asks for the figure differently');
         }
@@ -179,6 +198,14 @@ class ATopUpAmountIsANumberNotAWordTest extends TestCase
         $this->assertInstanceOf(JsonResponse::class, $answer);
 
         return $answer;
+    }
+
+    private function theStoreTradesIn(string $currency): void
+    {
+        $id = DB::table('currencies')->where('code', $currency)->value('id')
+            ?? DB::table('currencies')->insertGetId(['name' => $currency, 'symbol' => $currency, 'code' => $currency, 'exchange_rate' => 1, 'status' => 1]);
+
+        $this->settingIs('system_default_currency', (string) $id);
     }
 
     private function settingIs(string $type, string $value): void

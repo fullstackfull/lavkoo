@@ -6728,4 +6728,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_gateway_accounts_of_the_companies_are_not_installed_yet' => 'حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها',
 	'this_country_gateway_or_mode_has_no_account_of_its_own' => 'لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع',
 	'this_country_already_has_an_account_for_this_gateway_and_mode' => 'لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => 'عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals.',
+	'several_currencies_added_together' => 'مجموع أكثر من عملة',
 ];

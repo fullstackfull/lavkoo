@@ -2075,7 +2075,7 @@ class OrderManager
             // order that was still empty — which is exactly how this read came back NULL every time.
             $storefrontSnapshot = app(OrderStorefrontSnapshot::class);
             $storefrontSnapshot->record(orderId: $order_id);
-            $storefrontSnapshot->stampMoneyRows(table: 'order_details', orderId: $order_id);
+            $storefrontSnapshot->stampTheRowsOfASale(orderId: $order_id);
 
             // Which legal texts the customer confirmed they were shown, recorded against THIS order while its
             // transaction is still open (GCC-11, I2-05).

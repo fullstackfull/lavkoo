@@ -579,4 +579,6 @@ return [
 	'environment' => 'परिवेश',
 	'label' => 'लेबल',
 	'company' => 'कंपनी',
+	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => ':currency की किसी राशि में दशमलव के बाद अधिकतम :decimals अंक होते हैं।',
+	'several_currencies_added_together' => 'कई मुद्राओं का जोड़',
 ];

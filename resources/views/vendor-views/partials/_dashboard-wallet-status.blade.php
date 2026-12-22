@@ -4,7 +4,7 @@
         <div class="card-body d-flex flex-column gap-10 align-items-center justify-content-center">
             <img width="48" class="mb-2" src="{{ dynamicAsset(path: 'public/assets/back-end/img/withdraw.png') }}" alt="">
             <h3 class="for-card-count mb-0 fz-24">
-                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $dashboardData['totalEarning']), currencyCode: getCurrencyCode(type: 'default')) }}
+                {{ $walletMoney->written(amount: $dashboardData['totalEarning']) }}
             </h3>
             <div class="font-weight-bold text-capitalize mb-30">
                 {{ translate('withdrawable_balance') }}
@@ -24,7 +24,7 @@
                 <div class="d-flex gap-2 justify-content-between align-items-center">
                     <div class="d-flex flex-column align-items-start">
                         <h3 class="mb-1 fz-24">
-                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $dashboardData['pendingWithdraw']), currencyCode: getCurrencyCode(type: 'default')) }}
+                            {{ $walletMoney->written(amount: $dashboardData['pendingWithdraw']) }}
                         </h3>
                         <div class="text-capitalize mb-0">{{ translate('pending_Withdraw') }}</div>
                     </div>
@@ -39,7 +39,7 @@
             <div class="card card-body h-100 justify-content-center">
                 <div class="d-flex gap-2 justify-content-between align-items-center">
                     <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $dashboardData['adminCommission']), currencyCode: getCurrencyCode(type: 'default')) }}</h3>
+                        <h3 class="mb-1 fz-24">{{ $walletMoney->written(amount: $dashboardData['adminCommission']) }}</h3>
                         <div class="text-capitalize mb-0">{{ translate('total_Commission') }}</div>
                     </div>
                     <div>
@@ -53,7 +53,7 @@
                 <div class="d-flex gap-2 justify-content-between align-items-center">
                     <div class="d-flex flex-column align-items-start">
                         <h3 class="mb-1 fz-24">
-                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $dashboardData['withdrawn']), currencyCode: getCurrencyCode(type: 'default')) }}
+                            {{ $walletMoney->written(amount: $dashboardData['withdrawn']) }}
                         </h3>
                         <div class="text-capitalize mb-0">{{ translate('already_Withdrawn') }}</div>
                     </div>
@@ -67,7 +67,7 @@
             <div class="card card-body h-100 justify-content-center">
                 <div class="d-flex gap-2 justify-content-between align-items-center">
                     <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $dashboardData['deliveryManChargeEarned']), currencyCode: getCurrencyCode(type: 'default')) }}</h3>
+                        <h3 class="mb-1 fz-24">{{ $walletMoney->written(amount: $dashboardData['deliveryManChargeEarned']) }}</h3>
                         <div class="text-capitalize mb-0">{{ translate('total_delivery_charge_earned') }}</div>
                     </div>
                     <div>
@@ -80,7 +80,7 @@
             <div class="card card-body h-100 justify-content-center">
                 <div class="d-flex gap-2 justify-content-between align-items-center">
                     <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $dashboardData['collectedTotalTax']), currencyCode: getCurrencyCode(type: 'default')) }}</h3>
+                        <h3 class="mb-1 fz-24">{{ $walletMoney->written(amount: $dashboardData['collectedTotalTax']) }}</h3>
                         <div class="text-capitalize mb-0">{{ translate('total_tax') }}</div>
                     </div>
                     <div>
@@ -93,7 +93,7 @@
             <div class="card card-body h-100 justify-content-center">
                 <div class="d-flex gap-2 justify-content-between align-items-center">
                     <div class="d-flex flex-column align-items-start">
-                        <h3 class="mb-1 fz-24">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $dashboardData['collectedCash']), currencyCode: getCurrencyCode(type: 'default')) }}</h3>
+                        <h3 class="mb-1 fz-24">{{ $walletMoney->written(amount: $dashboardData['collectedCash']) }}</h3>
                         <div class="text-capitalize mb-0">{{ translate('collected_cash') }}</div>
                     </div>
                     <div>

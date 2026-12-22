@@ -167,7 +167,10 @@ class TheConvertUsdWritersAskWhetherTheStoreHoldsARateTest extends TestCase
         self::assertStringNotContainsString(self::REFUSAL, (string) $response->getContent(), 'a store that never opted in was refused');
     }
 
-    /** The census: a file that converts a seller's typed figure with `Convert::usd()` asks whether the store holds a rate. */
+    /**
+     * The census: a file that converts a seller's typed figure with `Convert::usd()`, or by its present name `Convert::toStoredUnits()`, asks
+     * whether the store holds a rate.
+     */
     public function test_every_convert_usd_writer_asks_whether_the_store_can_convert(): void
     {
         $missing = [];
@@ -185,24 +188,23 @@ class TheConvertUsdWritersAskWhetherTheStoreHoldsARateTest extends TestCase
     public function test_the_files_the_census_reads_still_convert_through_convert_usd(): void
     {
         foreach (self::THE_WRITERS_THROUGH_CONVERT_USD as $file) {
-            self::assertStringContainsString(
-                'Convert::usd(',
-                (string) file_get_contents(base_path($file)),
+            self::assertTrue(
+                $this->convertsATypedFigure(path: base_path($file)),
                 $file . ' no longer converts a typed figure this way, so the census above guards nothing',
             );
         }
     }
 
     /**
-     * Anti-vacuity on the roster itself: every file under the seller APIs that converts with `Convert::usd()` is on it, so a
-     * writer added later cannot escape the census by not being listed.
+     * Anti-vacuity on the roster itself: every file under the seller APIs that converts with `Convert::usd()` or
+     * `Convert::toStoredUnits()` is on it, so a writer added later cannot escape the census by not being listed.
      */
     public function test_the_roster_names_every_seller_api_file_that_converts_this_way(): void
     {
         $found = [];
 
         foreach (glob(base_path('app/Http/Controllers/RestAPI/v*/seller/*.php')) ?: [] as $path) {
-            if (str_contains((string) file_get_contents($path), 'Convert::usd(')) {
+            if ($this->convertsATypedFigure(path: $path)) {
                 $found[] = str_replace(base_path() . '/', '', $path);
             }
         }
@@ -212,6 +214,14 @@ class TheConvertUsdWritersAskWhetherTheStoreHoldsARateTest extends TestCase
         sort($roster);
 
         self::assertSame($roster, $found, 'a seller API file converts a typed figure with Convert::usd() and is not on the roster the census reads');
+    }
+
+    /** By either name of the one conversion. */
+    private function convertsATypedFigure(string $path): bool
+    {
+        $source = (string) file_get_contents($path);
+
+        return str_contains($source, 'Convert::usd(') || str_contains($source, 'Convert::toStoredUnits(');
     }
 
     /** Every file that turns a seller's typed figure into base money with `Convert::usd()` and writes it. */

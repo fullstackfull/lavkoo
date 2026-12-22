@@ -1380,7 +1380,8 @@ return [
             App\Services\Refund\WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
         ),
 
-        // Whether a gateway refund is counted in the smallest coin its currency actually has (D2-10, owner's option A of 2026-11-26).
+        // Whether a gateway refund is counted in the smallest coin its currency actually has (D2-10). The rule is the decision "An amount is stored
+        // and compared in its own currency's minor unit (d:614)" in docs/gcc/DECISIONS.md, which covers this row and the two payment rows below.
         // `App\Services\MyFatoorah\RefundService` rounded every refund to two decimals and compared the headroom in whole halalas, which
         // is the riyal's unit. `storefronts.currency.decimals` above says the Kuwaiti dinar, the Bahraini dinar and the Omani rial have
         // THREE (ISO 4217), and MyFatoorah is a Kuwaiti gateway, so two measured defects were reachable rather than theoretical: a refund
@@ -1396,10 +1397,9 @@ return [
         // The places come from `App\Services\Storefront\StorefrontCurrency::decimalsOf()`, the one authority on how many places a currency
         // has and the same one the provider shipments, the Odoo postings and the wallet debit read.
         //
-        // What this deliberately does NOT touch, which is the whole of the owner's option A: `App\Services\MyFatoorah\Money` and every
-        // payment VERIFICATION path keep the behaviour they have today. That class compares the amount that decides whether a payment is
-        // accepted, where an answer that is wrong by a halala releases an order that was underpaid -- a larger money change than this one,
-        // with its own evidence to gather.
+        // What this deliberately does NOT touch: `App\Services\MyFatoorah\Money` and every payment VERIFICATION path. That class compares the
+        // amount that decides whether a payment is accepted, where an answer that is wrong by a halala releases an order that was underpaid,
+        // so it has a row of its own: `payments.myfatoorah_amounts_in_the_currencys_minor_unit`.
         'gateway_refunds_in_the_currencys_minor_unit' => filter_var(
             env('GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT', false),
             FILTER_VALIDATE_BOOLEAN,

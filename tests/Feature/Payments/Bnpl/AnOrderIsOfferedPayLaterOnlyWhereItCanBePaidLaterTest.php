@@ -95,7 +95,7 @@ class AnOrderIsOfferedPayLaterOnlyWhereItCanBePaidLaterTest extends ApiAddressTe
             'adapter' => app()->forgetInstance('bnpl.provider.tabby'),
             'decimals' => config([ThreeDecimalGateways::SETTING => [self::GATEWAY]]),
             'rule' => PaymentRoutingRule::create([
-                'name' => 'not for small orders', 'gateway_code' => 'tabby', 'action' => PaymentRoutingRule::ACTION_HIDE, 'max_amount' => 60,
+                'name' => 'not for small orders', 'gateway_code' => 'tabby', 'action' => PaymentRoutingRule::ACTION_HIDE, 'max_amount' => 60, 'currency_code' => 'KWD',
                 'status' => PaymentRoutingRule::STATUS_ACTIVE, 'priority' => 10,
             ]),
         };

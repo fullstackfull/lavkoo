@@ -354,7 +354,7 @@ final class TillSaleWriter
                 // line says nothing -- so a Kuwaiti till sale had its dinars printed as riyals line by line, under an order row that said
                 // dinars. The seller API's till already did this (RestAPI/v3/seller/POSController); these two panel tills did not. It has
                 // to come AFTER record(), which is what gives it the code to copy, and it writes nothing for an order that records none.
-                $storefrontSnapshot->stampMoneyRows(table: 'order_details', orderId: $orderId);
+                $storefrontSnapshot->stampTheRowsOfASale(orderId: $orderId);
 
                 // The debit above was taken before this order existed, so the ledger row it wrote named no sale (E-05). It does now: the
                 // order is stamped onto it here, inside the same transaction, which also copies the sale's market off the order's own
