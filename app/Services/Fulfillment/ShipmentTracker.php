@@ -11,6 +11,7 @@ use App\Services\Fulfillment\Data\CancellationResult;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Support\AppTime;
 use App\Services\Fulfillment\Support\PiiRedactor;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\SecretRedactor;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -248,17 +249,19 @@ class ShipmentTracker
      * A person found the order at the provider and supplies its reference. Applies only while nobody holds the
      * fulfillment (no worker is mid-send) and it has no outcome yet.
      *
+     * @param ProviderConfig|null $foundOn the account it was found on, recorded for a shipment nothing here ever tried to send
      * @return bool false when the fulfillment already has an outcome or a worker holds it
      * @throws \Illuminate\Database\UniqueConstraintViolationException when another shipment already carries this reference
      */
-    public function linkProviderReference(int $fulfillmentId, string $reference, ?string $trackingNumber, string $reason): bool
+    public function linkProviderReference(int $fulfillmentId, string $reference, ?string $trackingNumber, string $reason, ?ProviderConfig $foundOn = null): bool
     {
-        return DB::transaction(function () use ($fulfillmentId, $reference, $trackingNumber, $reason): bool {
+        return DB::transaction(function () use ($fulfillmentId, $reference, $trackingNumber, $reason, $foundOn): bool {
             $fulfillment = ProviderFulfillment::whereKey($fulfillmentId)->lockForUpdate()->first();
             if ($fulfillment === null || !in_array($fulfillment->status, [FulfillmentStatus::ReconcilePending, FulfillmentStatus::Failed, FulfillmentStatus::Held, FulfillmentStatus::Pending], true)) {
                 return false;
             }
 
+            $neverTried = $fulfillment->accountId() === null && $fulfillment->attempts === 0;
             $fulfillment->forceFill([
                 'provider_reference' => $reference,
                 'tracking_number' => $trackingNumber,
@@ -269,7 +272,7 @@ class ShipmentTracker
                 'last_error_message' => null,
                 'next_attempt_at' => null,
                 'claim_token' => null,
-            ])->save();
+            ] + ($neverTried && $foundOn !== null ? ShipmentAccounts::stamp($foundOn) : []))->save();
             $this->record($fulfillment->provider, 'manual', 'reconcile', $fulfillment->id, $reference, null, FulfillmentStatus::Submitted->value, null, EventOutcome::APPLIED, 'operator_linked_reference: ' . $reason);
 
             return true;

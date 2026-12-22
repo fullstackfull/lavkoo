@@ -167,7 +167,7 @@ final class StaffOrderInventory
         ],
         TorodMatchingController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
-            'reason' => 'The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the default storefront, like the catalogue they are about: every one of its thirteen actions is `default_market` in StaffIntegrationRoutes.',
+            'reason' => 'The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes.',
         ],
         AbandonedCartSettingsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,

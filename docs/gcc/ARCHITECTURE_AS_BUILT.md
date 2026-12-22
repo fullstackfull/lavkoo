@@ -42,7 +42,7 @@ read through.
 | which markets a seller sells in | `seller_market_scopes.market` | |
 | the company a payment account belongs to | `payment_gateway_accounts.storefront_country` with `legal_entity_id` | |
 | which markets an entity is visible in | `storefront_entity_visibility.storefront_country` | |
-| the market a carrier account serves | `provider_cities.country`, and `integration_settings.country` | `''` is the platform-wide row, never NULL |
+| the market a carrier account serves | `provider_cities.country`, and `integration_settings.country` | `''` is the platform-wide row, never NULL and the lists, matchings, events and shipments of an account name it since 2026-12-22 |
 | the six markets themselves | `gcc.storefronts.countries`, `gcc.storefronts.default_country` | SA active, the other five `active => false` |
 
 ## 3. The alternatives, and the reason for each choice

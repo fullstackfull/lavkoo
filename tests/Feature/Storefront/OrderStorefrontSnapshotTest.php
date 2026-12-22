@@ -397,6 +397,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // proving that by comparing the sum of order_amount before and after. Those four properties are why a backfill does not make the
             // record stop meaning what it says -- it fills rows that said nothing, and says so where it cannot know.
             'app/Services/Checkout/OrderCurrencyBackfill.php',
+            // READS it to decide whether an order's amounts are stated to a courier in the currency the order names: at a rate of one they are,
+            // and at any other the shipment is held, because what such a rate means is not for a courier's request to guess. Writes nothing.
+            'app/Services/Fulfillment/Support/ProviderCurrency.php',
             // READS it to decide whether a stored amount may be counted as money of the recorded currency: an amount is priced only while the
             // rate is one, and any other rate is counted UNPRICED rather than re-scaled by a conversion rule nobody has approved.
             'app/Services/PlatformAdmin/PlatformMarketFigures.php',

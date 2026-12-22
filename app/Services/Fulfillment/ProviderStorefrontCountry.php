@@ -3,7 +3,8 @@
 namespace App\Services\Fulfillment;
 
 use App\Services\Catalog\ProductCodeScope;
-use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -25,7 +26,12 @@ use Illuminate\Support\Facades\Schema;
  * above, `country_code` included — read only the first setting there and an Egyptian warehouse's SKU would go on being matched against the Saudi
  * catalogue, which is the thing this class exists to prevent.
  *
- * Dormant with the country-scoped codes switch: with it off every answer is null and nothing is narrowed, exactly as before.
+ * A carrier can hold an account per country (H1-11), and then none of that is a question for the account of ONE country: it serves that country,
+ * whatever its settings name, because the country is what makes it a separate account. The list above is how the PLATFORM-WIDE account's country
+ * is found, and `ofAccount()` is the one place that says so for both.
+ *
+ * Dormant with the country-scoped codes switch: with it off every answer is null and nothing is narrowed, exactly as before. `ofAccount()` is not
+ * dormant: whose account a parcel is sent on, and what country it leaves from, does not depend on how product codes are scoped.
  */
 final class ProviderStorefrontCountry
 {
@@ -40,12 +46,28 @@ final class ProviderStorefrontCountry
     {
     }
 
-    /** The country to narrow a provider's product lookups to, or null while the scope does not apply. */
-    public function of(?string $provider): ?string
+    /**
+     * The country an account is the account of, and its goods leave from: the one its row belongs to, else the one its settings name, else the
+     * default storefront's.
+     *
+     * @param string $country the country of the account's row, '' for the platform-wide one
+     * @param array<string, mixed> $settings what the account keeps
+     */
+    public static function ofAccount(string $country, array $settings): string
+    {
+        return $country !== '' ? $country : (self::configuredCountryOf($settings) ?? StorefrontResolver::fromConfig()->defaultCountry());
+    }
+
+    /**
+     * The country to narrow a provider's product lookups to, or null while the scope does not apply.
+     *
+     * @param string $account the country whose own account is asked about, '' for the platform-wide one
+     */
+    public function of(?string $provider, string $account = ''): ?string
     {
         $default = $this->codeScope->countryOfProviderProducts();
-        if ($default === null) {
-            return null;
+        if ($default === null || $account !== '') {
+            return $default === null ? null : $account;
         }
 
         return self::configuredCountryOf($this->settingsOf($provider)) ?? $default;
@@ -55,11 +77,14 @@ final class ProviderStorefrontCountry
      * Whether the connection says it serves a country the platform has no storefront for, so no product of ours can be its item.
      *
      * It asks the same settings in the same order as `of()`, so the two cannot disagree about what a connection serves. A connection that
-     * names nothing serves the default storefront's country and is not cut off.
+     * names nothing serves the default storefront's country and is not cut off, and neither is a country's own account: it was opened for a
+     * country this platform has a shop in.
+     *
+     * @param string $account the country whose own account is asked about, '' for the platform-wide one
      */
-    public function servesNoCatalogueOfOurs(?string $provider): bool
+    public function servesNoCatalogueOfOurs(?string $provider, string $account = ''): bool
     {
-        if ($this->codeScope->countryOfProviderProducts() === null) {
+        if ($account !== '' || $this->codeScope->countryOfProviderProducts() === null) {
             return false;
         }
 
@@ -68,11 +93,26 @@ final class ProviderStorefrontCountry
         return self::namedCountries($settings) !== [] && self::configuredCountryOf($settings) === null;
     }
 
+    /**
+     * The accounts a provider has, each by the country it is the account of: '' for the platform-wide one, which every provider has whether or not
+     * it was set up, then the countries with one of their own.
+     *
+     * @return non-empty-list<string>
+     */
+    public static function accountsOf(string $provider): array
+    {
+        $countries = self::rowsOf($provider)->map(static fn (object $row): string => (string) ($row->country ?? ''))->filter()->unique()->sort();
+
+        return ['', ...$countries->values()->all()];
+    }
+
     /** @param array<string, mixed> $settings */
     private static function configuredCountryOf(array $settings): ?string
     {
+        // Every configured country, whoever is signed in: what an account serves does not depend on which countries an employee may see.
+        $configured = StorefrontResolver::fromConfig()->configuredCountries();
         foreach (self::namedCountries($settings) as $named) {
-            if (in_array($named, ProductCountry::options(), true)) {
+            if (in_array($named, $configured, true)) {
                 return $named;
             }
         }
@@ -80,16 +120,25 @@ final class ProviderStorefrontCountry
         return null;
     }
 
-    /** @return array<string, mixed> the connection's stored settings, read once however many of them a question needs */
+    /** @return array<string, mixed> what the PLATFORM-WIDE account keeps, read once however many of its settings a question needs */
     private function settingsOf(?string $provider): array
     {
-        if ($provider === null || $provider === '' || !Schema::hasTable(self::TABLE)) {
-            return [];
-        }
-
-        $settings = json_decode((string) DB::table(self::TABLE)->where('provider', $provider)->value('settings'), true);
+        $row = self::rowsOf($provider)->first(static fn (object $row): bool => ($row->country ?? '') === '');
+        $settings = json_decode((string) ($row->settings ?? ''), true);
 
         return is_array($settings) ? $settings : [];
+    }
+
+    /**
+     * One row per account. A table from before a carrier could have an account per country names none, and all it holds is platform-wide.
+     *
+     * @return Collection<int, object>
+     */
+    private static function rowsOf(?string $provider): Collection
+    {
+        return $provider === null || $provider === '' || !Schema::hasTable(self::TABLE)
+            ? collect()
+            : DB::table(self::TABLE)->where('provider', $provider)->orderBy('id')->get();
     }
 
     /**

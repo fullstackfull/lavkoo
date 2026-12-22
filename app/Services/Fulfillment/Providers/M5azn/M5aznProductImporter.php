@@ -17,12 +17,17 @@ use App\Services\Fulfillment\ProductProviderAssignmentService;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\HtmlSanitizer;
+use App\Services\Fulfillment\Support\PricesOfAnAccount;
+use App\Services\Fulfillment\Support\ProductsOfAnAccount;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\Fulfillment\Support\RemoteImageFetcher;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Marketplace\PriceChangeRecorder;
 use App\Traits\FileManagerTrait;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Services\Catalog\ProductCodeScope;
@@ -47,6 +52,9 @@ use App\Services\Storefront\StorefrontCatalog;
  *
  * Imported products start UNPUBLISHED unless `publish_on_import` is on: price, category and images get a
  * human look before customers see them.
+ *
+ * An item is imported under the account whose list it was read from: that account's map says where its price is, that account's settings decide
+ * whether it is imported at all, and the product it becomes is sold in a shop that account serves, priced in that shop's money.
  */
 class M5aznProductImporter
 {
@@ -69,8 +77,9 @@ class M5aznProductImporter
     public function import(int $catalogItemId, ?int $actorId = null, bool $force = false): ImportResult
     {
         $item = ProviderCatalogItem::where('provider', ProviderCode::M5azn->value)->findOrFail($catalogItemId);
-        $config = $this->connections->config(ProviderCode::M5azn);
-        $stored = $this->fieldMaps->get(ProviderCode::M5azn, M5aznFieldMaps::CATALOG);
+        $account = ProviderAccount::ofCountry(provider: ProviderCode::M5azn, country: (string) ($item->getAttribute(RowsOfAnAccount::COLUMN) ?? RowsOfAnAccount::PLATFORM_WIDE));
+        $config = $this->connections->forAccount($account)->config(ProviderCode::M5azn);
+        $stored = $this->fieldMaps->forAccount($account)->get(ProviderCode::M5azn, M5aznFieldMaps::CATALOG);
 
         if (!$stored->verified) {
             return ImportResult::blocked('field_map_unverified');
@@ -83,10 +92,13 @@ class M5aznProductImporter
         $payload = (array) $item->payload;
         $variants = $this->variants($payload, $map);
 
-        $existing = ProviderProductMapping::where('provider', ProviderCode::M5azn->value)->where('external_id', $item->external_id)->get();
-        $result = $existing->isNotEmpty()
-            ? $this->update($item, $existing, $variants, $map, $config)
-            : $this->create($item, $payload, $variants, $map, $config, $actorId, $force);
+        $existing = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', ProviderCode::M5azn->value), $config->country)->where('external_id', $item->external_id)->get();
+        $served = $this->soldInAShopOf($config, $existing);
+        $result = match (true) {
+            $existing->isEmpty() => $this->create($item, $payload, $variants, $map, $config, $actorId, $force),
+            $served->isEmpty() => ImportResult::needsReview('provider_account_does_not_serve_this_product'),
+            default => $this->update($item, $served, $variants, $map, $config),
+        };
 
         $item->forceFill([
             'status' => $result->succeeded() ? ProviderCatalogItem::STATUS_IMPORTED : ProviderCatalogItem::STATUS_NEEDS_REVIEW,
@@ -106,17 +118,19 @@ class M5aznProductImporter
      * selected one, because unchanged ones are not touched at all. `$refreshAll` re-applies the settings
      * (price policy, publishing, category…) to every imported product.
      *
+     * @param ProviderAccount|null $account whose list is brought up to date; null for the platform-wide account's
      * @return array{imported: int, updated: int, needs_review: int, blocked: int}
      */
-    public function importPending(int $limit = 500, ?int $actorId = null, bool $refreshAll = false): array
+    public function importPending(int $limit = 500, ?int $actorId = null, bool $refreshAll = false, ?ProviderAccount $account = null): array
     {
         $stats = ['imported' => 0, 'updated' => 0, 'needs_review' => 0, 'blocked' => 0];
+        $listed = static fn () => RowsOfAnAccount::narrow(ProviderCatalogItem::where('provider', ProviderCode::M5azn->value), $account->country ?? RowsOfAnAccount::PLATFORM_WIDE);
 
-        $new = ProviderCatalogItem::where('provider', ProviderCode::M5azn->value)
+        $new = $listed()
             ->where('status', ProviderCatalogItem::STATUS_NEW)
             ->orderBy('id')->limit($limit)->pluck('id');
 
-        $changed = $new->count() >= $limit ? collect() : ProviderCatalogItem::where('provider', ProviderCode::M5azn->value)
+        $changed = $new->count() >= $limit ? collect() : $listed()
             ->where('status', ProviderCatalogItem::STATUS_IMPORTED)
             ->unless($refreshAll, static fn ($query) => $query->where(static fn ($inner) => $inner->whereNull('imported_hash')->orWhereColumn('imported_hash', '!=', 'payload_hash')))
             ->orderBy('id')->limit($limit - $new->count())->pluck('id');
@@ -126,6 +140,22 @@ class M5aznProductImporter
         }
 
         return $stats;
+    }
+
+    /**
+     * The mappings of an item whose product is sold in a shop this account serves. A product matched in the platform-wide list before its country
+     * had an account of its own is in that list still, and what this account charges is neither its cost nor its price any more.
+     *
+     * @param Collection<int, ProviderProductMapping> $mappings
+     * @return Collection<int, ProviderProductMapping>
+     */
+    private function soldInAShopOf(ProviderConfig $config, Collection $mappings): Collection
+    {
+        if ($config->servesEveryShop() || $mappings->isEmpty()) {
+            return $mappings;
+        }
+
+        return $mappings->whereIn('product_id', ProductsOfAnAccount::narrow(DB::table('products')->whereIn('products.id', $mappings->pluck('product_id')), $config)->pluck('id'));
     }
 
     /**
@@ -147,11 +177,10 @@ class M5aznProductImporter
         $retail = $multi ? null : ($this->variantNumber($map, $single, 'retail_price') ?? (float) $item->retail_price ?: null);
         $cost = $multi ? null : ($this->variantNumber($map, $single, 'cost') ?? (float) $item->cost ?: null);
 
-        if ($this->providerCountry->servesNoCatalogueOfOurs(ProviderCode::M5azn->value)) {
+        $country = $this->countryThisConnectionImportsInto($config);
+        if ($country === null) {
             return ImportResult::needsReview('connection_serves_no_storefront_of_ours');
         }
-
-        $country = $this->countryThisConnectionImportsInto();
         if (!$force && $this->clashesWithExistingProduct($sku, $barcode, $country)) {
             return ImportResult::needsReview('sku_or_barcode_already_used_by_another_product');
         }
@@ -159,12 +188,13 @@ class M5aznProductImporter
             return ImportResult::needsReview('variant_sku_missing');
         }
 
-        $storedPrice = $this->price($retail);
-        $productId = DB::transaction(function () use ($item, $payload, $variants, $map, $config, $actorId, $name, $multi, $sku, $barcode, $stock, $storedPrice, $retail, $cost, $country): int {
-            $product = Product::create($this->attributes($item, $payload, $variants, $map, $config, $actorId, $name, $multi, $sku, $barcode, $stock, $storedPrice) + $this->countryAttributes($country));
+        $prices = PricesOfAnAccount::of(currency: $this->currency, account: $config, market: $country);
+        $storedPrice = $this->price($retail, $prices);
+        $productId = DB::transaction(function () use ($item, $payload, $variants, $map, $config, $actorId, $name, $multi, $sku, $barcode, $stock, $storedPrice, $retail, $cost, $country, $prices): int {
+            $product = Product::create($this->attributes($item, $payload, $variants, $map, $config, $actorId, $name, $multi, $sku, $barcode, $stock, $storedPrice, $prices) + $this->countryAttributes($country, $config));
 
             foreach ($multi ? $variants : [[]] as $variant) {
-                $this->mapping($product->id, $item, $map, $variant, $multi, $multi ? null : $sku, $multi ? null : $barcode, $name, $multi ? null : $cost, $multi ? null : $retail, $multi ? null : $stock);
+                $this->mapping($product->id, $item, $map, $variant, $multi, $multi ? null : $sku, $multi ? null : $barcode, $name, $multi ? null : $cost, $multi ? null : $retail, $multi ? null : $stock, $prices, $config);
             }
             $this->recordHistory($product->id, null, $multi ? null : $cost, $multi ? null : $retail, null, $storedPrice, 'import');
 
@@ -184,7 +214,7 @@ class M5aznProductImporter
      * An already-mapped product: stock and supplier cost always, selling price only under the
      * `supplier_retail` policy, content only if explicitly enabled. Never a second product.
      *
-     * @param \Illuminate\Support\Collection<int, ProviderProductMapping> $mappings
+     * @param Collection<int, ProviderProductMapping> $mappings
      * @param list<array<array-key, mixed>> $variants
      */
     private function update(ProviderCatalogItem $item, $mappings, array $variants, FieldMap $map, ProviderConfig $config): ImportResult
@@ -211,20 +241,20 @@ class M5aznProductImporter
         }
 
         if ($stock !== []) {
-            $this->inventory->apply(ProviderCode::M5azn, $stock);
+            $this->inventory->apply(ProviderCode::M5azn, $stock, $config);
         }
 
         return ImportResult::updated($productId);
     }
 
     /** @return array<string, mixed> the product row, mirroring what the admin product form stores */
-    private function attributes(ProviderCatalogItem $item, array $payload, array $variants, FieldMap $map, ProviderConfig $config, ?int $actorId, string $name, bool $multi, ?string $sku, ?string $barcode, ?int $stock, ?float $storedPrice): array
+    private function attributes(ProviderCatalogItem $item, array $payload, array $variants, FieldMap $map, ProviderConfig $config, ?int $actorId, string $name, bool $multi, ?string $sku, ?string $barcode, ?int $stock, ?float $storedPrice, PricesOfAnAccount $prices): array
     {
         $storage = config('filesystems.disks.default') ?? 'public';
         $images = $this->importImages($payload, $map);
         $categoryId = (int) $config->get('default_category_id');
         [$choiceOptions, $attributeIds, $variation, $totalStock, $minPrice] = $multi
-            ? $this->variationData($variants, $map, $config)
+            ? $this->variationData($variants, $map, $config, $prices)
             : [[], [], [], $stock ?? 0, $storedPrice];
 
         return [
@@ -306,7 +336,7 @@ class M5aznProductImporter
      * @param list<array<array-key, mixed>> $variants
      * @return array{0: list<array<string, mixed>>, 1: list<int>, 2: list<array<string, mixed>>, 3: int, 4: ?float}
      */
-    private function variationData(array $variants, FieldMap $map, ProviderConfig $config): array
+    private function variationData(array $variants, FieldMap $map, ProviderConfig $config, PricesOfAnAccount $prices): array
     {
         // A lookup that may write must see the whole table: narrowed to one storefront's attributes (B-12), firstOrCreate would
         // miss the central row and add a second one under the same name.
@@ -316,18 +346,18 @@ class M5aznProductImporter
         $options = [];
         $variation = [];
         $total = 0;
-        $prices = [];
+        $sellingPrices = [];
 
         foreach ($variants as $variant) {
             $label = $this->variantValue($map, $variant, 'name') ?? $this->variantValue($map, $variant, 'sku');
-            $price = $this->price($this->variantNumber($map, $variant, 'retail_price'));
+            $price = $this->price($this->variantNumber($map, $variant, 'retail_price'), $prices);
             // A variant with no price would be sold for nothing. It is imported as out of stock, and stock sync keeps it so.
             $quantity = $price === null ? 0 : (int) ($this->variantValue($map, $variant, 'stock', number: true) ?? 0);
             $options[] = (string) $label;
             $variation[] = ['type' => str_replace(' ', '', (string) $label), 'price' => $price ?? 0, 'sku' => (string) $this->variantValue($map, $variant, 'sku'), 'qty' => $quantity];
             $total += $quantity;
             if ($price !== null) {
-                $prices[] = $price;
+                $sellingPrices[] = $price;
             }
         }
 
@@ -336,17 +366,17 @@ class M5aznProductImporter
             [(int) $attribute->id],
             $variation,
             $total,
-            $prices === [] ? null : min($prices),
+            $sellingPrices === [] ? null : min($sellingPrices),
         ];
     }
 
     /** @param array<array-key, mixed> $variant */
-    private function mapping(int $productId, ProviderCatalogItem $item, FieldMap $map, array $variant, bool $multi, ?string $sku, ?string $barcode, string $name, ?float $cost, ?float $retail, ?int $stock): void
+    private function mapping(int $productId, ProviderCatalogItem $item, FieldMap $map, array $variant, bool $multi, ?string $sku, ?string $barcode, string $name, ?float $cost, ?float $retail, ?int $stock, PricesOfAnAccount $prices, ProviderConfig $config): void
     {
         $variantSku = $multi ? $this->variantValue($map, $variant, 'sku') : null;
         $label = $multi ? ($this->variantValue($map, $variant, 'name') ?? $variantSku) : null;
 
-        ProviderProductMapping::create([
+        ProviderProductMapping::create(RowsOfAnAccount::stamp($config->country) + [
             'provider' => ProviderCode::M5azn->value,
             'product_id' => $productId,
             'variant_key' => $multi ? str_replace(' ', '', (string) $label) : '',
@@ -360,7 +390,7 @@ class M5aznProductImporter
             'provider_stock' => $multi ? (int) ($this->variantValue($map, $variant, 'stock', number: true) ?? 0) : $stock,
             'provider_stock_synced_at' => now(),
             'supplier_cost' => $multi ? $this->variantNumber($map, $variant, 'cost') : $cost,
-            'supplier_cost_currency' => $this->currency->code(),
+            'supplier_cost_currency' => $prices->code(),
             'supplier_retail_price' => $multi ? $this->variantNumber($map, $variant, 'retail_price') : $retail,
             'approved_at' => now(),
             'meta' => ['source' => 'm5azn_import'],
@@ -392,9 +422,9 @@ class M5aznProductImporter
     /** `supplier_retail` policy only: the store price follows M5AZN's retail price, with nothing added. */
     private function followRetailPrice(int $productId, ProviderProductMapping $mapping, float $retail, ProviderConfig $config): void
     {
-        $stored = $this->price($retail);
         $product = Product::withoutGlobalScope('translate')->find($productId);
-        if ($stored === null || $product === null) {
+        $stored = $product === null ? null : $this->price($retail, PricesOfAnAccount::of(currency: $this->currency, account: $config, market: ProductsOfAnAccount::marketOf($product)));
+        if ($stored === null) {
             return;
         }
 
@@ -431,9 +461,9 @@ class M5aznProductImporter
     }
 
     /** M5AZN's retail price in the platform's stored units, or null when there is none or it cannot be converted. */
-    private function price(?float $retail): ?float
+    private function price(?float $retail, PricesOfAnAccount $prices): ?float
     {
-        return $retail === null || $retail <= 0 ? null : $this->currency->toStored($retail);
+        return $retail === null || $retail <= 0 ? null : $prices->toStored($retail);
     }
 
     /**
@@ -510,10 +540,24 @@ class M5aznProductImporter
      *
      * `of()` answers null while the scope does not apply, which is every installation with the switch off: the row then takes the default of the
      * column, exactly as it always did.
+     *
+     * The account of ONE country imports into that country, however product codes are scoped, and into nothing before a product can say which
+     * country it is sold in. The platform-wide account imports into none of the shops that have an account of their own.
+     *
+     * @return string|null null when no shop of ours is served by it
      */
-    private function countryThisConnectionImportsInto(): string
+    private function countryThisConnectionImportsInto(ProviderConfig $config): ?string
     {
-        return $this->providerCountry->of(ProviderCode::M5azn->value) ?? ProductCodeScope::TABLE_DEFAULT_COUNTRY;
+        if ($config->country !== '') {
+            return StorefrontCatalog::columnReady() ? $config->country : null;
+        }
+        if ($this->providerCountry->servesNoCatalogueOfOurs(ProviderCode::M5azn->value)) {
+            return null;
+        }
+
+        $country = $this->providerCountry->of(ProviderCode::M5azn->value) ?? ProductCodeScope::TABLE_DEFAULT_COUNTRY;
+
+        return $config->servesTheShopOf($country) ? $country : null;
     }
 
     /** Whether a product of the country the item would be imported into already uses its SKU or barcode: with the country-scoped codes off that is a product of any country. */
@@ -525,13 +569,13 @@ class M5aznProductImporter
 
     /**
      * The country the check was made in is the one the row is written with, so what was checked is what is stored. Nothing is added while the
-     * scope does not apply: the product then takes the default of the table, as it always did.
+     * scope does not apply: the product then takes the default of the table, as it always did. A country's own account names its country always.
      *
      * @return array<string, string>
      */
-    private function countryAttributes(string $country): array
+    private function countryAttributes(string $country, ProviderConfig $config): array
     {
-        return $this->codeScope->enabled() ? [StorefrontCatalog::COLUMN => $country] : [];
+        return $config->country !== '' || $this->codeScope->enabled() ? [StorefrontCatalog::COLUMN => $country] : [];
     }
 
     private function cleanBarcode(?string $barcode): ?string

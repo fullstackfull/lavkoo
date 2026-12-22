@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\NamesACarrierAccount;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ProviderFulfillmentEvent extends Model
 {
+    use NamesACarrierAccount;
+
     protected $table = 'provider_fulfillment_events';
 
     protected $guarded = [];

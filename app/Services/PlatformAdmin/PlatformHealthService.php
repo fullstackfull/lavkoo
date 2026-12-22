@@ -270,7 +270,9 @@ final class PlatformHealthService
      * numbers were made the same way.
      *
      * A carrier's market is the one its connection serves (`ProviderStorefrontCountry`), which answers nothing at all while the platform records no
-     * markets -- so on a one-country installation every carrier is unattributed, which is the truth about it.
+     * markets -- so on a one-country installation every carrier is unattributed, which is the truth about it. A carrier that holds an account per
+     * country is one connection for each, with its own record of what synced, and the account opened for a country is always that country's:
+     * Kuwait's failing account is not a failure of the Kingdom's, nor one that belongs to nobody.
      *
      * @return array<string, array{connections: int, failing: int, late: int, last_success_at: ?string}>
      */
@@ -282,16 +284,19 @@ final class PlatformHealthService
         $health = [];
 
         foreach ($this->carriers->identities() as $carrier) {
-            $key = $this->marketKeyOf($this->carrierMarket->of($carrier->code()));
-            $health[$key] ??= ['connections' => 0, 'failing' => 0, 'late' => 0, 'last_success_at' => null];
-            $health[$key]['connections']++;
+            // A state from before a carrier could have an account per country names none, and is the platform-wide account's.
+            $states = $recorded
+                ? DB::table('provider_sync_states')->where('provider', $carrier->code())->get()->groupBy(static fn (object $state): string => $state->country ?? '')
+                : collect();
 
-            if (!$recorded) {
-                continue;
-            }
+            foreach (ProviderStorefrontCountry::accountsOf(provider: $carrier->code()) as $account) {
+                $key = $this->marketKeyOf($account !== '' ? $account : $this->carrierMarket->of($carrier->code()));
+                $health[$key] ??= ['connections' => 0, 'failing' => 0, 'late' => 0, 'last_success_at' => null];
+                $health[$key]['connections']++;
 
-            foreach (DB::table('provider_sync_states')->where('provider', $carrier->code())->get() as $state) {
-                $health[$key] = $this->withTheStateOf(state: $state, window: $window, health: $health[$key]);
+                foreach ($states->get($account, []) as $state) {
+                    $health[$key] = $this->withTheStateOf(state: $state, window: $window, health: $health[$key]);
+                }
             }
         }
 

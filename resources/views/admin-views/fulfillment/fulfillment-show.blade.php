@@ -11,7 +11,7 @@
         $action = static fn (string $name): string => route('admin.fulfillment-providers.fulfillments.action', ['id' => $fulfillment->id, 'action' => $name]);
     @endphp
     <div class="content container-fluid">
-        <x-k.page-header :title="$fulfillment->reference" :subtitle="config('fulfillment.providers.' . $fulfillment->provider . '.label', $fulfillment->provider)">
+        <x-k.page-header :title="$fulfillment->reference" :subtitle="config('fulfillment.providers.' . $fulfillment->provider . '.label', $fulfillment->provider) . ($fulfillment->accountCountry() === '' ? '' : ' · ' . $fulfillment->accountCountry())">
             <x-slot:actions>
                 <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.fulfillment-providers.fulfillments.index') }}">{{ translate('back') }}</a>
                 <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.orders.details', ['id' => $fulfillment->order_id]) }}">{{ translate('View_Order_Details') }} #{{ $fulfillment->order_id }}</a>
@@ -65,13 +65,13 @@
                             @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)· {{ translate('cash_to_collect') }}: <strong>{{ number_format((float) $fulfillment->cod_amount, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</strong>@endif</dd>
 
                         <dt class="col-sm-4">{{ translate('items_total') }}</dt>
-                        <dd class="col-sm-8">{{ number_format((float) $fulfillment->items_total, 2) }} {{ $fulfillment->currency }}
+                        <dd class="col-sm-8">{{ number_format((float) $fulfillment->items_total, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}
                             · {{ translate('shipping') }} {{ number_format((float) $fulfillment->shipping_allocation, $fulfillment->money_decimals) }}
-                            · {{ translate('total') }} {{ number_format((float) $fulfillment->total_amount, 2) }}</dd>
+                            · {{ translate('total') }} {{ number_format((float) $fulfillment->total_amount, $fulfillment->money_decimals) }}</dd>
 
                         @if ($fulfillment->provider_cost !== null)
                             <dt class="col-sm-4">{{ translate('provider_charge') }}</dt>
-                            <dd class="col-sm-8">{{ number_format((float) $fulfillment->provider_cost, 2) }} {{ $fulfillment->currency }}</dd>
+                            <dd class="col-sm-8">{{ number_format((float) $fulfillment->provider_cost, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</dd>
                         @endif
 
                         <dt class="col-sm-4">{{ translate('attempts') }}</dt>
@@ -114,7 +114,7 @@
                                     <td>{{ $item->external_sku ?? $item->sku ?? '—' }}</td>
                                     <td>{{ $item->external_product_id ?? '—' }}</td>
                                     <td>{{ $item->quantity }}</td>
-                                    <td>{{ number_format((float) $item->line_total, 2) }} {{ $fulfillment->currency }}</td>
+                                    <td>{{ number_format((float) $item->line_total, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</td>
                                 </tr>
                             @endforeach
                             </tbody>

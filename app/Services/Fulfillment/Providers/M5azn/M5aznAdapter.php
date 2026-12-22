@@ -14,6 +14,7 @@ use App\Models\ProviderSyncState;
 use App\Services\Fulfillment\CatalogStagingService;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Contracts\ReconcilesSubmissions;
+use App\Services\Fulfillment\Contracts\ServesOneAccount;
 use App\Services\Fulfillment\Data\CancellationResult;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\Data\ConnectionTestResult;
@@ -27,9 +28,11 @@ use App\Services\Fulfillment\InventorySyncService;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\HttpResult;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use App\Services\Fulfillment\Support\RequestFingerprint;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\MarketPhone;
 use App\Services\Fulfillment\Support\PiiRedactor;
@@ -47,8 +50,11 @@ use Throwable;
  * papered over: there is no product-push webhook (so products are PULLED from `seller/myproductlist`),
  * no order-status webhook, no cancel or return endpoint, no margin endpoint, and no response schemas.
  * Anything that depends on a response schema runs only through an administrator-verified field map.
+ *
+ * It speaks for ONE seller account: the one `forAccount()` built it for, and the platform-wide one as the container builds it. Its settings, its
+ * login, its field maps and its reading times are that account's, and what it reads is written on the products that account serves.
  */
-class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions
+class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneAccount
 {
     private const STOCK_FRESH_HOURS = 6;
 
@@ -69,6 +75,19 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions
     ) {
     }
 
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(
+            connections: $this->connections->forAccount($account),
+            client: $this->client->forAccount($account),
+            payloads: $this->payloads,
+            fieldMaps: $this->fieldMaps->forAccount($account),
+            staging: $this->staging,
+            inventory: $this->inventory,
+            sync: $this->sync->ofAccount($account->country),
+        );
+    }
+
     /** @return array<string, mixed> */
     public static function defaultSettings(): array
     {
@@ -84,8 +103,6 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions
             'import_enabled' => false,
             'dispatch_order_statuses' => [],
             'platform_name' => '',
-            'country_code' => 'SA',
-            'country_name' => 'Saudi Arabia',
             'language' => 'en',
             'device' => 'Android',
             'api_version' => '1.0',
@@ -182,7 +199,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions
             if ($mapping === null || !$mapping->isApproved()) {
                 return PreflightResult::hold(HoldReason::MAPPING_NOT_APPROVED, '#' . $item->product_id);
             }
-            if ($this->knownToBeOutOfStock($mapping, $item->quantity)) {
+            if ($mapping->isStillTheOneOf($item, $this->config()->country) && $this->knownToBeOutOfStock($mapping, $item->quantity)) {
                 return PreflightResult::hold(HoldReason::STOCK_UNAVAILABLE, '#' . $item->product_id);
             }
         }
@@ -342,7 +359,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions
             ];
         }
 
-        $stats = $this->staging->stage($this->code(), 'api', array_values($records)) + ['unidentified' => $unidentified, 'pages' => $pages, 'truncated' => $truncated, 'partial' => $partial];
+        $stats = $this->staging->stage($this->code(), 'api', array_values($records), $config->country) + ['unidentified' => $unidentified, 'pages' => $pages, 'truncated' => $truncated, 'partial' => $partial];
         $this->sync->succeeded($this->code()->value, ProviderSyncRecorder::PRODUCTS, $stats);
 
         return ['ok' => true, 'stats' => $stats, 'verified' => $stored->verified];
@@ -446,12 +463,13 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions
         if (!$stored->verified) {
             return $this->failed(ProviderSyncRecorder::INVENTORY, 'The inventory field map is not verified yet.');
         }
-        if (!$this->config()->bool('inventory_sync_enabled')) {
+        $config = $this->config();
+        if (!$config->bool('inventory_sync_enabled')) {
             return $this->failed(ProviderSyncRecorder::INVENTORY, 'Inventory sync is switched off.');
         }
 
         $this->sync->attempted($this->code()->value, ProviderSyncRecorder::INVENTORY);
-        [$days, $hours] = $this->lookbackWindow();
+        [$days, $hours] = $this->lookbackWindow($config->country);
         $result = $this->client->quantityChanges($days, $hours);
         $items = $result->ok() && $result->json !== null ? FieldMap::extractItems($result->json, $stored->itemsPath) : null;
         if ($items === null) {
@@ -470,7 +488,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions
             $stock[$variant !== null ? $id . '|' . $variant : $id] = (int) $quantity;
         }
 
-        $stats = $this->inventory->apply($this->code(), $stock);
+        $stats = $this->inventory->apply($this->code(), $stock, $config);
         $this->sync->succeeded($this->code()->value, ProviderSyncRecorder::INVENTORY, $stats);
 
         return ['ok' => true, 'stats' => $stats];
@@ -549,10 +567,12 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions
             && $mapping->provider_stock < $quantity;
     }
 
-    /** @return array{0: ?int, 1: ?int} [days, hours] covering the time since the last successful stock sync */
-    private function lookbackWindow(): array
+    /** @return array{0: ?int, 1: ?int} [days, hours] covering the time since this account's last successful stock sync */
+    private function lookbackWindow(string $account): array
     {
-        $last = ProviderSyncState::where('provider', $this->code()->value)->where('capability', ProviderSyncRecorder::INVENTORY)->value('last_success_at');
+        $last = RowsOfAnAccount::narrow(ProviderSyncState::where('provider', $this->code()->value), $account)
+            ->where('capability', ProviderSyncRecorder::INVENTORY)
+            ->value('last_success_at');
         // One hour of overlap: the feed is absolute quantities, so re-reading a change is harmless.
         $hours = $last === null ? 24 : (int) ceil(Carbon::parse($last)->diffInMinutes(now(), true) / 60) + 1;
 

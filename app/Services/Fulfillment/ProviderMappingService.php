@@ -8,6 +8,10 @@ use App\Enums\Fulfillment\StockSource;
 use App\Models\ProviderCatalogItem;
 use App\Models\ProviderProductMapping;
 use App\Services\AuditLogger;
+use App\Services\Fulfillment\Support\ProductsOfAnAccount;
+use App\Services\Fulfillment\Support\ProviderAccount;
+use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
@@ -19,6 +23,9 @@ use App\Services\Catalog\ProductCodeScope;
  * A name, a barcode or a SKU that happens to match is a SUGGESTION shown to a person; it never creates an
  * approved mapping and never changes who fulfils a product. Approving a mapping also does not assign the
  * product to the provider: that is a separate, explicit step (ProductProviderAssignmentService).
+ *
+ * A mapping is made in the list of ONE account of the provider, the one that serves the shop the product is sold in: an item number of another
+ * country's warehouse is another item, so a product is never linked to it.
  */
 class ProviderMappingService
 {
@@ -27,9 +34,11 @@ class ProviderMappingService
         private readonly ProviderStockOwnership $stockOwnership,
         private readonly ProductCodeScope $codeScope,
         private readonly ProviderStorefrontCountry $providerCountry,
+        private readonly ProviderConnectionManager $connections,
     ) {
     }
 
+    /** @param ProviderConfig|null $account whose list the item was chosen from; null for the account that serves the shop the product is sold in */
     public function approve(
         ProviderCode $provider,
         int $productId,
@@ -41,13 +50,14 @@ class ProviderMappingService
         ?string $externalName = null,
         ?int $approvedBy = null,
         string $source = 'manual',
+        ?ProviderConfig $account = null,
     ): ProviderProductMapping {
         $externalId = trim($externalId);
         if ($externalId === '') {
             throw new InvalidArgumentException('The provider item id is required.');
         }
 
-        return DB::transaction(function () use ($provider, $productId, $variantKey, $externalId, $externalVariantId, $externalSku, $externalBarcode, $externalName, $approvedBy, $source): ProviderProductMapping {
+        return DB::transaction(function () use ($provider, $productId, $variantKey, $externalId, $externalVariantId, $externalSku, $externalBarcode, $externalName, $approvedBy, $source, $account): ProviderProductMapping {
             $product = DB::table('products')->where('id', $productId)->lockForUpdate()->first();
             if ($product === null || ($product->added_by ?? 'admin') !== 'admin' || ($product->product_type ?? 'physical') !== 'physical') {
                 throw new InvalidArgumentException('Only an admin-owned physical product can be mapped to a provider.');
@@ -58,8 +68,14 @@ class ProviderMappingService
                 throw new InvalidArgumentException('This product is owned by another provider and cannot be mapped here.');
             }
 
+            $market = ProductsOfAnAccount::marketOf($product);
+            $account ??= $this->connections->config($provider, $market);
+            if (!$account->servesTheShopOf($market)) {
+                throw new InvalidArgumentException(translate('provider_account_does_not_serve_this_product'));
+            }
+
             $externalVariantId ??= '';
-            $takenBy = ProviderProductMapping::where('provider', $provider->value)
+            $takenBy = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $provider->value), $account->country)
                 ->where('external_id', $externalId)
                 ->where('external_variant_id', $externalVariantId)
                 ->where(static fn ($query) => $query->where('product_id', '!=', $productId)->orWhere('variant_key', '!=', $variantKey))
@@ -75,8 +91,11 @@ class ProviderMappingService
                 'variant_key' => $variantKey,
             ]);
             $before = $mapping->exists ? $mapping->only(['external_id', 'external_variant_id', 'status']) : null;
+            if ($mapping->exists && !RowsOfAnAccount::holds($mapping, $account->country)) {
+                $this->forgetTheOtherAccountsFigures($mapping);
+            }
 
-            $mapping->fill([
+            $mapping->fill(RowsOfAnAccount::stamp($account->country) + [
                 'external_id' => $externalId,
                 'external_variant_id' => $externalVariantId,
                 'external_sku' => $externalSku,
@@ -101,6 +120,19 @@ class ProviderMappingService
 
             return $mapping;
         });
+    }
+
+    /** What another account's warehouse counted and charged for its item says nothing about the one the product is linked to now. */
+    private function forgetTheOtherAccountsFigures(ProviderProductMapping $mapping): void
+    {
+        $mapping->fill([
+            'stock_source' => StockSource::None,
+            'provider_stock' => null,
+            'provider_stock_synced_at' => null,
+            'supplier_cost' => null,
+            'supplier_cost_currency' => null,
+            'supplier_retail_price' => null,
+        ]);
     }
 
     public function retire(int $mappingId): void
@@ -141,19 +173,23 @@ class ProviderMappingService
     }
 
     /**
-     * Store products that LOOK like a staged provider item. Suggestions only: each carries the reasons it
-     * was suggested, and a person has to approve it.
+     * Store products that LOOK like a staged provider item, among those the account it was read from serves. Suggestions only: each carries
+     * the reasons it was suggested, and a person has to approve it.
      *
+     * @param ProviderConfig|null $account the account whose list the item is in, when the caller has it already
      * @return list<array{product_id: int, name: string, code: ?string, barcode: ?string, reasons: list<string>}>
      */
-    public function suggestionsFor(ProviderCatalogItem $item, ?string $echoedExternalId = null): array
+    public function suggestionsFor(ProviderCatalogItem $item, ?string $echoedExternalId = null, ?ProviderConfig $account = null): array
     {
         $provider = ProviderCode::from($item->provider);
-        if ($this->providerCountry->servesNoCatalogueOfOurs($provider->value)) {
+        $list = (string) ($item->getAttribute(RowsOfAnAccount::COLUMN) ?? RowsOfAnAccount::PLATFORM_WIDE);
+        if ($this->providerCountry->servesNoCatalogueOfOurs($provider->value, $list)) {
             return [];
         }
 
-        $query = $this->codeScope->restrictToCountry(query: DB::table('products'), country: $this->providerCountry->of($provider->value))
+        $account ??= $this->connections->forAccount(ProviderAccount::ofCountry(provider: $provider, country: $list))->config($provider);
+        $products = ProductsOfAnAccount::narrow(DB::table('products'), $account);
+        $query = $this->codeScope->restrictToCountry(query: $products, country: $this->providerCountry->of($provider->value, $list))
             ->where('added_by', 'admin')
             ->where('product_type', 'physical')
             ->where(static fn ($owned) => $owned->whereNull('fulfillment_provider')->orWhere('fulfillment_provider', $provider->value));

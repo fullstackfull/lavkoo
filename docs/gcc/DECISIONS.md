@@ -2184,3 +2184,21 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
 **What stays open.** A parcel outside Saudi Arabia needs a provider that declares the route.
 
 **Proof.** `TheFourSurfacesOutsideAStorefrontFindTheirOwnMarketTest`, `ChannelOrderLandsInItsMarketTest`, `ACourierReportIsWrittenInTheMarketOfItsOrderTest`, `AProviderReportIsAppliedInTheMarketOfItsOrderTest`, `OrderCreatorsAreAccountedForTest`, over faked HTTP.
+
+### A shipment travels, is paid and is settled under one account of its carrier (`c:350`, `c:353`, the carriers' half of `m:930`, the provider clause of `g:342`)
+
+Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It completes both steps that financial decision 2 left open.
+
+**The options taken.** (1) A carrier's account is chosen once, when the order is placed: the account of the shop that sold it. It is written on the order's lines and on the shipment, and every later call uses it. An account that is gone holds the shipment, and no other account is used in its place. (2) A webhook is accepted when one account's secret signs it, and it can change only a shipment that account sent. (3) Items, matchings, city lists and stock are kept per account. (4) With `FULFILLMENT_SETTLEMENT_CURRENCY=the_orders_market`, a shipment's stamp, figures and cash are in the order's own currency. It leaves only on an account that lists that currency, and is held otherwise. The setting still ships as `as_configured_today`. (5) The Saudi account states SA and SAR for itself, and no other account inherits them. (6) A country's account is opened by the first save of its form: switched off, in dry run, with none of another account's keys. An employee restricted to countries reaches the accounts of those countries and never the platform-wide one.
+
+**The options refused, and why.** The delivery country's account: it would move Saudi parcels that cross a border onto another contract. The platform-wide account in place of one that is gone or off: one company's parcel would travel on another company's contract. One webhook address per account: every carrier's portal would have to be changed.
+
+**What changes in behaviour.** With one account, nothing on the wire changes. An employee restricted to the default market no longer works on the shared matching lists, because those hold the products and the cities of every country that has no account of its own. Where `FULFILLMENT_CURRENCY` is not SAR, the Saudi account's shipments are held. Once a country has its own account, its new orders wait until that account is switched on.
+
+**How to reverse it.** The setting back to `as_configured_today`; `ShipmentAccounts::placedUnder()` for the choice of account; the rule words in `StaffIntegrationRoutes` for who may open what. The two migrations roll back while no row names a country's account, and refuse otherwise.
+
+**What an operator does.** Run migrations `2027_02_22_100000` and `2027_02_22_100100`. Until then everything travels on the platform-wide account, as today.
+
+**What stays open.** Which carriers serve the five other countries, and under which company (Q-33). A marketplace order reads the platform-wide account still. An account can be switched off and not removed.
+
+**Proof.** `EachCountrysParcelsTravelOnItsOwnAccountTest`, `ASaudiShipmentTravelsAsItDidTest`, `AWebhookSpeaksForOneAccountTest`, `EachAccountKeepsItsOwnListsTest`, `ACountrysAccountOnThePanelTest`, `AShipmentIsStampedWithItsOrdersCurrencyTest`, `TheAccountMigrationsForgetNoAccountTest`, `WhatACourierIsPaidInTest`, on SQLite and MariaDB, over faked HTTP.

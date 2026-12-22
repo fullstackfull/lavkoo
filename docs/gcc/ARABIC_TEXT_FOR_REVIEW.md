@@ -687,12 +687,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-217 lines in 2 pull requests.
+244 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 234 | 146 | stacked on 233: the payments, wallet and review work after it |
+| 234 | 173 | stacked on 233: the payments, wallet and review work after it |
 
 ## PR 220
 
@@ -774,6 +774,15 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `hold_account_missing` | حساب المزوّد الذي تتبعه هذه الشحنة لم يعد متاحًا، ولا يُستخدم حساب آخر بدلًا منه. |
+| `resources/lang/ae/new-messages.php` | `provider_account_missing` | حساب المزوّد هذا لم يعد موجودًا، فلم يُرسل شيء |
+| `resources/lang/ae/new-messages.php` | `provider_account_lines_disagree` | سُجّلت بنود هذا الطلب على أكثر من حساب لدى المزوّد، والشحنة الواحدة تُرسل على حساب واحد |
+| `resources/lang/ae/new-messages.php` | `provider_account_not_supported` | لا يمكن لهذا المزوّد العمل بحساب خاص بدولة واحدة على هذا التثبيت بعد |
+| `resources/lang/ae/new-messages.php` | `provider_account_does_not_serve_this_product` | حساب المزوّد هذا لا يخدم المتجر الذي يُباع فيه هذا المنتج |
+| `resources/lang/ae/new-messages.php` | `provider_account_opened_switched_off` | فُتح الحساب، وهو متوقف وفي وضع التشغيل التجريبي إلى أن تفعّله. |
+| `resources/lang/ae/new-messages.php` | `provider_account_not_opened_yet_help` | لا تملك هذه الدولة حسابًا خاصًا لدى هذا المزوّد بعد، ويخدمها الحساب المشترك. يفتح الحفظ حسابًا لها، متوقفًا وفي وضع التشغيل التجريبي ولا يحمل إلا المفاتيح التي تكتبها هنا. ومنذ ذلك الوقت تُسجَّل عليه طلبات هذه الدولة الجديدة وتنتظر حتى تفعّله، وتبقى الطلبات السابقة على الحساب الذي سُجّلت عليه. |
+| `resources/lang/ae/new-messages.php` | `currencies_this_account_settles_in` | العملات التي يُسوّي بها هذا الحساب |
+| `resources/lang/ae/new-messages.php` | `currencies_this_account_settles_in_help` | العملات التي يحوّل بها هذا الحساب المبالغ ويُحاسَب بها. الشحنة التي يكون طلبها بعملة أخرى تُعلَّق ولا تُرسل. وإذا لم تُحدَّد أي عملة فالحساب يُسوّي بعملة المزوّدين المضبوطة للمنصة وحدها. |
 | `resources/lang/ae/new-messages.php` | `dispatch_problem_phone_not_of_the_market` | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب |
 | `resources/lang/ae/new-messages.php` | `dispatch_reason_account_names_no_market` | لا يحدد الحساب السوق الذي يبيع فيه |
 | `resources/lang/ae/new-messages.php` | `dispatch_reason_delivered_outside_the_accounts_market` | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد |
@@ -821,6 +830,15 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ae/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
 | `resources/lang/ae/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
 | `resources/lang/ae/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
+| `resources/lang/ks/new-messages.php` | `hold_account_missing` | حساب المزوّد الذي تتبعه هذه الشحنة لم يعد متاحًا، ولا يُستخدم حساب آخر بدلًا منه. |
+| `resources/lang/ks/new-messages.php` | `provider_account_missing` | حساب المزوّد هذا لم يعد موجودًا، فلم يُرسل شيء |
+| `resources/lang/ks/new-messages.php` | `provider_account_lines_disagree` | سُجّلت بنود هذا الطلب على أكثر من حساب لدى المزوّد، والشحنة الواحدة تُرسل على حساب واحد |
+| `resources/lang/ks/new-messages.php` | `provider_account_not_supported` | لا يمكن لهذا المزوّد العمل بحساب خاص بدولة واحدة على هذا التثبيت بعد |
+| `resources/lang/ks/new-messages.php` | `provider_account_does_not_serve_this_product` | حساب المزوّد هذا لا يخدم المتجر الذي يُباع فيه هذا المنتج |
+| `resources/lang/ks/new-messages.php` | `provider_account_opened_switched_off` | فُتح الحساب، وهو متوقف وفي وضع التشغيل التجريبي إلى أن تفعّله. |
+| `resources/lang/ks/new-messages.php` | `provider_account_not_opened_yet_help` | لا تملك هذه الدولة حسابًا خاصًا لدى هذا المزوّد بعد، ويخدمها الحساب المشترك. يفتح الحفظ حسابًا لها، متوقفًا وفي وضع التشغيل التجريبي ولا يحمل إلا المفاتيح التي تكتبها هنا. ومنذ ذلك الوقت تُسجَّل عليه طلبات هذه الدولة الجديدة وتنتظر حتى تفعّله، وتبقى الطلبات السابقة على الحساب الذي سُجّلت عليه. |
+| `resources/lang/ks/new-messages.php` | `currencies_this_account_settles_in` | العملات التي يُسوّي بها هذا الحساب |
+| `resources/lang/ks/new-messages.php` | `currencies_this_account_settles_in_help` | العملات التي يحوّل بها هذا الحساب المبالغ ويُحاسَب بها. الشحنة التي يكون طلبها بعملة أخرى تُعلَّق ولا تُرسل. وإذا لم تُحدَّد أي عملة فالحساب يُسوّي بعملة المزوّدين المضبوطة للمنصة وحدها. |
 | `resources/lang/ks/new-messages.php` | `your_countries_grant_no_market_to_run_a_promotion_in` | دولك لا تمنحك أي سوق لتشغيل عرض فيه |
 | `resources/lang/ks/new-messages.php` | `this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with` | سيوقف هذا عرضًا نشطًا يعمل أيضًا في سوق لا تعمل به |
 | `resources/lang/ks/new-messages.php` | `dispatch_reason_account_names_no_market` | لا يحدد الحساب السوق الذي يبيع فيه |
@@ -873,6 +891,15 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ks/new-messages.php` | `the_order_of_this_payment_is_there_now` | تأكّدت الدفعة، وطلبها موجود الآن. |
 | `resources/lang/ks/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
 | `resources/lang/ks/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
+| `resources/lang/sa/new-messages.php` | `hold_account_missing` | حساب المزوّد الذي تتبعه هذه الشحنة لم يعد متاحًا، ولا يُستخدم حساب آخر بدلًا منه. |
+| `resources/lang/sa/new-messages.php` | `provider_account_missing` | حساب المزوّد هذا لم يعد موجودًا، فلم يُرسل شيء |
+| `resources/lang/sa/new-messages.php` | `provider_account_lines_disagree` | سُجّلت بنود هذا الطلب على أكثر من حساب لدى المزوّد، والشحنة الواحدة تُرسل على حساب واحد |
+| `resources/lang/sa/new-messages.php` | `provider_account_not_supported` | لا يمكن لهذا المزوّد العمل بحساب خاص بدولة واحدة على هذا التثبيت بعد |
+| `resources/lang/sa/new-messages.php` | `provider_account_does_not_serve_this_product` | حساب المزوّد هذا لا يخدم المتجر الذي يُباع فيه هذا المنتج |
+| `resources/lang/sa/new-messages.php` | `provider_account_opened_switched_off` | فُتح الحساب، وهو متوقف وفي وضع التشغيل التجريبي إلى أن تفعّله. |
+| `resources/lang/sa/new-messages.php` | `provider_account_not_opened_yet_help` | لا تملك هذه الدولة حسابًا خاصًا لدى هذا المزوّد بعد، ويخدمها الحساب المشترك. يفتح الحفظ حسابًا لها، متوقفًا وفي وضع التشغيل التجريبي ولا يحمل إلا المفاتيح التي تكتبها هنا. ومنذ ذلك الوقت تُسجَّل عليه طلبات هذه الدولة الجديدة وتنتظر حتى تفعّله، وتبقى الطلبات السابقة على الحساب الذي سُجّلت عليه. |
+| `resources/lang/sa/new-messages.php` | `currencies_this_account_settles_in` | العملات التي يُسوّي بها هذا الحساب |
+| `resources/lang/sa/new-messages.php` | `currencies_this_account_settles_in_help` | العملات التي يحوّل بها هذا الحساب المبالغ ويُحاسَب بها. الشحنة التي يكون طلبها بعملة أخرى تُعلَّق ولا تُرسل. وإذا لم تُحدَّد أي عملة فالحساب يُسوّي بعملة المزوّدين المضبوطة للمنصة وحدها. |
 | `resources/lang/sa/new-messages.php` | `dispatch_problem_phone_not_of_the_market` | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب |
 | `resources/lang/sa/new-messages.php` | `dispatch_reason_account_names_no_market` | لا يحدد الحساب السوق الذي يبيع فيه |
 | `resources/lang/sa/new-messages.php` | `dispatch_reason_delivered_outside_the_accounts_market` | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد |

@@ -546,12 +546,15 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
         $this->asUnrestrictedHand()->get(route('admin.fulfillment-providers.index'))->assertOk();
     }
 
-    public function test_a_providers_own_catalogue_belongs_to_the_default_storefronts_market(): void
+    /** The one list a provider has here is the platform-wide account's, and it holds the products of every country without an account of its own. */
+    public function test_the_lists_of_a_providers_platform_wide_account_are_refused_to_a_restricted_employee(): void
     {
-        $this->asKuwaitHand()->get(route('admin.fulfillment-providers.m5azn.products'))->assertNotFound();
-        $this->asKuwaitHand()->get(route('admin.fulfillment-providers.torod.matching'))->assertNotFound();
+        foreach (['admin.fulfillment-providers.m5azn.products', 'admin.fulfillment-providers.torod.matching'] as $list) {
+            $this->asKuwaitHand()->get(route($list))->assertNotFound();
+            $this->asSaudiHand()->get(route($list))->assertNotFound();
+        }
 
-        $this->asSaudiHand()->get(route('admin.fulfillment-providers.m5azn.products'))->assertOk();
+        $this->asUnrestrictedHand()->get(route('admin.fulfillment-providers.m5azn.products'))->assertOk();
     }
 
     // ---- the payment-gateway monitor, which can be told apart by nothing ---------------------------------------------------------------

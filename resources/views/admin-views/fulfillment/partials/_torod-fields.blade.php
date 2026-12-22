@@ -1,9 +1,9 @@
-{{-- Torod Point specific settings. Variables from provider.blade.php: $config, $secrets, $secretField, $defaultCompanyId. --}}
+{{-- Torod Point specific settings. Variables from provider.blade.php: $config, $secrets, $secretField, $defaultCompanyId, $page. --}}
 @include('admin-views.fulfillment.partials._storefront-country-field')
 <div class="col-md-4">
     <label class="form-label" for="company_id">{{ translate('company_id') }}</label>
     <input class="form-control" id="company_id" name="company_id" inputmode="numeric" value="{{ old('company_id', $config->string('company_id')) }}" placeholder="{{ $defaultCompanyId }}">
-    <div class="fs-12 text-muted">{{ translate('company_id_help') }} <strong>{{ $defaultCompanyId }}</strong></div>
+    @if ($defaultCompanyId !== null)<div class="fs-12 text-muted">{{ translate('company_id_help') }} <strong>{{ $defaultCompanyId }}</strong></div>@endif
 </div>
 <div class="col-md-8">
     <label class="form-label" for="lastmile_base_url">{{ translate('lastmile_api_base_url') }}</label>

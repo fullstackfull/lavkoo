@@ -8,6 +8,7 @@ use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\Support\HttpResult;
 use App\Services\Fulfillment\Support\PiiRedactor;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use Throwable;
 
@@ -19,6 +20,8 @@ use Throwable;
  *    or cancellation call in the check lists, and a test proves it even with external writes switched on;
  *  - every call goes through ProviderHttp, so the kill switch and the write guard apply to it like to everything else;
  *  - what it keeps is the SHAPE of each answer, with secrets and personal data removed before anything is stored.
+ *
+ * A run asks ONE account, and its evidence and its verdict are that account's: what a provider answers one company says nothing of another's.
  */
 class LiveVerification
 {
@@ -32,7 +35,22 @@ class LiveVerification
         private readonly TorodChecks $torod,
         private readonly EvidenceStore $evidence,
         private readonly ProviderSyncRecorder $sync,
+        private readonly ?ProviderAccount $account = null,
     ) {
+    }
+
+    /** The same checks, run against this one account. */
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(
+            registry: $this->registry,
+            connections: $this->connections->forAccount($account),
+            m5azn: $this->m5azn->forAccount($account),
+            torod: $this->torod->forAccount($account),
+            evidence: $this->evidence,
+            sync: $this->sync->ofAccount($account->country),
+            account: $account,
+        );
     }
 
     /**
@@ -49,7 +67,7 @@ class LiveVerification
         $startedAt = now()->toIso8601String();
         $this->sync->attempted($provider->value, ProviderSyncRecorder::LIVE_VERIFICATION);
 
-        $missing = $this->registry->adapter($provider)->readiness()->missing;
+        $missing = $this->registry->adapter($provider, $this->account)->readiness()->missing;
         $context = new CheckContext($options);
         $results = [];
         foreach ($this->checksFor($provider) as $check) {
@@ -62,7 +80,7 @@ class LiveVerification
         }
 
         $run = new VerificationRun(
-            id: $this->evidence->newRunId($provider->value),
+            id: $this->evidence->newRunId($provider->value, $this->account->country ?? ''),
             provider: $provider->value,
             environment: $this->environment($provider),
             startedAt: $startedAt,
@@ -208,6 +226,7 @@ class LiveVerification
             'external_writes_enabled' => $this->connections->externalWritesEnabled(),
             'host' => parse_url($config->baseUrl, PHP_URL_HOST) ?: null,
             'company_id' => $provider === ProviderCode::TorodPoint ? $config->string('company_id') : null,
+            'account_of_country' => $config->country,
         ], static fn (mixed $value): bool => $value !== null && $value !== '');
     }
 

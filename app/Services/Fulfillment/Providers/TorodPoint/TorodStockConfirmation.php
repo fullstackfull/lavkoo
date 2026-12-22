@@ -5,6 +5,7 @@ namespace App\Services\Fulfillment\Providers\TorodPoint;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\FieldMapStore;
 use App\Services\Fulfillment\ProviderConnectionManager;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 
 /**
@@ -20,6 +21,12 @@ final class TorodStockConfirmation
         private readonly FieldMapStore $fieldMaps,
         private readonly ProviderConnectionManager $connections,
     ) {
+    }
+
+    /** The same statement about another account's warehouse, which is a statement of its own. */
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(fieldMaps: $this->fieldMaps->forAccount($account), connections: $this->connections->forAccount($account));
     }
 
     /** The path the products map reads the stock from now. */

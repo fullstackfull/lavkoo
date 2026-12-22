@@ -8,6 +8,7 @@ use App\Models\AddressCityAlias;
 use App\Models\AddressRegion;
 use App\Models\ProviderCityMapping;
 use App\Models\ProviderCitySyncRun;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use Illuminate\Support\Carbon;
 
 /**
@@ -132,7 +133,8 @@ class AddressStatus
         return $providers->map(function (string $provider): array {
             $byStatus = ProviderCityMapping::query()->toBase()->where('provider', $provider)->selectRaw('status, COUNT(*) as mappings')->groupBy('status')->pluck('mappings', 'status');
             $approved = ProviderCityMapping::query()->approved()->where('provider', $provider)->select('address_city_id');
-            $lastRun = ProviderCitySyncRun::query()->where('provider', $provider)->latest('id')->first();
+            // The platform-wide list's: a country whose account keeps a list of its own is read on that account's own page.
+            $lastRun = RowsOfAnAccount::narrow(ProviderCitySyncRun::query(), RowsOfAnAccount::PLATFORM_WIDE)->where('provider', $provider)->latest('id')->first();
 
             return [
                 'provider' => $provider,

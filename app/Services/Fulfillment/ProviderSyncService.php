@@ -8,6 +8,9 @@ use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Providers\M5azn\M5aznAdapter;
 use App\Services\Fulfillment\Providers\M5azn\M5aznProductImporter;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodPointAdapter;
+use App\Services\Fulfillment\Support\ProviderAccount;
+use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use Illuminate\Support\Carbon;
 
 /**
@@ -15,6 +18,9 @@ use Illuminate\Support\Carbon;
  *
  * One code path for the scheduler and for the admin "Sync now" buttons. Each task honours the provider's
  * own switches and never throws: the result says what happened, or why nothing did.
+ *
+ * A run is of ONE account: its credentials are the ones the lists are asked for with, its switches and intervals decide, and what it reports is
+ * kept as its own. A provider with an account for a second country is run once for each.
  */
 class ProviderSyncService
 {
@@ -42,13 +48,14 @@ class ProviderSyncService
 
     /**
      * @param list<string> $tasks
+     * @param ProviderAccount|null $account whose lists are read; null for the platform-wide account
      * @return array<string, array<string, mixed>> task => result
      */
-    public function run(ProviderCode $provider, array $tasks): array
+    public function run(ProviderCode $provider, array $tasks, ?ProviderAccount $account = null): array
     {
         $results = [];
         foreach ($tasks as $task) {
-            $results[$task] = $this->guarded(fn (): array => $this->task($provider, $task));
+            $results[$task] = $this->guarded(fn (): array => $this->task($provider, $task, $account));
         }
 
         return $results;
@@ -58,32 +65,36 @@ class ProviderSyncService
      * Is this pull task due? The scheduler wakes every five minutes and asks; each provider's own setting
      * (`product_sync_interval_minutes`, `inventory_sync_interval_minutes`) decides how often it really runs.
      * "Sync now" in the admin does not ask.
+     *
+     * @param ProviderConfig|null $account whose interval and whose last attempt count; null for the platform-wide account
      */
-    public function isDue(ProviderCode $provider, string $task): bool
+    public function isDue(ProviderCode $provider, string $task, ?ProviderConfig $account = null): bool
     {
         $minutes = match ($task) {
-            self::PRODUCTS => $this->connections->config($provider)->int('product_sync_interval_minutes', self::DEFAULT_INTERVAL_MINUTES),
-            self::INVENTORY => $this->connections->config($provider)->int('inventory_sync_interval_minutes', self::DEFAULT_INTERVAL_MINUTES),
+            self::PRODUCTS => ($account ?? $this->connections->config($provider))->int('product_sync_interval_minutes', self::DEFAULT_INTERVAL_MINUTES),
+            self::INVENTORY => ($account ?? $this->connections->config($provider))->int('inventory_sync_interval_minutes', self::DEFAULT_INTERVAL_MINUTES),
             default => null,
         };
         if ($minutes === null) {
             return true;
         }
 
-        $lastAttempt = ProviderSyncState::where('provider', $provider->value)->where('capability', $task)->value('last_attempt_at');
+        $lastAttempt = RowsOfAnAccount::narrow(ProviderSyncState::where('provider', $provider->value), $account->country ?? RowsOfAnAccount::PLATFORM_WIDE)
+            ->where('capability', $task)
+            ->value('last_attempt_at');
 
         return $lastAttempt === null
             || Carbon::parse($lastAttempt)->lte(now()->subMinutes(max(self::MIN_INTERVAL_MINUTES, $minutes))->addSeconds(self::DUE_TOLERANCE_SECONDS));
     }
 
     /** @return array<string, mixed> */
-    private function task(ProviderCode $provider, string $task): array
+    private function task(ProviderCode $provider, string $task, ?ProviderAccount $account): array
     {
-        $config = $this->connections->config($provider);
-        $adapter = $this->registry->adapter($provider);
+        $config = ($account === null ? $this->connections : $this->connections->forAccount($account))->config($provider);
+        $adapter = $this->registry->adapter($provider, $account);
 
         return match (true) {
-            $task === self::PRODUCTS && $provider === ProviderCode::M5azn && $adapter instanceof M5aznAdapter => $this->m5aznProducts($adapter, $config->bool('product_sync_enabled'), $config->bool('import_enabled')),
+            $task === self::PRODUCTS && $provider === ProviderCode::M5azn && $adapter instanceof M5aznAdapter => $this->m5aznProducts($adapter, $config),
             $task === self::PRODUCTS && $adapter instanceof TorodPointAdapter => $config->bool('product_sync_enabled') ? $adapter->syncCatalog() : $this->off('product_sync_enabled'),
             $task === self::INVENTORY && ($adapter instanceof M5aznAdapter || $adapter instanceof TorodPointAdapter) => $config->bool('inventory_sync_enabled') ? $adapter->syncInventory() : $this->off('inventory_sync_enabled'),
             $task === self::CITIES && $adapter instanceof TorodPointAdapter => $adapter->syncCities(),
@@ -92,15 +103,15 @@ class ProviderSyncService
     }
 
     /** @return array<string, mixed> */
-    private function m5aznProducts(M5aznAdapter $adapter, bool $syncEnabled, bool $importEnabled): array
+    private function m5aznProducts(M5aznAdapter $adapter, ProviderConfig $config): array
     {
-        if (!$syncEnabled) {
+        if (!$config->bool('product_sync_enabled')) {
             return $this->off('product_sync_enabled');
         }
 
         $result = $adapter->syncCatalog();
-        if ($result['ok'] && $importEnabled) {
-            $result['import'] = $this->importer->importPending();
+        if ($result['ok'] && $config->bool('import_enabled')) {
+            $result['import'] = $this->importer->importPending(account: $config->account());
         }
 
         return $result;

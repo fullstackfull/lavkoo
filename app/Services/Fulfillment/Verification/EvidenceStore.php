@@ -6,10 +6,13 @@ namespace App\Services\Fulfillment\Verification;
  * Keeps each verification run as one JSON file outside the web root (storage/app/fulfillment-evidence/<provider>/), so that
  * the evidence can be downloaded, sent for review, and compared with a later run. The files hold the response SHAPE and nothing
  * personal or secret (see VerificationRun::toArray), and storage/app is not tracked by git.
+ *
+ * A run against a country's own account carries that country in its id, so the runs of one account are listed, opened and downloaded as that
+ * account's and as no other's.
  */
 final class EvidenceStore
 {
-    private const RUN_ID = '/^(m5azn|torod_point)_\d{8}_\d{6}_[a-f0-9]{8}$/';
+    private const RUN_ID = '/^(?<provider>m5azn|torod_point)(?:_(?<country>[A-Z]{2}))?_\d{8}_\d{6}_[a-f0-9]{8}$/';
 
     private const DENY_RULES = <<<'HTACCESS'
 # Verification evidence is read in the admin panel only; the web server never serves it directly.
@@ -23,9 +26,10 @@ final class EvidenceStore
 
 HTACCESS;
 
-    public function newRunId(string $provider): string
+    /** @param string $country the country whose own account the run asked, '' for the platform-wide one */
+    public function newRunId(string $provider, string $country = ''): string
     {
-        return $provider . '_' . gmdate('Ymd_His') . '_' . bin2hex(random_bytes(4));
+        return $provider . ($country === '' ? '' : '_' . $country) . '_' . gmdate('Ymd_His') . '_' . bin2hex(random_bytes(4));
     }
 
     /**
@@ -50,10 +54,16 @@ HTACCESS;
         return $path;
     }
 
-    /** @return list<array{run_id: string, started_at: string, summary: array<string, int>}> newest first */
-    public function recent(string $provider, int $limit = 5): array
+    /**
+     * @param string $country the country whose own account was asked, '' for the platform-wide one
+     * @return list<array{run_id: string, started_at: string, summary: array<string, int>}> newest first
+     */
+    public function recent(string $provider, int $limit = 5, string $country = ''): array
     {
-        $files = glob($this->directory($provider) . '/*.json') ?: [];
+        $files = array_filter(
+            glob($this->directory($provider) . '/*.json') ?: [],
+            fn (string $file): bool => $this->countryIn(basename($file, '.json')) === $country,
+        );
         rsort($files);
 
         $runs = [];
@@ -68,23 +78,29 @@ HTACCESS;
     }
 
     /** The saved run, or null. The id must be one this store made: it is part of a file path. */
-    public function find(string $provider, string $runId): ?array
+    public function find(string $provider, string $runId, string $country = ''): ?array
     {
-        $path = $this->path($provider, $runId);
+        $path = $this->path($provider, $runId, $country);
         $decoded = $path === null ? null : json_decode((string) file_get_contents($path), true);
 
         return is_array($decoded) ? $decoded : null;
     }
 
-    public function path(string $provider, string $runId): ?string
+    /** The file of a run against this account, or null for an id this store did not make and for a run against another account. */
+    public function path(string $provider, string $runId, string $country = ''): ?string
     {
-        if (preg_match(self::RUN_ID, $runId, $match) !== 1 || $match[1] !== $provider) {
+        if (preg_match(self::RUN_ID, $runId, $match) !== 1 || $match['provider'] !== $provider || $this->countryIn($runId) !== $country) {
             return null;
         }
 
         $path = $this->directory($provider) . '/' . $runId . '.json';
 
         return is_file($path) ? $path : null;
+    }
+
+    private function countryIn(string $runId): string
+    {
+        return preg_match(self::RUN_ID, $runId, $match) === 1 ? ($match['country'] ?? '') : '';
     }
 
     /**

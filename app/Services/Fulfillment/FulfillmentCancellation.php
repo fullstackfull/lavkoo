@@ -4,6 +4,7 @@ namespace App\Services\Fulfillment;
 
 use App\Models\ProviderFulfillment;
 use App\Services\Fulfillment\Data\CancellationResult;
+use App\Services\Fulfillment\Exceptions\ProviderAccountMissingException;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -21,6 +22,7 @@ use App\Services\Fulfillment\Support\PiiRedactor;
  *    request, and even then the fulfillment becomes cancelled only when the provider reports it (webhook or poll).
  *    A failed call is repeated with a backoff; a refusal, an unsupported cancel or a call that keeps failing blocks
  *    automatic cancellation and is surfaced to a person, who cancels at the provider and marks it cancelled here.
+ *    The ask is made on the account the shipment was sent under; when that account is gone nobody else's can cancel it, so that too is a person's.
  *
  * Whatever is decided is decided under the row lock; the provider is called outside it.
  */
@@ -35,7 +37,7 @@ class FulfillmentCancellation
     private const UNAVAILABLE_RETRY_MINUTES = 5;
 
     public function __construct(
-        private readonly ProviderRegistry $registry,
+        private readonly ShipmentAccounts $accounts,
         private readonly ShipmentTracker $tracker,
         private readonly FulfillmentQueue $queue,
     ) {
@@ -95,7 +97,9 @@ class FulfillmentCancellation
     private function askProvider(ProviderFulfillment $fulfillment): string
     {
         try {
-            $result = $this->registry->adapter($fulfillment->provider)->cancel($fulfillment);
+            $result = $this->accounts->adapterFor($fulfillment)->cancel($fulfillment);
+        } catch (ProviderAccountMissingException $gone) {
+            $result = CancellationResult::refused($gone->getMessage());
         } catch (ProviderUnavailableException) {
             $this->tracker->releaseCancelLease($fulfillment->id, now()->addMinutes(self::UNAVAILABLE_RETRY_MINUTES));
 

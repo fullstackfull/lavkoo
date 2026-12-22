@@ -6,6 +6,9 @@ use App\Enums\Fulfillment\ProviderCode;
 use App\Enums\Fulfillment\StockSource;
 use App\Models\ProviderProductMapping;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodPointAdapter;
+use App\Services\Fulfillment\Support\ProductsOfAnAccount;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
+use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,6 +24,9 @@ use Illuminate\Support\Facades\DB;
  * instead of being frozen. A whole-product mapping on a
  * product that has variants is not controlled at all (one figure cannot be spread over variants), and a variant added or renamed
  * after the assignment has no mapping, so its stock stays manual.
+ *
+ * "The warehouse" is the one of the account that serves the shop the product is sold in, and it is that account's sync which has to be verified and
+ * switched on: another country's warehouse sets nothing here, however well its own sync runs.
  */
 class ProviderStockOwnership
 {
@@ -48,19 +54,21 @@ class ProviderStockOwnership
      */
     public function controlledVariantKeys(ProviderCode $provider, int|string $productId): array
     {
-        if (!$this->registry->adapter($provider)->readiness()->canUse('inventory_sync')) {
+        $product = $this->product($productId);
+        $account = $this->connections->config($provider, $product === null ? null : ProductsOfAnAccount::marketOf($product));
+        if (!$this->registry->adapter($provider, $account->account())->readiness()->canUse('inventory_sync')) {
             return [];
         }
 
-        $fresh = ProviderProductMapping::where('provider', $provider->value)
+        $fresh = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $provider->value), $account->country)
             ->where('product_id', $productId)
             ->approved()
             ->where('stock_source', StockSource::ProviderSync->value)
-            ->where('provider_stock_synced_at', '>=', TorodPointAdapter::stockFreshSince($this->connections->config($provider)))
+            ->where('provider_stock_synced_at', '>=', TorodPointAdapter::stockFreshSince($account))
             ->pluck('variant_key')
             ->map(static fn ($key): string => (string) $key)
             ->all();
-        $types = array_map('strval', array_column($this->variations(DB::table('products')->where('id', $productId)->value('variation')), 'type'));
+        $types = array_map('strval', array_column($this->variations($product?->variation), 'type'));
 
         return $types === []
             ? (in_array('', $fresh, true) ? [''] : [])
@@ -114,6 +122,12 @@ class ProviderStockOwnership
         $owner = ProviderCode::tryFrom((string) DB::table('products')->where('id', $productId)->value('fulfillment_provider'));
 
         return $owner !== null && in_array($owner, self::WAREHOUSES, true) ? $owner : null;
+    }
+
+    /** The variants a product has, and the shop it is sold in. */
+    private function product(int|string $productId): ?object
+    {
+        return DB::table('products')->where('id', $productId)->first(['variation', ...(StorefrontCatalog::columnReady() ? [StorefrontCatalog::COLUMN] : [])]);
     }
 
     /** @return list<array<string, mixed>> */

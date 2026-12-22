@@ -269,6 +269,8 @@ const READ_RATHER_THAN_MATCHED = [
         'it cannot be built from this repository alone: 70 of the 166 tables the code names are created by no migration and the'
         . ' baseline dump is in no ref',
     ],
+    'c:350' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'c:353' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'd:145' => ["a decision that is the owner's", 'this is a LAYOUT question for the owner rather than a dependency'],
     'd:238' => ['a switch that ships off, or a migration not run', 'the payout ships behind two switches, both off'],
     'd:241' => ["a decision that is the owner's", "the question it raises is new and the owner's"],

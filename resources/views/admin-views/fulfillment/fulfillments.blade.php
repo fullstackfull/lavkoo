@@ -13,6 +13,7 @@
 
         <x-k.card class="mb-3">
             <form method="GET" action="{{ route('admin.fulfillment-providers.fulfillments.index') }}" class="row g-2 align-items-end">
+                @if (!empty($filters['account']))<input type="hidden" name="account" value="{{ $filters['account'] }}">@endif
                 <div class="col-md-3">
                     <label class="form-label fs-12" for="filter-q">{{ translate('search') }}</label>
                     <input class="form-control form-control-sm" id="filter-q" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ translate('reference_order_or_tracking') }}">
@@ -60,7 +61,7 @@
                         <tr>
                             <td><a href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}">{{ $fulfillment->reference }}</a></td>
                             <td><a href="{{ route('admin.orders.details', ['id' => $fulfillment->order_id]) }}">#{{ $fulfillment->order_id }}</a></td>
-                            <td>{{ config("fulfillment.providers.{$fulfillment->provider}.label", $fulfillment->provider) }}</td>
+                            <td>{{ config("fulfillment.providers.{$fulfillment->provider}.label", $fulfillment->provider) }}@if ($fulfillment->accountCountry() !== '') · {{ $fulfillment->accountCountry() }}@endif</td>
                             <td>
                                 @include('admin-views.fulfillment.partials._status-badge', ['status' => $fulfillment->status])
                                 @if ($fulfillment->hold_reason && $fulfillment->status === \App\Enums\Fulfillment\FulfillmentStatus::Held)

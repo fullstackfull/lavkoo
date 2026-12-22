@@ -247,15 +247,15 @@ final class StaffProductInventory
         ],
         IntegrationCenterController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',
-            'reason' => 'The provider hub reads products only in its READINESS REPORT, which counts how many of the platform\'s products are assigned to the provider and how many of those are mapped (GoLiveReadiness) -- a figure of every market at once, beside one connection, one webhook secret and one set of syncs. Refused rather than narrowed in slice 6: every action is `unavailable` in StaffIntegrationRoutes, the answer the payment monitor and the Odoo connection already get.',
+            'reason' => 'The provider hub reads products only in its READINESS REPORT, which counts how many of the products an ACCOUNT serves are assigned to the provider and how many of those are mapped (GoLiveReadiness). Refused whole in slice 6, while a carrier had one account for every market; a country can have an account of its own since, so every page and every write is judged by the country of the account it is for (`carrier_account` in StaffIntegrationRoutes, g:342), the list shows the accounts of the employee\'s countries (`carrier_accounts`), and the platform-wide account, which serves several markets, is still refused to anybody who is restricted.',
         ],
         M5aznProductsController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',
-            'reason' => 'M5azn\'s own catalogue has no market column, and what it imports becomes a product of the DEFAULT storefront -- while its rows join products with the QUERY BUILDER, so no scope reaches them. Settled in slice 6 by the market the unmarked rows belong to: `default_market` in StaffIntegrationRoutes, so only an employee who holds the default storefront\'s market reaches the screen.',
+            'reason' => 'A row of M5azn\'s own catalogue names the country of the ACCOUNT that lists it, and joins products with the QUERY BUILDER, so no scope reaches it. Settled by the account the page is for (`carrier_account` in StaffIntegrationRoutes, g:342): a country\'s own list belongs to that country\'s employees, and the platform-wide list, which holds the products of every country that has no account of its own, is refused to anybody who is restricted. Slice 6 had left it to whoever holds the default storefront\'s market.',
         ],
         TorodMatchingController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',
-            'reason' => 'The Torod point-of-sale catalogue and its city decisions are the default storefront\'s, and the provider is declared SA:SA until Q-33 is answered. Settled in slice 6 the same way as M5azn\'s: `default_market` for all thirteen actions.',
+            'reason' => 'The warehouse\'s items and the courier\'s cities are those of the ACCOUNT whose list they are in. Settled the same way as M5azn\'s, by the account the page is for: `carrier_account` for all thirteen actions, so the platform-wide list is refused to anybody who is restricted.',
         ],
         ChannelProductController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',

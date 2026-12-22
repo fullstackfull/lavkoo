@@ -20,6 +20,7 @@ final readonly class MoneyAssessment
         public float $itemsTotal,
         public float $shippingAllocation,
         public float $totalAmount,
+        public string $currency,
         public int $decimals,
     ) {
     }
@@ -33,12 +34,14 @@ final readonly class MoneyAssessment
             'items_total' => $this->itemsTotal,
             'shipping_allocation' => $this->shippingAllocation,
             'total_amount' => $this->totalAmount,
+            'currency' => $this->currency,
         ];
     }
 
     public function differsFrom(ProviderFulfillment $fulfillment): bool
     {
         return $fulfillment->payment_mode !== $this->paymentMode
+            || $fulfillment->currency !== $this->currency
             || !$this->sameAmount($fulfillment->cod_amount, $this->codAmount)
             || !$this->sameAmount($fulfillment->items_total, $this->itemsTotal)
             || !$this->sameAmount($fulfillment->shipping_allocation, $this->shippingAllocation)
@@ -51,8 +54,8 @@ final readonly class MoneyAssessment
         $changes = [];
         foreach ($this->columns() as $column => $new) {
             $old = $fulfillment->{$column};
-            $oldValue = $old instanceof PaymentMode ? $old->value : (float) $old;
-            $newValue = $new instanceof PaymentMode ? $new->value : (float) $new;
+            $oldValue = $old instanceof PaymentMode ? $old->value : (is_float($new) ? (float) $old : $old);
+            $newValue = $new instanceof PaymentMode ? $new->value : $new;
             if ($oldValue !== $newValue) {
                 $changes[$column] = $oldValue . ' → ' . $newValue;
             }

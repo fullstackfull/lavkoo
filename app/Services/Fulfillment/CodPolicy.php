@@ -7,7 +7,9 @@ use App\Enums\Fulfillment\ProviderCode;
 use App\Models\Order;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Fulfillment\Data\CollectionPlan;
+use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\ProviderCurrency;
+use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -28,13 +30,15 @@ class CodPolicy
         private readonly ProviderCurrency $currency,
         private readonly CodAllocator $allocator,
         private readonly ProviderConnectionManager $connections,
+        private readonly ShipmentAccounts $accounts,
     ) {
     }
 
     /** @param Collection<int, ProviderFulfillmentItem> $providerItems every non-cancelled provider item of the order */
     public function plan(Order $order, Collection $providerItems): CollectionPlan
     {
-        $orderTotal = $this->currency->fromStored($order->order_amount);
+        $currency = $this->currency->forOrder($order);
+        $orderTotal = $currency->fromStored($order->order_amount);
         $isCod = $order->payment_method === 'cash_on_delivery' && $order->payment_status !== 'paid';
         $providers = $providerItems->pluck('provider')->unique()->values()->all();
         $zero = array_fill_keys($providers, 0.0);
@@ -46,7 +50,7 @@ class CodPolicy
             return new CollectionPlan(false, null, $zero, $orderTotal);
         }
 
-        $owed = $this->currency->fromStored(max(0.0, (float) $order->order_amount - (float) $order->paid_amount));
+        $owed = $currency->fromStored(max(0.0, (float) $order->order_amount - (float) $order->paid_amount));
         if ($owed === null) {
             return new CollectionPlan(true, HoldReason::CURRENCY_UNCONVERTIBLE, $zero, $orderTotal);
         }
@@ -58,7 +62,7 @@ class CodPolicy
             return new CollectionPlan(true, null, [$providers[0] => $owed], $orderTotal);
         }
 
-        if (!$this->mixedCodAllowed($providers, $hasInHouse)) {
+        if (!$this->mixedCodAllowed($providers, $hasInHouse, $providerItems)) {
             return new CollectionPlan(true, HoldReason::MIXED_COD_BLOCKED, $zero, $orderTotal);
         }
 
@@ -70,7 +74,7 @@ class CodPolicy
         $allocation = $this->allocator->allocate(
             amountOwed: $owed,
             valueByCollector: $valueByProvider,
-            decimals: $this->currency->decimals(),
+            decimals: $currency->decimals(),
         );
 
         return $allocation === null
@@ -83,8 +87,9 @@ class CodPolicy
      * provider involved is verified for it, and no in-house delivery takes part.
      *
      * @param list<string> $providers
+     * @param Collection<int, ProviderFulfillmentItem>|null $lines the order's provider lines, or null at the checkout, before there are any
      */
-    public function mixedCodAllowed(array $providers, bool $hasInHouse): bool
+    public function mixedCodAllowed(array $providers, bool $hasInHouse, ?Collection $lines = null): bool
     {
         if ($hasInHouse || !config('fulfillment.cod.allow_mixed', false)) {
             return false;
@@ -92,11 +97,30 @@ class CodPolicy
 
         foreach ($providers as $provider) {
             $code = ProviderCode::tryFrom($provider);
-            if ($code === null || !$this->connections->config($code)->bool('cod_verified')) {
+            if ($code === null || !$this->isVerifiedFor($code, $lines?->where('provider', $provider))) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /**
+     * It is an ACCOUNT that is verified to share cash, not a carrier: the one the lines were placed under, and before the order is placed the
+     * one the storefront that is being served would place them under.
+     *
+     * @param Collection<int, ProviderFulfillmentItem>|null $lines
+     */
+    private function isVerifiedFor(ProviderCode $provider, ?Collection $lines): bool
+    {
+        try {
+            $account = $lines === null
+                ? $this->connections->config($provider, StorefrontCatalog::country())
+                : $this->accounts->placedUnder(lines: $lines, provider: $provider);
+        } catch (ProviderUnavailableException) {
+            return false;
+        }
+
+        return $account->bool('cod_verified');
     }
 }

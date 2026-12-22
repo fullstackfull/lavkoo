@@ -20,10 +20,18 @@ use Illuminate\Database\Eloquent\Model;
  * amount is — `create(['cod_amount' => ..., 'currency' => ...])` fills in the order the caller wrote — and the column's own scale is what
  * decides what is stored. The decimals come from the one place that holds them, `gcc.storefronts.currency.decimals`, which answers two for
  * every currency it is not told about.
+ *
+ * A row with no currency column of its own names the JSON column that keeps one: `MoneyInItsCurrency::class . ':snapshot'` reads it from the
+ * `currency` of that snapshot. An order line frozen for a carrier is such a row, and without this a dinar line was read back in hundredths.
  */
 final class MoneyInItsCurrency implements CastsAttributes
 {
     private const CURRENCY_COLUMN = 'currency';
+
+    /** @param string|null $frozenIn the JSON column that keeps the row's currency, for a row that has no column for it */
+    public function __construct(private readonly ?string $frozenIn = null)
+    {
+    }
 
     /** @param array<string, mixed> $attributes */
     public function get(Model $model, string $key, mixed $value, array $attributes): ?string
@@ -40,7 +48,8 @@ final class MoneyInItsCurrency implements CastsAttributes
     /** @param array<string, mixed> $attributes */
     private function decimalsOf(array $attributes): int
     {
-        $named = $attributes[self::CURRENCY_COLUMN] ?? null;
+        $row = $this->frozenIn === null ? $attributes : json_decode((string) ($attributes[$this->frozenIn] ?? ''), true);
+        $named = $row[self::CURRENCY_COLUMN] ?? null;
         $code = is_string($named) && trim($named) !== '' ? $named : CurrencyCode::provider();
 
         return app(StorefrontCurrency::class)->decimalsOf($code);

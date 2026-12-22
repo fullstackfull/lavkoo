@@ -73,7 +73,7 @@ Report the verdict line and the two values of the last line (`APP_ENV`, `APP_DEB
 | # | Check | Command | Report |
 |---|---|---|---|
 | F1 | Sales-channel accounts, by state (counts only) | `SELECT channel, environment, enabled, write_enabled, dry_run, connection_status, COUNT(*) FROM sales_channel_accounts GROUP BY channel, environment, enabled, write_enabled, dry_run, connection_status;` | the table; it shows whether anything is switched on and in what mode |
-| F2 | Provider integration settings (names only) | `SELECT provider, name, enabled FROM integration_settings ORDER BY provider, name;` (never `credentials` or `settings`) | which providers have a row and whether it is enabled |
+| F2 | Provider integration settings (names only) | `SELECT provider, country, name, enabled FROM integration_settings ORDER BY provider, country, name;` (`country` exists once `2026_12_23_100000` has run) (never `credentials` or `settings`) | which providers have a row and whether it is enabled |
 | F3 | The scheduler | `crontab -l \| grep -c 'schedule:run'` (run as the application user) | the number of lines that run `schedule:run`, normally 1 |
 | F4 | Queue, cache and session drivers | `grep -E '^(QUEUE_CONNECTION\|CACHE_STORE\|CACHE_DRIVER\|SESSION_DRIVER)=' .env` and `ps aux \| grep -c '[q]ueue:work'` | the four driver names and how many queue workers run |
 | F5 | Integration switches | `grep -E '^(ODOO\|AMAZON\|NOON\|TRENDYOL\|TOROD\|M5AZN)[A-Z_]*ENABLED=' .env` | the names and the true or false (these are booleans) |

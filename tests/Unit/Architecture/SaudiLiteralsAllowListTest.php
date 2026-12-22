@@ -99,8 +99,8 @@ class SaudiLiteralsAllowListTest extends TestCase
             'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); H2 Odoo', 'why' => 'the reconciliation screen reads the riyal when the request names no currency'],
         ],
         'config/fulfillment.php' => [
-            'SAR' => ['count' => 2, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); M2-19', 'why' => 'the fulfillment currency\'s own default, and the map that reads this platform\'s spelling KSA as the riyal'],
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'M2-19; H1 couriers', 'why' => 'the fulfillment layer\'s default country'],
+            'SAR' => ['count' => 4, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); M2-19', 'why' => 'the fulfillment currency\'s own default, the map that reads this platform\'s spelling KSA as the riyal, and the currency each carrier\'s SAUDI account settles in, which is stated for that account alone (c:353)'],
+            'SA' => ['count' => 6, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'M2-19; H1 couriers', 'why' => 'the fulfillment layer\'s default country, and what is stated for each carrier\'s SAUDI account and for no other (c:353): the code it is stated under, the country its goods leave from and, for M5AZN, the country its orders name when nothing says where they are going'],
         ],
         'config/myfatoorah.php' => [
             'SAR' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-05 (storefront currency); D2 payment gateways', 'why' => 'the gateway currency\'s own default'],
@@ -130,12 +130,6 @@ class SaudiLiteralsAllowListTest extends TestCase
         ],
         'app/Http/Controllers/Admin/SalesChannels/ChannelLabels.php' => [
             'SA' => ['count' => 1, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels', 'why' => 'the choices offered for the Trendyol storefront setting (SA, AE, KW, none), already more than Saudi'],
-        ],
-        'app/Services/Fulfillment/Providers/M5azn/M5aznAdapter.php' => [
-            'SA' => ['count' => 1, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H1 couriers; M2-09', 'why' => 'the Saudi default of the account\'s country_code setting'],
-        ],
-        'app/Services/Fulfillment/Providers/M5azn/M5aznPayloadBuilder.php' => [
-            'SA' => ['count' => 1, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H1 couriers; M2-09', 'why' => 'the payload reads country_code from the account config, falling back to Saudi'],
         ],
         'app/Services/Fulfillment/Support/MarketPhone.php' => [
             'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); C-15', 'why' => 'the market a shipment is read as when the order records none, which is what every order placed before markets existed is'],
@@ -296,7 +290,11 @@ class SaudiLiteralsAllowListTest extends TestCase
         // or category cost that names none belongs to. It is the same shape as the two TABLE_DEFAULT_COUNTRY entries -- rows written before
         // there was a market column are the only market this platform has ever had rows for -- and it leaves this list the day those rows
         // are stamped and the column stops being nullable.
-        $this->assertCount(33, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
+        //
+        // Then 31, with c:353: M5AZN's `country_code` default and the order payload's fallback to it left the carrier's classes, where every
+        // account of that carrier inherited them, for what config/fulfillment.php states of the SAUDI account alone. The riyal it settles in is
+        // stated beside them, so the two entries of that file count more occurrences, and an account of another country has none of them.
+        $this->assertCount(31, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
     }
 
     public function test_the_scanner_reads_literals_and_not_prose(): void

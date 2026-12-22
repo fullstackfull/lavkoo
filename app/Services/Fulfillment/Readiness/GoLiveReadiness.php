@@ -8,6 +8,7 @@ use App\Enums\Fulfillment\MappingStatus;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentEvent;
+use App\Models\ProviderProductMapping;
 use App\Models\ProviderSyncState;
 use App\Services\Fulfillment\Data\CapabilityState;
 use App\Services\Fulfillment\FieldMapDefinitions;
@@ -15,9 +16,14 @@ use App\Services\Fulfillment\FieldMapStore;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
+use App\Services\Fulfillment\ShipmentAccounts;
+use App\Services\Fulfillment\Support\ProductsOfAnAccount;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -31,6 +37,9 @@ use Illuminate\Support\Facades\Schema;
  *
  * Items that hold automatic sending back are UNMET; items that are only worth knowing are ADVISORY. What a save does with the answer
  * (hold automatic sending off, or let the master admin go ahead on the record) is ProviderSettingsSaver's.
+ *
+ * The question is asked of ONE account, and only that account's settings, runs, products and shipments answer it: what the first country's account
+ * has proved is no proof for the second's.
  */
 class GoLiveReadiness
 {
@@ -51,13 +60,31 @@ class GoLiveReadiness
         private readonly ProviderRegistry $registry,
         private readonly FieldMapStore $fieldMaps,
         private readonly FieldMapDefinitions $definitions,
+        private readonly ?ProviderAccount $account = null,
     ) {
     }
 
-    public function report(ProviderCode $provider): GoLiveReport
+    /** The same checklist, bound to this one account. */
+    public function forAccount(ProviderAccount $account): self
     {
+        return new self(
+            connections: $this->connections->forAccount($account),
+            registry: $this->registry,
+            fieldMaps: $this->fieldMaps->forAccount($account),
+            definitions: $this->definitions,
+            account: $account,
+        );
+    }
+
+    /** The checklist of one account; of the platform-wide one when none is named. */
+    public function report(ProviderCode $provider, ?ProviderAccount $account = null): GoLiveReport
+    {
+        if ($account !== null) {
+            return $this->forAccount($account)->report(provider: $provider);
+        }
+
         $config = $this->connections->config($provider);
-        $readiness = $this->registry->adapter($provider)->readiness();
+        $readiness = $this->registry->adapter($provider, $this->account)->readiness();
 
         $liveSubmission = $readiness->capability('live_submission');
 
@@ -68,7 +95,7 @@ class GoLiveReadiness
             $this->verificationPassed($provider),
             $this->fieldMapsVerified($provider),
             $liveSubmission === null ? null : $this->capabilityItem('live_submission_proven', $liveSubmission, advisory: false),
-            $this->productsReady($provider),
+            $this->productsReady($config),
             $this->capabilityItem('status_tracking_ready', $readiness->capability('status_poll'), advisory: false),
             $this->schedulerRunning(),
             $this->queueWorking(),
@@ -94,7 +121,9 @@ class GoLiveReadiness
 
     private function verificationPassed(ProviderCode $provider): GoLiveItem
     {
-        $state = ProviderSyncState::forCapability($provider->value, ProviderSyncRecorder::LIVE_VERIFICATION);
+        $state = RowsOfAnAccount::narrow(ProviderSyncState::where('provider', $provider->value), $this->country())
+            ->where('capability', ProviderSyncRecorder::LIVE_VERIFICATION)
+            ->first();
         $passedAt = $state?->last_success_at;
         $failedSince = $passedAt !== null && $state->last_failure_at?->gte($passedAt) === true;
         $fresh = $passedAt !== null && $passedAt->gt(now()->subDays(self::VERIFICATION_MAX_AGE_DAYS));
@@ -116,19 +145,18 @@ class GoLiveReadiness
         return $this->item('field_maps_verified', $unverified === [], implode(', ', $unverified));
     }
 
-    private function productsReady(ProviderCode $provider): GoLiveItem
+    /** Products of the shops this account serves, matched in its own list. */
+    private function productsReady(ProviderConfig $config): GoLiveItem
     {
         $assigned = 0;
         $mapped = 0;
         if (FulfillmentSchema::productColumnReady()) {
-            $assigned = DB::table('products')->where('fulfillment_provider', $provider->value)->count();
-            $mapped = DB::table('products')
-                ->join('provider_product_mappings', 'provider_product_mappings.product_id', '=', 'products.id')
-                ->where('products.fulfillment_provider', $provider->value)
-                ->where('provider_product_mappings.provider', $provider->value)
-                ->where('provider_product_mappings.status', MappingStatus::Approved->value)
-                ->distinct()
-                ->count('products.id');
+            $products = static fn () => ProductsOfAnAccount::narrow(DB::table('products')->where('products.fulfillment_provider', $config->provider->code()), $config);
+            $matched = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $config->provider->code()), $config->country)
+                ->where('status', MappingStatus::Approved->value)
+                ->select('product_id');
+            $assigned = $products()->count();
+            $mapped = $products()->whereIn('products.id', $matched)->count();
         }
 
         return $this->item('products_ready', $mapped > 0, "{$assigned} product(s) assigned, {$mapped} of them with an approved mapping");
@@ -178,6 +206,7 @@ class GoLiveReadiness
         // The event the tracker writes when a provider's answer is read as an acceptance, at dispatch or when a lookup finds the order there.
         // A reference an operator typed in to link a shipment by hand is a different event and is not proof that a request was accepted.
         $accepted = ProviderFulfillmentEvent::where('provider', $provider->value)
+            ->whereIn('provider_fulfillment_id', $this->shipments($provider)->select('id'))
             ->where('event_type', 'dispatch')
             ->where('outcome', EventOutcome::APPLIED)
             ->where('outcome_note', 'accepted_by_provider')
@@ -189,7 +218,7 @@ class GoLiveReadiness
 
     private function trackingReceived(ProviderCode $provider): GoLiveItem
     {
-        $latest = ProviderFulfillmentEvent::whereIn('provider_fulfillment_id', ProviderFulfillment::where('provider', $provider->value)->select('id'))
+        $latest = ProviderFulfillmentEvent::whereIn('provider_fulfillment_id', $this->shipments($provider)->select('id'))
             ->whereIn('source', ['webhook', 'poll'])
             ->whereIn('outcome', self::UNDERSTOOD_OUTCOMES)
             ->max('received_at');
@@ -199,11 +228,25 @@ class GoLiveReadiness
 
     private function noUnresolvedShipments(ProviderCode $provider): GoLiveItem
     {
-        $unresolved = ProviderFulfillment::where('provider', $provider->value)
+        $unresolved = $this->shipments($provider)
             ->whereIn('status', [FulfillmentStatus::ReconcilePending->value, FulfillmentStatus::NeedsAttention->value])
             ->count();
 
         return $this->item('no_unresolved_shipments', $unresolved === 0, $unresolved === 0 ? '' : "{$unresolved} shipment(s) wait for a decision");
+    }
+
+    /** The shipments that went out on the account the checklist is about. */
+    private function shipments(ProviderCode $provider): Builder
+    {
+        return ShipmentAccounts::narrow(
+            ProviderFulfillment::where('provider', $provider->value),
+            $this->account ?? ProviderAccount::ofCountry(provider: $provider, country: RowsOfAnAccount::PLATFORM_WIDE),
+        );
+    }
+
+    private function country(): string
+    {
+        return $this->account->country ?? RowsOfAnAccount::PLATFORM_WIDE;
     }
 
     private function cashOnDelivery(ProviderConfig $config): GoLiveItem

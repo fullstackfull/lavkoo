@@ -9,6 +9,7 @@ use App\Enums\Fulfillment\ProviderCode;
 use App\Http\Controllers\Controller;
 use App\Models\ProviderApiLog;
 use App\Models\ProviderFulfillment;
+use App\Services\Fulfillment\AccountOfThePage;
 use App\Services\Fulfillment\Contracts\ProvidesShippingLabel;
 use App\Services\Fulfillment\Data\CancelLease;
 use App\Services\Fulfillment\Data\CancellationResult;
@@ -16,9 +17,9 @@ use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FulfillmentCancellation;
 use App\Services\Fulfillment\OperatorActions;
-use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\ProviderRegistry;
+use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\ShipmentTracker;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
@@ -46,16 +47,18 @@ class ProviderFulfillmentController extends Controller
         private readonly OperatorActions $actions,
         private readonly ProviderRegistry $registry,
         private readonly ShipmentTracker $tracker,
-        private readonly ProviderConnectionManager $connections,
+        private readonly ShipmentAccounts $accounts,
     ) {
-        // Slice 6 of the staff country scopes (GCC-14c): a provider shipment follows the order it carries, and a provider's own
-        // catalogue -- which imports into the default storefront -- belongs to that market and to no other. Inert while the switch is off.
+        // Slice 6 of the staff country scopes (GCC-14c): a provider shipment follows the order it carries. Inert while the switch is off.
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View
     {
+        // Named when the list is opened from an account's own page. Without one it is every shipment, whatever account each travels under.
+        $account = $request->filled(AccountOfThePage::FIELD) ? (AccountOfThePage::in($request) ?? abort(404)) : null;
         $query = ProviderFulfillment::with('items')
+            ->when($account !== null, static fn ($builder) => ShipmentAccounts::ofTheCountry($builder, $account->country))
             ->when($request->filled('provider'), static fn ($builder) => $builder->where('provider', $request->query('provider')))
             ->when($request->filled('status'), static fn ($builder) => $builder->where('status', $request->query('status')))
             ->when($request->boolean('attention'), static fn ($builder) => $builder->where(static fn ($attention) => $attention
@@ -71,7 +74,7 @@ class ProviderFulfillmentController extends Controller
 
         return view('admin-views.fulfillment.fulfillments', [
             'fulfillments' => $query->orderByDesc('id')->paginate(25)->withQueryString(),
-            'filters' => $request->only(['provider', 'status', 'q', 'attention']),
+            'filters' => $request->only(['provider', 'status', 'q', 'attention', AccountOfThePage::FIELD]),
             'statuses' => FulfillmentStatus::cases(),
             'providers' => ProviderCode::cases(),
         ]);
@@ -80,13 +83,12 @@ class ProviderFulfillmentController extends Controller
     public function show(int $id): View
     {
         $fulfillment = ProviderFulfillment::with(['items', 'events' => static fn ($query) => $query->latest('id')->limit(50)])->findOrFail($id);
-        $provider = $fulfillment->providerIdentity();
 
         return view('admin-views.fulfillment.fulfillment-show', [
             'fulfillment' => $fulfillment,
             'logs' => ProviderApiLog::where('provider_fulfillment_id', $id)->latest('id')->limit(20)->get(),
             'canLabel' => $this->registry->adapter($fulfillment->provider) instanceof ProvidesShippingLabel && $fulfillment->provider_secondary_reference !== null,
-            'sendsForReal' => $provider !== null && !$this->connections->config($provider)->bool('dry_run', true),
+            'sendsForReal' => $this->accounts->settingsOf($fulfillment)?->bool('dry_run', true) === false,
         ]);
     }
 
@@ -160,9 +162,9 @@ class ProviderFulfillmentController extends Controller
     /** A retryable answer is tried again by itself only where orders are sent automatically; otherwise it waits for a person to approve it again. */
     private function retriesByItself(int $id): bool
     {
-        $provider = ProviderFulfillment::find($id)?->providerIdentity();
+        $fulfillment = ProviderFulfillment::find($id);
 
-        return $provider !== null && $this->connections->config($provider)->bool('auto_dispatch', false);
+        return $fulfillment !== null && $this->accounts->settingsOf($fulfillment)?->bool('auto_dispatch', false) === true;
     }
 
     /** Say what a cancel request really did: "requested" is not "cancelled", and some providers cannot cancel at all. */
@@ -187,9 +189,9 @@ class ProviderFulfillmentController extends Controller
     public function label(int $id): RedirectResponse
     {
         $fulfillment = ProviderFulfillment::findOrFail($id);
-        $adapter = $this->registry->adapter($fulfillment->provider);
 
         try {
+            $adapter = $this->accounts->adapterFor($fulfillment);
             $url = $adapter instanceof ProvidesShippingLabel ? $adapter->labelUrl($fulfillment) : null;
         } catch (ProviderUnavailableException $exception) {
             SafeToast::warning('', $exception->getMessage());
@@ -220,7 +222,7 @@ class ProviderFulfillmentController extends Controller
     private function refresh(int $id): void
     {
         $fulfillment = ProviderFulfillment::findOrFail($id);
-        $adapter = $this->registry->adapter($fulfillment->provider);
+        $adapter = $this->accounts->adapterFor($fulfillment);
         $snapshot = $adapter->fetchStatus($fulfillment);
         $status = $snapshot === null ? null : $adapter->mapStatus($snapshot->providerStatus);
 

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Fulfillment\MappingStatus;
 use App\Enums\Fulfillment\StockSource;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,5 +48,14 @@ class ProviderProductMapping extends Model
     public function isApproved(): bool
     {
         return $this->status === MappingStatus::Approved;
+    }
+
+    /**
+     * Is this still the match a line was placed under: that item, in the list of that account? A product is matched again when its country opens an
+     * account, and what is known of the item it is matched to now says nothing about the one an earlier order was placed for.
+     */
+    public function isStillTheOneOf(ProviderFulfillmentItem $line, string $accountCountry): bool
+    {
+        return (string) $this->external_id === (string) $line->external_product_id && RowsOfAnAccount::holds($this, $accountCountry);
     }
 }

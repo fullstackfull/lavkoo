@@ -204,6 +204,9 @@ is in force, a shipment whose stamp is not the currency its figures were convert
 worse than no shipment, because that figure is the cash the courier collects. Adopting an option therefore means one more step:
 making `ProviderCurrency` convert per order, and giving each account the list of currencies it settles in.
 
+**Both are written since 2026-12-22** (DECISIONS.md, `c:350`): `ProviderCurrency::forOrder()`, and `settlement_currencies` on each account. The hold asks whether
+stamp, figures and account name one currency. The setting still ships as `as_configured_today`.
+
 ---
 
 ## 3. Whether an admin-cancelled wallet-paid order refunds itself (E-13, finding E04-F10)

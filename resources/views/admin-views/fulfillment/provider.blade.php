@@ -13,14 +13,20 @@
             <x-slot:actions>
                 <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.fulfillment-providers.index') }}">{{ translate('back_to_integration_center') }}</a>
                 @if ($isM5azn)
-                    <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.fulfillment-providers.m5azn.products') }}">{{ translate('imported_products') }}</a>
+                    <a class="btn btn-outline-primary btn-sm" href="{{ $page->url('admin.fulfillment-providers.m5azn.products') }}">{{ translate('imported_products') }}</a>
                 @else
-                    <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.fulfillment-providers.torod.matching') }}">{{ translate('product_matching') }}</a>
+                    <a class="btn btn-outline-primary btn-sm" href="{{ $page->url('admin.fulfillment-providers.torod.matching') }}">{{ translate('product_matching') }}</a>
                 @endif
             </x-slot:actions>
         </x-k.page-header>
 
         @include('admin-views.fulfillment.partials._integration-mode')
+        @include('admin-views.fulfillment.partials._account-choice', ['route' => 'admin.fulfillment-providers.show', 'parameters' => [$card['slug']]])
+        @if ($yetToBeOpened)
+            <div class="alert alert-warning fs-12">{{ translate('provider_account_not_opened_yet_help') }}</div>
+        @elseif (count($accountChoices) > 1)
+            <p class="fs-12 text-muted">{{ $page->isPlatformWide() ? translate('this_is_the_shared_account_every_market_without_one_of_its_own_uses') : translate('this_market_has_an_account_of_its_own') }}</p>
+        @endif
 
         @if ($errors->any())
             <div class="alert alert-danger"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
@@ -28,7 +34,7 @@
 
         <div class="row g-3">
             <div class="col-xl-8">
-                <form method="POST" action="{{ route('admin.fulfillment-providers.update', $card['slug']) }}" autocomplete="off">
+                <form method="POST" action="{{ $page->url('admin.fulfillment-providers.update', [$card['slug']]) }}" autocomplete="off">
                     @csrf
                     @foreach (['enabled' => $config->enabled, 'dispatch_enabled' => $config->bool('dispatch_enabled'), 'dry_run' => $config->bool('dry_run', true), 'auto_dispatch' => $config->bool('auto_dispatch')] + ($isM5azn ? [] : ['inventory_sync_enabled' => $config->bool('inventory_sync_enabled')]) as $switch => $loaded)
                         <input type="hidden" name="loaded_{{ $switch }}" value="{{ $loaded ? 1 : 0 }}">
@@ -106,6 +112,21 @@
                                     <div class="fs-12 text-muted">{{ translate('cod_settlement_verified_help') }}</div>
                                 </div>
                             </div>
+                            @if ($settlementCurrencies !== [])
+                                <div class="col-12">
+                                    <label class="form-label">{{ translate('currencies_this_account_settles_in') }}</label>
+                                    <input type="hidden" name="settlement_currencies[]" value="">
+                                    <div class="d-flex flex-wrap gap-3">
+                                        @foreach ($settlementCurrencies as $settlementCurrency)
+                                            <label class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="settlement_currencies[]" value="{{ $settlementCurrency }}" @checked(in_array($settlementCurrency, $config->list('settlement_currencies'), true))>
+                                                <span class="form-check-label">{{ $settlementCurrency }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    <div class="fs-12 text-muted">{{ translate('currencies_this_account_settles_in_help') }}</div>
+                                </div>
+                            @endif
                             <div class="col-md-12">
                                 <label class="form-label" for="tracking_url_template">{{ translate('tracking_url_template') }}</label>
                                 <input class="form-control" type="url" id="tracking_url_template" name="tracking_url_template" value="{{ old('tracking_url_template', $config->string('tracking_url_template')) }}" placeholder="https://…/track?code={tracking}">
@@ -121,7 +142,7 @@
 
                 @include('admin-views.fulfillment.partials._live-verification')
 
-                @if (!$isM5azn)
+                @if (!$isM5azn && !$yetToBeOpened)
                     <x-k.card :title="translate('webhooks')" class="mb-3">
                         <p class="fs-12 text-muted">{{ translate('torod_webhooks_help') }}</p>
                         @if ($revealedSecret)
@@ -135,21 +156,23 @@
                         @empty
                             <p class="text-muted fs-12">{{ translate('no_webhook_secret_yet') }}</p>
                         @endforelse
-                        <form method="POST" action="{{ route('admin.fulfillment-providers.rotate-secret', $card['slug']) }}" onsubmit="return confirm(@js(translate('rotate_webhook_secret_confirm')))">
+                        <form method="POST" action="{{ $page->url('admin.fulfillment-providers.rotate-secret', [$card['slug']]) }}" onsubmit="return confirm(@js(translate('rotate_webhook_secret_confirm')))">
                             @csrf
                             <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate($webhookUrls === [] ? 'generate_webhook_secret' : 'rotate_webhook_secret') }}</button>
                         </form>
                     </x-k.card>
                 @endif
 
-                <x-k.card :title="translate('field_maps')" class="mb-3">
-                    <p class="fs-12 text-muted">{{ translate('field_maps_help') }}</p>
-                    @foreach ($maps as $capability => $map)
-                        @include('admin-views.fulfillment.partials._field-map', ['capability' => $capability, 'map' => $map])
-                    @endforeach
-                </x-k.card>
+                @unless ($yetToBeOpened)
+                    <x-k.card :title="translate('field_maps')" class="mb-3">
+                        <p class="fs-12 text-muted">{{ translate('field_maps_help') }}</p>
+                        @foreach ($maps as $capability => $map)
+                            @include('admin-views.fulfillment.partials._field-map', ['capability' => $capability, 'map' => $map])
+                        @endforeach
+                    </x-k.card>
+                @endunless
 
-                @if ($invoiceRoundTrip)
+                @if ($invoiceRoundTrip && !$yetToBeOpened)
                     @include('admin-views.fulfillment.partials._invoice-round-trip')
                 @endif
 
@@ -179,17 +202,17 @@
             <div class="col-xl-4">
                 <x-k.card :title="translate('actions')" class="mb-3">
                     <div class="d-grid gap-2">
-                        <form method="POST" action="{{ route('admin.fulfillment-providers.test', $card['slug']) }}">@csrf
+                        <form method="POST" action="{{ $page->url('admin.fulfillment-providers.test', [$card['slug']]) }}">@csrf
                             <button class="btn btn-outline-primary w-100" type="submit">{{ translate('test_connection') }}</button>
                         </form>
-                        <form method="POST" action="{{ route('admin.fulfillment-providers.sync', [$card['slug'], 'products']) }}">@csrf
+                        <form method="POST" action="{{ $page->url('admin.fulfillment-providers.sync', [$card['slug'], 'products']) }}">@csrf
                             <button class="btn btn-outline-secondary w-100" type="submit">{{ translate($isM5azn ? 'sync_products_now' : 'sync_warehouse_products_now') }}</button>
                         </form>
-                        <form method="POST" action="{{ route('admin.fulfillment-providers.sync', [$card['slug'], 'inventory']) }}">@csrf
+                        <form method="POST" action="{{ $page->url('admin.fulfillment-providers.sync', [$card['slug'], 'inventory']) }}">@csrf
                             <button class="btn btn-outline-secondary w-100" type="submit">{{ translate('sync_stock_now') }}</button>
                         </form>
                         @unless ($isM5azn)
-                            <form method="POST" action="{{ route('admin.fulfillment-providers.sync', [$card['slug'], 'cities']) }}">@csrf
+                            <form method="POST" action="{{ $page->url('admin.fulfillment-providers.sync', [$card['slug'], 'cities']) }}">@csrf
                                 <button class="btn btn-outline-secondary w-100" type="submit">{{ translate('sync_cities_now') }}</button>
                             </form>
                         @endunless

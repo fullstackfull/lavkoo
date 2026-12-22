@@ -3,6 +3,7 @@
 namespace Tests\Feature\Address;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Enums\Fulfillment\ProviderCode;
 use App\Http\Middleware\ActivationCheckMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\ApplySeoRedirects;
@@ -19,9 +20,12 @@ use App\Models\ProviderCity;
 use App\Models\ProviderCityMapping;
 use App\Models\ProviderCitySyncRun;
 use App\Services\Address\AddressSchema;
+use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\OwnershipHistory;
+use App\Services\Fulfillment\ProviderCityCountry;
 use App\Services\Fulfillment\ProviderCityReview;
 use App\Services\Fulfillment\ProviderCityMappingService;
+use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Schema\Blueprint;
@@ -335,6 +339,61 @@ class TorodMatchingScreenTest extends TorodAddressTestCase
         $this->assertSame([(int) $kuwaiti->id], $service->conflictedCityIds('torod_point'), 'with no country asked for, the table is the table');
         $this->assertSame([], $service->conflictedCityIds('torod_point', 50, 'SA'));
         $this->assertSame([(int) $kuwaiti->id], $service->conflictedCityIds('torod_point', 50, 'KW'));
+    }
+
+    /**
+     * A country with an account of its own at the carrier has its cities looked up in that account's list, so each account's page settles its
+     * own cities and answers for another's as for a page that is not there.
+     */
+    public function test_a_city_is_settled_on_the_page_of_the_account_whose_list_it_is_looked_up_in(): void
+    {
+        $kuwaiti = $this->aKuwaitiCityNamed('السالمية', 'Salmiya');
+        $this->kuwaitHasAnAccountOfItsOwn();
+        $cities = [ProviderConnectionManager::PLATFORM_WIDE => [$this->ids['jeddah'], '41126'], 'KW' => [(int) $kuwaiti->id, '7001']];
+
+        foreach ($cities as $account => [$ours, $theirs]) {
+            [$anothers, $anotherList] = $cities[$account === 'KW' ? ProviderConnectionManager::PLATFORM_WIDE : 'KW'];
+            foreach (['approve', 'reject', 'discover'] as $action) {
+                $this->post($this->cityAction($action, $account), ['address_city_id' => $anothers, 'external_city_id' => $anotherList])->assertNotFound();
+            }
+            $this->post($this->cityAction('approve', $account), ['address_city_id' => $ours, 'external_city_id' => $theirs])->assertRedirect();
+            $this->assertSame($account === 'KW' ? [[], [$ours]] : [[$ours], []], [$this->ourCitiesNamed('jeddah', $account), $this->ourCitiesNamed('salmiya', $account)]);
+        }
+
+        $approved = ProviderCityMapping::query()->orderBy('id')->pluck('external_city_id', 'address_city_id')->map(strval(...))->all();
+        $this->assertSame([$this->ids['jeddah'] => '41126', (int) $kuwaiti->id => '7001'], $approved, 'each match was made once, on its own page');
+        [$saudi, $foreign] = ProviderCityMapping::query()->orderBy('id')->pluck('id')->all();
+        $this->post($this->cityAction('retire', 'KW', [$saudi]))->assertNotFound();
+        $this->post($this->cityAction('retire', ProviderConnectionManager::PLATFORM_WIDE, [$foreign]))->assertNotFound();
+        $this->assertSame(['approved', 'approved'], DB::table('provider_city_mappings')->orderBy('id')->pluck('status')->all());
+        $this->post($this->cityAction('retire', 'KW', [$foreign]))->assertRedirect();
+        $this->assertSame(['approved', 'retired'], DB::table('provider_city_mappings')->orderBy('id')->pluck('status')->all());
+        Http::assertNothingSent();
+    }
+
+    /** @return list<int> what the manual match of an account's page finds among our own cities */
+    private function ourCitiesNamed(string $name, string $account): array
+    {
+        return array_column($this->getJson($this->cityAction('internal-search', $account, ['q' => $name]))->assertOk()->json(), 'id');
+    }
+
+    /** @param array<int|string, mixed> $parameters */
+    private function cityAction(string $action, string $account, array $parameters = []): string
+    {
+        return route('admin.fulfillment-providers.torod.cities.' . $action, $parameters + ($account === ProviderConnectionManager::PLATFORM_WIDE ? [] : ['account' => $account]));
+    }
+
+    private function kuwaitHasAnAccountOfItsOwn(): void
+    {
+        foreach (['2026_12_23_100000_add_country_to_provider_credentials_and_cities', '2027_02_22_100100_keep_each_accounts_lists_apart'] as $migration) {
+            (require database_path('migrations/' . $migration . '.php'))->up();
+        }
+        // Both remember whether their table names a country, which this fixture's has done only since the lines above.
+        app()->forgetInstance(ProviderCityCountry::class);
+        app()->forgetInstance(ProviderConnectionManager::class);
+        FulfillmentSchema::flush();
+        app(ProviderConnectionManager::class)->save(provider: ProviderCode::TorodPoint, enabled: true, baseUrl: null, settings: ['company_id' => '965'], country: 'KW');
+        $this->torodCity('7001', 'السالمية', 'Salmiya', '77')->forceFill([ProviderCityCountry::COLUMN => 'KW'])->save();
     }
 
     /** @return list<int> the ids of the held shipments the waiting block is built from, in its own order */

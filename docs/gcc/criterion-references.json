@@ -8,6 +8,8 @@
             "a:734": "Abandoned-cart reminders, newsletters and cart-marketing sen",
             "a:780": "A seller's customer search returns only customers they may s",
             "b:404": "Old Saudi URLs resolve to the chosen canonical form (301 or ",
+            "c:350": "The currency stamped on a provider fulfillment is the order'",
+            "c:353": "The Saudi account keeps today's values as explicit per-accou",
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:360": "A guest order, cart or address cannot be reached by knowing ",
@@ -31,6 +33,7 @@
             "e:49": "Converting KW points credits only the KW wallet at the KW ex",
             "f:47": "A publish in AE does not clear SA's cached theme, and does n",
             "g:341": "Legacy gateway and SMS credentials are masked in the admin f",
+            "g:342": "A restricted employee reaches only the gateway, channel, pro",
             "i:113": "The topics Saudi apps already hold keep receiving messages (",
             "i:181": "A marketing send is skipped for a customer with no consent f",
             "i:184": "Withdrawing consent stops the next send of the same schedule",
@@ -87,6 +90,9 @@
             "e:438": "The credit goes to the wallet of the market where it was mad",
             "e:48": "Points earned on a KW order leave the SA points balance unch",
             "e:49": "Converting KW points credits only the KW wallet at the KW ex"
+        },
+        "docs/gcc/OPEN-FINANCIAL-DECISIONS.md": {
+            "c:350": "The currency stamped on a provider fulfillment is the order'"
         },
         "docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md": {
             "i:113": "The topics Saudi apps already hold keep receiving messages ("
@@ -393,7 +399,8 @@
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and"
         },
         "docs/gcc/tracker/axis-c-inventory-and-fulfillment.md": {
-            "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar"
+            "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
+            "c:350": "The currency stamped on a provider fulfillment is the order'"
         },
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
@@ -410,6 +417,9 @@
         },
         "docs/gcc/tracker/axis-f-themes-and-brand.md": {
             "f:47": "A publish in AE does not clear SA's cached theme, and does n"
+        },
+        "docs/gcc/tracker/axis-h-shipping-and-integrations.md": {
+            "c:350": "The currency stamped on a provider fulfillment is the order'"
         },
         "docs/gcc/tracker/axis-i-marketing-policies-and-operations.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
@@ -432,6 +442,7 @@
         },
         "docs/gcc/tracker/axis-m-security-tests-and-deployment.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
+            "c:350": "The currency stamped on a provider fulfillment is the order'",
             "d:143": "Orders, order lines and money rows store the currency code i",
             "d:466": "A BNPL method is offered only where the storefront's account",
             "m:24": "The ledger gives the CI of each head per job as a dated read",

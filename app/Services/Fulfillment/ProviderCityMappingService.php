@@ -14,6 +14,7 @@ use App\Services\Address\AddressText;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Data\CityCandidate;
 use App\Services\Fulfillment\Exceptions\CityMappingRefusedException;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Storefront\StorefrontMarketRows;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
@@ -119,7 +120,8 @@ class ProviderCityMappingService
 
     /**
      * Writes a `pending` mapping for every candidate of the given cities (default: every active city without an approved mapping) that has
-     * no row yet. A candidate a person already rejected or retired is never proposed again.
+     * no row yet. A candidate a person already rejected or retired is never proposed again. A pair that has a row from ANOTHER of the provider's lists
+     * keeps it: the city was once decided about, so it waits for a person, who is shown the candidate as one nobody has decided on.
      *
      * @param Collection<int, AddressCity>|null $cities
      * @return int the proposals written
@@ -196,7 +198,7 @@ class ProviderCityMappingService
     {
         return DB::transaction(function () use ($provider, $cityId, $externalCityId, $adminId, $adminName): ProviderCityMapping {
             $city = $this->cityOrFail($cityId);
-            $providerCity = $this->providerCityOrFail(provider: $provider, externalCityId: $externalCityId);
+            $providerCity = $this->providerCityOrFail(provider: $provider, externalCityId: $externalCityId, city: $city);
 
             $mapping = $this->lockedRow(provider: $provider, cityId: $cityId, externalCityId: $externalCityId) ?? $this->newRow(provider: $provider, city: $city, externalCityId: $externalCityId);
             if ($mapping->isApproved()) {
@@ -208,7 +210,7 @@ class ProviderCityMappingService
                 'status' => MappingStatus::Rejected,
                 'approved_slot' => null,
                 'external_region_id' => $providerCity->region_external_id,
-                'evidence' => $this->withDecision(evidence: $mapping->evidence ?? $this->evidence(city: $city, providerCity: $providerCity, why: 'rejected_candidate'), decision: 'rejected', adminId: $adminId, adminName: $adminName),
+                'evidence' => $this->withDecision(evidence: $this->evidenceKeptOf(mapping: $mapping, city: $city, providerCity: $providerCity, why: 'rejected_candidate'), decision: 'rejected', adminId: $adminId, adminName: $adminName),
             ])->save();
 
             $this->audit->record(
@@ -243,11 +245,15 @@ class ProviderCityMappingService
      * two records), the provider city is not wanted by another of our cities or already mapped to one, is not marked as not selected,
      * its region (when it names one) does not contradict ours, and nobody ever approved, rejected or retired a mapping for that city.
      *
+     * Of ONE of the provider's lists, and of the cities of ours that are looked up in it: that one country's list was read to its end proves
+     * nothing about another's.
+     *
+     * @param string $list the country whose own list it is, '' for the platform-wide one
      * @return array{approved: int, skipped: ?string}
      */
-    public function autoApproveUnique(string $provider): array
+    public function autoApproveUnique(string $provider, string $list = ProviderCityCountry::PLATFORM_WIDE): array
     {
-        $run = $this->lastStoredRun($provider);
+        $run = $this->lastStoredRun(provider: $provider, list: $list);
         if ($run?->verdict !== CitySyncVerdict::Full->value) {
             return ['approved' => 0, 'skipped' => 'sync_not_complete'];
         }
@@ -255,9 +261,10 @@ class ProviderCityMappingService
             return ['approved' => 0, 'skipped' => 'completeness_not_proven'];
         }
 
-        $known = $this->mappingsByCity($provider);
-        $cities = AddressCity::query()->with('region')->where('is_active', true)->get()
-            ->reject(fn (AddressCity $city): bool => $this->hasPersonDecision($known->get($city->id)));
+        [$ofThisList, $ofAnotherList] = AddressCity::query()->with('region')->where('is_active', true)->get()
+            ->partition(fn (AddressCity $city): bool => $this->listReadFor(provider: $provider, city: $city) === $list);
+        $known = $this->mappingsByCity($provider)->toBase()->except($ofAnotherList->pluck('id')->all());
+        $cities = $ofThisList->reject(fn (AddressCity $city): bool => $this->hasPersonDecision($known->get($city->id)));
         $candidates = $this->candidatesForMany(provider: $provider, cities: $cities);
 
         $wanted = [];
@@ -331,13 +338,14 @@ class ProviderCityMappingService
      * or a conflict somebody has to resolve disappears from the only screen that can resolve it. `$country` is null for every caller that
      * asks about the whole table, and while the country scope is off, and then nothing is narrowed at all.
      *
+     * @param list<string> $exceptCountries countries whose cities are another account's to match
      * @return list<int>
      */
-    public function conflictedCityIds(string $provider, int $limit = 50, ?string $country = null): array
+    public function conflictedCityIds(string $provider, int $limit = 50, ?string $country = null, array $exceptCountries = []): array
     {
         $settledHere = self::ofCountry(ProviderCityMapping::query()->approved()->where('provider', $provider), $provider, $country);
 
-        return self::ofCountry(ProviderCityMapping::query(), $provider, $country)
+        return self::exceptOfCountries(self::ofCountry(ProviderCityMapping::query(), $provider, $country), $exceptCountries)
             ->where('provider', $provider)
             ->where('status', MappingStatus::Pending->value)
             ->whereNotIn('address_city_id', $settledHere->select('address_city_id'))
@@ -350,9 +358,15 @@ class ProviderCityMappingService
             ->all();
     }
 
-    private function lastStoredRun(string $provider): ?ProviderCitySyncRun
+    /** The list of the provider's cities a city of ours is looked up in: its country's own where one was imported, the platform-wide one otherwise. */
+    private function listReadFor(string $provider, AddressCity $city): string
     {
-        return ProviderCitySyncRun::query()
+        return app(ProviderCityCountry::class)->listFor(provider: $provider, country: self::countryOfCity($city));
+    }
+
+    private function lastStoredRun(string $provider, string $list): ?ProviderCitySyncRun
+    {
+        return RowsOfAnAccount::narrow(ProviderCitySyncRun::query(), $list)
             ->where('provider', $provider)
             ->whereIn('verdict', [CitySyncVerdict::Full->value, CitySyncVerdict::Partial->value])
             ->orderByDesc('id')
@@ -379,14 +393,14 @@ class ProviderCityMappingService
     private function approveWithin(string $provider, int $cityId, string $externalCityId, ?int $adminId, ?string $adminName, string $method, ?int $replacing): ProviderCityMapping
     {
         $city = $this->cityOrFail($cityId);
-        $providerCity = $this->providerCityOrFail(provider: $provider, externalCityId: $externalCityId);
+        $providerCity = $this->providerCityOrFail(provider: $provider, externalCityId: $externalCityId, city: $city);
         if ($providerCity->missing_since !== null) {
             throw new CityMappingRefusedException('city_mapping_provider_no_longer_lists_city');
         }
 
         $rows = ProviderCityMapping::query()->where('provider', $provider)->where('address_city_id', $cityId)->lockForUpdate()->get();
         $approved = $rows->first(static fn (ProviderCityMapping $row): bool => $row->isApproved());
-        if ($approved !== null && (string) $approved->external_city_id === $externalCityId) {
+        if ($approved !== null && $approved->names($providerCity)) {
             return $approved;
         }
         if ($approved !== null) {
@@ -400,7 +414,7 @@ class ProviderCityMappingService
         $before = $mapping->exists ? ['status' => $mapping->status?->value] : null;
 
         $evidence = $this->withDecision(
-            evidence: $mapping->evidence ?? $this->evidence(city: $city, providerCity: $providerCity, why: $method === self::METHOD_MANUAL ? 'chosen_by_person' : $method),
+            evidence: $this->evidenceKeptOf(mapping: $mapping, city: $city, providerCity: $providerCity, why: $method === self::METHOD_MANUAL ? 'chosen_by_person' : $method),
             decision: 'approved',
             adminId: $adminId,
             adminName: $adminName,
@@ -558,6 +572,20 @@ class ProviderCityMappingService
     }
 
     /**
+     * The mappings of one provider without those of the countries that have an account of their own. One that names no country stays: it was made
+     * for the platform-wide account.
+     *
+     * @param Builder<ProviderCityMapping> $mappings
+     * @param list<string> $countries
+     */
+    public static function exceptOfCountries(Builder $mappings, array $countries): Builder
+    {
+        return $countries === []
+            ? $mappings
+            : $mappings->where(static fn (Builder $inner) => $inner->whereNull('country_code')->orWhereNotIn('country_code', $countries));
+    }
+
+    /**
      * The one country the mappings that name NO country belong to: the country this provider's configuration declares, and the DEFAULT
      * storefront's when it declares none.
      *
@@ -611,8 +639,23 @@ class ProviderCityMappingService
                 'external_id' => (string) $providerCity->external_id, 'name_ar' => $providerCity->name_ar, 'name_en' => $providerCity->name_en,
                 'region_id' => $providerCity->region_external_id, 'region_name_ar' => $providerCity->region_name_ar, 'region_name_en' => $providerCity->region_name_en,
                 'is_selected' => $providerCity->is_selected, 'prefix' => $providerCity->prefix,
-            ],
+            ] + ProviderCityMapping::noteOfTheList($providerCity),
         ];
+    }
+
+    /**
+     * What a row already tells about the pair it is of. A row made for a city that has the same number in ANOTHER of the provider's lists tells about
+     * that other city: only the decisions made on it are kept, beside what is known of the one chosen now.
+     *
+     * @return array<string, mixed>
+     */
+    private function evidenceKeptOf(ProviderCityMapping $mapping, AddressCity $city, ProviderCity $providerCity, string $why): array
+    {
+        if ($mapping->evidence !== null && $mapping->names($providerCity)) {
+            return $mapping->evidence;
+        }
+
+        return $this->evidence(city: $city, providerCity: $providerCity, why: $why, extra: array_intersect_key($mapping->evidence ?? [], ['decisions' => true]));
     }
 
     /**
@@ -648,10 +691,13 @@ class ProviderCityMappingService
         return AddressCity::query()->with('region')->find($cityId) ?? throw new CityMappingRefusedException('city_mapping_city_not_in_store_list');
     }
 
-    private function providerCityOrFail(string $provider, string $externalCityId): ProviderCity
+    /** The provider's city of this id in the list OUR city is looked up in: the same number in another country's list is another city. */
+    private function providerCityOrFail(string $provider, string $externalCityId, AddressCity $city): ProviderCity
     {
-        return ProviderCity::query()->where('provider', $provider)->where('external_id', $externalCityId)->first()
-            ?? throw new CityMappingRefusedException('city_mapping_city_not_in_provider_list');
+        return app(ProviderCityCountry::class)->only(ProviderCity::query(), $this->listReadFor(provider: $provider, city: $city))
+            ->where('provider', $provider)
+            ->where('external_id', $externalCityId)
+            ->first() ?? throw new CityMappingRefusedException('city_mapping_city_not_in_provider_list');
     }
 
     private function lockedRow(string $provider, int $cityId, string $externalCityId): ?ProviderCityMapping
@@ -720,15 +766,14 @@ class ProviderCityMappingService
      */
     private function liveCities(string $provider, ?string $country = null): Builder
     {
-        $columns = ['id', 'provider', 'external_id', 'name_ar', 'name_en', 'region_external_id'];
+        $lists = app(ProviderCityCountry::class);
+        $columns = ['id', 'provider', 'external_id', 'name_ar', 'name_en', 'region_external_id', ...($lists->applies() ? [ProviderCityCountry::COLUMN] : [])];
 
         $cities = ProviderCity::query()->select([...$columns, ...AddressSchema::DIRECTORY_COLUMNS])->where('provider', $provider)->whereNull('missing_since');
 
         if ($country === null) {
             return $cities;
         }
-
-        $lists = app(ProviderCityCountry::class);
 
         // The PLATFORM-WIDE list is the one list every installation imported before a carrier served a second market, so it is the
         // DEFAULT storefront's -- the same rule `StorefrontMarketRows` states for every other table of market-owning rows. Another

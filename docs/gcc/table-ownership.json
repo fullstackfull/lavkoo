@@ -23,7 +23,7 @@
         "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today.",
         "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates.",
         "A market or selling-company column this programme adds to a table it DOES create is named in that table's `by`, or recorded in `also_owned_by` as an owner axis of its own with the migration that adds it. Neither scan above could see that case: one skips the tables a migration creates, the other reads only the scope.",
-        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Four do, and without them the two scans above are blind to eight owner columns on four tables.",
+        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Five do, and without them the two scans above are blind to seventeen owner columns on eleven tables.",
         "A table left in `inherited` says in `why` which question is open about it. The bucket is a record of undecided ownership, and a bare name is not a record: a reader choosing the next table to classify needs to know what makes it hard.",
         "A table whose market is kept in `storefront_entity_visibility` is recorded in `owned_through_the_visibility_mapping`, one entry for every entity type of the mapping, whether or not a migration creates the table. The entry names the entity type in `by`, what a row of the mapping means for it in `a_row_means`, and in `read_through` the model whose every read is narrowed by it. None of them may gain a market column beside the mapping, with one exception that says why: a coupon also carries the market whose money it is typed in.",
         "`enforced_on_a_read` names, for each of the six kinds the plan asks an owner of -- ledgers, coupons, banners, shipping methods, flash deals and theme versions -- the table, and the method that narrows a read to the owner recorded above. A method that is gone, that does not ask about the owner, or that nothing calls fails the guard."
@@ -68,6 +68,23 @@
                 "country"
             ],
             "provider_cities": [
+                "country"
+            ]
+        },
+        "2027_02_22_100100_keep_each_accounts_lists_apart.php": {
+            "provider_catalog_items": [
+                "country"
+            ],
+            "provider_city_aliases": [
+                "country"
+            ],
+            "provider_city_sync_runs": [
+                "country"
+            ],
+            "provider_product_mappings": [
+                "country"
+            ],
+            "provider_sync_states": [
                 "country"
             ]
         }
@@ -916,11 +933,11 @@
         },
         "provider_api_logs": {
             "scope": "provider_account",
-            "by": "provider"
+            "by": "provider with fulfillment_account_id, which names a country's own account; a row that names none is the platform-wide account's"
         },
         "provider_catalog_items": {
             "scope": "provider_account",
-            "by": "provider"
+            "by": "provider with country, the country of the account the row came from and '' for the platform-wide one"
         },
         "provider_cities": {
             "scope": "provider_account",
@@ -928,7 +945,7 @@
         },
         "provider_city_aliases": {
             "scope": "provider_account",
-            "by": "provider"
+            "by": "provider with country, the country of the account the row came from and '' for the platform-wide one"
         },
         "provider_city_mappings": {
             "scope": "provider_account",
@@ -936,11 +953,11 @@
         },
         "provider_city_sync_runs": {
             "scope": "provider_account",
-            "by": "provider"
+            "by": "provider with country, the country of the account the row came from and '' for the platform-wide one"
         },
         "provider_fulfillment_events": {
             "scope": "derived",
-            "by": "provider_fulfillment_id"
+            "by": "provider_fulfillment_id, with fulfillment_account_id and fulfillment_account_country naming the account whose secret signed it"
         },
         "provider_fulfillment_items": {
             "scope": "country",
@@ -949,7 +966,7 @@
         },
         "provider_fulfillments": {
             "scope": "provider_account",
-            "by": "provider"
+            "by": "provider with fulfillment_account_id and fulfillment_account_country, the account the shipment is sent under; a row that names none is the platform-wide account's"
         },
         "provider_price_changes": {
             "scope": "derived",
@@ -957,11 +974,11 @@
         },
         "provider_product_mappings": {
             "scope": "provider_account",
-            "by": "provider"
+            "by": "provider with country, the country of the account the row came from and '' for the platform-wide one"
         },
         "provider_sync_states": {
             "scope": "provider_account",
-            "by": "provider"
+            "by": "provider with country, the country of the account the row came from and '' for the platform-wide one"
         },
         "publishing_houses": {
             "scope": "global",

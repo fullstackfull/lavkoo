@@ -83,6 +83,8 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2027_01_22_100100_add_legal_entity_to_odoo_posting_queue.php',
         '2027_02_21_143700_add_connection_facts_to_payment_gateway_accounts_table.php',
         '2027_02_21_143800_number_myfatoorah_payments_per_merchant_account.php',
+        '2027_02_22_100000_record_the_account_a_shipment_is_sent_under.php',
+        '2027_02_22_100100_keep_each_accounts_lists_apart.php',
     ];
 
     /**

@@ -101,6 +101,26 @@ one, tick its *Clear* box. A failed save never copies credentials into the sessi
 login / a read-only call; rate limited). Only admins with the `3rd_party_setup` module can reach these pages. Rotating
 the webhook secret keeps the configured base URL.
 
+**One account per country.** A provider's page is about ONE account, chosen in the row of buttons at its top: the shared account of
+all markets, or one country's own. A country without an account of its own uses the shared one.
+
+* The first *Save* on a country's page opens its account: switched off, in dry run, holding only the keys typed there. Its catalogue,
+  product matchings, city list, field maps, webhook secret and sync times are its own. Create the row on purpose: from then on that
+  country's **new** orders are placed under it and wait until it is switched on.
+* A shipment stays on the account its order was placed under, from the first request to the last. Orders placed before a country had
+  an account of its own stay on the shared one. If an account's row is deleted, its shipments are held or refused with
+  `hold_account_missing`; no other account is used in its place.
+* What an account reports (stock, catalogue, prices) is written only on the products of the countries it serves. A product has to be
+  matched in the list of its own country's account.
+* *Currencies this account settles in*: a shipment whose order is in any other currency is held. With none ticked the account settles
+  in `FULFILLMENT_CURRENCY` alone; the Saudi account is set to `SAR` and `SA` in `config/fulfillment.php`.
+* Nothing but that first *Save* opens an account: a webhook secret, a field map or the invoice confirmation is kept with an account that is
+  open, and is refused before.
+* An employee restricted to countries sees and saves the accounts of those countries with their catalogue, product and city matchings, and
+  never the shared one's.
+* `fulfillment:sync`, `fulfillment:poll` and `fulfillment:recover` go through every account that is on;
+  `php artisan fulfillment:verify <provider> --country=KW` checks one country's.
+
 ## 3. Webhook setup and security (Torod Point; M5AZN has no webhooks)
 
 Settings → *Webhooks* → **Generate webhook secret**; copy the two URLs shown (they are shown in full only now) and
@@ -118,6 +138,9 @@ send them to LogesTechs. Turn on *Accept webhooks*.
 **The secret appears in the URL path**, which web-server access logs record. Redact `/api/fulfillment-webhooks/` in the
 access log (or ask LogesTechs for header-based authentication) and rotate the secret if a log was shared. Rotate on any
 suspicion: *Generate webhook secret* again and send LogesTechs the new URLs.
+
+**The secret also says whose call it is.** Each country's account has its own secret, so its own two URLs, and its own *Accept webhooks*
+switch and allow-list. A call changes only a shipment that the account of its secret sent; a secret that two accounts share is refused.
 
 ## 4. Reconciliation (the outcome of a send is unknown)
 

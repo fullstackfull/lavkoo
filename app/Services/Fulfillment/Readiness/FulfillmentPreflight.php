@@ -10,6 +10,7 @@ use App\Models\ProviderSyncState;
 use App\Services\Fulfillment\Readiness\Compatibility\CompatibilitySpec;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderRegistry;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -93,14 +94,16 @@ class FulfillmentPreflight
             default => $this->pass('safety', 'database', $location),
         };
 
-        foreach (ProviderCode::cases() as $provider) {
-            // Before the first migrate there is no settings table at all: nothing can be switched on yet, and this must say so
-            // rather than crash on the query.
-            $config = $this->settingsReady() ? $this->connections->config($provider) : null;
+        // Before the first migrate there is no settings table at all: nothing can be switched on yet, and this must say so rather than crash on
+        // the query. After it, every account of a carrier is a way out of this host.
+        $dispatchers = $this->settingsReady()
+            ? array_map(static fn (ProviderConfig $config): array => [$config->name(), $config], $this->everyAccount())
+            : array_map(static fn (ProviderCode $provider): array => [$provider->value, null], ProviderCode::cases());
+        foreach ($dispatchers as [$name, $config]) {
             $live = $config !== null && config('fulfillment.enabled') && $config->enabled && $config->bool('dispatch_enabled') && !$config->bool('dry_run', true);
             $checks[] = $live && !$allowLive
-                ? $this->fail('safety', "{$provider->value} dispatch", 'LIVE dispatch is on: a staging validation must never send real orders. Turn off "Send orders" or turn on "Dry run" (or pass --allow-live if this is a deliberate go-live check).')
-                : $this->pass('safety', "{$provider->value} dispatch", $live ? 'live (allowed by --allow-live)' : 'off or dry-run');
+                ? $this->fail('safety', "{$name} dispatch", 'LIVE dispatch is on: a staging validation must never send real orders. Turn off "Send orders" or turn on "Dry run" (or pass --allow-live if this is a deliberate go-live check).')
+                : $this->pass('safety', "{$name} dispatch", $live ? 'live (allowed by --allow-live)' : 'off or dry-run');
         }
 
         $checks[] = $this->externalWrites($allowLive);
@@ -212,22 +215,22 @@ class FulfillmentPreflight
             return $checks;
         }
 
-        foreach (ProviderCode::cases() as $provider) {
-            $config = $this->connections->config($provider);
-            if (!$config->enabled) {
-                continue;
-            }
-            $missing = $this->registry->adapter($provider)->readiness()->missing;
+        $enabledAccounts = array_filter($this->everyAccount(), static fn (ProviderConfig $config): bool => $config->enabled);
+        foreach ($enabledAccounts as $config) {
+            $missing = $this->registry->adapter($config->provider, $config->account())->readiness()->missing;
             $checks[] = $missing === []
-                ? $this->pass('runtime', "{$provider->value} credentials", 'present')
-                : $this->warn('runtime', "{$provider->value} credentials", 'missing: ' . implode(', ', $missing));
+                ? $this->pass('runtime', "{$config->name()} credentials", 'present')
+                : $this->warn('runtime', "{$config->name()} credentials", 'missing: ' . implode(', ', $missing));
         }
 
-        $torod = $this->connections->config(ProviderCode::TorodPoint);
-        if ($torod->enabled && $torod->bool('webhooks_enabled')) {
-            $checks[] = $torod->hasSecret('webhook_secret')
-                ? $this->pass('runtime', 'torod webhook secret', 'present')
-                : $this->fail('runtime', 'torod webhook secret', 'webhooks are accepted but no secret exists, so every delivery is rejected. Generate one in the Torod Point settings.');
+        foreach ($enabledAccounts as $config) {
+            if ($config->provider !== ProviderCode::TorodPoint || !$config->bool('webhooks_enabled')) {
+                continue;
+            }
+            $name = 'torod' . ($config->country === '' ? '' : "[{$config->country}]") . ' webhook secret';
+            $checks[] = $config->hasSecret('webhook_secret')
+                ? $this->pass('runtime', $name, 'present')
+                : $this->fail('runtime', $name, 'webhooks are accepted but no secret exists, so every delivery is rejected. Generate one in the Torod Point settings.');
         }
 
         return $checks;
@@ -311,6 +314,12 @@ class FulfillmentPreflight
     private function settingsReady(): bool
     {
         return Schema::hasTable('integration_settings');
+    }
+
+    /** @return list<ProviderConfig> every account of every carrier, the platform-wide one of each first */
+    private function everyAccount(): array
+    {
+        return array_merge(...array_map(fn (ProviderCode $provider): array => $this->connections->accounts($provider), ProviderCode::cases()));
     }
 
     /**

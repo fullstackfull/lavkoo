@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**84 criteria hang off a decision: 76 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 48 questions, and every one of those is in the register today.**
+**82 criteria hang off a decision: 74 filed under the owner class and 8 filed elsewhere while waiting on one first. They are answered by 47 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -27,7 +27,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 0 | Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts | 2 |
 | 0 | G1-13: does a payment gateway or a payout destination belong to a market at all | 2 |
 | 1 | Financial decision 1: what a loyalty point is worth | 1 |
-| 1 | Financial decision 2: which currency a courier is paid in for a non-Saudi order | 2 |
+| 1 | Financial decision 2: which currency a courier is paid in for a non-Saudi order | 0 |
 | 1 | Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself | 1 |
 | 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 3 |
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 1 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **84** |
+| | **total** | **82** |
 
 ## Criteria this page maps to no question — 0
 
@@ -155,13 +155,6 @@ Register section 0.
 Register section 1.
 
 - `d:146` — KWD, BHD and OMR amounts keep three decimals through order, wallet and commission -- the **commission** half i ...
-
-## Financial decision 2: which currency a courier is paid in for a non-Saudi order — 2
-
-Register section 1.
-
-- `c:350` — The currency stamped on a provider fulfillment is the order's storefront currency. PREPARED and unadopted sinc ...
-- `c:353` — The Saudi account keeps today's values as explicit per-account defaults and its provider output stays byte for ...
 
 ## Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself — 1
 

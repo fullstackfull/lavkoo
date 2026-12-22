@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\NamesACarrierAccount;
 use App\Models\Scopes\StaffCountryOrderScope;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Fulfillment\ProviderRegistry;
@@ -38,6 +39,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class ProviderFulfillment extends Model
 {
+    use NamesACarrierAccount;
+
     protected $table = 'provider_fulfillments';
 
     protected $guarded = [];

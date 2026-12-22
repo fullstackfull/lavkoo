@@ -1,0 +1,316 @@
+{
+    "both accounts tested from the panel": [
+        {
+            "url": "https://m5azn.com/api/v1/auth/login",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "{\"email\":\"<m5azn_email>\",\"password\":\"<m5azn_password>\"}",
+            "method": "POST"
+        },
+        {
+            "url": "https://m5azn.com/api/v1/auth/login",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "{\"email\":\"<m5azn_email>\",\"password\":\"<m5azn_password>\"}",
+            "method": "POST"
+        },
+        {
+            "url": "https://apisv5.logestechs.com/api/public/fulfillment/product?page=1&pageSize=1",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv5.logestechs.com",
+                "company-id": "714",
+                "password": "<torod_password>",
+                "username": "<torod_username>"
+            },
+            "body": "",
+            "method": "GET"
+        }
+    ],
+    "the catalogues and the stock are read": [
+        {
+            "url": "https://m5azn.com/api/v1/seller/myproductlist?product_type=local",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Authorization": "Bearer <the token of m5azn_email>",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "",
+            "method": "GET"
+        },
+        {
+            "url": "https://m5azn.com/api/v1/seller/myproductlist?product_type=local&page=2",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Authorization": "Bearer <the token of m5azn_email>",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "",
+            "method": "GET"
+        },
+        {
+            "url": "https://m5azn.com/api/v1/products/qty-changed?hours=24",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Authorization": "Bearer <the token of m5azn_email>",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "",
+            "method": "GET"
+        },
+        {
+            "url": "https://apisv5.logestechs.com/api/public/fulfillment/product?page=1&pageSize=100",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv5.logestechs.com",
+                "company-id": "714",
+                "password": "<torod_password>",
+                "username": "<torod_username>"
+            },
+            "body": "",
+            "method": "GET"
+        },
+        {
+            "url": "https://apisv5.logestechs.com/api/public/fulfillment/product?page=1&pageSize=100",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv5.logestechs.com",
+                "company-id": "714",
+                "password": "<torod_password>",
+                "username": "<torod_username>"
+            },
+            "body": "",
+            "method": "GET"
+        }
+    ],
+    "two cash orders are routed and sent": [
+        {
+            "url": "https://apisv5.logestechs.com/api/public/fulfillment/order",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv5.logestechs.com",
+                "company-id": "714",
+                "password": "<torod_password>",
+                "username": "<torod_username>"
+            },
+            "body": "{\"receiverName\":\"Sara Alharbi\",\"receiverPhone\":\"00966<nine digits>\",\"receiverPhone2\":\"\",\"receiverAddress\":{\"cityId\":\"41125\",\"regionId\":\"1335\",\"addressLine1\":\"King Fahd Rd 12\"},\"notes\":\"\",\"weight\":1,\"receiverBusinessName\":\"\",\"shipmentType\":\"COD\",\"codCollectionMethod\":\"CASH\",\"cod\":\"60.00\",\"items\":[{\"productId\":1421521,\"sku\":\"13222\",\"price\":30,\"quantity\":2}],\"invoiceNumber\":\"5001-TP1\"}",
+            "method": "POST"
+        },
+        {
+            "url": "https://m5azn.com/api/v1/orders",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Authorization": "Bearer <the token of m5azn_email>",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "{\"id\":5002,\"total\":119.9,\"payment_method\":\"cod\",\"cod_amount\":119.9,\"order_created_at\":\"2027-03-01 10:00:00\",\"platform_name\":\"Pharmacy KSA\",\"shipping_info\":{\"address\":\"King Fahd Rd 12\",\"country\":\"Saudi Arabia\",\"country_code\":\"SA\",\"city\":\"\\u0627\\u0644\\u0631\\u064a\\u0627\\u0636\"},\"customer_info\":{\"first_name\":\"Sara\",\"last_name\":\"Alharbi\",\"email\":\"sara@example.test\",\"phone\":\"0<nine digits>\"},\"items\":[{\"id\":2,\"product_id\":1947201,\"sku\":\"VC1000\",\"name\":\"Product 11\",\"qty_ordered\":2}]}",
+            "method": "POST"
+        }
+    ],
+    "the warehouse packs the parcel": [],
+    "both are asked about": [
+        {
+            "url": "https://m5azn.com/api/orders/9001",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Authorization": "Bearer <the token of m5azn_email>",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "",
+            "method": "GET"
+        },
+        {
+            "url": "https://apisv2.logestechs.com/api/guests/packages/status?barcode=P7140001",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv2.logestechs.com",
+                "company-id": "714"
+            },
+            "body": "",
+            "method": "GET"
+        }
+    ],
+    "the waybill is fetched": [
+        {
+            "url": "https://apisv2.logestechs.com/api/guests/714/packages/pdf",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv2.logestechs.com",
+                "company-id": "714"
+            },
+            "body": "{\"barcodes\":[\"P7140001\"]}",
+            "method": "POST"
+        }
+    ],
+    "a cancellation is asked of each": [
+        {
+            "url": "https://apisv2.logestechs.com/api/guests/714/packages/P7140001/cancel",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv2.logestechs.com",
+                "company-id": "714"
+            },
+            "body": "{\"email\":\"<lastmile_email>\",\"password\":\"<lastmile_password>\"}",
+            "method": "PUT"
+        }
+    ],
+    "the delivery is reported and confirmed": [
+        {
+            "url": "https://apisv2.logestechs.com/api/guests/packages/status?barcode=P7140001",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv2.logestechs.com",
+                "company-id": "714"
+            },
+            "body": "",
+            "method": "GET"
+        }
+    ],
+    "two prepaid orders are sent, one token having lapsed, and neither creation is answered": [
+        {
+            "url": "https://apisv5.logestechs.com/api/public/fulfillment/order",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv5.logestechs.com",
+                "company-id": "714",
+                "password": "<torod_password>",
+                "username": "<torod_username>"
+            },
+            "body": "{\"receiverName\":\"Sara Alharbi\",\"receiverPhone\":\"00966<nine digits>\",\"receiverPhone2\":\"\",\"receiverAddress\":{\"cityId\":\"41125\",\"regionId\":\"1335\",\"addressLine1\":\"King Fahd Rd 12\"},\"notes\":\"\",\"weight\":1,\"receiverBusinessName\":\"\",\"shipmentType\":\"REGULAR\",\"codCollectionMethod\":\"PREPAID\",\"cod\":\"0.00\",\"items\":[{\"productId\":1421521,\"sku\":\"13222\",\"price\":30,\"quantity\":2}],\"invoiceNumber\":\"5003-TP1\"}",
+            "method": "POST"
+        },
+        {
+            "url": "https://m5azn.com/api/v1/orders",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Authorization": "Bearer <the token of m5azn_email>",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "{\"id\":5004,\"total\":60,\"payment_method\":\"card\",\"cod_amount\":0,\"order_created_at\":\"2027-03-01 10:06:00\",\"platform_name\":\"Pharmacy KSA\",\"shipping_info\":{\"address\":\"King Fahd Rd 12\",\"country\":\"Saudi Arabia\",\"country_code\":\"SA\",\"city\":\"\\u0627\\u0644\\u0631\\u064a\\u0627\\u0636\"},\"customer_info\":{\"first_name\":\"Sara\",\"last_name\":\"Alharbi\",\"email\":\"sara@example.test\",\"phone\":\"0<nine digits>\"},\"items\":[{\"id\":4,\"product_id\":1947201,\"sku\":\"VC1000\",\"name\":\"Product 11\",\"qty_ordered\":2}]}",
+            "method": "POST"
+        },
+        {
+            "url": "https://m5azn.com/api/v1/auth/login",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "{\"email\":\"<m5azn_email>\",\"password\":\"<m5azn_password>\"}",
+            "method": "POST"
+        },
+        {
+            "url": "https://m5azn.com/api/v1/orders",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Authorization": "Bearer <the token of m5azn_email>",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "{\"id\":5004,\"total\":60,\"payment_method\":\"card\",\"cod_amount\":0,\"order_created_at\":\"2027-03-01 10:06:00\",\"platform_name\":\"Pharmacy KSA\",\"shipping_info\":{\"address\":\"King Fahd Rd 12\",\"country\":\"Saudi Arabia\",\"country_code\":\"SA\",\"city\":\"\\u0627\\u0644\\u0631\\u064a\\u0627\\u0636\"},\"customer_info\":{\"first_name\":\"Sara\",\"last_name\":\"Alharbi\",\"email\":\"sara@example.test\",\"phone\":\"0<nine digits>\"},\"items\":[{\"id\":4,\"product_id\":1947201,\"sku\":\"VC1000\",\"name\":\"Product 11\",\"qty_ordered\":2}]}",
+            "method": "POST"
+        }
+    ],
+    "both are looked for in the order lists": [
+        {
+            "url": "https://apisv5.logestechs.com/api/public/fulfillment/order?page=1&pageSize=50",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Content-Type": "application/json",
+                "Host": "apisv5.logestechs.com",
+                "company-id": "714",
+                "password": "<torod_password>",
+                "username": "<torod_username>"
+            },
+            "body": "",
+            "method": "GET"
+        },
+        {
+            "url": "https://m5azn.com/api/v1/orders",
+            "headers": {
+                "Accept": "application/json, application/json",
+                "Authorization": "Bearer <the token of m5azn_email>",
+                "Content-Type": "application/json",
+                "Host": "m5azn.com",
+                "X-Api": "1.0",
+                "X-Device": "Android",
+                "X-Lang": "en",
+                "X-Version": "1.0",
+                "X-Website": "M5AZN"
+            },
+            "body": "",
+            "method": "GET"
+        }
+    ]
+}

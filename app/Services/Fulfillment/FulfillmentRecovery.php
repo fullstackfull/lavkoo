@@ -10,6 +10,7 @@ use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderSyncState;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\PiiRedactor;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,9 @@ class FulfillmentRecovery
     {
         $statuses = (array) config('fulfillment.dispatch.order_statuses', ['confirmed', 'processing']);
         foreach (ProviderCode::cases() as $provider) {
-            $statuses = array_merge($statuses, $this->connections->config($provider)->list('dispatch_order_statuses'));
+            foreach ($this->connections->accounts($provider) as $account) {
+                $statuses = array_merge($statuses, $account->list('dispatch_order_statuses'));
+            }
         }
 
         $orderIds = $this->rotatingIds('route', 'items.order_id', $limit, static fn () => DB::table('provider_fulfillment_items as items')
@@ -165,7 +168,7 @@ class FulfillmentRecovery
     public function reconcileDue(int $limit = 50): int
     {
         $ids = ProviderFulfillment::where('status', FulfillmentStatus::ReconcilePending->value)
-            ->where(static fn ($query) => $query->whereNull('last_error_code')->orWhere('last_error_code', '!=', 'manual_reconciliation_required'))
+            ->where(static fn ($query) => $query->whereNull('last_error_code')->orWhere('last_error_code', '!=', ReconciliationService::NEEDS_A_PERSON))
             ->where(static fn ($query) => $query->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))
             ->orderBy('id')
             ->limit($limit)
@@ -204,56 +207,65 @@ class FulfillmentRecovery
     /**
      * Ask each provider where its open fulfillments stand, for the ones we have not heard about in a
      * while — the net under a webhook that never arrived. Reads only.
+     *
+     * Every account is asked about its own shipments and has a limit of its own, so one that is switched off, or cannot be reached, does not
+     * keep another country's parcels from being asked about.
      */
-    public function pollOpenStatuses(int $perProvider = 50): int
+    public function pollOpenStatuses(int $perAccount = 50): int
     {
         $polled = 0;
 
-        foreach (ProviderCode::cases() as $code) {
-            if (!$this->connections->canCall($code)) {
+        foreach ($this->connections->isGloballyEnabled() ? ProviderCode::cases() : [] as $code) {
+            foreach ($this->connections->accounts($code) as $account) {
+                $polled += $account->enabled ? $this->pollAccount($code, $account, $perAccount) : 0;
+            }
+        }
+
+        return $polled;
+    }
+
+    private function pollAccount(ProviderCode $code, ProviderConfig $account, int $limit): int
+    {
+        $polled = 0;
+        $adapter = $this->registry->adapter($code, $account->account());
+        $open = ShipmentAccounts::narrow(ProviderFulfillment::where('provider', $code->value), $account->account())
+            ->whereIn('status', [
+                FulfillmentStatus::Submitted->value, FulfillmentStatus::Processing->value, FulfillmentStatus::InTransit->value,
+                FulfillmentStatus::OutForDelivery->value, FulfillmentStatus::DeliveryPostponed->value, FulfillmentStatus::DeliveryFailed->value,
+                FulfillmentStatus::PartiallyDelivered->value, FulfillmentStatus::NeedsAttention->value,
+            ])
+            ->whereNotNull('provider_reference')
+            ->where(static fn ($query) => $query->whereNull('last_synced_at')->orWhere('last_synced_at', '<', now()->subMinutes(30)))
+            ->orderBy('last_synced_at')
+            ->limit($limit)
+            ->get();
+
+        foreach ($open as $fulfillment) {
+            try {
+                $snapshot = $adapter->fetchStatus($fulfillment);
+            } catch (ProviderUnavailableException) {
+                return $polled;
+            } catch (Throwable $exception) {
+                Log::warning('Status poll failed.', ['fulfillment_id' => $fulfillment->id, 'error' => PiiRedactor::scrub($exception->getMessage())]);
                 continue;
             }
 
-            $adapter = $this->registry->adapter($code);
-            $open = ProviderFulfillment::where('provider', $code->value)
-                ->whereIn('status', [
-                    FulfillmentStatus::Submitted->value, FulfillmentStatus::Processing->value, FulfillmentStatus::InTransit->value,
-                    FulfillmentStatus::OutForDelivery->value, FulfillmentStatus::DeliveryPostponed->value, FulfillmentStatus::DeliveryFailed->value,
-                    FulfillmentStatus::PartiallyDelivered->value, FulfillmentStatus::NeedsAttention->value,
-                ])
-                ->whereNotNull('provider_reference')
-                ->where(static fn ($query) => $query->whereNull('last_synced_at')->orWhere('last_synced_at', '<', now()->subMinutes(30)))
-                ->orderBy('last_synced_at')
-                ->limit($perProvider)
-                ->get();
+            DB::table('provider_fulfillments')->where('id', $fulfillment->id)->update(['last_synced_at' => now()]);
+            $polled++;
 
-            foreach ($open as $fulfillment) {
-                try {
-                    $snapshot = $adapter->fetchStatus($fulfillment);
-                } catch (ProviderUnavailableException) {
-                    continue 2;
-                } catch (Throwable $exception) {
-                    Log::warning('Status poll failed.', ['fulfillment_id' => $fulfillment->id, 'error' => PiiRedactor::scrub($exception->getMessage())]);
-                    continue;
-                }
-
-                DB::table('provider_fulfillments')->where('id', $fulfillment->id)->update(['last_synced_at' => now()]);
-                $polled++;
-
-                if ($snapshot === null) {
-                    continue;
-                }
-
-                $status = $adapter->mapStatus($snapshot->providerStatus);
-                if ($status !== null) {
-                    $this->tracker->applyProviderStatus($fulfillment->id, $status, $snapshot->observedAt, 'poll', $snapshot->providerStatus);
-                } else {
-                    $this->tracker->noteUnmappedStatus($fulfillment->id, $snapshot->providerStatus);
-                }
+            if ($snapshot === null) {
+                continue;
             }
 
-            $this->sync->reconciled($code->value);
+            $status = $adapter->mapStatus($snapshot->providerStatus);
+            if ($status !== null) {
+                $this->tracker->applyProviderStatus($fulfillment->id, $status, $snapshot->observedAt, 'poll', $snapshot->providerStatus);
+            } else {
+                $this->tracker->noteUnmappedStatus($fulfillment->id, $snapshot->providerStatus);
+            }
         }
+
+        $this->sync->ofAccount($account->country)->reconciled($code->value);
 
         return $polled;
     }

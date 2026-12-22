@@ -14,9 +14,12 @@ use App\Services\Fulfillment\Data\CityResolution;
 use App\Services\Fulfillment\Exceptions\CityMappingRefusedException;
 use App\Services\Fulfillment\ProviderCityCountry;
 use App\Services\Fulfillment\ProviderCityMappingService;
+use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Support\ArabicText;
 use App\Services\Fulfillment\Support\FieldMap;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\ProviderSyncRecorder;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -48,19 +51,54 @@ class TorodCityResolver
         private readonly LegacyCityMatcher $matcher,
         private readonly AuditLogger $audit,
         private readonly ProviderCityCountry $lists,
+        private readonly ProviderConnectionManager $connections,
+        private readonly ?ProviderAccount $account = null,
     ) {
     }
 
+    /** The same resolver for another account, whose cities are the ones IT listed. */
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(
+            client: $this->client->forAccount($account),
+            sync: $this->sync->ofAccount($account->country),
+            directory: $this->directory->forAccount($account),
+            mappings: $this->mappings,
+            matcher: $this->matcher,
+            audit: $this->audit,
+            lists: $this->lists,
+            connections: $this->connections,
+            account: $account,
+        );
+    }
+
     /**
-     * The carrier's cities, narrowed to the ONE list this country reads (H1-11).
+     * The ONE list of the carrier's cities a lookup for this country reads (H1-11), as `ProviderCityCountry` names them.
      *
      * A carrier that serves two countries numbers its cities from 1 in each, so the lists are kept apart and a lookup reads one of them: the
      * country's own where it has imported one, and otherwise the platform-wide list, which is what every lookup read before this existed. A
      * caller that names no country -- the mapping screen, an alias being saved -- reads the platform-wide list, as it always did.
+     *
+     * The ids of a list mean something only to the account that imported it. A country's OWN account therefore reads the list it imported itself
+     * and no other, and until it has imported one its parcels wait; and the platform-wide account, whose parcel may be going to a country that
+     * has an account of its own, does not send it by that account's ids: it reads its own list for it.
      */
+    private function listOf(?string $country): string
+    {
+        if ($this->account !== null && !$this->account->isPlatformWide()) {
+            return $this->account->country;
+        }
+
+        $list = $this->lists->listFor(provider: self::PROVIDER, country: $country);
+        $isAnotherAccounts = $list !== ProviderCityCountry::PLATFORM_WIDE
+            && in_array($list, $this->connections->countriesWithTheirOwnAccount(ProviderCode::TorodPoint), true);
+
+        return $isAnotherAccounts ? ProviderCityCountry::PLATFORM_WIDE : $list;
+    }
+
     private function cities(?string $country = null): Builder
     {
-        return $this->lists->narrow(ProviderCity::where('provider', self::PROVIDER), self::PROVIDER, $country);
+        return $this->lists->only(ProviderCity::where('provider', self::PROVIDER), $this->listOf($country));
     }
 
     /** @param array<array-key, mixed> $address the order's address snapshot as an array */
@@ -135,7 +173,7 @@ class TorodCityResolver
         }
 
         $saved = ProviderCityAlias::updateOrCreate(
-            ['provider' => self::PROVIDER, 'alias' => $normalized],
+            ['provider' => self::PROVIDER, 'alias' => $normalized] + RowsOfAnAccount::stamp($this->listOf(null)),
             ['external_city_id' => $externalCityId, 'created_by' => $by],
         );
         $this->audit->record(action: 'provider_city_alias.saved', subject: ['type' => 'provider_city_alias', 'id' => $saved->id], after: ['provider' => self::PROVIDER, 'external_city_id' => $externalCityId]);
@@ -179,7 +217,9 @@ class TorodCityResolver
     {
         $mapping = $this->mappings->approvedFor(provider: self::PROVIDER, cityId: $cityId);
         if ($mapping !== null) {
-            $city = $this->cities($country)->where('external_id', $mapping->external_city_id)->first();
+            // An id is only an id within the list it was read from. A mapping approved on another list than the one this parcel is looked up in
+            // would name whatever city happens to carry the same number there, so it is no answer until a person maps the city again.
+            $city = $mapping->listOfItsCity() === $this->listOf($country) ? $this->cities($country)->where('external_id', $mapping->external_city_id)->first() : null;
 
             return $city !== null && $city->missing_since === null
                 ? CityResolution::resolved(city: $city, addressCityId: $cityId)
@@ -197,7 +237,7 @@ class TorodCityResolver
 
     private function fromAlias(string $normalized, ?string $country = null): ?ProviderCity
     {
-        $alias = ProviderCityAlias::where('provider', self::PROVIDER)->where('alias', $normalized)->first();
+        $alias = RowsOfAnAccount::narrow(ProviderCityAlias::where('provider', self::PROVIDER), $this->listOf($country))->where('alias', $normalized)->first();
 
         return $alias === null ? null : $this->cities($country)->where('external_id', $alias->external_city_id)->first();
     }
@@ -240,10 +280,10 @@ class TorodCityResolver
             $english = (string) ($city['englishName'] ?? $city['name'] ?? '');
 
             ProviderCity::updateOrCreate(
-                // The platform-wide list, which is the one list this path has ever written: a per-country import is the directory's
-                // (H1-10), and this runs only on a store whose mapping tables have not been migrated at all.
+                // The list of the account that was asked, which is the platform-wide one on every store this path runs on today: it runs only
+                // where the mapping tables have not been migrated at all.
                 $this->lists->applies()
-                    ? ['provider' => self::PROVIDER, ProviderCityCountry::COLUMN => ProviderCityCountry::PLATFORM_WIDE, 'external_id' => (string) $city['id']]
+                    ? ['provider' => self::PROVIDER, ProviderCityCountry::COLUMN => $this->listOf(null), 'external_id' => (string) $city['id']]
                     : ['provider' => self::PROVIDER, 'external_id' => (string) $city['id']],
                 [
                     'name_ar' => $arabic,

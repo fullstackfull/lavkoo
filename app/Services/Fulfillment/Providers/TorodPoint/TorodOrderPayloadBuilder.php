@@ -28,6 +28,9 @@ use App\Services\Fulfillment\Support\MarketPhone;
  *
  * The document's receiverAddress has no national-address field, so none is sent: the street text, and the district when the
  * address has one, travel in `addressLine1`.
+ *
+ * It has no currency field either: every amount is written in the smallest coin of the shipment's own currency, two decimals for a riyal
+ * and three for a dinar (C-15), and FulfillmentMoney has made sure the account it goes to counts in that currency.
  */
 class TorodOrderPayloadBuilder
 {
@@ -53,7 +56,7 @@ class TorodOrderPayloadBuilder
             'receiverBusinessName' => '',
             'shipmentType' => $isCod ? 'COD' : 'REGULAR',
             'codCollectionMethod' => $isCod ? $config->string('cod_collection_method') : 'PREPAID',
-            'cod' => $this->money($isCod ? (float) $fulfillment->cod_amount : 0.0),
+            'cod' => number_format($isCod ? (float) $fulfillment->cod_amount : 0.0, $fulfillment->money_decimals, '.', ''),
         ];
 
         $cost = $this->cost($fulfillment, $config);
@@ -64,7 +67,7 @@ class TorodOrderPayloadBuilder
         $payload['items'] = $fulfillment->items->map(fn (ProviderFulfillmentItem $item): array => array_filter([
             'productId' => ctype_digit((string) $item->external_product_id) ? (int) $item->external_product_id : $item->external_product_id,
             'sku' => $item->external_sku,
-            'price' => round((float) $item->line_total / max(1, $item->quantity), 2),
+            'price' => round((float) $item->line_total / max(1, $item->quantity), $fulfillment->money_decimals),
             'quantity' => (int) $item->quantity,
         ], static fn ($value): bool => $value !== null && $value !== ''))->values()->all();
         $payload['invoiceNumber'] = $fulfillment->reference;
@@ -101,8 +104,8 @@ class TorodOrderPayloadBuilder
     private function cost(ProviderFulfillment $fulfillment, ProviderConfig $config): ?float
     {
         return match ($config->string('cost_source', 'omit')) {
-            'shipping_fee' => max(0.0, round((float) $fulfillment->shipping_allocation, 2)),
-            'items_total' => round((float) $fulfillment->items_total, 2),
+            'shipping_fee' => max(0.0, round((float) $fulfillment->shipping_allocation, $fulfillment->money_decimals)),
+            'items_total' => round((float) $fulfillment->items_total, $fulfillment->money_decimals),
             default => null,
         };
     }
@@ -110,10 +113,5 @@ class TorodOrderPayloadBuilder
     private function notes(Order $order): string
     {
         return mb_substr(trim((string) $order->order_note), 0, 250);
-    }
-
-    private function money(float $amount): string
-    {
-        return number_format($amount, 2, '.', '');
     }
 }

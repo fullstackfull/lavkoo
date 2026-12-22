@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Address\AddressSnapshot;
+use App\Services\Fulfillment\ProviderStorefrontCountry;
 use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\MarketPhone;
@@ -24,6 +25,9 @@ use App\Services\Fulfillment\Support\MarketPhone;
  *
  * `city` is the store's own city name (Arabic) when the address carries one of the store's cities, and the text the customer
  * typed for every older address. Which spelling M5AZN prefers is not documented.
+ *
+ * `country` is where the parcel is going. Where nothing says, it is the country the account itself names, and for an account that names none
+ * the country it is the account of: never one country's name on another country's account.
  */
 class M5aznPayloadBuilder
 {
@@ -33,6 +37,7 @@ class M5aznPayloadBuilder
         $address = $this->address($order);
         $isCod = $fulfillment->payment_mode === PaymentMode::CashOnDelivery;
         $country = DestinationCountry::deliveryOf($order->id);
+        $home = ProviderStorefrontCountry::ofAccount(country: $config->country, settings: $config->settings());
         [$first, $last] = $this->splitName(AddressSnapshot::plain($address, 'contact_person_name'));
 
         return [
@@ -44,8 +49,8 @@ class M5aznPayloadBuilder
             'platform_name' => $this->platformName($config),
             'shipping_info' => [
                 'address' => AddressSnapshot::streetLine($address),
-                'country' => DestinationCountry::nameOf($country) ?? $config->string('country_name', 'Saudi Arabia'),
-                'country_code' => $country ?? $config->string('country_code', 'SA'),
+                'country' => DestinationCountry::nameOf($country) ?? $config->string('country_name', (string) DestinationCountry::nameOf($home)),
+                'country_code' => $country ?? $config->string('country_code', $home),
                 'city' => trim((string) AddressSnapshot::cityName($address, 'ar')),
             ],
             'customer_info' => [

@@ -12,6 +12,7 @@ use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\ProviderApiLog;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderSyncState;
+use App\Services\Fulfillment\AccountOfThePage;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FieldMapDefinitions;
 use App\Services\Fulfillment\FieldMapStore;
@@ -25,9 +26,16 @@ use App\Services\Fulfillment\Readiness\GoLiveReadiness;
 use App\Services\Fulfillment\ProviderRegistry;
 use App\Services\Fulfillment\ProviderSettingsForm;
 use App\Services\Fulfillment\ProviderSettingsSaver;
+use App\Services\Fulfillment\ProviderStorefrontCountry;
 use App\Services\Fulfillment\ProviderSyncService;
+use App\Services\Fulfillment\ShipmentAccounts;
+use App\Services\Fulfillment\Support\DestinationCountry;
 use App\Services\Fulfillment\Support\FieldMap;
+use App\Services\Fulfillment\Support\ProviderAccount;
+use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Fulfillment\Verification\EvidenceStore;
+use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -36,7 +44,12 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
-/** The Integration Center: every fulfillment provider's connection, switches, health and operational logs in one place. */
+/**
+ * The Integration Center: every fulfillment provider's connection, switches, health and operational logs in one place.
+ *
+ * Each page is about ONE account of a carrier, the one its address names ({@see AccountOfThePage}), and everything it reads, tests, syncs and
+ * saves is that account's.
+ */
 class IntegrationCenterController extends Controller
 {
     public function __construct(
@@ -53,52 +66,65 @@ class IntegrationCenterController extends Controller
         private readonly ProviderSettingsSaver $saver,
         private readonly TorodInvoiceRoundTrip $invoiceRoundTrip,
         private readonly TorodStockConfirmation $stockConfirmation,
+        private readonly StaffCountryScope $staffScope,
     ) {
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View
     {
-        $cards = collect(ProviderCode::cases())->map(fn (ProviderCode $code): array => $this->card($code));
+        $restricted = $this->staffScope->restricts();
+        $pages = AccountOfThePage::choices(withThePlatformWideOne: !$restricted);
 
         return view('admin-views.fulfillment.index', [
-            'cards' => $cards,
+            'cards' => collect(ProviderCode::cases())->flatMap(fn (ProviderCode $code): array => array_map(
+                fn (AccountOfThePage $page): array => $this->card($code, $page),
+                $this->listedAccounts(code: $code, pages: $pages, unopenedToo: $restricted),
+            )),
             'integrationMode' => $this->connections->mode(),
-            'systemChecks' => $this->preflight->runtime(request: $request),
+            // What the checks count and the log lists is of every account at once, so it is shown to whoever runs the platform and to nobody else.
+            'systemChecks' => $restricted ? null : $this->preflight->runtime(request: $request),
         ]);
     }
 
-    public function show(string $provider): View
+    public function show(Request $request, string $provider): View
     {
         $code = $this->resolve($provider);
-        $config = $this->connections->config($code);
+        $page = $this->pageOf($request);
+        $config = $page->configOf($code);
+        $account = $config->account();
         $maps = [];
         foreach ($this->definitions->for($code) as $capability => $definition) {
-            $stored = $this->fieldMaps->get($code, $capability);
+            $stored = $this->fieldMaps->forAccount($account)->get($code, $capability);
             $maps[$capability] = $definition + ['stored' => $stored];
         }
+        $home = ProviderStorefrontCountry::ofAccount(country: $config->country, settings: $config->settings());
 
         return view('admin-views.fulfillment.provider', [
-            'card' => $this->card($code),
+            'card' => $this->card($code, $page),
+            'page' => $page,
+            'accountChoices' => AccountOfThePage::choices(withThePlatformWideOne: !$this->staffScope->restricts()),
+            'yetToBeOpened' => ProviderSettingsSaver::isYetToBeOpened($config),
             'integrationMode' => $this->connections->mode(),
-            'goLive' => $this->goLive->report($code),
+            'goLive' => $this->goLive->report(provider: $code, account: $account),
             'canOverrideGoLive' => $this->isMasterAdmin(),
-            'verificationRuns' => $this->evidence->recent($code->value),
-            'latestVerification' => ($latest = $this->evidence->recent($code->value, 1)[0] ?? null) === null ? null : $this->evidence->find($code->value, $latest['run_id']),
+            'verificationRuns' => $this->evidence->recent($code->value, country: $page->country),
+            'latestVerification' => $this->latestVerification($code, $page),
             'code' => $code,
             'config' => $config,
             'secrets' => $config->toDisplayArray()['secrets_configured'],
             'defaults' => $this->registry->defaultSettings($code),
             'maps' => $maps,
-            'stockField' => $code === ProviderCode::TorodPoint ? ['path' => $this->stockConfirmation->path(), 'stated' => $this->stockConfirmation->isStated($config)] : null,
-            'invoiceRoundTrip' => $code === ProviderCode::TorodPoint
-                ? ['confirmation' => $this->invoiceRoundTrip->confirmation($config), 'path' => $this->invoiceRoundTrip->invoicePath(), 'minEvidence' => TorodInvoiceRoundTrip::MIN_EVIDENCE_LENGTH, 'maxEvidence' => TorodInvoiceRoundTrip::MAX_EVIDENCE_LENGTH]
-                : null,
+            'stockField' => $code === ProviderCode::TorodPoint ? $this->stockField($config) : null,
+            'invoiceRoundTrip' => $code === ProviderCode::TorodPoint ? $this->invoiceRoundTripOf($config) : null,
             'webhookUrls' => $this->webhookUrls($code, $config->secret('webhook_secret')),
             'revealedSecret' => session('webhook_secret_once'),
-            'recentLogs' => ProviderApiLog::where('provider', $code->value)->latest('id')->limit(15)->get(),
+            'recentLogs' => ProviderApiLog::where('provider', $code->value)->madeUnder($config)->latest('id')->limit(15)->get(),
             'statuses' => ['pending', 'confirmed', 'processing', 'out_for_delivery'],
-            'defaultCompanyId' => config('fulfillment.providers.' . $code->value . '.default_company_id'),
+            // The number one company was given by the carrier. Another company has one of its own, and suggesting this one would send its parcels as ours.
+            'defaultCompanyId' => $page->isPlatformWide() ? config('fulfillment.providers.' . $code->value . '.default_company_id') : null,
+            'homeCountry' => ['code' => $home, 'name' => DestinationCountry::nameOf($home)],
+            'settlementCurrencies' => ProviderSettingsForm::settlementCurrencies(),
             'importCategories' => $code === ProviderCode::M5azn ? $this->categories->getListWhere(filters: ['position' => 0], dataLimit: 'all') : collect(),
         ]);
     }
@@ -106,27 +132,32 @@ class IntegrationCenterController extends Controller
     public function update(Request $request, string $provider): RedirectResponse
     {
         $code = $this->resolve($provider);
+        $page = $this->pageOf($request);
         $request->validate($this->form->rules($code) + [
             'go_live_override' => ['nullable', 'boolean'],
             'go_live_reason' => ['nullable', 'required_if:go_live_override,1', 'string', 'min:10', 'max:500'],
         ]);
 
-        $data = $this->form->extract($code, $request, $this->connections->config($code));
-        $admission = $this->saver->save($code, $data, $this->override($request));
+        $current = $page->configOf($code);
+        $data = $this->form->extract($code, $request, $current);
+        $admission = $this->saver->forAccount($current->account())->save($code, $data, $this->override($request));
 
-        $admission->wasBlocked()
-            ? SafeToast::warning(translate('settings_saved_automatic_sending_not_turned_on'), $this->labels($admission->blocked))
-            : ToastMagic::success(translate('settings_saved_successfully'));
+        match (true) {
+            $admission->wasBlocked() => SafeToast::warning(translate('settings_saved_automatic_sending_not_turned_on'), $this->labels($admission->blocked)),
+            ProviderSettingsSaver::isYetToBeOpened($current) => ToastMagic::success(translate('provider_account_opened_switched_off')),
+            default => ToastMagic::success(translate('settings_saved_successfully')),
+        };
 
-        return redirect()->route('admin.fulfillment-providers.show', $code->slug());
+        return redirect()->to($page->url('admin.fulfillment-providers.show', [$code->slug()]));
     }
 
-    public function test(string $provider): RedirectResponse
+    public function test(Request $request, string $provider): RedirectResponse
     {
         $code = $this->resolve($provider);
+        $page = $this->pageOf($request);
 
         try {
-            $result = $this->registry->adapter($code)->testConnection();
+            $result = $this->registry->adapter($code, $page->of($code))->testConnection();
         } catch (ProviderUnavailableException $exception) {
             SafeToast::warning('', $exception->getMessage());
 
@@ -138,22 +169,27 @@ class IntegrationCenterController extends Controller
         return back();
     }
 
-    public function rotateSecret(string $provider): RedirectResponse
+    public function rotateSecret(Request $request, string $provider): RedirectResponse
     {
         $code = $this->resolve($provider);
-        $secret = $this->connections->rotateWebhookSecret($code);
+        $page = $this->pageOf($request);
+        if (ProviderSettingsSaver::isYetToBeOpened($page->configOf($code))) {
+            return $this->itsFirstSaveComesFirst();
+        }
+        $secret = $this->connections->forAccount($page->of($code))->rotateWebhookSecret($code);
 
         ToastMagic::success(translate('webhook_secret_generated_copy_the_urls_now'));
 
-        return redirect()->route('admin.fulfillment-providers.show', $code->slug())->with('webhook_secret_once', $secret);
+        return redirect()->to($page->url('admin.fulfillment-providers.show', [$code->slug()]))->with('webhook_secret_once', $secret);
     }
 
-    public function sync(string $provider, string $task): RedirectResponse
+    public function sync(Request $request, string $provider, string $task): RedirectResponse
     {
         $code = $this->resolve($provider);
+        $page = $this->pageOf($request);
         abort_unless(in_array($task, [ProviderSyncService::PRODUCTS, ProviderSyncService::INVENTORY, ProviderSyncService::CITIES], true), 404);
 
-        $result = $this->sync->run($code, [$task])[$task];
+        $result = $this->sync->run($code, [$task], $page->of($code))[$task];
         $ok = (bool) ($result['ok'] ?? false);
         if ($ok && ($result['verdict'] ?? null) === CitySyncVerdict::Partial->value) {
             SafeToast::warning(translate('sync_incomplete'), (string) $result['reason']);
@@ -168,13 +204,14 @@ class IntegrationCenterController extends Controller
     }
 
     /** POST …/field-map/{capability}/sample — a read-only look at what the provider really returns. */
-    public function fieldMapSample(string $provider, string $capability): JsonResponse
+    public function fieldMapSample(Request $request, string $provider, string $capability): JsonResponse
     {
         $code = $this->resolve($provider);
+        $page = $this->pageOf($request);
         abort_unless($this->definitions->has($code, $capability), 404);
 
         try {
-            $adapter = $this->registry->adapter($code);
+            $adapter = $this->registry->adapter($code, $page->of($code));
             abort_unless(method_exists($adapter, 'sample'), 404);
 
             return response()->json($adapter->sample($capability));
@@ -187,8 +224,14 @@ class IntegrationCenterController extends Controller
     public function fieldMapSave(Request $request, string $provider, string $capability): RedirectResponse
     {
         $code = $this->resolve($provider);
+        $page = $this->pageOf($request);
         abort_unless($this->definitions->has($code, $capability), 404);
+        if (ProviderSettingsSaver::isYetToBeOpened($page->configOf($code))) {
+            return $this->itsFirstSaveComesFirst();
+        }
+        $account = $page->of($code);
         $definition = $this->definitions->for($code)[$capability];
+        $fieldMaps = $this->fieldMaps->forAccount($account);
 
         $validated = $request->validate([
             'paths' => ['nullable', 'array'],
@@ -197,9 +240,9 @@ class IntegrationCenterController extends Controller
         ]);
 
         $paths = array_intersect_key((array) ($validated['paths'] ?? []), array_flip($definition['fields']));
-        $confirmedPathsBefore = $this->confirmedPaths($code);
-        $this->fieldMaps->save($code, $capability, $paths, $validated['items_path'] ?? null);
-        $this->forgetConfirmationsOfChangedPaths($code, $confirmedPathsBefore);
+        $confirmedPathsBefore = $this->confirmedPaths($code, $account);
+        $fieldMaps->save($code, $capability, $paths, $validated['items_path'] ?? null);
+        $this->forgetConfirmationsOfChangedPaths($code, $account, $confirmedPathsBefore);
 
         if (!$request->boolean('verify')) {
             ToastMagic::success(translate('field_map_saved_not_verified'));
@@ -208,7 +251,7 @@ class IntegrationCenterController extends Controller
         }
 
         try {
-            $sample = $this->registry->adapter($code)->sample($capability);
+            $sample = $this->registry->adapter($code, $account)->sample($capability);
         } catch (ProviderUnavailableException $exception) {
             SafeToast::warning('', $exception->getMessage());
 
@@ -216,14 +259,14 @@ class IntegrationCenterController extends Controller
         }
 
         $items = $sample['ok'] ? FieldMap::extractItems(['data' => $sample['items']], 'data') ?? [] : [];
-        $problems = $this->fieldMaps->verify($code, $capability, $items, $definition['required'], $definition['nullable'] ?? [], strictValues: $definition['strict'] ?? false);
+        $problems = $fieldMaps->verify($code, $capability, $items, $definition['required'], $definition['nullable'] ?? [], strictValues: $definition['strict'] ?? false);
         if ($problems !== []) {
             SafeToast::error(translate('field_map_not_verified'), implode(', ', $problems));
 
             return back();
         }
 
-        $unfilled = $this->unfilledNullableFields($code, $capability, $definition['nullable'] ?? []);
+        $unfilled = $this->unfilledNullableFields($fieldMaps, $code, $capability, $definition['nullable'] ?? []);
         $unfilled === []
             ? ToastMagic::success(translate('field_map_verified'))
             : SafeToast::warning(translate('field_map_verified_shape_only'), implode(', ', array_map(static fn (string $logical): string => translate('map_field_' . $logical), $unfilled)));
@@ -238,13 +281,19 @@ class IntegrationCenterController extends Controller
             throw ValidationException::withMessages(['confirm' => translate('invoice_round_trip_master_admin_only')]);
         }
 
+        $page = $this->pageOf($request);
+        if (ProviderSettingsSaver::isYetToBeOpened($page->configOf(ProviderCode::TorodPoint))) {
+            return $this->itsFirstSaveComesFirst();
+        }
+
         $validated = $request->validate([
             'confirm' => ['accepted'],
             'evidence' => ['required', 'string', 'min:' . TorodInvoiceRoundTrip::MIN_EVIDENCE_LENGTH, 'max:' . TorodInvoiceRoundTrip::MAX_EVIDENCE_LENGTH],
             'invoice_path' => ['nullable', 'string', 'max:120'],
         ]);
 
-        if ($this->invoiceRoundTrip->invoicePath() === null) {
+        $invoiceRoundTrip = $this->invoiceRoundTrip->forAccount($page->of(ProviderCode::TorodPoint));
+        if ($invoiceRoundTrip->invoicePath() === null) {
             SafeToast::warning(translate('invoice_round_trip_not_confirmed'), translate('invoice_round_trip_needs_invoice_path'));
 
             return back();
@@ -252,7 +301,7 @@ class IntegrationCenterController extends Controller
 
         $admin = auth('admin')->user();
         try {
-            $this->invoiceRoundTrip->confirm(adminId: (int) $admin->id, adminName: (string) $admin->name, evidence: $validated['evidence'], seenPath: (string) ($validated['invoice_path'] ?? ''));
+            $invoiceRoundTrip->confirm(adminId: (int) $admin->id, adminName: (string) $admin->name, evidence: $validated['evidence'], seenPath: (string) ($validated['invoice_path'] ?? ''));
         } catch (InvalidArgumentException) {
             SafeToast::warning(translate('invoice_round_trip_not_confirmed'), translate('invoice_round_trip_check_again'));
 
@@ -263,23 +312,39 @@ class IntegrationCenterController extends Controller
         return back();
     }
 
-    public function withdrawInvoiceRoundTrip(): RedirectResponse
+    public function withdrawInvoiceRoundTrip(Request $request): RedirectResponse
     {
         if (!$this->isMasterAdmin()) {
             throw ValidationException::withMessages(['confirm' => translate('invoice_round_trip_master_admin_only')]);
         }
 
-        $this->invoiceRoundTrip->withdraw();
+        $page = $this->pageOf($request);
+        if (ProviderSettingsSaver::isYetToBeOpened($page->configOf(ProviderCode::TorodPoint))) {
+            return $this->itsFirstSaveComesFirst();
+        }
+
+        $this->invoiceRoundTrip->forAccount($page->of(ProviderCode::TorodPoint))->withdraw();
         ToastMagic::success(translate('invoice_round_trip_withdrawn'));
 
         return back();
     }
 
+    /**
+     * The answer to a write about an account nobody has opened. Opening one moves its country's new orders onto it, so it is done by saving its form,
+     * which opens it switched off, and never by a secret, a field map or a confirmation that was only meant to be kept with it.
+     */
+    private function itsFirstSaveComesFirst(): RedirectResponse
+    {
+        SafeToast::warning(translate('provider_account_not_opened_yet_help'));
+
+        return back();
+    }
+
     /** @return array{invoice: ?string, stock: ?string} the paths the Torod Point confirmations are about (none for any other provider) */
-    private function confirmedPaths(ProviderCode $code): array
+    private function confirmedPaths(ProviderCode $code, ProviderAccount $account): array
     {
         return $code === ProviderCode::TorodPoint
-            ? ['invoice' => $this->invoiceRoundTrip->configuredPath(), 'stock' => $this->stockConfirmation->path()]
+            ? ['invoice' => $this->invoiceRoundTrip->forAccount($account)->configuredPath(), 'stock' => $this->stockConfirmation->forAccount($account)->path()]
             : ['invoice' => null, 'stock' => null];
     }
 
@@ -289,11 +354,11 @@ class IntegrationCenterController extends Controller
      *
      * @param array{invoice: ?string, stock: ?string} $before
      */
-    private function forgetConfirmationsOfChangedPaths(ProviderCode $code, array $before): void
+    private function forgetConfirmationsOfChangedPaths(ProviderCode $code, ProviderAccount $account, array $before): void
     {
         if ($code === ProviderCode::TorodPoint) {
-            $this->invoiceRoundTrip->withdrawIfPathChanged($before['invoice']);
-            $this->stockConfirmation->withdrawIfPathChanged($before['stock']);
+            $this->invoiceRoundTrip->forAccount($account)->withdrawIfPathChanged($before['invoice']);
+            $this->stockConfirmation->forAccount($account)->withdrawIfPathChanged($before['stock']);
         }
     }
 
@@ -303,26 +368,43 @@ class IntegrationCenterController extends Controller
      * @param list<string> $nullable
      * @return list<string>
      */
-    private function unfilledNullableFields(ProviderCode $code, string $capability, array $nullable): array
+    private function unfilledNullableFields(FieldMapStore $fieldMaps, ProviderCode $code, string $capability, array $nullable): array
     {
-        $stored = $this->fieldMaps->get($code, $capability);
+        $stored = $fieldMaps->get($code, $capability);
         $sampled = (int) ($stored->coverage['sampled'] ?? 0);
 
         return array_values(array_filter($nullable, static fn (string $logical): bool => ($stored->filledIn($logical) ?? 0) < $sampled));
     }
 
-    /** @return array<string, mixed> */
-    private function card(ProviderCode $code): array
+    /**
+     * The accounts of one carrier the hub lists: the platform-wide one and every country's that has been opened. Somebody who works with some
+     * countries only is listed theirs before they are opened as well, because this list is their only way to the page that opens one.
+     *
+     * @param list<AccountOfThePage> $pages the accounts this person may open
+     * @return list<AccountOfThePage>
+     */
+    private function listedAccounts(ProviderCode $code, array $pages, bool $unopenedToo): array
     {
-        $config = $this->connections->config($code);
-        $readiness = $this->registry->adapter($code)->readiness();
-        $states = ProviderSyncState::where('provider', $code->value)->get()->keyBy('capability');
-        $byStatus = ProviderFulfillment::where('provider', $code->value)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $opened = $unopenedToo ? [] : $this->connections->countriesWithTheirOwnAccount($code);
+
+        return array_values(array_filter($pages, static fn (AccountOfThePage $page): bool => $unopenedToo || $page->isPlatformWide() || in_array($page->country, $opened, true)));
+    }
+
+    /** @return array<string, mixed> */
+    private function card(ProviderCode $code, AccountOfThePage $page): array
+    {
+        $config = $page->configOf($code);
+        $account = $config->account();
+        $readiness = $this->registry->adapter($code, $account)->readiness();
+        $states = RowsOfAnAccount::narrow(ProviderSyncState::where('provider', $code->value), $page->country)->get()->keyBy('capability');
+        $byStatus = ShipmentAccounts::narrow(ProviderFulfillment::where('provider', $code->value), $account)
+            ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
         return [
             'code' => $code,
             'slug' => $code->slug(),
-            'label' => $code->label(),
+            'label' => $page->titled($code->label()),
+            'page' => $page,
             'role' => config('fulfillment.providers.' . $code->value . '.role'),
             'enabled' => $config->enabled,
             'dispatchEnabled' => $config->bool('dispatch_enabled'),
@@ -341,6 +423,35 @@ class IntegrationCenterController extends Controller
             'unknown' => (int) ($byStatus[FulfillmentStatus::ReconcilePending->value] ?? 0),
             'lastError' => $states->filter(static fn ($state): bool => $state->last_error !== null)->sortByDesc('last_failure_at')->first(),
             'webhookConfigured' => $config->hasSecret('webhook_secret'),
+        ];
+    }
+
+    /** @return array<string, mixed>|null the newest run of the read-only checks against this account, whole */
+    private function latestVerification(ProviderCode $code, AccountOfThePage $page): ?array
+    {
+        $latest = $this->evidence->recent($code->value, 1, country: $page->country)[0] ?? null;
+
+        return $latest === null ? null : $this->evidence->find($code->value, $latest['run_id'], country: $page->country);
+    }
+
+    /** @return array{path: ?string, stated: bool} */
+    private function stockField(ProviderConfig $config): array
+    {
+        $stockConfirmation = $this->stockConfirmation->forAccount($config->account());
+
+        return ['path' => $stockConfirmation->path(), 'stated' => $stockConfirmation->isStated($config)];
+    }
+
+    /** @return array{confirmation: mixed, path: ?string, minEvidence: int, maxEvidence: int} */
+    private function invoiceRoundTripOf(ProviderConfig $config): array
+    {
+        $invoiceRoundTrip = $this->invoiceRoundTrip->forAccount($config->account());
+
+        return [
+            'confirmation' => $invoiceRoundTrip->confirmation($config),
+            'path' => $invoiceRoundTrip->invoicePath(),
+            'minEvidence' => TorodInvoiceRoundTrip::MIN_EVIDENCE_LENGTH,
+            'maxEvidence' => TorodInvoiceRoundTrip::MAX_EVIDENCE_LENGTH,
         ];
     }
 
@@ -390,5 +501,10 @@ class IntegrationCenterController extends Controller
     private function resolve(string $provider): ProviderCode
     {
         return ProviderCode::fromSlug($provider) ?? abort(404);
+    }
+
+    private function pageOf(Request $request): AccountOfThePage
+    {
+        return AccountOfThePage::in($request) ?? abort(404);
     }
 }

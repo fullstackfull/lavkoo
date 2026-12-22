@@ -7,6 +7,7 @@ use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Providers\M5azn\M5aznClient;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\HttpResult;
+use App\Services\Fulfillment\Support\ProviderAccount;
 
 /**
  * The read-only questions that settle M5AZN's field maps: the catalogue and the seller's own list (products), the stock-change
@@ -22,6 +23,12 @@ final class M5aznChecks
         private readonly M5aznClient $client,
         private readonly ProviderConnectionManager $connections,
     ) {
+    }
+
+    /** The same questions, asked under this one account. */
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(client: $this->client->forAccount($account), connections: $this->connections->forAccount($account));
     }
 
     /** @return list<VerificationCheck> */

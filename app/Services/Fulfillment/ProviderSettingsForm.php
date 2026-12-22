@@ -5,8 +5,11 @@ namespace App\Services\Fulfillment;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodStockConfirmation;
+use App\Services\Fulfillment\Support\CurrencyCode;
 use App\Services\Fulfillment\Support\ProviderConfig;
+use App\Services\Fulfillment\Support\WhatACourierIsPaidIn;
 use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontResolver;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -68,6 +71,21 @@ class ProviderSettingsForm
     {
     }
 
+    /**
+     * The currencies an account can be told it settles in (c:353): the one the platform is configured for and those of its markets. Empty while
+     * products are not tracked by country, and then the field is not offered and nothing of it is read.
+     *
+     * @return list<string> ISO codes
+     */
+    public static function settlementCurrencies(): array
+    {
+        $markets = StorefrontResolver::fromConfig();
+
+        return ProductCountry::isTracked()
+            ? array_values(array_unique([CurrencyCode::provider(), ...array_map($markets->currencyOf(...), $markets->configuredCountries())]))
+            : [];
+    }
+
     /** @return array<string, mixed> Laravel validation rules */
     public function rules(ProviderCode $provider): array
     {
@@ -120,9 +138,12 @@ class ProviderSettingsForm
         $rules['cost_source'] = ['nullable', 'in:omit,shipping_fee,items_total'];
         $rules['status_map'] = ['nullable', 'json', $this->statusMapRule()];
         $rules['product_defaults'] = ['nullable', 'json', $this->productDefaultsRule()];
+        $rules[WhatACourierIsPaidIn::SETTLEMENT_CURRENCIES] = ['nullable', 'array'];
+        $rules[WhatACourierIsPaidIn::SETTLEMENT_CURRENCIES . '.*'] = ['nullable', Rule::in(self::settlementCurrencies())];
 
         return array_intersect_key($rules, array_flip(array_merge(
             ['enabled', 'base_url', 'clear_secrets', 'clear_secrets.*'],
+            [WhatACourierIsPaidIn::SETTLEMENT_CURRENCIES, WhatACourierIsPaidIn::SETTLEMENT_CURRENCIES . '.*'],
             $fields['bool'], $fields['string'], $fields['int'], $fields['number'] ?? [], $fields['secrets'], $fields['json'],
             $fields['list'], array_map(static fn (string $field): string => $field . '.*', $fields['list']),
         )));
@@ -159,11 +180,15 @@ class ProviderSettingsForm
         if ($provider === ProviderCode::TorodPoint && !$this->untouched($request, 'stock_field_confirmed')) {
             // An administrator attests that the product list's stock field is the AVAILABLE quantity, for the path shown beside the box;
             // the moment of that statement is recorded, un-ticking it withdraws it, and a different path is a different statement.
-            $settings += $this->stockConfirmation->settingsFor(
+            $settings += $this->stockConfirmation->forAccount($current->account())->settingsFor(
                 ticked: $request->boolean('stock_field_confirmed'),
                 seenPath: $request->filled('stock_field_path') ? (string) $request->input('stock_field_path') : null,
                 current: $current,
             );
+        }
+
+        if (self::settlementCurrencies() !== [] && $request->has(WhatACourierIsPaidIn::SETTLEMENT_CURRENCIES)) {
+            $settings[WhatACourierIsPaidIn::SETTLEMENT_CURRENCIES] = array_values(array_filter((array) $request->input(WhatACourierIsPaidIn::SETTLEMENT_CURRENCIES)));
         }
 
         $guarded = array_diff(self::ARMING_SWITCHES, ['enabled']);

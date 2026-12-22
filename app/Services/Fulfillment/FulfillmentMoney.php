@@ -8,6 +8,8 @@ use App\Enums\Fulfillment\PaymentMode;
 use App\Models\Order;
 use App\Models\ProviderFulfillmentItem;
 use App\Services\Fulfillment\Data\MoneyAssessment;
+use App\Services\Fulfillment\Support\CurrencyCode;
+use App\Services\Fulfillment\Support\ProviderConfig;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\Fulfillment\Support\WhatACourierIsPaidIn;
 use Illuminate\Support\Collection;
@@ -18,6 +20,9 @@ use Illuminate\Support\Collection;
  * Asked when the shipment is created, when a money hold is re-evaluated, and again just before it is sent: the order
  * can be paid, part-paid or have its cash-collection rules changed in the gap between routing and dispatch, and a
  * provider told to collect cash that the customer has already paid would collect it a second time.
+ *
+ * Three things have to name ONE currency before a shipment leaves, because a carrier is told a figure and never what it is counted in: the
+ * figures, the label the shipment is stamped with, and the account it goes out on. Where they do not, it waits (c:350, c:353).
  */
 class FulfillmentMoney
 {
@@ -25,23 +30,29 @@ class FulfillmentMoney
         private readonly CodPolicy $codPolicy,
         private readonly ProviderOrderShare $shares,
         private readonly ProviderCurrency $currency,
+        private readonly ProviderConnectionManager $connections,
     ) {
     }
 
     /**
      * @param Collection<int, ProviderFulfillmentItem> $shipmentItems this shipment's lines
      * @param Collection<int, ProviderFulfillmentItem> $allItems every non-cancelled provider line of the order
+     * @param ProviderConfig|null $account the account the shipment goes out on; the carrier's platform-wide one where the caller names none
      */
-    public function assess(Order $order, ProviderIdentity $provider, Collection $shipmentItems, Collection $allItems): MoneyAssessment
+    public function assess(Order $order, ProviderIdentity $provider, Collection $shipmentItems, Collection $allItems, ?ProviderConfig $account = null): MoneyAssessment
     {
+        $account ??= $this->connections->config($provider);
+        $figures = $this->currency->forOrder($order);
+        $stamp = WhatACourierIsPaidIn::forOrder(order: $order, account: $account);
         $plan = $this->codPolicy->plan($order, $allItems);
         $blockedReason = $plan->blockedReason
-            ?? ($this->hasUnconvertedLine($shipmentItems) ? HoldReason::CURRENCY_UNCONVERTIBLE : null)
-            ?? $this->holdIfTheStampWouldLie($order, $provider);
+            ?? ($this->hasUnconvertedLine($shipmentItems)
+                || $this->hasALineInOtherMoney(lines: $shipmentItems->concat($allItems), code: $figures->code())
+                || $this->wouldBeMisread(stamp: $stamp, figures: $figures->code(), account: $account) ? HoldReason::CURRENCY_UNCONVERTIBLE : null);
         $cod = $plan->codByProvider[$provider->code()] ?? 0.0;
-        $decimals = $this->currency->decimals();
+        $decimals = $figures->decimals();
         $itemsTotal = round((float) $shipmentItems->sum('line_total'), $decimals);
-        $total = $this->shares->totalFor($plan->orderTotal, $order->id, $shipmentItems, $allItems);
+        $total = $this->shares->totalFor($plan->orderTotal, $order, $shipmentItems, $allItems);
 
         return new MoneyAssessment(
             blockedReason: $blockedReason,
@@ -50,24 +61,32 @@ class FulfillmentMoney
             itemsTotal: $itemsTotal,
             shippingAllocation: $total === null ? 0.0 : round($total - $itemsTotal, $decimals),
             totalAmount: $total ?? $itemsTotal,
+            currency: $stamp,
             decimals: $decimals,
         );
     }
 
     /**
-     * Every figure in this assessment is in the currency {@see ProviderCurrency} converted into, which is the configured one. If the
-     * shipment would be STAMPED with another currency -- because the owner has chosen one of the open options in
-     * {@see WhatACourierIsPaidIn} and the converter does not follow it yet -- then the label and the figures disagree, and the figure
-     * is the cash a courier collects from a customer. Hold it. Choosing an option therefore stops a shipment it would mislabel rather
-     * than sending it mispriced, and the hold releases itself the day the converter answers in the same currency.
+     * Would somebody read these figures in another currency than the one they are in? The label is what this platform reconciles against, and
+     * the account's own currency is what its courier collects and settles in: the figure is cash a person hands over at a door, so a shipment
+     * that either of them would misread stays here until the account can settle it.
      *
-     * With the default rule in force the two can never differ and this never fires.
+     * An account that lists no currency settles in the configured one, so with the default rule in force this never fires for it.
      */
-    private function holdIfTheStampWouldLie(Order $order, ProviderIdentity $provider): ?string
+    private function wouldBeMisread(string $stamp, string $figures, ProviderConfig $account): bool
     {
-        return WhatACourierIsPaidIn::forOrder($order, $provider->code()) === $this->currency->code()
-            ? null
-            : HoldReason::CURRENCY_UNCONVERTIBLE;
+        return $stamp !== $figures || !in_array($stamp, WhatACourierIsPaidIn::settledBy($account), true);
+    }
+
+    /**
+     * A line is frozen in the money its market sold in at that moment ({@see OrderItemOwnershipSnapshotter}). Where the rule was changed after
+     * the order was placed, its lines and its total are counted in two currencies, and no share of either can be worked out.
+     *
+     * @param Collection<int, ProviderFulfillmentItem> $lines
+     */
+    private function hasALineInOtherMoney(Collection $lines, string $code): bool
+    {
+        return $lines->contains(static fn (ProviderFulfillmentItem $line): bool => ($line->snapshot['currency'] ?? CurrencyCode::provider()) !== $code);
     }
 
     /**

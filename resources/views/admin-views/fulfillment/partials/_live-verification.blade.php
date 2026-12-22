@@ -1,10 +1,10 @@
-{{-- Read-only live verification. Expects $card, $integrationMode, $verificationRuns, $latestVerification. --}}
+{{-- Read-only live verification. Expects $card, $page, $integrationMode, $verificationRuns, $latestVerification. --}}
 <div id="live-verification">
     <x-k.card :title="translate('live_verification')" class="mb-3">
         <p class="fs-12 text-muted">{{ translate('live_verification_help') }}</p>
         <div class="alert alert-{{ $integrationMode->canWrite() ? 'warning' : 'info' }} fs-12 py-2">{{ translate('integration_mode') }}: {{ translate($integrationMode->labelKey()) }}</div>
 
-        <form method="POST" action="{{ route('admin.fulfillment-providers.verification.run', $card['slug']) }}" class="row g-2 align-items-end mb-3">
+        <form method="POST" action="{{ $page->url('admin.fulfillment-providers.verification.run', [$card['slug']]) }}" class="row g-2 align-items-end mb-3">
             @csrf
             @if ($card['code'] === \App\Enums\Fulfillment\ProviderCode::TorodPoint)
                 <div class="col-md-8">
@@ -23,7 +23,7 @@
         @else
             <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
                 <strong class="fs-12">{{ translate('verification_latest_run') }} · {{ $latestVerification['started_at'] }}</strong>
-                <a class="fs-12" href="{{ route('admin.fulfillment-providers.verification.download', [$card['slug'], $latestVerification['run_id']]) }}">{{ translate('download_evidence') }}</a>
+                <a class="fs-12" href="{{ $page->url('admin.fulfillment-providers.verification.download', [$card['slug'], $latestVerification['run_id']]) }}">{{ translate('download_evidence') }}</a>
             </div>
             <div class="k-table-wrap mb-2">
                 <table class="k-table">
@@ -53,7 +53,7 @@
                 <div class="fs-12">
                     <span class="fw-semibold">{{ translate('verification_history') }}:</span>
                     @foreach ($verificationRuns as $run)
-                        <a class="me-3" href="{{ route('admin.fulfillment-providers.verification.download', [$card['slug'], $run['run_id']]) }}">{{ $run['started_at'] }} ({{ $run['summary']['pass'] ?? 0 }}/{{ $run['summary']['warn'] ?? 0 }}/{{ $run['summary']['fail'] ?? 0 }})</a>
+                        <a class="me-3" href="{{ $page->url('admin.fulfillment-providers.verification.download', [$card['slug'], $run['run_id']]) }}">{{ $run['started_at'] }} ({{ $run['summary']['pass'] ?? 0 }}/{{ $run['summary']['warn'] ?? 0 }}/{{ $run['summary']['fail'] ?? 0 }})</a>
                     @endforeach
                 </div>
             @endif

@@ -10,7 +10,9 @@ use App\Models\ProviderFulfillmentItem;
 use App\Models\ProviderProductMapping;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\Data\AssignmentResult;
+use App\Services\Fulfillment\Support\ProductsOfAnAccount;
 use App\Services\Fulfillment\Support\ProviderRouteSupport;
+use App\Services\Fulfillment\Support\RowsOfAnAccount;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +24,8 @@ use Illuminate\Support\Facades\DB;
  * audit row together:
  *
  *  - only an admin-owned physical product may belong to a provider;
- *  - a provider other than "default" needs an APPROVED mapping (every variant, when the product has variants);
+ *  - a provider other than "default" needs an APPROVED mapping (every variant, when the product has variants), made in the list of the
+ *    provider's account that serves the shop the product is sold in;
  *  - every change is recorded: who, from what, to what, why, and what stayed behind.
  *
  * THE CHANGE IS FOR WHAT COMES NEXT. Orders already placed do not move: the line of an order carries the provider it was placed with
@@ -39,8 +42,11 @@ use Illuminate\Support\Facades\DB;
  */
 class ProductProviderAssignmentService
 {
-    public function __construct(private readonly AuditLogger $audit, private readonly InventorySyncService $inventory)
-    {
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly InventorySyncService $inventory,
+        private readonly ProviderConnectionManager $connections,
+    ) {
     }
 
     public function assign(int $productId, ?string $provider, string $actorType, ?int $actorId, ?string $reason = null): AssignmentResult
@@ -250,13 +256,14 @@ class ProductProviderAssignmentService
     }
 
     /**
-     * Variant keys (or '' for the whole product) that have no approved mapping with this provider.
+     * Variant keys (or '' for the whole product) that have no approved mapping with this provider's account of the product's own shop.
      *
      * @return list<string>
      */
     private function variantsWithoutApprovedMapping(object $product, ProviderCode $provider): array
     {
-        $approved = ProviderProductMapping::where('provider', $provider->value)
+        $account = $this->connections->config($provider, ProductsOfAnAccount::marketOf($product));
+        $approved = RowsOfAnAccount::narrow(ProviderProductMapping::where('provider', $provider->value), $account->country)
             ->where('product_id', $product->id)
             ->where('status', MappingStatus::Approved->value)
             ->pluck('variant_key')

@@ -5,6 +5,7 @@ namespace App\Services\Fulfillment;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\FieldMapDetector;
+use App\Services\Fulfillment\Support\ProviderAccount;
 use App\Services\Fulfillment\Support\StoredFieldMap;
 
 /**
@@ -14,6 +15,9 @@ use App\Services\Fulfillment\Support\StoredFieldMap;
  * provider; changing any path (or the items path) silently un-verifies it, because the hash it was
  * verified under no longer matches. Capabilities that depend on a map stay switched off until it is
  * verified.
+ *
+ * A map belongs to the account whose responses it was read from, and is kept with that account's settings: two accounts of one carrier can
+ * be on two versions of its interface, and what was verified of one says nothing about the other.
  */
 class FieldMapStore
 {
@@ -21,6 +25,11 @@ class FieldMapStore
         private readonly ProviderConnectionManager $connections,
         private readonly FieldMapDetector $detector,
     ) {
+    }
+
+    public function forAccount(ProviderAccount $account): self
+    {
+        return new self(connections: $this->connections->forAccount($account), detector: $this->detector);
     }
 
     public function get(ProviderCode $provider, string $capability): StoredFieldMap
