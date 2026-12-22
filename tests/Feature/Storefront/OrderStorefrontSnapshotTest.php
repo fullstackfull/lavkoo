@@ -376,6 +376,12 @@ class OrderStorefrontSnapshotTest extends TestCase
             // added together. The value travels on to the view as the block's pseudo-order, which is how the block's figures and its caption
             // are read through one scope. Writes nothing and touches no column.
             'app/Services/Admin/Reports/TransectionReportPdfService.php',
+            // READS the rate off each SUMMED ROW, as half of the key a per-currency block of the vendor product-sale report's
+            // earning card is grouped by -- the fifth and last surface of owner-register decision §3.7, and the same key the two
+            // services above use, for the same reason: one currency recorded at two rates prints in two currencies, so the two are
+            // two blocks and are not added together. The rate goes into the GROUP BY of three `selectRaw` sums and comes back out on
+            // each row, then travels to the view as the block's pseudo-order. Writes nothing and touches no column.
+            'app/Services/Admin/Reports/WhatTheStoreEarnedInBlocks.php',
             // A SECOND WRITER, and the only one admitted on real orders: the backfill of orders placed before this column existed. It writes
             // the rate ONLY where the country and the currency are both still null, so it never overwrites a recorded rate and running it
             // twice stamps the same orders once; it REFUSES outright under `multi_currency` rather than stamping a currency an invoice could

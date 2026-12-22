@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Illuminate\Contracts\View\View as ViewResponse;
+use App\Services\Admin\Reports\WhatTheStoreEarnedInBlocks;
 
 class VendorProductSaleReportController extends Controller
 {
@@ -122,28 +123,28 @@ class VendorProductSaleReportController extends Controller
         $deliveryman = $deliveryman_query->count();
 
         //total store earning calculate start
+        // The four sums live in WhatTheStoreEarnedInBlocks, which totals each currency on its own under owner-register
+        // decision §3.7. These builders carry the date and seller filters and NO select: the sums belong in one place.
         $seller_earn_commission_query = Order::where(['seller_is' => 'seller', 'order_status' => 'delivered'])
-            ->selectRaw('(sum(order_amount) - sum(shipping_cost)) as earn_from_order, sum(admin_commission) as admin_commission')
             ->when($seller_id && $seller_id != 'all', function ($query) use ($seller_id) {
                 $query->where('seller_id', $seller_id);
             });
-        $seller_earn_commission = self::date_wise_common_filter($seller_earn_commission_query, $date_type, $from, $to)->first();
 
         $shipping_earn_query = Order::whereHas('deliveryMan', function ($query) {
                 $query->where('seller_id', '!=', '0');
             })
-            ->where(['order_status' => 'delivered'])
-            ->selectRaw('sum(shipping_cost) as shipping_earn');
-        $shipping_earn = self::date_wise_common_filter($shipping_earn_query, $date_type, $from, $to)->first();
+            ->where(['order_status' => 'delivered']);
 
         $refund_query = RefundTransaction::where(['payment_status' => 'paid', 'paid_by' => 'seller'])
-            ->selectRaw('sum(amount) as refund_amount')
             ->when($seller_id && $seller_id != 'all', function ($query) use ($seller_id) {
                 $query->where('payer_id', $seller_id);
             });
-        $refund = self::date_wise_common_filter($refund_query, $date_type, $from, $to)->first();
 
-        $total_store_earning = $seller_earn_commission->earn_from_order + $shipping_earn->shipping_earn - $seller_earn_commission->admin_commission - $refund->refund_amount;
+        $earningBlocks = app(WhatTheStoreEarnedInBlocks::class)->blocks(
+            sellerOrders: self::date_wise_common_filter($seller_earn_commission_query, $date_type, $from, $to),
+            courierOrders: self::date_wise_common_filter($shipping_earn_query, $date_type, $from, $to),
+            sellerRefunds: self::date_wise_common_filter($refund_query, $date_type, $from, $to),
+        );
         //total store earning end
 
         $chartDataOrderAmountLabel = array_values(collect(array_keys($chart_data['order_amount']))->map(function ($item) use ($request) {
@@ -154,7 +155,7 @@ class VendorProductSaleReportController extends Controller
         })->toArray());
 
         return view('admin-views.report.seller-product-sale', compact('sellers', 'total_product', 'deliveryman',
-            'delivered_order', 'total_store_earning', 'ongoing_order', 'canceled_order', 'chart_data', 'orders', 'seller_id', 'date_type', 'from', 'to', 'search', 'chartDataOrderAmountLabel'));
+            'delivered_order', 'earningBlocks', 'ongoing_order', 'canceled_order', 'chart_data', 'orders', 'seller_id', 'date_type', 'from', 'to', 'search', 'chartDataOrderAmountLabel'));
     }
 
     public function seller_report_chart_filter($request)
