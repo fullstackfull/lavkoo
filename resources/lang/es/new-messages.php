@@ -8116,4 +8116,8 @@ return [
 	'an_account_was_made_for_each_country' => 'Se creó una cuenta para cada país',
 	'country_of_the_wallet' => 'País del monedero',
 	'choose_the_country_whose_wallet_the_fund_goes_into' => 'Elija el país en cuyo monedero se añade el importe',
+	'it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off' => 'Consta como activa, pero ningún visitante puede acceder porque abrir una tienda desde esta página está desactivado.',
+	'no_visitor_can_reach_it_yet' => 'Ningún visitante puede acceder todavía.',
+	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'Los visitantes pueden verla, pero no vende nada hasta que se active.',
+	'our_other_stores' => 'Nuestras otras tiendas',
 ];

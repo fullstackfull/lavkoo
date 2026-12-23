@@ -508,6 +508,7 @@
     "An Amazon seller has one account here for each country (`h:484`)": "It says how many accounts an Amazon seller of several countries has here. The register asks it as a listing row for each marketplace; no numbered list asks it.",
     "The accounts of a country are switched over once they are proven (`e:28`, `e:48`, `e:377`, `e:438`, `j:426`)": "It carries out option 2 of E-01, which the owner chose, and says when a country's accounts may be used. Which country goes first stays the owner's; no numbered list asks how it is proven.",
     "Points are worth what the country's own rate says, in its own money (`e:49`, `e:119`, `j:427`)": "It says what a point is worth where a country has money of its own. Financial decision 1 answers it for the platform's money; no numbered list asks it for a country's own.",
-    "A country with money of its own gives no top-up bonus of the platform's": "It says that no bonus is given there. Whether a country gets one of its own stays the owner's; no numbered list asks it."
+    "A country with money of its own gives no top-up bonus of the platform's": "It says that no bonus is given there. Whether a country gets one of its own stays the owner's; no numbered list asks it.",
+    "One market is opened and stopped from the panel, and a stopped one says so on the website (`a:62`, `a:430`)": "It says how a market is opened and what its website shows while it is stopped. Which market opens first stays the owner's; no numbered list asks this."
   }
 }

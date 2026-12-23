@@ -113,7 +113,7 @@ class AdminStorefrontLifecycleScreenTest extends AdminStorefrontScreenTestCase
     public function test_a_prerequisite_the_page_does_not_know_is_shown_by_its_name_and_blocks_the_ready_step(): void
     {
         $html = view('admin-views.storefronts.partials._storefront-card', [
-            'storefront' => ['country' => 'KW', 'currency' => 'KWD', 'is_default' => false, 'status' => $this->lifecycle()->statusOf('KW'), 'unmet' => ['company']],
+            'storefront' => ['country' => 'KW', 'currency' => 'KWD', 'is_default' => false, 'is_reachable' => true, 'status' => $this->lifecycle()->statusOf('KW'), 'unmet' => ['company']],
             'modes' => StorefrontLifecycle::MODES,
             'canChangeTheLifecycle' => true,
             'canOpenTheLegalTexts' => true,

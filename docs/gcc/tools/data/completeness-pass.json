@@ -6,7 +6,7 @@
   {
    "row": "a:62",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: openmarket."
+   "outcome": "Built, waiting for a CI run: openmarket."
   },
   {
    "row": "a:211",
@@ -31,7 +31,7 @@
   {
    "row": "a:430",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: openmarket."
+   "outcome": "Built, waiting for a CI run: openmarket."
   },
   {
    "row": "a:431",

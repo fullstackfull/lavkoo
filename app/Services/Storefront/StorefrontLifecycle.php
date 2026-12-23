@@ -316,6 +316,8 @@ final class StorefrontLifecycle
             context: ['from' => $from, 'to' => $state, 'mode' => $mode, 'reason' => $record['reason'], 'by' => $record['changed_by'], 'reference' => $record['reference']],
         );
 
+        app(MarketsAnOperatorHasOpened::class)->forget();
+
         $this->tellThisMarketItsMaintenanceBeganOrEnded(code: $code, wasInMaintenance: $wasInMaintenance, isInMaintenance: $mode === self::MAINTENANCE);
 
         return $record;

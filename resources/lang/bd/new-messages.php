@@ -851,4 +851,8 @@ return [
 	'an_account_was_made_for_each_country' => 'প্রতিটি দেশের জন্য একটি অ্যাকাউন্ট তৈরি হয়েছে',
 	'country_of_the_wallet' => 'ওয়ালেটের দেশ',
 	'choose_the_country_whose_wallet_the_fund_goes_into' => 'যে দেশের ওয়ালেটে অর্থ যোগ হবে তা বেছে নিন',
+	'it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off' => 'রেকর্ডে এটি সক্রিয়, কিন্তু কোনো দর্শক এখানে পৌঁছাতে পারে না কারণ এই পৃষ্ঠা থেকে দোকান খোলা বন্ধ আছে।',
+	'no_visitor_can_reach_it_yet' => 'এখনও কোনো দর্শক এখানে পৌঁছাতে পারে না।',
+	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'দর্শকরা এটি দেখতে পারে, কিন্তু সক্রিয় না হওয়া পর্যন্ত এটি কিছু বিক্রি করে না।',
+	'our_other_stores' => 'আমাদের অন্যান্য দোকান',
 ];

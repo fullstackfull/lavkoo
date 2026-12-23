@@ -78,6 +78,18 @@ final class StorefrontResolver
     }
 
     /**
+     * Every storefront the configuration describes, each with whether it is open: by the configuration, or by an operator. For a report that has to name
+     * the storefronts nobody can reach as well, and that must answer while storefronts are off, or while one entry is broken and {@see fromConfig()}
+     * would refuse them all. Nothing here says a storefront may be served: that is {@see servesStorefront()}.
+     *
+     * @return array<array-key, mixed> the entries as `gcc.storefronts.countries` writes them
+     */
+    public static function configuredStorefronts(): array
+    {
+        return self::alsoTheMarketsAnOperatorOpened(countries: (array) config('gcc.storefronts.countries'), enabled: (bool) config('gcc.storefronts.enabled'));
+    }
+
+    /**
      * The configured markets, plus any an operator has taken to ACTIVE through the lifecycle (A1-18).
      *
      * Closing a market has always been an operator's to do -- `gcc:storefront:state ... pause` and the admin screen, in the database,
@@ -229,8 +241,8 @@ final class StorefrontResolver
     }
 
     /**
-     * Whether the configuration serves this storefront at all: it is configured and switched on. A storefront it does not
-     * serve cannot be reached by anybody, whatever its lifecycle record says, so nothing invites a visit to it.
+     * Whether this storefront is served at all: it is configured, and open by the configuration or by an operator. A storefront that is not
+     * served cannot be reached by anybody, whatever its lifecycle record says, so nothing invites a visit to it.
      */
     public function servesStorefront(string $countryCode): bool
     {

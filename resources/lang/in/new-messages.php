@@ -690,4 +690,8 @@ return [
 	'an_account_was_made_for_each_country' => 'हर देश के लिए एक खाता बनाया गया',
 	'country_of_the_wallet' => 'वॉलेट का देश',
 	'choose_the_country_whose_wallet_the_fund_goes_into' => 'वह देश चुनें जिसके वॉलेट में राशि जोड़ी जाएगी',
+	'it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off' => 'रिकॉर्ड में यह सक्रिय है, लेकिन कोई विज़िटर इस तक नहीं पहुँच सकता क्योंकि इस पृष्ठ से स्टोर खोलना बंद है।',
+	'no_visitor_can_reach_it_yet' => 'अभी कोई विज़िटर इस तक नहीं पहुँच सकता।',
+	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'विज़िटर इसे देख सकते हैं, लेकिन सक्रिय होने तक यह कुछ नहीं बेचता।',
+	'our_other_stores' => 'हमारे अन्य स्टोर',
 ];

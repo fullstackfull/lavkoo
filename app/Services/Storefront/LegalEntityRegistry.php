@@ -187,7 +187,7 @@ final class LegalEntityRegistry
         $default = StorefrontResolver::fromConfig()->defaultCountry();
         $rows = [];
 
-        foreach ((array) config('gcc.storefronts.countries') as $country => $storefront) {
+        foreach (StorefrontResolver::configuredStorefronts() as $country => $storefront) {
             $entity = $entities->get(StorefrontCountry::of((string) $country));
 
             $rows[] = [

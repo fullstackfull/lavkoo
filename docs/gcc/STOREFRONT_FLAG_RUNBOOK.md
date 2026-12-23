@@ -120,6 +120,23 @@ That file stands outside `database/migrations`, so no release runs it. If a list
 
 Rolling the products migration back drops an index of that name if one exists.
 
+## Opening one market
+
+A market is opened from the panel once `GCC_LIFECYCLE_OPENS_A_MARKET` is on; it ships off, and until then the configuration alone says which
+markets can be reached. Turning it on opens nothing by itself, except a market whose record already says active: read
+`php artisan gcc:storefront:state <CC> status` for each of the five first. Then, for the one market:
+
+1. Admin panel, Storefronts: its card lists what it still needs. Its legal texts, their review and the decision about its tax are recorded there
+   or with their own commands; none of them is written by this step.
+2. Mark it ready, with a reason.
+3. Activate it, with a reason and where the approval is written down. Visitors and the apps reach it from the next request, and queue workers
+   from their next job. No other market changes.
+4. Run `php artisan channels:inventory:ensure-market-locations`, which names the markets that need a stock location, and with `--apply` makes them.
+
+To close it, pause it from the same card. Browse only shows it and sells nothing. Maintenance answers its pages with the maintenance message and
+a way to the other stores, and serves earlier orders, refunds, payments and help. Redirect sends its visitors to the default store. Resuming
+opens it again. With the switch off, a card that says active also says that no visitor can reach the market.
+
 ## Switching a country off
 
 **Set the country inactive** (`gcc.storefronts.countries.<CC>.active` false). Every storefront stays narrowed: the Saudi storefront still

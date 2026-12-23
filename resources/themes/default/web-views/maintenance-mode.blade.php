@@ -25,6 +25,10 @@
                     <h2 class="title">{{ translate('we_are_working_on_something_special') }} !</h2>
                 @endif
 
+                @if(!empty($until))
+                    <p class="info">{{ translate('the_stop_is_expected_to_end') }}: <span dir="ltr">{{ $until }} UTC</span></p>
+                @endif
+
                 @if($maintenanceMessages['message_body'])
                     <p class="info">{{ $maintenanceMessages['message_body'] }}</p>
                 @else
@@ -34,6 +38,19 @@
                     </p>
                 @endif
             </div>
+            {{-- Only where one storefront of several is stopped. Choosing is a form, as in the top bar: it changes what the site serves. --}}
+            @if(!empty($openStorefronts))
+                <div class="text-center mt-4">
+                    <p class="info">{{ translate('our_other_stores') }}</p>
+                    @foreach($openStorefronts as $storefront)
+                        <form action="{{ route('storefront.choose') }}" method="post" class="d-inline-block m-1">
+                            @csrf
+                            <input type="hidden" name="storefront" value="{{ $storefront['country'] }}">
+                            <button type="submit" class="btn btn-outline-primary">{{ $storefront['name'] }}</button>
+                        </form>
+                    @endforeach
+                </div>
+            @endif
             <div class="text-center my-5">
 
                 @if($maintenanceMessages['business_number'] == 1 && $maintenanceMessages['business_email'] == 1)

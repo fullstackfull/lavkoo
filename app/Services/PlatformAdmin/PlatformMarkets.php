@@ -3,11 +3,12 @@
 namespace App\Services\PlatformAdmin;
 
 use App\Models\PlatformAdminGrant;
+use App\Services\Storefront\StorefrontResolver;
 
 /**
  * The markets the platform admin API reports on: every country of the storefront configuration, in the order the configuration lists
- * them, whether its storefront is open or not. Read from the configuration directly, so a market is reported even while storefronts are
- * switched off and the storefront resolver would serve the default one.
+ * them, whether its storefront is open or not. A market is reported even while storefronts are switched off and the storefront resolver would
+ * serve the default one.
  */
 final class PlatformMarkets
 {
@@ -18,7 +19,7 @@ final class PlatformMarkets
     {
         $markets = [];
 
-        foreach ((array) config('gcc.storefronts.countries', []) as $code => $entry) {
+        foreach (StorefrontResolver::configuredStorefronts() as $code => $entry) {
             $code = strtoupper(trim((string) $code));
 
             if (preg_match('/^[A-Z]{2}$/', $code) !== 1 || !is_array($entry)) {

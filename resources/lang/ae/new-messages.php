@@ -18883,4 +18883,8 @@ return [
 	'an_account_was_made_for_each_country' => 'أُنشئ حساب لكل دولة',
 	'country_of_the_wallet' => 'بلد المحفظة',
 	'choose_the_country_whose_wallet_the_fund_goes_into' => 'اختر البلد الذي يُضاف المبلغ إلى محفظته',
+	'it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off' => 'حالته المسجّلة نشط، ولا يصل إليه أي زائر لأن فتح متجر من هذه الصفحة غير مفعّل.',
+	'no_visitor_can_reach_it_yet' => 'لا يصل إليه أي زائر بعد.',
+	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'يستطيع الزوار تصفحه، ولا يبيع شيئًا حتى يُفعَّل.',
+	'our_other_stores' => 'متاجرنا الأخرى',
 ];
