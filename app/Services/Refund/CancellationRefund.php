@@ -8,6 +8,7 @@ use App\Services\AuditLogger;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\WalletPosting;
 use App\Services\Fulfillment\OrderEligibility;
+use App\Services\OperationalCosts\Support\Money;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\LedgerOrigin;
@@ -33,7 +34,8 @@ use Illuminate\Support\Facades\DB;
  *     must be paid once, under every setting: the ledger row is what says it has been. This used to pay twice. An order paid back is no
  *     longer reopened ({@see \App\Services\Fulfillment\FulfillmentOrderGuard}), and one that was before that rule is still paid once.
  *  3. The AMOUNT, from the order read again after the claim, so that a due paid, a return given or a refund the desk made in the meantime
- *     is in it. The desk holds the same row before it pays: {@see MarkingARefundRequestPaid}.
+ *     is in it. The desk holds the same row before it pays: {@see MarkingARefundRequestPaid}. While {@see RefundPayout} is on it is what
+ *     the order's payments still hold, each given back as it was paid, and that is written down with the credit.
  *  4. The CREDIT and its LINE. A credit the wallet refuses does not undo the cancellation, because the goods are not going out either way.
  *     It is said instead: in the answer the person gets, and in a line that names what is owed.
  *
@@ -60,6 +62,7 @@ final class CancellationRefund
         private readonly RefundClaims $claims,
         private readonly WhatACancellationGaveBack $alreadyGivenBack,
         private readonly RefundPayout $payout,
+        private readonly HowAReturnReachesTheWallet $wallet,
         private readonly SensitiveAdminAction $sensitive,
         private readonly AuditLogger $audit,
     ) {
@@ -88,9 +91,13 @@ final class CancellationRefund
                     return new CancellationRefundOutcome(claimed: false);
                 }
 
-                return $status === self::CANCELED
-                    ? $this->payBack(canceled: $order->fresh(), statusBefore: $order['order_status'], channel: $channel, by: $by, courierId: $courierId)
-                    : new CancellationRefundOutcome(claimed: true);
+                if ($status !== self::CANCELED) {
+                    return new CancellationRefundOutcome(claimed: true);
+                }
+
+                $this->payout->hold($order['id']);
+
+                return $this->payBack(canceled: $order->fresh(), statusBefore: $order['order_status'], channel: $channel, by: $by, courierId: $courierId);
             },
         ));
     }
@@ -152,7 +159,8 @@ final class CancellationRefund
     /** Pays what the order this request has just cancelled owes its customer. It is read again since the claim, so no older copy decides. */
     private function payBack(Order $canceled, string $statusBefore, string $channel, ?LedgerActor $by, ?int $courierId): CancellationRefundOutcome
     {
-        $credit = $this->creditOwedOn($canceled);
+        $payout = $this->shareOfTheOriginalPayments($canceled);
+        $credit = $this->creditOwedOn(order: $canceled, payout: $payout);
 
         if ($credit === null) {
             return new CancellationRefundOutcome(claimed: true);
@@ -163,6 +171,10 @@ final class CancellationRefund
             posting: $credit,
             origin: LedgerOrigin::order(id: $canceled['id'], by: $by),
         ) !== false;
+
+        if ($paid && $payout !== null) {
+            $this->payout->record(what: GivenBack::onCancellation($canceled['id']), order: $canceled, payout: $payout);
+        }
 
         $this->record(order: $canceled, statusBefore: $statusBefore, credit: $credit, paid: $paid, channel: $channel, courierId: $courierId);
 
@@ -180,20 +192,22 @@ final class CancellationRefund
      */
     public function wouldPayBack(array|ArrayAccess $order): bool
     {
-        return $this->storedAmountOwedOn($order) > 0.0;
+        return $this->storedAmountOwedOn(order: $order, payout: $this->shareOfTheOriginalPayments($order)) > 0.0;
     }
 
     /**
-     * What it would pay back, in the money the order is printed in: a share of the original payment where the payout decides it, or what is
+     * What it would pay back, in the money the order is printed in: what the payments still hold where they are of that money, or what is
      * stored as the money in force prints it. Call it within the order's currency.
      *
      * @param array<string, mixed>|ArrayAccess<string, mixed> $order
      */
     public function worthInTheMoneyInForce(array|ArrayAccess $order): float
     {
-        $stored = $this->storedAmountOwedOn($order);
+        $payout = $this->shareOfTheOriginalPayments($order);
 
-        return $this->shareOfTheOriginalPayment(order: $order, stored: $stored) ?? (float) usdToDefaultCurrency(amount: $stored);
+        return strcasecmp((string) ($payout['currency'] ?? ''), (string) getCurrencyCode()) === 0
+            ? (float) $payout['amount']
+            : (float) usdToDefaultCurrency(amount: $this->storedAmountOwedOn(order: $order, payout: $payout));
     }
 
     /**
@@ -201,59 +215,63 @@ final class CancellationRefund
      * nothing any more, or where an earlier cancellation has paid it back.
      *
      * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     * @param array{currency: ?string, amount: ?string, parts: list<array{payment: HeldPayment, stored: Money, amount: Money, throughTheGateway: bool}>}|null $payout
      */
-    private function storedAmountOwedOn(array|ArrayAccess $order): float
+    private function storedAmountOwedOn(array|ArrayAccess $order, ?array $payout): float
     {
-        $stored = WhenACancellationRefundsTheWallet::storedAmountFor($order);
+        $stored = $payout === null
+            ? WhenACancellationRefundsTheWallet::storedAmountFor($order)
+            : Money::sum(array_column($payout['parts'], 'stored'))->toFloat();
 
         return $stored <= 0.0 || $this->alreadyGivenBack->forOrder($order) !== null ? 0.0 : $stored;
     }
 
-    /** The credit this cancellation owes the wallet, or null when it owes nothing. */
-    private function creditOwedOn(Order $order): ?WalletPosting
+    /**
+     * The credit this cancellation owes the wallet, or null when it owes nothing.
+     *
+     * @param array{currency: ?string, amount: ?string, parts: list<array{payment: HeldPayment, stored: Money, amount: Money, throughTheGateway: bool}>}|null $payout
+     */
+    private function creditOwedOn(Order $order, ?array $payout): ?WalletPosting
     {
-        $stored = $this->storedAmountOwedOn($order);
+        $stored = $this->storedAmountOwedOn(order: $order, payout: $payout);
 
-        return $stored > 0.0 ? $this->creditOf(order: $order, stored: $stored) : null;
+        return $stored <= 0.0 ? null : $this->wallet->posting(
+            payout: $payout,
+            order: $order,
+            stored: $stored,
+            asToday: fn (float $storedFigure): WalletPosting => $this->whatTheStoredAmountIsWorth(order: $order, stored: $storedFigure),
+        );
     }
 
     /**
-     * What the stored amount is worth to the wallet.
+     * What the payments of the order still hold of what the CUSTOMER ACTUALLY PAID, or null when that is not the payout's to decide (D1-10,
+     * criterion 4): while either of its two switches is off, which is how it ships, and for an order it has no payment to work from.
      *
-     * Exactly itself, for every order a checkout took: that is the figure that was taken. Two others are answered first. While both of the
-     * payout's switches are on it decides what the original payment is worth, and it subtracts the desk's refunds itself, so it is handed
-     * the amount that is left and answers what is left of the payment. And a counter sale is worth what its till debited for it, which is
-     * the figure cancelling one has always credited and is the till's to say ({@see HowATillCountsASale::takenFromTheWalletFor()}).
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     * @return array{currency: ?string, amount: ?string, parts: list<array{payment: HeldPayment, stored: Money, amount: Money, throughTheGateway: bool}>}|null
      */
-    private function creditOf(Order $order, float $stored): ?WalletPosting
+    private function shareOfTheOriginalPayments(array|ArrayAccess $order): ?array
     {
-        $reference = WhenACancellationRefundsTheWallet::referenceFor($order);
-        $share = $this->shareOfTheOriginalPayment(order: $order, stored: $stored);
+        return !WhenACancellationRefundsTheWallet::pays($order) ? null : $this->payout->onCancellation(
+            order: $order,
+            onlyTheWallets: WhenACancellationRefundsTheWallet::givesBackOnlyWhatTheWalletPaid(),
+            storedToday: static fn (): float => WhenACancellationRefundsTheWallet::storedAmountFor($order),
+        );
+    }
 
-        if ($share !== null) {
-            return $share > 0.0 ? WalletPosting::of(transactionType: WalletPosting::ORDER_REFUND, amount: $share, reference: $reference) : null;
-        }
-
+    /**
+     * What a stored amount is worth to the wallet where no payment says otherwise.
+     *
+     * Exactly itself, for every order a checkout took: that is the figure that was taken. A counter sale is worth what its till debited for it,
+     * which is the figure cancelling one has always credited and is the till's to say ({@see HowATillCountsASale::takenFromTheWalletFor()}).
+     */
+    private function whatTheStoredAmountIsWorth(Order $order, float $stored): WalletPosting
+    {
         $taken = WhenACancellationRefundsTheWallet::isACounterSaleFromTheWallet($order)
             ? HowATillCountsASale::takenFromTheWalletFor(stored: $stored)
             : $stored;
 
-        return WalletPosting::givingBackWhatWasTaken(amount: $taken, reference: $reference);
-    }
-
-    /**
-     * That amount as a share of what the customer ACTUALLY PAID, in the platform's own currency, or null when that is not the payout's to
-     * decide (D1-10, criterion 4): while either of its two switches is off, which is how it ships, for an order it has no payment to work
-     * from, and for a payment in a currency the one wallet balance cannot hold.
-     *
-     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
-     */
-    private function shareOfTheOriginalPayment(array|ArrayAccess $order, float $stored): ?float
-    {
-        $statement = $this->payout->forRefund(order: $order, refund: ['amount' => $stored, 'order_id' => $order['id']]);
-        $credit = $statement === null ? null : $this->payout->walletCredit($statement);
-
-        return $credit === null ? null : (float) $credit;
+        return WalletPosting::givingBackWhatWasTaken(amount: $taken, reference: WhenACancellationRefundsTheWallet::referenceFor($order));
     }
 
     /**

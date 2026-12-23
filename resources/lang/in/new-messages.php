@@ -609,4 +609,8 @@ return [
 	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'पैसा ग्राहक को वापस नहीं किया गया और इसे मैन्युअल रूप से लौटाना होगा',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'इस ऑर्डर का भुगतान रद्द किए जाने पर ग्राहक को लौटा दिया गया था, इसलिए इसे दोबारा नहीं खोला जा सकता',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'इस ऑर्डर का भुगतान रद्द किए जाने पर ग्राहक को लौटा दिया गया था, इसलिए इसे दोबारा वापस नहीं किया जा सकता',
+	'this_refund_is_more_than_the_gateway_can_send_back' => 'यह रिफंड उससे अधिक है जितना गेटवे वापस भेज सकता है',
+	'the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash' => 'बाकी राशि वॉलेट से चुकाई गई थी, इसलिए वॉलेट या नकद चुनें',
+	'the_gateway_has_sent_back_money_that_no_refund_was_recorded_for' => 'गेटवे ने ऐसी राशि वापस भेजी है जिसके लिए कोई रिफंड दर्ज नहीं हुआ',
+	'record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit' => 'पहले दर्ज करें कि राशि किसलिए भेजी गई थी: डिजिटल भुगतान के रूप में, या ऑर्डर संपादन की वापसी के लिए मैन्युअल रूप में',
 ];

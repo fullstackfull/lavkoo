@@ -18813,4 +18813,8 @@ return [
 	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى',
+	'this_refund_is_more_than_the_gateway_can_send_back' => 'هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته',
+	'the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash' => 'دُفع الباقي من المحفظة، فاختر المحفظة أو النقد',
+	'the_gateway_has_sent_back_money_that_no_refund_was_recorded_for' => 'أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد',
+	'record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit' => 'سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب',
 ];

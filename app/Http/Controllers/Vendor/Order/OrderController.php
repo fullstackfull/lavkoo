@@ -67,8 +67,8 @@ use App\Services\Marketplace\SellerOrderBreakdownService;
 use App\Services\Marketplace\SellerOrderTimelineService;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Customer\CustomerWalletWriter;
-use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Refund\CancellationRefund;
+use App\Services\Refund\WhatAnEditGivesBack;
 use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
@@ -104,6 +104,7 @@ class OrderController extends BaseController
         private readonly DigitalProductFileService                  $digitalFiles,
         private readonly ReferralRewardService                      $referralRewards,
         private readonly CancellationRefund                         $cancellationRefund,
+        private readonly WhatAnEditGivesBack                        $editReturn,
     )
     {
     }
@@ -264,6 +265,9 @@ class OrderController extends BaseController
                 return redirect()->back();
             }
 
+            // D1-10: taken out of what the order's payments still hold. See the admin handler.
+            $payout = $this->editReturn->take(order: $order, stored: $returnAmount, by: $validated['order_return_payment_method']);
+
             if ($validated['order_return_payment_method'] == "wallet") {
                 // The customer is the one the ORDER names, as the admin handler has always read it. This screen read
                 // `Helpers::getCustomerInformation($request)` instead, which answers the signed-in CUSTOMER of the request — a seller's
@@ -279,15 +283,10 @@ class OrderController extends BaseController
                 $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
                 $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $returnAmount]);
 
-                $walletCredit = CustomerWalletWriter::write(
+                $posting = $this->editReturn->posting(payout: $payout, order: $order, stored: $returnAmount);
+                $walletCredit = $posting === null ? null : CustomerWalletWriter::write(
                     customerId: $order['customer_id'],
-                    posting: HowAStoredFigureReachesTheWallet::posting(
-                        path: HowAStoredFigureReachesTheWallet::ORDER_EDIT_RETURN,
-                        transactionType: 'return_order_amount_by_admin',
-                        storedFigure: (float) $returnAmount,
-                        reference: 'add_wallet_amount',
-                        paymentData: ['payment_method' => 'wallet'],
-                    ),
+                    posting: $posting,
                     origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller),
                 );
                 if ($walletCredit === false) {

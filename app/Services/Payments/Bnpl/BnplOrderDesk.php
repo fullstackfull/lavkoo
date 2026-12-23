@@ -341,15 +341,17 @@ final class BnplOrderDesk
     }
 
     /**
-     * What a part of the order is worth of the money the promise was made in, or null where that cannot be told.
+     * What a part of the order is worth of the money the promise was made in, or null where that cannot be told. Where another payment paid some of
+     * the order as well, it is what comes out of the promise.
      *
      * @param RefundRequest|array{amount: float|int|string, order_id: int} $part
      */
     private function shareInTheMoneyOfThePromise(BnplPaidOrder $paid, RefundRequest|array $part): ?string
     {
-        $share = $this->payout->shareOfTheOriginalPayment(order: $paid->order, refund: $part);
+        $payout = $this->payout->shareOfTheOriginalPayment(order: $paid->order, refund: $part);
+        $share = $payout === null ? null : $this->payout->outOf(paymentId: (string) $paid->promise->payment_request_id, payout: $payout);
 
-        return $share !== null && strcasecmp($share['currency'], (string) $paid->promise->authorised_currency) === 0 ? $share['amount'] : null;
+        return $share !== null && strcasecmp((string) $share['currency'], (string) $paid->promise->authorised_currency) === 0 ? $share['amount'] : null;
     }
 
     /** @param Closure(BnplProvider): BnplOperationResult $question */

@@ -866,6 +866,14 @@
             "scope": "derived",
             "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
+        "order_payment_returns": {
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
+        },
+        "order_payment_shares": {
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
+        },
         "order_status_histories": {
             "scope": "derived",
             "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"

@@ -86,6 +86,10 @@ class RefundPayoutTest extends TestCase
         Schema::create('refund_transactions', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('order_id')->nullable();
+            // `2022_02_15_121410_create_refund_transactions_table` and `2022_03_01_121420_add_refund_id_to_refund_transactions_table`: which
+            // refund a payout was, and whether it went back through the gateway.
+            $table->string('payment_method')->nullable();
+            $table->unsignedBigInteger('refund_id')->nullable();
             $table->decimal('amount', 16, 2)->default(0);
             $table->timestamps();
         });

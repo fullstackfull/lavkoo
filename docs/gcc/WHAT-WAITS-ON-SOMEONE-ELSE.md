@@ -11,23 +11,23 @@ move first. These are CRITERIA, not requirements: one requirement can hold sever
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
-7 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `d:238`, `e:28`, `e:48`, `e:49`, `e:438`, `j:426`, `k:318`. Each says so in
+6 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `e:28`, `e:48`, `e:49`, `e:438`, `j:426`, `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
 **153 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 46 |
+| a CI run reading a test already written | 48 |
 | the source of an add-on this repository does not hold | 3 |
 | production data, or a schema only the deployed install has | 22 |
-| a decision that is the owner's | 49 |
+| a decision that is the owner's | 48 |
 | a human reviewer (legal, accounting, translation) | 13 |
 | a device, an app store or a signed build | 6 |
 | a staging or pilot environment | 5 |
 | a set of open pull requests that no longer exists | 0 |
 | one of the two app repositories | 0 |
-| a switch that ships off, or a migration not run | 9 |
+| a switch that ships off, or a migration not run | 8 |
 | nothing of the kinds above | 0 |
 | **total** | **153** |
 
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:383` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 46
+## a CI run reading a test already written — 48
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
@@ -76,6 +76,8 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:144` — The unit of the stored amounts is explicit and equals the order currency
 - `axis-d-orders-checkout-and-payments.md:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default
 - `axis-d-orders-checkout-and-payments.md:146` — KWD, BHD and OMR amounts keep three decimals through order, wallet and commission -- the **commission** half is now done and the **order** and ...
+- `axis-d-orders-checkout-and-payments.md:238` — The refund flow uses it, so that a refund is not re-converted at the refund-time rate
+- `axis-d-orders-checkout-and-payments.md:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
 - `axis-d-orders-checkout-and-payments.md:553` — An attempt keeps its account after the account is edited or disabled; verification, settlement and refund use that account
 - `axis-d-orders-checkout-and-payments.md:614` — Amounts are stored and compared in each currency's minor unit
 - `axis-d-orders-checkout-and-payments.md:812` — Amounts and fixed decimals follow the storefront's currency through the whole payment
@@ -142,13 +144,12 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 49
+## a decision that is the owner's — 48
 
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
 - `axis-a-six-country-base-and-customer-identity.md:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storefront and carry an unsubscribe link
 - `axis-a-six-country-base-and-customer-identity.md:780` — A seller's customer search returns only customers they may serve
 - `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
-- `axis-d-orders-checkout-and-payments.md:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
 - `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
 - `axis-d-orders-checkout-and-payments.md:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment
 - `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
@@ -227,11 +228,10 @@ its date.
 - `axis-m-security-tests-and-deployment.md:860` — Migrations are rehearsed on a structure-only snapshot of the real Saudi schema and fail closed when it differs
 - `axis-m-security-tests-and-deployment.md:927` — The existing database stays compatible: new code runs against the pilot server's real schema
 
-## a switch that ships off, or a migration not run — 9
+## a switch that ships off, or a migration not run — 8
 
 - `axis-a-six-country-base-and-customer-identity.md:62` — An operator opens or closes one market without editing code and without touching the others -- **closing** is met outright: `gcc:storefront:state ...
 - `axis-a-six-country-base-and-customer-identity.md:430` — An operator can switch each market on and off separately (PR 111 (gcc/p1-storefront-lifecycle, 7e19d284) keeps a state for each storefront in ...
-- `axis-d-orders-checkout-and-payments.md:238` — The refund flow uses it, so that a refund is not re-converted at the refund-time rate
 - `axis-d-orders-checkout-and-payments.md:637` — Paymob: a return is accepted only after the provider confirms it and amount, currency and reference match the stored payment
 - `axis-e-wallets-loyalty-and-financial-records.md:415` — A ledger chain and a settlement are keyed by seller, legal entity and currency
 - `axis-h-shipping-and-integrations.md:751` — The store's categories map to each channel's categories per

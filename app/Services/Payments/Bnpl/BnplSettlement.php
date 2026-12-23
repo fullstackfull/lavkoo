@@ -9,6 +9,7 @@ use App\Models\BnplAttemptOperation;
 use App\Models\BnplPaymentAttempt;
 use App\Services\AuditLogger;
 use App\Services\Staff\SensitiveAdminAction;
+use App\Services\Storefront\RefundPayout;
 use Brick\Math\BigDecimal;
 use Closure;
 use Illuminate\Database\QueryException;
@@ -45,7 +46,8 @@ use Illuminate\Support\Facades\Log;
  * **The invariants, enforced here and asserted after every operation by the tests:**
  *
  *   captured + asked for <= authorised   a capture may not take more than was promised, in parts, at once or together
- *   refunded + asked for <= captured     only money that actually arrived can be sent back
+ *   refunded + asked for <= captured     only money that actually arrived can be sent back, and while refunds follow the payments they are
+ *                                        of ({@see RefundPayout}) only what has not been given back of it by any other way
  *   a cancel gives up what has not been taken, at most once, and nothing is taken after it. A capture that has no
  *   answer yet may already have taken the money, so it stops a cancel; a cancel that has no answer yet may already
  *   have given the promise up, so it stops a capture and a second cancel. Whichever was asked first is settled
@@ -86,6 +88,7 @@ final class BnplSettlement
     public function __construct(
         private readonly BnplMode $mode,
         private readonly BnplFigure $figure,
+        private readonly RefundPayout $payout,
         private readonly SensitiveAdminAction $sensitive,
         private readonly AuditLogger $audit,
     ) {
@@ -215,10 +218,19 @@ final class BnplSettlement
             reason: $reason,
             requestedBy: $requestedBy,
             requestedByType: $requestedByType,
-            refusal: static fn (BnplPaymentAttempt $fresh): ?string => match (true) {
-                !BigDecimal::of((string) $fresh->getRawOriginal('captured_amount'))->isPositive() => BnplOperationResult::NOTHING_CAPTURED_TO_REFUND,
-                BigDecimal::of($amount)->isGreaterThan($fresh->refundableRemainder()) => BnplOperationResult::MORE_THAN_CAPTURED,
-                default => null,
+            refusal: function (BnplPaymentAttempt $fresh) use ($amount): ?string {
+                // First, because it may wait for whoever gives money of the same payment back, and nothing may be read before that is over.
+                $leftOfThePayment = $this->payout->leftToSendOf(
+                    paymentId: (string) $fresh->payment_request_id,
+                    currency: (string) ($fresh->authorised_currency ?? $fresh->requested_currency),
+                );
+
+                return match (true) {
+                    !BigDecimal::of((string) $fresh->getRawOriginal('captured_amount'))->isPositive() => BnplOperationResult::NOTHING_CAPTURED_TO_REFUND,
+                    BigDecimal::of($amount)->isGreaterThan($fresh->refundableRemainder()),
+                    $leftOfThePayment !== null && $leftOfThePayment->compareTo($amount) < 0 => BnplOperationResult::MORE_THAN_CAPTURED,
+                    default => null,
+                };
             },
             ask: static fn (BnplAttemptOperation $asked): BnplProviderOutcome => $provider->refund(
                 (string) $attempt->provider_reference,

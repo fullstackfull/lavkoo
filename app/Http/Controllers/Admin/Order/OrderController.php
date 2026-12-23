@@ -83,9 +83,9 @@ use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Contracts\Repositories\OrderExpectedDeliveryHistoryRepositoryInterface;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Customer\CustomerWalletWriter;
-use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\CancellationRefundOutcome;
+use App\Services\Refund\WhatAnEditGivesBack;
 use App\Services\Payments\DeliveryMoneyFacts;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
@@ -128,6 +128,7 @@ class OrderController extends BaseController
         private readonly DigitalProductFileService                       $digitalFiles,
         private readonly StaffCustomerPickers                            $customerPickers,
         private readonly CancellationRefund                              $cancellationRefund,
+        private readonly WhatAnEditGivesBack                             $editReturn,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -309,6 +310,9 @@ class OrderController extends BaseController
                 return redirect()->back();
             }
 
+            // D1-10: the money was paid at the checkout, so its return is a refund: it comes out of what the order's payments still hold.
+            $payout = $this->editReturn->take(order: $order, stored: $returnAmount, by: $validated['order_return_payment_method']);
+
             if ($validated['order_return_payment_method'] == "wallet" && $order['is_guest'] != 1) {
                 if (getWebConfig(name: 'wallet_status') != 1) {
                     // The amount was claimed above, inside this transaction. Leaving it open kept the order's row locked, and everything the
@@ -317,15 +321,10 @@ class OrderController extends BaseController
                     ToastMagic::error(translate('Amount_returned_currently_not_possible_to_wallet'));
                     return redirect()->back();
                 }
-                $walletCredit = CustomerWalletWriter::write(
+                $posting = $this->editReturn->posting(payout: $payout, order: $order, stored: $returnAmount);
+                $walletCredit = $posting === null ? null : CustomerWalletWriter::write(
                     customerId: $order['customer_id'],
-                    posting: HowAStoredFigureReachesTheWallet::posting(
-                        path: HowAStoredFigureReachesTheWallet::ORDER_EDIT_RETURN,
-                        transactionType: 'return_order_amount_by_admin',
-                        storedFigure: (float) $returnAmount,
-                        reference: 'add_wallet_amount',
-                        paymentData: ['payment_method' => 'wallet'],
-                    ),
+                    posting: $posting,
                     origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Admin),
                 );
                 if ($walletCredit === false) {

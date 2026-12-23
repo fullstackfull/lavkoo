@@ -2663,3 +2663,38 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
 **What stays open.** Both settings are switched off. The rider's own app is not in the three repositories: until it names a currency, a request it sends means the platform's own money. Changing the platform's default currency later changes which currency the old wallet row is read as, and no tool converts it.
 
 **Proof.** `ARidersMoneyIsKeptInEachCurrencyTest`, `ARidersOneWalletIsWhatItWasTest`, `ARidersDinarsConcurrencyTest`, `ARidersMoneyInEachCurrencyMigrationTest`, `StaffMoneyActionsTest` and, in the seller app, `a_riders_money_in_each_currency_test.dart`.
+
+### A refund gives back what each payment took, an edit's return included, and only once (`d:241`, `d:238`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20, from the owner's rule that a refund follows the original payment with no loss and no
+duplication. It answers how `d:238` and `d:241` are to be met: an order edit's return IS a refund.
+
+**What is decided.** With `gcc.storefronts.refunds.from_original_payment` and `gcc.storefronts.payment_accounts.enabled` both on, the refund desk, the
+return of an order edit on both panels and a cancellation give back the share of the money that was TAKEN, in its own currency and decimals, whatever
+the rate or the settings are today: 40 of 100 paid as 375.00 riyals give 150.00 back. What a payment covered is written when it is taken, whatever the
+settings (`order_payment_shares`), and what each return took out of it beside it (`order_payment_returns`), so an edited order and an order paid twice
+are answered as well. The oldest payment gives back first. A payment in the currency of a market that keeps its own account is credited there exactly;
+where the wallet cannot hold the currency it keeps the figure it had, and what is owed is recorded in the currency it was paid in. A credit the wallet
+refuses takes the whole decision back.
+
+Money that a gateway sends and money that a person records are one give-back, counted once, whichever comes first and in parts too. A refund recorded
+as digitally paid comes out of gateway payments only, and one for more than they hold is refused with the amount they can send. Money the gateway sent
+that names no refund is first recorded for what it was, and money that names a request waits for that request.
+
+**Refused, and why.** Converting the stored amount at the rate of the day: the customer receives more or less than was paid. Working out later what a
+payment covered: an edit has changed the order since. Filling the record in for old orders: the rate of that day cannot be proved. Newest payment
+first, or a part of each: nothing is gained and a wallet debit cannot be sent by a gateway. Any conversion of one currency into another, and any sum of
+two. Crediting the rest of a digital refund to the wallet unasked: it may be a bank transfer already made.
+
+**What changes.** Two tables, and one row for each payment of an order. No figure changes while the settings are off, which a test holds against the
+figures of before. With them on, two refusals can be read on the refund desk and on both order pages.
+
+**How to reverse it.** `GCC_REFUND_FROM_ORIGINAL_PAYMENT=false`. The rows stay; the migrations refuse to be rolled back while there are any.
+
+**What stays open.** Both settings are switched off. An order paid before the record existed is answered from the one payment it names, and the return
+of an edit of one keeps the figure of the day. A return really given in cash beside a smaller gateway refund of the same order that names nothing
+cannot be told apart from one give-back. The gateway's own screen counts two decimals until `gcc.refunds.gateway_refunds_in_the_currencys_minor_unit` is on. Payments in
+Bahraini dinars and Omani rials, and the answers of real gateways, are not exercised.
+
+**Proof.** `ARefundReturnsExactlyTheAmountPaidTest`, `WhatAPaymentCoveredIsRecordedOnceTest`, `RefundGivesBackTheOriginalPaymentTest` and
+`RefundConcurrencyTest`, on SQLite and on MariaDB 10.11.

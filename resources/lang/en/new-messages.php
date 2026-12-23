@@ -12104,4 +12104,8 @@ return [
 	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'The money was not paid back to the customer and must be given back by hand',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'The payment of this order went back to the customer when it was cancelled, so it cannot be reopened',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'The payment of this order went back to the customer when it was cancelled, so it cannot be refunded again',
+	'this_refund_is_more_than_the_gateway_can_send_back' => 'This refund is more than the gateway can send back',
+	'the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash' => 'The rest was paid from the wallet, so choose the wallet or cash',
+	'the_gateway_has_sent_back_money_that_no_refund_was_recorded_for' => 'The gateway has sent back money that no refund was recorded for',
+	'record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit' => 'Record what it was sent for first: as digitally paid, or as manually for the return of an order edit',
 ];

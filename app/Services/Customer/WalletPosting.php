@@ -132,6 +132,23 @@ final readonly class WalletPosting
     }
 
     /**
+     * The same movement for a credit that is exact as it stands: the share of a payment an order's customer is given back, in the unit of the
+     * account it goes into ({@see \App\Services\Refund\HowAReturnReachesTheWallet}). It is converted and rounded no more, for the reason
+     * {@see givingBackWhatWasTaken()} gives, and what the row says of the movement stays what its path says.
+     */
+    public function withCredit(float $credit): self
+    {
+        return new self(
+            transactionType: $this->transactionType,
+            credit: $credit,
+            debit: $this->debit,
+            bonus: $this->bonus,
+            reference: $this->reference,
+            paymentMethod: $this->paymentMethod,
+        );
+    }
+
+    /**
      * One posting whose amount is in the stored unit as it stands. Private, because the one thing the two factories above differ in is
      * the one thing a caller must name rather than pass as a flag.
      *

@@ -479,6 +479,7 @@
     "A backup is put back to the state it was taken in, and every migration has a tested way back (`m:883`, `m:1014`)": "An engineering rule about backups and migrations, of the criteria axis-m:883 and axis-m:1014. No question of these lists asks how a database is put back.",
     "A company that changes its merchant at a gateway keeps the old account for the payments it took (`d:553`)": "An engineering rule of the criterion axis-d:553, for the day a company has a gateway account of its own. No question of these lists asks what becomes of an account when its merchant changes.",
     "A counter sale is settled at what was paid for it, and whoever sold at the till bears what was taken off there (`e:257`)": "A correction of arithmetic beside the criterion axis-e:257. No question of these lists asks what a delivered counter sale is worth.",
-    "A rider's money is kept in each currency of the orders it came from, and an employee reaches it by that currency (`i:140`, `g:298`, `d:145`)": "It answers the money question beside i:140 of OWNER_DECISION_REGISTER.md section 1, which these lists do not number: whose money a rider's cash is."
+    "A rider's money is kept in each currency of the orders it came from, and an employee reaches it by that currency (`i:140`, `g:298`, `d:145`)": "It answers the money question beside i:140 of OWNER_DECISION_REGISTER.md section 1, which these lists do not number: whose money a rider's cash is.",
+    "A refund gives back what each payment took, an edit's return included, and only once (`d:241`, `d:238`)": "It answers the money question beside d:238 and d:241 of OWNER_DECISION_REGISTER.md section 1, which these lists do not number: whether an order edit's return is a refund."
   }
 }

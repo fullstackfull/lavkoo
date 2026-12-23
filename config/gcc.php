@@ -944,11 +944,15 @@ return [
             // Off by default: a refund gives back exactly what it gives back today — the stored amount of the refund converted at the rate of the day it
             // is paid out. When it is on, a refund gives back its share of the payment the customer actually made, in the currency that payment was taken
             // in, and the merchant account that took it is what the payout is worked out from (App\Services\Storefront\RefundPayout). The rate of the
-            // day is not an input while it is on.
+            // day is not an input while it is on. It acts only while `payment_accounts.enabled` is on as well.
             //
-            // Which of the two a refund SHOULD give back after the rates or the settings have moved is the owner's decision and the finance review's, and
-            // it has not been taken; nor has whether credit notes exist, nor whether a refund may only ever return to the original merchant account. The
-            // mechanism is built and left off until it is. Read docs/gcc/ for D1-10 before turning it on.
+            // A refund at the desk, the return of an order edit and a cancellation are one kind of money and give it back out of one account: what each
+            // payment of the order covered when it was taken (`order_payment_shares`), less everything that has come back since, through a gateway
+            // included. An order paid before that was recorded is worked out from the one payment its reference names, and the return of an edit of
+            // such an order stays the stored amount. The record itself is written whatever this says, because it cannot be made afterwards.
+            //
+            // The owner's rule is that a refund follows the original payment, with no loss and no duplication; turning it on for a store is still the
+            // owner's, with the finance review. To take it back, set it to false: every path is the one above again, and what was recorded stays.
             'from_original_payment' => filter_var(env('GCC_REFUND_FROM_ORIGINAL_PAYMENT', false), FILTER_VALIDATE_BOOLEAN),
         ],
         // The language a market writes in to a recipient who has chosen none (A1-17). EMPTY as it ships, so every market answers nothing and a

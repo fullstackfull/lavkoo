@@ -25,7 +25,8 @@ use Illuminate\Support\Facades\DB;
  *    90 and 45 under a discount of ten per cent were one debit of 150, and 150 is what the customer's wallet is short of;
  *  - a till debits one sale at a time and rounds nothing, so a counter sale's share is the sale.
  *
- * What the refund desk has given back comes off the whole order, whichever way the desk paid it.
+ * What the refund desk has given back comes off the whole order, whichever way the desk paid it. What it and the returns of an edit gave back
+ * is {@see WhatAnOrderGaveBack}'s to say, for this and for whoever else gives money back.
  */
 final readonly class WhatAnOrderStillHolds
 {
@@ -48,18 +49,18 @@ final readonly class WhatAnOrderStillHolds
     /** @param array<string, mixed>|ArrayAccess<string, mixed> $order */
     public static function of(array|ArrayAccess $order): self
     {
-        $edits = self::editsOf([$order['id']]);
+        $edits = WhatAnOrderGaveBack::editsOf([$order['id']]);
         $paidLater = self::duesPaid($edits);
-        $givenBack = self::returnsGivenBack($edits);
+        $givenBack = WhatAnOrderGaveBack::returnsGivenBack($edits);
         $paidByTheWallet = self::wasPaidFromTheWallet($order);
         $atTheCheckout = $paidByTheWallet
             ? self::debitedAtTheCheckout(order: $order, edits: $edits)
             : self::chargedAtTheCheckout(order: $order, edits: $edits);
 
-        $inAll = $atTheCheckout->plus($paidLater)->minus($givenBack)->minus(self::refundedByTheDesk($order['id']));
+        $inAll = $atTheCheckout->plus($paidLater)->minus($givenBack)->minus(WhatAnOrderGaveBack::refundedByTheDesk($order['id']));
         $fromTheWallet = ($paidByTheWallet ? $atTheCheckout : Money::zero())
             ->plus(self::duesPaid($edits, by: self::WALLET_METHODS))
-            ->minus(self::returnsGivenBack($edits, by: self::WALLET_METHODS));
+            ->minus(WhatAnOrderGaveBack::returnsGivenBack($edits, by: self::WALLET_METHODS));
 
         return new self(inAll: self::orNothing($inAll), fromTheWallet: self::orNothing($fromTheWallet->min($inAll)));
     }
@@ -116,7 +117,7 @@ final readonly class WhatAnOrderStillHolds
             ->whereIn('payment_method', self::WALLET_METHODS)
             ->get(['id', 'order_amount', 'refer_and_earn_discount']);
 
-        $edits = self::editsOf($earlier->pluck('id')->all())->groupBy('order_id');
+        $edits = WhatAnOrderGaveBack::editsOf($earlier->pluck('id')->all())->groupBy('order_id');
 
         return Money::sum($earlier->map(static fn (object $one): Money => self::beforeTheReferralDiscount(
             order: (array) $one,
@@ -139,26 +140,13 @@ final readonly class WhatAnOrderStillHolds
      */
     private static function chargedAtTheCheckout(array|ArrayAccess $order, Collection $edits): Money
     {
-        return self::money($order['order_amount'] ?? null)->minus(self::duesPaid($edits))->plus(self::returnsGivenBack($edits));
+        return self::money($order['order_amount'] ?? null)->minus(self::duesPaid($edits))->plus(WhatAnOrderGaveBack::returnsGivenBack($edits));
     }
 
     /** @param array<string, mixed>|ArrayAccess<string, mixed> $order */
     private static function asTheCheckoutRounds(array|ArrayAccess $order, Money $sum): Money
     {
         return self::money(WalletOrderDebit::asTheCheckoutOf(order: $order, orderAmountInUsd: $sum->toFloat())->amountInUsd());
-    }
-
-    /**
-     * @param list<int|string> $orderIds
-     * @return Collection<int, object>
-     */
-    private static function editsOf(array $orderIds): Collection
-    {
-        return $orderIds === [] ? collect() : DB::table('order_edit_histories')->whereIn('order_id', $orderIds)->get([
-            'order_id',
-            'order_due_amount', 'order_due_payment_status', 'order_due_payment_method',
-            'order_return_amount', 'order_return_payment_status', 'order_return_payment_method',
-        ]);
     }
 
     /**
@@ -172,24 +160,6 @@ final readonly class WhatAnOrderStillHolds
         $paid = $edits->where('order_due_payment_status', 'paid');
 
         return self::sum(($by === null ? $paid : $paid->whereIn('order_due_payment_method', $by))->pluck('order_due_amount'));
-    }
-
-    /**
-     * What was given back because an edit made the order cheaper: only a return that was GIVEN is out of the order's amount.
-     *
-     * @param Collection<int, object> $edits
-     * @param list<string>|null $by the ways it was given back to count, or null for every one of them
-     */
-    private static function returnsGivenBack(Collection $edits, ?array $by = null): Money
-    {
-        $given = $edits->where('order_return_payment_status', 'returned');
-
-        return self::sum(($by === null ? $given : $given->whereIn('order_return_payment_method', $by))->pluck('order_return_amount'));
-    }
-
-    private static function refundedByTheDesk(int|string $orderId): Money
-    {
-        return self::sum(DB::table('refund_requests')->where('order_id', $orderId)->where('status', 'refunded')->pluck('amount'));
     }
 
     /** @param Collection<int, mixed> $amounts */

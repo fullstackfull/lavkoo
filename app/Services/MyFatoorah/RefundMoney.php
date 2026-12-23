@@ -141,6 +141,12 @@ final class RefundMoney
         return $this->amount->compareTo($headroom->amount) > 0;
     }
 
+    /** The smaller of two ceilings on one refund. */
+    public function orLess(self $other): self
+    {
+        return $this->exceeds($other) ? $other : $this;
+    }
+
     public function isPositive(): bool
     {
         return $this->amount->isPositive();

@@ -1,4 +1,8 @@
-# D1-10: a refund worked out from the original payment (prepared, not adopted)
+# D1-10: a refund worked out from the original payment
+
+**2026-12-23: adopted and built, behind two settings that ship off** ([`DECISIONS.md`](DECISIONS.md), `d:241`). The refund desk, the return of an order
+edit and a cancellation use it. Before the two sources named below comes a third and better one: what each payment covered, written when it was taken
+(`order_payment_shares`). The rest of this page is the computation as it was prepared.
 
 Master tracker requirement D1-10, criteria 2 and 4 ("a refund is computed in the order's own currency and not re-converted at the refund-time rate"; "a refund returns exactly the amount paid after a rate change"). **This is the computation and a read-only preview. No refund calls it, nothing is paid, nothing is written, and no refund policy is adopted: which of the two a refund gives back is the owner's decision and the finance review's.**
 
@@ -20,7 +24,7 @@ The refund is the share of the payment that the refunded amount stands for. Each
 
 ## Not done here, and why
 
-- **No refund uses it.** A test fails for any file under `app/` other than the preview that refers to the service, so the refund flow keeps doing what it always did until a policy is adopted.
+- **No refund uses it** (true until 2026-12-23, see the top). A test fails for any file under `app/` other than the preview that refers to the service, so the refund flow keeps doing what it always did until a policy is adopted.
 - **The merchant account and the company the refund goes back through** (criterion 3) need the gateway accounts of each company (D2); the refund rows already name the company of the order (the first criterion).
 - **Shipping.** The stored amounts the share is taken over are the order's amount, which includes shipping; whether a refund of every line also gives back the shipping, and the tax that was on it, is the policy's.
 - **Payments that are not in `payment_requests`** (cash on delivery, an offline payment, a wallet) have no gateway record; for them the order's own record is the only source, and an order placed on the default storefront before GCC-05 has neither, so it answers `null`.
@@ -31,7 +35,7 @@ The refund is the share of the payment that the refunded amount stands for. Each
 
 ## Open owner decisions
 
-1. The refund policy across currency movements: the original amount (this computation) or the amount at the current rate (today).
+1. The refund policy across currency movements: the original amount (this computation) or the amount at the current rate (today). **Decided on 2026-12-23: the original amount.**
 2. Credit notes, and whether a refund may return only to the original merchant account.
 3. Whether the shipping and its tax are refunded with the last line.
-4. What an order that recorded no original payment is refunded with.
+4. What an order that recorded no original payment is refunded with. **Decided on 2026-12-23: what it is refunded with today.**

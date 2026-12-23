@@ -26,11 +26,13 @@ use App\Services\AuditLogger;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Refund\MarkingARefundRequestPaid;
+use App\Services\Refund\ThePaymentsCannotGiveThisBack;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Wallet\WalletCreditRefused;
 use App\Traits\CustomerTrait;
 use App\Utils\OrderManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -164,10 +166,14 @@ class RefundController extends BaseController
         // nothing at all rather than saying it unreliably. The line is written INSIDE the transaction that moves the money, so a refund that
         // is rolled back takes its line with it and a reader never sees a line for a refund that did not happen. Whether a line that cannot
         // be written may STOP the refund is the operator's choice and nothing else about this changes with it: `performMoneyAction()`.
-        $decide = fn (): bool => DB::transaction(function () use ($request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $markingPaid): bool {
+        $decide = fn (): bool => DB::transaction(function () use (
+            $request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $markingPaid,
+        ): bool {
             if ($request['refund_status'] == 'refunded' && !$markingPaid->claim(refundId: $refund['id'], orderId: $refund['order_id'])) {
                 return false;
             }
+
+            $refundStatusService->takeOutOfThePayments(request: $request, order: $order, refund: $refund);
 
             $settled = $this->settleRefund(
                 request: $request,
@@ -193,6 +199,10 @@ class RefundController extends BaseController
             $paid = $this->sensitive->performMoneyAction($decide);
         } catch (OrderPaidBackByItsCancellationException) {
             return response()->json(['error' => translate('the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again')]);
+        } catch (ThePaymentsCannotGiveThisBack $refusal) {
+            return response()->json(['error' => $refusal->getMessage()]);
+        } catch (WalletCreditRefused) {
+            return response()->json(['error' => translate('the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand') . '.']);
         }
 
         if (!$paid) {

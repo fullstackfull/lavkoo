@@ -83,6 +83,7 @@ use App\Services\Coupon\CouponGrant;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Payments\OneOrderPerPayment;
+use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Tax\IncludedTax;
 use Illuminate\Support\Facades\Schema;
@@ -2187,6 +2188,14 @@ class OrderManager
                     if ($walletDebit === false) {
                         throw new WalletPaymentRefused(customerId: $walletPayment['customerId'], amount: $walletPayment['amount']);
                     }
+                    app(WhatAPaymentCovered::class)->ofTheOrders(orderIds: $orderPlacedIds, paidBy: WhatAPaymentCovered::WALLET, paymentId: $walletDebit->getKey());
+                } elseif (($data['payment_status'] ?? null) === 'paid') {
+                    app(WhatAPaymentCovered::class)->ofTheOrders(
+                        orderIds: $orderPlacedIds,
+                        paidBy: WhatAPaymentCovered::GATEWAY,
+                        paymentId: $data['payment_record_id'] ?? null,
+                        reference: $data['transaction_ref'] ?? null,
+                    );
                 }
 
                 // Last, inside the same transaction: the key now names the orders it placed, so a repeat is answered with them. Written

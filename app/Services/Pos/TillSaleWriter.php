@@ -20,6 +20,7 @@ use App\Services\Customer\WalletPosting;
 use App\Services\Marketplace\InventoryService;
 use App\Services\OrderDetailsService;
 use App\Services\OrderService;
+use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\POSService;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
@@ -392,6 +393,7 @@ final class TillSaleWriter
                         rowId: $walletDebit->getKey(),
                         origin: LedgerOrigin::order(id: $orderId),
                     );
+                    app(WhatAPaymentCovered::class)->ofTheOrders(orderIds: [$orderId], paidBy: WhatAPaymentCovered::WALLET, paymentId: $walletDebit->getKey());
                 }
 
                 return $orderId;

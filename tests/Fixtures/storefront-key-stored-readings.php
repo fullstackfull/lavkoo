@@ -106,6 +106,7 @@ return [
     'app/Services/Customer/CustomerPointsWriter.php' => ['COUNTRY' => ['write' => 1]],
     'app/Services/Customer/CustomerSheetTotals.php' => ['COUNTRY' => ['marketOf' => 1]],
     'app/Services/Customer/CustomerWalletWriter.php' => ['COUNTRY' => ['write' => 1]],
+    'app/Services/Customer/WalletOrderDebit.php' => ['STOREFRONT' => ['placesOfTheCheckoutOf' => 1]],
     'app/Services/Fulfillment/OrderItemOwnershipSnapshotter.php' => ['STOREFRONT' => ['marketOf' => 3, 'whereItWasPlaced' => 2]],
     'app/Services/Fulfillment/OrderPaymentStatusByHand.php' => ['STOREFRONT' => ['marketOfTheOrder' => 2]],
     'app/Services/Fulfillment/OwnershipHistory.php' => ['STOREFRONT' => ['-' => 1, 'marketNamedBy' => 1]],
@@ -194,6 +195,8 @@ return [
     'app/Services/PlatformAdmin/PlatformWebhookFailures.php' => ['STOREFRONT' => ['courierEvents' => 2]],
     'app/Services/Pos/TillCart.php' => ['STOREFRONT' => ['applyExtraDiscount' => 1]],
     'app/Services/ProductService.php' => ['STOREFRONT' => ['getAddProductData' => 2, 'getImportBulkProductData' => 3]],
+    'app/Services/Refund/CancellationRefund.php' => ['STOREFRONT' => ['record' => 1]],
+    'app/Services/Refund/HowAReturnReachesTheWallet.php' => ['STOREFRONT' => ['posting' => 1]],
     'app/Services/Returns/CrossBorderReturn.php' => ['COUNTRY' => ['marketOfOrder' => 1, 'marketOfProduct' => 1]],
     'app/Services/SalesChannels/ChannelAccountService.php' => [
         'STOREFRONT' => [

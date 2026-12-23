@@ -113,8 +113,6 @@ const ANSWERED_BY = [
     'a:734' => 'consent-model',
     'a:780' => 'seller-customer-search',
     'd:77' => 'invoice-number',
-    'd:238' => 'order-edit-return',
-    'd:241' => 'order-edit-return',
     // `d:360` left on 2026-12-22: PERM-05 is decided and built, and the row is MET. What is left of it is an operator's.
     'd:466' => 'bnpl',
     'd:467' => 'bnpl',
@@ -180,7 +178,6 @@ const ANSWERED_BY = [
  * these have code or coverage in them that no answer from the owner would supply.
  */
 const THE_DECISION_IS_NOT_THE_WHOLE_OF_IT = [
-    'd:238' => 'the payout it would use ships behind two switches, both off',
     'i:588' => 'the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it',
     'k:318' => 'reading the live `seller_app_version_control`, and the store build numbers, are production reads',
 ];

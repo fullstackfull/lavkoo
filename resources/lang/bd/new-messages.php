@@ -770,4 +770,8 @@ return [
 	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'টাকা গ্রাহককে ফেরত দেওয়া হয়নি এবং তা ম্যানুয়ালি ফেরত দিতে হবে',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'এই অর্ডারটি বাতিল করার সময় এর টাকা গ্রাহককে ফেরত দেওয়া হয়েছে, তাই এটি আবার চালু করা যাবে না',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'এই অর্ডারটি বাতিল করার সময় এর টাকা গ্রাহককে ফেরত দেওয়া হয়েছে, তাই তা আবার ফেরত দেওয়া যাবে না',
+	'this_refund_is_more_than_the_gateway_can_send_back' => 'এই রিফান্ডটি গেটওয়ে যতটা ফেরত পাঠাতে পারে তার চেয়ে বেশি',
+	'the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash' => 'বাকি অংশ ওয়ালেট থেকে পরিশোধ করা হয়েছিল, তাই ওয়ালেট বা নগদ বেছে নিন',
+	'the_gateway_has_sent_back_money_that_no_refund_was_recorded_for' => 'গেটওয়ে এমন টাকা ফেরত পাঠিয়েছে যার জন্য কোনো রিফান্ড নথিভুক্ত হয়নি',
+	'record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit' => 'আগে নথিভুক্ত করুন টাকাটি কিসের জন্য পাঠানো হয়েছিল: ডিজিটালভাবে পরিশোধিত হিসেবে, অথবা অর্ডার সম্পাদনার ফেরতের জন্য ম্যানুয়ালি হিসেবে',
 ];

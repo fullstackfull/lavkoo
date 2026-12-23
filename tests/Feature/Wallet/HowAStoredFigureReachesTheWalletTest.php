@@ -268,7 +268,7 @@ class HowAStoredFigureReachesTheWalletTest extends TestCase
         'App\Utils\OrderManager::createWalletTransaction' => 'an entry point no live caller reaches',
         'App\Repositories\WalletTransactionRepository::addWalletTransaction' => 'an entry point no live caller reaches',
         'App\Services\Referral\WhatAReferralRewardPays::postingFor' => "the raw setting, for as long as that class's own setting keeps the sites apart",
-        'App\Services\RefundStatusService::whatTheRefundGivesBack' => 'a share of the original payment, in the money it was taken in',
+        'App\Services\Refund\HowAReturnReachesTheWallet::creditOf' => 'a share of the original payment, in the money it was taken in',
         'App\Services\Pos\TillSaleWriter' => "a till's total, which is worked out in the money the till charges in",
         'App\Http\Controllers\RestAPI\v3\seller\POSController' => "a till's total, which is worked out in the money the till charges in",
         'App\Http\Controllers\Admin\Customer\CustomerWalletController::addFund' => 'what an administrator typed, in the store\'s money',

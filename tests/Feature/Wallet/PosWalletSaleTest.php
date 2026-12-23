@@ -321,6 +321,35 @@ class PosWalletSaleTest extends ApiAddressTestCase
         return app($controller)->placeOrder($request);
     }
 
+    /** @return array<string, array{0: class-string|null}> */
+    public static function tills(): array
+    {
+        return self::panels() + ['seller app' => [null]];
+    }
+
+    /** What the debit covered is written down with the sale, because the order no longer says it once it has been edited (D1-10). */
+    #[DataProvider('tills')]
+    public function test_a_wallet_sale_of_a_till_records_what_its_debit_covered(?string $controller): void
+    {
+        (require database_path('migrations/2027_03_02_143000_create_order_payment_shares_table.php'))->up();
+
+        try {
+            $controller === null
+                ? $this->sellerSale([$this->sellerLine(productId: 1, quantity: 2, price: 30.0)], paidAmount: 60.0)
+                : $this->panelSale($controller);
+
+            $order = DB::table('orders')->sole();
+            $debit = DB::table('wallet_transactions')->sole();
+            $share = DB::table('order_payment_shares')->sole();
+            $this->assertSame(
+                [(int) $order->id, 'wallet', (string) $debit->id, (float) $debit->debit, (float) $order->order_amount],
+                [(int) $share->order_id, $share->payment_type, (string) $share->payment_id, (float) $share->payment_amount, (float) $share->covered_amount],
+            );
+        } finally {
+            Schema::dropIfExists('order_payment_shares');
+        }
+    }
+
     #[DataProvider('panels')]
     public function test_a_panel_wallet_sale_debits_the_wallet_and_writes_the_order_once(string $controller): void
     {

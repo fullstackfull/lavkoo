@@ -8039,4 +8039,8 @@ return [
 	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'El dinero no se devolvió al cliente y debe devolverse manualmente',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'El pago de este pedido se devolvió al cliente cuando se canceló, por lo que no se puede reabrir',
 	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'El pago de este pedido se devolvió al cliente cuando se canceló, por lo que no se puede reembolsar de nuevo',
+	'this_refund_is_more_than_the_gateway_can_send_back' => 'Este reembolso es mayor de lo que la pasarela puede devolver',
+	'the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash' => 'El resto se pagó con el monedero, así que elija el monedero o efectivo',
+	'the_gateway_has_sent_back_money_that_no_refund_was_recorded_for' => 'La pasarela ha devuelto dinero para el que no se registró ningún reembolso',
+	'record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit' => 'Registre primero para qué se envió: como pagado digitalmente, o como manualmente para la devolución de una edición del pedido',
 ];

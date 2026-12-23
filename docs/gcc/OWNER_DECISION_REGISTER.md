@@ -301,6 +301,8 @@ changed.
   of the original payment would CHANGE what an order edit refunds, which is a money rule and not a wiring decision.
   **No recommendation:** today's behaviour is at least consistent, and which of the two an order edit is meant to be is a
   business answer. `D1-10-REFUND-FROM-ORIGINAL-PAYMENT.md` holds the measurement.
+  **Decided under the delegation on 2026-12-23, and not by the owner:** yes, it is a refund and gives back its share of what was paid, behind the two
+  settings that ship off (`DECISIONS.md`, `d:241`).
 - **`i:140` — whose money is a rider's cash-in-hand figure?** `CashCollectEvent` carries no order: it carries a rider's
   cash across many orders, so by construction the figure is the collecting operator's money and not one market's.
   **The recommendation is today's behaviour**, which the card already pins with tests: leave it as the operator's,

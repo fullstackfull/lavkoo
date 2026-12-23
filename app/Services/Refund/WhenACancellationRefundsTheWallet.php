@@ -58,15 +58,32 @@ final class WhenACancellationRefundsTheWallet
      */
     public static function storedAmountFor(array|ArrayAccess $order): float
     {
-        if (!self::hasAWalletToPay($order)) {
+        if (!self::pays($order)) {
             return 0.0;
         }
 
-        return match (self::rule()) {
-            self::EVERY_PAID_CANCELLATION => self::isPaid($order) ? WhatAnOrderStillHolds::of($order)->inAll : 0.0,
-            self::WALLET_PAYMENTS_ONLY => self::isPaid($order) ? WhatAnOrderStillHolds::of($order)->fromTheWallet : 0.0,
-            default => self::isACounterSaleFromTheWallet($order) ? WhatAnOrderStillHolds::of($order)->inAll : 0.0,
+        $held = WhatAnOrderStillHolds::of($order);
+
+        return self::givesBackOnlyWhatTheWalletPaid() ? $held->fromTheWallet : $held->inAll;
+    }
+
+    /**
+     * Whether the rule in force has cancelling this order pay its customer's wallet at all, whatever the order still holds.
+     *
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     */
+    public static function pays(array|ArrayAccess $order): bool
+    {
+        return self::hasAWalletToPay($order) && match (self::rule()) {
+            self::EVERY_PAID_CANCELLATION, self::WALLET_PAYMENTS_ONLY => self::isPaid($order),
+            default => self::isACounterSaleFromTheWallet($order),
         };
+    }
+
+    /** Whether the rule in force leaves what came in any other way to a person. */
+    public static function givesBackOnlyWhatTheWalletPaid(): bool
+    {
+        return self::rule() === self::WALLET_PAYMENTS_ONLY;
     }
 
     /**

@@ -33,6 +33,7 @@ use App\Services\Marketplace\RestockBudget;
 use App\Services\OrderEditService;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
+use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
@@ -951,6 +952,12 @@ trait OrderEditManager
                     'order_amount' => $lockedOrder['order_amount'] + $dueAmount,
                     'payment_status' => 'paid'
                 ]);
+                app(WhatAPaymentCovered::class)->ofADue(
+                    orderId: $lockedOrder['id'],
+                    due: $dueAmount,
+                    paidBy: WhatAPaymentCovered::WALLET,
+                    paymentId: $debit->getKey(),
+                );
 
                 return ['status' => true, 'message' => translate('Payment_Successful')];
             });

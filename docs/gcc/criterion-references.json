@@ -1,6 +1,9 @@
 {
     "prefix_length": 60,
     "references": {
+        "docs/gcc/D1-10-REFUND-FROM-ORIGINAL-PAYMENT.md": {
+            "d:241": "A refund made through the flow after an exchange-rate or set"
+        },
         "docs/gcc/DECISIONS.md": {
             "a:211": "A Storefront has an identity distinct from its Country (The ",
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
@@ -17,6 +20,7 @@
             "d:145": "Invoice, e-mail, export and courier-cash figures use the ord",
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
+            "d:241": "A refund made through the flow after an exchange-rate or set",
             "d:360": "A guest order, cart or address cannot be reached by knowing ",
             "d:383": "Order creators outside the storefront (admin, vendor, seller",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
@@ -470,6 +474,7 @@
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
             "d:144": "The unit of the stored amounts is explicit and equals the or",
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
+            "d:241": "A refund made through the flow after an exchange-rate or set",
             "d:383": "Order creators outside the storefront (admin, vendor, seller",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "d:466": "A BNPL method is offered only where the storefront's account",

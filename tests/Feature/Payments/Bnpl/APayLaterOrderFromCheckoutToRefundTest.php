@@ -11,6 +11,7 @@ use App\Models\PaymentRequest;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplReconciliation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use Tests\Feature\Address\ApiAddressTestCase;
@@ -120,6 +121,34 @@ class APayLaterOrderFromCheckoutToRefundTest extends ApiAddressTestCase
         $promise = $this->thePromiseOnThePage($order->id);
         $this->assertStringContainsString('max="42.655"', $promise, 'what is left to give back');
         $this->assertStringNotContainsString('/capture"', $promise, 'and nothing is left to take');
+    }
+
+    /** A promise is what the order was paid with, and what it covered is written down when the order is placed, once however the news arrives (D1-10). */
+    public function test_what_the_promise_covered_is_recorded_once(): void
+    {
+        (require database_path('migrations/2027_03_02_143000_create_order_payment_shares_table.php'))->up();
+
+        try {
+            $customer = $this->aCustomerWithAKuwaitiBasket();
+            $address = $this->makeLegacyAddress($customer->id);
+            $payment = $this->thePaymentOf($this->startInTheApp($customer, overrides: ['address_id' => $address->id])->assertOk());
+            $this->openThePayPageOf($payment)->assertRedirect(self::THE_PROVIDERS_PAGE);
+            $attempt = $this->theLastAttempt();
+            $this->assertSame(0, DB::table('order_payment_shares')->count(), 'nothing was promised yet');
+
+            $this->theProviderSays(AttemptStatus::Authorised);
+            $this->theProviderNotifiesAbout($attempt)->assertOk();
+            $this->theProviderNotifiesAbout($attempt)->assertOk();
+            $this->comeBackFrom($attempt)->assertRedirect();
+
+            $share = DB::table('order_payment_shares')->sole();
+            $this->assertSame([(int) DB::table('orders')->sole()->id, 'gateway', (string) $payment->id, 'KWD', 55.0, 55.0], [
+                (int) $share->order_id, $share->payment_type, $share->payment_id, $share->payment_currency,
+                round((float) $share->payment_amount, 3), round((float) $share->covered_amount, 3),
+            ]);
+        } finally {
+            Schema::dropIfExists('order_payment_shares');
+        }
     }
 
     /** Before anything was taken: the customer owes nothing for goods that will not come. */

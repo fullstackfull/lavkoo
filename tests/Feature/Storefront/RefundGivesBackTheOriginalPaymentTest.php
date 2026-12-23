@@ -8,6 +8,8 @@ use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsTheRefundPayoutWorld;
@@ -46,6 +48,9 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
 
     protected function tearDown(): void
     {
+        foreach (['order_payment_returns', 'order_payment_shares', 'order_edit_histories'] as $table) {
+            Schema::dropIfExists($table);
+        }
         $this->dropTheRefundPayoutWorld();
         Carbon::setTestNow();
 
@@ -560,14 +565,41 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
     // ---- the orders this mechanism does not answer for -------------------------------------------------------------------------------------
 
     /**
-     * An order edited after it was paid for gives back what it always gave back.
+     * An order edited after it was paid for gives back its share of the payment (D1-10, d:241).
      *
-     * Measured before this was fixed, through these same routes: two lines of 50 bought in one cart for 375.00 SAR, both refunds asked for, the order
-     * then edited down to one line the way App\Traits\OrderEditManager leaves it. The remaining refund of HALF the goods credited 375.00 SAR -- the
-     * whole payment -- on top of the 50.00 SAR the edit itself returned through CustomerManager, so the buyer held 425.00 SAR of a 375.00 SAR payment.
-     * The order's stored amount had moved while the payment had not, and the share was taken of the amount as it stands today.
+     * This test used to pin that it gives back the conversion of the day, because nothing said what the payment had covered once the order's stored
+     * amount had moved: a share of the amount as it stands today handed a buyer 425.00 SAR of a 375.00 SAR payment. What a payment covered is now
+     * written down when it is taken ({@see \App\Services\Payments\WhatAPaymentCovered}), so half of the goods is half of the payment whatever
+     * the order says today. An order that was paid before that has no record, and the case under this one is its answer.
      */
-    public function test_an_order_edited_after_it_was_paid_for_gives_back_what_it_always_gave_back(): void
+    public function test_an_order_edited_after_it_was_paid_for_gives_back_its_share_of_the_payment(): void
+    {
+        $this->theRecordOfPaymentsIsInstalled();
+        [$customer, $refunds] = $this->twoLinesOfFiftyPaidAndEditedDownToOne('TXN-EDIT-1');
+
+        $this->theRateOfBecomes('SAR', self::RATE_AT_THE_REFUND);
+        $this->refundItThroughTheAdminScreen($refunds[0])->assertOk();
+
+        $credits = $this->theWalletCreditsOf($customer);
+        $this->assertEqualsWithDelta(187.5, (float) $credits[0]['credit'] * self::RATE_AT_THE_REFUND, 0.000001, 'half of the goods, and half of the 375.00 SAR that was paid for them');
+        $refund = DB::table('refund_transactions')->sole();
+        $this->assertSame(['187.50', 'SAR'], [self::money($refund->original_payment_amount, 2), $refund->original_payment_currency]);
+    }
+
+    /** An order that was edited and has no record of what its payment covered gives back what it always gave back, and nothing is guessed for it. */
+    public function test_an_edited_order_with_no_record_of_its_payment_gives_back_what_it_always_gave_back(): void
+    {
+        [$customer, $refunds] = $this->twoLinesOfFiftyPaidAndEditedDownToOne('TXN-EDIT-2');
+
+        $this->refundItThroughTheAdminScreen($refunds[0])->assertOk();
+
+        $credits = $this->theWalletCreditsOf($customer);
+        $this->assertEqualsWithDelta(50, (float) $credits[0]['credit'], 0.000001, 'the stored amount of the refund, as the flow has always given it, and not a share of a payment the order no longer describes');
+        $this->assertNull(DB::table('refund_transactions')->value('original_payment_amount'), 'and nothing of the original payment is recorded, because nothing says what that payment covered');
+    }
+
+    /** @return array{0: User, 1: list<int>} who bought, and the refund requests of the two lines */
+    private function twoLinesOfFiftyPaidAndEditedDownToOne(string $transaction): array
     {
         $products = $this->addSaudiProducts([50, 50]);
         $this->theShopConvertsAtTheRateOfTheDay('SAR');
@@ -575,28 +607,25 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->anAccountFor('SA', $this->aCompanyIn('SA')->id);
         $this->turnTheOriginalPaymentPayoutOn();
 
-        [$customer, $orderId, , $refunds] = $this->sellPayAndAskForRefund($products, 'TXN-EDIT-1');
-        $this->assertSame(['375.00', 'SAR'], $this->whatWasPaid('TXN-EDIT-1'));
+        [$customer, $orderId, , $refunds] = $this->sellPayAndAskForRefund($products, $transaction);
+        $this->assertSame(['375.00', 'SAR'], $this->whatWasPaid($transaction));
 
         // What the administrator's order-edit screen leaves on the order when a line is taken off it.
         DB::table('orders')->where('id', $orderId)->update(['order_amount' => 50, 'init_order_amount' => 50, 'edit_return_amount' => 50, 'edited_status' => 1]);
-        $this->refundItThroughTheAdminScreen($refunds[0])->assertOk();
 
-        $credits = $this->theWalletCreditsOf($customer);
-        $this->assertEqualsWithDelta(50, (float) $credits[0]['credit'], 0.000001, 'the stored amount of the refund, as the flow has always given it, and not a share of a payment the order no longer describes');
-        $this->assertEqualsWithDelta(187.5, (float) $credits[0]['credit'] * self::RATE_AT_THE_SALE, 0.000001, 'which with the 50.00 the edit returned is less than the 375.00 that was paid, where before it was 50.00 more');
-        $this->assertNull(DB::table('refund_transactions')->value('original_payment_amount'), 'and nothing of the original payment is recorded, because the order no longer says what that payment covered');
+        return [$customer, $refunds];
     }
 
     /**
-     * An order paid a SECOND time, which is what an order edited upwards is, gives back what it always gave back.
+     * An order paid a SECOND time, which is what an order edited upwards is, gives back both payments (D1-10, d:241).
      *
-     * `customer_order_edit_pay_due_amount_success` raises `orders.order_amount` and writes the second payment's reference on the edit history; it never
-     * touches `orders.transaction_ref`. Measured before this was fixed: a buyer who handed over 750.00 SAR in two payments was given back 375.00 SAR --
-     * exactly half their money, and half of what the switch-off path pays them.
+     * This test used to pin the conversion of the day: `orders.transaction_ref` names the first payment only, and a buyer who handed over 750.00 SAR
+     * was given back the 375.00 of one of them. Each payment is now on record with what it covered, so all of the goods is all of both, at whatever
+     * the riyal stands at. The second payment arrives through the hook its gateway calls.
      */
-    public function test_an_order_paid_a_second_time_gives_back_what_it_always_gave_back(): void
+    public function test_an_order_paid_a_second_time_gives_back_both_payments(): void
     {
+        $this->theRecordOfPaymentsIsInstalled();
         $this->theShopConvertsAtTheRateOfTheDay('SAR');
         $this->theRateOfBecomes('SAR', self::RATE_AT_THE_SALE);
         $this->anAccountFor('SA', $this->aCompanyIn('SA')->id);
@@ -605,20 +634,39 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         [$customer, $orderId, , $refunds] = $this->sellPayAndAskForRefund([1], 'TXN-DUE-1');
         $first = DB::table('payment_requests')->where('transaction_id', 'TXN-DUE-1')->firstOrFail();
 
-        // The due payment of the edit: its own paid record under its own reference, and the order raised to what it now costs.
-        DB::table('payment_requests')->insert([
-            'id' => (string) \Illuminate\Support\Str::uuid(), 'payer_id' => $first->payer_id, 'payment_amount' => 375.00, 'currency_code' => 'SAR',
-            'payment_method' => self::GATEWAY, 'transaction_id' => 'TXN-DUE-1-B', 'is_paid' => 1, 'additional_data' => $first->additional_data,
-            'created_at' => now(), 'updated_at' => now(),
+        // The edit raised the order from 100 to 200 and left a due of 100, and the gateway took it: 375.00 SAR under a reference of its own.
+        DB::table('order_edit_histories')->insert([
+            'u_id' => (string) Str::uuid(), 'order_id' => $orderId, 'order_due_amount' => 100, 'order_due_payment_status' => 'unpaid',
         ]);
-        DB::table('orders')->where('id', $orderId)->update(['order_amount' => 200, 'edited_status' => 1]);
+        DB::table('orders')->where('id', $orderId)->update(['edit_due_amount' => 100, 'edited_status' => 1]);
+        $due = (string) Str::uuid();
+        DB::table('payment_requests')->insert([
+            'id' => $due, 'payer_id' => $first->payer_id, 'payment_amount' => 375.00, 'currency_code' => 'SAR',
+            'payment_method' => self::GATEWAY, 'transaction_id' => 'TXN-DUE-1-B', 'is_paid' => 1, 'created_at' => now(), 'updated_at' => now(),
+            'additional_data' => json_encode(['order_id' => $orderId, 'order_amount' => 200]),
+        ]);
+        customer_order_edit_pay_due_amount_success((array) DB::table('payment_requests')->where('id', $due)->first());
         DB::table('refund_requests')->where('id', $refunds[0])->update(['amount' => 200]);
 
+        $this->theRateOfBecomes('SAR', self::RATE_AT_THE_REFUND);
         $this->refundItThroughTheAdminScreen($refunds[0])->assertOk();
 
         $credits = $this->theWalletCreditsOf($customer);
-        $this->assertEqualsWithDelta(750.0, (float) $credits[0]['credit'] * self::RATE_AT_THE_SALE, 0.000001, 'all 750.00 SAR of the two payments, which is what the flow has always given back here');
-        $this->assertNull(DB::table('refund_transactions')->value('original_payment_amount'));
+        $this->assertEqualsWithDelta(750.0, (float) $credits[0]['credit'] * self::RATE_AT_THE_REFUND, 0.000001, 'all 750.00 SAR of the two payments');
+        $refund = DB::table('refund_transactions')->sole();
+        $this->assertSame(['750.00', 'SAR'], [self::money($refund->original_payment_amount, 2), $refund->original_payment_currency]);
+    }
+
+    /** What an installation has once what a payment covered is recorded, with the edit history a due is settled on. */
+    private function theRecordOfPaymentsIsInstalled(): void
+    {
+        foreach ([
+            '2026_01_11_211839_create_order_edit_histories_table.php',
+            '2027_03_02_143000_create_order_payment_shares_table.php',
+            '2027_03_02_143100_create_order_payment_returns_table.php',
+        ] as $migration) {
+            (require database_path('migrations/' . $migration))->up();
+        }
     }
 
     /**

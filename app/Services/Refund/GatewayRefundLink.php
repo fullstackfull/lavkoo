@@ -3,6 +3,10 @@
 namespace App\Services\Refund;
 
 use App\Models\MyFatoorahPaymentAttempt;
+use App\Models\MyFatoorahRefund;
+use App\Services\OperationalCosts\Support\Money;
+use App\Services\Payments\WhatAPaymentCovered;
+use App\Services\Storefront\RefundPayout;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +38,11 @@ use Illuminate\Support\Facades\Schema;
  *    that order asks for exactly that amount and has been approved or paid. Two lines returned for the same amount answer null: which of
  *    them the money is for is not a thing to deduce, and recording the wrong one is worse than recording none.
  *
+ * While refunds follow the payments they are of ({@see RefundPayout}, D1-10), a payment that recorded what it covered is asked for its orders
+ * itself, and a request is compared by what it gives back of THIS payment: the gateway is told money of the payment, and a request is kept in
+ * the amounts its order is stored in. So 37.50 riyals name the request for 10 of an order of 100 that was paid as 375.00, the one order of
+ * several that it belongs to is known with it, and the refund desk does not pay the same refund again.
+ *
  * It reads and writes nothing. A platform whose refund tables have not been migrated, or whose order carries no reference, is answered
  * null and the gateway refund is recorded exactly as it is recorded today.
  *
@@ -59,6 +68,12 @@ final class GatewayRefundLink
      */
     private const NO_GROUP = 'def-order-group';
 
+    public function __construct(
+        private readonly RefundPayout $payout,
+        private readonly WhatAPaymentCovered $covered,
+    ) {
+    }
+
     /**
      * The order, the order group and the refund request this refund belongs to; each one null wherever it is not certain.
      *
@@ -67,7 +82,11 @@ final class GatewayRefundLink
     public function of(MyFatoorahPaymentAttempt $attempt, float $amount): array
     {
         $reference = $this->referenceOf($attempt);
-        $orders = $this->ordersOf($reference);
+        $paymentId = (string) ($attempt->payment_request_id ?? '');
+        $recorded = $this->payout->isEnabled()
+            ? $this->covered->byThePayment(paidBy: WhatAPaymentCovered::GATEWAY, paymentId: $paymentId)->pluck('order_id')->all()
+            : [];
+        $orders = $this->ordersOf(reference: $reference, recorded: $recorded);
 
         if ($orders->count() > 1) {
             Log::info('refund.gateway_payment_has_several_orders', [
@@ -78,6 +97,16 @@ final class GatewayRefundLink
         }
 
         $orderId = $orders->count() === 1 ? (int) $orders->first()->id : null;
+
+        if ($recorded !== []) {
+            $refund = $this->refundOutOf(paymentId: $paymentId, orderIds: $recorded, amount: $amount);
+
+            return [
+                'order_id' => $refund === null ? $orderId : (int) $refund->order_id,
+                'order_group_id' => $this->theOneGroupOf($orders),
+                'refund_request_id' => $refund === null ? null : (int) $refund->id,
+            ];
+        }
 
         return [
             'order_id' => $orderId,
@@ -90,11 +119,13 @@ final class GatewayRefundLink
      * Every order of this payment, with the checkout group each belongs to: ONE query, so the order and the group cannot be read from
      * two different pictures of the table.
      *
+     * @param list<int|string> $recorded the orders the payment recorded that it paid for, or none, and then the ones that carry its reference
+     *
      * @return Collection<int, object>
      */
-    private function ordersOf(?string $reference): Collection
+    private function ordersOf(?string $reference, array $recorded): Collection
     {
-        if ($reference === null || !Schema::hasTable('orders')) {
+        if (($reference === null && $recorded === []) || !Schema::hasTable('orders')) {
             return collect();
         }
 
@@ -105,7 +136,9 @@ final class GatewayRefundLink
         // The query builder, not the Order model: a staff country scope on the model would hide an order that exists, and a refund
         // recorded against nothing because the operator is scoped to another market is a worse record than one recorded against nothing
         // because the payment really has no order.
-        return DB::table('orders')->where('transaction_ref', $reference)->orderBy('id')->get($columns);
+        $orders = DB::table('orders');
+
+        return ($recorded === [] ? $orders->where('transaction_ref', $reference) : $orders->whereIn('id', $recorded))->orderBy('id')->get($columns);
     }
 
     /**
@@ -145,6 +178,36 @@ final class GatewayRefundLink
         $reference = DB::table('payment_requests')->where('id', $paymentRequestId)->value('transaction_id');
 
         return is_scalar($reference) && (string) $reference !== '' ? (string) $reference : null;
+    }
+
+    /**
+     * The one agreed refund whose part of this payment is what is being sent, to the last of its decimals.
+     *
+     * One that was given back in cash or into a wallet, or that a gateway has been asked for already, is not what the money is for.
+     *
+     * @param list<int|string> $orderIds
+     */
+    private function refundOutOf(string $paymentId, array $orderIds, float $amount): ?object
+    {
+        $agreed = DB::table('refund_requests')->whereIn('order_id', $orderIds)->whereIn('status', self::AGREED)->orderBy('id')->get();
+        $settled = DB::table('refund_transactions')
+            ->whereIn('refund_id', $agreed->pluck('id'))
+            ->where('payment_method', '!=', WhatAnOrderGaveBack::DIGITALLY_PAID)
+            ->pluck('refund_id')
+            ->concat(DB::table('myfatoorah_refunds')
+                ->whereIn('refund_request_id', $agreed->pluck('id'))
+                ->whereIn('status', MyFatoorahRefund::COUNTS_AGAINST_PAID)
+                ->pluck('refund_request_id'));
+        $orders = DB::table('orders')->whereIn('id', $agreed->pluck('order_id'))->get()->keyBy('id');
+
+        $matching = $agreed->whereNotIn('id', $settled)->filter(function (object $refund) use ($orders, $paymentId, $amount): bool {
+            $payout = $this->payout->forRefund(order: $orders->get($refund->order_id), refund: $refund);
+            $part = $payout === null ? null : $this->payout->outOf(paymentId: $paymentId, payout: $payout);
+
+            return $part !== null && Money::of($part['amount'])->equals($amount);
+        });
+
+        return $matching->count() === 1 ? $matching->first() : null;
     }
 
     private function refundRequestOf(int $orderId, float $amount): ?int

@@ -5,6 +5,7 @@ namespace App\Services\MyFatoorah;
 use App\Enums\MyFatoorah\AttemptStatus;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\MyFatoorahRefund;
+use App\Services\Storefront\RefundPayout;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -27,7 +28,9 @@ use Illuminate\Support\Str;
  *    at once cannot each pass a check the other invalidates. How much is left is counted in the smallest
  *    coin the currency has and is never rounded upwards, because a ceiling that rounds up is not a
  *    ceiling: see {@see RefundMoney}, which also carries why the exact handling is its own class and not
- *    a wider {@see Money} (D2-10);
+ *    a wider {@see Money} (D2-10). While refunds follow the payments they are of, what the refund desk, the
+ *    return of an edit or a cancellation has given back of this payment by any other way is not left
+ *    either: {@see RefundPayout::leftToSendOf()} (D1-10);
  *  - refunding twice for the same decision. `external_identifier` is unique and is derived from the
  *    attempt plus a caller-supplied idempotency key, so a double-submitted form collides in the
  *    database instead of sending two refunds.
@@ -49,6 +52,7 @@ class RefundService
     public function __construct(
         private readonly MyFatoorahClient $client,
         private readonly AccountThatTookThePayment $accountThatTookIt,
+        private readonly RefundPayout $payout,
     ) {
     }
 
@@ -204,6 +208,8 @@ class RefundService
                 return ['ok' => false, 'code' => 'gone', 'error' => 'The payment attempt no longer exists.'];
             }
 
+            $leftOfThePayment = $this->payout->leftToSendOf(paymentId: (string) $locked->payment_request_id, currency: $currency);
+
             $existing = MyFatoorahRefund::query()->where('external_identifier', $reference)->first();
 
             if ($existing !== null) {
@@ -227,6 +233,10 @@ class RefundService
             // Exact, at the smallest coin this currency has and never rounded up: an epsilon fudge here, or a round() that lifts the
             // ceiling by half a coin, would let a refund exceed the paid amount, and repeated partial refunds would accumulate that drift.
             $headroom = RefundMoney::headroom(paid: $paid, alreadyAsked: $alreadyAsked, currencyCode: $currency);
+
+            if ($leftOfThePayment !== null) {
+                $headroom = $headroom->orLess(RefundMoney::headroom(paid: $leftOfThePayment->toScale(20), alreadyAsked: null, currencyCode: $currency));
+            }
 
             if ($amount->exceeds($headroom)) {
                 return [

@@ -59,8 +59,8 @@ class ACancellationGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
             });
         }
         $this->turnCompanyAccountsOn();
-        // The owner's answer to E04-F10 is not taken here; the option that reaches a card-paid order is the one under which a
-        // cancellation returns money at all, and the default is measured on its own below.
+        // The option that reaches a card-paid order. It is not the one that was taken: under `wallet_payments_only` a cancellation returns the
+        // wallet's own payment, and ARefundReturnsExactlyTheAmountPaidTest is where that rule gives back exactly what was paid.
         config(['gcc.refunds.when_a_cancellation_refunds_the_wallet' => WhenACancellationRefundsTheWallet::EVERY_PAID_CANCELLATION]);
     }
 
