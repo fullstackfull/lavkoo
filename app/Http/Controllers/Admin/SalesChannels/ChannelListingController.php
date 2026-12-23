@@ -13,6 +13,7 @@ use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\Data\ListingRequirements;
+use App\Services\SalesChannels\Listings\ChannelProductTypes;
 use App\Services\SalesChannels\Listings\ChannelTaxonomyMap;
 use App\Services\SalesChannels\Listings\ListingCatalogLookup;
 use App\Services\SalesChannels\Listings\ListingDraftService;
@@ -24,6 +25,7 @@ use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -60,6 +62,7 @@ class ChannelListingController extends Controller
         private readonly ProductDirectory $products,
         private readonly ListingLabels $labels,
         private readonly ChannelTaxonomyMap $taxonomy,
+        private readonly ChannelProductTypes $channelTypes,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a channel listing and a channel order belong to the market their ACCOUNT
         // sells in, a draft and a cost layer to their product, a warehouse to its own market. A restricted employee reaches only theirs,
@@ -101,14 +104,24 @@ class ChannelListingController extends Controller
             'fields.*.name' => ['nullable', 'string', 'max:191', self::FIELD_NAME],
             'fields.*.value' => ['nullable', 'string', 'max:2000'],
         ]);
+        $list = $this->channelTypes->ofAccount($account);
+        if ($list !== null && ($data['product_type'] ?? '') !== '' && !$list->has((string) $data['product_type'])) {
+            throw ValidationException::withMessages(['product_type' => translate('listing_product_type_not_on_the_channels_list')])->errorBag('draft_' . $account->id);
+        }
+        $fields = $this->fieldsFrom($data['fields'] ?? []);
 
         $draft = $this->drafts->draftFor(
             account: $account,
             productId: $product,
             variantKey: (string) ($data['variant_key'] ?? ''),
             productType: ($data['product_type'] ?? '') === '' ? null : (string) $data['product_type'],
-            payload: $this->fieldsFrom($data['fields'] ?? []),
+            payload: $fields,
         );
+        foreach (array_keys($fields) as $name) {
+            if (ListingDraftService::isTheProductTypesField((string) $account->channel, (string) $name)) {
+                SafeToast::warning(translate('the_product_type_is_chosen_in_its_own_place'), (string) $name);
+            }
+        }
         SafeToast::success(translate('listing_draft_saved_nothing_sent'));
 
         return $this->back($draft);
@@ -239,6 +252,9 @@ class ChannelListingController extends Controller
                 channel: (string) $account->channel,
                 market: $this->accountCountry->of($account),
             ),
+            // The channel's whole list, once a person had it read; a type is then chosen and never typed.
+            'channelTypes' => $this->channelTypes->ofAccount($account),
+            'channelTypesCanBeRead' => $this->channelTypes->canBeRead($account),
             'sku' => (string) (($draft->payload ?? [])['sku'] ?? ''),
             'readyToSend' => $draft?->state === ChannelListingDraft::VALIDATED,
             'waiting' => $draft !== null && $draft->isWaitingForTheChannel(),

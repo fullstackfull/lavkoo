@@ -12,6 +12,7 @@ use App\Models\SalesChannelAccount;
 use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\ChannelConnectionTester;
+use App\Services\SalesChannels\Listings\ChannelProductTypes;
 use App\Services\SalesChannels\Publishing\StockPricePublisher;
 use App\Services\SalesChannels\Shipments\ChannelShipmentNotifier;
 use App\Services\SalesChannels\Sync\ChannelSyncService;
@@ -74,6 +75,7 @@ class ChannelAccountOperationsController extends Controller
         private readonly NoonProductGroups $groups,
         private readonly AmazonFinanceGroups $financeGroups,
         private readonly RunAnnouncer $announcer,
+        private readonly ChannelProductTypes $productTypes,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a channel listing and a channel order belong to the market their ACCOUNT
         // sells in, a draft and a cost layer to their product, a warehouse to its own market. A restricted employee reaches only theirs,
@@ -191,6 +193,24 @@ class ChannelAccountOperationsController extends Controller
         }
 
         return $this->toAccount($account)->with('lookup', ['kind' => $kind, 'rows' => array_slice($rows, 0, self::MOST_ROWS_SHOWN), 'shown' => min(count($rows), self::MOST_ROWS_SHOWN), 'total' => count($rows), 'note' => $note]);
+    }
+
+    /**
+     * Reads the channel's own product types for this account and keeps them, for the two screens a person chooses one on. A channel that could not be asked is said so, and the
+     * list read before stays with its age.
+     */
+    public function productTypes(SalesChannelAccount $account): RedirectResponse
+    {
+        abort_unless($this->productTypes->canBeRead($account), 404);
+
+        try {
+            $list = $this->productTypes->read($account);
+            SafeToast::success(translate('channel_product_types_read'), (string) count($list->types));
+        } catch (RuntimeException $exception) {
+            SafeToast::error(translate('channel_product_types_could_not_be_read'), $exception->getMessage());
+        }
+
+        return redirect()->back(fallback: route('admin.sales-channels.taxonomy.index'));
     }
 
     /**

@@ -3203,3 +3203,24 @@ join the receipts, and the document, its version and its hash may be empty, for 
 
 **Proof.** `AnOrderOfTheAppNamesTheLegalTextsItsCustomerWasShownTest`, `TheWebsitesCheckoutSendsTheLegalTextsItShowsTest`, `ALegalReceiptCanNameTheTextThatWasShownTest`,
 and `an_order_sends_back_the_legal_texts_it_showed_test.dart` in the app.
+
+### A product goes to a channel with the type, category and brand of that channel's own list (`h:751`, `h:752`, `h:753`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** A person has a channel's list of product types read for one account; it is kept until the next reading, with its age. Both screens choose from it, and
+a type that is not on it is refused. The deepest of a product's categories that has an answer gives the type. A recorded brand is an id at Trendyol and a name at noon and
+Amazon.
+
+**Refused, and why.** Asking the channel each time a page opens: a page would wait for a marketplace, and spend the account's rate. Refusing every type until a list is
+read: a channel that is down would stop the work. Guessing the nearest name: a product would be listed as something else.
+
+**What changes.** As it ships, the lists and the mappings are not read. Four defects are corrected without a setting: a product created at Trendyol carries its category, and
+a field of that name no longer replaces it; a second check asks for the same things as the first; and a mapping of an id that names no category or brand of ours is refused.
+
+**How to reverse it.** `GCC_CHANNEL_TAXONOMY_MAPPING` off. The corrections are reversed by reverting them.
+
+**What stays open.** It is switched off. The address of Trendyol's category tree and the search of Amazon's product types are not yet confirmed against their documentation;
+an answer of another shape is reported as a list that could not be read. No list of a channel's markets is claimed to be verified (`h:483`).
+
+**Proof.** `AProductLeavesWithTheChannelsOwnCategoryAndBrandTest`, `AdminChannelTaxonomyScreenTest`, `AdminSalesChannelsAccountsTest`.

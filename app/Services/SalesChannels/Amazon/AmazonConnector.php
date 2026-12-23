@@ -13,6 +13,7 @@ use App\Services\SalesChannels\Contracts\ChannelConnector;
 use App\Services\SalesChannels\Contracts\ConfirmsShipments;
 use App\Services\SalesChannels\Contracts\CreatesListings;
 use App\Services\SalesChannels\Contracts\DescribesListingRequirements;
+use App\Services\SalesChannels\Contracts\ListsProductTypes;
 use App\Services\SalesChannels\Contracts\ReadsCatalog;
 use App\Services\SalesChannels\Contracts\PublishesStockAndPrices;
 use App\Services\SalesChannels\Contracts\ReadsChannelInventory;
@@ -49,7 +50,7 @@ use RuntimeException;
  * What it will not do: guess a field, ask for personal data it does not need, treat an order Amazon fulfils (FBA) or one that is not an Amazon channel's own
  * as ours to ship, or write anything unless the transport (ChannelHttp) lets the call out.
  */
-class AmazonConnector implements ChannelConnector, ReadsListings, ReadsOrders, ReadsRecipient, ReadsChannelInventory, ReadsFinances, PublishesStockAndPrices, ConfirmsShipments, CreatesListings, DescribesListingRequirements, ReadsCatalog
+class AmazonConnector implements ChannelConnector, ReadsListings, ReadsOrders, ReadsRecipient, ReadsChannelInventory, ReadsFinances, PublishesStockAndPrices, ConfirmsShipments, CreatesListings, DescribesListingRequirements, ListsProductTypes, ReadsCatalog
 {
     private const LISTINGS_CAP = 1000;
 
@@ -852,6 +853,37 @@ class AmazonConnector implements ChannelConnector, ReadsListings, ReadsOrders, R
             optional: array_values(array_filter(array_map('strval', (array) $response->get('optionalAttributes', [])))),
             readAt: now(),
         );
+    }
+
+    /**
+     * The product types Amazon has on the account's marketplace, by their code.
+     *
+     * The search without a word, on the path `listingRequirements()` reads one type from, is NOT YET CONFIRMED against Amazon's documentation
+     * (docs/sales-channels/api-reference.md). An answer of another shape names no type, and that is reported as a list that could not be read.
+     */
+    public function productTypes(SalesChannelAccount $account): array
+    {
+        $response = $this->client->call(
+            $account,
+            'amazon.product_types_search',
+            'GET',
+            '/definitions/2020-09-01/productTypes',
+            ['marketplaceIds' => $this->primaryMarketplace($account)],
+            capability: IntegrationCapability::ProductSync,
+        );
+        if ($response->isDryRun() || !$response->ok()) {
+            throw new RuntimeException('Amazon could not list its product types (HTTP ' . $response->status . ').');
+        }
+
+        $types = [];
+        foreach ((array) $response->get('productTypes', []) as $type) {
+            $code = is_array($type) ? trim((string) ($type['name'] ?? '')) : '';
+            if ($code !== '') {
+                $types[$code] = trim((string) ($type['displayName'] ?? '')) ?: $code;
+            }
+        }
+
+        return $types;
     }
 
     /**

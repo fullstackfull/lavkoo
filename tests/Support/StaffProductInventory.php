@@ -115,7 +115,7 @@ final class StaffProductInventory
         ],
         ChannelAccountOperationsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
-            'reason' => 'The only route that mentions a product is the Noon product group of a channel account, a setting of the account. It reads no product row.',
+            'reason' => 'The two routes that mention a product are the Noon product group of a channel account, a setting of the account, and the read of the channel\'s own list of product types. Neither reads a product row.',
         ],
         SeoTranslationController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',

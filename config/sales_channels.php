@@ -128,6 +128,7 @@ return [
                 'amazon.listings_patch_quantity' => ['max' => 5, 'per_seconds' => 1],
                 'amazon.catalog_search' => ['max' => 2, 'per_seconds' => 1],
                 'amazon.product_type_definition' => ['max' => 5, 'per_seconds' => 1],
+                'amazon.product_types_search' => ['max' => 5, 'per_seconds' => 1],
                 'amazon.fba_inventory' => ['max' => 2, 'per_seconds' => 1],
                 'amazon.probe_fba_inventory' => ['max' => 2, 'per_seconds' => 1, 'bucket' => 'amazon.fba_inventory'],
                 // listTransactions: 0.5 requests/second, burst 10.

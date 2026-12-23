@@ -18,7 +18,7 @@
         @endif
 
         <x-k.card :title="translate('record_a_mapping')" class="mb-3">
-            <p class="fs-12">{{ translate('channel_taxonomy_record_help') }}</p>
+            <p class="fs-12">{{ translate('channel_taxonomy_record_help') }} {{ translate('a_channel_that_takes_a_brand_by_name_help') }}</p>
             <form method="POST" action="{{ route('admin.sales-channels.taxonomy.store') }}" class="row g-2 align-items-end">@csrf
                 <div class="col-md-2">
                     <label class="form-label fs-12" for="taxonomy-channel">{{ translate('channel') }}<span class="text-danger">*</span></label>
@@ -49,9 +49,24 @@
                     <label class="form-label fs-12" for="taxonomy-local-id">{{ translate('our_id') }}<span class="text-danger">*</span></label>
                     <input class="form-control form-control-sm" id="taxonomy-local-id" name="local_id" type="text" maxlength="64" value="{{ old('local_id') }}" required>
                 </div>
+                @if ($typeChoices !== [])
+                    <div class="col-md-4">
+                        <label class="form-label fs-12" for="taxonomy-remote-type">{{ translate('the_channels_product_type') }}</label>
+                        <select class="form-select form-select-sm" id="taxonomy-remote-type" name="remote_type">
+                            <option value="">{{ translate('choose_the_channels_product_type') }}</option>
+                            @foreach ($typeChoices as $accountNames => $types)
+                                <optgroup label="{{ $accountNames }}">
+                                    @foreach ($types as $value => $name)
+                                        <option value="{{ $value }}" @selected((string) old('remote_type') === (string) $value)>{{ $name }}</option>
+                                    @endforeach
+                                </optgroup>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
                 <div class="col-md-2">
-                    <label class="form-label fs-12" for="taxonomy-remote-id">{{ translate('their_id') }}<span class="text-danger">*</span></label>
-                    <input class="form-control form-control-sm" id="taxonomy-remote-id" name="remote_id" type="text" maxlength="191" value="{{ old('remote_id') }}" required>
+                    <label class="form-label fs-12" for="taxonomy-remote-id">{{ translate('their_id') }}@if ($typeChoices === [])<span class="text-danger">*</span>@endif</label>
+                    <input class="form-control form-control-sm" id="taxonomy-remote-id" name="remote_id" type="text" maxlength="191" value="{{ old('remote_id') }}" @required($typeChoices === [])>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label fs-12" for="taxonomy-remote-label">{{ translate('their_name_for_it') }}</label>
@@ -65,6 +80,15 @@
                 </div>
             </form>
         </x-k.card>
+
+        @if ($typeLists !== [])
+            <x-k.card :title="translate('the_channels_own_product_types')" class="mb-3">
+                <p class="fs-12">{{ translate('the_channels_own_product_types_help') }}</p>
+                @foreach ($typeLists as $row)
+                    @include('admin-views.sales-channels.partials._product-type-list', $row)
+                @endforeach
+            </x-k.card>
+        @endif
 
         <x-k.card :title="translate('recorded_mappings')" :padded="false">
             <form method="GET" action="{{ route('admin.sales-channels.taxonomy.index') }}" class="row g-2 align-items-end p-3">

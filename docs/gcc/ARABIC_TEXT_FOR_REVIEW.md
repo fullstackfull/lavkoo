@@ -1418,6 +1418,16 @@ No reader has been given them. **When 245 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `panel_legal_page` | صفحة شروط أو سياسات |
 | `resources/lang/sa/new-messages.php` | `customers_can_read_the_page` | يستطيع العملاء قراءة الصفحة |
 
+## Held by pull request 246, a base this branch stands on
+
+These 0 lines are not on `main`. They are the lines of pull request 246, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 246 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1433,12 +1443,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-71 lines in 2 pull requests.
+110 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 246 | 0 | stacked on 245: the app writes a price with the decimals of its currency, and an order names the legal text its customer was shown |
+| 247 | 39 | stacked on 246: a product goes to a sales channel with the type, category and brand of that channel's own list |
 
 ## PR 220
 
@@ -1516,11 +1526,49 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 246
+## PR 247
 
 | File | Key | Text |
 |---|---|---|
-
+| `resources/lang/ae/new-messages.php` | `listing_product_type_not_on_the_channels_list` | نوع المنتج هذا غير موجود في القائمة التي أعطتها القناة. اختر نوعًا من القائمة أو اقرأ القائمة من جديد. |
+| `resources/lang/ae/new-messages.php` | `channel_product_types_read` | قُرئت أنواع المنتجات من القناة |
+| `resources/lang/ae/new-messages.php` | `channel_product_types_could_not_be_read` | تعذّرت قراءة أنواع المنتجات من القناة. تبقى القائمة المقروءة من قبل، إن وُجدت، كما هي. |
+| `resources/lang/ae/new-messages.php` | `the_product_type_is_chosen_in_its_own_place` | نوع المنتج يُختار في مكانه، لذلك لم يُحفظ هذا الحقل |
+| `resources/lang/ae/new-messages.php` | `the_channels_own_product_types` | أنواع المنتجات كما تسمّيها القنوات |
+| `resources/lang/ae/new-messages.php` | `the_channels_own_product_types_help` | اقرأ قائمة القناة مرة واحدة ثم اختر منها أعلاه بدل الكتابة. القراءة تسأل القناة ولا تغيّر فيها شيئًا. |
+| `resources/lang/ae/new-messages.php` | `the_channels_product_types_were_never_read` | لم تُقرأ قائمة القناة بعد |
+| `resources/lang/ae/new-messages.php` | `the_channels_product_types_were_read_on` | قُرئت قائمة القناة في |
+| `resources/lang/ae/new-messages.php` | `read_the_channels_product_types` | اقرأ قائمة القناة |
+| `resources/lang/ae/new-messages.php` | `a_channel_that_takes_a_brand_by_name_help` | للعلامة التجارية على نون أو أمازون اكتب في معرّف القناة الاسم الذي تعرفها به القناة. أما ترينديول فيأخذ رقم العلامة. |
+| `resources/lang/ae/new-messages.php` | `trendyol_storefront_QA` | قطر |
+| `resources/lang/ae/new-messages.php` | `trendyol_storefront_BH` | البحرين |
+| `resources/lang/ae/new-messages.php` | `trendyol_storefront_OM` | عُمان |
+| `resources/lang/ks/new-messages.php` | `listing_product_type_not_on_the_channels_list` | نوع المنتج هذا غير موجود في القائمة التي أعطتها القناة. اختر نوعًا من القائمة أو اقرأ القائمة من جديد. |
+| `resources/lang/ks/new-messages.php` | `channel_product_types_read` | قُرئت أنواع المنتجات من القناة |
+| `resources/lang/ks/new-messages.php` | `channel_product_types_could_not_be_read` | تعذّرت قراءة أنواع المنتجات من القناة. تبقى القائمة المقروءة من قبل، إن وُجدت، كما هي. |
+| `resources/lang/ks/new-messages.php` | `the_product_type_is_chosen_in_its_own_place` | نوع المنتج يُختار في مكانه، لذلك لم يُحفظ هذا الحقل |
+| `resources/lang/ks/new-messages.php` | `the_channels_own_product_types` | أنواع المنتجات كما تسمّيها القنوات |
+| `resources/lang/ks/new-messages.php` | `the_channels_own_product_types_help` | اقرأ قائمة القناة مرة واحدة ثم اختر منها أعلاه بدل الكتابة. القراءة تسأل القناة ولا تغيّر فيها شيئًا. |
+| `resources/lang/ks/new-messages.php` | `the_channels_product_types_were_never_read` | لم تُقرأ قائمة القناة بعد |
+| `resources/lang/ks/new-messages.php` | `the_channels_product_types_were_read_on` | قُرئت قائمة القناة في |
+| `resources/lang/ks/new-messages.php` | `read_the_channels_product_types` | اقرأ قائمة القناة |
+| `resources/lang/ks/new-messages.php` | `a_channel_that_takes_a_brand_by_name_help` | للعلامة التجارية على نون أو أمازون اكتب في معرّف القناة الاسم الذي تعرفها به القناة. أما ترينديول فيأخذ رقم العلامة. |
+| `resources/lang/ks/new-messages.php` | `trendyol_storefront_QA` | قطر |
+| `resources/lang/ks/new-messages.php` | `trendyol_storefront_BH` | البحرين |
+| `resources/lang/ks/new-messages.php` | `trendyol_storefront_OM` | عُمان |
+| `resources/lang/sa/new-messages.php` | `listing_product_type_not_on_the_channels_list` | نوع المنتج هذا غير موجود في القائمة التي أعطتها القناة. اختر نوعًا من القائمة أو اقرأ القائمة من جديد. |
+| `resources/lang/sa/new-messages.php` | `channel_product_types_read` | قُرئت أنواع المنتجات من القناة |
+| `resources/lang/sa/new-messages.php` | `channel_product_types_could_not_be_read` | تعذّرت قراءة أنواع المنتجات من القناة. تبقى القائمة المقروءة من قبل، إن وُجدت، كما هي. |
+| `resources/lang/sa/new-messages.php` | `the_product_type_is_chosen_in_its_own_place` | نوع المنتج يُختار في مكانه، لذلك لم يُحفظ هذا الحقل |
+| `resources/lang/sa/new-messages.php` | `the_channels_own_product_types` | أنواع المنتجات كما تسمّيها القنوات |
+| `resources/lang/sa/new-messages.php` | `the_channels_own_product_types_help` | اقرأ قائمة القناة مرة واحدة ثم اختر منها أعلاه بدل الكتابة. القراءة تسأل القناة ولا تغيّر فيها شيئًا. |
+| `resources/lang/sa/new-messages.php` | `the_channels_product_types_were_never_read` | لم تُقرأ قائمة القناة بعد |
+| `resources/lang/sa/new-messages.php` | `the_channels_product_types_were_read_on` | قُرئت قائمة القناة في |
+| `resources/lang/sa/new-messages.php` | `read_the_channels_product_types` | اقرأ قائمة القناة |
+| `resources/lang/sa/new-messages.php` | `a_channel_that_takes_a_brand_by_name_help` | للعلامة التجارية على نون أو أمازون اكتب في معرّف القناة الاسم الذي تعرفها به القناة. أما ترينديول فيأخذ رقم العلامة. |
+| `resources/lang/sa/new-messages.php` | `trendyol_storefront_QA` | قطر |
+| `resources/lang/sa/new-messages.php` | `trendyol_storefront_BH` | البحرين |
+| `resources/lang/sa/new-messages.php` | `trendyol_storefront_OM` | عُمان |
 
 ## The Flutter apps
 

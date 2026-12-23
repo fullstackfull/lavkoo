@@ -123,7 +123,7 @@ final class ChannelLabels
         'carrier_payer_' => ['channel', 'seller'],
         'secret_' => ['lwa_client_id', 'lwa_client_secret', 'refresh_token', 'api_key', 'api_secret', 'webhook_api_key'],
         'response_language_' => ['ar', 'en', 'tr'],
-        'trendyol_storefront_' => ['SA', 'AE', 'KW', 'none'],
+        'trendyol_storefront_' => ['SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'none'],
         'amazon_region_' => ['na', 'eu', 'fe'],
         'torod_reference_' => ['order_number', 'package_id', 'tracking_number'],
         // What each connector says it can and cannot do (the notes under each name come from the connector and are shown as written).
@@ -275,7 +275,7 @@ final class ChannelLabels
         'carrier_payer_channel', 'carrier_payer_seller',
         'secret_lwa_client_id', 'secret_lwa_client_secret', 'secret_refresh_token', 'secret_api_key', 'secret_api_secret', 'secret_webhook_api_key',
         'response_language_ar', 'response_language_en', 'response_language_tr',
-        'trendyol_storefront_SA', 'trendyol_storefront_AE', 'trendyol_storefront_KW', 'trendyol_storefront_none',
+        'trendyol_storefront_SA', 'trendyol_storefront_AE', 'trendyol_storefront_KW', 'trendyol_storefront_QA', 'trendyol_storefront_BH', 'trendyol_storefront_OM', 'trendyol_storefront_none',
         'amazon_region_na', 'amazon_region_eu', 'amazon_region_fe',
         'torod_reference_order_number', 'torod_reference_package_id', 'torod_reference_tracking_number',
         'capability_matrix_basic_authentication', 'capability_matrix_product_v2', 'capability_matrix_product_create_update', 'capability_matrix_order_v2',

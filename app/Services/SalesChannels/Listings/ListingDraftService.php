@@ -2,6 +2,7 @@
 
 namespace App\Services\SalesChannels\Listings;
 
+use App\Enums\SalesChannels\SalesChannel;
 use App\Models\ChannelListingDraft;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
@@ -29,6 +30,12 @@ use Throwable;
  */
 class ListingDraftService
 {
+    /** The channel's own list was read, and the draft's product type is not on it. */
+    public const TYPE_NOT_ON_THE_LIST = 'listing_product_type_not_on_the_channels_list';
+
+    /** The field each channel carries the product type in. */
+    private const PRODUCT_TYPE_FIELDS = ['trendyol' => 'categoryId', 'noon' => 'category', 'amazon' => 'productType'];
+
     public function __construct(
         private readonly ChannelConnectorRegistry $connectors,
         private readonly RegulatedProductGate $regulated,
@@ -36,6 +43,7 @@ class ListingDraftService
         private readonly ProductListingReadiness $readiness,
         private readonly ChannelProductImages $images,
         private readonly AuditLogger $audit,
+        private readonly ChannelProductTypes $productTypes,
     ) {
     }
 
@@ -47,7 +55,7 @@ class ListingDraftService
     public function draftFor(SalesChannelAccount $account, int $productId, string $variantKey = '', ?string $productType = null, array $payload = []): ChannelListingDraft
     {
         $draft = $this->existing($account, $productId, $variantKey);
-        $payload = $this->withTheSellerSku($payload, $draft, $productId);
+        $payload = $this->withTheSellerSku(self::withoutTheProductTypesField((string) $account->channel, $payload), $draft, $productId);
         $productType = $productType !== null && trim($productType) !== ''
             ? $productType
             : $this->theProductTypeAnOperatorRecorded($account, $productId);
@@ -56,7 +64,7 @@ class ListingDraftService
             return $this->create($account, $productId, $variantKey, $productType, $payload);
         }
 
-        $merged = ($draft->payload ?? []) + [];
+        $merged = self::withoutTheProductTypesField((string) $account->channel, (array) ($draft->payload ?? []));
         foreach ($payload as $field => $value) {
             $merged[$field] = $value;
         }
@@ -72,6 +80,24 @@ class ListingDraftService
         ])->save();
 
         return $draft;
+    }
+
+    /**
+     * Whether a field is the one a channel carries the product type in. The type is chosen in a place of its own, so a draft keeps no field of that name: at Trendyol a
+     * category typed as a field replaced the chosen one in the request that left.
+     */
+    public static function isTheProductTypesField(string $channel, string $field): bool
+    {
+        return strtolower(trim($field)) === strtolower(self::PRODUCT_TYPE_FIELDS[$channel] ?? '');
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    private static function withoutTheProductTypesField(string $channel, array $payload): array
+    {
+        return array_filter($payload, static fn (int|string $field): bool => !self::isTheProductTypesField($channel, (string) $field), ARRAY_FILTER_USE_KEY);
     }
 
     /**
@@ -116,6 +142,9 @@ class ListingDraftService
         }
         if ((string) $draft->product_type === '') {
             return $this->found($draft, ['product_type'], 'listing_product_type_missing');
+        }
+        if ($draft->account !== null && $this->productTypes->ofAccount($draft->account)?->has((string) $draft->product_type) === false) {
+            return $this->found($draft, ['product_type'], self::TYPE_NOT_ON_THE_LIST);
         }
 
         // The store's own product first: a channel will take a listing with no image and no barcode and refuse it days later.
@@ -165,8 +194,9 @@ class ListingDraftService
      * nothing is mapped, the switch is off or the product is in no category -- in which case the type is whatever was typed, as before.
      *
      * This is what makes the product type a thing recorded ONCE for the store rather than typed again per draft, per account, product and
-     * variant. A product can sit in several categories; the first that has an answer gives it, and a product whose categories have none
-     * leaves the draft without a type, so the check still reports it missing rather than sending a guess.
+     * variant. A product can sit in several categories; the deepest that has an answer gives it, so a mapping of `Vitamins` is used before one
+     * of `Health` for a product in both, and a product whose categories have none leaves the draft without a type, so the check still
+     * reports it missing rather than sending a guess.
      */
     private function theProductTypeAnOperatorRecorded(SalesChannelAccount $account, int $productId): ?string
     {
@@ -190,18 +220,21 @@ class ListingDraftService
     }
 
     /**
-     * The categories a product is in, in the order the product carries them.
+     * The categories a product is in, the deepest first.
      *
-     * The platform keeps them as JSON (`[{"id":"5","position":1}]`) and an id there may be a string or a number, so both are read as text.
+     * The platform keeps them as JSON (`[{"id":"5","position":1}]`), the main category first and `position` its level, and an id there may be a
+     * string or a number, so both are read as text.
      *
      * @return list<string>
      */
     private function categoryIdsOf(int $productId): array
     {
         $decoded = json_decode((string) DB::table('products')->where('id', $productId)->value('category_ids'), true);
+        $entries = array_reverse(is_array($decoded) ? array_values($decoded) : []);
+        usort($entries, static fn (mixed $one, mixed $other): int => self::levelOf($other) <=> self::levelOf($one));
         $ids = [];
 
-        foreach (is_array($decoded) ? $decoded : [] as $entry) {
+        foreach ($entries as $entry) {
             $id = is_array($entry) ? ($entry['id'] ?? null) : $entry;
 
             if ($id !== null && (string) $id !== '') {
@@ -212,7 +245,12 @@ class ListingDraftService
         return array_values(array_unique($ids));
     }
 
-    private function theBrandIdAnOperatorRecorded(ChannelListingDraft $draft, SalesChannelAccount $account): ?string
+    private static function levelOf(mixed $category): int
+    {
+        return is_array($category) ? (int) ($category['position'] ?? 0) : 0;
+    }
+
+    private function theBrandAnOperatorRecorded(ChannelListingDraft $draft, SalesChannelAccount $account): ?string
     {
         $map = app(ChannelTaxonomyMap::class);
 
@@ -230,7 +268,9 @@ class ListingDraftService
     }
 
     /**
-     * Turns the brand NAME on a draft into the CHANNEL's own brand id, where the channel keeps a brand list and insists on the id.
+     * Gives the draft the CHANNEL's own brand: the one an operator recorded for the product's brand, else, where the channel insists on an id, the id of the brand NAME on it.
+     *
+     * noon and Amazon take a brand by its name, so what is recorded for them is the name that channel knows the brand by, and it fills `brand`.
      *
      * It resolves and never chooses. Exactly one match is written onto the draft; several are reported as a problem with the names, for a person to pick between, because
      * several brands can carry one name and putting our product under another company's brand is not a thing to guess at. A channel that could not be asked leaves the draft
@@ -241,25 +281,30 @@ class ListingDraftService
      */
     private function withTheChannelsBrandId(ChannelListingDraft $draft, ListingRequirements $requirements, array $payload): array
     {
-        if (!in_array('brandId', [...$requirements->required, ...$requirements->optional], true)) {
-            return $payload;
-        }
-        if (trim((string) ($payload['brandId'] ?? '')) !== '') {
-            return $payload;
-        }
         $account = $draft->account;
-        if ($account === null) {
+        $insistsOnAnId = in_array('brandId', [...$requirements->required, ...$requirements->optional], true);
+        $field = $insistsOnAnId || $account?->channel === SalesChannel::Trendyol->value ? 'brandId' : 'brand';
+        if ($account === null || trim((string) ($payload[$field] ?? '')) !== '') {
+            return $payload;
+        }
+        if ($field === 'brandId' && !$insistsOnAnId && $draft->product_mapping_id !== null) {
+            // Already listed: Trendyol refuses the whole of an update that names a brand.
             return $payload;
         }
 
         // H2-09: the answer an operator recorded for THIS channel in THIS market, before asking the channel again. A mapping is a decision
         // somebody made once; the lookup below is a question asked afresh for every draft, and it cannot express a channel that uses
         // different brand ids in different countries. Null -- nothing mapped, or the switch off -- falls through to exactly what ran before.
-        $mapped = $this->theBrandIdAnOperatorRecorded(draft: $draft, account: $account);
+        $mapped = $this->theBrandAnOperatorRecorded(draft: $draft, account: $account);
 
         if ($mapped !== null) {
-            $payload['brandId'] = $mapped;
+            $payload[$field] = $mapped;
+            // Kept on the draft: what is sent is read from there, so a brand that was only judged here never left.
+            $draft->forceFill(['payload' => $payload])->save();
 
+            return $payload;
+        }
+        if (!$insistsOnAnId) {
             return $payload;
         }
 
@@ -355,6 +400,8 @@ class ListingDraftService
                 optional: array_values((array) ($stored['optional'] ?? [])),
                 allowedValues: (array) ($stored['allowed_values'] ?? []),
                 readAt: $draft->requirements_read_at,
+                channelFields: (array) ($stored['channel_fields'] ?? []),
+                alwaysRequired: array_values((array) ($stored['always_required'] ?? [])),
             );
         }
 

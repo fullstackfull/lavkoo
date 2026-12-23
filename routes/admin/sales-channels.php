@@ -72,6 +72,8 @@ Route::group([
     Route::post('accounts/{account}/webhook/list', [ChannelAccountOperationsController::class, 'listWebhooks'])->whereNumber('account')->middleware('throttle:6,1')->name('accounts.webhook.list');
     Route::post('accounts/{account}/lookup/{kind}', [ChannelAccountOperationsController::class, 'lookup'])->whereNumber('account')
         ->whereIn('kind', array_keys(ChannelAccountOperationsController::LOOKUPS))->middleware('throttle:10,1')->name('accounts.lookup');
+    Route::post('accounts/{account}/product-types', [ChannelAccountOperationsController::class, 'productTypes'])->whereNumber('account')->middleware('throttle:6,1')
+        ->name('accounts.product-types');
     Route::post('accounts/{account}/product-group/members', [ChannelAccountOperationsController::class, 'addGroupMembers'])->whereNumber('account')
         ->middleware('throttle:6,1')->name('accounts.product-group.members');
 

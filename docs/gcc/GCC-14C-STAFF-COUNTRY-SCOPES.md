@@ -933,7 +933,7 @@ The sales channels, the fulfilment providers, the payment-gateway monitor, Odoo 
 `ScopeIntegrationsToStaffCountries` is registered by the constructors of the sales-channel, provider, gateway and cost controllers and, for
 Odoo, by its route group in `routes/admin/odoo-accounting.php` -- after the sign-in check and the module permission of the route -- and two
 registries hold the rules. `App\Services\Staff\StaffIntegrationRoutes` holds
-the rule of each of their 115 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+the rule of each of their 116 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
 
 **The channel taxonomy map (H2-08, H2-09, H2-10).** What our categories, brands and product types are called on a channel is recorded per
 market, so a row is judged by the market it names: `store` by the posted market and `forget` by the market of the row it names, read from
@@ -1022,7 +1022,7 @@ typed property or parameter of its own -- because a route whose service reads pr
 the name of a field in a form's schema as a product a route was handed.
 
 **51 controllers: 3 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 10 scoped in slice 4, 8 scoped in slice 5, 10 scoped in slice 6, 6 not needed, 0 out of slice 6.**
-**162 routes read or name a product: 47 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 22 scoped in slice 4, 15 scoped in slice 5, 28 scoped in slice 6, 22 not needed, 0 out of slice 6.**
+**163 routes read or name a product: 47 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 22 scoped in slice 4, 15 scoped in slice 5, 28 scoped in slice 6, 23 not needed, 0 out of slice 6.**
 
 The slices that follow slice 3 (the people, the dashboard, the reports and the shared layout), in the order proposed:
 
@@ -1042,7 +1042,7 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Settings\BusinessSettingsController` | 15 | 2 | not needed | The product settings page is a setting of the shop (brands, digital products, approval). It reads no product row. |
 | `Modules\AI\Admin\AIProductController` | 8 | 8 | not needed | Writes a title, a description or the SEO text of a product from what is typed in the form. It reads no product row. |
 | `Modules\AI\API\V3\AIAuctionProductController` | 8 | 8 | not needed | As the product text generation, for the auction add-on, whose products are not in the products table. |
-| `Admin\SalesChannels\ChannelAccountOperationsController` | 7 | 1 | not needed | The only route that mentions a product is the Noon product group of a channel account, a setting of the account. It reads no product row. |
+| `Admin\SalesChannels\ChannelAccountOperationsController` | 8 | 2 | not needed | The two routes that mention a product are the Noon product group of a channel account, a setting of the account, and the read of the channel's own list of product types. Neither reads a product row. |
 | `Admin\Settings\SeoTranslationController` | 3 | 0 | scoped in slice 4 | Lists the products whose SEO text can be translated. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market). |
 | `Admin\Promotion\FlashDealController` | 10 | 4 | scoped in slice 4 | The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee's countries' products, a deal's product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL itself is judged by its own markets, which the storefronts read it through (a:234): the list shows the deals that run in a market of theirs, and its name, dates, markets and status are changed only by an employee every one of its markets belongs to. |
 | `Admin\Promotion\DealOfTheDayController` | 6 | 4 | scoped in slice 4 | Picks the product of the day. Narrowed in slice 4: the picker lists the employee's countries' products, the deal rows are narrowed through the product each names (StaffCountryProductRowScope), and an edit is judged at both ends -- the row's product and the product it is being changed to. |
@@ -1096,6 +1096,7 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Modules\AI\Admin\AIProductController` | `GET admin/product/title-auto-fill`<br>`GET admin/product/description-auto-fill`<br>`GET admin/product/general-setup-auto-fill`<br>`GET admin/product/price-others-auto-fill`<br>`GET admin/product/seo-section-auto-fill`<br>`GET admin/product/variation-setup-auto-fill`<br>`POST admin/product/analyze-image-auto-fill`<br>`POST admin/product/generate-title-suggestions` |
 | `Modules\AI\API\V3\AIAuctionProductController` | `GET admin/auction/product/title-auto-fill`<br>`GET admin/auction/product/description-auto-fill`<br>`GET admin/auction/product/general-setup-auto-fill`<br>`GET admin/auction/product/shipping-policy-auto-fill`<br>`GET admin/auction/product/auction-info-auto-fill`<br>`GET admin/auction/product/seo-section-auto-fill`<br>`POST admin/auction/product/analyze-image-auto-fill`<br>`POST admin/auction/product/generate-title-suggestions` |
 | `Admin\SalesChannels\ChannelAccountOperationsController` | `POST admin/sales-channels/accounts/{account}/product-group/members` |
+| `Admin\SalesChannels\ChannelAccountOperationsController` | `POST admin/sales-channels/accounts/{account}/product-types` |
 
 ### Routes that read or name a product, of the controllers scoped in slice 2
 

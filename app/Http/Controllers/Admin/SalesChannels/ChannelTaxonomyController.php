@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin\SalesChannels;
 use App\Enums\SalesChannels\SalesChannel;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
+use App\Models\SalesChannelAccount;
 use App\Services\AuditLogger;
+use App\Services\SalesChannels\Listings\ChannelProductTypeList;
+use App\Services\SalesChannels\Listings\ChannelProductTypes;
 use App\Services\SalesChannels\Listings\ChannelTaxonomyMap;
 use App\Services\SalesChannels\Listings\ChannelTaxonomyMappings;
 use App\Services\Storefront\StorefrontResolver;
@@ -13,6 +16,7 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -39,6 +43,7 @@ class ChannelTaxonomyController extends Controller
         private readonly ChannelTaxonomyMappings $mappings,
         private readonly ChannelTaxonomyMap $map,
         private readonly AuditLogger $audit,
+        private readonly ChannelProductTypes $productTypes,
     ) {
         // The same scope every other write of this module carries (GCC-14c, slice 6): a mapping names the market it is for, and only an
         // employee of that market may record or forget it. A mapping that names NO market says what every market's listings are sent as,
@@ -52,6 +57,8 @@ class ChannelTaxonomyController extends Controller
         $channel = $request->string('channel')->toString();
         $kind = $request->string('kind')->toString();
 
+        $typeLists = $this->typeLists();
+
         return view('admin-views.sales-channels.taxonomy', [
             'rows' => $this->mappings->recorded(
                 channel: in_array($channel, $this->channelValues(), true) ? $channel : null,
@@ -63,6 +70,8 @@ class ChannelTaxonomyController extends Controller
             'markets' => StorefrontResolver::fromConfig()->configuredCountries(),
             'everyMarket' => ChannelTaxonomyMap::EVERY_MARKET,
             'isRead' => $this->map->isEnabled(),
+            'typeLists' => $typeLists,
+            'typeChoices' => $this->typeChoices($typeLists),
         ]);
     }
 
@@ -74,8 +83,11 @@ class ChannelTaxonomyController extends Controller
             // Blank is every market, which is why this is nullable rather than required: a shop whose taxonomy is the same everywhere
             // records one row per channel instead of one per market.
             'market' => ['nullable', 'string', 'in:' . implode(',', StorefrontResolver::fromConfig()->configuredCountries())],
-            'local_id' => ['required', 'string', 'max:64'],
-            'remote_id' => ['required', 'string', 'max:191'],
+            // One of the store's own: an id that names nothing is a row no product could ever be matched to.
+            'local_id' => ['required', 'string', 'max:64', Rule::exists($request->input('kind') === ChannelTaxonomyMap::BRAND ? 'brands' : 'categories', 'id')],
+            // The type is chosen from the channel's list once one was read; a brand, and a type while none was read, is typed.
+            'remote_type' => ['nullable', 'string', 'max:191'],
+            'remote_id' => [$request->input('kind') === ChannelTaxonomyMap::BRAND ? 'required' : 'required_without:remote_type', 'nullable', 'string', 'max:191'],
             'remote_label' => ['nullable', 'string', 'max:191'],
         ]);
 
@@ -84,6 +96,16 @@ class ChannelTaxonomyController extends Controller
         }
 
         $recorded = $validator->validated();
+        if ($recorded['kind'] === ChannelTaxonomyMap::PRODUCT_TYPE) {
+            $recorded['remote_id'] = trim((string) (($recorded['remote_type'] ?? null) ?: ($recorded['remote_id'] ?? '')));
+            $lists = $this->productTypes->ofMarket(channel: $recorded['channel'], market: $recorded['market'] ?? null);
+            $named = array_values(array_filter($lists, static fn (ChannelProductTypeList $list): bool => $list->has($recorded['remote_id'])));
+
+            if ($lists !== [] && $named === []) {
+                return redirect()->route('admin.sales-channels.taxonomy.index')->withErrors(['remote_id' => translate('listing_product_type_not_on_the_channels_list')], 'taxonomy')->withInput();
+            }
+            $recorded['remote_label'] = ($recorded['remote_label'] ?? null) ?: ($named === [] ? null : mb_substr($named[0]->types[$recorded['remote_id']], 0, 191));
+        }
         $written = $this->mappings->record(
             channel: $recorded['channel'],
             market: $recorded['market'] ?? null,
@@ -128,6 +150,39 @@ class ChannelTaxonomyController extends Controller
         ToastMagic::success(translate('channel_taxonomy_mapping_forgotten'));
 
         return redirect()->route('admin.sales-channels.taxonomy.index');
+    }
+
+    /**
+     * The accounts whose channel can be asked for its product types, each with the list read last or none. Nothing while the reading is off.
+     *
+     * @return list<array{account: SalesChannelAccount, list: ?ChannelProductTypeList}>
+     */
+    private function typeLists(): array
+    {
+        if (!$this->map->isEnabled()) {
+            return [];
+        }
+
+        return SalesChannelAccount::query()->whereIn('channel', $this->channelValues())->orderBy('channel')->orderBy('id')->get()
+            ->filter(fn (SalesChannelAccount $account): bool => $this->productTypes->canBeRead($account))
+            ->map(fn (SalesChannelAccount $account): array => ['account' => $account, 'list' => $this->productTypes->ofAccount($account)])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The types to choose one from, by the names of the accounts that have them. Accounts with one and the same list share a group: a channel's list runs to thousands.
+     *
+     * @param list<array{account: SalesChannelAccount, list: ?ChannelProductTypeList}> $typeLists
+     * @return array<string, array<int|string, string>>
+     */
+    private function typeChoices(array $typeLists): array
+    {
+        return collect($typeLists)
+            ->filter(static fn (array $row): bool => $row['list'] !== null)
+            ->groupBy(static fn (array $row): string => $row['account']->channel . ':' . md5(serialize($row['list']->types)))
+            ->mapWithKeys(static fn ($rows): array => [$rows->pluck('account.name')->implode(', ') => $rows->first()['list']->types])
+            ->all();
     }
 
     /** @return list<string> */

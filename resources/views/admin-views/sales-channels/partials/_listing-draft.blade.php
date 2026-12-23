@@ -75,14 +75,18 @@
             <div class="col-md-6">
                 <label class="form-label fs-12 mb-0" for="product-type-{{ $account->id }}">{{ translate('the_channels_product_type') }}</label>
                 @php($chosenProductType = (string) old('product_type', $draft->product_type ?? ''))
-                @if ($row['productTypes'] !== [])
+                @if ($row['productTypes'] !== [] || $row['channelTypes'] !== null)
                     {{-- The channel's own list, recorded once for the store, in place of the same type typed again per draft (H2-10). --}}
                     <select class="form-select form-select-sm" id="product-type-{{ $account->id }}" name="product_type">
                         <option value="">{{ translate('choose_the_channels_product_type') }}</option>
                         @foreach ($row['productTypes'] as $remoteId => $label)
                             <option value="{{ $remoteId }}" @selected($chosenProductType === (string) $remoteId)>{{ $label }}</option>
                         @endforeach
-                        @if ($chosenProductType !== '' && !array_key_exists($chosenProductType, $row['productTypes']))
+                        @foreach ($row['channelTypes']?->types ?? [] as $remoteId => $label)
+                            @continue(array_key_exists($remoteId, $row['productTypes']))
+                            <option value="{{ $remoteId }}" @selected($chosenProductType === (string) $remoteId)>{{ $label }}</option>
+                        @endforeach
+                        @if ($chosenProductType !== '' && !array_key_exists($chosenProductType, $row['productTypes']) && !$row['channelTypes']?->has($chosenProductType))
                             {{-- What the draft already carries is kept on the list, so opening the screen cannot quietly drop it. --}}
                             <option value="{{ $chosenProductType }}" selected>{{ $chosenProductType }}</option>
                         @endif
@@ -127,6 +131,11 @@
         @if ($draftBag->isNotEmpty())<div class="text-danger fs-12" role="alert">{{ $draftBag->first() }}</div>@endif
         <div><button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('save_the_draft') }}</button></div>
     </form>
+
+    @if ($row['channelTypesCanBeRead'])
+        <hr class="my-3">
+        @include('admin-views.sales-channels.partials._product-type-list', ['list' => $row['channelTypes']])
+    @endif
 
     @if ($draft !== null)
         <hr class="my-3">
