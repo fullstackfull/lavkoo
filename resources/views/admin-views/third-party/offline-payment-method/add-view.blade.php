@@ -37,6 +37,7 @@
                         </a>
                     </div>
 
+                    @include('admin-views.partials._market-of-a-settings-row', ['table' => 'offline_payment_methods'])
                     <div class="form-group p-12 p-sm-20 bg-section rounded">
                         <label for="method_name" class="form-label text-capitalize">{{ translate('payment_method_name') }}</label> <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="add payment method name" data-bs-title="add payment method name">
                             <i class="fi fi-sr-info"></i>

@@ -31,6 +31,7 @@ use App\Services\CustomerWalletService;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Referral\WhatAReferralRewardPays;
+use App\Services\Storefront\MarketOfASettingsRow;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\DeliveryCountryCodeService;
 use App\Services\DeliveryManWalletService;
@@ -516,9 +517,13 @@ class OrderController extends BaseController
 
         $countryRestrictStatus = getWebConfig(name: 'delivery_country_restriction');
         $zipRestrictStatus = getWebConfig(name: 'delivery_zip_code_area_restriction');
-        $deliveryCountry = $this->deliveryCountryCodeRepo->getList(dataLimit: 'all');
+        // The places the order's own market delivers to, whichever markets whoever is reading may see.
+        $markets = app(MarketOfASettingsRow::class);
+        $deliveryCountry = $markets->servedIn(rows: $this->deliveryCountryCodeRepo->getList(dataLimit: 'all'), table: 'delivery_country_codes', market: $order['storefront_country']);
         $countries = $countryRestrictStatus ? $service->getDeliveryCountryArray(deliveryCountryCodes: $deliveryCountry) : GlobalConstant::COUNTRIES;
-        $zipCodes = $zipRestrictStatus ? $this->deliveryZipCodeRepo->getList(dataLimit: 'all') : 0;
+        $zipCodes = $zipRestrictStatus
+            ? $markets->servedIn(rows: $this->deliveryZipCodeRepo->getList(dataLimit: 'all'), table: 'delivery_zip_codes', market: $order['storefront_country'])
+            : 0;
 
         $physicalProduct = false;
         if (isset($order->details)) {

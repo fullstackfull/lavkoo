@@ -3215,4 +3215,6 @@ return [
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر.',
 	'this_sale_was_written_off_by_the_shop' => 'شطب المتجر هذه البيعة ولم يعد تسجيلها ممكنًا.',
 	'unsent_sales.write_off' => 'شطب بيعة من نقطة البيع لم تُرسل',
+	'the_market_a_setting_is_for' => 'السوق',
+	'choose_one_of_the_markets_you_work_with' => 'اختر سوقًا من الأسواق التي تعمل عليها.',
 ];

@@ -704,4 +704,6 @@ return [
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'इन वस्तुओं को दूसरे देश ले जाने के लिए कोई वाहक तय नहीं है।',
 	'this_sale_was_written_off_by_the_shop' => 'दुकान ने इस बिक्री को बट्टे खाते में डाल दिया है और इसे अब दर्ज नहीं किया जा सकता।',
 	'unsent_sales.write_off' => 'काउंटर की वह बिक्री बट्टे खाते में डालना जो कभी भेजी नहीं गई',
+	'the_market_a_setting_is_for' => 'बाज़ार',
+	'choose_one_of_the_markets_you_work_with' => 'जिन बाज़ारों के साथ आप काम करते हैं, उनमें से एक चुनें।',
 ];

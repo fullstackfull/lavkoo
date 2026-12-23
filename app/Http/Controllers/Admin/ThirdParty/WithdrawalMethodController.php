@@ -6,6 +6,8 @@ use App\Contracts\Repositories\WithdrawalMethodRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\WithdrawalMethodRequest;
+use App\Services\Storefront\MarketOfASettingsRow;
+use App\Services\Storefront\StorefrontMarketRows;
 use App\Services\WithdrawalMethodService;
 use App\Traits\CommonTrait;
 use App\Traits\PaginatorTrait;
@@ -18,12 +20,16 @@ use Illuminate\Http\Request;
 
 class WithdrawalMethodController extends BaseController
 {
+    private const TABLE = 'withdrawal_methods';
+
     use PaginatorTrait;
     use CommonTrait;
     use PushNotificationTrait;
 
     public function __construct(
         private readonly WithdrawalMethodRepositoryInterface $withdrawalMethodRepo,
+        private readonly MarketOfASettingsRow $markets,
+        private readonly StorefrontMarketRows $marketRows,
     )
     {
     }
@@ -58,9 +64,10 @@ class WithdrawalMethodController extends BaseController
 
     public function add(WithdrawalMethodRequest $request, WithdrawalMethodService $withdrawalMethodService): RedirectResponse
     {
-        $dataCount = $this->withdrawalMethodRepo->getListWhere(dataLimit: 'all')->count();
-        $withdrawalMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['method_name' => $request['method_name']]);
-        $data = $withdrawalMethodService->getProcessedData(request:$request, dataCount:$dataCount);
+        $market = $this->markets->attributesFrom(request: $request, table: self::TABLE);
+        $dataCount = $this->withdrawalMethodRepo->getListWhere(filters: $market, dataLimit: 'all')->count();
+        $withdrawalMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['method_name' => $request['method_name']] + $market);
+        $data = $withdrawalMethodService->getProcessedData(request:$request, dataCount:$dataCount) + $market;
 
         if ($withdrawalMethod) {
             $this->withdrawalMethodRepo->update(id: $withdrawalMethod['id'], data: $data);
@@ -71,7 +78,7 @@ class WithdrawalMethodController extends BaseController
         }
 
         if ($request->has('is_default') && $request['is_default'] == '1') {
-            $this->withdrawalMethodRepo->updateWhereNotIn(params:['id' => [$withdrawalMethodID]], data: ['is_default' => 0]);
+            $this->leaveOneDefault(id: $withdrawalMethodID, isDefaultOfTheOthers: 0);
         }
 
         ToastMagic::success(translate('withdrawal_method_added_successfully'));
@@ -91,7 +98,7 @@ class WithdrawalMethodController extends BaseController
         $success = 0;
         if($withdrawalMethod['is_active'] && !$withdrawalMethod['is_default']) {
             $success = 1;
-            $this->withdrawalMethodRepo->updateWhereNotIn(params:['id' => [$request['id']]], data: ['is_default' => $withdrawalMethod['is_default']]);
+            $this->leaveOneDefault(id: $request['id'], isDefaultOfTheOthers: $withdrawalMethod['is_default']);
             $this->withdrawalMethodRepo->update(id:$request['id'], data: ['is_default' => !$withdrawalMethod['is_default']]);
         }
         return response()->json([
@@ -118,19 +125,32 @@ class WithdrawalMethodController extends BaseController
 
     public function update(WithdrawalMethodRequest $request, WithdrawalMethodService $withdrawalMethodService): RedirectResponse
     {
-        $withdrawalMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['method_name' => $request['method_name']]);
+        $market = $this->marketOf(id: $request['id']);
+        $withdrawalMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['method_name' => $request['method_name']] + $market);
         if(!isset($withdrawalMethod)) {
             ToastMagic::error(translate('Withdrawal_method_not_found'));
             return back();
         }
-        $count = $this->withdrawalMethodRepo->getListWhere(dataLimit: 'all')->count();
+        $count = $this->withdrawalMethodRepo->getListWhere(filters: $market, dataLimit: 'all')->count();
         $data = $withdrawalMethodService->getProcessedData(request:$request, dataCount:$count);
         $this->withdrawalMethodRepo->update(id: $withdrawalMethod['id'], data: $data);
         if ($request->has('is_default') && $request['is_default'] == '1') {
-            $this->withdrawalMethodRepo->updateWhereNotIn(params:['id' => [$withdrawalMethod['id']]], data: ['is_default' => 0]);
+            $this->leaveOneDefault(id: $withdrawalMethod['id'], isDefaultOfTheOthers: 0);
             $this->withdrawalMethodRepo->update(id:$withdrawalMethod['id'], data: ['is_active' => 1]);
         }
         ToastMagic::success(translate('withdrawal_method_added_successfully'));
         return redirect()->route('admin.third-party.withdraw-method.list');
+    }
+
+    /** Each market has one method it offers first, so making one the default takes the mark from the others of ITS market alone. */
+    private function leaveOneDefault(int|string $id, mixed $isDefaultOfTheOthers): void
+    {
+        $this->withdrawalMethodRepo->updateWhereNotIn(params: ['id' => [$id]], data: ['is_default' => $isDefaultOfTheOthers], filters: $this->marketOf(id: $id));
+    }
+
+    /** @return array<string, string|null> the key of the market a method is of, and none while methods are of no market */
+    private function marketOf(int|string|null $id): array
+    {
+        return $this->markets->isAsked(table: self::TABLE) ? $this->marketRows->marketKeyOf(table: self::TABLE, id: $id) : [];
     }
 }

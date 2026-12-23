@@ -46,7 +46,7 @@ class VendorPaymentInfoController extends Controller
 
     public function add(PaymentInfoRequest $request): JsonResponse
     {
-        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        $method = app(VendorWithdrawalMethod::class)->offeredForAnAccountOf(request: $request, methodId: $request['withdraw_method_id']);
         if (!$method) {
             return response()->json(['status' => false, 'message' => translate('payment_method_not_found')], 403);
         }
@@ -68,7 +68,7 @@ class VendorPaymentInfoController extends Controller
         if (!$owned) {
             return response()->json(['status' => false, 'message' => translate('payment_method_not_found')], 403);
         }
-        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        $method = app(VendorWithdrawalMethod::class)->offeredForAnAccountOf(request: $request, methodId: $request['withdraw_method_id']);
         if (!$method) {
             return response()->json(['status' => false, 'message' => translate('payment_method_not_found')], 403);
         }

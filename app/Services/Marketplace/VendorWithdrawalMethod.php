@@ -4,7 +4,9 @@ namespace App\Services\Marketplace;
 
 use App\Models\WithdrawalMethod;
 use App\Services\Identity\PlainRowId;
+use App\Services\Storefront\StorefrontMarketRows;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 /**
  * The withdrawal method a vendor may file a request against, out of the id their device sent (G-14, E-05).
@@ -38,12 +40,49 @@ final class VendorWithdrawalMethod
      */
     public const OFFERED_TO_VENDORS = ['is_active' => 1, 'vendor_status' => 1];
 
+    public function __construct(
+        private readonly PayoutService $payouts,
+        private readonly AccountsPerMarket $accounts,
+        private readonly StorefrontMarketRows $rows,
+    ) {
+    }
+
     /** The method with this id that a vendor may file against, or null when the id names none they may. */
     public function offeredToVendors(mixed $methodId): ?WithdrawalMethod
     {
         $id = PlainRowId::in($methodId);
 
         return $id === null ? null : $this->listForVendors()->whereKey($id)->first();
+    }
+
+    /**
+     * The method a withdrawal from this shop's wallet may be filed against: one its money can be sent by.
+     *
+     * The wallet holds one company's money, and each company pays through its own bank (A1-10), so a method of another country is refused whatever the person
+     * may see. Where a shop of several countries keeps one account nobody has told apart, the countries they answer for are the limit, as they are of the list.
+     */
+    public function offeredForTheWalletOf(int|string $sellerId, mixed $methodId): ?WithdrawalMethod
+    {
+        $method = $this->offeredToVendors($methodId);
+        $isAsked = $method !== null && $this->rows->applies($method->getTable());
+
+        return $isAsked ? $this->paidFrom(method: $method, country: $this->payouts->countryTheWalletIsPaidFrom(sellerId: $sellerId)) : $method;
+    }
+
+    /** The method an account of the shop may name: when the account is for one country, a method of that country. */
+    public function offeredForAnAccountOf(Request $request, mixed $methodId): ?WithdrawalMethod
+    {
+        $country = AccountsPerMarket::areToldApartIn(AccountsPerMarket::ACCOUNTS) ? $this->accounts->countryNamedIn($request) : null;
+
+        return $this->paidFrom(method: $this->offeredToVendors($methodId), country: $country);
+    }
+
+    private function paidFrom(?WithdrawalMethod $method, ?string $country): ?WithdrawalMethod
+    {
+        $isTheirs = $method === null || $country === null
+            || $this->rows->rowIsServedIn(table: $method->getTable(), rowMarket: $method->getAttribute(StorefrontMarketRows::COLUMN), country: $country);
+
+        return $isTheirs ? $method : null;
     }
 
     /**

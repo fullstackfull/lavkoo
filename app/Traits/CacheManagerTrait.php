@@ -18,6 +18,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\Seller;
 use App\Models\ShippingType;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLegalPages;
 use App\Models\Shop;
@@ -557,7 +558,7 @@ trait CacheManagerTrait
 
     public function cacheActiveAnalyticScript()
     {
-        return Cache::remember(CACHE_FOR_ANALYTIC_SCRIPT_ACTIVE_LIST, CACHE_FOR_3_HOURS, function () {
+        return Cache::remember(StorefrontCatalog::cacheKey(CACHE_FOR_ANALYTIC_SCRIPT_ACTIVE_LIST), CACHE_FOR_3_HOURS, function () {
             return AnalyticScript::where(['is_active' => 1])->get();
         });
     }

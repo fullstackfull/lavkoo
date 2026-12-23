@@ -2,7 +2,10 @@
 
 @section('title',translate('customer_wallet_bonus_edit'))
 
+@inject('markets', 'App\Services\Storefront\MarketOfASettingsRow')
+
 @section('content')
+    @php($typed = fn (mixed $amount): float|int => $markets->inMoneyOf(market: $markets->of(row: $data), callback: fn (): float|int => usdToDefaultCurrency(amount: $amount)))
     <div class="content container-fluid">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2">
             <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
@@ -44,6 +47,7 @@
             <div class="card-body">
                 <form action="{{ route('admin.customer.wallet.bonus-setup-update') }}" id="add-wallet-bonus-setup" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation" novalidate="novalidate">
                     @csrf
+                    @include('admin-views.partials._market-of-a-settings-row', ['table' => 'add_fund_bonus_categories', 'row' => $data])
                     <div class="row g-3">
                         <input type="hidden" name="id" value="{{ $data->id }}">
                         <div class="col-sm-6 col-md-6">
@@ -84,7 +88,7 @@
                                 </label>
                                 <input type="number" name="bonus_amount" min="0" class="form-control" id="bonus-title-percent"
                                        placeholder="{{translate('ex').':'.'5'}}"
-                                       value="{{ $data->bonus_type == 'fixed' ? (usdToDefaultCurrency(amount: $data->bonus_amount) ?? 0) : $data->bonus_amount }}"
+                                       value="{{ $data->bonus_type == 'fixed' ? ($typed($data->bonus_amount) ?? 0) : $data->bonus_amount }}"
                                        data-required-msg="{{translate('bonus_amount_field_is_required')}}"
                                        required>
                             </div>
@@ -93,10 +97,10 @@
                             <div class="form-group">
                                 <label for="min_add_money_amount"
                                        class="mb-2 text-capitalize d-flex">{{translate('minimum_add_amount')}}
-                                    ({{ getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default')) }})<span class="text-danger">*</span> </label>
+                                    ({{ $markets->currencySymbolOf(market: $markets->of(row: $data)) }})<span class="text-danger">*</span> </label>
                                 <input type="number" name="min_add_money_amount" min="0" class="form-control"
                                        id="min_add_money_amount" placeholder="{{translate('ex').':'.'100'}}"
-                                       value="{{ usdToDefaultCurrency(amount: $data->min_add_money_amount) ?? 0 }}"
+                                       value="{{ $typed($data->min_add_money_amount) ?? 0 }}"
                                        data-required-msg="{{translate('min_add_money_amount_field_is_required')}}"
                                        required>
                             </div>
@@ -105,10 +109,10 @@
                             <div class="form-group">
                                 <label for="max_bonus_amount"
                                        class="mb-2 text-capitalize d-flex">{{translate('maximum_bonus')}}
-                                    ({{getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default'))}})</label>
+                                    ({{ $markets->currencySymbolOf(market: $markets->of(row: $data)) }})</label>
                                 <input type="number" min="0" name="max_bonus_amount" class="form-control"
                                        id="max_bonus_amount" placeholder="{{translate('ex').':'.'5000'}}"
-                                       value="{{ usdToDefaultCurrency(amount: $data->max_bonus_amount) ?? 0 }}">
+                                       value="{{ $typed($data->max_bonus_amount) ?? 0 }}">
                             </div>
                         </div>
 

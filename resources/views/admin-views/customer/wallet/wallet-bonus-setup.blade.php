@@ -2,7 +2,12 @@
 
 @section('title',translate('Customer_Wallet_Bonus_Setup'))
 
+@inject('markets', 'App\Services\Storefront\MarketOfASettingsRow')
+
 @section('content')
+    @php
+        $currencySymbol = $markets->currencySymbolOf(market: $markets->shownBy(request: request(), table: 'add_fund_bonus_categories'));
+    @endphp
     <div class="content container-fluid">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2">
             <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
@@ -45,6 +50,7 @@
             <div class="card-body">
                 <form action="{{ route('admin.customer.wallet.bonus-setup') }}" id="add-wallet-bonus-setup" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation" novalidate="novalidate">
                     @csrf
+                    @include('admin-views.partials._market-of-a-settings-row', ['table' => 'add_fund_bonus_categories', 'asksForMoney' => true])
                     <div class="row g-3">
                         <div class="col-sm-6 col-md-6">
                             <div class="form-group">
@@ -89,7 +95,7 @@
                             <div class="form-group">
                                 <label for="min_add_money_amount"
                                        class="mb-2 text-capitalize d-flex">{{translate('minimum_add_amount')}}
-                                    ({{ getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default')) }}) <span class="text-danger">*</span> </label>
+                                    (<span class="settings-row-currency">{{ $currencySymbol }}</span>) <span class="text-danger">*</span> </label>
                                 <input type="number" name="min_add_money_amount" min="0" class="form-control"
                                        id="min_add_money_amount" value="0" placeholder="{{translate('ex').':'.'100'}}"
                                        data-required-msg="{{translate('min_add_money_amount_field_is_required')}}"
@@ -101,7 +107,7 @@
                             <div class="form-group">
                                 <label for="max_bonus_amount"
                                        class="mb-2 text-capitalize d-flex">{{translate('maximum_bonus')}}
-                                    ({{ getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default')) }}) </label>
+                                    (<span class="settings-row-currency">{{ $currencySymbol }}</span>) </label>
                                 <input type="number" min="0" name="max_bonus_amount" value="0" class="form-control"
                                        id="max_bonus_amount" placeholder="{{translate('ex').':'.'5000'}}">
                             </div>
@@ -175,20 +181,23 @@
                         </thead>
                         <tbody>
                         @foreach ($data as $key=>$item)
+                            @php
+                                $printed = fn (mixed $amount): string => $markets->inMoneyOf(market: $markets->of(row: $item), callback: fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount)));
+                            @endphp
                             <tr>
                                 <td>{{$data->firstItem()+$key}}</td>
-                                <td>{{ $item->title }}</td>
+                                <td>{{ $item->title }} @include('admin-views.partials._market-mark-of-a-settings-row', ['row' => $item])</td>
                                 <td>
                                     <div class="d-flex flex-column gap-1">
                                         <div>{{translate('minimum_add_amount').' '.'-'}}
-                                             {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item->min_add_money_amount)) }}</div>
+                                             {{$printed($item->min_add_money_amount) }}</div>
                                         @if ($item->bonus_type != "fixed")
                                             <div>{{translate('maximum_bonus').' '.'-'}}
-                                                 {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item->max_bonus_amount)) }}</div>
+                                                 {{$printed($item->max_bonus_amount) }}</div>
                                         @endif
                                     </div>
                                 </td>
-                                <td class="text-center">{{ $item->bonus_type == 'percentage' ? $item->bonus_amount.'%' : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item->bonus_amount)) }}</td>
+                                <td class="text-center">{{ $item->bonus_type == 'percentage' ? $item->bonus_amount.'%' : $printed($item->bonus_amount) }}</td>
                                 <td class="text-center">{{ date('d M, Y',strtotime($item->start_date_time)) }}</td>
                                 <td class="text-center">{{ date('d M, Y',strtotime($item->end_date_time)) }}</td>
                                 @php

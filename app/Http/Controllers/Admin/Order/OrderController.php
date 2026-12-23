@@ -29,6 +29,7 @@ use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\RefundClaims;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Storefront\MarketOfASettingsRow;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Fulfillment\OrderPaymentStatusByHand;
@@ -566,9 +567,6 @@ class OrderController extends BaseController
     {
         $countryRestrictStatus = getWebConfig(name: 'delivery_country_restriction');
         $zipRestrictStatus = getWebConfig(name: 'delivery_zip_code_area_restriction');
-        $deliveryCountry = $this->deliveryCountryCodeRepo->getList(dataLimit: 'all');
-        $countries = $countryRestrictStatus ? $service->getDeliveryCountryArray(deliveryCountryCodes: $deliveryCountry) : GlobalConstant::COUNTRIES;
-        $zipCodes = $zipRestrictStatus ? $this->deliveryZipCodeRepo->getList(dataLimit: 'all') : 0;
         $companyName = getWebConfig(name: 'company_name');
         $companyWebLogo = getWebConfig(name: 'company_web_logo');
 
@@ -595,6 +593,14 @@ class OrderController extends BaseController
             ToastMagic::error(translate('Order_not_found'));
             return redirect()->route('admin.orders.list', ['status' => 'all']);
         }
+
+        // The places the order's own market delivers to, whichever markets whoever is reading may see.
+        $markets = app(MarketOfASettingsRow::class);
+        $deliveryCountry = $markets->servedIn(rows: $this->deliveryCountryCodeRepo->getList(dataLimit: 'all'), table: 'delivery_country_codes', market: $order['storefront_country']);
+        $countries = $countryRestrictStatus ? $service->getDeliveryCountryArray(deliveryCountryCodes: $deliveryCountry) : GlobalConstant::COUNTRIES;
+        $zipCodes = $zipRestrictStatus
+            ? $markets->servedIn(rows: $this->deliveryZipCodeRepo->getList(dataLimit: 'all'), table: 'delivery_zip_codes', market: $order['storefront_country'])
+            : 0;
 
         if ($order['init_order_amount'] <= 0) {
             $this->orderRepo->updateWhere(

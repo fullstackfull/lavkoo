@@ -235,7 +235,7 @@ class DashboardController extends BaseController
             return redirect()->back();
         }
 
-        $withdrawMethod = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method']);
+        $withdrawMethod = app(VendorWithdrawalMethod::class)->offeredForTheWalletOf(sellerId: $vendorId, methodId: $request['withdraw_method']);
         if (!$withdrawMethod) {
             ToastMagic::error(translate('invalid_request') . '!');
             return redirect()->back();
@@ -297,7 +297,7 @@ class DashboardController extends BaseController
             return redirect()->back();
         }
 
-        $withdrawMethod = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method']);
+        $withdrawMethod = app(VendorWithdrawalMethod::class)->offeredForTheWalletOf(sellerId: $vendorId, methodId: $request['withdraw_method']);
         if (!$withdrawMethod) {
             ToastMagic::error(translate('invalid_request') . '!');
             return redirect()->back();

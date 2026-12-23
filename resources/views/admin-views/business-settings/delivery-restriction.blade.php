@@ -63,6 +63,7 @@
                                 <form action="{{ route('admin.business-settings.delivery-zone.add-delivery-country') }}"
                                     method="post">
                                     @csrf
+                                    @include('admin-views.partials._market-of-a-settings-row', ['table' => 'delivery_country_codes'])
                                     <div class="form-group">
                                         <label class="form-label">{{ translate('Country') }}</label>
                                         <select {{ isset($countryRestrictionStatus?->value) && $countryRestrictionStatus?->value != 1 ? "disabled" : ""}} class="custom-select multiple-select2" name="country_code[]"
@@ -118,7 +119,7 @@
                                                             <td>{{ $storedCountries->firstItem() + $key }}</td>
                                                             @foreach($countries as $country)
                                                                 @if($storedCountry->country_code == $country['code'])
-                                                                    <td class="text-center">{{ $country['name'] }}</td>
+                                                                    <td class="text-center">{{ $country['name'] }} @include('admin-views.partials._market-mark-of-a-settings-row', ['row' => $storedCountry])</td>
                                                                 @endif
                                                             @endforeach
                                                             <td>
@@ -241,6 +242,7 @@
                                 <form action="{{ route('admin.business-settings.delivery-zone.add-zip-code') }}"
                                     method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
                                     @csrf
+                                    @include('admin-views.partials._market-of-a-settings-row', ['table' => 'delivery_zip_codes'])
                                     <div class="form-group">
                                         <label class="form-label">{{ translate('zip_code') }}</label>
                                         <input type="text" class="form-control bootstrap-tags-input" name="zipcode" placeholder="{{ translate('enter_zip_code') }}"   data-required-msg="{{ translate('zip_code_is_required') }}" required>
@@ -285,7 +287,7 @@
                                                     @foreach ($storedZip as $key => $zip)
                                                         <tr>
                                                             <td>{{ $storedZip->firstItem() + $key }}</td>
-                                                            <td class="text-center">{{ $zip->zipcode }}</td>
+                                                            <td class="text-center">{{ $zip->zipcode }} @include('admin-views.partials._market-mark-of-a-settings-row', ['row' => $zip])</td>
                                                             <td>
                                                                 <div class="d-flex justify-content-center gap-2">
                                                                     <a class="btn btn-outline-danger icon-btn delete-data"

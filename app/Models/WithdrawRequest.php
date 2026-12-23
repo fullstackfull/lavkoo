@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\WithdrawalMethodMarketScope;
 use App\Models\Scopes\StaffCountryPayoutScope;
 use App\Models\Scopes\StaffCountryRiderMoneyScope;
 use App\Services\Staff\StaffCountryScope;
@@ -87,6 +88,7 @@ class WithdrawRequest extends Model
     /*  withdraw_method->deliveryMan*/
     public function withdrawMethod(): BelongsTo
     {
-        return $this->belongsTo(WithdrawalMethod::class, 'withdrawal_method_id');
+        // A paper keeps the method it was filed with, whoever reads it now.
+        return $this->belongsTo(WithdrawalMethod::class, 'withdrawal_method_id')->withoutGlobalScope(WithdrawalMethodMarketScope::class);
     }
 }

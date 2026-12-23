@@ -75,6 +75,7 @@ class EveryTestACriterionNamesIsInTheTreeTest extends TestCase
         'test_a_provider_that_names_no_country_writes_none' => 'axis-h:44 and axis-h:209 say of it that "one EXISTING test was repointed, not weakened", and name where its coverage went: ::test_a_city_whose_region_names_no_country_falls_back_to_the_platforms_own.',
         'test_no_scheduled_command_asks_whether_its_market_is_paused' => 'axis-m:513 and axis-m:902 quote this name to say the claim it carried was FALSE and was withdrawn ("was GREEN on a FALSE claim"); the tree holds ::test_no_scheduled_command_takes_a_market_option_yet.',
         'test_the_scan_knows_a_dialling_code_from_a_random_number' => 'axis-m:925 keeps the name and the figure its citation used and names the four cases of NoSaudiLiteralReachesAKuwaitiOrderTest that hold the verdict instead; corrected 2026-12-08.',
+        'test_the_register_speaks_only_for_the_tables_this_repositorys_migrations_create' => 'axis-a:230 keeps the name of the boundary its earlier measurements describe; the boundary was lifted on 2026-12-23 and ::test_every_table_a_model_or_a_query_names_has_a_recorded_owner stands in its place.',
     ];
 
     public function test_every_test_class_a_criterion_names_is_a_file_in_this_tree(): void

@@ -66,7 +66,7 @@ class VendorPaymentInfoController extends Controller
 
     public function add(PaymentInfoApiRequest $request): JsonResponse
     {
-        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        $method = app(VendorWithdrawalMethod::class)->offeredForAnAccountOf(request: $request, methodId: $request['withdraw_method_id']);
         if (!$method) {
             return $this->recordNotFound(code: 'withdraw_method_id', message: 'payment_method_not_found');
         }
@@ -83,7 +83,7 @@ class VendorPaymentInfoController extends Controller
             return $this->recordNotFound(code: 'payment_method', message: 'payment_method_not_found');
         }
 
-        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        $method = app(VendorWithdrawalMethod::class)->offeredForAnAccountOf(request: $request, methodId: $request['withdraw_method_id']);
         if (!$method) {
             return $this->recordNotFound(code: 'withdraw_method_id', message: 'payment_method_not_found');
         }

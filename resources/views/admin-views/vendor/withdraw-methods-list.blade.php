@@ -39,7 +39,7 @@
                     @foreach($withdrawalMethods as $key => $withdrawalMethod)
                         <tr>
                             <td><span class="k-num">{{$withdrawalMethods->firstitem() + $key}}</span></td>
-                            <td>{{$withdrawalMethod['method_name']}}</td>
+                            <td>{{$withdrawalMethod['method_name']}} @include('admin-views.partials._market-mark-of-a-settings-row', ['row' => $withdrawalMethod])</td>
                             <td>
                                 @foreach($withdrawalMethod['method_fields'] as $methodField)
                                 <span class="fs-12">

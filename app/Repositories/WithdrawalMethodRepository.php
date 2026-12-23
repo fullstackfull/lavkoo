@@ -56,9 +56,10 @@ class WithdrawalMethodRepository implements WithdrawalMethodRepositoryInterface
         return true;
     }
 
-    public function updateWhereNotIn(array $params, array $data): bool
+    /** @param array<string, string|null> $filters which rows are meant at all, before the ones that are left out */
+    public function updateWhereNotIn(array $params, array $data, array $filters = []): bool
     {
-        $this->withdrawalMethod->where(function ($query) use ($params) {
+        $this->withdrawalMethod->where($filters)->where(function ($query) use ($params) {
             foreach ($params as $column => $value) {
                 $query->whereNotIn($column, [$value]);
             }

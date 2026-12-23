@@ -67,7 +67,7 @@
                                     @foreach ($methods as $key=>$method)
                                         <tr>
                                             <td>{{$methods->firstItem()+$key}}</td>
-                                            <td>{{ $method->method_name }}</td>
+                                            <td>{{ $method->method_name }} @include('admin-views.partials._market-mark-of-a-settings-row', ['row' => $method])</td>
                                             <td>
                                                 <div class="d-flex flex-column gap-1">
                                                     @foreach ($method->method_fields as $item)

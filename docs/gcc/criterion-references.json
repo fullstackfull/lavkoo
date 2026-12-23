@@ -6,6 +6,7 @@
         },
         "docs/gcc/DECISIONS.md": {
             "a:211": "A Storefront has an identity distinct from its Country (The ",
+            "a:230": "Every table and model has a recorded owner scope, and relati",
             "a:234": "Ledgers, coupons, banners, shipping methods, flash deals and",
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar",
             "a:430": "An operator can switch each market on and off separately (PR",
@@ -155,6 +156,7 @@
             "f:71": "Web and app can be published separately for one storefront ("
         },
         "docs/gcc/FEATURE_CLASSES.md": {
+            "a:230": "Every table and model has a recorded owner scope, and relati",
             "a:430": "An operator can switch each market on and off separately (PR",
             "a:431": "The apps learn their markets FROM the backend, not from a li",
             "a:466": "A duplicate e-mail or phone cannot be stored: a unique key e",

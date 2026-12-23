@@ -4,11 +4,14 @@ namespace Tests\Feature\Wallet;
 
 use App\Models\Seller;
 use App\Services\Marketplace\VendorWithdrawalMethod;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsSellerWithdrawSchema;
+use Tests\Support\GrantsSellerMarkets;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -27,6 +30,7 @@ use Tests\TestCase;
 class AWithdrawalNamesAMethodVendorsAreOfferedTest extends TestCase
 {
     use BuildsSellerWithdrawSchema;
+    use GrantsSellerMarkets;
     use RestoresLanguageFiles;
 
     private const SELLER_ID = 1;
@@ -38,6 +42,8 @@ class AWithdrawalNamesAMethodVendorsAreOfferedTest extends TestCase
     private const SWITCHED_OFF = 2;
 
     private const KEPT_FROM_VENDORS = 3;
+
+    private const OF_KUWAIT = 4;
 
     private const PENDING = 0;
 
@@ -59,6 +65,7 @@ class AWithdrawalNamesAMethodVendorsAreOfferedTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->dropTheMarketGrantTable();
         $this->restoreLanguageFiles();
 
         parent::tearDown();
@@ -231,6 +238,53 @@ class AWithdrawalNamesAMethodVendorsAreOfferedTest extends TestCase
         $response->assertStatus(200);
         $this->assertSame(self::OFFERED, $this->methodOfRequest(10));
         $this->assertSame(['total_earning' => 950.0, 'pending_withdraw' => 50.0], $this->wallet(self::SELLER_ID));
+    }
+
+    /** Each company pays through its own bank, so a shop is offered the methods of the country that owes it, and a request may name no other (A1-10). */
+    public function test_a_request_may_only_name_a_method_of_the_country_that_pays_the_shop(): void
+    {
+        $this->giveTheMethodsAMarket();
+        $this->insertWithdrawalMethod(self::OF_KUWAIT, 'Kuwaiti bank');
+        DB::table('withdrawal_methods')->where('id', self::OF_KUWAIT)->update(['storefront_country' => 'KW']);
+
+        $this->appFiles(method: self::OF_KUWAIT, amount: 200)->assertStatus(403);
+        $this->panelFiles(method: self::OF_KUWAIT, amount: 200);
+        $this->assertNotContains('success', $this->toastTypes());
+        $this->assertNothingMoved();
+
+        $this->appFiles(method: self::OFFERED, amount: 200)->assertStatus(200);
+        $this->assertSame(self::OFFERED, $this->methodOfRequest(1));
+    }
+
+    /** The other way round: a shop that sells in Kuwait alone is paid by the Kuwaiti company. */
+    public function test_a_shop_of_another_country_is_paid_through_that_countrys_bank(): void
+    {
+        $this->giveTheMethodsAMarket();
+        $this->insertWithdrawalMethod(self::OF_KUWAIT, 'Kuwaiti bank');
+        DB::table('withdrawal_methods')->where('id', self::OF_KUWAIT)->update(['storefront_country' => 'KW']);
+        $this->createTheMarketGrantTable();
+        $this->grantMarket(self::SELLER_ID, 'KW');
+        $this->switchMarketScopesOn();
+
+        $listed = $this->withToken(self::TOKEN)->getJson('/api/v3/seller/withdraw-method-list')->assertStatus(200);
+        $this->assertSame([self::OF_KUWAIT], array_column($listed->json(), 'id'));
+
+        $this->appFiles(method: self::OFFERED, amount: 200)->assertStatus(403);
+        $this->assertNothingMoved();
+
+        $this->appFiles(method: self::OF_KUWAIT, amount: 200)->assertStatus(200);
+        $this->assertSame(self::OF_KUWAIT, $this->methodOfRequest(1));
+    }
+
+    private function giveTheMethodsAMarket(): void
+    {
+        Schema::table('withdrawal_methods', static fn (Blueprint $table) => $table->char('storefront_country', 2)->nullable());
+        $this->switchStorefrontsOn();
+    }
+
+    private function switchStorefrontsOn(): void
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
     }
 
     private function appFiles(mixed $method, float $amount): TestResponse

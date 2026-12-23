@@ -865,4 +865,6 @@ return [
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'এই পণ্যগুলো অন্য দেশে নেওয়ার জন্য কোনো বাহক নির্ধারিত নেই।',
 	'this_sale_was_written_off_by_the_shop' => 'দোকান এই বিক্রয়টি বাতিল হিসেবে লিখে রেখেছে, এটি আর নথিভুক্ত করা যাবে না।',
 	'unsent_sales.write_off' => 'কাউন্টারের যে বিক্রয় কখনো পাঠানো হয়নি তা বাতিল লেখা',
+	'the_market_a_setting_is_for' => 'বাজার',
+	'choose_one_of_the_markets_you_work_with' => 'আপনি যে বাজারগুলোর সঙ্গে কাজ করেন, তার একটি বেছে নিন।',
 ];

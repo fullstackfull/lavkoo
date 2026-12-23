@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\NamesTheMarketItIsFor;
+use App\Models\Scopes\WithdrawalMethodMarketScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,6 +46,7 @@ class VendorWithdrawMethodInfo extends Model
 
     public function withdraw_method(): BelongsTo
     {
-        return $this->belongsTo(WithdrawalMethod::class, 'withdraw_method_id');
+        // A paper keeps the method it was filed with, whoever reads it now.
+        return $this->belongsTo(WithdrawalMethod::class, 'withdraw_method_id')->withoutGlobalScope(WithdrawalMethodMarketScope::class);
     }
 }

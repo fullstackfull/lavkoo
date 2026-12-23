@@ -596,8 +596,8 @@ $out[] = 'MISSING or CODED criterion be called non-executable because an earlier
 $out[] = 'class; the axes are the partition that cannot double-count, and all thirteen are now read -- e (19), i (23), l (7) and b (6) in the';
 $out[] = 'days before, then c (2), f (3), g (6), j (5), a (12), h (11), k (12), d (19) and m (57) today, which is 55 + 127 = ' . $notMet . '.';
 $out[] = '**No application code that this track may write was found in any of them.** Four rows read as though work remained and were checked';
-$out[] = 'against the code rather than against their own prose. `a:230`\'s 107 unclassified model tables are the platform dump\'s, which';
-$out[] = '`installation/backup/database.sql` holds and no ref does, and `TableOwnershipTest` carries that boundary as a test of its own.';
+$out[] = 'against the code rather than against their own prose. `a:230`\'s 107 unclassified model tables were the platform dump\'s, which';
+$out[] = '`installation/backup/database.sql` holds and no ref does; since 2026-12-23 each has a written owner, read from the code that uses it.';
 $out[] = '`k:206`\'s four seller reads that asked no market were a question about what a figure MEANS; it was decided on 2026-12-23, the figure';
 $out[] = 'and the name beside it are of the markets the caller holds, and none is left. `d:145`\'s "only the courier-cash one is done" is the';
 $out[] = 'oldest sentence in a row whose later entries record all four surfaces built and measured through real routes. And `d:238`\'s two';

@@ -5,6 +5,7 @@ namespace Tests\Unit\Architecture;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Scope;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\TestCase;
@@ -24,8 +25,11 @@ use ReflectionClass;
  *   - the register names a table no migration creates: a rename or a drop left the register describing a schema that is gone;
  *   - a table is classified `inherited`, the frozen bucket of the single-market platform, although it is new.
  *
- * `inherited` is the honest bucket for the 71 tables this platform had before an owner scope was a question. It is pinned by name, so it
- * can only shrink: classifying one of them properly is progress the guard notices, and adding to it is refused.
+ * `inherited` was the honest bucket for the 71 tables this platform had before an owner scope was a question. It was pinned by name so that
+ * it could only shrink, and on 2026-12-23 the last of them was answered: it is empty now, and stays so.
+ *
+ * The tables the platform's own dump brings have no migration here to read. They are found from the other side, by the models that point at
+ * them and the queries that name them, and answered in a section of their own.
  *
  * A migration that passes a variable to `Schema::create` cannot be read statically. Such a file names its tables in the register's
  * `declares` map, and a declaration for a file that no longer needs one fails too -- an escape hatch that cannot rot into an exemption.
@@ -37,14 +41,20 @@ class TableOwnershipTest extends TestCase
 {
     private const REGISTER = 'docs/gcc/table-ownership.json';
 
-    /** Every scope a table may be given. `by` is required for all but these three, which have no owner column to name. */
-    private const SCOPES_WITHOUT_AN_OWNER_COLUMN = ['global', 'inherited', 'module_unscoped'];
+    /** Every scope a table may be given. `by` is required for all but these, which have no owner column to name. */
+    private const SCOPES_WITHOUT_AN_OWNER_COLUMN = ['global', 'shared', 'unused', 'inherited', 'module_unscoped'];
 
     /** The section that records a table this programme gives an owner column to without creating it. */
     private const GIVEN = 'given_an_owner_by_this_programme';
 
     /** The section that records a table whose market is a SET, kept in the one mapping table and in no column of the row's own. */
     private const THROUGH_THE_MAPPING = 'owned_through_the_visibility_mapping';
+
+    /** The section for the tables no migration of this tree creates and the application uses all the same. */
+    private const INSTALLATION = 'tables_of_the_installation';
+
+    /** Two lists name every model there is, used or not: whose changes are observed, and what each is called in the audit trail. */
+    private const LISTS_OF_MODELS = ['ObserverServiceProvider.php', 'AuditTrail.php'];
 
     /** The scope of a table of that section: a set of storefronts, which no owner column can hold. */
     private const A_SET_OF_STOREFRONTS = 'storefronts';
@@ -511,7 +521,6 @@ class TableOwnershipTest extends TestCase
         sort($undecided);
         sort($frozen);
 
-        $this->assertNotEmpty($frozen, 'the frozen list is empty, so this test would pass whatever the register did');
         $this->assertSame(
             [],
             array_values(array_diff($undecided, $frozen)),
@@ -577,54 +586,204 @@ class TableOwnershipTest extends TestCase
         $this->assertSame([], $named, 'These register entries say a `country_id` carries the owner, which DECISIONS guardrail 3 forbids.');
     }
 
-    /**
-     * What the register can and cannot speak for, pinned so that "every table has a recorded owner scope" is never read as more than it
-     * is. The register classifies the tables THIS REPOSITORY's migrations create. The platform's original schema arrives from
-     * `installation/backup/database.sql`, which is not in version control, so a migration-source scan cannot see those tables and the
-     * guard above cannot require an entry for them.
-     *
-     * This is why A1-10's first criterion is not met by the guard alone: `users`, `shops`, `sellers`, `transactions` and the rest of the
-     * dump's tables have models in `app/Models` and no entry here. A test that demanded one would fail on arrival; a test that said
-     * nothing would let the register read as complete. So this one states the boundary and fails if the register ever classifies a table
-     * no migration creates -- which is the direction that would make it dishonest.
-     */
-    public function test_the_register_speaks_only_for_the_tables_this_repositorys_migrations_create(): void
+    /** Both buckets of undecided tables were emptied on 2026-12-23. A table is given an owner now, or a reason to have none; it is not put off. */
+    public function test_no_table_is_left_undecided(): void
     {
-        $this->assertFileDoesNotExist($this->basePath() . '/installation/backup/database.sql', 'The platform dump is in the tree after all: the register can now be asked about its tables too, and this boundary should be revisited.');
+        $register = $this->register();
 
-        $classified = array_keys($this->register()['tables']);
-        $created = array_keys($this->tablesCreatedByMigrations());
-
-        $this->assertSame([], array_values(array_diff($classified, $created)));
-        $this->assertNotEmpty(array_intersect(['users', 'shops', 'sellers', 'transactions'], $this->modelTables()), 'the model scan read nothing, so the sentence below would be vacuous');
-        $this->assertSame(
-            [],
-            array_values(array_intersect(['users', 'shops', 'sellers', 'transactions', 'warehouses', 'theme_versions'], $classified)),
-            'A dump table is now classified. That is progress for A1-10 -- say in the card which tables, and this list should shrink.',
-        );
+        $this->assertSame([], $register['inherited_frozen_at']);
+        $this->assertSame([], $register['module_unscoped_frozen_at']);
     }
 
-    /** @return list<string> the table every Eloquent model of the application and its modules points at */
-    private function modelTables(): array
+    /**
+     * Every table the application touches has an answer, whoever creates it (a:230).
+     *
+     * The platform's first schema arrives from `installation/backup/database.sql`, which is not in version control, so the scan of the migrations is
+     * silent about it. For a year this file stated that boundary and stopped there. The application itself names those tables, though -- a model
+     * points at one, a query is built on one -- and that is what is read here: a table nobody creates in this tree and somebody uses in it is
+     * recorded in `tables_of_the_installation`, with its scope, what carries it and why.
+     */
+    public function test_every_table_a_model_or_a_query_names_has_a_recorded_owner(): void
     {
-        $tables = [];
-        foreach ([...glob($this->basePath() . '/app/Models/*.php') ?: [], ...glob($this->basePath() . '/Modules/*/app/Models/*.php') ?: []] as $file) {
-            $source = (string) file_get_contents($file);
-            if (preg_match('/^namespace\s+([^;]+);/m', $source, $namespace) !== 1 || preg_match('/^(?:final\s+|abstract\s+)?class\s+(\w+)/m', $source, $name) !== 1) {
-                continue;
+        $this->assertFileDoesNotExist($this->basePath() . '/installation/backup/database.sql', 'The platform dump is in the tree after all: read the tables from it.');
+
+        $used = $this->tablesTheApplicationNames();
+
+        $this->assertSame(
+            [],
+            array_values(array_diff(['users', 'shops', 'orders', 'blogs', 'monitoring_traces', 'analytics_daily', 'support_tickets'], array_keys($used))),
+            'the scan of the models and the queries no longer finds tables that are certainly used, so its silence proves nothing',
+        );
+        $this->assertSame([], $this->withoutAnAnswer($used, $this->register()), 'Give each a scope, what carries it and a reason, in the section that speaks for it.');
+    }
+
+    /** The two ways to be without an answer are both caught: no entry, and an entry that gives no reason. */
+    public function test_a_table_without_an_entry_and_an_entry_without_a_reason_are_both_caught(): void
+    {
+        $register = $this->register();
+        $used = $this->tablesTheApplicationNames();
+
+        unset($register[self::INSTALLATION]['tables']['sellers']);
+        $register[self::INSTALLATION]['tables']['reviews']['why'] = 'per product';
+
+        $this->assertSame(['reviews', 'sellers'], array_keys($this->withoutAnAnswer($used, $register)));
+    }
+
+    /** An entry of the installation's tables is about a table that is really there, is in no other section, and says what an entry has to say. */
+    public function test_the_entries_of_the_installations_tables_are_whole(): void
+    {
+        $register = $this->register();
+        $section = $register[self::INSTALLATION];
+        $created = $this->tablesCreatedByMigrations();
+        $used = $this->tablesTheApplicationNames();
+        $wrong = [];
+
+        foreach ($section['tables'] as $table => $entry) {
+            $scope = $entry['scope'] ?? null;
+            $by = trim((string) ($entry['by'] ?? ''));
+
+            if (!array_key_exists($scope, $register['scopes']) || in_array($scope, self::UNDECIDED_SCOPES, true)) {
+                $wrong[] = "{$table}: scope '{$scope}' is not an answer";
             }
-            $class = trim($namespace[1]) . '\\' . $name[1];
-            if (!class_exists($class)) {
-                continue;
+            if (in_array($scope, self::SCOPES_WITHOUT_AN_OWNER_COLUMN, true) === ($by !== '')) {
+                $wrong[] = "{$table}: scope '{$scope}' and `by` '{$by}' do not go together";
             }
-            $reflection = new ReflectionClass($class);
-            if ($reflection->isAbstract() || !$reflection->isSubclassOf(Model::class)) {
-                continue;
+            if (preg_match('/\bcountry_id\b/', $by) === 1) {
+                $wrong[] = "{$table}: a blanket `country_id` carries nothing here (DECISIONS guardrail 3)";
             }
-            $tables[] = (new $class)->getTable();
+            if (!array_key_exists($table, $used)) {
+                $wrong[] = "{$table}: no model points at it and no query names it";
+            }
+            foreach (['tables' => $created, self::GIVEN => $register[self::GIVEN], self::THROUGH_THE_MAPPING => $register[self::THROUGH_THE_MAPPING]] as $other => $names) {
+                if (array_key_exists($table, $names)) {
+                    $wrong[] = "{$table}: `{$other}` speaks for it already";
+                }
+            }
         }
 
-        return array_values(array_unique($tables));
+        $this->assertSame([], $wrong);
+
+        $everywhere = $register['tables'] + $register[self::GIVEN] + $section['tables'];
+        $this->assertSame([], array_values(array_diff($section['waits_for_the_finance_review'], array_keys($everywhere))), 'the finance reviewer is sent to a table with no entry');
+    }
+
+    /** A table filed `unused` has a model left over and nothing that uses it. The day a class does, its owner has to be named. */
+    public function test_a_table_filed_as_unused_is_used_by_nothing(): void
+    {
+        $unused = array_filter($this->register()[self::INSTALLATION]['tables'], static fn (array $entry): bool => $entry['scope'] === 'unused');
+        $this->assertNotEmpty($unused);
+
+        $used = $this->tablesTheApplicationNames();
+        $models = [];
+        foreach (array_keys($unused) as $table) {
+            $this->assertCount(1, $used[$table], "`{$table}` is filed as unused and a query names it: " . implode(', ', $used[$table]));
+            $models[class_basename($used[$table][0])] = $table;
+        }
+
+        $found = [];
+        foreach ($this->applicationFiles() as $file) {
+            if (in_array(basename($file), self::LISTS_OF_MODELS, true)) {
+                continue;
+            }
+            $source = (string) file_get_contents($file);
+            foreach ($models as $model => $table) {
+                if (basename($file) !== $model . '.php' && preg_match('/\\\\Models\\\\' . $model . ';|(?<![\\\\\w])' . $model . '(?:::|\()/', $source) === 1) {
+                    $found[] = "{$table}: " . basename($file) . " names {$model}";
+                }
+            }
+        }
+
+        $this->assertSame([], $found);
+    }
+
+    /**
+     * @param array<string, list<string>> $used
+     * @param array<string, mixed> $register
+     * @return array<string, string> the tables with no answer, and what is missing
+     */
+    private function withoutAnAnswer(array $used, array $register): array
+    {
+        $missing = [];
+
+        foreach (array_keys($used) as $table) {
+            if (isset($register['tables'][$table]) || isset($register[self::GIVEN][$table]) || isset($register[self::THROUGH_THE_MAPPING][$table])) {
+                continue;
+            }
+            $entry = $register[self::INSTALLATION]['tables'][$table] ?? null;
+
+            if ($entry === null) {
+                $missing[$table] = 'no entry; named by ' . implode(', ', array_slice($used[$table], 0, 3));
+            } elseif (mb_strlen(trim((string) ($entry['why'] ?? ''))) < self::A_REASON_NOT_A_WORD) {
+                $missing[$table] = 'an entry without a reason';
+            }
+        }
+        ksort($missing);
+
+        return $missing;
+    }
+
+    /** @return array<string, list<string>> table => the models that point at it and the files whose queries name it */
+    private function tablesTheApplicationNames(): array
+    {
+        $tables = [];
+
+        foreach ($this->applicationFiles() as $file) {
+            $source = (string) file_get_contents($file);
+
+            foreach ($this->tablesQueriedIn($source) as $table) {
+                $tables[$table][] = basename($file);
+            }
+
+            $model = $this->modelIn($source);
+            if ($model !== null) {
+                $table = $this->tableOf($model);
+                $tables[$table] = [$model, ...($tables[$table] ?? [])];
+            }
+        }
+        ksort($tables);
+
+        return $tables;
+    }
+
+    /** @return list<string> the tables this file names to the query builder, by a literal or by a constant of its own */
+    private function tablesQueriedIn(string $source): array
+    {
+        preg_match_all('/(?:DB::|->)table\(\s*(?:table:\s*)?(\'[a-z0-9_]+(?: as \w+)?\'|(?:self|static)::[A-Z_0-9]+)\s*[,)]/', $source, $written);
+        $names = array_map(fn (string $name): ?string => $this->nameInSource((string) preg_replace('/ as \w+/', '', $name), $source), $written[1]);
+
+        return array_values(array_unique(array_filter($names)));
+    }
+
+    /** @return class-string<Model>|null the model a file declares, if it declares one that points at a table */
+    private function modelIn(string $source): ?string
+    {
+        if (!str_contains($source, 'extends') || preg_match('/^namespace\s+([^;]+);/m', $source, $namespace) !== 1
+            || preg_match('/^(?:final\s+)?class\s+(\w+)\s+extends/m', $source, $name) !== 1) {
+            return null;
+        }
+        $class = trim($namespace[1]) . '\\' . $name[1];
+        if (preg_match('/^(?:App\\\\(?:Models|User)|Modules\\\\)/', $class) !== 1 || !class_exists($class)) {
+            return null;
+        }
+        $reflection = new ReflectionClass($class);
+
+        return $reflection->isSubclassOf(Model::class) && !$reflection->isAbstract() ? $class : null;
+    }
+
+    /** @return list<string> every PHP file of the application and its modules that is not a migration */
+    private function applicationFiles(): array
+    {
+        $files = [];
+        foreach (['app', 'Modules'] as $root) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->basePath() . '/' . $root, RecursiveDirectoryIterator::SKIP_DOTS)) as $file) {
+                if ($file->getExtension() === 'php' && !str_contains($file->getPathname(), '/migrations/')) {
+                    $files[] = $file->getPathname();
+                }
+            }
+        }
+        sort($files);
+
+        return $files;
     }
 
     /** A declaration exists for a migration that cannot be read statically, and for no other. */
@@ -908,7 +1067,7 @@ class TableOwnershipTest extends TestCase
             }
 
             $source = (string) file_get_contents($file);
-            preg_match_all('/Schema::table\(\s*(?:table:\s*)?([^,]+),(.*?)(?=Schema::|$)/s', $source, $blocks, PREG_SET_ORDER);
+            preg_match_all('/Schema::table\(\s*(?:table:\s*)?([^,]+),(.*?)(?=Schema::(?:create|table)\(|createTableOnce\(|$)/s', $source, $blocks, PREG_SET_ORDER);
 
             foreach ($blocks as $block) {
                 if ($this->nameInSource(trim($block[1]), $source) !== null) {
@@ -952,7 +1111,7 @@ class TableOwnershipTest extends TestCase
             }
 
             $source = (string) file_get_contents($file);
-            preg_match_all('/Schema::table\(\s*(?:table:\s*)?([^,]+),(.*?)(?=Schema::|$)/s', $source, $blocks, PREG_SET_ORDER);
+            preg_match_all('/Schema::table\(\s*(?:table:\s*)?([^,]+),(.*?)(?=Schema::(?:create|table)\(|createTableOnce\(|$)/s', $source, $blocks, PREG_SET_ORDER);
 
             foreach ($blocks as $block) {
                 $table = $this->nameInSource(trim($block[1]), $source);
@@ -1015,7 +1174,9 @@ class TableOwnershipTest extends TestCase
     {
         $class = new ReflectionClass($model);
 
-        return $class->getDefaultProperties()['table'] ?? Str::snake(Str::pluralStudly($class->getShortName()));
+        $plain = $class->isSubclassOf(Pivot::class) ? Str::singular($class->getShortName()) : Str::pluralStudly($class->getShortName());
+
+        return $class->getDefaultProperties()['table'] ?? Str::snake($plain);
     }
 
     /** Whether one of the register's sections gives the table a market or a selling company of its own. */
@@ -1108,6 +1269,8 @@ class TableOwnershipTest extends TestCase
      *     an unresolved name is skipped rather than guessed at;
      *   - the COLUMN name may be a constant too, and `storefront_country` usually is, so the same resolution runs on it -- a literal-only
      *     scan found none of the six;
+     *   - a block runs to the NEXT `create` or `table` and not to the next `Schema::`: a guard written inside the closure
+     *     (`if (!Schema::hasColumn(...))`) ended it before the column, which is how the market of `support_tickets` went unrecorded;
      *   - only a method that CREATES a column counts (see COLUMN_METHODS), or an index over `seller_id` reads as an ownership decision.
      *
      * @return array<string, array<string, string>> table => column => the migration that adds it
@@ -1125,7 +1288,7 @@ class TableOwnershipTest extends TestCase
             }
 
             $source = (string) file_get_contents($file);
-            preg_match_all('/(?:Schema::(?:create|table)|createTableOnce)\(\s*(?:table:\s*)?([^,]+),(.*?)(?=Schema::|$)/s', $source, $blocks, PREG_SET_ORDER);
+            preg_match_all('/(?:Schema::(?:create|table)|createTableOnce)\(\s*(?:table:\s*)?([^,]+),(.*?)(?=Schema::(?:create|table)\(|createTableOnce\(|$)/s', $source, $blocks, PREG_SET_ORDER);
 
             foreach ($blocks as $block) {
                 $table = $this->nameInSource(trim($block[1]), $source);

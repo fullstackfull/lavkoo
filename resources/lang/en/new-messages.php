@@ -12192,4 +12192,6 @@ return [
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'These goods have no carrier that takes them to another country.',
 	'this_sale_was_written_off_by_the_shop' => 'This sale was written off by the shop and can no longer be recorded.',
 	'unsent_sales.write_off' => 'Write off a till sale that was never sent',
+	'the_market_a_setting_is_for' => 'Market',
+	'choose_one_of_the_markets_you_work_with' => 'Choose one of the markets you work with.',
 ];
