@@ -59,9 +59,8 @@ class WarehouseService
             // unallocated remainder. unallocated() sums warehouse_stock without a lock, so two
             // concurrent place() calls — even to different warehouses — could otherwise both read the
             // same remainder and each commit, allocating more than the sellable total holds.
-            if (Schema::hasTable('products')) {
-                DB::table('products')->where('id', $productId)->lockForUpdate()->first();
-            }
+            // Nothing is read before the lock: a question about the schema is a read on MySQL 8, and would hide what the other call committed.
+            DB::table('products')->where('id', $productId)->lockForUpdate()->first();
 
             if ($qty > $this->unallocated($productId)) {
                 return ['ok' => false, 'reason' => 'not_enough_unallocated_stock'];
