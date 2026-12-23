@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-56 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+59 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,10 +18,10 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 44 |
+| a CI run reading a test already written | 47 |
 | the source of an add-on this repository does not hold | 1 |
-| production data, or a schema only the deployed install has | 21 |
-| a decision that is the owner's | 28 |
+| production data, or a schema only the deployed install has | 20 |
+| a decision that is the owner's | 26 |
 | a human reviewer (legal, accounting, translation) | 10 |
 | a device, an app store or a signed build | 4 |
 | a staging or pilot environment | 5 |
@@ -62,9 +62,10 @@ its date.
 - names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:360` `d:383` `d:424` `d:614` `e:375` `e:397` `e:437` `f:47` `g:254` `g:255` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 44
+## a CI run reading a test already written — 47
 
 - `axis-a-six-country-base-and-customer-identity.md:737` — Registration and the account page show and store the choices in the website and the app
+- `axis-b-catalogue-and-products.md:75` — The customer app shows the chosen storefront's currency with that currency's decimals
 - `axis-d-orders-checkout-and-payments.md:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default
 - `axis-d-orders-checkout-and-payments.md:146` — KWD, BHD and OMR amounts keep three decimals through order, wallet and commission -- the **commission** half is now done and the **order** and ...
 - `axis-d-orders-checkout-and-payments.md:238` — The refund flow uses it, so that a refund is not re-converted at the refund-time rate
@@ -95,6 +96,8 @@ its date.
 - `axis-i-marketing-policies-and-operations.md:859` — A refund on an invoiced order is given a credit note numbered in the selling company's own series, and electronic invoicing is built for a country ...
 - `axis-i-marketing-policies-and-operations.md:860` — The customer app ships no legal, licence or company text of the old brand or of a country outside the six, in its language files or in its code
 - `axis-i-marketing-policies-and-operations.md:862` — Both apps look an address up only through the platform's own server and read no feed of the old brand, and no screen opens the health records of the ...
+- `axis-j-flutter-customer-app.md:109` — SA, AE and QA prices print with two decimals and their own symbol
+- `axis-j-flutter-customer-app.md:329` — An order carries the accepted document type, version and storefront so the server can record it
 - `axis-k-flutter-seller-app.md:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant is refused by the server whatever the ...
 - `axis-k-flutter-seller-app.md:207` — Choosing a market in the app never grants access: X-Storefront outside the grant gets 403 and no data
 - `axis-k-flutter-seller-app.md:208` — A staff member can hold different permissions in different markets
@@ -113,11 +116,10 @@ its date.
 
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 
-## production data, or a schema only the deployed install has — 21
+## production data, or a schema only the deployed install has — 20
 
 - `axis-a-six-country-base-and-customer-identity.md:230` — Every table and model has a recorded owner scope, and relations use storefront, entity or existing relations with a written reason, not a blanket ...
 - `axis-a-six-country-base-and-customer-identity.md:466` — A duplicate e-mail or phone cannot be stored: a unique key exists, or a duplicate report proves none
-- `axis-b-catalogue-and-products.md:75` — The customer app shows the chosen storefront's currency with that currency's decimals
 - `axis-b-catalogue-and-products.md:214` — The seller app lets a seller choose a market and sends it with product requests that reach api/v3
 - `axis-e-wallets-loyalty-and-financial-records.md:28` — A gateway top-up of legal entity X credits only entity X's wallet
 - `axis-e-wallets-loyalty-and-financial-records.md:48` — Points earned on a KW order leave the SA points balance unchanged
@@ -137,7 +139,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 28
+## a decision that is the owner's — 26
 
 - `axis-d-orders-checkout-and-payments.md:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
 - `axis-d-orders-checkout-and-payments.md:466` — A BNPL method is offered only where the storefront's account has it enabled for the order's currency and amount range
@@ -150,8 +152,6 @@ its date.
 - `axis-h-shipping-and-integrations.md:484` — An Amazon account with several marketplaces writes price, stock and shipment confirmation to the marketplace of the listing
 - `axis-i-marketing-policies-and-operations.md:455` — The Saudi baseline pages exist as SA version 1 with their dates
 - `axis-i-marketing-policies-and-operations.md:861` — Each historical table (the audit trail, the ledgers, the stock movements and the orders) has a recorded period for which it is kept, and no job ...
-- `axis-j-flutter-customer-app.md:109` — SA, AE and QA prices print with two decimals and their own symbol
-- `axis-j-flutter-customer-app.md:329` — An order carries the accepted document type, version and storefront so the server can record it
 - `axis-j-flutter-customer-app.md:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
 - `axis-k-flutter-seller-app.md:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
 - `axis-k-flutter-seller-app.md:467` — How long a sale may wait before the app gives up on it

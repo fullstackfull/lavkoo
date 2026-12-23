@@ -2129,8 +2129,10 @@ class OrderManager
             //
             // The request is the caller's own where there IS one, and `requestObj` is NOT always a request: the payment
             // settlement path builds it as an ARRAY (`app/Utils/module-helper.php`) and merges that array into the global
-            // request before it calls this, so the global one is where its `accepted_documents` actually is. An order
-            // placed by a queue or a console command names no accepted document and writes nothing.
+            // request before it calls this. What its customer accepted is part of that array: it was kept with the payment
+            // when the payment started, with the version, the storefront and the language of each text, because the request
+            // that settles a payment is the gateway's and says nothing of it. An order placed by a queue or a console command
+            // names no accepted document and writes nothing.
             //
             // `customer_id` holds the GUEST id for a guest order (getCustomerInfoForOrder), so is_guest decides which
             // of the two this is. Handing a guest id over as a customer id would store an identity the privacy

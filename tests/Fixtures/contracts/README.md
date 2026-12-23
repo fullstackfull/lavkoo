@@ -9,6 +9,9 @@ with each link failing where it belongs.
 | File | Asserted here | Read by |
 |---|---|---|
 | `storefront-money-kw.json` | `Tests\Feature\Storefront\TheConfigRouteSendsTheMoneyBlockTheAppReadsTest` | `fullstackfull/lavkooapp` `test/storefront_money_contract_test.dart`, from `test/fixtures/storefront_money_kw_config.json` |
+| `storefront-money-ae.json`, `-qa`, `-bh`, `-om` | `Tests\Feature\Storefront\EveryMarketsMoneyAnswerIsTheContractTheAppReadsTest` | `fullstackfull/lavkooapp` `test/every_market_writes_prices_with_its_own_decimals_test.dart`, from `test/fixtures/storefront_money_<market>_config.json` |
+| `storefront-money-sa.json`, the default market with `GCC_STOREFRONT_APP_WRITES_DECIMALS` on | the same | the same |
+| `legal-texts-kw.json`, what the pages of GET /api/v1/business-pages say of the texts they show | `Tests\Feature\Storefront\AnOrderOfTheAppNamesTheLegalTextsItsCustomerWasShownTest` | `fullstackfull/lavkooapp` `test/an_order_sends_back_the_legal_texts_it_showed_test.dart`, from `test/fixtures/legal_texts_kw_pages.json` |
 
 ## Changing one
 

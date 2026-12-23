@@ -157,6 +157,12 @@ class GccMigrationsContractTest extends TestCase
             . 'the narrow key refuses, so the drop cannot be left out of the plan. Wide key added BEFORE the narrow one is dropped and each '
             . 'step asks hasIndex() first. Code running before the deploy is unaffected: in_use defaults to 1, so a second account that code '
             . 'opens still collides. It is NULL, which no unique key compares, for a replaced account alone, and only this change writes that',
+        '2027_03_17_103000_let_a_legal_receipt_name_the_text_that_was_shown.php'
+            => 'lets legal_document_id, document_version and document_hash of storefront_legal_acceptances be EMPTY, and changes nothing else '
+            . 'about them. A page of the platform has no document, and a version nobody published has no text to hash: a column that still '
+            . 'demanded one would have to be given a document the customer never saw. Letting a column be empty is lossless -- every receipt '
+            . 'keeps what it holds -- and code from before the deploy fills all three on every receipt it writes. The migration re-runs, and '
+            . 'its down() is refused while a receipt names what was shown',
     ];
 
     /**

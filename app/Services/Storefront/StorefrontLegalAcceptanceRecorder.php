@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
 /**
- * Records a customer's acceptance of the text a storefront shows now (GCC-11). Only the document types the configuration marks as
+ * Records a customer's acceptance of the legal text they were shown (GCC-11): the version their side named, recorded as what it is, or the text the storefront shows now when
+ * it named none ({@see LegalTextTheCustomerSaw}). Only the document types the configuration marks as
  * needing explicit acceptance are recorded, and identity is kept only when the privacy policy allows it. A guest is kept as a hash.
  *
  * The receipt is scoped by STOREFRONT and by SELLING COMPANY (GCC-13). The storefront has always been on it; the company was the one
@@ -31,14 +32,17 @@ final class StorefrontLegalAcceptanceRecorder
 
     private const SNAPSHOT_COLUMN = 'entity_snapshot';
 
+    /** What the customer's side named and what it is. Before their migration a receipt is written without them, and one that has nothing else to name is not written. */
+    private const SHOWN_COLUMNS = ['shown_version', 'shown_standing', 'page_slug', 'page_saved_at'];
+
     /** How long a "no" is remembered, so a worker started before the migration notices it without a restart. A "yes" lasts for the process. */
     private const NEGATIVE_ANSWER_SECONDS = 30;
 
-    /** @var array{value: bool, at: int}|null */
-    private ?array $columnsAnswer = null;
+    /** @var array<string, array{value: bool, at: int}> by the first column of each question */
+    private array $columnsAnswers = [];
 
     public function __construct(
-        private readonly StorefrontLegalReadiness $legalReadiness,
+        private readonly LegalTextTheCustomerSaw $textSeen,
         private readonly LegalEntityRegistry $companies,
     ) {
     }
@@ -51,14 +55,20 @@ final class StorefrontLegalAcceptanceRecorder
         ?string $guestId = null,
         ?int $orderId = null,
         ?CarbonImmutable $acceptedAt = null,
+        ?string $versionNamed = null,
     ): ?StorefrontLegalAcceptance {
         if (!in_array($documentType, (array) config('gcc.storefronts.legal.explicit_acceptance', []), true)) {
             return null;
         }
 
-        $text = $this->legalReadiness->currentTextFor($storefrontCountry, $documentType, $locale);
-        if ($text === null) {
-            throw new RuntimeException("No effective [{$documentType}] text in [{$locale}] for storefront [{$storefrontCountry}].");
+        $seen = $this->textSeen->find(country: $storefrontCountry, documentType: $documentType, locale: $locale, versionNamed: $versionNamed);
+        if ($seen === null) {
+            throw new RuntimeException("Storefront [{$storefrontCountry}] shows no [{$documentType}] text in [{$locale}].");
+        }
+
+        $namesWhatWasShown = $this->columnsReady(self::SHOWN_COLUMNS);
+        if ($seen->document === null && !$namesWhatWasShown) {
+            throw new RuntimeException("A [{$documentType}] text of storefront [{$storefrontCountry}] with no version of its own waits for the migration that lets a receipt name it.");
         }
 
         $storeIdentity = (bool) config('gcc.storefronts.legal.store_identity', false);
@@ -67,20 +77,32 @@ final class StorefrontLegalAcceptanceRecorder
             'storefront_country' => strtoupper($storefrontCountry),
             'legal_entity' => config('gcc.storefronts.legal.legal_entity'),
             'document_type' => $documentType,
-            'locale' => strtolower($locale),
-            'legal_document_id' => $text->id,
-            'document_version' => $text->version,
-            'document_hash' => $text->body_hash,
+            'locale' => $seen->locale,
+            'legal_document_id' => $seen->document?->id,
+            'document_version' => $seen->document?->version,
+            'document_hash' => $seen->hash,
             'customer_id' => $storeIdentity ? $customerId : null,
             'guest_hash' => $storeIdentity && $guestId !== null ? hash('sha256', $guestId) : null,
             'order_id' => $orderId,
             'accepted_at' => $acceptedAt ?? CarbonImmutable::now(),
         ]);
 
+        if ($namesWhatWasShown) {
+            $this->nameWhatWasShown(acceptance: $acceptance, seen: $seen);
+        }
         $this->nameTheSellingCompany(acceptance: $acceptance, storefrontCountry: $storefrontCountry);
         $acceptance->save();
 
         return $acceptance;
+    }
+
+    /** Set as attributes rather than passed to make(), for the reason the company is below: the columns of a write-once receipt are not filled from a caller's array. */
+    private function nameWhatWasShown(StorefrontLegalAcceptance $acceptance, LegalTextSeen $seen): void
+    {
+        $acceptance->shown_version = $seen->versionNamed;
+        $acceptance->shown_standing = $seen->standing;
+        $acceptance->page_slug = $seen->pageSlug;
+        $acceptance->page_saved_at = $seen->pageSavedAt;
     }
 
     /**
@@ -93,7 +115,7 @@ final class StorefrontLegalAcceptanceRecorder
      */
     private function nameTheSellingCompany(StorefrontLegalAcceptance $acceptance, string $storefrontCountry): void
     {
-        if (!$this->columnsReady()) {
+        if (!$this->columnsReady([self::ENTITY_COLUMN, self::SNAPSHOT_COLUMN])) {
             return;
         }
 
@@ -107,18 +129,21 @@ final class StorefrontLegalAcceptanceRecorder
         $acceptance->{self::SNAPSHOT_COLUMN} = json_encode($this->companies->identityOf($entity), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
-    /** Whether this table can hold a company at all, that is whether its migration has run. A "no" is re-asked so a worker notices the migration without a restart. */
-    private function columnsReady(): bool
+    /**
+     * Whether this table has these columns, that is whether their migration has run. A "no" is re-asked so a worker notices the migration without a restart.
+     *
+     * @param list<string> $columns
+     */
+    private function columnsReady(array $columns): bool
     {
-        $answer = $this->columnsAnswer;
+        $answer = $this->columnsAnswers[$columns[0]] ?? null;
 
         if ($answer !== null && ($answer['value'] || time() - $answer['at'] < self::NEGATIVE_ANSWER_SECONDS)) {
             return $answer['value'];
         }
 
-        $ready = Schema::hasColumn('storefront_legal_acceptances', self::ENTITY_COLUMN)
-            && Schema::hasColumn('storefront_legal_acceptances', self::SNAPSHOT_COLUMN);
-        $this->columnsAnswer = ['value' => $ready, 'at' => time()];
+        $ready = Schema::hasColumns('storefront_legal_acceptances', $columns);
+        $this->columnsAnswers[$columns[0]] = ['value' => $ready, 'at' => time()];
 
         return $ready;
     }

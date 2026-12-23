@@ -15,6 +15,7 @@
             "b:363": "A fixed-amount deal or clearance discount states its unit pe",
             "b:404": "Old Saudi URLs resolve to the chosen canonical form (301 or ",
             "b:52": "Every price writer (admin, seller v2/v3, bulk price job, aut",
+            "b:75": "The customer app shows the chosen storefront's currency with",
             "c:350": "The currency stamped on a provider fulfillment is the order'",
             "c:353": "The Saudi account keeps today's values as explicit per-accou",
             "d:145": "Invoice, e-mail, export and courier-cash figures use the ord",
@@ -72,6 +73,8 @@
             "i:660": "The cart and checkout screens show the notice and disable Pr",
             "i:683": "Every change made through the panel is permission-gated and ",
             "i:859": "A refund on an invoiced order is given a credit note numbere",
+            "j:109": "SA, AE and QA prices print with two decimals and their own s",
+            "j:329": "An order carries the accepted document type, version and sto",
             "j:426": "Points are earned in the storefront the order was placed in,",
             "k:206": "A seller or staff token carries the markets and entities it ",
             "k:207": "Choosing a market in the app never grants access: X-Storefro",
@@ -564,7 +567,9 @@
             "i:660": "The cart and checkout screens show the notice and disable Pr"
         },
         "docs/gcc/tracker/axis-j-flutter-customer-app.md": {
-            "d:466": "A BNPL method is offered only where the storefront's account"
+            "d:466": "A BNPL method is offered only where the storefront's account",
+            "j:109": "SA, AE and QA prices print with two decimals and their own s",
+            "j:329": "An order carries the accepted document type, version and sto"
         },
         "docs/gcc/tracker/axis-k-flutter-seller-app.md": {
             "g:254": "The same employee holds module permissions per country (role",

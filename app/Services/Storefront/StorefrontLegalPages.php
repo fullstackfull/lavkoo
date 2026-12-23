@@ -16,9 +16,18 @@ use Illuminate\Support\Collection;
  *
  * The page keeps its title, banner and publish switch; only its body is the storefront's text. The default storefront, storefronts that are
  * off, and any request that belongs to no storefront (console, panels) get the platform's own pages.
+ *
+ * A page that stands for a legal document says which version of it the reader was shown ({@see LEGAL_TEXT}), and whoever shows it sends that back with the order, so that
+ * the receipt is of the text the customer read. A storefront's own text has a number. The platform's own pages have none, so theirs is the hash of the words.
  */
 final class StorefrontLegalPages
 {
+    /** What a page says of the legal text it shows: its type, version, storefront and language, in the shape an order sends it back in. */
+    public const LEGAL_TEXT = 'legal_text';
+
+    /** The pages the checkout asks the customer to agree to, in the order it links them. The first is linked always, the others where they are published as standard pages. */
+    private const PAGES_OF_THE_CHECKOUT = ['terms-and-conditions', 'privacy-policy', 'refund-policy'];
+
     /** The part of a list's cache key for a visitor whose language the storefront has no texts in. */
     private const NO_LOCALE = 'none';
 
@@ -50,6 +59,60 @@ final class StorefrontLegalPages
         $texts = $this->visibleTexts($country);
 
         return $pages->map(fn (BusinessPage $page) => $this->withStorefrontText(page: $page, texts: $texts))->filter()->values();
+    }
+
+    /**
+     * The same pages, the platform's own ones naming their version too. Theirs is named only while an order is asked to carry it, so that a platform that asks for no
+     * acceptance answers what it always has; a storefront's own texts are named where they are put in place of the page.
+     *
+     * @param Collection<int, BusinessPage> $pages
+     * @return Collection<int, BusinessPage>
+     */
+    public function withVersionsNamed(Collection $pages): Collection
+    {
+        if ($this->countryWithOwnTexts() !== null || AcceptedLegalTexts::typesThatNeedAcceptance() === []) {
+            return $pages;
+        }
+
+        return $pages->map(fn (BusinessPage $page): BusinessPage => $this->withPlatformVersion(page: $page));
+    }
+
+    /**
+     * What the website's checkout sends with an order: the texts it links, each with the version shown. A shop that asks for no acceptance reads no page for it.
+     *
+     * @param Closure(): Collection<int, BusinessPage> $pages the pages the storefront shows
+     * @return list<array{type: string, version: string, storefront: string, locale: string}>
+     */
+    public function textsOfTheCheckout(Closure $pages): array
+    {
+        if (AcceptedLegalTexts::typesThatNeedAcceptance() === []) {
+            return [];
+        }
+
+        $named = $this->withVersionsNamed(pages: $pages())->keyBy('slug');
+        $texts = [];
+
+        foreach (self::PAGES_OF_THE_CHECKOUT as $position => $slug) {
+            $page = $named->get($slug);
+
+            if ($page?->getAttribute(self::LEGAL_TEXT) !== null && ($position === 0 || (int) $page->default_status === 1)) {
+                $texts[] = $page->getAttribute(self::LEGAL_TEXT);
+            }
+        }
+
+        return $texts;
+    }
+
+    /** Whether the storefront shows legal texts of its own in place of the platform's pages. */
+    public static function showsItsOwnTexts(?string $storefront): bool
+    {
+        return $storefront !== null && $storefront !== StorefrontResolver::fromConfig()->defaultCountry();
+    }
+
+    /** The version of a page that has no number: the hash of its words, by the rule the legal store hashes a text by, so that the two can be compared. */
+    public static function versionOfThePlatformsPage(BusinessPage $page): string
+    {
+        return hash('sha256', trim((string) $page->description));
     }
 
     /** A link to a business page that keeps the visitor in the storefront: a page opened in a new tab is otherwise served by the default one. */
@@ -93,7 +156,7 @@ final class StorefrontLegalPages
     {
         $country = StorefrontCatalog::storefront();
 
-        return $country !== null && $country !== StorefrontResolver::fromConfig()->defaultCountry() ? $country : null;
+        return self::showsItsOwnTexts($country) ? $country : null;
     }
 
     /** The language of the storefront's texts for the code the visitor reads the site in: the code of the session or of the API request. */
@@ -130,14 +193,43 @@ final class StorefrontLegalPages
             return $page;
         }
 
-        return isset($texts[$documentType]) ? $this->withBody(page: $page, body: $texts[$documentType]->body) : null;
+        return isset($texts[$documentType]) ? $this->withText(page: $page, text: $texts[$documentType]) : null;
     }
 
     /** A copy of the page that is never saved: the platform's own row, and the list cached for the default storefront, keep their text. */
-    private function withBody(BusinessPage $page, string $body): BusinessPage
+    private function withText(BusinessPage $page, StorefrontLegalDocument $text): BusinessPage
+    {
+        return $this->copyWith(page: $page, attributes: ['description' => $text->body, self::LEGAL_TEXT => [
+            'type' => $text->document_type,
+            'version' => (string) $text->version,
+            'storefront' => strtoupper($text->country_code),
+            'locale' => strtolower($text->locale),
+        ]]);
+    }
+
+    private function withPlatformVersion(BusinessPage $page): BusinessPage
+    {
+        $documentType = array_search($page->slug, (array) config('gcc.storefronts.legal.page_slugs', []), true);
+
+        if (!in_array($documentType, AcceptedLegalTexts::typesThatNeedAcceptance(), true)) {
+            return $page;
+        }
+
+        $storefront = StorefrontResolver::fromConfig()->defaultCountry();
+
+        return $this->copyWith(page: $page, attributes: [self::LEGAL_TEXT => [
+            'type' => $documentType,
+            'version' => self::versionOfThePlatformsPage($page),
+            'storefront' => $storefront,
+            'locale' => $this->visitorLocale($storefront) ?? strtolower((string) getDefaultLanguage()),
+        ]]);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function copyWith(BusinessPage $page, array $attributes): BusinessPage
     {
         $shown = clone $page;
-        $shown->setRawAttributes([...$page->getAttributes(), 'description' => $body], sync: true);
+        $shown->setRawAttributes([...$page->getAttributes(), ...$attributes], sync: true);
 
         return $shown;
     }

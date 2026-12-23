@@ -1,0 +1,29 @@
+[
+    {
+        "slug": "terms-and-conditions",
+        "legal_text": {
+            "type": "terms",
+            "version": "1",
+            "storefront": "KW",
+            "locale": "en"
+        }
+    },
+    {
+        "slug": "privacy-policy",
+        "legal_text": {
+            "type": "privacy",
+            "version": "1",
+            "storefront": "KW",
+            "locale": "en"
+        }
+    },
+    {
+        "slug": "refund-policy",
+        "legal_text": {
+            "type": "refund",
+            "version": "1",
+            "storefront": "KW",
+            "locale": "en"
+        }
+    }
+]

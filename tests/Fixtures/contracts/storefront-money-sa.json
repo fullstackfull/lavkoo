@@ -1,0 +1,12 @@
+{
+    "currency_symbol_position": "right",
+    "decimal_point_settings": 2,
+    "currency_decimals": {
+        "SAR": 2,
+        "AED": 2,
+        "KWD": 3,
+        "QAR": 2,
+        "BHD": 3,
+        "OMR": 3
+    }
+}

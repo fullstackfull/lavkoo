@@ -584,6 +584,12 @@ return [
             'enabled' => filter_var(env('GCC_STOREFRONT_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
             // The currencies that do not use two decimals (ISO 4217). Every other currency uses two.
             'decimals' => ['KWD' => 3, 'BHD' => 3, 'OMR' => 3],
+            // Whether the customer app is told how many decimals each currency is written with, where a storefront keeps the platform's money: the default one, and
+            // every one while `enabled` above is off. Off by default, and off is the answer of today: GET api/v1/config says nothing of it and the app writes whole
+            // numbers there, 12.50 as 13. When it is on, that answer carries `currency_decimals`, the decimals of every active currency by its code from the list
+            // above, and the app writes each price with the decimals of the currency it prints, once a build that reads the field is installed; an older build ignores
+            // it. Only the writing of a price changes: no stored and no charged amount moves. Back to false reverses it with no release of the app.
+            'app_writes_decimals' => filter_var(env('GCC_STOREFRONT_APP_WRITES_DECIMALS', false), FILTER_VALIDATE_BOOLEAN),
             // How many decimals Convert::default() keeps of a figure it converts into the platform's default currency. It moves money: in a
             // multi_currency store whose default currency has three decimals it also moves what a loyalty point credits (at 0.307 a dollar's
             // worth of points goes from 0.31 dinars to 0.307), so it is part of the same question as financial decision 1 (docs/gcc/DECISIONS.md)

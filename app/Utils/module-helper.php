@@ -22,6 +22,7 @@ use App\Services\Payments\WalletTopUpRegister;
 use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Settings\StoredCredentials;
+use App\Services\Storefront\AcceptedLegalTexts;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\PaymentStorefront;
 use App\Services\Storefront\StorefrontTax;
@@ -129,6 +130,8 @@ if (!function_exists('digital_payment_place_orders')) {
             'is_guest' => $additionalData['is_guest'] ?? 0,
             'guest_id' => $guestId,
             'payment_request_from' => $additionalData['payment_mode'] ?? 'web',
+            // Set even when the payment kept none: like the payer, what was accepted comes from the payment and never from the request that delivers the callback.
+            AcceptedLegalTexts::FIELD => $additionalData[AcceptedLegalTexts::FIELD] ?? [],
         ];
         request()->merge($requestObj + ['user' => $registeredPayer]);
 

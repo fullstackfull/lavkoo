@@ -53,7 +53,7 @@ final class StorefrontLegalReadiness
         return in_array(strtoupper(trim($countryCode)), (array) config('gcc.storefronts.legal.grandfathered', []), true);
     }
 
-    /** The text a new acceptance is recorded against: the newest effective row for that type and locale, or null when there is none. */
+    /** The newest effective row for that type and locale, whether or not a page may show it, or null when there is none. */
     public function currentTextFor(string $countryCode, string $documentType, string $locale): ?StorefrontLegalDocument
     {
         return $this->currentTextsOf(strtoupper(trim($countryCode)))[$documentType][strtolower($locale)] ?? null;
@@ -86,6 +86,37 @@ final class StorefrontLegalReadiness
         return $visible;
     }
 
+    /** The published version a customer could have been shown under this number, whether or not it is still the one in force; null when no such version ever was. */
+    public function shownVersionOf(string $countryCode, string $documentType, string $locale, int $version): ?StorefrontLegalDocument
+    {
+        return $this->newestShown(countryCode: $countryCode, documentType: $documentType, of: ['locale' => strtolower($locale), 'version' => $version]);
+    }
+
+    /** The same by the hash of its words, for a page that carries no number of its own. */
+    public function shownTextWithHash(string $countryCode, string $documentType, string $hash): ?StorefrontLegalDocument
+    {
+        return $this->newestShown(countryCode: $countryCode, documentType: $documentType, of: ['body_hash' => $hash]);
+    }
+
+    /** @param array<string, string|int> $of */
+    private function newestShown(string $countryCode, string $documentType, array $of): ?StorefrontLegalDocument
+    {
+        if (!$this->tableExists()) {
+            return null;
+        }
+
+        return StorefrontLegalDocument::query()
+            ->where('country_code', strtoupper(trim($countryCode)))
+            ->where('document_type', $documentType)
+            ->where($of)
+            ->where('status', StorefrontLegalDocument::STATUS_PUBLISHED)
+            ->where('effective_from', '<=', CarbonImmutable::now())
+            ->orderByDesc('effective_from')
+            ->orderByDesc('version')
+            ->get()
+            ->first(fn (StorefrontLegalDocument $text): bool => $this->isApprovedText($text));
+    }
+
     /**
      * The configured document types first, in the order the configuration lists them, then any other type by name.
      *
@@ -105,6 +136,7 @@ final class StorefrontLegalReadiness
 
         return array_values(array_merge(array_intersect($configured, $present), $others));
     }
+
     /** When the next scheduled text of the storefront takes effect, or null when none is scheduled: what was read before that moment is stale after it. */
     public function nextTextTakesEffectAt(string $countryCode): ?CarbonImmutable
     {
@@ -149,8 +181,12 @@ final class StorefrontLegalReadiness
 
     private function isSellable(StorefrontLegalDocument $text): bool
     {
-        return $text->revoked_at === null
-            && $text->approved_at !== null
+        return $text->revoked_at === null && $this->isApprovedText($text);
+    }
+
+    private function isApprovedText(StorefrontLegalDocument $text): bool
+    {
+        return $text->approved_at !== null
             && $text->created_by !== null
             && $text->approved_by !== null
             && $text->approved_by !== $text->created_by

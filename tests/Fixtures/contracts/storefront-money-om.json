@@ -1,0 +1,10 @@
+{
+    "currency_symbol_position": "right",
+    "decimal_point_settings": 3,
+    "storefront_money": {
+        "currency": "OMR",
+        "symbol": "RO",
+        "decimals": 3,
+        "symbol_position": "right"
+    }
+}

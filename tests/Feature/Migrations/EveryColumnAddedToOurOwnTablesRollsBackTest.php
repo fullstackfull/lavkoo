@@ -94,6 +94,7 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2027_03_09_110100_let_the_storefront_backfill_journal_name_its_rows.php',
         '2027_03_11_100000_keep_a_riders_money_in_each_currency.php',
         '2027_03_12_100000_keep_the_account_of_a_replaced_merchant.php',
+        '2027_03_17_103000_let_a_legal_receipt_name_the_text_that_was_shown.php',
     ];
 
     /**

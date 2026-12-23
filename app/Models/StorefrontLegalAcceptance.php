@@ -43,6 +43,7 @@ class StorefrontLegalAcceptance extends Model
         'customer_id' => 'integer',
         'order_id' => 'integer',
         'accepted_at' => 'datetime',
+        'page_saved_at' => 'datetime',
     ];
 
     protected static function booted(): void
