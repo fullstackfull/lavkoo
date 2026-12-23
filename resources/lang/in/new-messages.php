@@ -594,4 +594,13 @@ return [
 	'auction_commission_paid_again' => 'नीलामी का कमीशन एक से अधिक बार चुकाया गया',
 	'the_scanned_code_matches_more_than_one_product' => 'स्कैन किया गया कोड एक से अधिक उत्पादों से मेल खाता है। अपनी उत्पाद सूची खोलें और सही उत्पाद चुनें।',
 	'the_country_must_be_one_of_the_configured_storefront_countries' => 'इस बाज़ार के लिए स्कैन उपलब्ध नहीं है।',
+	'this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are' => 'कुछ भी बदला नहीं गया। इस खाते में ऐसे भुगतान हैं जिनका निपटान बाकी है या जो अब भी वापस किए जा सकते हैं, और उन्हें केवल वही व्यापारी पूरा कर सकता है जिसने उन्हें लिया था। बताएँ कि नए क्रेडेंशियल उसी व्यापारी के हैं या किसी दूसरे के',
+	'this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration' => 'कुछ भी बदला नहीं गया। इस खाते में ऐसे भुगतान हैं जिनका निपटान बाकी है या जो अब भी वापस किए जा सकते हैं, और डेटाबेस माइग्रेशन चलने तक इसके साथ किसी दूसरे व्यापारी का खाता नहीं रखा जा सकता',
+	'another_merchant_takes_over_with_all_of_its_own_credentials' => 'कुछ भी बदला नहीं गया। दूसरा व्यापारी केवल अपने ही क्रेडेंशियल से जगह लेता है, इसलिए वे सभी लिखें: जिस खाते की जगह वह लेता है, उससे कुछ नहीं लिया जाता',
+	'this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it' => 'किसी दूसरे व्यापारी ने इस खाते के व्यापारी की जगह ले ली है, इसलिए यह केवल अपने लिए हुए भुगतान पूरे करता है। इसे फिर चालू नहीं किया जा सकता, और यह अपने ही व्यापारी के नए क्रेडेंशियल के सिवा कुछ नहीं लेता',
+	'another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took' => 'किसी दूसरे व्यापारी ने इस खाते के व्यापारी की जगह ले ली है। यह कोई नया भुगतान नहीं लेता, और अपने लिए हुए भुगतानों की पुष्टि, निपटान और वापसी करता रहता है',
+	'whose_are_the_credentials_typed_over_the_saved_ones' => 'सहेजे गए क्रेडेंशियल की जगह आप जो लिख रहे हैं, वे किसके हैं?',
+	'the_same_merchants_so_they_replace_the_saved_ones' => 'उसी व्यापारी के: वे सहेजे गए क्रेडेंशियल की जगह लेते हैं',
+	'another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took' => 'किसी दूसरे व्यापारी के: नए भुगतानों के लिए उसका अपना खाता बनता है, और यह खाता केवल अपने लिए हुए भुगतान पूरे करता है',
+	'merchant' => 'व्यापारी',
 ];

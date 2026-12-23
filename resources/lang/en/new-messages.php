@@ -12089,4 +12089,13 @@ return [
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'Not recorded: every currency of this gateway is accepted',
 	'need_Sufficient_Amount_Balance' => 'Need Sufficient Amount Balance',
 	'auction_commission_paid_again' => 'Auction commission paid again',
+	'this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are' => 'Nothing was changed. This account has payments that are not settled or can still be refunded, and only the merchant that took them can finish them. Say whether the new credentials are of the same merchant or of another one',
+	'this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration' => 'Nothing was changed. This account has payments that are not settled or can still be refunded, and an account of another merchant cannot be kept beside it until its database migration has run',
+	'another_merchant_takes_over_with_all_of_its_own_credentials' => 'Nothing was changed. Another merchant takes over with its own credentials only, so type all of them: none is taken from the account it replaces',
+	'this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it' => 'Another merchant replaced the one of this account, so it only finishes the payments it took. It cannot be turned on again, and it takes no credentials but new ones of its own merchant',
+	'another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took' => 'Another merchant replaced the one of this account. It takes no new payment, and it still confirms, settles and refunds the ones it took',
+	'whose_are_the_credentials_typed_over_the_saved_ones' => 'Whose are the credentials you type over the saved ones?',
+	'the_same_merchants_so_they_replace_the_saved_ones' => 'The same merchant\'s: they replace the saved ones',
+	'another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took' => 'Another merchant\'s: it gets an account of its own for new payments, and this one only finishes the payments it took',
+	'merchant' => 'Merchant',
 ];

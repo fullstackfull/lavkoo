@@ -42,7 +42,10 @@ class PaymentGatewayAccountListCommand extends Command
                 $row['company'] ?? '—',
                 $row['gateway'],
                 $row['environment'],
-                $row['active'] ? 'yes' : 'no',
+                match (true) {
+                    $row['replaced'] => 'no, merchant replaced',
+                    default => $row['active'] ? 'yes' : 'no',
+                },
                 $row['webhook_url'] ?? '—',
                 implode(', ', $row['secrets_held']) ?: '—',
                 $row['has_webhook_secret'] ? 'saved' : 'missing',

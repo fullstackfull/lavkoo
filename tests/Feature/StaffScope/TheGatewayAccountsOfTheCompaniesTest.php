@@ -401,6 +401,71 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
         $this->assertStringContainsString('Kuwait', (string) $lines[1]->after, 'and what did change is there to read');
     }
 
+    /**
+     * The company goes over to another merchant: the page asks whose the typed credentials are, and shows both accounts afterwards.
+     *
+     * Each account the act changed has a line of its own in the trail, and the person who has to agree to new keys is told whose they are said to be.
+     */
+    public function test_a_replaced_merchant_keeps_an_account_the_page_shows_and_offers_only_what_it_may_take(): void
+    {
+        $typed = ['secret_key' => self::NEW_SECRET, 'public_key' => 'public', 'integration_id' => '2222', 'hmac' => 'typed-signing-canary'];
+        $this->assertSame(['same', 'another'], $this->answersOffered($this->openAs(self::KUWAITI_STAFF), $this->kuwait));
+
+        $this->change($this->kuwait, self::KUWAITI_STAFF, ['secrets' => $typed, 'merchant' => 'another'])->assertRedirect();
+
+        $new = PaymentGatewayAccount::query()->where('storefront_country', 'KW')->whereKeyNot($this->kuwait->id)->sole();
+        $this->assertSame([[false, null], [true, true]], [
+            [$this->kuwait->refresh()->status, $this->kuwait->in_use],
+            [$new->status, $new->in_use],
+        ]);
+        $this->assertSame($this->kuwaitiCompany, (int) $new->legal_entity_id);
+
+        $lines = DB::table('audit_logs')->orderBy('id')->get();
+        $this->assertSame(['payment.gateway_account_updated', 'payment.gateway_account_created'], $lines->pluck('action')->all());
+        foreach ([self::NEW_SECRET, self::KUWAITI_SECRET, 'typed-signing-canary'] as $credential) {
+            $this->assertStringNotContainsString($credential, (string) json_encode($lines));
+        }
+
+        $page = $this->openAs(self::KUWAITI_STAFF);
+        $note = e(translate('another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took'));
+        $this->assertSame(1, substr_count($page, $note));
+        $this->assertSame(['same'], $this->answersOffered($page, $this->kuwait), 'a replaced account is not replaced again');
+        $this->assertSame(['same', 'another'], $this->answersOffered($page, $new));
+        $this->assertStringNotContainsString(self::PAGE . '/' . $this->kuwait->id . '/status"', $page, 'nor is it turned on');
+        $this->assertStringContainsString(self::PAGE . '/' . $new->id . '/status"', $page);
+
+        DB::table('payment_gateway_accounts')->where('id', $this->kuwait->id)->update(['credentials' => null]);
+        $this->assertSame(['same'], $this->answersOffered($this->openAs(self::KUWAITI_STAFF), $this->kuwait), 'it takes none without an answer, so it always asks');
+
+        $this->artisan('gcc:payment-account:list')->expectsOutputToContain('no, merchant replaced')->assertSuccessful()->run();
+    }
+
+    /** The form sends the name of the account it shows with every save, and that one is the old merchant's. A name the employee typed is the new one's. */
+    public function test_the_account_of_another_merchant_is_called_what_the_employee_typed_for_it_and_never_what_the_old_one_is(): void
+    {
+        $typed = ['secret_key' => self::NEW_SECRET, 'public_key' => 'public', 'integration_id' => '2222', 'hmac' => 'signing'];
+        $names = static fn (): array => PaymentGatewayAccount::query()->where('storefront_country', 'KW')->orderBy('id')->pluck('label')->all();
+        $this->change($this->kuwait, self::KUWAITI_STAFF, ['label' => 'KNET - merchant A'])->assertRedirect();
+
+        $this->change($this->kuwait, self::KUWAITI_STAFF, ['label' => ' KNET - merchant A ', 'secrets' => $typed, 'merchant' => 'another'])->assertRedirect();
+        $this->assertSame(['KNET - merchant A', null], $names());
+
+        $second = PaymentGatewayAccount::query()->where('storefront_country', 'KW')->latest('id')->first();
+        $this->change($second, self::KUWAITI_STAFF, ['label' => 'KNET - merchant C', 'secrets' => ['secret_key' => 'third'] + $typed, 'merchant' => 'another'])->assertRedirect();
+        $this->assertSame(['KNET - merchant A', null, 'KNET - merchant C'], $names());
+    }
+
+    public function test_the_person_who_agrees_to_new_keys_reads_whose_they_are_said_to_be(): void
+    {
+        $request = Request::create(self::PAGE . "/{$this->kuwait->id}", 'PUT', ['secrets' => ['secret_key' => self::NEW_SECRET], 'merchant' => 'another']);
+        $request->setRouteResolver(static fn (): RoutingRoute => Route::getRoutes()->match($request));
+
+        $facts = (string) json_encode(app(PanelChange::class)->of(request: $request, action: GuardedAction::CredentialChange)->facts);
+
+        $this->assertStringContainsString('"merchant":"another"', $facts);
+        $this->assertStringNotContainsString(self::NEW_SECRET, $facts);
+    }
+
     /** With the trail made obligatory, a change nobody could trace is a change that did not happen. */
     public function test_a_change_whose_line_cannot_be_written_is_taken_back_where_the_line_is_obligatory(): void
     {
@@ -536,6 +601,15 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
         sort($names);
 
         return $names;
+    }
+
+    /** @return list<string> what the form of this account lets the employee say of whose the new credentials are, none of it chosen beforehand */
+    private function answersOffered(string $page, PaymentGatewayAccount $account): array
+    {
+        preg_match('#accounts/' . $account->id . '".*?</form>#s', $page, $form);
+        preg_match_all('#<input class="form-check-input" type="radio" name="merchant" value="([a-z]+)" id="[^"]*">#', $form[0] ?? '', $found);
+
+        return $found[1];
     }
 
     private function theAccountOf(string $country, string $environment): ?PaymentGatewayAccount

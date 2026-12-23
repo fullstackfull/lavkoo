@@ -61,6 +61,7 @@ abstract class CompanyAccountsTestCase extends MyFatoorahTestCase
             '2026_11_27_100000_create_legal_entities_table.php',
             '2026_11_28_100000_create_payment_gateway_accounts_table.php',
             '2027_02_21_143700_add_connection_facts_to_payment_gateway_accounts_table.php',
+            '2027_03_12_100000_keep_the_account_of_a_replaced_merchant.php',
         ] as $migration) {
             (require database_path('migrations/' . $migration))->up();
         }

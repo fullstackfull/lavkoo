@@ -35,7 +35,8 @@ class MyFatoorahTestAccountCommand extends Command
         $environment = trim((string) $this->argument('environment'));
         $account = $registry->everyAccountOf(gateway: GatewayConfigRepository::KEY)->first(
             static fn (PaymentGatewayAccount $account): bool => (string) $account->storefront_country === $country
-                && (string) $account->environment === $environment,
+                && (string) $account->environment === $environment
+                && !$account->isReplaced(),
         );
 
         if ($account === null) {

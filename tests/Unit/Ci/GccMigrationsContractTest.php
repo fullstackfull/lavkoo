@@ -151,6 +151,12 @@ class GccMigrationsContractTest extends TestCase
             . 'still demanded one would have to be given a number that is not a key. Letting a column be empty is lossless -- every line keeps '
             . 'its range -- and code from before the deploy fills both on every line it writes, so nothing it does is refused. The migration '
             . 're-runs, and its down() is refused while a line carries a text range or names its rows',
+        '2027_03_12_100000_keep_the_account_of_a_replaced_merchant.php'
+            => 'the same shape, on the gateway accounts. It replaces the key (storefront_country, gateway, environment) with the same three '
+            . 'and in_use, so that the account of a merchant that was replaced stays beside the one in use for the payments it took -- which '
+            . 'the narrow key refuses, so the drop cannot be left out of the plan. Wide key added BEFORE the narrow one is dropped and each '
+            . 'step asks hasIndex() first. Code running before the deploy is unaffected: in_use defaults to 1, so a second account that code '
+            . 'opens still collides. It is NULL, which no unique key compares, for a replaced account alone, and only this change writes that',
     ];
 
     /**

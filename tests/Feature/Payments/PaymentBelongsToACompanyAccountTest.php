@@ -115,8 +115,8 @@ class PaymentBelongsToACompanyAccountTest extends TestCase
     /**
      * D2-07: 'An attempt keeps its account after the account is edited or disabled; verification, settlement and refund use that account'.
      *
-     * The freeze, and the two readers that exist: verification and settlement both go to the stamped account. The gateway refund path does not read it
-     * yet (D2-16), so that third of the criterion is not proved here and is not claimed.
+     * The freeze, and two of its readers: verification and settlement both go to the stamped account. The refund is the third, and is proved by
+     * ARefundGoesOutOfTheAccountThatTookItTest and AnotherMerchantTakesOnlyTheNewPaymentsTest.
      */
     public function test_an_attempt_keeps_its_account_after_the_account_is_edited_or_disabled(): void
     {

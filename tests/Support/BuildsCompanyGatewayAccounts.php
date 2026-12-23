@@ -44,7 +44,11 @@ trait BuildsCompanyGatewayAccounts
         Schema::dropIfExists('payment_gateway_accounts');
         Schema::dropIfExists('legal_entities');
 
-        foreach (['2026_11_27_100000_create_legal_entities_table.php', '2026_11_28_100000_create_payment_gateway_accounts_table.php'] as $migration) {
+        foreach ([
+            '2026_11_27_100000_create_legal_entities_table.php',
+            '2026_11_28_100000_create_payment_gateway_accounts_table.php',
+            '2027_03_12_100000_keep_the_account_of_a_replaced_merchant.php',
+        ] as $migration) {
             (require database_path('migrations/' . $migration))->up();
         }
     }

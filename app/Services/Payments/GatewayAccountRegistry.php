@@ -17,8 +17,9 @@ use Illuminate\Support\Facades\Schema;
  * while a country has no active account, this answers null and every caller reads the one platform-wide addon_settings row exactly as today — which is
  * how the Saudi configuration keeps working with no data change at all (GCC-19).
  *
- * An account is changed in place. A payment keeps the account it was started against (App\Services\Payments\PaymentAccountBinding), so a later edit or
- * a disabling never moves a payment already taken to another account, and never rewrites what it was taken through.
+ * An account is changed in place while its merchant stays the same, and another merchant is given an account of its own (GatewayAccountWriter). A payment
+ * keeps the account it was started against (App\Services\Payments\PaymentAccountBinding), so a later edit, a disabling or a change of merchant never
+ * moves a payment already taken to another account, and never rewrites what it was taken through.
  */
 #[Singleton]
 final class GatewayAccountRegistry
@@ -60,7 +61,8 @@ final class GatewayAccountRegistry
 
     /**
      * The active account a storefront takes this gateway's payments through, or null while the registry is off, not migrated, not covering the gateway,
-     * or holding no active row for that country, gateway and environment. Handed a storefront's key, it answers for the country that storefront stands in.
+     * or holding no active row for that country, gateway and environment. One whose merchant was replaced takes no new payment, whatever its status says.
+     * Handed a storefront's key, it answers for the country that storefront stands in.
      */
     public function forStorefront(string $country, string $gateway, string $environment): ?PaymentGatewayAccount
     {
@@ -82,7 +84,8 @@ final class GatewayAccountRegistry
             ->where('gateway', $gateway)
             ->where('environment', $environment)
             ->where('status', true)
-            ->first();
+            ->get()
+            ->first(static fn (PaymentGatewayAccount $candidate): bool => !$candidate->isReplaced());
 
         $this->accounts[$key] = ['account' => $account, 'at' => time()];
 
@@ -139,7 +142,8 @@ final class GatewayAccountRegistry
     }
 
     /**
-     * The account a webhook address names, by the unguessable token in its path. Null for an unknown or disabled one.
+     * The account a webhook address names, by the unguessable token in its path. Null for an unknown or disabled one. An account whose merchant was
+     * replaced is off for new payments alone: that merchant still says here what became of the payments it took.
      *
      * The token is the only thing about an account that a stranger supplies, and this is the only reader that takes one from a URL, so the match is byte
      * for byte twice over: the column is ascii_bin (its migration), and the row the engine matched is checked against the bytes that were asked for
@@ -159,8 +163,9 @@ final class GatewayAccountRegistry
             return $remembered['account'];
         }
 
-        $matched = PaymentGatewayAccount::query()->where('webhook_path_token', $token)->where('status', true)->first();
-        $account = $matched !== null && (string) $matched->webhook_path_token === $token ? $matched : null;
+        $matched = PaymentGatewayAccount::query()->where('webhook_path_token', $token)->first();
+        $answers = $matched !== null && (string) $matched->webhook_path_token === $token && ($matched->status || $matched->isReplaced());
+        $account = $answers ? $matched : null;
         $this->accounts[$key] = ['account' => $account, 'at' => time()];
 
         return $account;

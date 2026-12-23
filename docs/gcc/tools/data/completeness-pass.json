@@ -171,7 +171,7 @@
   {
    "row": "d:553",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: myfatoorah, paymobreturns. Written down as a task, not begun: newmerchant."
+   "outcome": "Built, waiting for a CI run: myfatoorah, paymobreturns, newmerchant."
   },
   {
    "row": "d:614",

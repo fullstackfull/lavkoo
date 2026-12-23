@@ -189,7 +189,11 @@ class APaymobPaymentKeepsItsAccountTest extends TestCase
         $this->secretKey = 'kuwait-test-secret-key-issued-anew';
         $this->hmac = 'kuwait-test-signing-secret-issued-anew';
 
-        $this->theOperatorChanges(environment: 'test', options: ['--secrets' => 'secret_key,hmac'], typed: ['secret_key' => $this->secretKey, 'hmac' => $this->hmac]);
+        $this->theOperatorChanges(
+            environment: 'test',
+            options: ['--secrets' => 'secret_key,hmac', '--merchant' => 'same'],
+            typed: ['secret_key' => $this->secretKey, 'hmac' => $this->hmac],
+        );
     }
 
     /** The gateway goes live, and with it the company's live account. */

@@ -166,7 +166,7 @@ return [
     'app/Services/Payments/Bnpl/BnplSettlement.php' => ['STOREFRONT' => ['recordWhoAsked' => 1]],
     'app/Services/Payments/GatewayAccountDirectory.php' => ['COUNTRY' => ['rows' => 1, 'rowOf' => 1, 'companyNameOf' => 1, 'companyToFileUnder' => 1]],
     'app/Services/Payments/GatewayAccountRegistry.php' => ['COUNTRY' => ['forStorefront' => 1]],
-    'app/Services/Payments/GatewayAccountWriter.php' => ['COUNTRY' => ['accountOf' => 1, 'companyOf' => 1, 'alreadyThere' => 1]],
+    'app/Services/Payments/GatewayAccountWriter.php' => ['COUNTRY' => ['accountOf' => 1, 'successorOf' => 1, 'companyOf' => 1, 'alreadyThere' => 1]],
     'app/Services/Payments/PaymentAccountBinding.php' => ['STOREFRONT' => ['companyOf' => 1]],
     'app/Services/Payments/PaymentBelongsToOrder.php' => ['STOREFRONT' => ['-' => 2, 'stamp' => 1]],
     'app/Services/Payments/PaymentMethodsOnTheRoute.php' => ['COUNTRY' => ['lineColumns' => 2]],

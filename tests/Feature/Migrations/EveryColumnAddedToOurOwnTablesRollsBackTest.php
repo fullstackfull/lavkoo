@@ -92,6 +92,7 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php',
         '2027_03_08_100100_carry_three_decimals_and_a_currency_on_payment_routing_limits.php',
         '2027_03_09_110100_let_the_storefront_backfill_journal_name_its_rows.php',
+        '2027_03_12_100000_keep_the_account_of_a_replaced_merchant.php',
     ];
 
     /**

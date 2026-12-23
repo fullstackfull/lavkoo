@@ -6741,4 +6741,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_currency_this_terminal_takes' => 'العملة التي تقبلها نقطة الدفع هذه',
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه',
 	'auction_commission_paid_again' => 'عمولة مزاد دُفعت أكثر من مرة',
+	'this_account_has_payments_its_merchant_must_finish_so_say_whose_the_new_credentials_are' => 'لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يستطيع إتمامها إلا التاجر الذي استلمها. حدّد هل بيانات الاعتماد الجديدة للتاجر نفسه أم لتاجر آخر',
+	'this_account_has_payments_its_merchant_must_finish_and_a_second_account_waits_for_the_migration' => 'لم يتغير شيء. على هذا الحساب مدفوعات لم تُسوَّ بعد أو ما زال ردّها ممكنًا، ولا يمكن حفظ حساب لتاجر آخر إلى جانبه قبل تنفيذ ترحيل قاعدة البيانات الخاص به',
+	'another_merchant_takes_over_with_all_of_its_own_credentials' => 'لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله',
+	'this_account_only_finishes_the_payments_it_took_because_another_merchant_replaced_it' => 'حلّ تاجر آخر محل تاجر هذا الحساب، فلم يعد الحساب إلا لإتمام المدفوعات التي استلمها. لا يمكن تشغيله مرة أخرى، ولا يقبل إلا بيانات اعتماد جديدة لتاجره نفسه',
+	'another_merchant_replaced_the_one_of_this_account_which_only_finishes_the_payments_it_took' => 'حلّ تاجر آخر محل تاجر هذا الحساب. لا يستقبل أي دفعة جديدة، ويظل يؤكد المدفوعات التي استلمها ويسوّيها ويردّها',
+	'whose_are_the_credentials_typed_over_the_saved_ones' => 'لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟',
+	'the_same_merchants_so_they_replace_the_saved_ones' => 'للتاجر نفسه: تحل محل المحفوظة',
+	'another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took' => 'لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها',
+	'merchant' => 'التاجر',
 ];

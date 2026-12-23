@@ -38,9 +38,11 @@ final class GatewayAccountDirectory
     /**
      * One row per configured account, ordered so the same list reads the same way twice.
      *
+     * `replaced` is an account whose place another merchant has taken: it is off for new payments and finishes the ones it took.
+     *
      * `company_to_file_under` is the company registered for the account's market, and is given only where the account is filed under another one.
      *
-     * @return list<array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool}>
+     * @return list<array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, replaced: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool}>
      */
     public function rows(?string $gateway = null): array
     {
@@ -74,10 +76,11 @@ final class GatewayAccountDirectory
      *
      *   A TOKEN — an account without one is named by no address, so it receives nothing.
      *
-     *   THE ACCOUNT ACTIVE — `byWebhookToken()` resolves an active row and no other, so a deactivated account is told nothing at the address its token
-     *   spells. The earlier version of this method listed three conditions and applied three; the route applied four. An operator who deactivated an
-     *   account was still shown its address, which is the one state where the screen said a delivery would be read and the route refused it. Found by
-     *   reviewer B of the stage-C round.
+     *   THE ACCOUNT ACTIVE, OR ITS MERCHANT REPLACED — `byWebhookToken()` resolves these and no other. A merchant that was replaced goes on saying what
+     *   became of the payments it took, and a deactivated account is told nothing at the address its token spells. The earlier version of this method
+     *   listed three conditions and applied three; the route applied four. An operator who deactivated an account was still
+     *   shown its address, which is the one state where the screen said a delivery would be read and the route refused it. Found by reviewer B of the
+     *   stage-C round.
      *
      * Of the two gateways the owner's shipped list holds, MyFatoorah's accounts are named their own address here and Paymob's are not: Paymob sends no
      * server-to-server notification at all -- its confirmation is the customer's return to a platform-wide address -- so a payment taken through a
@@ -88,7 +91,7 @@ final class GatewayAccountDirectory
     {
         $gateway = (string) $account->gateway;
 
-        if (!$this->registry->covers(gateway: $gateway) || $gateway !== self::GATEWAY_SERVED_AT_THAT_ADDRESS || !$account->status) {
+        if (!$this->registry->covers(gateway: $gateway) || $gateway !== self::GATEWAY_SERVED_AT_THAT_ADDRESS || !($account->status || $account->isReplaced())) {
             return null;
         }
 
@@ -97,7 +100,7 @@ final class GatewayAccountDirectory
         return $token === '' ? null : route('payments.account.webhook', ['account' => $token]);
     }
 
-    /** @return array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool} */
+    /** @return array{id: int, market: string, gateway: string, environment: string, company: ?string, company_id: ?int, company_to_file_under: ?int, label: ?string, active: bool, replaced: bool, webhook_url: ?string, secrets_held: list<string>, has_webhook_secret: bool} */
     private function rowOf(PaymentGatewayAccount $account): array
     {
         $held = $this->secrets->namesHeld(account: $account);
@@ -112,6 +115,7 @@ final class GatewayAccountDirectory
             'company_to_file_under' => $this->companyToFileUnder(account: $account),
             'label' => $account->label,
             'active' => (bool) $account->status,
+            'replaced' => $account->isReplaced(),
             'webhook_url' => $this->webhookUrlOf(account: $account),
             'secrets_held' => array_values(array_diff($held, [GatewayAccountSecrets::WEBHOOK_SECRET])),
             'has_webhook_secret' => in_array(GatewayAccountSecrets::WEBHOOK_SECRET, $held, true),
