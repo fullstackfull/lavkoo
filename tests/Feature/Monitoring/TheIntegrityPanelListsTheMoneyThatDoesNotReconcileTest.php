@@ -460,6 +460,8 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
             $table->decimal('order_amount', 40, 20)->default(0);
             $table->decimal('paid_amount', 40, 20)->default(0);
             $table->decimal('admin_commission', 40, 20)->default(0);
+            $table->string('order_type')->default('default_type');
+            $table->string('seller_is')->nullable();
             $table->timestamps();
         });
 
