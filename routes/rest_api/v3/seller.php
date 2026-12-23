@@ -40,6 +40,7 @@ use App\Http\Controllers\RestAPI\v3\seller\SellerVerificationController;
 use App\Http\Controllers\RestAPI\v3\seller\shippingController;
 use App\Http\Controllers\RestAPI\v3\seller\ShippingMethodController;
 use App\Http\Controllers\RestAPI\v3\seller\ShopController;
+use App\Http\Controllers\RestAPI\v3\seller\UnsentSaleController;
 use App\Http\Controllers\RestAPI\v3\seller\VendorPaymentInfoController;
 use Illuminate\Support\Facades\Route;
 
@@ -375,6 +376,9 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 });
         
             });
+
+            // Whoever sells may not give a sale up: that is a permission of its own, and orders.manage does not hold it.
+            Route::middleware('seller_can:unsent_sales.write_off')->post('unsent-sales/write-off', [UnsentSaleController::class, 'writeOff']);
         });
 
         Route::group(['prefix' => 'delivery-man'], function () {

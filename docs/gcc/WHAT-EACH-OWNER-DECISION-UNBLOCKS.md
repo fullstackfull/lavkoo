@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**22 criteria hang off a decision: 21 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 16 questions, and every one of those is in the register today.**
+**19 criteria hang off a decision: 18 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 14 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -46,7 +46,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | One role plus a set of countries, or a role per country and company | 0 |
 | 2 | Which actions may not proceed without their audit line | 0 |
 | 2 | Which postal-code pattern to enforce per country | 0 |
-| 2 | K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one | 2 |
+| 2 | K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one | 0 |
 | 2 | POS and marketplace sales: the same storefront rule, or declared out of scope | 0 |
 | 2 | Q-04: are a coupon's limits and "first order" counted per store or per customer | 0 |
 | 2 | Q-15: the marketing consent model per channel and per market | 0 |
@@ -62,14 +62,14 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 3 | Whether stored live credentials are re-cast to `encrypted:array` (DR-1, DR-2) | 0 |
 | 4 | Which branch the charter and the D-01B authorization cover | 1 |
 | 4 | The hotfix tip's whole suite on MySQL 8 and MariaDB 11.4.2, a run somebody starts by hand | 1 |
-| 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 1 |
+| 2 | K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own | 0 |
 | 3 | GCC-20's write levels: only level 1 can be granted | 1 |
 | 4 | An operation noon does not publish | 0 |
 | 4 | Whether the audit branch's documents reach `main` at all | 1 |
 | 4 | The order in which the security set and the GCC chain are merged | 0 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 0 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 0 |
-| | **total** | **22** |
+| | **total** | **19** |
 
 ## Criteria this page maps to no question — 0
 
@@ -149,13 +149,6 @@ Register section 2.
 
 - `d:77` — The invoice is numbered per entity, with Saudi order numbers unchanged
 
-## K-06 and K-12: how long an unsent offline sale may sit, and who may remove a failed one — 2
-
-Register section 2.
-
-- `k:467` — How long a sale may wait before the app gives up on it
-- `k:468` — Who may remove a failed sale
-
 ## Q-16: which legal-document versions are approved, by whom and from what date — 1
 
 Register section 2.
@@ -179,12 +172,6 @@ Register section 4.
 Register section 4.
 
 - `m:287` — The hotfix tip passes the suite on SQLite, MySQL 8 and MariaDB 11.4.2
-
-## K-18 and risk R-117: does the seller app follow a storefront theme at all, or keep its own — 1
-
-Register section 2.
-
-- `k:413` — Shop banner and logo rules in registration and shop update do not depend on the single global active_theme
 
 ## GCC-20's write levels: only level 1 can be granted — 1
 

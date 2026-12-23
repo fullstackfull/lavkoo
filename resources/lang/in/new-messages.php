@@ -702,4 +702,6 @@ return [
 	'the_tax_of_a_delivery_to_this_country_has_not_been_confirmed' => 'इस देश में डिलीवरी पर कौन-सा कर लगता है, इसकी पुष्टि नहीं हुई है।',
 	'shipping_tax_of_this_route_is_not_confirmed' => 'यह ऑर्डर अभी इस देश में नहीं भेजा जा सकता, क्योंकि इसके कर की पुष्टि नहीं हुई है।',
 	'shipping_no_carrier_is_chosen_for_these_goods' => 'इन वस्तुओं को दूसरे देश ले जाने के लिए कोई वाहक तय नहीं है।',
+	'this_sale_was_written_off_by_the_shop' => 'दुकान ने इस बिक्री को बट्टे खाते में डाल दिया है और इसे अब दर्ज नहीं किया जा सकता।',
+	'unsent_sales.write_off' => 'काउंटर की वह बिक्री बट्टे खाते में डालना जो कभी भेजी नहीं गई',
 ];

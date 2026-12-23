@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Services\Pos\UnsentSaleWriteOff;
 use App\Services\Storefront\StorefrontResolver;
 
 /**
@@ -43,6 +44,8 @@ final class SellerPrincipalProfile
      * `permissions_by_market` is present only while a grant is, so a principal with no grant is answered the eight keys of before, in the same order, byte
      * for byte — which is every principal while the switch is off. The app reads the ninth key when, and only when, `market_scope` is `limited`.
      *
+     * `unsent_sales_can_be_written_off` is there only while the server takes a write-off, so an app that does not read it keeps the rule it had.
+     *
      * @return array{principal_type: string, seller_id: int, staff_id: int|null, role: string|null, permissions: list<string>, market_scope: string, allowed_markets: list<string>|null, storefronts_enabled: bool}
      */
     public function of(SellerPrincipal $principal): array
@@ -62,6 +65,10 @@ final class SellerPrincipalProfile
             'allowed_markets' => $grant,
             'storefronts_enabled' => StorefrontResolver::fromConfig()->isEnabled(),
         ];
+
+        if (UnsentSaleWriteOff::isOn()) {
+            $profile['unsent_sales_can_be_written_off'] = true;
+        }
 
         if ($grant === null) {
             return $profile;

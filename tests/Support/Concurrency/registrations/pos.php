@@ -7,3 +7,4 @@ use Tests\Support\Concurrency\Operations;
 use Tests\Support\Concurrency\PosSaleOperations;
 
 Operations::register('pos.seller_sale', [PosSaleOperations::class, 'placeSellerSale']);
+Operations::register('pos.sell_or_write_off', [PosSaleOperations::class, 'sellOrWriteOff']);

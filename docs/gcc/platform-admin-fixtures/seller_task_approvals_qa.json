@@ -26,6 +26,7 @@
                 "reviews.view": "a read of the shop's own reviews, for the same reason",
                 "products.manage": "the ordinary running of a shop's catalogue, which the owner delegates and the platform does not stand between",
                 "orders.manage": "the ordinary running of a shop's orders, for the same reason",
+                "unsent_sales.write_off": "whether a sale a phone could not send is given up is the shop's own to answer for: the server never had the sale",
                 "inventory.manage": "the ordinary keeping of a shop's stock, for the same reason",
                 "shop_settings.manage": "the shop's own page and opening hours, which are the owner's to delegate"
             },

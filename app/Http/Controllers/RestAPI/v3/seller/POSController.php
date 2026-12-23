@@ -32,6 +32,7 @@ use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
 use App\Services\Payments\WhatAPaymentCovered;
+use App\Services\Pos\PosSaleKeys;
 use App\Services\Pos\SellerApiCartPrice;
 use App\Services\Pos\SellerAppCart;
 use App\Services\Pos\SellerAppSale;
@@ -106,6 +107,7 @@ class POSController extends Controller
         private readonly SellerMarketScope                          $markets,
         private readonly CustomersASellerMayServe                   $mayServe,
         private readonly TillCustomers                              $tillCustomers,
+        private readonly PosSaleKeys                                $saleKeys,
     )
     {
     }
@@ -441,8 +443,11 @@ class POSController extends Controller
         if ($idempotencyKey !== null && strlen($idempotencyKey) > 191) {
             return response()->json(['message' => 'Idempotency-Key must be 191 characters or fewer.'], 422);
         }
-        if ($idempotencyKey !== null && ($placedOrderId = $this->placedOrderIdOf(sellerId: $seller->id, key: $idempotencyKey)) !== null) {
+        if ($idempotencyKey !== null && ($placedOrderId = $this->saleKeys->orderOf(sellerId: $seller->id, key: $idempotencyKey)) !== null) {
             return response()->json(['order_id' => $placedOrderId], 200);
+        }
+        if ($idempotencyKey !== null && $this->saleKeys->isWrittenOff(sellerId: $seller->id, key: $idempotencyKey)) {
+            return $this->saleWasWrittenOffResponse();
         }
 
         // What the sale COSTS, from the shelf. It used to be `cartsTotalAmount($request['modified_cart'])`, arithmetic over the
@@ -518,8 +523,8 @@ class POSController extends Controller
                 // Every product of the sale is locked here, in ascending id order, before a line is priced or taken and before the
                 // customer's wallet is touched. InventoryService::lockProductsForSale says why the order is the point.
                 app(InventoryService::class)->lockProductsForSale(productIds: collect($request['modified_cart'] ?? [])->pluck('id')->all());
-                if ($idempotencyKey !== null && !$this->claimIdempotencyKey(sellerId: $seller->id, key: $idempotencyKey)) {
-                    throw new PosSaleReplayedException(orderId: (int) $this->placedOrderIdOf(sellerId: $seller->id, key: $idempotencyKey, lock: true));
+                if ($idempotencyKey !== null && !$this->saleKeys->claim(sellerId: $seller->id, key: $idempotencyKey)) {
+                    throw new PosSaleReplayedException(orderId: $this->saleKeys->orderOf(sellerId: $seller->id, key: $idempotencyKey, lock: true));
                 }
                 $walletDebit = null;
                 if ($payByWallet) {
@@ -644,7 +649,7 @@ class POSController extends Controller
                     app(AWalletSaleAtAShopsTill::class)->record(orderId: $generateOrderID, debit: $walletDebit);
                 }
                 if ($idempotencyKey !== null) {
-                    $this->recordIdempotencyKeyOrder(sellerId: $seller->id, key: $idempotencyKey, orderId: $generateOrderID);
+                    $this->saleKeys->recordOrder(sellerId: $seller->id, key: $idempotencyKey, orderId: $generateOrderID);
                 }
 
                 return $generateOrderID;
@@ -661,7 +666,7 @@ class POSController extends Controller
         } catch (WalletDebitRefusedException) {
             return $this->walletBalanceNeededResponse();
         } catch (PosSaleReplayedException $exception) {
-            return response()->json(['order_id' => $exception->orderId], 200);
+            return $exception->orderId === null ? $this->saleWasWrittenOffResponse() : response()->json(['order_id' => $exception->orderId], 200);
         }
 
         if ($isDigitalProduct) {
@@ -813,25 +818,9 @@ class POSController extends Controller
         return $key === '' ? null : $key;
     }
 
-    private function placedOrderIdOf(int $sellerId, string $key, bool $lock = false): ?int
+    private function saleWasWrittenOffResponse(): JsonResponse
     {
-        $sale = DB::table('pos_sale_idempotency_keys')->where(['seller_id' => $sellerId, 'idempotency_key' => $key]);
-        $orderId = $lock ? $sale->lockForUpdate()->value('order_id') : $sale->value('order_id');
-
-        return $orderId === null ? null : (int) $orderId;
-    }
-
-    /** False when a sale already holds the key, whether that sale has been written or another request is still writing it. */
-    private function claimIdempotencyKey(int $sellerId, string $key): bool
-    {
-        return DB::table('pos_sale_idempotency_keys')->insertOrIgnore([
-            'seller_id' => $sellerId, 'idempotency_key' => $key, 'order_id' => null, 'created_at' => now(), 'updated_at' => now(),
-        ]) === 1;
-    }
-
-    private function recordIdempotencyKeyOrder(int $sellerId, string $key, int $orderId): void
-    {
-        DB::table('pos_sale_idempotency_keys')->where(['seller_id' => $sellerId, 'idempotency_key' => $key])->update(['order_id' => $orderId, 'updated_at' => now()]);
+        return response()->json(['code' => 'sale_written_off', 'message' => translate('this_sale_was_written_off_by_the_shop')], 409);
     }
 
     private function walletBalanceNeededResponse(): JsonResponse

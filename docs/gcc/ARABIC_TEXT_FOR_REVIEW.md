@@ -1556,6 +1556,36 @@ No reader has been given them. **When 253 is merged, delete this part and extend
 |---|---|---|
 
 
+## Held by pull request 254, a base this branch stands on
+
+These 21 lines are not on `main`. They are the lines of pull request 254, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 254 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `sold_from` | يُباع من |
+| `resources/lang/ae/new-messages.php` | `no_tax_is_charged_on_this_order` | لا تُحتسب ضريبة على هذا الطلب. |
+| `resources/lang/ae/new-messages.php` | `this_tax_is_included_in_the_prices` | هذه الضريبة مشمولة في الأسعار. |
+| `resources/lang/ae/new-messages.php` | `this_tax_is_added_to_the_prices` | تُضاف هذه الضريبة إلى الأسعار وهي ضمن الإجمالي. |
+| `resources/lang/ae/new-messages.php` | `the_tax_of_a_delivery_to_this_country_has_not_been_confirmed` | لم يُؤكَّد بعد أيّ ضريبة تنطبق على التوصيل إلى هذا البلد. |
+| `resources/lang/ae/new-messages.php` | `shipping_tax_of_this_route_is_not_confirmed` | لا يمكن إرسال هذا الطلب إلى هذا البلد بعد، لأن ضريبته لم تُؤكَّد. |
+| `resources/lang/ae/new-messages.php` | `shipping_no_carrier_is_chosen_for_these_goods` | لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر. |
+| `resources/lang/ks/new-messages.php` | `sold_from` | يُباع من |
+| `resources/lang/ks/new-messages.php` | `no_tax_is_charged_on_this_order` | لا تُحتسب ضريبة على هذا الطلب. |
+| `resources/lang/ks/new-messages.php` | `this_tax_is_included_in_the_prices` | هذه الضريبة مشمولة في الأسعار. |
+| `resources/lang/ks/new-messages.php` | `this_tax_is_added_to_the_prices` | تُضاف هذه الضريبة إلى الأسعار وهي ضمن الإجمالي. |
+| `resources/lang/ks/new-messages.php` | `the_tax_of_a_delivery_to_this_country_has_not_been_confirmed` | لم يُؤكَّد بعد أيّ ضريبة تنطبق على التوصيل إلى هذا البلد. |
+| `resources/lang/ks/new-messages.php` | `shipping_tax_of_this_route_is_not_confirmed` | لا يمكن إرسال هذا الطلب إلى هذا البلد بعد، لأن ضريبته لم تُؤكَّد. |
+| `resources/lang/ks/new-messages.php` | `shipping_no_carrier_is_chosen_for_these_goods` | لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر. |
+| `resources/lang/sa/new-messages.php` | `sold_from` | يُباع من |
+| `resources/lang/sa/new-messages.php` | `no_tax_is_charged_on_this_order` | لا تُحتسب ضريبة على هذا الطلب. |
+| `resources/lang/sa/new-messages.php` | `this_tax_is_included_in_the_prices` | هذه الضريبة مشمولة في الأسعار. |
+| `resources/lang/sa/new-messages.php` | `this_tax_is_added_to_the_prices` | تُضاف هذه الضريبة إلى الأسعار وهي ضمن الإجمالي. |
+| `resources/lang/sa/new-messages.php` | `the_tax_of_a_delivery_to_this_country_has_not_been_confirmed` | لم يُؤكَّد بعد أيّ ضريبة تنطبق على التوصيل إلى هذا البلد. |
+| `resources/lang/sa/new-messages.php` | `shipping_tax_of_this_route_is_not_confirmed` | لا يمكن إرسال هذا الطلب إلى هذا البلد بعد، لأن ضريبته لم تُؤكَّد. |
+| `resources/lang/sa/new-messages.php` | `shipping_no_carrier_is_chosen_for_these_goods` | لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر. |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1571,12 +1601,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-92 lines in 2 pull requests.
+77 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 254 | 21 | stacked on 253: an order across a border names its tax |
+| 255 | 6 | stacked on 254: an unsent till sale is written off through the server |
 
 ## PR 220
 
@@ -1654,31 +1684,16 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 254
+## PR 255
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `sold_from` | يُباع من |
-| `resources/lang/ae/new-messages.php` | `no_tax_is_charged_on_this_order` | لا تُحتسب ضريبة على هذا الطلب. |
-| `resources/lang/ae/new-messages.php` | `this_tax_is_included_in_the_prices` | هذه الضريبة مشمولة في الأسعار. |
-| `resources/lang/ae/new-messages.php` | `this_tax_is_added_to_the_prices` | تُضاف هذه الضريبة إلى الأسعار وهي ضمن الإجمالي. |
-| `resources/lang/ae/new-messages.php` | `the_tax_of_a_delivery_to_this_country_has_not_been_confirmed` | لم يُؤكَّد بعد أيّ ضريبة تنطبق على التوصيل إلى هذا البلد. |
-| `resources/lang/ae/new-messages.php` | `shipping_tax_of_this_route_is_not_confirmed` | لا يمكن إرسال هذا الطلب إلى هذا البلد بعد، لأن ضريبته لم تُؤكَّد. |
-| `resources/lang/ae/new-messages.php` | `shipping_no_carrier_is_chosen_for_these_goods` | لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر. |
-| `resources/lang/ks/new-messages.php` | `sold_from` | يُباع من |
-| `resources/lang/ks/new-messages.php` | `no_tax_is_charged_on_this_order` | لا تُحتسب ضريبة على هذا الطلب. |
-| `resources/lang/ks/new-messages.php` | `this_tax_is_included_in_the_prices` | هذه الضريبة مشمولة في الأسعار. |
-| `resources/lang/ks/new-messages.php` | `this_tax_is_added_to_the_prices` | تُضاف هذه الضريبة إلى الأسعار وهي ضمن الإجمالي. |
-| `resources/lang/ks/new-messages.php` | `the_tax_of_a_delivery_to_this_country_has_not_been_confirmed` | لم يُؤكَّد بعد أيّ ضريبة تنطبق على التوصيل إلى هذا البلد. |
-| `resources/lang/ks/new-messages.php` | `shipping_tax_of_this_route_is_not_confirmed` | لا يمكن إرسال هذا الطلب إلى هذا البلد بعد، لأن ضريبته لم تُؤكَّد. |
-| `resources/lang/ks/new-messages.php` | `shipping_no_carrier_is_chosen_for_these_goods` | لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر. |
-| `resources/lang/sa/new-messages.php` | `sold_from` | يُباع من |
-| `resources/lang/sa/new-messages.php` | `no_tax_is_charged_on_this_order` | لا تُحتسب ضريبة على هذا الطلب. |
-| `resources/lang/sa/new-messages.php` | `this_tax_is_included_in_the_prices` | هذه الضريبة مشمولة في الأسعار. |
-| `resources/lang/sa/new-messages.php` | `this_tax_is_added_to_the_prices` | تُضاف هذه الضريبة إلى الأسعار وهي ضمن الإجمالي. |
-| `resources/lang/sa/new-messages.php` | `the_tax_of_a_delivery_to_this_country_has_not_been_confirmed` | لم يُؤكَّد بعد أيّ ضريبة تنطبق على التوصيل إلى هذا البلد. |
-| `resources/lang/sa/new-messages.php` | `shipping_tax_of_this_route_is_not_confirmed` | لا يمكن إرسال هذا الطلب إلى هذا البلد بعد، لأن ضريبته لم تُؤكَّد. |
-| `resources/lang/sa/new-messages.php` | `shipping_no_carrier_is_chosen_for_these_goods` | لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر. |
+| `resources/lang/ae/new-messages.php` | `this_sale_was_written_off_by_the_shop` | شطب المتجر هذه البيعة ولم يعد تسجيلها ممكنًا. |
+| `resources/lang/ae/new-messages.php` | `unsent_sales.write_off` | شطب بيعة من نقطة البيع لم تُرسل |
+| `resources/lang/ks/new-messages.php` | `this_sale_was_written_off_by_the_shop` | شطب المتجر هذه البيعة ولم يعد تسجيلها ممكنًا. |
+| `resources/lang/ks/new-messages.php` | `unsent_sales.write_off` | شطب بيعة من نقطة البيع لم تُرسل |
+| `resources/lang/sa/new-messages.php` | `this_sale_was_written_off_by_the_shop` | شطب المتجر هذه البيعة ولم يعد تسجيلها ممكنًا. |
+| `resources/lang/sa/new-messages.php` | `unsent_sales.write_off` | شطب بيعة من نقطة البيع لم تُرسل |
 
 ## The Flutter apps
 

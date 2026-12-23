@@ -81,7 +81,7 @@ class SellerIntegrationController extends Controller
                     'usable' => $key->isUsable(),
                     'created_at' => $key->created_at,
                 ])->values(),
-            'grantable_scopes' => $this->grantableScopes($request),
+            'grantable_scopes' => $this->apiKeys->grantable(principal: $this->principal($request), requested: $this->permissions->allKeys()),
         ], 200);
     }
 
@@ -512,19 +512,6 @@ class SellerIntegrationController extends Controller
             'never_called' => $webhook->last_success_at === null && $webhook->last_failure_at === null,
             'created_at' => $webhook->created_at,
         ];
-    }
-
-    /** @return array<int, string> */
-    private function grantableScopes(Request $request): array
-    {
-        $principal = $this->principal($request);
-        $all = $this->permissions->allKeys();
-
-        if ($principal->isOwner()) {
-            return $all;
-        }
-
-        return array_values(array_filter($all, fn (string $scope) => $principal->can($scope)));
     }
 
     /**

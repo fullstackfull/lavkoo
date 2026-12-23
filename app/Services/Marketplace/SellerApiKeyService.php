@@ -5,6 +5,7 @@ namespace App\Services\Marketplace;
 use App\Models\Seller;
 use App\Models\SellerApiKey;
 use App\Services\AuditLogger;
+use App\Services\Pos\UnsentSaleWriteOff;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -24,6 +25,9 @@ class SellerApiKeyService
 {
     /** Says what this is at a glance, in a log or a leaked file, so it can be revoked on sight. */
     private const TOKEN_PREFIX = 'sk_seller_';
+
+    /** Whoever lets a sale go answers for it by name, so no key is given that, not even by the owner. */
+    private const ONLY_A_PERSON_HOLDS = [UnsentSaleWriteOff::PERMISSION];
 
     private const PREFIX_LENGTH = 6;
     private const SECRET_LENGTH = 40;
@@ -131,9 +135,9 @@ class SellerApiKeyService
      *
      * @return array<int, string>
      */
-    private function grantable(SellerPrincipal $principal, array $requested): array
+    public function grantable(SellerPrincipal $principal, array $requested): array
     {
-        $valid = $this->permissions->sanitize($requested);
+        $valid = array_values(array_diff($this->permissions->sanitize($requested), self::ONLY_A_PERSON_HOLDS));
 
         if ($principal->isOwner()) {
             return $valid;
