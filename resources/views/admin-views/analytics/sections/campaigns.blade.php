@@ -153,7 +153,7 @@
                     <div><span class="k-num">{{ number_format($campaign->clicks) }}</span><small>{{ translate('clicks') }}</small></div>
                     <div><span class="k-num">{{ number_format($campaign->sessions) }}</span><small>{{ translate('visits') }}</small></div>
                     <div><span class="k-num">{{ number_format($campaign->orders) }}</span><small>{{ translate('orders') }}</small></div>
-                    <div><span class="k-num">{{ number_format((float) $campaign->revenue, 2) }}</span><small>{{ translate('revenue') }}</small></div>
+                    <div><span class="k-num" @if (!$data['has_one_money']) title="{{ translate('totals_of_different_currencies_are_not_added') }}" @endif>{{ $data['has_one_money'] ? number_format((float) $campaign->revenue, 2) : '—' }}</span><small>{{ translate('revenue') }}</small></div>
                     <div>
                         <span class="k-num">{{ $item['conversion_rate'] !== null ? $item['conversion_rate'] . '%' : '—' }}</span>
                         <small>{{ translate('conversion') }}</small>

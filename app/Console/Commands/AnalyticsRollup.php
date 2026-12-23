@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Analytics\AnalyticsEvent;
+use App\Services\Analytics\Reporting\TakingsByCurrency;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -114,8 +115,21 @@ class AnalyticsRollup extends Command
         $written += $this->rollupEntities($day, $from, $to);
         $written += $this->rollupSearchTerms($day, $from, $to);
         $written += $this->rollupCampaignPerformance($day, $from, $to);
+        $written += $this->rollupCurrencies($day, $from, $to);
 
         return $written;
+    }
+
+    /**
+     * What the day's orders came to in each currency. Every other `revenue` of the day is one sum, which is an amount only while there is one currency; this is
+     * what tells a screen whether it is, long after the events themselves were pruned.
+     */
+    private function rollupCurrencies(Carbon $day, Carbon $from, Carbon $to): int
+    {
+        $takings = app(TakingsByCurrency::class)->ofOrders($this->realEvents($from, $to));
+
+        return $this->putMany($day, TakingsByCurrency::DIMENSION, collect($takings)
+            ->map(static fn (float $revenue, string $code): array => ['dimension_key' => $code, 'revenue' => $revenue])->values());
     }
 
     /** The day's headline numbers, computed once so every screen agrees on them. */
@@ -556,7 +570,8 @@ class AnalyticsRollup extends Command
                 : (int) ($values[$column] ?? 0);
         }
 
-        $row['revenue'] = round((float) ($values['revenue'] ?? 0), 2);
+        // Three places, because a fils is money: two orders of 12.831 and 0.335 dinars are 13.166.
+        $row['revenue'] = round((float) ($values['revenue'] ?? 0), 3);
 
         // Replaced rather than added to: a rollup is a REBUILD of the day from its source rows, so
         // running it twice for the same day — which the hourly schedule does all day long — must

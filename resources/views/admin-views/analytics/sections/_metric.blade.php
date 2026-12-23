@@ -23,7 +23,13 @@
             {{ number_format((float) $metric['value']) }}
         @endif
     </span>
-    @if ($change !== null)
+    @if ($metric['by_currency'] ?? [])
+        {{-- Sales in several moneys have no sum: each currency's own is said, and why there is no one figure. --}}
+        @foreach ($metric['by_currency'] as $taken)
+            <strong>{{ amountWithCode(amount: $taken['revenue'], currencyCode: $taken['currency_code']) }}</strong>
+        @endforeach
+        <small class="ana-metric__caveat">{{ translate('totals_of_different_currencies_are_not_added') }}</small>
+    @elseif ($change !== null)
         <span class="ana-change ana-change--{{ $change > 0 ? 'up' : ($change < 0 ? 'down' : 'flat') }}">
             {{ $change > 0 ? '+' : '' }}{{ $change }}{{ $isPoints ? ' ' . translate('pts') : '%' }}
         </span>

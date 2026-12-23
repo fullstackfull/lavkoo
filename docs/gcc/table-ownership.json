@@ -310,7 +310,7 @@
             },
             "analytics_daily": {
                 "scope": "shared",
-                "why": "The events of a day, counted by dimension. It is the platform's history of visits, and no reader may take an amount from it for one market. No market is recorded beside it, so a screen over it is a figure of the whole platform and says so (docs/gcc/tracker/coverage-gaps.md, F-04)."
+                "why": "The events of a day, counted by dimension. It is the platform's history of visits, and no reader may take an amount from it for one market; the dimension `currency` says which moneys a day's revenue was in. No market is recorded beside it, so a screen over it is a figure of the whole platform and says so (docs/gcc/tracker/coverage-gaps.md, F-04)."
             },
             "analytics_events": {
                 "scope": "shared",

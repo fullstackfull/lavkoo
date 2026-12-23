@@ -27,7 +27,7 @@
             <li><span>{{ translate('first_touch') }}</span><strong>{{ $visitor->first_source ?? '—' }} / {{ $visitor->first_medium ?? '—' }}</strong></li>
             <li><span>{{ translate('visits') }}</span><strong>{{ number_format($visitor->sessions) }}</strong></li>
             <li><span>{{ translate('orders') }}</span><strong>{{ number_format($visitor->orders) }}</strong></li>
-            <li><span>{{ translate('lifetime_revenue') }}</span><strong>{{ number_format((float) $visitor->revenue, 2) }}</strong></li>
+            <li><span>{{ translate('lifetime_revenue') }}</span><strong @if (!$data['has_one_money']) title="{{ translate('totals_of_different_currencies_are_not_added') }}" @endif>{{ $data['has_one_money'] ? number_format((float) $visitor->revenue, 2) : '—' }}</strong></li>
             @if ($visitor->identified_at)
                 <li><span>{{ translate('signed_in_first_on') }}</span><strong>{{ $visitor->identified_at }}</strong></li>
             @endif

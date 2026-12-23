@@ -4,9 +4,7 @@ namespace App\Services\Analytics\Reporting;
 
 use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Analytics\Support\AnalyticsPolicy;
-use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Marketplace\SellerMoney;
-use App\Services\Marketplace\VendorLedger;
 use App\Services\Telemetry\ClientIdentity;
 use Closure;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -36,8 +34,7 @@ use Illuminate\Support\Facades\Schema;
 class AnalyticsReporting
 {
     public function __construct(
-        private readonly SellerMarketTotals $totals,
-        private readonly VendorLedger $ledger,
+        private readonly TakingsByCurrency $takings,
         private readonly SellerMoney $money,
     ) {
     }
@@ -48,7 +45,7 @@ class AnalyticsReporting
         'app_version', 'landing_path', 'attribution_basis', 'new_vs_returning', 'hour', 'weekday',
         'path', 'event', 'product', 'category', 'shop', 'brand', 'banner', 'theme_section',
         'gateway', 'vendor',
-        'search_term', 'search_no_results', 'campaign_link', 'excluded_traffic', 'totals',
+        'search_term', 'search_no_results', 'campaign_link', 'excluded_traffic', 'totals', TakingsByCurrency::DIMENSION,
     ];
 
     /**
@@ -181,6 +178,31 @@ class AnalyticsReporting
         $metrics['average_order_value'] = $this->derivedRatio($current, $previous, 'revenue', 'orders');
         $metrics['session_duration'] = $this->derivedRatio($current, $previous, 'duration_seconds', 'sessions');
 
+        return $this->withoutASumOfCurrencies($metrics, $window);
+    }
+
+    /**
+     * The two amounts among the headline figures, kept only where they are amounts: riyals and dinars added up are neither (K-04.2). Each currency's own is
+     * given beside the empty figure, and a period is compared only with one that was in the same money.
+     *
+     * @param array<string, mixed> $metrics
+     * @return array<string, mixed>
+     */
+    private function withoutASumOfCurrencies(array $metrics, Window $window): array
+    {
+        $now = $this->takingsOf($window->fromDate(), $window->toDate(), $window->includesToday());
+        $before = $this->takingsOf($window->previousFromDate(), $window->previousToDate(), false);
+        $moneys = array_unique(array_column([...$now['by_currency'], ...$before['by_currency']], 'currency_code'));
+
+        if (count($moneys) < 2) {
+            return $metrics;
+        }
+
+        foreach (['revenue', 'average_order_value'] as $amount) {
+            $metrics[$amount] = ['value' => $now['refused_because'] === null ? $metrics[$amount]['value'] : null, 'previous' => null, 'change_pct' => null];
+        }
+        $metrics['revenue'] += ['by_currency' => $now['refused_because'] === null ? [] : $now['by_currency'], 'refused_because' => $now['refused_because']];
+
         return $metrics;
     }
 
@@ -209,6 +231,7 @@ class AnalyticsReporting
 
         $today = Carbon::today()->toDateString();
         $live = $window->includesToday() ? $this->liveTotals($today) : null;
+        $isAnAmount = $this->isInOneCurrency($window);
 
         $series = [];
 
@@ -233,7 +256,7 @@ class AnalyticsReporting
                 }
             }
 
-            $series[] = $point;
+            $series[] = $isAnAmount ? $point : ['revenue' => null] + $point;
         }
 
         return $series;
@@ -292,6 +315,7 @@ class AnalyticsReporting
 
         $total = (float) ($dimensionTotal->sessions ?? 0) ?: (float) ($dimensionTotal->events ?? 0);
         $shown = (float) $rows->sum('sessions') ?: (float) $rows->sum('events');
+        $isAnAmount = $this->isInOneCurrency($window);
         $tail = max(0.0, $total - $shown);
 
         return [
@@ -301,7 +325,7 @@ class AnalyticsReporting
             'shown' => $shown,
             'other' => $tail,
             'truncated' => $rows->count() >= $limit && $tail > 0,
-            'rows' => $rows->map(function ($row) use ($total) {
+            'rows' => $rows->map(function ($row) use ($total, $isAnAmount) {
                 $sessions = (int) $row->sessions;
                 $weight = $sessions > 0 ? $sessions : (int) $row->events;
 
@@ -317,7 +341,7 @@ class AnalyticsReporting
                     'avg_duration' => $sessions > 0 ? (int) round($row->duration_seconds / $sessions) : null,
                     'cart_adds' => (int) $row->cart_adds,
                     'orders' => (int) $row->orders,
-                    'revenue' => round((float) $row->revenue, 2),
+                    'revenue' => $isAnAmount ? round((float) $row->revenue, 2) : null,
                     'conversion_rate' => $sessions > 0 ? round(100 * $row->orders / $sessions, 2) : null,
                     'share' => $total > 0 ? round(100 * $weight / $total, 1) : null,
                 ];
@@ -722,10 +746,10 @@ class AnalyticsReporting
             ->limit(25)
             ->get();
 
-        $money = $this->revenueByCurrency(clone $events);
+        $money = $this->takings->shown($this->takings->ofOrders(clone $events));
         $refused = $money['refused_because'];
         $currency = $refused === null ? ($money['by_currency'][0]['currency_code'] ?? null) : null;
-        // Withheld, not zeroed, where the window's sales were taken in more than one currency: see revenueByCurrency().
+        // Withheld, not zeroed, where the window's sales were taken in more than one currency (K-04.2).
         $revenue = $refused === null ? $this->money->shown(amount: $summary->revenue ?? 0, currency: $currency) : null;
 
         return [
@@ -750,61 +774,36 @@ class AnalyticsReporting
     }
 
     /**
-     * The window's revenue grouped by the currency each sale was taken in, and the reason there is no one figure (K-04.2).
+     * What a window's sales came to in each currency, and the reason there is no one figure where there are several.
      *
-     * `revenue` was `SUM(value)` over every `order_placed` event of the window whatever currency the order was in, so a seller trading in
-     * Riyadh and Dubai read one money figure that was riyals plus dirhams -- the surface of this programme's money rule that nobody had
-     * named. The sum is withheld the moment a second currency is present and each currency keeps its own real figure, which is the same
-     * refusal {@see SellerMarketTotals} already gives the payout screen, the ledger statement, the stock value and the two reports, in the
-     * same words, so the app has one shape to handle rather than five.
+     * Today is counted from the events, as every other figure of today is; where the rollup knows of a sale the events no longer do, its day stands.
      *
-     * **This is the DISPLAY half and deliberately only that.** The currency is read from `analytics_events.currency`, the one analytics
-     * table that has the column; the pre-aggregated rows of `analytics_sessions`, `analytics_visitors` and `analytics_campaigns` carry a
-     * `revenue` accumulated with no currency key at all, and giving them one is a migration plus a decision about the rows already
-     * written, which is the owner's. Nothing here migrates anything and nothing here re-reads those rows.
-     *
-     * A value that is not a three-letter code is read as the store's base currency, the same reading `SellerReportService` takes of an
-     * order recorded before the storefront snapshot: rows that never recorded a currency do not become a currency of their own and do not,
-     * by themselves, withhold a figure that was always right. That reading is needed for a defect of the WRITER, recorded rather than fixed
-     * here: `Analytics::currency()` answers `config('currency_code') ?? getWebConfig(name: 'currency_model')`, and `currency_model` is
-     * `single_currency` or `multi_currency` -- the currency MODEL, not a currency code -- so an event of an installation that sets no
-     * `currency_code` is stamped with a word that is no currency. An order that records the currency it was sold in is the exception
-     * (d:146): `Analytics::orderPlaced()` is handed that code, so a dinar sale is counted in dinars and to the fils.
-     *
-     * @param  QueryBuilder  $events  the vendor's real events of the window
      * @return array{by_currency: list<array<string, mixed>>, combined: array<string, float|int>|null, refused_because: string|null}
      */
-    private function revenueByCurrency(QueryBuilder $events): array
+    private function takingsOf(string $from, string $to, bool $includesToday): array
     {
-        $base = (string) ($this->ledger->baseCurrency() ?? '');
+        $today = Carbon::today();
+        $live = $includesToday ? $this->takings->ofOrders($this->realEvents($today->copy()->startOfDay(), $today->copy()->endOfDay())) : [];
+        $lastRolledUp = $live === [] ? $to : min($to, $today->copy()->subDay()->toDateString());
+        $sum = $this->takings->ofDays($this->rollupQuery($from, $lastRolledUp));
 
-        $rows = $events
-            ->where('name', AnalyticsEvent::ORDER_PLACED)
-            ->selectRaw('currency, COALESCE(SUM(value), 0) revenue')
-            ->groupBy('currency')
-            ->get();
-
-        $byCurrency = [];
-
-        foreach ($rows as $row) {
-            $code = self::currencyCodeOf($row->currency ?? null, $base);
-            $byCurrency[$code]['revenue'] = $this->money->shown(
-                amount: ($byCurrency[$code]['revenue'] ?? 0) + (float) $row->revenue,
-                currency: $code,
-            );
+        foreach ($live as $code => $revenue) {
+            $sum[$code] = $this->money->shown(amount: ($sum[$code] ?? 0) + $revenue, currency: $code);
         }
 
-        ksort($byCurrency);
-
-        return $this->totals->money($byCurrency);
+        return $this->takings->shown($sum);
     }
 
-    /** The currency a stored event names, or the store's base currency for a row that names nothing a currency code could be. */
-    private static function currencyCodeOf(mixed $stored, string $base): string
+    /** Whether every sale of the window was in one money, so that a sum of them is an amount. */
+    private function isInOneCurrency(Window $window): bool
     {
-        $code = strtoupper(trim((string) $stored));
+        return $this->takingsOf($window->fromDate(), $window->toDate(), $window->includesToday())['refused_because'] === null;
+    }
 
-        return preg_match('/^[A-Z]{3}$/', $code) === 1 ? $code : $base;
+    /** The same of everything ever sold, for a figure that is kept over a whole life: what a campaign earned, what a visitor spent. */
+    public function hasOnlyEverSoldInOneCurrency(): bool
+    {
+        return !$this->ready() || $this->takingsOf('1970-01-01', Carbon::today()->toDateString(), true)['refused_because'] === null;
     }
 
     // -------------------------------------------------------------------------------------------
