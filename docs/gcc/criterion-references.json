@@ -426,6 +426,7 @@
         "docs/gcc/tracker/axis-d-orders-checkout-and-payments.md": {
             "d:144": "The unit of the stored amounts is explicit and equals the or",
             "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
+            "d:383": "Order creators outside the storefront (admin, vendor, seller",
             "d:424": "A return whose success is not 'true' marks nothing paid and ",
             "d:466": "A BNPL method is offered only where the storefront's account",
             "d:614": "Amounts are stored and compared in each currency's minor uni",
@@ -459,6 +460,7 @@
             "i:113": "The topics Saudi apps already hold keep receiving messages (",
             "i:181": "A marketing send is skipped for a customer with no consent f",
             "i:184": "Withdrawing consent stops the next send of the same schedule",
+            "i:636": "The marketplace order materializer follows the owner's rule,",
             "i:656": "A storefront the server marks sellable may sell; a non-Saudi",
             "i:660": "The cart and checkout screens show the notice and disable Pr"
         },
