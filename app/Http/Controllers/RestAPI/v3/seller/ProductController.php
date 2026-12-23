@@ -2149,7 +2149,7 @@ class ProductController extends Controller
             $refusal = $this->sellerMarkets->whyItMayNotCreateInAMarket();
 
             if ($refusal !== null) {
-                $validator->errors()->add(SellerMarketScope::REQUEST_FIELD, translate($refusal));
+                $validator->errors()->add(SellerMarketScope::REQUEST_FIELD, SellerMarketScope::refusalInWords($refusal));
             }
         };
     }

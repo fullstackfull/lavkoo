@@ -7,6 +7,7 @@ use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Models\SellerInsight;
 use App\Models\SellerStaff;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Marketplace\InsightsInTheGrant;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\SellerIntelligence\ControlTowerService;
 use App\Services\SellerIntelligence\DailyBriefingService;
@@ -28,6 +29,7 @@ class SellerControlTowerController extends Controller
     public function __construct(
         private readonly ControlTowerService $tower,
         private readonly DailyBriefingService $briefing,
+        private readonly InsightsInTheGrant $insightsInTheGrant,
     ) {
     }
 
@@ -92,9 +94,9 @@ class SellerControlTowerController extends Controller
 
         $issue = SellerInsight::forSeller($request->seller->id)->find($id);
 
-        if (!$issue || !$issue->isLive()) {
+        if (!$issue || !$issue->isLive() || !$this->insightsInTheGrant->mayChange(sellerId: $request->seller->id, insightId: $id)) {
             // A closed issue is not editable, and one belonging to another seller is not found —
-            // the same answer, so an id is not a way to discover another shop's problems.
+            // the same answer, so an id is not a way to discover another shop's problems. Nor another market's.
             return response()->json(['errors' => [
                 ['code' => 'issue', 'message' => translate('issue_not_found')],
             ]], 404);

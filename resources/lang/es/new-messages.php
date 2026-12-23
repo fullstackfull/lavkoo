@@ -8070,4 +8070,6 @@ return [
 	'budget' => 'Presupuesto',
 	'the_campaign_does_not_run_in_this_market' => 'La campaña no se ejecuta en este mercado',
 	'no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet' => 'Todavía no hay ningún cupón de un mercado de esta campaña que se pueda elegir. Añada uno primero en la pantalla de cupones.',
+	'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => 'Indica el mercado al que pertenece: tu cuenta trabaja en más de uno',
+	'this_rule_works_in_markets_your_account_does_not' => 'Esta regla funciona en mercados en los que tu cuenta no trabaja',
 ];

@@ -173,7 +173,7 @@ class SellerPayoutController extends Controller
     {
         $payout = VendorPayoutRequest::where(['id' => $id, 'seller_id' => $request->seller->id])->first();
 
-        if (!$payout || !$payout->isOpen()) {
+        if (!$payout || !$payout->isOpen() || !$this->payouts->mayBeCancelledByThem($payout)) {
             return response()->json(['message' => translate('this_payout_can_no_longer_be_cancelled')], 403);
         }
 

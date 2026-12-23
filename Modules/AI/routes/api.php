@@ -17,7 +17,7 @@ use Modules\AI\app\Http\Controllers\API\V3\AIProductController;
 */
 
 Route::group(['prefix' => 'v3/seller', 'as' => 'v3/seller.', 'middleware' => ['api_lang']], function () {
-    Route::group(['middleware' => ['seller_api_auth']], function () {
+    Route::group(['middleware' => ['seller_api_auth', 'seller_market']], function () {
         Route::group(['prefix' => 'product', 'as' => 'product.'], function () {
             Route::middleware('seller_can:products.manage')->group(function () {
                 Route::post('title-auto-fill', [AIProductController::class, 'titleAutoFill'])->name('title-auto-fill');

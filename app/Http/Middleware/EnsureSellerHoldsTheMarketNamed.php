@@ -3,8 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Services\Marketplace\AccountsPerMarket;
+use App\Traits\RefusesOnTheSellerPanel;
 use Closure;
-use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,6 +20,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureSellerHoldsTheMarketNamed
 {
+    use RefusesOnTheSellerPanel;
+
     /** The number of the row a request is about, in its path or in its fields. */
     private const ROW = 'id';
 
@@ -61,18 +63,5 @@ class EnsureSellerHoldsTheMarketNamed
 
         return $this->accounts->choices() !== []
             && array_filter($touched, fn (?string $country): bool => !$this->accounts->mayChange($country)) === [];
-    }
-
-    private function refusedOnThePanel(Request $request): Response
-    {
-        $message = translate('this_action_covers_every_market_of_the_shop_and_your_account_does_not');
-
-        if ($request->expectsJson()) {
-            return response()->json(['status' => false, 'message' => $message], 403);
-        }
-
-        ToastMagic::error($message);
-
-        return redirect()->route('vendor.dashboard.index');
     }
 }

@@ -87,7 +87,7 @@ final class AccountsPerMarket
     /** Whether a row may be filed under no country, for every market of the shop. */
     public function mayServeEveryMarket(): bool
     {
-        return $this->countriesHeld() === null;
+        return $this->countriesHeld() === null || $this->markets->holdsEveryMarket();
     }
 
     /** The country a request names, or null when it names none. An older app sends no field at all, which `$request->has()` tells apart. */

@@ -802,4 +802,6 @@ return [
 	'the_campaign_does_not_run_in_this_market' => 'ক্যাম্পেইনটি এই বাজারে চলে না',
 	'no_coupon_of_a_market_of_this_campaign_can_be_chosen_yet' => 'এই ক্যাম্পেইনের কোনো বাজারের কুপন এখনো বাছাই করা যাচ্ছে না। আগে কুপন স্ক্রিনে একটি যোগ করুন।',
 	'discount_on_purchase' => 'কেনাকাটায় ছাড়',
+	'name_the_market_this_belongs_to_your_account_works_in_more_than_one' => 'এটি কোন বাজারের তা উল্লেখ করুন: আপনার অ্যাকাউন্ট একাধিক বাজারে কাজ করে',
+	'this_rule_works_in_markets_your_account_does_not' => 'এই নিয়মটি এমন বাজারে কাজ করে যেখানে আপনার অ্যাকাউন্ট কাজ করে না',
 ];

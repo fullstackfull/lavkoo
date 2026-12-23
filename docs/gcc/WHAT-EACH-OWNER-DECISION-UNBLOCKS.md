@@ -15,7 +15,7 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**46 criteria hang off a decision: 40 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 27 questions, and every one of those is in the register today.**
+**45 criteria hang off a decision: 39 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 26 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
@@ -53,7 +53,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 2 | Q-16: which legal-document versions are approved, by whom and from what date | 4 |
 | 2 | Q-32 and Q-44: which Firebase project, and whether the one seller topic is retired | 2 |
 | 2 | L-13: what personal data an alert body and a platform-admin list may show | 0 |
-| 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 2 |
+| 2 | Whether the seller app's VAT and tax surface is bound to the granted markets, or retired | 0 |
 | 2 | Whether a shop's staff get push tokens of their own | 0 |
 | 2 | Whether the four tax-template help sentences that claim compliance may stand | 1 |
 | 2 | GCC-17: who owns a promotion's market | 0 |
@@ -69,14 +69,14 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **46** |
+| | **total** | **44** |
 
-## Criteria this page maps to no question — 0
+## Criteria this page maps to no question — 1
 
 Every criterion above has to be answerable from the register. One here is a criterion whose own words say it waits on a decision
 and which the register does not ask about: read it, and either cite it under a question that already covers it or add the question.
 
-_None._
+- `k:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant ...
 
 ## Questions whose phrase is no longer in the register — 0
 
@@ -200,13 +200,6 @@ Register section 2.
 
 - `i:113` — The topics Saudi apps already hold keep receiving messages
 - `m:780` — A queued e-mail, SMS, WhatsApp or push message uses its storefront's sender, language, currency and audience; ...
-
-## Whether the seller app's VAT and tax surface is bound to the granted markets, or retired — 2
-
-Register section 2.
-
-- `k:206` — A seller or staff token carries the markets and entities it may use; a request for a market outside the grant ...
-- `k:207` — Choosing a market in the app never grants access: X-Storefront outside the grant gets 403 and no data
 
 ## Whether the four tax-template help sentences that claim compliance may stand — 1
 

@@ -24,7 +24,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::group(['namespace' => 'RestAPI\v2', 'prefix' => 'v2', 'middleware' => ['api_lang']], function () {
-    Route::group(['prefix' => 'seller', 'namespace' => 'seller'], function () {
+    // Signing in and registering, at the end of this group, stay open to every shop: v3 is where a limited one goes on.
+    Route::group(['prefix' => 'seller', 'namespace' => 'seller', 'middleware' => ['legacy_seller_market']], function () {
 
         Route::controller(SellerController::class)->group(function () {
             Route::get('seller-info', 'seller_info');
@@ -120,7 +121,7 @@ Route::group(['namespace' => 'RestAPI\v2', 'prefix' => 'v2', 'middleware' => ['a
         });
 
         // Rate limited: brute-force target (seller + delivery-man auth).
-        Route::group(['prefix' => 'auth', 'namespace' => 'auth', 'middleware' => ['throttle:auth']], function () {
+        Route::group(['prefix' => 'auth', 'namespace' => 'auth', 'middleware' => ['throttle:auth'], 'excluded_middleware' => ['legacy_seller_market']], function () {
             Route::post('login', [LoginController::class,'login']);
             Route::controller(ForgotPasswordController::class)->group(function () {
                 Route::post('forgot-password', 'reset_password_request');
@@ -131,7 +132,7 @@ Route::group(['namespace' => 'RestAPI\v2', 'prefix' => 'v2', 'middleware' => ['a
 
         // Rate limited like its v3 twin and like the website's own registration door: the group above calls itself a
         // brute-force target, and creating accounts in bulk is the same kind of attack on the same door.
-        Route::group(['prefix' => 'registration', 'namespace' => 'auth', 'middleware' => ['throttle:auth']], function () {
+        Route::group(['prefix' => 'registration', 'namespace' => 'auth', 'middleware' => ['throttle:auth'], 'excluded_middleware' => ['legacy_seller_market']], function () {
             Route::post('/', [RegisterController::class, 'store']);
         });
     });

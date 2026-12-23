@@ -49,6 +49,7 @@ class SellerWebhookDispatcher
         private readonly AuditLogger $audit,
         private readonly OutboundUrlGuard $guard,
         private readonly Policy $policy,
+        private readonly SellerMarketScope $markets,
     ) {
     }
 
@@ -88,15 +89,24 @@ class SellerWebhookDispatcher
      * server is down, and a checkout that rolled back over a webhook would be a far worse bug than
      * a missed notification.
      *
+     * Nothing is said of a market the shop is not granted. An endpoint is the shop's own and holds no
+     * token, so nothing after this could hold it back.
+     *
+     * @param  string|null  $market  the market of the order or the product the event is about, `''` for one that records none,
+     *                               and null for an event about the shop as a whole
      * @return int  how many deliveries were queued
      */
-    public function dispatch(int|string $sellerId, string $event, array $payload): int
+    public function dispatch(int|string $sellerId, string $event, array $payload, ?string $market = null): int
     {
         if (!in_array($event, self::EVENTS, true) || !Schema::hasTable('seller_webhooks')) {
             return 0;
         }
 
         try {
+            if ($market !== null && !$this->markets->shopSellsIn(sellerId: $sellerId, market: $market)) {
+                return 0;
+            }
+
             $webhooks = SellerWebhook::where('seller_id', $sellerId)
                 ->where('status', SellerWebhook::STATUS_ACTIVE)
                 ->get()

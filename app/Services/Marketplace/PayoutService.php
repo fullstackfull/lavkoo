@@ -197,7 +197,9 @@ class PayoutService
 
         $country = AccountsPerMarket::isOn() ? $this->countryOfTheMoney(sellerId: $sellerId, chain: $chain, currency: $accountCurrency) : null;
 
-        if ($country !== null && !$this->accounts->shows($country)) {
+        if ($country === null
+            ? $sellerIs === 'seller' && !app(SellerMarketScope::class)->holdsTheMarketsOfTheShop(sellerId: $sellerId)
+            : !$this->accounts->shows($country)) {
             return ['ok' => false, 'reason' => 'this_action_covers_every_market_of_the_shop_and_your_account_does_not'];
         }
 
@@ -774,6 +776,21 @@ class PayoutService
         $code = $this->ledger->currencyCode(label: $currency);
 
         return $code === '' || $code === $this->ledger->currencyCode(label: $this->ledger->baseCurrency());
+    }
+
+    /**
+     * Whether whoever is asking may take back a request for money: one of the shop's whole balance is for somebody who holds every market of the shop, and
+     * one that is paid into the account of a market is for somebody who holds that market.
+     */
+    public function mayBeCancelledByThem(VendorPayoutRequest $payout): bool
+    {
+        if (app(SellerMarketScope::class)->holdsTheMarketsOfTheShop(sellerId: $payout->seller_id)) {
+            return true;
+        }
+
+        $country = AccountsPerMarket::areToldApartIn(AccountsPerMarket::PAYOUTS) ? $payout->getAttribute(AccountsPerMarket::COLUMN) : null;
+
+        return $country !== null && $this->accounts->mayChange($country);
     }
 
     /** The market a payout's money belongs to: the country of the company it was taken from, and the shop's own market where it names none. */

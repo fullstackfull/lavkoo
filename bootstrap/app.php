@@ -162,6 +162,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'seller_panel_market' => \App\Http\Middleware\ScopeVendorPanelToSellerMarkets::class,
             // The shop-wide actions: beside `seller_owner`, never instead of it (K-V2).
             'seller_all_markets' => \App\Http\Middleware\EnsureSellerHoldsEveryMarket::class,
+            // The acts on the whole shop that a shop of one market needs too: every market the SHOP holds, not every one there is.
+            'seller_shop_markets' => \App\Http\Middleware\EnsureSellerHoldsTheMarketsOfTheShop::class,
+            // The old seller API names no market anywhere, so a shop limited to some of them is refused at its door.
+            'legacy_seller_market' => \App\Http\Middleware\EnsureLegacySellerIsLimitedToNoMarket::class,
             'seller_market_named' => \App\Http\Middleware\EnsureSellerHoldsTheMarketNamed::class,
             'deliverysyria_auth' => \App\Http\Middleware\DeliverySyriaWebhookAuthMiddleware::class,
             'guestCheck' => GuestMiddleware::class,

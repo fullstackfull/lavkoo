@@ -22,8 +22,9 @@ market; this adds only the grant.
 | `country` | `SA`, `AE`, `KW`, `QA`, `BH` or `OM`, two characters compared byte for byte (`ascii_bin`), as `products.storefront_country` is. |
 | `seller_role_id` | The role that applies to that staff member in that market. NULL means the role on `seller_staff`, which is what every staff member has today. |
 
-No route creates or widens a row. `EnforceSellerMarketScope`, declared on the authenticated seller group so a route cannot forget
-it, reads the market a request names (`X-Storefront` first, then the `storefront` field the order list already read), compares it
+No route creates or widens a row. Two commands on the server do, `gcc:seller-market:assign` and `gcc:seller-market:revoke`: they report until `--write`, ask who
+decided and why, and leave a line in the audit trail ([`DECISIONS.md`](DECISIONS.md)). `EnforceSellerMarketScope`, declared on the authenticated seller group so a route cannot forget
+it, reads the markets a request names (`X-Storefront`, and the `storefront` field the order list already read), compares each
 with the rows, and answers **403 with a code and no data** when they do not hold it. So the only way to widen a grant is to change
 the grant: a caller who can set a header cannot reach a market they were not granted.
 
@@ -32,6 +33,18 @@ the grant: a caller who can set a header cannot reach a market they were not gra
 ```
 
 A client that did not ask for JSON is served the seller panel's Access-denied page instead, with no market data in it.
+
+### The other doors, since 2026-12-23
+
+| Door | What a principal limited to some markets is given |
+|---|---|
+| `api/v2/seller` (`legacy_seller_market`) | 403, except to sign in, reset a password or register. Its handlers know no market. |
+| An act on the whole shop (`seller_shop_markets`): its name, a holiday, clearance, the price floor, who delivers, endpoints, a withdrawal | 403 unless they hold every market the SHOP does. `seller_all_markets` asks for every market of the platform, and stays on staff, bank details and closing the account. |
+| An API key | The markets and the permissions of whoever issued it, today. Nothing when they are gone. |
+| An automation rule | It runs in its author's markets. Somebody who holds fewer may run it on theirs, and not rewrite, stop or delete it. |
+| A webhook endpoint | No event of a market the shop is not granted. |
+| Coupons, delivery methods, the lines of an order | The rows of the granted markets; a coupon or a method that names none is the default store's. |
+| A payout | One of the whole balance needs every market of the shop; one from the account of a market needs that market. |
 
 ## 2. Different permissions in different markets is one nullable column
 
@@ -85,11 +98,6 @@ single-resource reads shipped in the first place:
 - **The vendor web report pages** (`vendor-views.report.*`) still print the combined money figure across currencies. The pages'
   figures, their chart and their `data-text` spans are entangled, and changing them is its own slice; the API half is fixed and
   measured. Listed in section 8.
-- **Coupons**, which carry `storefront_country` like a product but **nullable**, where NULL means the default storefront. The list
-  and the three single-coupon writes (`coupon/update/{id}`, `status-update`, `delete/{id}`) are scoped by seller and not by
-  market. `narrowQuery()` cannot be used as it stands: its `whereIn` would hide every coupon that exists today from a granted
-  seller, because every one of them has NULL. It needs the NULL-is-the-default-market rule `OrderStorefront::narrowToGrant()` has
-  for orders — a decision rather than a line, so it is named open rather than half-done. In section 8.
 - **Nineteen reads of the seller API's other ten controllers**, measured 2026-12-13 and listed by name in
   `TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest::STILL_UNBOUND_ELSEWHERE`, where the list is a ratchet: it fails if
   it grows, so the next unbound read is red in the commit that writes it, and it fails if it shrinks, so closing one means
@@ -99,10 +107,6 @@ single-resource reads shipped in the first place:
   carries no market of its own (a withdrawal request, a stock movement, a restock row, an auction product); and
   `ProductBarcodeSheetController::show` is reached by a signed link rather than by a token, so what should bound it is a different
   question from the rest. Each needs its own driven case, which is why they are a separate increment and not a sweep.
-- **A payout request**, which carries no market: `vendor_payout_requests` has a currency and no country. The payout list is gated
-  on `finance.view` alone, so a principal granted one market reads the shop's payout requests and may cancel one. Whether that
-  belongs behind `seller_all_markets` with the bank details is a decision about an existing permission, not a narrowing. In
-  section 8.
 
 `me` gains the grant: `market_scope` becomes `limited`, `allowed_markets` the list, and `permissions_by_market` what the caller may
 do in each. The ninth key is present **only while a grant is**, so a principal with no grant — every principal while the switch is
@@ -194,8 +198,9 @@ a market the grant does not hold is moved to one it does and the screens are rel
 
 ## 8. What stays open
 
-- `Modules/TaxModule` and `Modules/AI` declare `seller_api_auth` in their own route files and therefore do not carry `seller_market`.
-  Both serve reference data rather than a market's data; adding the alias is one line in each if a market scope should bound them.
+- **Reads over the whole shop**, answered to a request that names no market: the shop's own page and its earnings (`SellerController`), the analytics, the
+  movements and batches of stock, a rider's earnings and reviews, the insights and the briefing of the day, the scorecard, the files of digital products. Most
+  are counts and sums, and some name the products they are about. This is the code that `k:206` still waits for.
 - The refusal page is the generic Access-denied page; it does not yet name the market as the reason.
 - K-08 in the app (hiding a screen the role cannot use) and the staff matrix over the 53 `seller_can` declarations.
 - `updateProduct` keeps a saved product's market, as `ProductCountry` requires; moving a product between markets is still a copy.
@@ -203,12 +208,7 @@ a market the grant does not hold is moved to one it does and the screens are rel
   their chart series and the `data-text` spans their JavaScript reads are entangled, and untangling them is its own slice. This
   is the money gap that is left: an earlier version of this document said there was one gap left while five single figures over
   two currencies were still being published by the API (the product report and the four screens above), which was wrong.
-- The **vendor web panel has no market binding of its own** beyond the product insert above: its lists, reports and exports are
-  scoped by seller and not by market, because no principal is resolved on a session request. A grant bounds the API, not the panel.
 - The **audit trail is withheld, not narrowed**, for a limited principal — see section 3.
-- **Coupons** are not bound to a market; the shape of the fix is in section 3.
-- **A payout request** carries no market, and reading or cancelling one is open to any principal holding `finance.view` /
-  `payouts.request` however few markets they hold — see section 3.
 - **`seller-center/analytics` counts the shop's orders without a market bound** (`Order::where(seller_is, seller_id, checked)`).
   It is a count of the shop's own unread orders rather than a set of rows, in the same class as the scorecard and the audit
   trail; no order id, amount or customer travels in it. Named rather than bound, because a count per market is a different
@@ -229,6 +229,11 @@ a market the grant does not hold is moved to one it does and the screens are rel
   rather than changed for an existing case.
 
 ## 9. Tests
+
+`EveryRouteOfTheSellerApiAsksWhoseMarketTest` walks the routing table: every authenticated route but signing out, as the owner and as a member of the staff, the
+market outside the grant named in the header, in the field and in both. `WritesFoundByTheShopAloneTest` asks the doors above with no market named, and again with
+the feature off. `TheLegacySellerApiIsOutsideTheMarketGateTest` calls every route of the old API. `TheMarketsOfASellerAreGivenOnTheServerTest` goes from the two
+commands to the answers. The rest of this section is of 2026-11 and 2026-12-13.
 
 `tests/Feature/Security/SellerMarketScopeTest.php` (38), `tests/Feature/Security/SellerMarketRowBoundTest.php` (51),
 `tests/Feature/Storefront/SellerAppProductMarketTest.php` (6), `tests/Feature/Storefront/VendorPanelProductMarketTest.php` (4) and

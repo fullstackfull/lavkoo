@@ -27,6 +27,7 @@ use App\Repositories\DeliveryManRepository;
 use App\Repositories\OrderTransactionRepository;
 use App\Repositories\WalletTransactionRepository;
 use App\Services\CartService;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\OrderEditService;
 use App\Services\ProductService;
 use App\Traits\OrderEditManager;
@@ -66,6 +67,7 @@ class OrderEditController extends Controller
         private readonly LoyaltyPointTransactionRepositoryInterface      $loyaltyPointTransactionRepo,
         private readonly OrderDetailsRewardsRepositoryInterface          $orderDetailsRewardsRepo,
         private readonly OrderEditHistoryRepositoryInterface             $orderEditHistoryRepo,
+        private readonly SellerMarketScope                               $markets,
     )
     {
     }
@@ -150,8 +152,13 @@ class OrderEditController extends Controller
         ]);
     }
 
+    /** The order of this shop that the request names, inside the markets it was granted: outside them it is not found, as the order list has it. */
     private function ownedOrder(Request $request, array $relations = []): ?Model
     {
+        if (!$this->markets->mayReadOrder(orderId: (int) $request['order_id'])) {
+            return null;
+        }
+
         return $this->orderRepo->getFirstWhere(
             params: ['id' => $request['order_id'], 'seller_id' => $request->seller['id'], 'seller_is' => 'seller'],
             relations: $relations,

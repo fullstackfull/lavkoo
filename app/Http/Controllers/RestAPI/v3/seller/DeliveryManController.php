@@ -289,7 +289,7 @@ class DeliveryManController extends Controller
 
     public function order_status_history(Request $request, $id): JsonResponse
     {
-        if (!Order::where(['id' => $id, 'seller_id' => $request->seller->id, 'seller_is' => 'seller'])->exists()) {
+        if (!$this->markets->narrowOrders(Order::where(['id' => $id, 'seller_id' => $request->seller->id, 'seller_is' => 'seller']))->exists()) {
             return $this->recordNotFound(code: 'order', message: 'order_not_found');
         }
 

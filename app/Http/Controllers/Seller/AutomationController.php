@@ -73,7 +73,7 @@ class AutomationController extends SellerCenterController
 
     public function update(Request $request, int $rule): RedirectResponse
     {
-        $model = $this->findOrFail($request, $rule);
+        $model = $this->findToChange($request, $rule);
 
         try {
             $this->rules->update($model, $request->all(), $this->principal($request));
@@ -88,7 +88,7 @@ class AutomationController extends SellerCenterController
 
     public function setStatus(Request $request, int $rule): RedirectResponse
     {
-        $model = $this->findOrFail($request, $rule);
+        $model = $this->findToChange($request, $rule);
         $result = $this->rules->setStatus($model, (string) $request->input('status'), $this->principal($request));
 
         return $result['ok']
@@ -98,7 +98,7 @@ class AutomationController extends SellerCenterController
 
     public function destroy(Request $request, int $rule): RedirectResponse
     {
-        $model = $this->findOrFail($request, $rule);
+        $model = $this->findToChange($request, $rule);
         $this->rules->delete($model, $this->principal($request));
 
         return redirect()
@@ -193,6 +193,16 @@ class AutomationController extends SellerCenterController
         $model = SellerAutomationRule::where('seller_id', $this->sellerId($request))->find($rule);
 
         abort_if($model === null, 404);
+
+        return $model;
+    }
+
+    /** A rule that works in markets this person does not hold may be read, and is not theirs to change. */
+    private function findToChange(Request $request, int $rule): SellerAutomationRule
+    {
+        $model = $this->findOrFail($request, $rule);
+
+        abort_unless($this->engine->mayBeChanged($model), 403, translate('this_rule_works_in_markets_your_account_does_not'));
 
         return $model;
     }

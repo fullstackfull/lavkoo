@@ -2,37 +2,26 @@
 
 namespace Tests\Feature\Security;
 
+use App\Services\Marketplace\SellerMarketScope;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\GrantsSellerMarkets;
 use Tests\TestCase;
 
 /**
- * K-09's market gate holds the seller API v3 and NOT the seller API v2, which the backend still serves.
+ * The old seller API, `api/v2/seller`, stands outside the market gate of v3, and is closed at its own door to a shop limited to some markets (k:206).
  *
- * `SellerMarketGateCoversTheWholeSellerApiTest` is named for the whole seller API and reads one prefix: its census filters
- * `str_starts_with($route->uri(), 'api/v3/seller')`. The fifty-eight routes of `api/v2/seller` are outside what it looks at, and they are
- * outside the gate: not one carries `seller_market`, and not one could use it if it did, because `EnforceSellerMarketScope` acts only on a
- * `SellerPrincipal` that `SellerApiAuthMiddleware` put on the request -- and v2 authenticates INSIDE each controller with
- * `Helpers::get_seller_by_token()`, setting no principal. The gate would pass straight through even if it were declared there.
+ * The gate of v3 reads the principal the token middleware put on the request. v2 authenticates inside each controller and puts none there, and it finds every
+ * row by the shop alone, so that gate would pass straight through and a bound market would have nothing to narrow. Until 2026-12-23 a token granted Saudi
+ * Arabia alone was therefore answered every market's orders here, and could mark a Kuwaiti one paid.
  *
- * **This is not a claim about middleware; it is measured on the answers.** With the market scope on and a grant of Saudi Arabia only, the
- * same token that v3 refuses an Emirates order to is answered that order in full by v2 -- and is allowed to mark a Kuwaiti order PAID,
- * which is the write the v3 lane called the sharpest of the ones it closed ("the payment-status write moved two ungranted markets' orders
- * from unpaid to PAID"). The identical write exists on v2, on an order whose status is set so that nothing but the market stands in its
- * way, and it goes through.
- *
- * **Dormant today, and that is the whole reason this is a test and not a hotfix.** While `SellerMarketScope::SWITCH` is off, or while a
- * seller holds no grant row, v3 is unrestricted too, so v2 answers exactly what it always answered and nothing regresses. The exposure
- * begins the moment the gate is switched on for the six markets, which is what this file is here to make impossible to do unknowingly.
- *
- * **What it does NOT do.** It changes no production code. Binding v2 is not one middleware: the gate refuses a request that NAMES a market
- * outside the grant, while narrowing what a request ANSWERS is each v3 controller reading the bound market, and v2's queries read none --
- * `OrderController::list` keys on `seller_id` alone. That is per-endpoint work across the surface counted below, and it is a separate
- * increment, financial in reach and owner-reviewed before it merges.
+ * `EnsureLegacySellerIsLimitedToNoMarket` refuses such a shop the whole of it. A shop nobody limited, which is every shop while no grant is stored, is
+ * answered as before, and no query is made for it while grants are not read. The handlers are still blind to markets, which the cases on their source say:
+ * the door is what holds, so a route added outside it is a hole and fails here by name.
  */
 class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
 {
@@ -57,8 +46,7 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
     private const SELLER_CREDENTIAL_GATES = ['seller_api_auth', 'legacy_seller_approved'];
 
     /**
-     * The legacy surface, counted rather than listed, so a route added to it cannot appear unnoticed and so the day it is gated this
-     * breaks and says why.
+     * The legacy surface, counted rather than listed, so a route added to it cannot appear unnoticed.
      *
      * Fifty-eight routes, measured on this head. The seven under `api/v1/seller` are NOT here: they are the public shop pages a shopper
      * browses, they carry no seller credential, and they already pass through `VaryByStorefront`.
@@ -71,6 +59,19 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
     private const LEGACY_HANDLER_FILES = 11;
 
     /** Any mention of a market at all, in any of the spellings the current lane uses. Not one of them appears on the legacy surface. */
+    /** The codes of the one refusal a limited shop is given. */
+    private const REFUSED = ['market_scope'];
+
+    private const DOOR = 'legacy_seller_market';
+
+    /** Where a shop signs in or is created: open to all, because what a limited shop does next it does through v3. */
+    private const BEFORE_THE_DOOR = ['api/v2/seller/auth/', 'api/v2/seller/registration'];
+
+    private const OPEN_ROUTES = 5;
+
+    /** Every order of the shop: one of each market, one that names none and one more. */
+    private const ITS_ORDERS = [101, 102, 103, 104, 105];
+
     private const NAMES_A_MARKET = ['storefront_country', 'storefront', 'SellerMarketScope', 'SellerPrincipal', 'marketsGrantedTo'];
 
     /** The legacy order lookups, each `Order::where(['seller_id' => ..., 'seller_is' => 'seller'])` and no third term. */
@@ -144,39 +145,37 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
         return in_array(self::MARKET_GATE, $this->middlewareOf($route), true);
     }
 
-    /** The markets of the orders an answer listed, read off the orders themselves and not off the answer's own labels. */
-    private function marketsOf(array $orderIds): array
-    {
-        $countries = DB::table('orders')->whereIn('id', $orderIds)->pluck('storefront_country')->all();
-
-        return array_values(array_unique(array_map(static fn (mixed $country): string => (string) ($country ?? 'none'), $countries)));
-    }
-
     // ---- the surface --------------------------------------------------------------------------------------------------------------
 
-    public function test_the_whole_legacy_seller_api_carries_no_market_gate(): void
+    public function test_every_legacy_seller_route_stands_behind_the_door(): void
     {
         $legacy = $this->routesUnder(self::LEGACY);
 
         $this->assertCount(
             self::LEGACY_ROUTES,
             $legacy,
-            'the legacy seller API has grown or shrunk. Every route of it is outside the market gate, so read the new ones and decide '
-            . 'whether the surface this file describes is still the surface that exists.',
+            'the legacy seller API has grown or shrunk. Read what was added: its handlers know no market, so the door is all that holds it.',
         );
 
-        $gated = array_map(
-            static fn (RoutingRoute $route): string => implode('|', $route->methods()) . ' ' . $route->uri(),
-            array_filter($legacy, fn (RoutingRoute $route): bool => $this->carriesTheMarketGate($route)),
-        );
+        $open = array_filter($legacy, fn (RoutingRoute $route): bool => !in_array(self::DOOR, $this->middlewareOf($route), true)
+            || in_array(self::DOOR, $route->excludedMiddleware(), true));
 
         $this->assertSame(
             [],
-            array_values($gated),
-            'a legacy seller route now carries the market gate. That is better than this file describes -- but the gate acts only on a '
-            . 'SellerPrincipal that SellerApiAuthMiddleware set, and v2 authenticates inside its controllers, so prove it DOES something '
-            . 'before trusting it, then rewrite this file.',
+            array_values(array_map($this->nameOf(...), array_filter($open, fn (RoutingRoute $route): bool => !$this->isBeforeTheDoor($route)))),
+            'a legacy seller route is reached without the door, so a shop granted one market reaches every market through it',
         );
+        $this->assertCount(self::OPEN_ROUTES, $open, 'signing in, a forgotten password and registering are the only routes left open');
+    }
+
+    private function isBeforeTheDoor(RoutingRoute $route): bool
+    {
+        return array_filter(self::BEFORE_THE_DOOR, static fn (string $prefix): bool => str_starts_with($route->uri(), $prefix)) !== [];
+    }
+
+    private function nameOf(RoutingRoute $route): string
+    {
+        return implode('|', $route->methods()) . ' ' . $route->uri();
     }
 
     /**
@@ -242,28 +241,107 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
         $this->assertNotContains(self::ORDER_OUTSIDE, $listed, 'the current API listed a Kuwaiti order to a Saudi-only grant');
     }
 
-    public function test_the_legacy_api_answers_every_market_to_the_same_token(): void
+    /** Every route of it, not the ones somebody thought of: each is refused, says nothing but why, and writes nothing. */
+    public function test_every_route_of_it_refuses_a_shop_limited_to_some_markets(): void
     {
         $this->grantSaudiAlone();
 
+        $answered = $this->routesThatDoNotRefuse();
+
+        $this->assertSame([], $answered);
+    }
+
+    /** With the feature off and the kill switch on, the stored grant still closes it: turning a switch off opens no market. */
+    public function test_it_stays_closed_to_a_limited_shop_while_the_kill_switch_holds_everybody_to_one_market(): void
+    {
+        $this->switchStorefrontsOn();
+        config([SellerMarketScope::OFF_IS_ONE_MARKET => true]);
+        $this->grantMarket(sellerId: self::SELLER, market: 'AE');
+
+        $this->assertSame([], $this->routesThatDoNotRefuse());
+        $this->assertSame(200, $this->legacySellerApi('get', 'orders/list', token: self::OTHER_SELLER_TOKEN)->status(), 'a shop nobody limited is not');
+    }
+
+    /** A shop with no grant, and a shop given every market there is, are answered every market as they always were. */
+    public function test_a_shop_nobody_limited_is_answered_as_before(): void
+    {
+        $this->switchMarketScopesOn();
+        $this->assertEqualsCanonicalizing(self::ITS_ORDERS, $this->ordersListed(), 'no grant is stored');
+
+        foreach (app(SellerMarketScope::class)->configuredMarkets() as $market) {
+            $this->grantMarket(sellerId: self::SELLER, market: $market);
+        }
+        $this->assertEqualsCanonicalizing(self::ITS_ORDERS, $this->ordersListed(), 'every market is');
+    }
+
+    /** As the platform ships: a stored grant is not even asked for. */
+    public function test_nothing_is_asked_of_the_database_while_grants_are_not_read(): void
+    {
+        $this->grantMarket(sellerId: self::SELLER, market: 'SA');
+        $asked = [];
+        DB::listen(static function ($query) use (&$asked): void {
+            $asked[] = $query->sql;
+        });
+
+        $this->assertEqualsCanonicalizing(self::ITS_ORDERS, $this->ordersListed());
+        $this->assertSame([], array_values(array_filter($asked, static fn (string $sql): bool => str_contains($sql, SellerMarketScope::TABLE))));
+    }
+
+    public function test_a_limited_shop_still_signs_in_there_and_an_unknown_token_is_the_controllers_to_refuse(): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->assertNotSame(self::REFUSED, $this->codesOf($this->legacySellerApi('post', 'auth/login', ['email' => 'nobody@example.test'])));
+        $this->assertNotSame(self::REFUSED, $this->codesOf($this->legacySellerApi('get', 'orders/list', token: 'a-token-of-nobody-that-is-longer-than-thirty-characters')));
+    }
+
+    /** @return list<int> */
+    private function ordersListed(): array
+    {
         $answer = $this->legacySellerApi('get', 'orders/list');
+        $this->assertSame(200, $answer->status());
 
-        $this->assertSame(200, $answer->status(), 'the legacy order list did not answer, so nothing can be read off it');
+        return array_column((array) $answer->json(), 'id');
+    }
 
-        $listed = array_column((array) $answer->json(), 'id');
+    /** @return list<string> the routes behind the door that answered this shop anything but the refusal, or wrote */
+    private function routesThatDoNotRefuse(): array
+    {
+        $wrote = 0;
+        DB::listen(static function ($query) use (&$wrote): void {
+            $wrote += preg_match('/^\s*(insert|update|delete|replace)\b/i', $query->sql);
+        });
+        $answered = [];
+        $asked = 0;
 
-        $this->assertContains(102, $listed, 'the legacy API withheld the Emirates order; re-read this file against the application');
-        $this->assertContains(self::ORDER_OUTSIDE, $listed, 'the legacy API withheld the Kuwaiti order; re-read this file');
-        $this->assertGreaterThan(
-            1,
-            count($this->marketsOf($listed)),
-            'the legacy order list answered one market only. If something now narrows it, find out WHAT: it may be the gate, or it may '
-            . 'be an unrelated filter that would not survive a configuration change.',
-        );
+        foreach ($this->routesUnder(self::LEGACY) as $route) {
+            if ($this->isBeforeTheDoor($route)) {
+                continue;
+            }
+
+            $asked++;
+            $uri = substr((string) preg_replace('/\{[^}]+\}/', '1', $route->uri()), strlen(self::LEGACY) + 1);
+            $answer = $this->legacySellerApi($route->methods()[0], $uri, ['id' => 101, 'order_id' => 101]);
+
+            if ($answer->status() !== 403 || array_keys((array) $answer->json()) !== ['errors'] || $this->codesOf($answer) !== self::REFUSED) {
+                $answered[] = $this->nameOf($route) . ' answered ' . $answer->status();
+            }
+        }
+
+        $this->assertSame(self::LEGACY_ROUTES - self::OPEN_ROUTES, $asked);
+        $this->assertSame(0, $wrote, 'a refused request wrote');
+
+        return $answered;
+    }
+
+    /** @return list<string> */
+    private function codesOf(TestResponse $answer): array
+    {
+        return array_column((array) $answer->json('errors'), 'code');
     }
 
     /**
-     * Why declaring the gate on these routes would not be the fix, stated as a fact about the handlers rather than as an argument: the
+     * Why a limited shop is refused here rather than narrowed, stated as a fact about the handlers rather than as an argument: the
      * whole legacy surface is market-blind. Eleven files, and not one of them so much as names a market in any spelling the current lane
      * uses -- so there is nothing for a bound market to narrow even once one is bound.
      */
@@ -348,29 +426,19 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
         );
     }
 
-    public function test_the_legacy_api_lets_the_same_token_mark_an_ungranted_markets_order_paid(): void
+    /** The write the old API was the sharpest hole for: the same token, the same order, both versions. */
+    public function test_neither_version_marks_an_ungranted_markets_order_paid(): void
     {
         $this->grantSaudiAlone();
         DB::table('orders')->where('id', self::ORDER_OUTSIDE)->update(['order_status' => self::DELIVERED_SO_THE_WRITE_IS_OTHERWISE_ALLOWED]);
-        $paymentStatusBefore = DB::table('orders')->where('id', self::ORDER_OUTSIDE)->value('payment_status');
-
         $write = ['order_id' => self::ORDER_OUTSIDE, 'id' => self::ORDER_OUTSIDE, 'payment_status' => 'paid'];
 
-        $refusedByTheCurrentApi = $this->sellerApi('post', 'orders/update-payment-status', $write);
-        $afterTheCurrentApi = DB::table('orders')->where('id', self::ORDER_OUTSIDE)->value('payment_status');
+        $this->assertSame(404, $this->sellerApi('post', 'orders/update-payment-status', $write)->status());
+        $this->assertSame(403, $this->legacySellerApi('post', 'orders/update-payment-status', $write)->status());
+        $this->assertSame('unpaid', DB::table('orders')->where('id', self::ORDER_OUTSIDE)->value('payment_status'));
 
+        DB::table(SellerMarketScope::TABLE)->delete();
         $this->legacySellerApi('post', 'orders/update-payment-status', $write);
-        $afterTheLegacyApi = DB::table('orders')->where('id', self::ORDER_OUTSIDE)->value('payment_status');
-
-        $this->assertSame('unpaid', $paymentStatusBefore, 'the order must start unpaid for this to be a reading of who moved it');
-        $this->assertSame(404, $refusedByTheCurrentApi->status(), 'the current seller API refuses a money write on an ungranted market');
-        $this->assertSame($paymentStatusBefore, $afterTheCurrentApi, 'and leaves the money status of that order exactly as it was');
-
-        $this->assertSame(
-            'paid',
-            $afterTheLegacyApi,
-            'the legacy API no longer marks an ungranted market\'s order paid. If that is a fix, this file should say so instead of '
-            . 'recording the exposure -- read what changed and rewrite it.',
-        );
+        $this->assertSame('paid', DB::table('orders')->where('id', self::ORDER_OUTSIDE)->value('payment_status'), 'nothing but the grant stood in its way');
     }
 }

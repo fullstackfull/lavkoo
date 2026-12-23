@@ -8,6 +8,7 @@ use App\Models\SellerAutomationAction;
 use App\Models\SellerAutomationRule;
 use App\Models\SellerAutomationRun;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\SellerAutomation\AutomationEngine;
 use App\Services\SellerAutomation\AutomationRegistry;
@@ -29,6 +30,7 @@ class SellerAutomationController extends Controller
         private readonly AutomationRegistry $registry,
         private readonly AutomationEngine $engine,
         private readonly SellerAutomationRuleService $rules,
+        private readonly SellerMarketScope $markets,
     ) {
     }
 
@@ -141,6 +143,10 @@ class SellerAutomationController extends Controller
             return $this->notFound();
         }
 
+        if (!$this->engine->mayBeChanged($rule)) {
+            return $this->reachesOtherMarkets();
+        }
+
         try {
             $this->rules->update($rule, $request->all(), $this->principal($request));
         } catch (ValidationException $exception) {
@@ -166,6 +172,10 @@ class SellerAutomationController extends Controller
 
         if (!$rule) {
             return $this->notFound();
+        }
+
+        if (!$this->engine->mayBeChanged($rule)) {
+            return $this->reachesOtherMarkets();
         }
 
         $result = $this->rules->setStatus($rule, (string) $request->get('status'), $this->principal($request));
@@ -194,6 +204,10 @@ class SellerAutomationController extends Controller
 
         if (!$rule) {
             return $this->notFound();
+        }
+
+        if (!$this->engine->mayBeChanged($rule)) {
+            return $this->reachesOtherMarkets();
         }
 
         $this->rules->delete($rule, $this->principal($request));
@@ -268,7 +282,9 @@ class SellerAutomationController extends Controller
     )]
     public function activity(Request $request): JsonResponse
     {
+        $productIds = $this->markets->productIdsInTheGrant(sellerId: $request->seller->id);
         $actions = SellerAutomationAction::where('seller_id', $request->seller->id)
+            ->when($productIds !== null, fn ($query) => $query->where('subject_type', SellerAutomationAction::SUBJECT_PRODUCT)->whereIn('subject_id', $productIds))
             ->when($request->filled('rule_id'), fn ($query) => $query->where('rule_id', (int) $request->get('rule_id')))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->get('status')))
             ->orderByDesc('id')
@@ -377,6 +393,14 @@ class SellerAutomationController extends Controller
         return response()->json(['errors' => [
             ['code' => 'rule', 'message' => translate('automation_rule_not_found')],
         ]], 404);
+    }
+
+    /** Readable, and not theirs to change: it works in markets of the shop this request does not hold. */
+    private function reachesOtherMarkets(): JsonResponse
+    {
+        return response()->json(['errors' => [
+            ['code' => 'market_scope', 'message' => translate('this_rule_works_in_markets_your_account_does_not')],
+        ]], 403);
     }
 
     private function validationFailed(ValidationException $exception): JsonResponse

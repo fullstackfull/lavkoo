@@ -8,6 +8,7 @@ use App\Models\CategoryShippingCost;
 use App\Models\ShippingType;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\Convert;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +19,10 @@ use Illuminate\Support\Facades\Validator;
 class shippingController extends Controller
 {
     use SellerOwnedRecords;
+
+    public function __construct(private readonly SellerMarketScope $markets)
+    {
+    }
 
     public function get_shipping_type(Request $request):JsonResponse
     {
@@ -74,7 +79,7 @@ class shippingController extends Controller
                 }
             }
         }
-        $allCategoryShippingCost = CategoryShippingCost::with('category')
+        $allCategoryShippingCost = $this->markets->narrowRowsOfAMarketOrTheDefault(CategoryShippingCost::with('category'))
             ->where('seller_id', $seller['id'])
             ->whereHas('category')
             ->get();
@@ -103,7 +108,8 @@ class shippingController extends Controller
             return response()->json(['message' => translate('no_exchange_rate_is_recorded_for_this_store')], 403);
         }
         if (isset($request->ids)) {
-            $categoryShippingCosts = CategoryShippingCost::where('seller_id', $request->seller['id'])->whereIn('id', $request->ids)->get()->keyBy('id');
+            $categoryShippingCosts = $this->markets->narrowRowsOfAMarketOrTheDefault(CategoryShippingCost::where('seller_id', $request->seller['id']))
+                ->whereIn('id', $request->ids)->get()->keyBy('id');
             if ($categoryShippingCosts->count() < count(array_unique($request->ids))) {
                 return $this->recordNotFound(code: 'category_shipping_cost', message: 'category_shipping_cost_not_found');
             }

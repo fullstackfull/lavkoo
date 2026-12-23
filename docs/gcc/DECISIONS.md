@@ -2994,3 +2994,50 @@ who is new to the platform and not to it. Leaving it as it was: a request made b
 **What stays open.** First-order coupons that shops already hold are read, redeemed, switched and deleted as before.
 
 **Proof.** `EveryCouponWriterJudgesItsFiguresTest`, `AFirstOrderCouponIsEveryonesOnEverySurfaceTest`.
+
+### A seller's markets hold at every door: the old API, keys, rules, endpoints and acts on the whole shop (`k:206`, `k:207`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It carries out GCC-14 for sellers and answers item 4 of the register's open list for the old API.
+
+**What is decided.** Where sellers' markets are read (`gcc.seller.market_scopes`):
+
+- `api/v2/seller` is closed to a shop that is limited to some markets. Its handlers know no market. Signing in and registering stay open.
+- One thing for the whole shop, such as its name, a holiday, the price floor, an endpoint or a withdrawal from the one wallet, is for whoever holds every
+  market the shop does. The owner of a shop with one market holds them all.
+- A key works in the markets of whoever issued it, as they stand on the day it is used. A rule works in those of its author, whoever's clock runs it.
+- A shop's endpoint is told nothing of a market the shop is not granted.
+- A request that names two markets, one in its header and one in its field, is asked about both.
+
+**Refused, and why.** Narrowing each of the 58 old routes: no app we ship calls them, and each is a second place to forget. Deleting them: whether something still
+calls them is a question for a server's log. Putting whole-shop acts behind the gate for every market of the PLATFORM: the owner of a shop in one country could
+not close for a holiday. A key with markets of its own: two answers to one question.
+
+**What changes.** As the setting ships, nothing. On, only a shop or a person who has been given some markets and not all of them is refused anything.
+
+**How to reverse it.** `GCC_SELLER_MARKET_SCOPES=false`. While `gcc.seller.off_is_one_market` is on, a stored grant still limits the old API: turning a switch
+off opens no market.
+
+**What stays open.** It is switched off. Couriers, their contacts and their withdrawals, the chat and brand claims name no market and stay the shop's. Some
+reads over the whole shop are still answered to a limited person; `K-09-SELLER-MARKET-SCOPES.md` section 8 lists what is known.
+
+**Proof.** `EveryRouteOfTheSellerApiAsksWhoseMarketTest`, `WritesFoundByTheShopAloneTest`, `TheLegacySellerApiIsOutsideTheMarketGateTest`.
+
+### The markets of a seller are given and taken back by two commands on the server (`k:206`, `k:208`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Until now a grant was a row typed into the database.
+
+**What is decided.** `gcc:seller-market:assign` and `gcc:seller-market:revoke` write the markets of a shop, or of one of its staff with the role they hold in each.
+Both only report until `--write`, ask for an administrator and a reason, and leave one line in the audit trail in the same transaction. A person is given only
+markets the shop has. Taking back the last market would leave the shop unlimited, so only `--all` does it, and the line says that it widens.
+
+**Refused, and why.** A screen in the panel: it would be a way to widen a seller's reach from a stolen session, and the platform's own staff are given their
+countries by command for the same reason. A screen for the shop's owner: what a shop may sell in is not the shop's to decide.
+
+**What changes.** Nothing until somebody runs one.
+
+**How to reverse it.** Run the other command. The trail keeps both lines.
+
+**What stays open.** Give the shops their markets before the setting is switched on: a shop with none is unlimited.
+
+**Proof.** `TheMarketsOfASellerAreGivenOnTheServerTest`, from the command to what the seller API then answers, one person with a role in each of two markets
+included.

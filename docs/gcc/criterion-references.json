@@ -70,6 +70,9 @@
             "i:660": "The cart and checkout screens show the notice and disable Pr",
             "i:683": "Every change made through the panel is permission-gated and ",
             "j:426": "Points are earned in the storefront the order was placed in,",
+            "k:206": "A seller or staff token carries the markets and entities it ",
+            "k:207": "Choosing a market in the app never grants access: X-Storefro",
+            "k:208": "A staff member can hold different permissions in different m",
             "k:318": "The shipped version clears the live published minimum, so lo",
             "k:391": "Staff devices have their own push tokens, or the owner accep",
             "k:451": "Those actions are scoped by MARKET as well as by owner (**EV",
@@ -146,6 +149,9 @@
             "i:261": "A seller or vendor edits, switches and views only their own ",
             "i:332": "Limits and first order are counted per store, as the owner d",
             "i:357": "Each selected market has its own coupon amounts, currency, l",
+            "k:206": "A seller or staff token carries the markets and entities it ",
+            "k:207": "Choosing a market in the app never grants access: X-Storefro",
+            "k:208": "A staff member can hold different permissions in different m",
             "k:391": "Staff devices have their own push tokens, or the owner accep",
             "k:451": "Those actions are scoped by MARKET as well as by owner (**EV",
             "m:686": "Regions, cities and a provider city mapping exist for the fi",
@@ -157,7 +163,8 @@
             "g:255": "An employee is scoped by legal entity as well as by country "
         },
         "docs/gcc/K-09-SELLER-MARKET-SCOPES.md": {
-            "d:146": "KWD, BHD and OMR amounts keep three decimals through order, "
+            "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
+            "k:206": "A seller or staff token carries the markets and entities it "
         },
         "docs/gcc/MISSING_CLASSIFICATION.md": {
             "a:302": "Fulfillment and Delivery Syria webhooks, the POS and the mar"
@@ -543,6 +550,7 @@
         },
         "docs/gcc/tracker/axis-k-flutter-seller-app.md": {
             "g:254": "The same employee holds module permissions per country (role",
+            "k:206": "A seller or staff token carries the markets and entities it ",
             "k:391": "Staff devices have their own push tokens, or the owner accep",
             "k:413": "Shop banner and logo rules in registration and shop update d",
             "k:451": "Those actions are scoped by MARKET as well as by owner (**EV",

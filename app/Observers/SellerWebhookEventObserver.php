@@ -8,6 +8,8 @@ use App\Models\RefundRequest;
 use App\Models\VendorPayoutRequest;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerWebhookDispatcher;
+use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontCatalog;
 
 /**
  * Where a seller's webhooks are actually raised from.
@@ -36,22 +38,22 @@ class SellerWebhookEventObserver
                 'order_status' => $model->order_status,
                 'payment_status' => $model->payment_status,
                 'order_amount' => (float) $model->order_amount,
-            ]);
+            ], market: $this->marketOfOrder($model));
 
             return;
         }
 
         if ($model instanceof RefundRequest) {
-            $sellerId = $this->sellerBehindRefund($model);
+            $order = $this->orderBehindRefund($model);
 
-            if ($sellerId !== null) {
-                $this->dispatcher->dispatch($sellerId, 'order.refund_requested', [
+            if ($order !== null) {
+                $this->dispatcher->dispatch($order->seller_id, 'order.refund_requested', [
                     'refund_request_id' => $model->id,
                     'order_id' => $model->order_id,
                     'order_details_id' => $model->order_details_id,
                     'amount' => (float) $model->amount,
                     'status' => $model->status,
-                ]);
+                ], market: $this->marketOfOrder($order));
             }
         }
     }
@@ -64,7 +66,7 @@ class SellerWebhookEventObserver
                     'order_id' => $model->id,
                     'order_status' => $model->order_status,
                     'previous_status' => $model->getOriginal('order_status'),
-                ]);
+                ], market: $this->marketOfOrder($model));
             }
 
             return;
@@ -117,7 +119,7 @@ class SellerWebhookEventObserver
                 'current_stock' => $after,
                 'previous_stock' => $before,
                 'threshold' => $threshold,
-            ]);
+            ], market: (string) $product->getAttribute(StorefrontCatalog::COLUMN));
         }
     }
 
@@ -127,10 +129,15 @@ class SellerWebhookEventObserver
         return $order->seller_is === 'seller' && $order->seller_id !== null;
     }
 
-    private function sellerBehindRefund(RefundRequest $refund): int|string|null
+    private function orderBehindRefund(RefundRequest $refund): ?Order
     {
         $order = Order::find($refund->order_id);
 
-        return $order && $this->belongsToSeller($order) ? $order->seller_id : null;
+        return $order && $this->belongsToSeller($order) ? $order : null;
+    }
+
+    private function marketOfOrder(Order $order): string
+    {
+        return (string) $order->getAttribute(OrderStorefrontSnapshot::COLUMN);
     }
 }
