@@ -4,6 +4,7 @@ namespace Tests\Support\Concurrency;
 
 use App\Models\PaymentRequest;
 use App\Models\User;
+use App\Services\Payments\OneOrderPerPayment;
 use App\Services\Refund\GivenBack;
 use App\Services\Refund\WhatAnOrderGaveBack;
 use App\Services\Storefront\RefundPayout;
@@ -43,6 +44,24 @@ final class PaidSettlementOperations
             'requestObj' => request(), 'address_id' => $args['address'], 'enforce_address_rules' => false,
             'stock_policy' => 'allow_oversell',
         ]);
+    }
+
+    /**
+     * The claim alone, with the order written late: long enough for the other delivery to be waiting for the payment's row when it is.
+     *
+     * @param array{reference: string, payment: string} $args
+     */
+    public static function claimAndWriteLate(array $args): bool
+    {
+        return DB::transaction(static function () use ($args): bool {
+            $mayBuild = app(OneOrderPerPayment::class)->mayBuild(paymentId: $args['payment'], transactionRef: $args['reference'], paymentStatus: 'paid');
+            if ($mayBuild) {
+                usleep(self::HOLD_MICROSECONDS);
+                DB::table('orders')->insert(['id' => getmypid(), 'transaction_ref' => $args['reference']]);
+            }
+
+            return $mayBuild;
+        });
     }
 
     /**
