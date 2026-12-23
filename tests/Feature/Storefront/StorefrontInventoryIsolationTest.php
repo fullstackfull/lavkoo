@@ -3,10 +3,12 @@
 namespace Tests\Feature\Storefront;
 
 use App\Enums\Fulfillment\ProviderCode;
+use App\Models\InventoryLocation;
 use App\Models\InventoryReservation;
 use App\Models\SalesChannelAccount;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Fulfillment\InventorySyncService;
+use App\Services\SalesChannels\Inventory\InventoryLocationService;
 use App\Services\SalesChannels\Inventory\PoolNet;
 use App\Services\SalesChannels\Sync\ProductMatcher;
 use App\Services\SalesChannels\Support\ChannelOperations;
@@ -50,6 +52,8 @@ class StorefrontInventoryIsolationTest extends TestCase
 
     private SalesChannelAccount $account;
 
+    private SalesChannelAccount $kuwaitiAccount;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -72,8 +76,9 @@ class StorefrontInventoryIsolationTest extends TestCase
         $this->twoCopiesOfOneProduct();
 
         $this->account = $this->trendyolAccount();
+        $this->kuwaitiAccount = $this->accountThatSellsInKuwait();
         $this->providerFigure(self::SAUDI, 20, now()->subHour());
-        $this->providerFigure(self::KUWAITI, 20, now()->subHour());
+        $this->providerFigure(self::KUWAITI, 20, now()->subHour(), provider: ProviderCode::M5azn->value);
     }
 
     private function runProductCountryMigration(): void
@@ -84,7 +89,7 @@ class StorefrontInventoryIsolationTest extends TestCase
     private function twoCopiesOfOneProduct(): void
     {
         $this->storeProduct(self::SAUDI);
-        $this->storeProduct(self::KUWAITI);
+        $this->storeProduct(self::KUWAITI, provider: ProviderCode::M5azn->value);
 
         foreach ([self::SAUDI => 'SA', self::KUWAITI => 'KW'] as $id => $country) {
             DB::table('products')->where('id', $id)->update([
@@ -103,17 +108,38 @@ class StorefrontInventoryIsolationTest extends TestCase
     /** The figures the warehouse reports for both copies, applied the way the scheduled `fulfillment:sync --only=inventory` applies them. */
     private function providerSync(int $saudiUnits = 20, int $kuwaitiUnits = 20): void
     {
-        app(InventorySyncService::class)->applyToAssignedProducts(
-            ProviderCode::TorodPoint,
-            ['ext-' . self::SAUDI => $saudiUnits, 'ext-' . self::KUWAITI => $kuwaitiUnits],
-            now(),
-        );
+        foreach ([[ProviderCode::TorodPoint, self::SAUDI, $saudiUnits], [ProviderCode::M5azn, self::KUWAITI, $kuwaitiUnits]] as [$carrier, $productId, $units]) {
+            app(InventorySyncService::class)->applyToAssignedProducts($carrier, ['ext-' . $productId => $units], now());
+        }
     }
 
     private function channelOrderFor(int $productId, int $units, string $listingKey, string $orderId): void
     {
-        $this->stockListing($this->account, $productId, $this->torodLocation(), $listingKey);
-        $this->ingestOrder($this->account, $orderId, $listingKey, $units);
+        $account = $productId === self::KUWAITI ? $this->kuwaitiAccount : $this->account;
+
+        $this->stockListing($account, $productId, $this->shelfOf($productId), $listingKey);
+        $this->ingestOrder($account, $orderId, $listingKey, $units);
+    }
+
+    /** The Saudi copy is held by the one carrier and the Kuwaiti copy by the other, whose warehouse is in Kuwait: a shelf is in one country. */
+    private function shelfOf(int $productId): InventoryLocation
+    {
+        $location = app(InventoryLocationService::class)->ensureDefaults()[$productId === self::KUWAITI ? 1 : 0];
+
+        if ($productId === self::KUWAITI) {
+            $location->forceFill(['storefront_country' => 'KW'])->save();
+        }
+
+        return $location;
+    }
+
+    /** Each country sells through an account of its own: an account of one country holds no units of another's (m:758). */
+    private function accountThatSellsInKuwait(): SalesChannelAccount
+    {
+        $account = $this->trendyolAccount(sellerId: '7654321');
+        $account->forceFill(['settings' => array_merge($account->settings, ['storefront_code' => 'KW', 'storefront_country' => 'KW'])])->save();
+
+        return $account->refresh();
     }
 
     public function test_a_channel_order_against_one_countrys_copy_leaves_the_other_countrys_stock_alone(): void
@@ -129,6 +155,7 @@ class StorefrontInventoryIsolationTest extends TestCase
     public function test_a_store_order_in_one_country_does_not_come_off_the_other_countrys_stock(): void
     {
         $this->storeOrder(1, self::KUWAITI, 3);
+        DB::table('provider_fulfillment_items')->where('order_id', 1)->update(['provider' => ProviderCode::M5azn->value]);
 
         $this->providerSync();
 
@@ -143,8 +170,8 @@ class StorefrontInventoryIsolationTest extends TestCase
 
         $this->providerSync();
 
-        $this->assertSame(18, app(PoolNet::class)->for($this->torodLocation(), self::KUWAITI)->net(), 'the Kuwaiti pool answers the Kuwaiti promises');
-        $this->assertSame(15, app(PoolNet::class)->for($this->torodLocation(), self::SAUDI)->net(), 'and the Saudi pool its own');
+        $this->assertSame(18, app(PoolNet::class)->for($this->shelfOf(self::KUWAITI), self::KUWAITI)->net(), 'the Kuwaiti pool answers the Kuwaiti promises');
+        $this->assertSame(15, app(PoolNet::class)->for($this->shelfOf(self::SAUDI), self::SAUDI)->net(), 'and the Saudi pool its own');
     }
 
     public function test_a_reservation_belongs_to_the_product_of_its_own_market(): void
