@@ -4,7 +4,6 @@ namespace App\Services\Payments;
 
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * One paid payment builds one order, even when two deliveries of its callback are being handled at the same instant (D1-328).
@@ -56,10 +55,15 @@ final class OneOrderPerPayment
         return !PaymentSettlementScope::hasOrderFor(transactionId: $reference);
     }
 
-    /** Takes the lock on the payment's own row, where there is one to take. A payment this platform cannot lock keeps today's behaviour. */
+    /**
+     * Takes the lock on the payment's own row, where there is one to take. A payment this platform cannot lock keeps today's behaviour.
+     *
+     * Nothing is read before it, a question about the schema included: MySQL 8 answers one from InnoDB, and that read fixes what the transaction sees.
+     * The delivery that waited here then looked for the order as of before the wait, did not find it, and built a second one.
+     */
     private function lockThePaymentRow(mixed $paymentId): void
     {
-        if (!is_scalar($paymentId) || (string) $paymentId === '' || !Schema::hasTable('payment_requests')) {
+        if (!is_scalar($paymentId) || (string) $paymentId === '') {
             return;
         }
 
