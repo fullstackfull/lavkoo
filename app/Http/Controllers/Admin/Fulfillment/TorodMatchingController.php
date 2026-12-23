@@ -341,9 +341,9 @@ class TorodMatchingController extends Controller
             return response()->json([]);
         }
         $products = $codeScope->restrictToCountry(query: DB::table('products'), country: $providerCountry->of(ProviderCode::TorodPoint->value, $page->country));
+        ProductsOfAnAccount::narrow($products, $page->configOf(ProviderCode::TorodPoint));
 
-        return response()->json(ProductsOfAnAccount::narrow($products, $page->configOf(ProviderCode::TorodPoint))
-            ->where('added_by', 'admin')->where('product_type', 'physical')
+        return response()->json($products->where('added_by', 'admin')->where('product_type', 'physical')
             ->where(static fn ($query) => $query->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")->orWhere('barcode', 'like', "%{$term}%"))
             ->limit(20)->get(['id', 'name', 'code', 'barcode', 'fulfillment_provider']));
     }
