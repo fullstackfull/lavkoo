@@ -179,7 +179,7 @@ final class OrderStorefrontSnapshot
         $stamped = 0;
 
         foreach ($tables as $table) {
-            $stamped += self::moneyRowsIn(table: $table)->where('order_id', $orderId)->whereNull(self::CURRENCY)->update([
+            $stamped += DB::table($table)->where(self::ROWS_THAT_HOLD_MONEY[$table] ?? [])->where('order_id', $orderId)->whereNull(self::CURRENCY)->update([
                 self::CURRENCY => $code,
                 self::RATE => $order->{self::RATE},
             ]);
