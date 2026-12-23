@@ -32,6 +32,7 @@ final class Operations
             'wallet.customer_trait' => WalletOperations::writeThroughCustomerTrait($args),
             'loyalty.repository' => LoyaltyOperations::creditThroughRepository($args),
             'loyalty.customer_manager' => LoyaltyOperations::creditThroughCustomerManager($args),
+            'loyalty.delivery' => LoyaltyOperations::creditADelivery($args),
             'loyalty.convert' => LoyaltyOperations::convertToWallet($args),
             'wallet.pay_edit_due' => WalletOperations::payEditOrderDue($args),
             'invoice.allocate' => InvoiceNumberOperations::allocate($args),

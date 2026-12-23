@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-67 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+71 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,10 +18,10 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 56 |
+| a CI run reading a test already written | 60 |
 | the source of an add-on this repository does not hold | 2 |
 | production data, or a schema only the deployed install has | 22 |
-| a decision that is the owner's | 46 |
+| a decision that is the owner's | 42 |
 | a human reviewer (legal, accounting, translation) | 10 |
 | a device, an app store or a signed build | 5 |
 | a staging or pilot environment | 5 |
@@ -39,7 +39,7 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **128** criterion ids. **96** name a criterion that is still open, **21** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **129** criterion ids. **97** name a criterion that is still open, **21** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:383` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 56
+## a CI run reading a test already written — 60
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
@@ -85,6 +85,10 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:257` — The admin and vendor POS charge the server-computed sale total in whole cents
 - `axis-e-wallets-loyalty-and-financial-records.md:305` — A repeated auction commission callback credits the platform once
 - `axis-e-wallets-loyalty-and-financial-records.md:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refunds and a non-POS cancel does not, and ...
+- `axis-e-wallets-loyalty-and-financial-records.md:350` — REST and web conversions credit the same wallet amount for the same points under multi_currency
+- `axis-e-wallets-loyalty-and-financial-records.md:351` — A refund cannot take points below zero
+- `axis-e-wallets-loyalty-and-financial-records.md:352` — Admin, vendor, seller API and delivery-man deliveries earn points under one rule
+- `axis-e-wallets-loyalty-and-financial-records.md:353` — Delivery credits the points recorded per line and a refund debits the recorded points of that line
 - `axis-e-wallets-loyalty-and-financial-records.md:395` — Admin, vendor and seller-app POS debit the same cent amount as checkout
 - `axis-e-wallets-loyalty-and-financial-records.md:415` — A ledger chain and a settlement are keyed by seller, legal entity and currency
 - `axis-f-themes-and-brand.md:71` — Web and app can be published separately for one storefront
@@ -151,7 +155,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 46
+## a decision that is the owner's — 42
 
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
 - `axis-a-six-country-base-and-customer-identity.md:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storefront and carry an unsubscribe link
@@ -161,10 +165,6 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment
 - `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
 - `axis-d-orders-checkout-and-payments.md:811` — No payment path falls back to USD or to the first active currency
-- `axis-e-wallets-loyalty-and-financial-records.md:350` — REST and web conversions credit the same wallet amount for the same points under multi_currency
-- `axis-e-wallets-loyalty-and-financial-records.md:351` — A refund cannot take points below zero (refuse, clamp or allow and report: owner choice)
-- `axis-e-wallets-loyalty-and-financial-records.md:352` — Admin, vendor, seller API and delivery-man deliveries earn points under one rule
-- `axis-e-wallets-loyalty-and-financial-records.md:353` — Delivery credits the points recorded per line and a refund debits the recorded points of that line
 - `axis-e-wallets-loyalty-and-financial-records.md:396` — The four wallet writers apply one conversion, with no double conversion
 - `axis-e-wallets-loyalty-and-financial-records.md:397` — Points-to-wallet, refund and referral credits are computed with the same helper
 - `axis-h-shipping-and-integrations.md:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payment -- the DUTY half is done and proven ...

@@ -43,11 +43,13 @@ final class CustomerPointsWriter
     /**
      * Moves points into or out of a customer's balance and records it.
      *
+     * @param int|null $pointsOfTheOrder the points an `order_place` gives where its caller has counted them ({@see \App\Services\Loyalty\PointsOfADelivery});
+     *                                   null counts them here, from the amount
      * @return bool false when the programme's own refusals apply -- nothing to move, no customer, more points than are held, or no
      *              account open in the market the row names -- and true when the movement was written, or when the loyalty programme
      *              is off for the market this belongs to and there was nothing to write.
      */
-    public static function write(int|string $customerId, string $reference, string|int|float $amount, string $transactionType, ?LedgerOrigin $origin = null): bool
+    public static function write(int|string $customerId, string $reference, string|int|float $amount, string $transactionType, ?LedgerOrigin $origin = null, ?int $pointsOfTheOrder = null): bool
     {
         // Read for the MARKET THE ORDER WAS SOLD IN (E-02, J-V2), and not off the `business_settings` row: both copies of this write
         // were reached from pages and seller endpoints whose request serves no storefront, so both earned at the platform's rate for an
@@ -62,7 +64,7 @@ final class CustomerPointsWriter
         $credit = 0;
         $debit = 0;
         if ($transactionType === 'order_place') {
-            $credit = $earning->pointsForAnOrder(amount: $amount, origin: $origin);
+            $credit = $pointsOfTheOrder ?? $earning->pointsForAnOrder(amount: $amount, origin: $origin);
         } elseif (in_array($transactionType, self::DEBITS, true)) {
             $debit = $amount;
         }

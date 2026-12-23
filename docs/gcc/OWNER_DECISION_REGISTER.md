@@ -268,7 +268,7 @@ undecided. All three sat behind financial decision 1 and the E-01 family, which 
 
 ### Reserved money rules (D18 and its family)
 
-`e:377` (who earns, across four delivery paths), `e:353` (per-line recorded points), `e:395` (the cent the three POS
+`e:352` (who earns, across the delivery paths) and `e:353` (per-line recorded points), both built on 2026-12-23 behind settings that ship off, `e:395` (the cent the three POS
 paths and checkout disagreed on: built on 2026-12-23 behind a setting), `e:397` (one arithmetic helper across three credits: built on 2026-12-22 behind a setting, financial decision 12), `d:144` (the stored unit: built
 without rewriting a stored figure), `d:614` (built; its three gateway settings ship off), `c:353` (per-account fulfilment currency),
 `j:109` (Saudi whole numbers), `j:427` (a per-market points rate), `b:363` (a fixed-amount deal has no minor-unit

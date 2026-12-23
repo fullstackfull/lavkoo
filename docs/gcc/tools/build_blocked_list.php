@@ -258,6 +258,10 @@ const UNCLASSIFIED = 'nothing of the kinds above';
  * entry has to go with it, and leaving a dead one in place is how a tool starts describing a world that is not there.
  */
 const READ_RATHER_THAN_MATCHED = [
+    'e:350' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:351' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:352' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:353' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:415' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:211' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:404' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],

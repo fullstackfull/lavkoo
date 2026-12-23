@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsLedgerWorld;
+use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\TestCase;
 
 /**
@@ -105,6 +106,7 @@ class LoyaltyLedgerAttributionTest extends TestCase
     {
         $entity = $this->registerEntity(country: 'KW');
         $this->switchMarketsOn(currency: true, entities: true);
+        LoyaltyTables::adoptTheProgrammeIn(country: 'KW', currency: 'KWD');
 
         $this->servedFrom(country: 'KW', callback: fn () => $this->writeLoyaltyRow(writer: $writer, customerId: 1, reference: '8c1f0a52-0000-4000-8000-000000000001', amount: 100.0, type: 'point_to_wallet'));
 
@@ -133,6 +135,7 @@ class LoyaltyLedgerAttributionTest extends TestCase
         $this->ledgerCustomer(id: 1, points: 1000.0);
         $this->ledgerOrder(id: 5, country: 'KW', currency: 'KWD', entityId: 3);
         $this->switchMarketsOn(currency: true, entities: true);
+        LoyaltyTables::adoptTheProgrammeIn(country: 'KW', currency: 'KWD');
 
         $this->servedFrom(country: 'KW', callback: fn () => $this->writeLoyaltyRow(writer: $writer, customerId: 1, reference: '5', amount: 100.0, type: 'order_place', origin: LedgerOrigin::order(id: 5, by: LedgerActor::Admin)));
 

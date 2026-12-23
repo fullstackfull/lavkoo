@@ -108,6 +108,17 @@ final class WhatPointsAreCountedFrom
             : null;
     }
 
+    /**
+     * The same money with nothing rounded on the way, which is what {@see LoyaltyEarning::pointsOfTheOrder()} counts from: the points are cut
+     * to whole ones once, at the end, and not the money before them.
+     */
+    public static function theOrdersExactMoney(int|string|null $orderId, float|int|string|null $beforeConversion, string $surface): ?float
+    {
+        return self::theStoreCanConvert(orderId: $orderId, beforeConversion: $beforeConversion, surface: $surface)
+            ? (float) $beforeConversion * TheStoresExchangeRate::ofOneStoredUnit()
+            : null;
+    }
+
     /** The question itself, asked once and recorded once. */
     private static function theStoreCanConvert(int|string|null $orderId, float|int|string|null $beforeConversion, string $surface): bool
     {

@@ -32,6 +32,9 @@ use Illuminate\Support\Facades\DB;
 #[Singleton]
 final class LoyaltyEarning
 {
+    /** The decimals a count of points keeps before it is cut to whole ones: 100 riyals stored as 26.666... dollars are 10 points and not 9. */
+    private const DECIMALS_OF_A_COUNT = 6;
+
     public function __construct(private readonly StorefrontCurrency $currency)
     {
     }
@@ -55,6 +58,27 @@ final class LoyaltyEarning
             origin: $origin,
             read: static fn (): int => (int) ($amount * (float) getWebConfig(name: 'loyalty_point_item_purchase_point') / 100),
         );
+    }
+
+    /**
+     * The points a whole order earns, counted ONE way whoever asks (e:352): its amount less its shipping, in its market's own money and
+     * unrounded, at that market's rate, cut to whole points once. An edit whose difference is still to be paid or given back is counted
+     * as the order it became.
+     *
+     * @return int|null null where the store holds no rate to count from, which {@see WhatPointsAreCountedFrom} writes to the log
+     */
+    public function pointsOfTheOrder(object $order, string $surface): ?int
+    {
+        $money = (float) data_get($order, 'order_amount') + (float) data_get($order, 'edit_due_amount')
+            - (float) data_get($order, 'edit_return_amount') - (float) data_get($order, 'shipping_cost');
+
+        return $this->currency->withinOrder(order: $order, callback: static function () use ($order, $money, $surface): ?int {
+            $countedFrom = WhatPointsAreCountedFrom::theOrdersExactMoney(orderId: data_get($order, 'id'), beforeConversion: $money, surface: $surface);
+
+            return $countedFrom === null
+                ? null
+                : max(0, (int) floor(round($countedFrom * (float) getWebConfig(name: 'loyalty_point_item_purchase_point') / 100, self::DECIMALS_OF_A_COUNT)));
+        });
     }
 
     /** Runs [read] with the settings of the market the origin's order was sold in, and untouched when the origin names no order. */

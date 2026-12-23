@@ -3,17 +3,13 @@
 namespace App\Http\Controllers\RestAPI\v2\seller;
 
 use App\Services\DigitalProductFileService;
-use App\Services\Loyalty\DeliveryEarnFacts;
-use App\Services\Loyalty\TheOrdersLoyaltyReward;
-use App\Services\Loyalty\WhatPointsAreCountedFrom;
+use App\Services\Loyalty\PointsOfADelivery;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\DeliveryManWalletService;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\CancellationRefund;
-use App\Services\Refund\RefundClaims;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Marketplace\CustomersASellerMayServe;
-use App\Services\Storefront\LedgerOrigin;
 use App\Enums\LedgerActor;
 use App\Events\OrderStatusEvent;
 use App\Http\Controllers\Controller;
@@ -22,7 +18,6 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\ReferralCustomer;
 use App\Traits\CommonTrait;
-use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Illuminate\Http\JsonResponse;
@@ -278,9 +273,6 @@ class OrderController extends Controller
             return response()->json(['success' => 0, 'message' => translate('Please mark as paid before delivered this order.')], 200);
         }
 
-        $wallet_status = getWebConfig(name: 'wallet_status');
-        $loyalty_point_status = getWebConfig(name: 'loyalty_point_status');
-
         // The one question every channel that writes `delivered` asks about the order's money, because the move also writes
         // `payment_status` paid and settles the books (D1-11). This channel asks for every payment to be recorded first, cash on delivery
         // included, and that is its own answer in the reader: nothing here loosens it.
@@ -347,44 +339,12 @@ class OrderController extends Controller
             );
         }
 
-        // The shared rule (E-14, LO-08). Its default answers this channel exactly as the three conditions below it used to -- delivered,
-        // paid, the wallet on and the programme on -- and claims nothing, which is how one order can earn here more than once. Two keys
-        // repair that and neither is the default: `one_rule`, which makes every channel read the admin panel's whole rule, and the
-        // smaller `a_seller_delivery_claims_its_reward_row`, which adds only the claim here and leaves every other condition alone.
-        $reward = app(TheOrdersLoyaltyReward::class);
-        $rewardRow = $reward->rowFor(orderId: $order->id);
-
-        $earns = WhenADeliveryEarnsPoints::earns(channel: WhenADeliveryEarnsPoints::SELLER_API_V2, facts: new DeliveryEarnFacts(
-            statusIsDelivered: $request->order_status == 'delivered',
-            isGuest: (bool) $order->is_guest,
-            paymentIsPaid: $order->payment_status == 'paid',
-            walletIsOn: $wallet_status == 1,
-            programmeIsOn: $loyalty_point_status == 1,
-            pointsForEachOrder: $this->pointsForEachOrder(),
-            rewardIsClaimable: $reward->isClaimable(row: $rewardRow),
-            hasSeller: $order->seller_id !== null,
-        ));
-
-        // The money the points are counted from, or nothing where the store holds no factor to convert at: see
-        // {@see \App\Services\Loyalty\WhatPointsAreCountedFrom}. The order is delivered, settled and the courier paid by the lines
-        // above, so a missing rate sets the points aside and records them rather than undoing a delivery that happened.
-        $earnedOn = WhatPointsAreCountedFrom::theOrdersMoney(
-            orderId: $order->id,
-            beforeConversion: $order->order_amount - $order->shipping_cost,
+        app(PointsOfADelivery::class)->credit(
+            channel: WhenADeliveryEarnsPoints::SELLER_API_V2,
+            order: $order,
+            isDelivered: $request->order_status == 'delivered',
             surface: 'seller_api_v2.order_detail_status',
         );
-
-        if ($earns && $earnedOn !== null) {
-            $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order->customer_id, $order->id, $earnedOn, 'order_place', origin: LedgerOrigin::order(id: $order->id));
-
-            // Behind `gcc.loyalty.a_seller_delivery_claims_its_reward_row` the reward row is CLAIMED first, and inside the transaction that
-            // pays, so one order earns once and a credit that fails gives the claim back (IDEM-08, RefundClaims). The row is known to be
-            // claimable here, because with that key on the rule above makes it a condition. With the key off nothing is claimed and no
-            // transaction is opened: the credit is made exactly as it is today.
-            WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::SELLER_API_V2)
-                ? DB::transaction(static fn (): mixed => app(RefundClaims::class)->claimRewardDelivered($rewardRow->id) ? $credit() : null)
-                : $credit();
-        }
 
         OrderManager::generateReferBonusForFirstOrder(orderId: $order['id']);
         if ($request['order_status'] == 'delivered') {
@@ -488,16 +448,5 @@ class OrderController extends Controller
                 ['code' => 'order', 'message' => translate('not_found')]
             ]
         ], 404);
-    }
-
-    /**
-     * `loyalty_point_for_each_order`, which the panels read and the seller APIs never did -- so a shop that switched it off still earned
-     * points whenever the seller app delivered. Absent, it falls back to the programme switch, exactly as the panels read it.
-     */
-    private function pointsForEachOrder(): bool
-    {
-        $forEachOrder = getWebConfig(name: 'loyalty_point_for_each_order');
-
-        return (is_null($forEachOrder) ? getWebConfig(name: 'loyalty_point_status') : $forEachOrder) == 1;
     }
 }

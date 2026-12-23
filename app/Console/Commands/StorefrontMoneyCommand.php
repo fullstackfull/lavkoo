@@ -19,9 +19,9 @@ class StorefrontMoneyCommand extends Command
         {country : the storefront, for example KW}
         {setting : minimum_order_amount, free_delivery_over_amount, or one of the loyalty settings (loyalty_point_status, loyalty_point_item_purchase_point, loyalty_point_exchange_rate, loyalty_point_minimum_point)}
         {amount? : an amount in the currency of that storefront, as its customers read it (5.000 for five dinars); a loyalty setting takes a plain number instead -- 1 or 0 for the status, a percentage for the earn rate, points per one unit of money for the exchange rate, a count of points for the minimum}
-        {--unset : remove the value, so that the storefront has no minimum (or no free delivery) again, or runs the platform\'s loyalty programme again}';
+        {--unset : remove the value, so that the storefront has no minimum (or no free delivery) again, or has no loyalty programme again (loyalty_point_status), or uses the platform\'s rate or minimum in its programme}';
 
-    protected $description = 'Gives a storefront that trades in its own currency its own money settings: its minimum order and free-delivery threshold in that currency, and its own loyalty programme (status, earn rate, exchange rate, minimum points). The platform\'s own values are typed in the platform\'s money and are never read by such a storefront, and a loyalty setting the storefront has not been given leaves the platform\'s programme in force. Works while the switches are off, and then nothing reads the value yet';
+    protected $description = 'Gives a storefront that trades in its own currency its own money settings: its minimum order and free-delivery threshold in that currency, and its own loyalty programme (status, earn rate, exchange rate, minimum points). The platform\'s own values are typed in the platform\'s money and are never read by such a storefront. A market in another country earns and converts no points until its programme is adopted here with loyalty_point_status 1; what an adopted programme is not given is the platform\'s. Works while the switches are off, and then nothing reads the value yet';
 
     public function handle(StorefrontCurrency $storefrontCurrency): int
     {
@@ -53,8 +53,9 @@ class StorefrontMoneyCommand extends Command
 
         $this->info(sprintf('%s %s: %s -> %s (%s).', $country, $setting, $before ?? 'not set', $after ?? 'not set', $currencyCode));
         $this->line(match (true) {
-            !$storefrontCurrency->isEnabled() => 'The storefront currency switches are off, so nothing reads this value yet.',
-            $this->isLoyalty($setting) && $after === null => "The storefront runs the platform's loyalty programme again for this setting.",
+            !$storefrontCurrency->isEnabled() && !($setting === 'loyalty_point_status' && $resolver->isEnabled()) => 'The storefront currency switches are off, so nothing reads this value yet.',
+            $setting === 'loyalty_point_status' && $after === null => 'The market has adopted no loyalty programme: it earns no points and converts none.',
+            $this->isLoyalty($setting) && $after === null => "The storefront's loyalty programme uses the platform's value for this setting again.",
             $this->isLoyalty($setting) => 'The storefront reads this value now: its own loyalty programme, read by the website, the API and both apps through getWebConfig.',
             default => 'The storefront reads this value now: it is the amount in its own currency, with no conversion.',
         });
@@ -72,7 +73,7 @@ class StorefrontMoneyCommand extends Command
             in_array($setting, StorefrontCurrency::AMOUNT_SETTINGS, true) && !in_array($setting, StorefrontCurrency::STOREFRONT_AMOUNTS, true) => "{$setting} is not set per storefront: the seller threshold is the Saudi sellers'.",
             !$this->isSettable($setting) => "{$setting} is not something a storefront can be given. Use " . implode(' or ', [...StorefrontCurrency::STOREFRONT_AMOUNTS, ...StorefrontCurrency::LOYALTY_SETTINGS]) . '.',
             $this->option('unset') && $amountGiven => 'Give a value or --unset, not both.',
-            !$this->option('unset') && !$amountGiven => $this->isLoyalty($setting) ? 'Give the value as a plain number, or --unset to run the platform\'s loyalty programme again.' : 'Give the amount in ' . $currencyCode . ', or --unset to remove it.',
+            !$this->option('unset') && !$amountGiven => $this->isLoyalty($setting) ? 'Give the value as a plain number, or --unset to go back to the value a storefront has when it is given none.' : 'Give the amount in ' . $currencyCode . ', or --unset to remove it.',
             $setting === 'loyalty_point_status' && $amountGiven && !in_array($this->argument('amount'), ['0', '1'], true) => 'The loyalty status is 1 (the market runs its own programme) or 0 (the market earns no points).',
             $amountGiven && !$amountValid && $this->isLoyalty($setting) => "The value must be a plain number that is not negative, with at most {$decimals} decimals.",
             $amountGiven && !$amountValid => "The amount must be a plain number that is not negative, with at most {$decimals} decimals ({$currencyCode}).",

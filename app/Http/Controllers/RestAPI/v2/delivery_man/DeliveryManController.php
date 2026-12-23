@@ -6,6 +6,8 @@ use App\Services\DeliveryManBalanceService;
 use App\Services\DeliveryManWalletService;
 use App\Enums\PagedList;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Loyalty\PointsOfADelivery;
+use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Notification\WhichCourierStatusesTellTheBuyer;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Referral\ReferralRewardService;
@@ -277,6 +279,14 @@ class DeliveryManController extends Controller
         }
 
         OrderManager::getStockUpdateOnOrderStatusChange($order, $request['status']);
+
+        app(PointsOfADelivery::class)->credit(
+            channel: WhenADeliveryEarnsPoints::DELIVERY_MAN_APP,
+            order: $order,
+            isDelivered: $request['status'] == 'delivered',
+            surface: 'delivery_man_app.update_order_status',
+        );
+
         OrderManager::generateReferBonusForFirstOrder(orderId: $order['id']);
 
         if ($request['status'] == 'delivered' && $order['seller_id'] != null) {

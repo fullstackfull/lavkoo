@@ -1796,6 +1796,16 @@ return [
         // decision and nobody else's: docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 1. An unrecognised value is read as the default.
         'point_value' => env('GCC_LOYALTY_POINT_VALUE', App\Services\Loyalty\WhatAPointIsWorth::AS_EACH_PATH_DOES_TODAY),
 
+        // Whether the points an order earns are the ones its LINES record (e:353). OFF, which is the platform of today: a line records a
+        // share that is scaled twice, the delivery counts the whole order again and credits that, and a refund takes back the line's record
+        // -- so an order of 300 and 100 at 10% gives 40 points and a refund of everything takes back 25.
+        //
+        // On, the order's points are counted once, shared over its lines in whole points by the size of their goods, and recorded when it is
+        // placed and after every edit; a delivery credits the sum of the records and a refund takes back what its line recorded. An order
+        // placed before it was switched on is counted again when it is delivered, and one that was already credited is not credited twice:
+        // {@see App\Services\Loyalty\PointsRecordedOnTheLines}.
+        'points_are_recorded_on_the_lines' => filter_var(env('GCC_LOYALTY_POINTS_ON_THE_LINES', false), FILTER_VALIDATE_BOOLEAN),
+
         // What happens when a refund takes back more points than the customer still holds (E-14). Today the balance goes
         // NEGATIVE: both writers check a `point_to_wallet` debit against the balance and neither checks a `refund_order`
         // debit at all, so a customer holding 10 points whose order is refunded for 30 ends on -20 and the next order they
@@ -1807,17 +1817,19 @@ return [
         //
         // It decides what a customer owes for points they have already spent, so it is the owner's and nobody else's:
         // docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 5. An unrecognised value is read as the default.
-        // Whether a delivery earns points under ONE rule on every channel (E-14, finding LO-08). Five places decide it today and all five
-        // decide it differently -- the table is in `App\Services\Loyalty\WhenADeliveryEarnsPoints`, measured condition by condition.
+        // Whether a delivery earns points under ONE rule on every channel (E-14, finding LO-08). Six places deliver an order; five of them
+        // decide it differently and the courier's app earns nothing at all -- the table is in
+        // `App\Services\Loyalty\WhenADeliveryEarnsPoints`, measured condition by condition.
         // The costly disagreement is that the three seller-API sites claim no reward row, so one order can earn more than once, while the
         // panels take the row first (IDEM-08) and so credit once.
         //
         //   'as_each_channel_does_today'  the default: each channel's own conditions, unchanged, to the condition
-        //   'one_rule'                    the admin panel's reading on every channel, and every channel claims the reward row
+        //   'one_rule'                    the admin panel's reading on every channel, the courier's app with them; every channel claims the
+        //                                 reward row and credits the same number, counted from the order's exact money (e:352)
         //
         // The one rule deliberately does not require the wallet to be on (points are not wallet money) and does not require the payment to
-        // be paid (four of the five do not), so it is more permissive than four channels in the first respect and than seller API v2 in the
-        // second. Both change what a customer is credited, so the reading is the owner's: docs/gcc/OPEN-FINANCIAL-DECISIONS.md. An
+        // be paid (four of the first five do not), so it is more permissive than four channels in the first respect and than seller API v2 in
+        // the second. Both change what a customer is credited, so the reading is the owner's: docs/gcc/OPEN-FINANCIAL-DECISIONS.md. An
         // unrecognised value is read as the default.
         'when_a_delivery_earns_points' => env(
             'GCC_WHEN_A_DELIVERY_EARNS_POINTS',

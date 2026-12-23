@@ -12,6 +12,8 @@ use App\Models\WalletTransaction;
 use App\Services\Customer\WalletPosting;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\CustomerPointsWriter;
+use App\Services\Loyalty\PointsRecordedOnTheLines;
+use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Referral\ReferralDiscount;
 use App\Services\Storefront\LedgerOrigin;
@@ -118,12 +120,19 @@ class CustomerManager
      * when the loyalty programme is off: a gate with nothing to say lets the request through, and the points half of the refund is
      * judged downstream by {@see \App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero}, which allows the debit in full today
      * whatever the balance.
+     *
+     * With {@see PointsRecordedOnTheLines} in force nothing is counted again: the answer is what the line's refund takes back.
      */
     public static function countLoyaltyPointForAmount($id): int
     {
         $orderDetails = OrderDetail::find($id);
         $loyaltyPointStatus = getWebConfig(name: 'loyalty_point_status');
         $loyaltyPoint = 0;
+        if ($loyaltyPointStatus == 1 && PointsRecordedOnTheLines::areInForce()) {
+            $reward = app(TheOrdersLoyaltyReward::class);
+
+            return (int) $reward->pointsOfTheLine($reward->rowForOrderLine($id));
+        }
         if ($loyaltyPointStatus == 1) {
             $loyaltyPointItemPurchasePoint = getWebConfig(name: 'loyalty_point_item_purchase_point');
             $subtotal = ($orderDetails->price * $orderDetails->qty) - $orderDetails->discount + $orderDetails->tax;

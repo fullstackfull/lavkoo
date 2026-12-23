@@ -17,6 +17,7 @@ use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsStorefrontCouponWorld;
 use Tests\Support\BuildsTheSettlementTables;
 use Tests\Support\FollowsASaleThroughTheSellersAccounts;
+use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\Wallet\WalletTables;
 
 /**
@@ -137,6 +138,7 @@ class EveryRowOfAnOrdersMoneyNamesTheCurrencyItWasSoldInTest extends ApiAddressT
         foreach (['loyalty_point_status' => '1', 'loyalty_point_for_each_order' => '1', 'loyalty_point_item_purchase_point' => '5'] as $setting => $value) {
             $this->setSetting(type: $setting, value: $value);
         }
+        LoyaltyTables::adoptTheProgrammeIn(country: 'KW', currency: 'KWD');
         $rewards = static fn (object $order): array => DB::table('order_details_rewards')
             ->where('order_id', $order->id)->orderBy('reward_type')->pluck('currency_code', 'reward_type')->all();
 

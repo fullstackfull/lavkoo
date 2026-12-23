@@ -15,11 +15,11 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**52 criteria hang off a decision: 46 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 29 questions, and every one of those is in the register today.**
+**48 criteria hang off a decision: 42 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 28 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
-| 0 | E-01: which balance is the authority, the customer row or the per-market account | 2 |
+| 0 | E-01: which balance is the authority, the customer row or the per-market account | 1 |
 | 0 | The restricted security annex, and an outcome per P0 | 2 |
 | 0 | Branch protection on `main` in all three repositories | 3 |
 | 0 | The seller app's live `seller_app_version_control` value | 1 |
@@ -30,10 +30,10 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Financial decision 2: which currency a courier is paid in for a non-Saudi order | 0 |
 | 1 | Financial decision 3: whether an admin-cancelled wallet-paid order refunds itself | 0 |
 | 1 | Financial decision 4: what a payment a gateway took is worth in the stored unit (E-V1) | 0 |
-| 1 | Financial decision 5: what happens when a refund takes back more points than are held | 1 |
+| 1 | Financial decision 5: what happens when a refund takes back more points than are held | 0 |
 | 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 0 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
-| 1 | The reserved money rules of D18 and its family | 6 |
+| 1 | The reserved money rules of D18 and its family | 4 |
 | 1 | Item 11: what a return naming no order line means | 0 |
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 0 |
@@ -69,7 +69,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | The order in which the security set and the GCC chain are merged | 1 |
 | 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 1 |
-| | **total** | **52** |
+| | **total** | **48** |
 
 ## Criteria this page maps to no question — 0
 
@@ -97,11 +97,10 @@ these rows something else has to move as well.
 - `i:588` — the claim scan reads English and Arabic phrase lists over source files only, so a claim in another language under a neutral key, the JavaScript assets, text held in the database and the two Flutter apps are all outside it
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
 
-## E-01: which balance is the authority, the customer row or the per-market account — 2
+## E-01: which balance is the authority, the customer row or the per-market account — 1
 
 Register section 0.
 
-- `e:350` — REST and web conversions credit the same wallet amount for the same points under multi_currency
 - `j:426` — Points are earned in the storefront the order was placed in, at that storefront's rate
 
 ## The restricted security annex, and an outcome per P0 — 2
@@ -140,24 +139,16 @@ Register section 0.
 - `h:189` — A cross-border order shows which tax applies and the duty, or that the buyer pays it on delivery, before payme ...
 - `m:688` — A cross-border order keeps source storefront inventory and seller; provider chosen by eligibility; tax, import ...
 
-## Financial decision 5: what happens when a refund takes back more points than are held — 1
-
-Register section 1.
-
-- `e:351` — A refund cannot take points below zero (refuse, clamp or allow and report: owner choice)
-
 ## The three measured arithmetic defects, which all sit behind financial decision 1 — 1
 
 Register section 1.
 
 - `e:396` — The four wallet writers apply one conversion, with no double conversion
 
-## The reserved money rules of D18 and its family — 6
+## The reserved money rules of D18 and its family — 4
 
 Register section 1.
 
-- `e:352` — Admin, vendor, seller API and delivery-man deliveries earn points under one rule
-- `e:353` — Delivery credits the points recorded per line and a refund debits the recorded points of that line
 - `e:397` — Points-to-wallet, refund and referral credits are computed with the same helper
 - `j:109` — SA, AE and QA prices print with two decimals and their own symbol
 - `j:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate

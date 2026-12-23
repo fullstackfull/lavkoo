@@ -55,10 +55,13 @@
         {
           "document": "docs/gcc/EXECUTION_STATE.md",
           "words": "never switch on earning or converting loyalty points automatically in a new"
-        }
+        },
+        "An order earns the points its lines record, the same number whichever channel delivers it (`e:352`, `e:353`)",
+        "A refund goes ahead when the customer has already used the points (`e:351`)",
+        "A market earns and converts points once it has adopted a programme (E-02, carried out)"
       ],
-      "what_is_answered": "PER MARKET: points and wallet are separate in each country, with no transfer between them, and the market's own account becomes the authority market by market. The RULES: what a point is worth, what a refund does to a balance too small for it, what a first-order referral pays, and that a new market neither earns nor converts until it adopts a programme.",
-      "what_is_still_open": "The rules of a point's worth and of a refund ship switched off: until each setting is turned, both work as they do today. The FIGURES of each market: its rate, what an order earns there and what a referral pays there. The place for them is built and empty, and no market writes to its own account yet (`writes_for` ships empty)."
+      "what_is_answered": "PER MARKET: points and wallet are separate in each country, with no transfer between them, and the market's own account becomes the authority market by market. The RULES: what a point is worth, what a refund does to a balance too small for it, what a first-order referral pays, who earns when an order is delivered and how many, and that a new market neither earns nor converts until it adopts a programme.",
+      "what_is_still_open": "The rules of a point's worth, of a delivery and of a refund ship switched off: until each setting is turned, both work as they do today. The FIGURES of each market: its rate, what an order earns there and what a referral pays there. The place for them is built and empty, and no market writes to its own account yet (`writes_for` ships empty)."
     },
     "Q-06": {
       "extent": "part",

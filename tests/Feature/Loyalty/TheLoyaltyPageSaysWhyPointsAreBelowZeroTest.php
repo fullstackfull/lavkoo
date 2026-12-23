@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\BuildsWalletAndVendorLedgerSchema;
+use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RendersAPageWithoutItsAddedLines;
 use Tests\TestCase;
 
@@ -115,6 +116,7 @@ final class TheLoyaltyPageSaysWhyPointsAreBelowZeroTest extends TestCase
     {
         $this->runMarketAccountMigration();
         $this->withMarketAccountsOn();
+        LoyaltyTables::adoptTheProgrammeIn(country: 'KW', currency: 'KWD');
         config(['gcc.storefronts.market_accounts.answers_for' => ['KW']]);
         app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Loyalty, customerId: self::CUSTOMER, market: 'KW', amount: 9);
 

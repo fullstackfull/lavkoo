@@ -5,7 +5,7 @@ namespace App\Services\Loyalty;
 /**
  * Whether a delivery earns the customer points, and whether the credit is claimed first (E-14, finding LO-08).
  *
- * Five places in this codebase decide this, and all five decide it differently. Measured on this tree:
+ * Five places in this codebase decided this, and all five decided it differently. Measured on this tree:
  *
  * | | reward row | `loyalty_point_for_each_order` | wallet on | guest refused | payment paid | has a seller | claims the row |
  * |---|---|---|---|---|---|---|---|
@@ -25,8 +25,8 @@ namespace App\Services\Loyalty;
  * - **`loyalty_point_for_each_order` is honoured by the panels and ignored by the seller APIs**, so a shop that switched that setting off
  *   still earns points whenever the seller app delivers.
  * - **Seller API v2 does not refuse a GUEST order**, so it credits points against a `customer_id` that is not a customer.
- * - The delivery-man app makes no earn call at all. That is a MISSING credit path rather than a disagreement between existing ones, and it
- *   is not added here: a new place that credits a customer is the owner's to ask for.
+ * - **The delivery-man app credited nothing at all**, so an order its courier completed earned no points. It asks this rule now, and the
+ *   default answers it as before: nothing.
  *
  * `gcc.loyalty.when_a_delivery_earns_points` names the two readings, and the default is the platform exactly as it runs today, channel by
  * channel, to the condition -- so no customer's points move while the question is open. An unrecognised value is read as the default.
@@ -38,7 +38,8 @@ namespace App\Services\Loyalty;
  * **The one rule is the admin panel's and not the union**, and the two deliberate choices in that are the owner's to confirm (E-14, LO-08):
  * it does NOT require the wallet, because points are not wallet money, which makes it more permissive than four channels; and it does NOT
  * require `payment_status` to be paid, because four of the five do not, which makes it more permissive than seller API v2. Both change what
- * a customer is credited, which is why the reading ships unadopted.
+ * a customer is credited, which is why the reading ships unadopted. Both were decided on 2026-12-23 under the owner's delegation of
+ * 2026-12-20 (DECISIONS.md), and so was the count: under the one rule every channel credits {@see LoyaltyEarning::pointsOfTheOrder()}.
  *
  * **The smaller repair, and why it is a key of its own.** Of the five disagreements above, exactly one loses money that nobody decided to
  * give away: the double credit. The other four change WHO EARNS, which is a programme decision. So the claim is switchable by itself,
@@ -70,6 +71,8 @@ final class WhenADeliveryEarnsPoints
     public const SELLER_API_V2 = 'seller_api_v2';
 
     public const SELLER_API_V3 = 'seller_api_v3';
+
+    public const DELIVERY_MAN_APP = 'delivery_man_app';
 
     /** @var list<string> */
     private const READINGS = [self::AS_EACH_CHANNEL_DOES_TODAY, self::ONE_RULE];

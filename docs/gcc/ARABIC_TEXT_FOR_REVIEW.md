@@ -1215,6 +1215,33 @@ No reader has been given them. **When 238 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually` | دُفع هذا الطلب بالدفع الآجل. يُعاد الفرق عن طريق المزوّد من نموذج الاسترداد في صفحة الطلب بلوحة الإدارة، ثم يُسجَّل هنا أنه أُعيد يدويًا. |
 | `resources/lang/sa/new-messages.php` | `nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back` | لم يُؤخذ شيء من هذا المبلغ الموعود بعد، فلا يوجد ما يُعاد. |
 
+## Held by pull request 239, a base this branch stands on
+
+These 18 lines are not on `main`. They are the lines of pull request 239, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 239 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `balance_to_be_paid_from` | الرصيد المراد الصرف منه |
+| `resources/lang/ae/new-messages.php` | `choose_the_balance_to_be_paid_from` | اختر الرصيد الذي يُصرف منه المبلغ. |
+| `resources/lang/ae/new-messages.php` | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. |
+| `resources/lang/ae/new-messages.php` | `this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them` | في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات. |
+| `resources/lang/ae/new-messages.php` | `the_payouts_of_this_market_are_sent_to_this_account` | تُحوَّل مستحقات هذا السوق إلى هذا الحساب. |
+| `resources/lang/ae/new-messages.php` | `this_document_counts_for_the_payouts_of_this_market` | تُحتسب هذه الوثيقة لمستحقات هذا السوق. |
+| `resources/lang/ks/new-messages.php` | `balance_to_be_paid_from` | الرصيد المراد الصرف منه |
+| `resources/lang/ks/new-messages.php` | `choose_the_balance_to_be_paid_from` | اختر الرصيد الذي يُصرف منه المبلغ. |
+| `resources/lang/ks/new-messages.php` | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. |
+| `resources/lang/ks/new-messages.php` | `this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them` | في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات. |
+| `resources/lang/ks/new-messages.php` | `the_payouts_of_this_market_are_sent_to_this_account` | تُحوَّل مستحقات هذا السوق إلى هذا الحساب. |
+| `resources/lang/ks/new-messages.php` | `this_document_counts_for_the_payouts_of_this_market` | تُحتسب هذه الوثيقة لمستحقات هذا السوق. |
+| `resources/lang/sa/new-messages.php` | `balance_to_be_paid_from` | الرصيد المراد الصرف منه |
+| `resources/lang/sa/new-messages.php` | `choose_the_balance_to_be_paid_from` | اختر الرصيد الذي يُصرف منه المبلغ. |
+| `resources/lang/sa/new-messages.php` | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. |
+| `resources/lang/sa/new-messages.php` | `this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them` | في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات. |
+| `resources/lang/sa/new-messages.php` | `the_payouts_of_this_market_are_sent_to_this_account` | تُحوَّل مستحقات هذا السوق إلى هذا الحساب. |
+| `resources/lang/sa/new-messages.php` | `this_document_counts_for_the_payouts_of_this_market` | تُحتسب هذه الوثيقة لمستحقات هذا السوق. |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1230,12 +1257,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-89 lines in 2 pull requests.
+71 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 239 | 18 | stacked on 238: the marketing choice is asked at every door that opens an account, and every page opens in its reader's direction |
+| 240 | 0 | stacked on 239: an order earns the points its lines record, whichever channel delivers it, and a refund takes those back |
 
 ## PR 220
 
@@ -1313,28 +1340,11 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 239
+## PR 240
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `balance_to_be_paid_from` | الرصيد المراد الصرف منه |
-| `resources/lang/ae/new-messages.php` | `choose_the_balance_to_be_paid_from` | اختر الرصيد الذي يُصرف منه المبلغ. |
-| `resources/lang/ae/new-messages.php` | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. |
-| `resources/lang/ae/new-messages.php` | `this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them` | في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات. |
-| `resources/lang/ae/new-messages.php` | `the_payouts_of_this_market_are_sent_to_this_account` | تُحوَّل مستحقات هذا السوق إلى هذا الحساب. |
-| `resources/lang/ae/new-messages.php` | `this_document_counts_for_the_payouts_of_this_market` | تُحتسب هذه الوثيقة لمستحقات هذا السوق. |
-| `resources/lang/ks/new-messages.php` | `balance_to_be_paid_from` | الرصيد المراد الصرف منه |
-| `resources/lang/ks/new-messages.php` | `choose_the_balance_to_be_paid_from` | اختر الرصيد الذي يُصرف منه المبلغ. |
-| `resources/lang/ks/new-messages.php` | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. |
-| `resources/lang/ks/new-messages.php` | `this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them` | في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات. |
-| `resources/lang/ks/new-messages.php` | `the_payouts_of_this_market_are_sent_to_this_account` | تُحوَّل مستحقات هذا السوق إلى هذا الحساب. |
-| `resources/lang/ks/new-messages.php` | `this_document_counts_for_the_payouts_of_this_market` | تُحتسب هذه الوثيقة لمستحقات هذا السوق. |
-| `resources/lang/sa/new-messages.php` | `balance_to_be_paid_from` | الرصيد المراد الصرف منه |
-| `resources/lang/sa/new-messages.php` | `choose_the_balance_to_be_paid_from` | اختر الرصيد الذي يُصرف منه المبلغ. |
-| `resources/lang/sa/new-messages.php` | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. |
-| `resources/lang/sa/new-messages.php` | `this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them` | في هذا الحساب أكثر من رصيد. اطلب الصرف من أحدها من صفحة الدفعات. |
-| `resources/lang/sa/new-messages.php` | `the_payouts_of_this_market_are_sent_to_this_account` | تُحوَّل مستحقات هذا السوق إلى هذا الحساب. |
-| `resources/lang/sa/new-messages.php` | `this_document_counts_for_the_payouts_of_this_market` | تُحتسب هذه الوثيقة لمستحقات هذا السوق. |
+
 
 ## The Flutter apps
 

@@ -24,13 +24,17 @@ final class TheOrdersLoyaltyReward
 
     private const TYPE = 'loyalty_point';
 
+    public function __construct(private readonly PointsRecordedOnTheLines $recorded)
+    {
+    }
+
     public function rowFor(int|string $orderId): ?object
     {
         if (!Schema::hasTable(self::TABLE)) {
             return null;
         }
 
-        return DB::table(self::TABLE)->where('order_id', $orderId)->where('reward_type', self::TYPE)->first();
+        return DB::table(self::TABLE)->where('order_id', $orderId)->where('reward_type', self::TYPE)->orderBy('id')->first();
     }
 
     /**
@@ -51,10 +55,17 @@ final class TheOrdersLoyaltyReward
         return DB::table(self::TABLE)->where('order_details_id', $orderDetailsId)->where('reward_type', self::TYPE)->first();
     }
 
-    /** What an order line's points are worth, as they were GRANTED: 0 where nothing was recorded. */
+    /**
+     * The points a refund of an order line takes back: 0 where nothing was recorded.
+     *
+     * As the platform ships it is the line's record as it stands. With {@see PointsRecordedOnTheLines} in force it is the line's part of what
+     * the customer was really given.
+     */
     public function pointsOfTheLine(?object $row): float
     {
-        return (float) ($row->reward_amount ?? 0);
+        return $row !== null && PointsRecordedOnTheLines::areInForce()
+            ? (float) $this->recorded->pointsToTakeBack(record: $row)
+            : (float) ($row->reward_amount ?? 0);
     }
 
     /** The three conditions the panels have always read as one: a row exists, its points are not paid, and there are points to pay. */

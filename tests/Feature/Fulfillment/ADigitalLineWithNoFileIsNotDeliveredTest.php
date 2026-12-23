@@ -7,7 +7,6 @@ use App\Http\Controllers\Vendor\Order\OrderController as VendorOrderController;
 use App\Models\Seller;
 use App\Services\DeliveryManWalletService;
 use App\Services\OrderStatusHistoryService;
-use App\Services\Refund\RefundClaims;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -129,7 +128,6 @@ class ADigitalLineWithNoFileIsNotDeliveredTest extends TestCase
             $request,
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
-            app(RefundClaims::class),
         );
     }
 
@@ -141,7 +139,6 @@ class ADigitalLineWithNoFileIsNotDeliveredTest extends TestCase
             $request,
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
-            app(RefundClaims::class),
         );
     }
 

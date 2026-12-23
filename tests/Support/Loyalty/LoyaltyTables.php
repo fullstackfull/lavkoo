@@ -2,6 +2,7 @@
 
 namespace Tests\Support\Loyalty;
 
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -42,6 +43,12 @@ final class LoyaltyTables
         WalletTables::setSetting('loyalty_point_status', '1');
         WalletTables::setSetting('loyalty_point_exchange_rate', '100');
         WalletTables::setSetting('loyalty_point_item_purchase_point', '10');
+    }
+
+    /** What an operator does for a market that is to run a programme: `gcc:storefront:money KW loyalty_point_status 1`. The rest is the platform's. */
+    public static function adoptTheProgrammeIn(string $country, string $currency): void
+    {
+        WalletTables::setSetting(StorefrontCurrency::amountRowName($country), (string) json_encode(['currency' => $currency, 'loyalty_point_status' => '1']));
     }
 
     public static function loyaltyPointsOf(int $customerId): float
