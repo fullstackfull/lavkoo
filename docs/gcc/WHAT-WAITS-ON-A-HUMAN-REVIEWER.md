@@ -152,7 +152,7 @@ As i:590: every non-default market is refused by `StorefrontLegalReadiness` unti
 
 ### The proposal
 
-The strings are in the seller app at `assets/language/ar.json`, the `scan_*` keys -- read 2026-12-22 and now TWELVE keys where this criterion says eleven, so the reviewer reads the file rather than a count: `scan_item_or_add_from_item`, `scan_shared_code_title`, `scan_shared_code_choose_country`, `scan_shared_code_open_list`, `scan_open_product_list`, `scan_market_unavailable`, and the six country names `scan_country_{sa,ae,kw,qa,bh,om}`. The named question is real and is a choice between two words this track could not make: `scan_item_or_add_from_item` reads «مسح العناصر ضوئيًا» (المسح الضوئي, optical scanning) while `scan_shared_code_open_list` reads «لا يمكن للمسح أن يختار بينها» (المسح alone). One of the two is the word this product should use in both places, and which is a reader's judgement, not a machine's.
+The strings are in the seller app at `assets/language/ar.json`, the `scan_*` keys -- read 2026-12-22 and now TWELVE keys where this criterion says eleven, so the reviewer reads the file rather than a count: `scan_item_or_add_from_item`, `scan_shared_code_title`, `scan_shared_code_choose_country`, `scan_shared_code_open_list`, `scan_open_product_list`, `scan_market_unavailable`, and the six country names `scan_country_{sa,ae,kw,qa,bh,om}`. The named question is real and is a choice between two words this track could not make: `scan_item_or_add_from_item` reads «مسح العناصر ضوئيًا» (المسح الضوئي, optical scanning) while `scan_shared_code_open_list` reads «لا يمكن للمسح أن يختار بينها» (المسح alone). One of the two is the word this product should use in both places, and which is a reader's judgement, not a machine's. The answer is written on [the reading sheet](./audits/2026-11-26-arabic-native-read-sheet.md): section 1 holds the texts with a column for the reader, section 5 the screens they stand on.
 
 ### What stays disabled until the review arrives
 
@@ -168,7 +168,7 @@ Nothing: the scan ships with this wording in the seller app's Arabic locale toda
 
 ### The proposal
 
-The two sentences the scan can show that come from the SERVER, not the app: they live in the backend's `sa` and `ae` language files, so a reader approving the app's twelve keys has not thereby approved these. `OWNER_PR_GUIDE` asked for this read against pull request 72 and no answer is on record. Read with k:298, because the app and the server say the same thing to the same person and a reader approving one wording in the app and another on the server would leave the scan speaking in two voices.
+The two sentences the scan can show that come from the SERVER, not the app: they live in the backend's `sa` and `ae` language files, so a reader approving the app's twelve keys has not thereby approved these. `OWNER_PR_GUIDE` asked for this read against pull request 72 and no answer is on record. Read with k:298, because the app and the server say the same thing to the same person and a reader approving one wording in the app and another on the server would leave the scan speaking in two voices. Both were reworded on 2026-12-23, because they spoke to a developer; section 2 of [the reading sheet](./audits/2026-11-26-arabic-native-read-sheet.md) holds today's words and a column for the reader.
 
 ### What stays disabled until the review arrives
 

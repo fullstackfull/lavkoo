@@ -8022,4 +8022,6 @@ return [
 	'the_currency_this_terminal_takes' => 'La moneda que acepta este terminal',
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'Sin registrar: se aceptan todas las monedas de esta pasarela',
 	'auction_commission_paid_again' => 'Comisión de subasta pagada más de una vez',
+	'the_scanned_code_matches_more_than_one_product' => 'El código escaneado corresponde a más de un producto. Abra su lista de productos y elija el correcto.',
+	'the_country_must_be_one_of_the_configured_storefront_countries' => 'El escaneo no está disponible para este mercado.',
 ];

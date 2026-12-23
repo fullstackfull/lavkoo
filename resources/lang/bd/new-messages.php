@@ -753,4 +753,6 @@ return [
 	'the_currency_this_terminal_takes' => 'এই টার্মিনাল যে মুদ্রা গ্রহণ করে',
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'নথিভুক্ত নয়: এই গেটওয়ের সব মুদ্রা গ্রহণ করা হয়',
 	'auction_commission_paid_again' => 'নিলামের কমিশন আবার পরিশোধ করা হয়েছে',
+	'the_scanned_code_matches_more_than_one_product' => 'স্ক্যান করা কোডটি একাধিক পণ্যের সঙ্গে মেলে। আপনার পণ্যের তালিকা খুলে সঠিক পণ্যটি বেছে নিন।',
+	'the_country_must_be_one_of_the_configured_storefront_countries' => 'এই বাজারের জন্য স্ক্যান উপলব্ধ নয়।',
 ];

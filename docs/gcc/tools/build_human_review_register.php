@@ -192,6 +192,8 @@ const PROPOSALS = [
             reads «مسح العناصر ضوئيًا» (المسح الضوئي, optical scanning) while `scan_shared_code_open_list` reads «لا يمكن للمسح أن
             يختار بينها» (المسح alone). One of the two is the word this product should use in both places, and which is a reader's
             judgement, not a machine's.
+            The answer is written on [the reading sheet](./audits/2026-11-26-arabic-native-read-sheet.md): section 1 holds the texts with a
+            column for the reader, section 5 the screens they stand on.
             TEXT,
         'disabled' => <<<'TEXT'
             Nothing: the scan ships with this wording in the seller app's Arabic locale today. The row records that it was never read,
@@ -207,6 +209,8 @@ const PROPOSALS = [
             this read against pull request 72 and no answer is on record.
             Read with k:298, because the app and the server say the same thing to the same person and a reader approving one wording
             in the app and another on the server would leave the scan speaking in two voices.
+            Both were reworded on 2026-12-23, because they spoke to a developer; section 2 of
+            [the reading sheet](./audits/2026-11-26-arabic-native-read-sheet.md) holds today's words and a column for the reader.
             TEXT,
         'disabled' => <<<'TEXT'
             Nothing: both sentences are live in sa and ae.

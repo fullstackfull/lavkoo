@@ -3105,4 +3105,6 @@ return [
 	'the_currency_this_terminal_takes' => 'العملة التي تقبلها نقطة الدفع هذه',
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه',
 	'auction_commission_paid_again' => 'عمولة مزاد دُفعت أكثر من مرة',
+	'the_scanned_code_matches_more_than_one_product' => 'الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب.',
+	'the_country_must_be_one_of_the_configured_storefront_countries' => 'المسح غير متاح لهذا السوق.',
 ];
