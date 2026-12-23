@@ -291,7 +291,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
             $migration->up();
             $unused = $this->stateOf($everything);
 
-            foreach ($uses as ['table' => $table, 'column' => $column, 'value' => $value]) {
+            foreach ($this->inEveryMarket(uses: $uses) as ['table' => $table, 'column' => $column, 'value' => $value]) {
                 $this->assertGreaterThan(0, DB::table($table)->update([$column => $value]), "{$table} holds no row");
                 $inUse = $this->stateOf($everything);
 
@@ -312,6 +312,20 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
             $migration->down();
             $this->assertSame($before, $this->stateOf($everything), "{$name} does not roll back once nothing uses its column");
         }
+    }
+
+    /**
+     * A use that names a market is asked of each of the five that are not the default one, so that a way back is refused for any of them (M2-V5).
+     *
+     * @param list<array{table: string, column: string, value: string}> $uses
+     * @return list<array{table: string, column: string, value: string}>
+     */
+    private function inEveryMarket(array $uses): array
+    {
+        return array_merge(...array_map(static fn (array $use): array => array_map(
+            static fn (string $value): array => ['value' => $value] + $use,
+            $use['value'] === 'KW' ? ['AE', 'QA', 'KW', 'BH', 'OM'] : [$use['value']],
+        ), $uses));
     }
 
     public function test_a_migration_with_no_way_back_leaves_the_database_as_it_is_when_it_is_rolled_back(): void

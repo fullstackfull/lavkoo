@@ -3519,3 +3519,23 @@ till offers the delivery countries and post codes of every market its cashier ma
 orders and ledgers.
 
 **Proof.** `TableOwnershipTest`, `ASettingsRowOfAShopStaysInItsMarketTest`, `AWithdrawalNamesAMethodVendorsAreOfferedTest`.
+
+### The six companies keep one folder and one backup until a lawyer answers (`m:1015`, M2-V5)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** The four capabilities are examined for each of the six markets now, and what is shared is written down as shared. Where the data of a company may stand is asked of a
+lawyer of its country, as questions 14 to 16 of the review pack. Nothing here answers it.
+
+**Refused, and why.** A folder for each company, offered by a setting that ships off: the database and the backup would still be one, so it separates the least of the three and would look
+like an answer. The seller app also uploads a file before the product, and so the market, exists. Waiting for six opinions before examining anything: the doors of the files can be proved
+without them.
+
+**What changes.** Nothing that anybody sees. Three tests walk every market, and the lawyer's pack has three more questions and a page of what is kept where.
+
+**How to reverse it.** Build the folder when an answer asks for one: a file is stored under a name in the database, so old files stay readable where they are.
+
+**What stays open.** The answers of the lawyers. Putting back the books of one company alone: no script does it, and it needs that company's accountant.
+
+**Proof.** `TheFilesOfEveryMarketTest`, `ThePanelStreamsAPaidFileOnlyToStaffOfItsMarketTest`, `EveryColumnAddedToTheInstallationsTablesRollsBackTest`,
+`TheSixMarketsAuditNamesEveryMarketTest`.
