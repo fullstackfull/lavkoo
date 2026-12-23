@@ -854,6 +854,232 @@ No reader has been given them. **When 234 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `the_provider_was_asked_and_this_payment_has_no_order_yet` | سُئل المزوّد، ولا تزال هذه الدفعة بلا طلب. |
 | `resources/lang/sa/new-messages.php` | `this_promise_is_not_the_one_that_was_asked_for` | ليست الدفعة المطلوبة |
 
+## Held by pull request 235, a base this branch stands on
+
+These 217 lines are not on `main`. They are the lines of pull request 235, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 235 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `address_phone_invalid_for_country` | أدخل رقم جوال صحيحًا من أرقام الدولة المختارة |
+| `resources/lang/ae/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
+| `resources/lang/ae/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `this_change_still_waits_for_a_second_person_and_nothing_has_changed` | ما زال هذا التغيير بانتظار موافقة شخص ثانٍ، ولم يتغيّر شيء. |
+| `resources/lang/ae/new-messages.php` | `this_approval_has_already_been_used_and_nothing_more_has_changed` | استُخدمت هذه الموافقة من قبل، ولم يتغيّر شيء آخر. |
+| `resources/lang/ae/new-messages.php` | `no_other_administrator_could_approve_so_this_setting_stays_off` | يبقى هذا الإعداد معطّلاً: لا يوجد مسؤول آخر يمكنه الموافقة، ولن يتمكن أحد من إيقافه لاحقاً. |
+| `resources/lang/ae/new-messages.php` | `you_asked_for_this_so_another_administrator_answers` | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر |
+| `resources/lang/ae/new-messages.php` | `the_person_who_requested_cannot_approve` | لا يمكن لمن طلب التغيير أن يوافق عليه |
+| `resources/lang/ae/new-messages.php` | `the_request_has_lapsed` | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد |
+| `resources/lang/ae/new-messages.php` | `not_pending` | تمت الإجابة على هذا الطلب من قبل |
+| `resources/lang/ae/new-messages.php` | `this_request_belongs_to_a_module_you_do_not_manage` | يخص هذا الطلب قسماً لا تديره |
+| `resources/lang/ae/new-messages.php` | `this_request_belongs_to_a_market_you_do_not_manage` | يخص هذا الطلب سوقاً لا تديره |
+| `resources/lang/ae/new-messages.php` | `type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer` | اكتب سبب إلغاء هذا الطلب، فمبلغه يعود إلى العميل |
+| `resources/lang/ae/new-messages.php` | `a_second_person_for_critical_actions` | شخص ثانٍ للإجراءات الحساسة |
+| `resources/lang/ae/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها |
+| `resources/lang/ae/new-messages.php` | `a_role_or_an_employees_account_is_changed` | تغيير دور أو حساب موظف |
+| `resources/lang/ae/new-messages.php` | `closing_an_employees_account_never_waits_because_it_only_takes_access_away` | إيقاف حساب موظف لا ينتظر أبداً، لأنه يسحب الصلاحية فقط |
+| `resources/lang/ae/new-messages.php` | `an_employee_is_given_countries` | منح موظف صلاحية على دول |
+| `resources/lang/ae/new-messages.php` | `countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen` | تُمنح الدول وتُسحب بأمر على الخادم، وينتظر الأمر الموافقة كما تنتظرها الشاشة |
+| `resources/lang/ae/new-messages.php` | `a_key_or_a_password_of_an_outside_service_is_changed` | تغيير مفتاح أو كلمة مرور لخدمة خارجية |
+| `resources/lang/ae/new-messages.php` | `payment_sms_mail_storage_courier_marketplace_and_accounting_accounts` | حسابات الدفع والرسائل النصية والبريد والتخزين والشحن والأسواق والمحاسبة |
+| `resources/lang/ae/new-messages.php` | `a_store_is_opened_paused_or_closed` | فتح متجر أو إيقافه مؤقتاً أو إغلاقه |
+| `resources/lang/ae/new-messages.php` | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة |
+| `resources/lang/ae/new-messages.php` | `lapsed` | انتهت مدته |
+| `resources/lang/ae/new-messages.php` | `asked_by` | صاحب الطلب |
+| `resources/lang/ae/new-messages.php` | `who_or_what_it_changes` | مَن أو ما الذي يتغيّر |
+| `resources/lang/ae/new-messages.php` | `fields_filled_in_and_not_shown` | حقول معبَّأة لا تُعرض قيمها |
+| `resources/lang/ae/new-messages.php` | `where_it_is_done` | مكان التنفيذ |
+| `resources/lang/ae/new-messages.php` | `this_approval_was_used` | استُخدمت هذه الموافقة |
+| `resources/lang/ae/new-messages.php` | `it_counts_until` | سارٍ حتى |
+| `resources/lang/ae/new-messages.php` | `panel_role_change` | دور أو حساب موظف |
+| `resources/lang/ae/new-messages.php` | `panel_staff_countries` | الدول المتاحة لموظف |
+| `resources/lang/ae/new-messages.php` | `panel_credential_change` | مفتاح أو كلمة مرور لخدمة |
+| `resources/lang/ae/new-messages.php` | `panel_store_switch` | فتح متجر أو إيقافه |
+| `resources/lang/ae/new-messages.php` | `panel_refund` | استرداد لعميل |
+| `resources/lang/ae/new-messages.php` | `panel_second_approver_setting` | إعداد الموافق الثاني |
+| `resources/lang/ae/new-messages.php` | `why_you_ask_for_this_change` | سبب طلبك لهذا التغيير |
+| `resources/lang/ae/new-messages.php` | `if_another_administrator_has_to_approve_this_nothing_changes_until_they_do_then_make_the_same_change_again` | إذا كان هذا التغيير يحتاج إلى موافقة مسؤول آخر، فلن يتغيّر شيء حتى يوافق. بعد ذلك نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/ae/new-messages.php` | `import_the_mtn_keys_kept_on_the_server` | استيراد مفاتيح MTN المحفوظة على الخادم |
+| `resources/lang/ae/new-messages.php` | `all_system` | النظام بالكامل |
+| `resources/lang/ae/new-messages.php` | `maintenance_duration` | مدة الصيانة |
+| `resources/lang/ae/new-messages.php` | `maintenance_message` | رسالة الصيانة |
+| `resources/lang/ae/new-messages.php` | `until` | حتى |
+| `resources/lang/ae/new-messages.php` | `vacation_duration_type` | مدة الإجازة |
+| `resources/lang/ae/new-messages.php` | `vacation_start_date` | تاريخ بدء الإجازة |
+| `resources/lang/ae/new-messages.php` | `vacation_end_date` | تاريخ انتهاء الإجازة |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_sar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال سعودي) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_aed` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (درهم إماراتي) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_kwd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار كويتي) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_qar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال قطري) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_bhd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار بحريني) |
+| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_omr` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال عماني) |
+| `resources/lang/ae/new-messages.php` | `request_rejected` | تم رفض الطلب |
+| `resources/lang/ae/new-messages.php` | `this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed` | يحتوي هذا التغيير على أكثر مما يمكن عرضه على من يوافق عليه، لذلك لم يُطلب من أحد الموافقة ولم يتغيّر شيء. نفِّذه على أجزاء أصغر. |
+| `resources/lang/ae/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
+| `resources/lang/ae/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
+| `resources/lang/ae/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
+| `resources/lang/ae/new-messages.php` | `gateway_accounts_of_the_companies` | حسابات الشركات لدى بوابات الدفع |
+| `resources/lang/ae/new-messages.php` | `gateway_accounts_of_the_companies_are_switched_off` | حسابات بوابات الدفع الخاصة بكل شركة متوقفة في هذا النظام. تستقبل كل الدول مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة، ولا يمكن فتح حساب أو تعديله من هنا |
+| `resources/lang/ae/new-messages.php` | `an_account_belongs_to_the_company_of_its_country_and_a_country_with_no_active_account_uses_the_platforms_own` | حساب بوابة الدفع يخص شركة الدولة نفسها. والدولة التي ليس لها حساب نشط هنا تستقبل مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة |
+| `resources/lang/ae/new-messages.php` | `a_new_account_is_switched_off_until_somebody_turns_it_on` | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله |
+| `resources/lang/ae/new-messages.php` | `these_credentials_are_those_of_the_company_of_this_country_so_file_the_account_under_it` | بيانات الاعتماد هذه تخص شركة هذه الدولة، لذلك سجّل الحساب باسمها |
+| `resources/lang/ae/new-messages.php` | `a_gateway_account_belongs_to_the_company_registered_for_its_country` | حساب بوابة الدفع يخص الشركة المسجلة لدولته، ولا يمكن اختيار شركة أخرى |
+| `resources/lang/ae/new-messages.php` | `this_gateway_account_is_filed_under_the_company_of_another_country` | هذا الحساب مسجل باسم شركة دولة أخرى. وإلى أن يُسجل باسم شركة دولته لا يمكن إلا إيقافه |
+| `resources/lang/ae/new-messages.php` | `this_account_was_not_turned_on_because_a_payment_needs_credentials_it_does_not_hold` | لم يتم تشغيل هذا الحساب لأن استقبال أي دفعة يحتاج إلى بيانات اعتماد غير محفوظة فيه بعد |
+| `resources/lang/ae/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
+| `resources/lang/ae/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
+| `resources/lang/ae/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
+| `resources/lang/ae/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
+| `resources/lang/ae/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
+| `resources/lang/ks/new-messages.php` | `address_phone_invalid_for_country` | أدخل رقم جوال صحيحًا من أرقام الدولة المختارة |
+| `resources/lang/ks/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
+| `resources/lang/ks/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `this_change_still_waits_for_a_second_person_and_nothing_has_changed` | ما زال هذا التغيير بانتظار موافقة شخص ثانٍ، ولم يتغيّر شيء. |
+| `resources/lang/ks/new-messages.php` | `this_approval_has_already_been_used_and_nothing_more_has_changed` | استُخدمت هذه الموافقة من قبل، ولم يتغيّر شيء آخر. |
+| `resources/lang/ks/new-messages.php` | `no_other_administrator_could_approve_so_this_setting_stays_off` | يبقى هذا الإعداد معطّلاً: لا يوجد مسؤول آخر يمكنه الموافقة، ولن يتمكن أحد من إيقافه لاحقاً. |
+| `resources/lang/ks/new-messages.php` | `you_asked_for_this_so_another_administrator_answers` | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر |
+| `resources/lang/ks/new-messages.php` | `the_request_has_lapsed` | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد |
+| `resources/lang/ks/new-messages.php` | `this_request_belongs_to_a_module_you_do_not_manage` | يخص هذا الطلب قسماً لا تديره |
+| `resources/lang/ks/new-messages.php` | `this_request_belongs_to_a_market_you_do_not_manage` | يخص هذا الطلب سوقاً لا تديره |
+| `resources/lang/ks/new-messages.php` | `type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer` | اكتب سبب إلغاء هذا الطلب، فمبلغه يعود إلى العميل |
+| `resources/lang/ks/new-messages.php` | `a_second_person_for_critical_actions` | شخص ثانٍ للإجراءات الحساسة |
+| `resources/lang/ks/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها |
+| `resources/lang/ks/new-messages.php` | `a_role_or_an_employees_account_is_changed` | تغيير دور أو حساب موظف |
+| `resources/lang/ks/new-messages.php` | `closing_an_employees_account_never_waits_because_it_only_takes_access_away` | إيقاف حساب موظف لا ينتظر أبداً، لأنه يسحب الصلاحية فقط |
+| `resources/lang/ks/new-messages.php` | `an_employee_is_given_countries` | منح موظف صلاحية على دول |
+| `resources/lang/ks/new-messages.php` | `countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen` | تُمنح الدول وتُسحب بأمر على الخادم، وينتظر الأمر الموافقة كما تنتظرها الشاشة |
+| `resources/lang/ks/new-messages.php` | `a_key_or_a_password_of_an_outside_service_is_changed` | تغيير مفتاح أو كلمة مرور لخدمة خارجية |
+| `resources/lang/ks/new-messages.php` | `payment_sms_mail_storage_courier_marketplace_and_accounting_accounts` | حسابات الدفع والرسائل النصية والبريد والتخزين والشحن والأسواق والمحاسبة |
+| `resources/lang/ks/new-messages.php` | `a_store_is_opened_paused_or_closed` | فتح متجر أو إيقافه مؤقتاً أو إغلاقه |
+| `resources/lang/ks/new-messages.php` | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة |
+| `resources/lang/ks/new-messages.php` | `lapsed` | انتهت مدته |
+| `resources/lang/ks/new-messages.php` | `asked_by` | صاحب الطلب |
+| `resources/lang/ks/new-messages.php` | `who_or_what_it_changes` | مَن أو ما الذي يتغيّر |
+| `resources/lang/ks/new-messages.php` | `fields_filled_in_and_not_shown` | حقول معبَّأة لا تُعرض قيمها |
+| `resources/lang/ks/new-messages.php` | `where_it_is_done` | مكان التنفيذ |
+| `resources/lang/ks/new-messages.php` | `market` | السوق |
+| `resources/lang/ks/new-messages.php` | `every_market` | كل الأسواق |
+| `resources/lang/ks/new-messages.php` | `this_approval_was_used` | استُخدمت هذه الموافقة |
+| `resources/lang/ks/new-messages.php` | `it_counts_until` | سارٍ حتى |
+| `resources/lang/ks/new-messages.php` | `panel_role_change` | دور أو حساب موظف |
+| `resources/lang/ks/new-messages.php` | `panel_staff_countries` | الدول المتاحة لموظف |
+| `resources/lang/ks/new-messages.php` | `panel_credential_change` | مفتاح أو كلمة مرور لخدمة |
+| `resources/lang/ks/new-messages.php` | `panel_store_switch` | فتح متجر أو إيقافه |
+| `resources/lang/ks/new-messages.php` | `panel_refund` | استرداد لعميل |
+| `resources/lang/ks/new-messages.php` | `panel_second_approver_setting` | إعداد الموافق الثاني |
+| `resources/lang/ks/new-messages.php` | `confirm_your_password_to_continue` | أكِّد كلمة المرور للمتابعة |
+| `resources/lang/ks/new-messages.php` | `why_you_ask_for_this_change` | سبب طلبك لهذا التغيير |
+| `resources/lang/ks/new-messages.php` | `if_another_administrator_has_to_approve_this_nothing_changes_until_they_do_then_make_the_same_change_again` | إذا كان هذا التغيير يحتاج إلى موافقة مسؤول آخر، فلن يتغيّر شيء حتى يوافق. بعد ذلك نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/ks/new-messages.php` | `import_the_mtn_keys_kept_on_the_server` | استيراد مفاتيح MTN المحفوظة على الخادم |
+| `resources/lang/ks/new-messages.php` | `all_system` | النظام بالكامل |
+| `resources/lang/ks/new-messages.php` | `maintenance_duration` | مدة الصيانة |
+| `resources/lang/ks/new-messages.php` | `maintenance_message` | رسالة الصيانة |
+| `resources/lang/ks/new-messages.php` | `until` | حتى |
+| `resources/lang/ks/new-messages.php` | `vacation_duration_type` | مدة الإجازة |
+| `resources/lang/ks/new-messages.php` | `vacation_start_date` | تاريخ بدء الإجازة |
+| `resources/lang/ks/new-messages.php` | `vacation_end_date` | تاريخ انتهاء الإجازة |
+| `resources/lang/ks/new-messages.php` | `mode` | الوضع |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_sar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال سعودي) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_aed` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (درهم إماراتي) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_kwd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار كويتي) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_qar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال قطري) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_bhd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار بحريني) |
+| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_omr` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال عماني) |
+| `resources/lang/ks/new-messages.php` | `this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed` | يحتوي هذا التغيير على أكثر مما يمكن عرضه على من يوافق عليه، لذلك لم يُطلب من أحد الموافقة ولم يتغيّر شيء. نفِّذه على أجزاء أصغر. |
+| `resources/lang/ks/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
+| `resources/lang/ks/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
+| `resources/lang/ks/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
+| `resources/lang/ks/new-messages.php` | `gateway_accounts_of_the_companies` | حسابات الشركات لدى بوابات الدفع |
+| `resources/lang/ks/new-messages.php` | `gateway_accounts_of_the_companies_are_switched_off` | حسابات بوابات الدفع الخاصة بكل شركة متوقفة في هذا النظام. تستقبل كل الدول مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة، ولا يمكن فتح حساب أو تعديله من هنا |
+| `resources/lang/ks/new-messages.php` | `an_account_belongs_to_the_company_of_its_country_and_a_country_with_no_active_account_uses_the_platforms_own` | حساب بوابة الدفع يخص شركة الدولة نفسها. والدولة التي ليس لها حساب نشط هنا تستقبل مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة |
+| `resources/lang/ks/new-messages.php` | `a_new_account_is_switched_off_until_somebody_turns_it_on` | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله |
+| `resources/lang/ks/new-messages.php` | `these_credentials_are_those_of_the_company_of_this_country_so_file_the_account_under_it` | بيانات الاعتماد هذه تخص شركة هذه الدولة، لذلك سجّل الحساب باسمها |
+| `resources/lang/ks/new-messages.php` | `a_gateway_account_belongs_to_the_company_registered_for_its_country` | حساب بوابة الدفع يخص الشركة المسجلة لدولته، ولا يمكن اختيار شركة أخرى |
+| `resources/lang/ks/new-messages.php` | `this_gateway_account_is_filed_under_the_company_of_another_country` | هذا الحساب مسجل باسم شركة دولة أخرى. وإلى أن يُسجل باسم شركة دولته لا يمكن إلا إيقافه |
+| `resources/lang/ks/new-messages.php` | `this_account_was_not_turned_on_because_a_payment_needs_credentials_it_does_not_hold` | لم يتم تشغيل هذا الحساب لأن استقبال أي دفعة يحتاج إلى بيانات اعتماد غير محفوظة فيه بعد |
+| `resources/lang/ks/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
+| `resources/lang/ks/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
+| `resources/lang/ks/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
+| `resources/lang/ks/new-messages.php` | `environment` | البيئة |
+| `resources/lang/ks/new-messages.php` | `company` | الشركة |
+| `resources/lang/ks/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
+| `resources/lang/ks/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
+| `resources/lang/sa/new-messages.php` | `address_phone_invalid_for_country` | أدخل رقم جوال صحيحًا من أرقام الدولة المختارة |
+| `resources/lang/sa/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
+| `resources/lang/sa/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `this_change_still_waits_for_a_second_person_and_nothing_has_changed` | ما زال هذا التغيير بانتظار موافقة شخص ثانٍ، ولم يتغيّر شيء. |
+| `resources/lang/sa/new-messages.php` | `this_approval_has_already_been_used_and_nothing_more_has_changed` | استُخدمت هذه الموافقة من قبل، ولم يتغيّر شيء آخر. |
+| `resources/lang/sa/new-messages.php` | `no_other_administrator_could_approve_so_this_setting_stays_off` | يبقى هذا الإعداد معطّلاً: لا يوجد مسؤول آخر يمكنه الموافقة، ولن يتمكن أحد من إيقافه لاحقاً. |
+| `resources/lang/sa/new-messages.php` | `you_asked_for_this_so_another_administrator_answers` | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر |
+| `resources/lang/sa/new-messages.php` | `the_person_who_requested_cannot_approve` | لا يمكن لمن طلب التغيير أن يوافق عليه |
+| `resources/lang/sa/new-messages.php` | `the_request_has_lapsed` | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد |
+| `resources/lang/sa/new-messages.php` | `not_pending` | تمت الإجابة على هذا الطلب من قبل |
+| `resources/lang/sa/new-messages.php` | `already_decided_by_this_actor` | سبق أن أجبت على هذا الطلب |
+| `resources/lang/sa/new-messages.php` | `this_request_belongs_to_a_module_you_do_not_manage` | يخص هذا الطلب قسماً لا تديره |
+| `resources/lang/sa/new-messages.php` | `this_request_belongs_to_a_market_you_do_not_manage` | يخص هذا الطلب سوقاً لا تديره |
+| `resources/lang/sa/new-messages.php` | `type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer` | اكتب سبب إلغاء هذا الطلب، فمبلغه يعود إلى العميل |
+| `resources/lang/sa/new-messages.php` | `a_second_person_for_critical_actions` | شخص ثانٍ للإجراءات الحساسة |
+| `resources/lang/sa/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها |
+| `resources/lang/sa/new-messages.php` | `a_role_or_an_employees_account_is_changed` | تغيير دور أو حساب موظف |
+| `resources/lang/sa/new-messages.php` | `closing_an_employees_account_never_waits_because_it_only_takes_access_away` | إيقاف حساب موظف لا ينتظر أبداً، لأنه يسحب الصلاحية فقط |
+| `resources/lang/sa/new-messages.php` | `an_employee_is_given_countries` | منح موظف صلاحية على دول |
+| `resources/lang/sa/new-messages.php` | `countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen` | تُمنح الدول وتُسحب بأمر على الخادم، وينتظر الأمر الموافقة كما تنتظرها الشاشة |
+| `resources/lang/sa/new-messages.php` | `a_key_or_a_password_of_an_outside_service_is_changed` | تغيير مفتاح أو كلمة مرور لخدمة خارجية |
+| `resources/lang/sa/new-messages.php` | `payment_sms_mail_storage_courier_marketplace_and_accounting_accounts` | حسابات الدفع والرسائل النصية والبريد والتخزين والشحن والأسواق والمحاسبة |
+| `resources/lang/sa/new-messages.php` | `a_store_is_opened_paused_or_closed` | فتح متجر أو إيقافه مؤقتاً أو إغلاقه |
+| `resources/lang/sa/new-messages.php` | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة |
+| `resources/lang/sa/new-messages.php` | `lapsed` | انتهت مدته |
+| `resources/lang/sa/new-messages.php` | `asked_by` | صاحب الطلب |
+| `resources/lang/sa/new-messages.php` | `who_or_what_it_changes` | مَن أو ما الذي يتغيّر |
+| `resources/lang/sa/new-messages.php` | `fields_filled_in_and_not_shown` | حقول معبَّأة لا تُعرض قيمها |
+| `resources/lang/sa/new-messages.php` | `where_it_is_done` | مكان التنفيذ |
+| `resources/lang/sa/new-messages.php` | `this_approval_was_used` | استُخدمت هذه الموافقة |
+| `resources/lang/sa/new-messages.php` | `it_counts_until` | سارٍ حتى |
+| `resources/lang/sa/new-messages.php` | `panel_role_change` | دور أو حساب موظف |
+| `resources/lang/sa/new-messages.php` | `panel_staff_countries` | الدول المتاحة لموظف |
+| `resources/lang/sa/new-messages.php` | `panel_credential_change` | مفتاح أو كلمة مرور لخدمة |
+| `resources/lang/sa/new-messages.php` | `panel_store_switch` | فتح متجر أو إيقافه |
+| `resources/lang/sa/new-messages.php` | `panel_refund` | استرداد لعميل |
+| `resources/lang/sa/new-messages.php` | `panel_second_approver_setting` | إعداد الموافق الثاني |
+| `resources/lang/sa/new-messages.php` | `why_you_ask_for_this_change` | سبب طلبك لهذا التغيير |
+| `resources/lang/sa/new-messages.php` | `if_another_administrator_has_to_approve_this_nothing_changes_until_they_do_then_make_the_same_change_again` | إذا كان هذا التغيير يحتاج إلى موافقة مسؤول آخر، فلن يتغيّر شيء حتى يوافق. بعد ذلك نفِّذ التغيير نفسه مرة أخرى. |
+| `resources/lang/sa/new-messages.php` | `import_the_mtn_keys_kept_on_the_server` | استيراد مفاتيح MTN المحفوظة على الخادم |
+| `resources/lang/sa/new-messages.php` | `all_system` | النظام بالكامل |
+| `resources/lang/sa/new-messages.php` | `maintenance_duration` | مدة الصيانة |
+| `resources/lang/sa/new-messages.php` | `maintenance_message` | رسالة الصيانة |
+| `resources/lang/sa/new-messages.php` | `until` | حتى |
+| `resources/lang/sa/new-messages.php` | `vacation_duration_type` | مدة الإجازة |
+| `resources/lang/sa/new-messages.php` | `vacation_start_date` | تاريخ بدء الإجازة |
+| `resources/lang/sa/new-messages.php` | `vacation_end_date` | تاريخ انتهاء الإجازة |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_sar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال سعودي) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_aed` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (درهم إماراتي) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_kwd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار كويتي) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_qar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال قطري) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_bhd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار بحريني) |
+| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_omr` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال عماني) |
+| `resources/lang/sa/new-messages.php` | `request_rejected` | تم رفض الطلب |
+| `resources/lang/sa/new-messages.php` | `this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed` | يحتوي هذا التغيير على أكثر مما يمكن عرضه على من يوافق عليه، لذلك لم يُطلب من أحد الموافقة ولم يتغيّر شيء. نفِّذه على أجزاء أصغر. |
+| `resources/lang/sa/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
+| `resources/lang/sa/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
+| `resources/lang/sa/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
+| `resources/lang/sa/new-messages.php` | `gateway_accounts_of_the_companies` | حسابات الشركات لدى بوابات الدفع |
+| `resources/lang/sa/new-messages.php` | `gateway_accounts_of_the_companies_are_switched_off` | حسابات بوابات الدفع الخاصة بكل شركة متوقفة في هذا النظام. تستقبل كل الدول مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة، ولا يمكن فتح حساب أو تعديله من هنا |
+| `resources/lang/sa/new-messages.php` | `an_account_belongs_to_the_company_of_its_country_and_a_country_with_no_active_account_uses_the_platforms_own` | حساب بوابة الدفع يخص شركة الدولة نفسها. والدولة التي ليس لها حساب نشط هنا تستقبل مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة |
+| `resources/lang/sa/new-messages.php` | `a_new_account_is_switched_off_until_somebody_turns_it_on` | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله |
+| `resources/lang/sa/new-messages.php` | `these_credentials_are_those_of_the_company_of_this_country_so_file_the_account_under_it` | بيانات الاعتماد هذه تخص شركة هذه الدولة، لذلك سجّل الحساب باسمها |
+| `resources/lang/sa/new-messages.php` | `a_gateway_account_belongs_to_the_company_registered_for_its_country` | حساب بوابة الدفع يخص الشركة المسجلة لدولته، ولا يمكن اختيار شركة أخرى |
+| `resources/lang/sa/new-messages.php` | `this_gateway_account_is_filed_under_the_company_of_another_country` | هذا الحساب مسجل باسم شركة دولة أخرى. وإلى أن يُسجل باسم شركة دولته لا يمكن إلا إيقافه |
+| `resources/lang/sa/new-messages.php` | `this_account_was_not_turned_on_because_a_payment_needs_credentials_it_does_not_hold` | لم يتم تشغيل هذا الحساب لأن استقبال أي دفعة يحتاج إلى بيانات اعتماد غير محفوظة فيه بعد |
+| `resources/lang/sa/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
+| `resources/lang/sa/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
+| `resources/lang/sa/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
+| `resources/lang/sa/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
+| `resources/lang/sa/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -869,12 +1095,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-315 lines in 2 pull requests.
+98 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 235 | 244 | stacked on 234: who may do what in the panel, whose shop is whose, and the money of a sale |
+| 236 | 27 | stacked on 235: a price in its own market's money, a payment that names its currency, and the count of old orders |
 
 ## PR 220
 
@@ -952,7 +1178,7 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 235
+## PR 236
 
 | File | Key | Text |
 |---|---|---|
@@ -963,77 +1189,6 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ae/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
 | `resources/lang/ae/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
 | `resources/lang/ae/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
-| `resources/lang/ae/new-messages.php` | `address_phone_invalid_for_country` | أدخل رقم جوال صحيحًا من أرقام الدولة المختارة |
-| `resources/lang/ae/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
-| `resources/lang/ae/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
-| `resources/lang/ae/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
-| `resources/lang/ae/new-messages.php` | `this_change_still_waits_for_a_second_person_and_nothing_has_changed` | ما زال هذا التغيير بانتظار موافقة شخص ثانٍ، ولم يتغيّر شيء. |
-| `resources/lang/ae/new-messages.php` | `this_approval_has_already_been_used_and_nothing_more_has_changed` | استُخدمت هذه الموافقة من قبل، ولم يتغيّر شيء آخر. |
-| `resources/lang/ae/new-messages.php` | `no_other_administrator_could_approve_so_this_setting_stays_off` | يبقى هذا الإعداد معطّلاً: لا يوجد مسؤول آخر يمكنه الموافقة، ولن يتمكن أحد من إيقافه لاحقاً. |
-| `resources/lang/ae/new-messages.php` | `you_asked_for_this_so_another_administrator_answers` | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر |
-| `resources/lang/ae/new-messages.php` | `the_person_who_requested_cannot_approve` | لا يمكن لمن طلب التغيير أن يوافق عليه |
-| `resources/lang/ae/new-messages.php` | `the_request_has_lapsed` | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد |
-| `resources/lang/ae/new-messages.php` | `not_pending` | تمت الإجابة على هذا الطلب من قبل |
-| `resources/lang/ae/new-messages.php` | `this_request_belongs_to_a_module_you_do_not_manage` | يخص هذا الطلب قسماً لا تديره |
-| `resources/lang/ae/new-messages.php` | `this_request_belongs_to_a_market_you_do_not_manage` | يخص هذا الطلب سوقاً لا تديره |
-| `resources/lang/ae/new-messages.php` | `type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer` | اكتب سبب إلغاء هذا الطلب، فمبلغه يعود إلى العميل |
-| `resources/lang/ae/new-messages.php` | `a_second_person_for_critical_actions` | شخص ثانٍ للإجراءات الحساسة |
-| `resources/lang/ae/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها |
-| `resources/lang/ae/new-messages.php` | `a_role_or_an_employees_account_is_changed` | تغيير دور أو حساب موظف |
-| `resources/lang/ae/new-messages.php` | `closing_an_employees_account_never_waits_because_it_only_takes_access_away` | إيقاف حساب موظف لا ينتظر أبداً، لأنه يسحب الصلاحية فقط |
-| `resources/lang/ae/new-messages.php` | `an_employee_is_given_countries` | منح موظف صلاحية على دول |
-| `resources/lang/ae/new-messages.php` | `countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen` | تُمنح الدول وتُسحب بأمر على الخادم، وينتظر الأمر الموافقة كما تنتظرها الشاشة |
-| `resources/lang/ae/new-messages.php` | `a_key_or_a_password_of_an_outside_service_is_changed` | تغيير مفتاح أو كلمة مرور لخدمة خارجية |
-| `resources/lang/ae/new-messages.php` | `payment_sms_mail_storage_courier_marketplace_and_accounting_accounts` | حسابات الدفع والرسائل النصية والبريد والتخزين والشحن والأسواق والمحاسبة |
-| `resources/lang/ae/new-messages.php` | `a_store_is_opened_paused_or_closed` | فتح متجر أو إيقافه مؤقتاً أو إغلاقه |
-| `resources/lang/ae/new-messages.php` | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة |
-| `resources/lang/ae/new-messages.php` | `lapsed` | انتهت مدته |
-| `resources/lang/ae/new-messages.php` | `asked_by` | صاحب الطلب |
-| `resources/lang/ae/new-messages.php` | `who_or_what_it_changes` | مَن أو ما الذي يتغيّر |
-| `resources/lang/ae/new-messages.php` | `fields_filled_in_and_not_shown` | حقول معبَّأة لا تُعرض قيمها |
-| `resources/lang/ae/new-messages.php` | `where_it_is_done` | مكان التنفيذ |
-| `resources/lang/ae/new-messages.php` | `this_approval_was_used` | استُخدمت هذه الموافقة |
-| `resources/lang/ae/new-messages.php` | `it_counts_until` | سارٍ حتى |
-| `resources/lang/ae/new-messages.php` | `panel_role_change` | دور أو حساب موظف |
-| `resources/lang/ae/new-messages.php` | `panel_staff_countries` | الدول المتاحة لموظف |
-| `resources/lang/ae/new-messages.php` | `panel_credential_change` | مفتاح أو كلمة مرور لخدمة |
-| `resources/lang/ae/new-messages.php` | `panel_store_switch` | فتح متجر أو إيقافه |
-| `resources/lang/ae/new-messages.php` | `panel_refund` | استرداد لعميل |
-| `resources/lang/ae/new-messages.php` | `panel_second_approver_setting` | إعداد الموافق الثاني |
-| `resources/lang/ae/new-messages.php` | `why_you_ask_for_this_change` | سبب طلبك لهذا التغيير |
-| `resources/lang/ae/new-messages.php` | `if_another_administrator_has_to_approve_this_nothing_changes_until_they_do_then_make_the_same_change_again` | إذا كان هذا التغيير يحتاج إلى موافقة مسؤول آخر، فلن يتغيّر شيء حتى يوافق. بعد ذلك نفِّذ التغيير نفسه مرة أخرى. |
-| `resources/lang/ae/new-messages.php` | `import_the_mtn_keys_kept_on_the_server` | استيراد مفاتيح MTN المحفوظة على الخادم |
-| `resources/lang/ae/new-messages.php` | `all_system` | النظام بالكامل |
-| `resources/lang/ae/new-messages.php` | `maintenance_duration` | مدة الصيانة |
-| `resources/lang/ae/new-messages.php` | `maintenance_message` | رسالة الصيانة |
-| `resources/lang/ae/new-messages.php` | `until` | حتى |
-| `resources/lang/ae/new-messages.php` | `vacation_duration_type` | مدة الإجازة |
-| `resources/lang/ae/new-messages.php` | `vacation_start_date` | تاريخ بدء الإجازة |
-| `resources/lang/ae/new-messages.php` | `vacation_end_date` | تاريخ انتهاء الإجازة |
-| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_sar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال سعودي) |
-| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_aed` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (درهم إماراتي) |
-| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_kwd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار كويتي) |
-| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_qar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال قطري) |
-| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_bhd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار بحريني) |
-| `resources/lang/ae/new-messages.php` | `refund_amount_from_which_a_second_person_approves_omr` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال عماني) |
-| `resources/lang/ae/new-messages.php` | `request_rejected` | تم رفض الطلب |
-| `resources/lang/ae/new-messages.php` | `this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed` | يحتوي هذا التغيير على أكثر مما يمكن عرضه على من يوافق عليه، لذلك لم يُطلب من أحد الموافقة ولم يتغيّر شيء. نفِّذه على أجزاء أصغر. |
-| `resources/lang/ae/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
-| `resources/lang/ae/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
-| `resources/lang/ae/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
-| `resources/lang/ae/new-messages.php` | `gateway_accounts_of_the_companies` | حسابات الشركات لدى بوابات الدفع |
-| `resources/lang/ae/new-messages.php` | `gateway_accounts_of_the_companies_are_switched_off` | حسابات بوابات الدفع الخاصة بكل شركة متوقفة في هذا النظام. تستقبل كل الدول مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة، ولا يمكن فتح حساب أو تعديله من هنا |
-| `resources/lang/ae/new-messages.php` | `an_account_belongs_to_the_company_of_its_country_and_a_country_with_no_active_account_uses_the_platforms_own` | حساب بوابة الدفع يخص شركة الدولة نفسها. والدولة التي ليس لها حساب نشط هنا تستقبل مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة |
-| `resources/lang/ae/new-messages.php` | `a_new_account_is_switched_off_until_somebody_turns_it_on` | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله |
-| `resources/lang/ae/new-messages.php` | `these_credentials_are_those_of_the_company_of_this_country_so_file_the_account_under_it` | بيانات الاعتماد هذه تخص شركة هذه الدولة، لذلك سجّل الحساب باسمها |
-| `resources/lang/ae/new-messages.php` | `a_gateway_account_belongs_to_the_company_registered_for_its_country` | حساب بوابة الدفع يخص الشركة المسجلة لدولته، ولا يمكن اختيار شركة أخرى |
-| `resources/lang/ae/new-messages.php` | `this_gateway_account_is_filed_under_the_company_of_another_country` | هذا الحساب مسجل باسم شركة دولة أخرى. وإلى أن يُسجل باسم شركة دولته لا يمكن إلا إيقافه |
-| `resources/lang/ae/new-messages.php` | `this_account_was_not_turned_on_because_a_payment_needs_credentials_it_does_not_hold` | لم يتم تشغيل هذا الحساب لأن استقبال أي دفعة يحتاج إلى بيانات اعتماد غير محفوظة فيه بعد |
-| `resources/lang/ae/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
-| `resources/lang/ae/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
-| `resources/lang/ae/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
-| `resources/lang/ae/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
-| `resources/lang/ae/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
 | `resources/lang/ae/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
 | `resources/lang/ae/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
 | `resources/lang/ks/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
@@ -1043,80 +1198,6 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/ks/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
 | `resources/lang/ks/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
 | `resources/lang/ks/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
-| `resources/lang/ks/new-messages.php` | `address_phone_invalid_for_country` | أدخل رقم جوال صحيحًا من أرقام الدولة المختارة |
-| `resources/lang/ks/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
-| `resources/lang/ks/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
-| `resources/lang/ks/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
-| `resources/lang/ks/new-messages.php` | `this_change_still_waits_for_a_second_person_and_nothing_has_changed` | ما زال هذا التغيير بانتظار موافقة شخص ثانٍ، ولم يتغيّر شيء. |
-| `resources/lang/ks/new-messages.php` | `this_approval_has_already_been_used_and_nothing_more_has_changed` | استُخدمت هذه الموافقة من قبل، ولم يتغيّر شيء آخر. |
-| `resources/lang/ks/new-messages.php` | `no_other_administrator_could_approve_so_this_setting_stays_off` | يبقى هذا الإعداد معطّلاً: لا يوجد مسؤول آخر يمكنه الموافقة، ولن يتمكن أحد من إيقافه لاحقاً. |
-| `resources/lang/ks/new-messages.php` | `you_asked_for_this_so_another_administrator_answers` | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر |
-| `resources/lang/ks/new-messages.php` | `the_request_has_lapsed` | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد |
-| `resources/lang/ks/new-messages.php` | `this_request_belongs_to_a_module_you_do_not_manage` | يخص هذا الطلب قسماً لا تديره |
-| `resources/lang/ks/new-messages.php` | `this_request_belongs_to_a_market_you_do_not_manage` | يخص هذا الطلب سوقاً لا تديره |
-| `resources/lang/ks/new-messages.php` | `type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer` | اكتب سبب إلغاء هذا الطلب، فمبلغه يعود إلى العميل |
-| `resources/lang/ks/new-messages.php` | `a_second_person_for_critical_actions` | شخص ثانٍ للإجراءات الحساسة |
-| `resources/lang/ks/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها |
-| `resources/lang/ks/new-messages.php` | `a_role_or_an_employees_account_is_changed` | تغيير دور أو حساب موظف |
-| `resources/lang/ks/new-messages.php` | `closing_an_employees_account_never_waits_because_it_only_takes_access_away` | إيقاف حساب موظف لا ينتظر أبداً، لأنه يسحب الصلاحية فقط |
-| `resources/lang/ks/new-messages.php` | `an_employee_is_given_countries` | منح موظف صلاحية على دول |
-| `resources/lang/ks/new-messages.php` | `countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen` | تُمنح الدول وتُسحب بأمر على الخادم، وينتظر الأمر الموافقة كما تنتظرها الشاشة |
-| `resources/lang/ks/new-messages.php` | `a_key_or_a_password_of_an_outside_service_is_changed` | تغيير مفتاح أو كلمة مرور لخدمة خارجية |
-| `resources/lang/ks/new-messages.php` | `payment_sms_mail_storage_courier_marketplace_and_accounting_accounts` | حسابات الدفع والرسائل النصية والبريد والتخزين والشحن والأسواق والمحاسبة |
-| `resources/lang/ks/new-messages.php` | `a_store_is_opened_paused_or_closed` | فتح متجر أو إيقافه مؤقتاً أو إغلاقه |
-| `resources/lang/ks/new-messages.php` | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة |
-| `resources/lang/ks/new-messages.php` | `lapsed` | انتهت مدته |
-| `resources/lang/ks/new-messages.php` | `asked_by` | صاحب الطلب |
-| `resources/lang/ks/new-messages.php` | `who_or_what_it_changes` | مَن أو ما الذي يتغيّر |
-| `resources/lang/ks/new-messages.php` | `fields_filled_in_and_not_shown` | حقول معبَّأة لا تُعرض قيمها |
-| `resources/lang/ks/new-messages.php` | `where_it_is_done` | مكان التنفيذ |
-| `resources/lang/ks/new-messages.php` | `market` | السوق |
-| `resources/lang/ks/new-messages.php` | `every_market` | كل الأسواق |
-| `resources/lang/ks/new-messages.php` | `this_approval_was_used` | استُخدمت هذه الموافقة |
-| `resources/lang/ks/new-messages.php` | `it_counts_until` | سارٍ حتى |
-| `resources/lang/ks/new-messages.php` | `panel_role_change` | دور أو حساب موظف |
-| `resources/lang/ks/new-messages.php` | `panel_staff_countries` | الدول المتاحة لموظف |
-| `resources/lang/ks/new-messages.php` | `panel_credential_change` | مفتاح أو كلمة مرور لخدمة |
-| `resources/lang/ks/new-messages.php` | `panel_store_switch` | فتح متجر أو إيقافه |
-| `resources/lang/ks/new-messages.php` | `panel_refund` | استرداد لعميل |
-| `resources/lang/ks/new-messages.php` | `panel_second_approver_setting` | إعداد الموافق الثاني |
-| `resources/lang/ks/new-messages.php` | `confirm_your_password_to_continue` | أكِّد كلمة المرور للمتابعة |
-| `resources/lang/ks/new-messages.php` | `why_you_ask_for_this_change` | سبب طلبك لهذا التغيير |
-| `resources/lang/ks/new-messages.php` | `if_another_administrator_has_to_approve_this_nothing_changes_until_they_do_then_make_the_same_change_again` | إذا كان هذا التغيير يحتاج إلى موافقة مسؤول آخر، فلن يتغيّر شيء حتى يوافق. بعد ذلك نفِّذ التغيير نفسه مرة أخرى. |
-| `resources/lang/ks/new-messages.php` | `import_the_mtn_keys_kept_on_the_server` | استيراد مفاتيح MTN المحفوظة على الخادم |
-| `resources/lang/ks/new-messages.php` | `all_system` | النظام بالكامل |
-| `resources/lang/ks/new-messages.php` | `maintenance_duration` | مدة الصيانة |
-| `resources/lang/ks/new-messages.php` | `maintenance_message` | رسالة الصيانة |
-| `resources/lang/ks/new-messages.php` | `until` | حتى |
-| `resources/lang/ks/new-messages.php` | `vacation_duration_type` | مدة الإجازة |
-| `resources/lang/ks/new-messages.php` | `vacation_start_date` | تاريخ بدء الإجازة |
-| `resources/lang/ks/new-messages.php` | `vacation_end_date` | تاريخ انتهاء الإجازة |
-| `resources/lang/ks/new-messages.php` | `mode` | الوضع |
-| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_sar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال سعودي) |
-| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_aed` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (درهم إماراتي) |
-| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_kwd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار كويتي) |
-| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_qar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال قطري) |
-| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_bhd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار بحريني) |
-| `resources/lang/ks/new-messages.php` | `refund_amount_from_which_a_second_person_approves_omr` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال عماني) |
-| `resources/lang/ks/new-messages.php` | `this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed` | يحتوي هذا التغيير على أكثر مما يمكن عرضه على من يوافق عليه، لذلك لم يُطلب من أحد الموافقة ولم يتغيّر شيء. نفِّذه على أجزاء أصغر. |
-| `resources/lang/ks/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
-| `resources/lang/ks/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
-| `resources/lang/ks/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
-| `resources/lang/ks/new-messages.php` | `gateway_accounts_of_the_companies` | حسابات الشركات لدى بوابات الدفع |
-| `resources/lang/ks/new-messages.php` | `gateway_accounts_of_the_companies_are_switched_off` | حسابات بوابات الدفع الخاصة بكل شركة متوقفة في هذا النظام. تستقبل كل الدول مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة، ولا يمكن فتح حساب أو تعديله من هنا |
-| `resources/lang/ks/new-messages.php` | `an_account_belongs_to_the_company_of_its_country_and_a_country_with_no_active_account_uses_the_platforms_own` | حساب بوابة الدفع يخص شركة الدولة نفسها. والدولة التي ليس لها حساب نشط هنا تستقبل مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة |
-| `resources/lang/ks/new-messages.php` | `a_new_account_is_switched_off_until_somebody_turns_it_on` | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله |
-| `resources/lang/ks/new-messages.php` | `these_credentials_are_those_of_the_company_of_this_country_so_file_the_account_under_it` | بيانات الاعتماد هذه تخص شركة هذه الدولة، لذلك سجّل الحساب باسمها |
-| `resources/lang/ks/new-messages.php` | `a_gateway_account_belongs_to_the_company_registered_for_its_country` | حساب بوابة الدفع يخص الشركة المسجلة لدولته، ولا يمكن اختيار شركة أخرى |
-| `resources/lang/ks/new-messages.php` | `this_gateway_account_is_filed_under_the_company_of_another_country` | هذا الحساب مسجل باسم شركة دولة أخرى. وإلى أن يُسجل باسم شركة دولته لا يمكن إلا إيقافه |
-| `resources/lang/ks/new-messages.php` | `this_account_was_not_turned_on_because_a_payment_needs_credentials_it_does_not_hold` | لم يتم تشغيل هذا الحساب لأن استقبال أي دفعة يحتاج إلى بيانات اعتماد غير محفوظة فيه بعد |
-| `resources/lang/ks/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
-| `resources/lang/ks/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
-| `resources/lang/ks/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
-| `resources/lang/ks/new-messages.php` | `environment` | البيئة |
-| `resources/lang/ks/new-messages.php` | `company` | الشركة |
-| `resources/lang/ks/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
-| `resources/lang/ks/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
 | `resources/lang/ks/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
 | `resources/lang/ks/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
 | `resources/lang/sa/new-messages.php` | `no_order_line_names_the_units_this_return_would_put_back` | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون |
@@ -1126,78 +1207,6 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الخيار أو مساوياً له |
 | `resources/lang/sa/new-messages.php` | `Digital_variation_price_are_required` | أسعار الملفات الرقمية مطلوبة |
 | `resources/lang/sa/new-messages.php` | `discount_can_not_be_more_or_equal_to_the_digital_variation_price` | لا يمكن أن يكون الخصم أكبر من سعر الملف الرقمي أو مساوياً له |
-| `resources/lang/sa/new-messages.php` | `address_phone_invalid_for_country` | أدخل رقم جوال صحيحًا من أرقام الدولة المختارة |
-| `resources/lang/sa/new-messages.php` | `a_second_person_has_to_approve_this_and_the_approval_tables_are_missing_run_the_migrations` | يحتاج هذا التغيير إلى موافقة شخص ثانٍ، والجداول التي تُحفظ فيها الموافقات غير موجودة. لم يتغيّر شيء. شغِّل الأمر php artisan migrate ثم حاول مرة أخرى. |
-| `resources/lang/sa/new-messages.php` | `type_why_you_ask_for_this_change_a_second_person_has_to_approve_it` | اكتب سبب طلبك لهذا التغيير، فهو يحتاج إلى موافقة شخص ثانٍ. لم يتغيّر شيء بعد. |
-| `resources/lang/sa/new-messages.php` | `nothing_has_changed_yet_this_change_waits_for_a_second_person` | لم يتغيّر شيء بعد: هذا التغيير بانتظار موافقة شخص ثانٍ. بعد موافقته، نفِّذ التغيير نفسه مرة أخرى. |
-| `resources/lang/sa/new-messages.php` | `this_change_still_waits_for_a_second_person_and_nothing_has_changed` | ما زال هذا التغيير بانتظار موافقة شخص ثانٍ، ولم يتغيّر شيء. |
-| `resources/lang/sa/new-messages.php` | `this_approval_has_already_been_used_and_nothing_more_has_changed` | استُخدمت هذه الموافقة من قبل، ولم يتغيّر شيء آخر. |
-| `resources/lang/sa/new-messages.php` | `no_other_administrator_could_approve_so_this_setting_stays_off` | يبقى هذا الإعداد معطّلاً: لا يوجد مسؤول آخر يمكنه الموافقة، ولن يتمكن أحد من إيقافه لاحقاً. |
-| `resources/lang/sa/new-messages.php` | `you_asked_for_this_so_another_administrator_answers` | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر |
-| `resources/lang/sa/new-messages.php` | `the_person_who_requested_cannot_approve` | لا يمكن لمن طلب التغيير أن يوافق عليه |
-| `resources/lang/sa/new-messages.php` | `the_request_has_lapsed` | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد |
-| `resources/lang/sa/new-messages.php` | `not_pending` | تمت الإجابة على هذا الطلب من قبل |
-| `resources/lang/sa/new-messages.php` | `already_decided_by_this_actor` | سبق أن أجبت على هذا الطلب |
-| `resources/lang/sa/new-messages.php` | `this_request_belongs_to_a_module_you_do_not_manage` | يخص هذا الطلب قسماً لا تديره |
-| `resources/lang/sa/new-messages.php` | `this_request_belongs_to_a_market_you_do_not_manage` | يخص هذا الطلب سوقاً لا تديره |
-| `resources/lang/sa/new-messages.php` | `type_why_this_order_is_cancelled_its_money_goes_back_to_the_customer` | اكتب سبب إلغاء هذا الطلب، فمبلغه يعود إلى العميل |
-| `resources/lang/sa/new-messages.php` | `a_second_person_for_critical_actions` | شخص ثانٍ للإجراءات الحساسة |
-| `resources/lang/sa/new-messages.php` | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها |
-| `resources/lang/sa/new-messages.php` | `a_role_or_an_employees_account_is_changed` | تغيير دور أو حساب موظف |
-| `resources/lang/sa/new-messages.php` | `closing_an_employees_account_never_waits_because_it_only_takes_access_away` | إيقاف حساب موظف لا ينتظر أبداً، لأنه يسحب الصلاحية فقط |
-| `resources/lang/sa/new-messages.php` | `an_employee_is_given_countries` | منح موظف صلاحية على دول |
-| `resources/lang/sa/new-messages.php` | `countries_are_given_and_taken_back_from_the_server_and_the_command_waits_like_a_screen` | تُمنح الدول وتُسحب بأمر على الخادم، وينتظر الأمر الموافقة كما تنتظرها الشاشة |
-| `resources/lang/sa/new-messages.php` | `a_key_or_a_password_of_an_outside_service_is_changed` | تغيير مفتاح أو كلمة مرور لخدمة خارجية |
-| `resources/lang/sa/new-messages.php` | `payment_sms_mail_storage_courier_marketplace_and_accounting_accounts` | حسابات الدفع والرسائل النصية والبريد والتخزين والشحن والأسواق والمحاسبة |
-| `resources/lang/sa/new-messages.php` | `a_store_is_opened_paused_or_closed` | فتح متجر أو إيقافه مؤقتاً أو إغلاقه |
-| `resources/lang/sa/new-messages.php` | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة |
-| `resources/lang/sa/new-messages.php` | `lapsed` | انتهت مدته |
-| `resources/lang/sa/new-messages.php` | `asked_by` | صاحب الطلب |
-| `resources/lang/sa/new-messages.php` | `who_or_what_it_changes` | مَن أو ما الذي يتغيّر |
-| `resources/lang/sa/new-messages.php` | `fields_filled_in_and_not_shown` | حقول معبَّأة لا تُعرض قيمها |
-| `resources/lang/sa/new-messages.php` | `where_it_is_done` | مكان التنفيذ |
-| `resources/lang/sa/new-messages.php` | `this_approval_was_used` | استُخدمت هذه الموافقة |
-| `resources/lang/sa/new-messages.php` | `it_counts_until` | سارٍ حتى |
-| `resources/lang/sa/new-messages.php` | `panel_role_change` | دور أو حساب موظف |
-| `resources/lang/sa/new-messages.php` | `panel_staff_countries` | الدول المتاحة لموظف |
-| `resources/lang/sa/new-messages.php` | `panel_credential_change` | مفتاح أو كلمة مرور لخدمة |
-| `resources/lang/sa/new-messages.php` | `panel_store_switch` | فتح متجر أو إيقافه |
-| `resources/lang/sa/new-messages.php` | `panel_refund` | استرداد لعميل |
-| `resources/lang/sa/new-messages.php` | `panel_second_approver_setting` | إعداد الموافق الثاني |
-| `resources/lang/sa/new-messages.php` | `why_you_ask_for_this_change` | سبب طلبك لهذا التغيير |
-| `resources/lang/sa/new-messages.php` | `if_another_administrator_has_to_approve_this_nothing_changes_until_they_do_then_make_the_same_change_again` | إذا كان هذا التغيير يحتاج إلى موافقة مسؤول آخر، فلن يتغيّر شيء حتى يوافق. بعد ذلك نفِّذ التغيير نفسه مرة أخرى. |
-| `resources/lang/sa/new-messages.php` | `import_the_mtn_keys_kept_on_the_server` | استيراد مفاتيح MTN المحفوظة على الخادم |
-| `resources/lang/sa/new-messages.php` | `all_system` | النظام بالكامل |
-| `resources/lang/sa/new-messages.php` | `maintenance_duration` | مدة الصيانة |
-| `resources/lang/sa/new-messages.php` | `maintenance_message` | رسالة الصيانة |
-| `resources/lang/sa/new-messages.php` | `until` | حتى |
-| `resources/lang/sa/new-messages.php` | `vacation_duration_type` | مدة الإجازة |
-| `resources/lang/sa/new-messages.php` | `vacation_start_date` | تاريخ بدء الإجازة |
-| `resources/lang/sa/new-messages.php` | `vacation_end_date` | تاريخ انتهاء الإجازة |
-| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_sar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال سعودي) |
-| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_aed` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (درهم إماراتي) |
-| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_kwd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار كويتي) |
-| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_qar` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال قطري) |
-| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_bhd` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (دينار بحريني) |
-| `resources/lang/sa/new-messages.php` | `refund_amount_from_which_a_second_person_approves_omr` | قيمة الاسترداد التي تستوجب موافقة شخص ثانٍ (ريال عماني) |
-| `resources/lang/sa/new-messages.php` | `request_rejected` | تم رفض الطلب |
-| `resources/lang/sa/new-messages.php` | `this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed` | يحتوي هذا التغيير على أكثر مما يمكن عرضه على من يوافق عليه، لذلك لم يُطلب من أحد الموافقة ولم يتغيّر شيء. نفِّذه على أجزاء أصغر. |
-| `resources/lang/sa/new-messages.php` | `nobody_else_could_approve_this_so_it_can_only_be_switched_off_on_the_server_with` | لا يوجد مسؤول آخر يمكنه الموافقة على هذا، لذلك لم يتغيّر شيء. لا يمكن إيقاف هذا الإعداد إلا من الخادم، بالأمر: |
-| `resources/lang/sa/new-messages.php` | `the_in_house_shop_is_open` | متجر المنصة مفتوح |
-| `resources/lang/sa/new-messages.php` | `a_permission_that_is_not_on_the_list_was_sent` | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. |
-| `resources/lang/sa/new-messages.php` | `gateway_accounts_of_the_companies` | حسابات الشركات لدى بوابات الدفع |
-| `resources/lang/sa/new-messages.php` | `gateway_accounts_of_the_companies_are_switched_off` | حسابات بوابات الدفع الخاصة بكل شركة متوقفة في هذا النظام. تستقبل كل الدول مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة، ولا يمكن فتح حساب أو تعديله من هنا |
-| `resources/lang/sa/new-messages.php` | `an_account_belongs_to_the_company_of_its_country_and_a_country_with_no_active_account_uses_the_platforms_own` | حساب بوابة الدفع يخص شركة الدولة نفسها. والدولة التي ليس لها حساب نشط هنا تستقبل مدفوعاتها عبر إعدادات بوابات الدفع العامة للمنصة |
-| `resources/lang/sa/new-messages.php` | `a_new_account_is_switched_off_until_somebody_turns_it_on` | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله |
-| `resources/lang/sa/new-messages.php` | `these_credentials_are_those_of_the_company_of_this_country_so_file_the_account_under_it` | بيانات الاعتماد هذه تخص شركة هذه الدولة، لذلك سجّل الحساب باسمها |
-| `resources/lang/sa/new-messages.php` | `a_gateway_account_belongs_to_the_company_registered_for_its_country` | حساب بوابة الدفع يخص الشركة المسجلة لدولته، ولا يمكن اختيار شركة أخرى |
-| `resources/lang/sa/new-messages.php` | `this_gateway_account_is_filed_under_the_company_of_another_country` | هذا الحساب مسجل باسم شركة دولة أخرى. وإلى أن يُسجل باسم شركة دولته لا يمكن إلا إيقافه |
-| `resources/lang/sa/new-messages.php` | `this_account_was_not_turned_on_because_a_payment_needs_credentials_it_does_not_hold` | لم يتم تشغيل هذا الحساب لأن استقبال أي دفعة يحتاج إلى بيانات اعتماد غير محفوظة فيه بعد |
-| `resources/lang/sa/new-messages.php` | `the_gateway_accounts_of_the_companies_are_not_installed_yet` | حسابات الشركات لدى بوابات الدفع غير مثبتة بعد: لم يُنفَّذ ترحيل قاعدة البيانات الخاص بها |
-| `resources/lang/sa/new-messages.php` | `this_country_gateway_or_mode_has_no_account_of_its_own` | لا يمكن فتح حساب خاص لهذه الدولة أو لبوابة الدفع هذه أو لهذا الوضع |
-| `resources/lang/sa/new-messages.php` | `this_country_already_has_an_account_for_this_gateway_and_mode` | لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب |
-| `resources/lang/sa/new-messages.php` | `an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin` | عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals. |
-| `resources/lang/sa/new-messages.php` | `several_currencies_added_together` | مجموع أكثر من عملة |
 | `resources/lang/sa/new-messages.php` | `the_currency_this_terminal_takes` | العملة التي تقبلها نقطة الدفع هذه |
 | `resources/lang/sa/new-messages.php` | `not_recorded_every_currency_of_this_gateway_is_accepted` | غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه |
 

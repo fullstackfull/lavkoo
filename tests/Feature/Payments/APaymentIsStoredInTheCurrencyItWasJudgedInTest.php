@@ -21,8 +21,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class APaymentIsStoredInTheCurrencyItWasJudgedInTest extends PaymentCurrencyTestCase
 {
-    private const REFUSAL = 'this_store_cannot_tell_which_currency_to_charge_this_payment_in';
-
     private const GATEWAY = 'fatoorah';
 
     protected function setUp(): void
@@ -111,7 +109,7 @@ class APaymentIsStoredInTheCurrencyItWasJudgedInTest extends PaymentCurrencyTest
             $this->startsWithTheCode($code);
             $this->fail('a payment was started that names no currency');
         } catch (PaymentNamesNoCurrencyException $refusal) {
-            $this->assertSame(translate(self::REFUSAL), $refusal->getMessage());
+            $this->assertSame(translate('this_store_cannot_tell_which_currency_to_charge_this_payment_in'), $refusal->getMessage());
         }
 
         $this->assertSame(0, $this->paymentRequests());
@@ -189,11 +187,11 @@ class APaymentIsStoredInTheCurrencyItWasJudgedInTest extends PaymentCurrencyTest
     private function assertToldInWords(TestResponse $response, string $from): void
     {
         if ($from === 'app') {
-            $response->assertStatus(403)->assertJsonPath('message', translate(self::REFUSAL));
+            $response->assertStatus(403)->assertJsonPath('message', translate('this_store_cannot_tell_which_currency_to_charge_this_payment_in'));
 
             return;
         }
         $response->assertRedirect('/checkout-payment');
-        $this->assertContains(translate(self::REFUSAL), array_column(session('toastr::messages') ?? [], 'message'), 'the customer was sent back without being told why');
+        $this->assertContains(translate('this_store_cannot_tell_which_currency_to_charge_this_payment_in'), array_column(session('toastr::messages') ?? [], 'message'), 'the customer was sent back without being told why');
     }
 }
