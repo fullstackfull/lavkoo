@@ -5,6 +5,7 @@
 use Tests\Support\Concurrency\Operations;
 use Tests\Support\Concurrency\StockOperations;
 
+Operations::register('stock.place_in_a_warehouse', [StockOperations::class, 'placeInAWarehouse']);
 Operations::register('stock.mixed', [StockOperations::class, 'mixed']);
 Operations::register('stock.allocate', [StockOperations::class, 'allocate']);
 Operations::register('stock.allocate_repeatedly', [StockOperations::class, 'allocateRepeatedly']);
