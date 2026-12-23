@@ -254,7 +254,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: ['MySQL 8', 'MariaDB 11.4.2']
-        group: ['Customer API answer shapes', 'Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
+        group: ['Customer API answer shapes', 'Fulfillment, seller API and payment tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
         include:
           - engine: MySQL 8
             image: mysql:8.0
@@ -271,9 +271,12 @@ jobs:
             # MariaDB hand PHP the string '1.000000' where SQLite hands it the integer 1, and a device is served the
             # first. The SQLite run checks the keys; only this job can check the types a device really gets.
             paths: tests/Feature/CustomerApi
-          - group: Fulfillment + security tests
-            # tests/Feature/SellerV3 is the seller v3 answer-shape drift guard (K-V1.3). It belongs beside tests/Feature/Security,
-            # where the rest of the seller API lives, and it belongs on a real engine because the shapes it records are the types the
+          - group: Fulfillment, seller API and payment tests
+            # It was `Fulfillment + security tests` and also held tests/Feature/Security, which the group below runs whole on the same two
+            # engines: 5,686 of its 10,393 tests ran twice. Run 51319149165 on ee32508a stopped it at its bound on MySQL 8 with 9,204 run and
+            # none failed, on a runner 1.7 times slower than the one before. Nothing left the matrix: the group below has every one of them.
+            #
+            # tests/Feature/SellerV3 is the seller v3 answer-shape drift guard (K-V1.3). It belongs on a real engine because the shapes it records are the types the
             # columns answer: SQLite hands back a string where MySQL hands back an int, and a shape recorded on SQLite alone would be
             # a contract the app was never served.
             #
@@ -283,7 +286,7 @@ jobs:
             # DECIMAL columns: SQLite answers a decimal as a number and MySQL answers it as a string, so a crediting test that only
             # ever met SQLite has not met the arithmetic the platform does. Measured before it was named here: 13 tests, 89
             # assertions, nothing skipped, 4.1s on MariaDB 10.11.14 with DB_STRICT_TESTS=1.
-            paths: tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Security tests/Feature/SellerV3 tests/Feature/Money tests/Feature/Payments tests/Unit/Payments tests/Feature/CiDatabaseTest.php
+            paths: tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Money tests/Feature/Payments tests/Unit/Payments tests/Feature/CiDatabaseTest.php
           - group: Fulfillment, security and customer tests
             # tests/Feature/Customer is the customer's two money ledgers and what closing an account does to them: a money question, so it
             # is answered by a real engine and not only by SQLite. Its source scan (tests/Unit/Customer) reads text and touches no database.
