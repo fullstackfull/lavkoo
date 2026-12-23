@@ -80,7 +80,8 @@ class ACountryOfAnEmployeeNamesItsRoleTest extends TestCase
 
         $line = $this->lastLine(action: 'staff_country_scope.granted');
         $this->assertSame(['countries' => []], $line->before);
-        $this->assertSame(['countries' => ['KW', 'SA'], 'roles' => ['KW' => self::CATALOG, 'SA' => self::CATALOG]], $line->after);
+        // Not in one array: MySQL keeps the keys of a json column in an order of its own.
+        $this->assertSame([['KW', 'SA'], ['KW' => self::CATALOG, 'SA' => self::CATALOG]], [$line->after['countries'], $line->after['roles']]);
         $this->assertSame(1, $line->context['granted_by']);
         $this->assertStringStartsWith('2999-01-31', $line->context['expires_at'], 'and the rest of the trail is what it was');
     }
