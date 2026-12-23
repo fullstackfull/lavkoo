@@ -11,6 +11,7 @@ use App\Models\OrderDetail;
 use App\Models\RefundRequest;
 use App\Models\RefundStatus;
 use App\Models\User;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
@@ -194,6 +195,9 @@ class RefundController extends Controller
         if ($refund->change_by == 'admin') {
 
             return response()->json(['message' => 'refunded status can not be changed!! Admin already changed the status : ' . $refund->status . '!!'], 403);
+        }
+        if ($request->refund_status == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
+            return response()->json(['message' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')], 403);
         }
         if ($refund->status != 'refunded') {
             $orderDetails = OrderDetail::find($refund->order_details_id);

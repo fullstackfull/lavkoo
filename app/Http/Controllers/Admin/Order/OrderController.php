@@ -27,6 +27,7 @@ use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\RefundClaims;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
@@ -292,6 +293,10 @@ class OrderController extends BaseController
              */
             if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
                 ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
+                return redirect()->back();
+            }
+            if ($validated['order_return_payment_method'] === 'wallet' && app(BnplOrderDesk::class)->open($order) !== null) {
+                ToastMagic::error(translate('this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually'));
                 return redirect()->back();
             }
             if ($waits = app(RefundApproval::class)->whyTheAmountOfAnEditedOrderWaits(request: $request, order: $order, stored: $returnAmount)) {
@@ -824,6 +829,7 @@ class OrderController extends BaseController
             $this->orderDetailRepo->updateWhere(params: ['order_id' => $order['id']], data: ['delivery_status' => $request['order_status'], 'payment_status' => 'paid']);
             $this->orderDetailRepo->updateWhere(params: ['order_id' => $order['id'], 'refund_started_at' => null], data: ['refund_started_at' => now()]);
         }
+        app(BnplOrderDesk::class)->afterTheMove(orderId: $order['id'], status: $request['order_status']);
         event(new OrderStatusEvent(key: $request['order_status'], type: 'customer', order: $order));
         if ($request['order_status'] == 'canceled') {
             event(new OrderStatusEvent(key: 'canceled', type: 'delivery_man', order: $order));

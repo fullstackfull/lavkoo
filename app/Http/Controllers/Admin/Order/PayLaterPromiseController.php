@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Order;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\BnplPaymentAttempt;
+use App\Services\Approvals\RefundApproval;
 use App\Services\Payments\Bnpl\BnplOperationResult;
 use App\Services\Payments\Bnpl\BnplPromiseDesk;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -25,7 +26,7 @@ class PayLaterPromiseController extends Controller
 
     private const MADE_WITH_THE_FORM = ['request_key' => 'required|uuid'];
 
-    public function __construct(private readonly BnplPromiseDesk $desk)
+    public function __construct(private readonly BnplPromiseDesk $desk, private readonly RefundApproval $approval)
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -58,6 +59,13 @@ class PayLaterPromiseController extends Controller
     {
         $waiting = $this->waitingPayment($attempt);
         $asked = $request->validate(self::MADE_WITH_THE_FORM + ['amount' => 'required|string|max:32', 'reason' => 'nullable|string|max:255']);
+
+        if ($this->desk->wouldAskForTheRefund(attempt: $waiting, amount: $asked['amount'], requestKey: $asked['request_key'])
+            && $waits = $this->approval->whyAPayLaterRefundWaits(request: $request, promise: $waiting, amount: $asked['amount'])) {
+            ToastMagic::warning($waits);
+
+            return back();
+        }
 
         return $this->say($this->desk->refund(
             attempt: $waiting,

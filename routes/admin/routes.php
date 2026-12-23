@@ -506,7 +506,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('delivery-syria/dispatch', 'dispatchOrder')->name('delivery-syria.dispatch');
         });
         // The money a buy-now-pay-later provider has promised for one order. No order has these while gcc.payments.bnpl.mode is off.
-        Route::controller(PayLaterOrderController::class)->prefix('pay-later/{id}')->name('pay-later.')->whereNumber('id')->group(function () {
+        Route::controller(PayLaterOrderController::class)->prefix('pay-later/{id}')->name('pay-later.')->whereNumber('id')->middleware('admin_step_up')->group(function () {
             Route::post('capture', 'capture')->name('capture');
             Route::post('cancel', 'cancel')->name('cancel');
             Route::post('refund', 'refund')->name('refund');
@@ -515,8 +515,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::controller(PayLaterPromiseController::class)->prefix('pay-later-promises')->name('pay-later-promises.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('{attempt}/ask-again', 'askAgain')->whereNumber('attempt')->name('ask-again');
-            Route::post('{attempt}/cancel', 'cancel')->whereNumber('attempt')->name('cancel');
-            Route::post('{attempt}/refund', 'refund')->whereNumber('attempt')->name('refund');
+            Route::post('{attempt}/cancel', 'cancel')->whereNumber('attempt')->name('cancel')->middleware('admin_step_up');
+            Route::post('{attempt}/refund', 'refund')->whereNumber('attempt')->name('refund')->middleware('admin_step_up');
         });
         Route::controller(OrderController::class)->group(function () {
             Route::get('list/{status}', 'index')->name('list');

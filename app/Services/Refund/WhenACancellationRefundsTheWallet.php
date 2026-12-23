@@ -2,6 +2,7 @@
 
 namespace App\Services\Refund;
 
+use App\Services\Payments\Bnpl\BnplMode;
 use ArrayAccess;
 
 /**
@@ -64,7 +65,7 @@ final class WhenACancellationRefundsTheWallet
 
         $held = WhatAnOrderStillHolds::of($order);
 
-        return self::givesBackOnlyWhatTheWalletPaid() ? $held->fromTheWallet : $held->inAll;
+        return self::givesBackOnlyWhatTheWalletPaid($order) ? $held->fromTheWallet : $held->inAll;
     }
 
     /**
@@ -80,10 +81,15 @@ final class WhenACancellationRefundsTheWallet
         };
     }
 
-    /** Whether the rule in force leaves what came in any other way to a person. */
-    public static function givesBackOnlyWhatTheWalletPaid(): bool
+    /**
+     * Whether what came in any other way is left to a person: under the rule that says so, and for an order paid later under every rule. What a
+     * provider took of a promise goes back through that provider and what it has not taken is given up there, so a credit would be the same money twice.
+     *
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     */
+    public static function givesBackOnlyWhatTheWalletPaid(array|ArrayAccess $order): bool
     {
-        return self::rule() === self::WALLET_PAYMENTS_ONLY;
+        return self::rule() === self::WALLET_PAYMENTS_ONLY || app(BnplMode::class)->concerns((string) ($order['payment_method'] ?? ''));
     }
 
     /**

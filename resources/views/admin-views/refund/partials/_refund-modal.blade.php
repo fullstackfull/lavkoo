@@ -1,3 +1,5 @@
+{{-- An order paid later is refunded through its provider, and the desk takes no other word for it (D2-09). --}}
+@php($isPaidLater = app(\App\Services\Payments\Bnpl\BnplOrderDesk::class)->isRefundedThroughTheProvider($refund))
 <div class="modal fade" id="refundModal-{{ $refund['id'] }}">
     <div class="modal-dialog modal-dialog-centered modal-lg" style="--bs-modal-width: 600px;">
         <div class="modal-content">
@@ -38,9 +40,11 @@
                             </label>
                             <div class="select-wrapper">
                                 <select class="form-select" name="payment_method">
-                                    <option value="cash">{{ translate('cash') }}</option>
+                                    @if (!$isPaidLater)
+                                        <option value="cash">{{ translate('cash') }}</option>
+                                    @endif
                                     <option value="digitally_paid">{{ translate('digitally_paid') }}</option>
-                                    @if ($walletStatus == 1 && $walletAddRefund == 1)
+                                    @if (!$isPaidLater && $walletStatus == 1 && $walletAddRefund == 1)
                                         <option value="customer_wallet">{{ translate('customer_wallet') }}</option>
                                     @endif
                                 </select>

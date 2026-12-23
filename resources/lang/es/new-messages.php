@@ -8050,4 +8050,8 @@ return [
 	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'Esta moneda tiene tres decimales: active los reembolsos exactos de la pasarela (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) antes de reembolsar',
 	'this_payment_method_is_not_available_for_this_order' => 'Este método de pago no está disponible para este pedido',
 	'discount_given_at_the_till' => 'Descuento aplicado en caja',
+	'this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid' => 'Este pedido se pagó a plazos y su importe se devuelve a través del proveedor. Elige el pago digital como método de pago.',
+	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'Este pedido se pagó a plazos y es la plataforma quien devuelve su importe a través del proveedor.',
+	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'Este pedido se pagó a plazos. La diferencia se devuelve a través del proveedor con el formulario de reembolso de la página del pedido en el panel de administración, y después se registra aquí como devuelta manualmente.',
+	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'Todavía no se ha cobrado nada de este compromiso de pago, así que no hay nada que devolver.',
 ];

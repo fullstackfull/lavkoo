@@ -21,6 +21,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\RefundStatusRequest;
 use App\Repositories\VendorRepository;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\RefundStatusService;
 use App\Services\Storefront\LedgerOrigin;
@@ -163,6 +164,10 @@ class RefundController extends BaseController
             return response()->json([
                 'error' => translate('refunded_status_can_not_be_changed'). '!! ' . translate('admin_already_changed_the_status') . ': ' . $refund['status'] . '!!'
             ]);
+        }
+
+        if ($request['refund_status'] == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
+            return response()->json(['error' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')]);
         }
 
         if ($refund['status'] != 'refunded') {

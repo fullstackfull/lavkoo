@@ -3133,4 +3133,8 @@ return [
 	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'لهذه العملة ثلاث خانات عشرية: فعّل الاسترداد الدقيق عبر البوابة (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) قبل رد المبلغ',
 	'this_payment_method_is_not_available_for_this_order' => 'وسيلة الدفع هذه غير متاحة لهذا الطلب',
 	'discount_given_at_the_till' => 'خصم الكاشير عند البيع',
+	'this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid' => 'دُفع هذا الطلب بالدفع الآجل، ومبلغه يعود عن طريق المزوّد. اختر «المدفوعة رقميا» طريقةً للدفع.',
+	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'دُفع هذا الطلب بالدفع الآجل، والمنصّة هي التي تعيد مبلغه عن طريق المزوّد.',
+	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'دُفع هذا الطلب بالدفع الآجل. يُعاد الفرق عن طريق المزوّد من نموذج الاسترداد في صفحة الطلب بلوحة الإدارة، ثم يُسجَّل هنا أنه أُعيد يدويًا.',
+	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'لم يُؤخذ شيء من هذا المبلغ الموعود بعد، فلا يوجد ما يُعاد.',
 ];

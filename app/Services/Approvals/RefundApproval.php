@@ -2,12 +2,15 @@
 
 namespace App\Services\Approvals;
 
+use App\Enums\Bnpl\Operation;
+use App\Models\BnplPaymentAttempt;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\MyFatoorahRefund;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Models\RefundRequest;
 use App\Services\AuditLogger;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Staff\AdminStepUp;
 use App\Services\Storefront\OrderStorefrontSnapshot;
@@ -18,10 +21,10 @@ use ArrayAccess;
 use Illuminate\Http\Request;
 
 /**
- * Whether money the panel is about to give back to a customer waits for a second person: the one question of its four doors (G-14).
+ * Whether money the panel is about to give back to a customer waits for a second person: the one question of its five doors (G-14).
  *
- * The four are the refund desk, the refund of a gateway payment, the amount an edited order owes its customer, and the cancellation of an
- * order that pays its wallet back. Each door asks in one line, after its own refusals and immediately before the money moves, and does
+ * The five are the refund desk, the refund of a gateway payment, the refund of a payment a provider promised, the amount an edited order owes
+ * its customer, and the cancellation of an order that pays its wallet back. Each door asks in one line, after its own refusals and immediately before the money moves, and does
  * nothing when it is given a sentence instead of null.
  *
  * The amount is read in the money the customer is given back in, against the setting of THAT currency; two currencies are never compared
@@ -33,6 +36,8 @@ final class RefundApproval
     private const REFUND_DESK = 'refund_desk';
 
     private const GATEWAY_REFUND = 'gateway_refund';
+
+    private const PAY_LATER_REFUND = 'pay_later_refund';
 
     private const EDITED_ORDER = 'edited_order';
 
@@ -54,6 +59,7 @@ final class RefundApproval
         private readonly StorefrontMarketRows $markets,
         private readonly AuditLogger $audit,
         private readonly CancellationRefund $cancellations,
+        private readonly BnplOrderDesk $payLater,
     ) {
     }
 
@@ -71,6 +77,7 @@ final class RefundApproval
             content: ['payment_method' => $request['payment_method'], 'payment_info' => $request['payment_info']],
             reason: $this->reasonIn(request: $request) ?: SecondApprover::reasonIn($request['approved_note'] ?? $refund['approved_note'] ?? null),
             subject: ['type' => RefundRequest::class, 'id' => (int) $refund['id']],
+            sentByTheProvider: $this->payLater->askedBackBeside(order: $order, refund: $refund),
         );
     }
 
@@ -179,6 +186,46 @@ final class RefundApproval
         );
     }
 
+    /** Whether the refund form of this promise has a reason to ask for: an amount is set for the currency it was made in. */
+    public function aPayLaterRefundMayWait(BnplPaymentAttempt $promise): bool
+    {
+        return $this->approver->mayAskFor(action: GuardedAction::Refund, currency: self::currencyOfThePromise($promise));
+    }
+
+    /**
+     * The amount as the person typed it. Asked only about one the provider would be sent ({@see BnplOrderDesk::wouldAskForTheRefund()}): a figure nobody
+     * can send is refused by its own door, and one that was sent already is told so.
+     */
+    public function whyAPayLaterRefundWaits(Request $request, BnplPaymentAttempt $promise, string $amount, ?Order $order = null): ?string
+    {
+        $currency = self::currencyOfThePromise($promise);
+
+        if (!$this->approver->mayAskFor(action: GuardedAction::Refund, currency: $currency)) {
+            return null;
+        }
+
+        $earlier = (float) $promise->refunded_amount + (float) $promise->heldTotalOf(Operation::Refund);
+
+        if (!$this->needsASecondPerson(amount: (float) $amount, earlier: $earlier, currency: $currency)) {
+            return null;
+        }
+
+        return $this->ask(
+            door: self::PAY_LATER_REFUND,
+            money: ['amount' => (float) $amount, 'currency' => $currency],
+            content: ['reason' => $request['reason']],
+            reason: $this->reasonIn(request: $request) ?: SecondApprover::reasonIn($request['reason']),
+            subject: ['type' => BnplPaymentAttempt::class, 'id' => (int) $promise->getKey()],
+            country: $order === null ? StorefrontCountry::of((string) $promise->storefront_country) : $this->marketOf(order: $order),
+            order: $order,
+        );
+    }
+
+    private static function currencyOfThePromise(BnplPaymentAttempt $promise): string
+    {
+        return (string) ($promise->authorised_currency ?? $promise->requested_currency);
+    }
+
     /** The currency the payment was captured in, which is the one `RefundService` sends the refund in. */
     private function currencyOf(MyFatoorahPaymentAttempt $attempt): string
     {
@@ -189,12 +236,26 @@ final class RefundApproval
      * @param array<string, mixed>|ArrayAccess<string, mixed>|null $order
      * @param array<string, mixed> $content
      * @param array{type: string, id: int} $subject
+     * @param array{amount: float, currency: string}|null $sentByTheProvider what a provider was asked to send back besides, for an order paid later
      */
-    private function whyAnOrdersMoneyWaits(string $door, array|ArrayAccess|null $order, float $stored, array $content, string $reason, array $subject): ?string
-    {
+    private function whyAnOrdersMoneyWaits(
+        string $door,
+        array|ArrayAccess|null $order,
+        float $stored,
+        array $content,
+        string $reason,
+        array $subject,
+        ?array $sentByTheProvider = null,
+    ): ?string {
         $money = $this->inTheOrdersMoney(order: $order, stored: $stored);
+        $earlier = $this->alreadyReturned(order: $order);
 
-        return $this->needsASecondPerson(amount: $money['amount'], earlier: $this->alreadyReturned(order: $order), currency: $money['currency'])
+        // The desk's own refunds of such an order are among what the provider sent, so the larger of the two counts and not their sum.
+        if ($sentByTheProvider !== null && strcasecmp($sentByTheProvider['currency'], $money['currency']) === 0) {
+            $earlier = max($earlier, $sentByTheProvider['amount']);
+        }
+
+        return $this->needsASecondPerson(amount: $money['amount'], earlier: $earlier, currency: $money['currency'])
             ? $this->ask(door: $door, money: $money, content: $content, reason: $reason, subject: $subject, country: $this->marketOf(order: $order), order: $order)
             : null;
     }

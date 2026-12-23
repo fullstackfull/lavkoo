@@ -7,6 +7,7 @@ use App\Models\BnplAttemptOperation;
 use App\Models\MyFatoorahRefund;
 use App\Services\Money\DecimalAmount;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -157,13 +158,23 @@ final class WhatAnOrderGaveBack
             return collect();
         }
 
-        return DB::table('bnpl_attempt_operations')
+        $sent = DB::table('bnpl_attempt_operations')
             ->join('bnpl_payment_attempts', 'bnpl_payment_attempts.id', '=', 'bnpl_attempt_operations.attempt_id')
             ->whereIn('bnpl_payment_attempts.payment_request_id', $paymentIds)
             ->where('bnpl_attempt_operations.operation', Operation::Refund->value)
             ->whereIn('bnpl_attempt_operations.state', [BnplAttemptOperation::REQUESTED, BnplAttemptOperation::SUCCEEDED])
-            ->get(['bnpl_payment_attempts.payment_request_id as payment_id', 'bnpl_attempt_operations.amount'])
-            ->map(static fn (object $refund): object => (object) [...(array) $refund, 'order_id' => null, 'refund_request_id' => null]);
+            ->get(['bnpl_payment_attempts.payment_request_id as payment_id', 'bnpl_attempt_operations.amount', 'bnpl_attempt_operations.idempotency_key']);
+        $decided = $sent->map(static fn (object $refund): ?int => BnplOrderDesk::refundRequestNamedBy($refund->idempotency_key));
+        $orders = $decided->filter()->isEmpty()
+            ? collect()
+            : DB::table('refund_requests')->whereIn('id', $decided->filter()->unique()->all())->pluck('order_id', 'id');
+
+        return $sent->map(static fn (object $refund, int $index): object => (object) [
+            'payment_id' => $refund->payment_id,
+            'amount' => $refund->amount,
+            'order_id' => $orders->get($decided[$index]),
+            'refund_request_id' => $decided[$index],
+        ]);
     }
 
     /** @return array{what: GivenBack, stored: Money, by: ?string} */

@@ -104,6 +104,12 @@ final class BnplPromiseDesk
         );
     }
 
+    /** Would {@see refund()} ask the provider now? See {@see BnplOrderDesk::wouldAskForTheRefund()}. */
+    public function wouldAskForTheRefund(BnplPaymentAttempt $attempt, string $amount, string $requestKey): bool
+    {
+        return $this->settlement->wouldAskForTheRefund(attempt: $attempt, amount: $amount, idempotencyKey: self::AT_THE_LIST . $requestKey);
+    }
+
     /** Send some or all of what was taken back to the customer, through the provider. */
     public function refund(BnplPaymentAttempt $attempt, string $amount, ?string $reason, string $requestKey, int $by): BnplOperationResult
     {

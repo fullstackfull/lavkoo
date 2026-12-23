@@ -8,6 +8,7 @@ use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\DeliveryManWalletService;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\RefundClaims;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
@@ -330,6 +331,7 @@ class OrderController extends Controller
         }
 
         $order->save();
+        app(BnplOrderDesk::class)->afterTheMove(orderId: $order->id, status: $request->order_status);
 
         if ($order->delivery_man_id && $request->order_status == 'delivered') {
             // Both figures are base money as they stand -- `order_amount` is computed at checkout from base-money prices and

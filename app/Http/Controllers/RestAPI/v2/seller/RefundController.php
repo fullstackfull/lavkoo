@@ -15,6 +15,7 @@ use App\Models\RefundStatus;
 use App\Models\User;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\SellerOwnedRecords;
@@ -163,6 +164,9 @@ class RefundController extends Controller
         if($refund->change_by =='admin'){
 
             return response()->json(['message'=>'refunded status can not be changed!! Admin already changed the status : '.$refund->status.'!!'],302);
+        }
+        if ($request->refund_status == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
+            return response()->json(['message' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')], 302);
         }
         if($refund->status != 'refunded')
         {

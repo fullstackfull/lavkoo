@@ -26,6 +26,7 @@ use App\Services\AuditLogger;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RefundReversalService;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\Refund\TheCommissionOfARefund;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
@@ -70,6 +71,7 @@ class RefundController extends BaseController
         private readonly RefundReversalService                      $refundReversal,
         private readonly TheCommissionOfARefund                     $commissionOfARefund,
         private readonly AWalletSaleAtAShopsTill                    $walletSales,
+        private readonly BnplOrderDesk                              $payLater,
     ) {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -157,8 +159,20 @@ class RefundController extends BaseController
 
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $refund['order_id']]);
 
+        $paidLater = $request['refund_status'] == 'refunded' ? $this->payLater->open($order) : null;
+        if ($paidLater !== null && !$this->payLater->mayBeRecordedAs(wayOfPaying: (string) $request['payment_method'], paid: $paidLater, refund: $refund)) {
+            return response()->json(['error' => translate('this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid')]);
+        }
+
         if ($waits = app(RefundApproval::class)->whyTheRefundDeskWaits(request: $request, refund: $refund, order: $order)) {
             return response()->json(['error' => $waits]);
+        }
+
+        // D2-09: of an order paid later the provider gives the money back, and it is asked before anything here says that it did, outside every
+        // transaction. An answer that was lost is asked for again under the same name, so pressing again sends nothing twice.
+        $sentBack = $paidLater === null ? null : $this->payLater->refundWasDecided(order: $paidLater->order, refund: $refund);
+        if ($sentBack !== null && !$sentBack->isDone()) {
+            return response()->json(['error' => $sentBack->inWords()]);
         }
 
         // RF-01 and RF-11: one transaction, and the claim inside it decides who pays. The read of the status above is not a claim -- two

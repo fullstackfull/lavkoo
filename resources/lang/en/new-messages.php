@@ -12114,4 +12114,8 @@ return [
 	'no_myfatoorah_host_is_listed_for_the_country_of_this_gateway_account' => 'No MyFatoorah address is listed for the country and environment of this gateway account, so nothing is sent for it',
 	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'This currency has three decimals: switch on exact gateway refunds (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) before refunding it',
 	'discount_given_at_the_till' => 'Discount given at the till',
+	'this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid' => 'This order was paid later, so its money goes back through the provider. Choose "Digitally paid" as the payment method.',
+	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'This order was paid later, and the platform sends its money back through the provider.',
+	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'This order was paid later. The difference goes back through the provider, with the refund form on the order page of the admin panel, and is then recorded here as returned manually.',
+	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'Nothing has been taken of this promise yet, so there is nothing to send back.',
 ];

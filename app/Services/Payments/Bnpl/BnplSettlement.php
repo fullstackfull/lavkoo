@@ -243,6 +243,17 @@ final class BnplSettlement
     }
 
     /**
+     * Would {@see refund()} send this to the provider, as far as the attempt itself says? Read without a lock and decides nothing: it is for a caller who
+     * has something to ask a person first, and {@see refund()} judges it all again.
+     */
+    public function wouldAskForTheRefund(BnplPaymentAttempt $attempt, string $amount, string $idempotencyKey): bool
+    {
+        return $this->refusalBeforeAnythingIsRead($attempt, Operation::Refund, $amount, $idempotencyKey) === null
+            && BigDecimal::of($amount)->isLessThanOrEqualTo($attempt->refundableRemainder())
+            && $attempt->operations()->where('idempotency_key', $idempotencyKey)->doesntExist();
+    }
+
+    /**
      * Step 3 on its own: record what the provider says became of an operation, and move the totals when it was done.
      *
      * {@see perform()} ends here, and so does the sweep that asks about a request that never came back -- one writer, because

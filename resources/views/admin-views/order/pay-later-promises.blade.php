@@ -55,6 +55,7 @@
                                                   onsubmit="return confirm(@js(translate('Are_you_sure')))">
                                                 @csrf
                                                 <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
+                                                <x-k.step-up :id="'promise-cancel-' . $promise->id" />
                                                 <button class="btn btn-outline-danger btn-sm w-100" type="submit">
                                                     {{ translate('cancel_this_payment_at_the_provider') }}
                                                 </button>
@@ -69,6 +70,7 @@
                                                        max="{{ $mayGoBack }}" aria-label="{{ translate('amount') }}">
                                                 <input class="form-control form-control-sm mb-1" name="reason" maxlength="255"
                                                        placeholder="{{ translate('Refund_reason') }}">
+                                                <x-k.step-up :id="'promise-refund-' . $promise->id" :asks="app(\App\Services\Approvals\RefundApproval::class)->aPayLaterRefundMayWait($promise)" />
                                                 <button class="btn btn-outline-danger btn-sm w-100" type="submit">{{ translate('refund') }}</button>
                                             </form>
                                         @endif

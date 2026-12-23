@@ -620,4 +620,8 @@ return [
 	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'इस मुद्रा में तीन दशमलव स्थान हैं: रिफ़ंड करने से पहले गेटवे के सटीक रिफ़ंड (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) चालू करें',
 	'this_payment_method_is_not_available_for_this_order' => 'यह भुगतान विधि इस ऑर्डर के लिए उपलब्ध नहीं है',
 	'discount_given_at_the_till' => 'काउंटर पर दी गई छूट',
+	'this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid' => 'इस ऑर्डर का भुगतान बाद में भुगतान योजना से हुआ है, इसलिए इसकी राशि प्रदाता के माध्यम से लौटती है। भुगतान विधि में डिजिटल भुगतान चुनें।',
+	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'इस ऑर्डर का भुगतान बाद में भुगतान योजना से हुआ है, और इसकी राशि प्लेटफ़ॉर्म प्रदाता के माध्यम से लौटाता है।',
+	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'इस ऑर्डर का भुगतान बाद में भुगतान योजना से हुआ है। अंतर की राशि एडमिन पैनल में ऑर्डर पेज के रिफंड फ़ॉर्म से प्रदाता के माध्यम से लौटती है, और फिर यहाँ मैन्युअल रूप से लौटाई गई दर्ज की जाती है।',
+	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'इस वादा की गई राशि में से अभी कुछ नहीं लिया गया है, इसलिए लौटाने के लिए कुछ नहीं है।',
 ];

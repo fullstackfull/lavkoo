@@ -7,6 +7,7 @@ use App\Services\DeliveryManWalletService;
 use App\Enums\PagedList;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Notification\WhichCourierStatusesTellTheBuyer;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Referral\ReferralRewardService;
 use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\Refund\CancellationRefund;
@@ -224,6 +225,7 @@ class DeliveryManController extends Controller
                 'cause' => $cause
             ]);
         }
+        app(BnplOrderDesk::class)->afterTheMove(orderId: $order->id, status: $request['status']);
 
         if (isset($deliveryMan['id']) && $request['status'] == 'delivered') {
             Order::where(['id' => $request['order_id']])->update([

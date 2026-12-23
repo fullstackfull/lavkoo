@@ -9,6 +9,7 @@ use App\Services\DigitalProductFileService;
 use App\Services\OrderAddressUpdateService;
 use App\Services\Fulfillment\SellerHeldShipments;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Referral\ReferralRewardService;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Events\OrderStatusEvent;
@@ -594,6 +595,7 @@ class OrderController extends Controller
         }
 
         $order->save();
+        app(BnplOrderDesk::class)->afterTheMove(orderId: $order->id, status: $request['order_status']);
 
         if ($order->delivery_man_id && $request->order_status == 'delivered') {
             app(DeliveryManWalletService::class)->creditTheDelivery(
@@ -935,6 +937,7 @@ class OrderController extends Controller
                 }
 
                 Order::where('id', $request['order_id'])->update(['order_status' => $request['order_status']]);
+                app(BnplOrderDesk::class)->afterTheMove(orderId: $order['id'], status: $request['order_status']);
                 if ($request['order_status'] == 'delivered') {
                     Order::where('id', $request['order_id'])->update([
                         'payment_status' => 'paid',

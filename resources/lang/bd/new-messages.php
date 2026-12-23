@@ -781,4 +781,8 @@ return [
 	'switch_on_exact_gateway_refunds_before_refunding_a_currency_with_three_decimals' => 'এই মুদ্রায় তিনটি দশমিক স্থান আছে: ফেরত দেওয়ার আগে গেটওয়ের নির্ভুল ফেরত (GCC_GATEWAY_REFUNDS_IN_THE_CURRENCYS_MINOR_UNIT) চালু করুন',
 	'this_payment_method_is_not_available_for_this_order' => 'এই পেমেন্ট পদ্ধতিটি এই অর্ডারের জন্য উপলব্ধ নয়',
 	'discount_given_at_the_till' => 'কাউন্টারে দেওয়া ছাড়',
+	'this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid' => 'এই অর্ডারের মূল্য পরে পরিশোধ পদ্ধতিতে দেওয়া হয়েছে, তাই এর অর্থ প্রদানকারীর মাধ্যমে ফেরত যায়। পেমেন্ট পদ্ধতি হিসেবে ডিজিটাল পেমেন্ট বেছে নিন।',
+	'this_order_was_paid_later_so_the_platform_sends_its_money_back' => 'এই অর্ডারের মূল্য পরে পরিশোধ পদ্ধতিতে দেওয়া হয়েছে, এবং প্ল্যাটফর্ম প্রদানকারীর মাধ্যমে এর অর্থ ফেরত দেয়।',
+	'this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually' => 'এই অর্ডারের মূল্য পরে পরিশোধ পদ্ধতিতে দেওয়া হয়েছে। পার্থক্যের অর্থ অ্যাডমিন প্যানেলে অর্ডারের পাতার রিফান্ড ফর্ম দিয়ে প্রদানকারীর মাধ্যমে ফেরত যায়, তারপর এখানে হাতে ফেরত দেওয়া হয়েছে বলে লেখা হয়।',
+	'nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back' => 'এই প্রতিশ্রুত অর্থের কিছুই এখনও নেওয়া হয়নি, তাই ফেরত দেওয়ার কিছু নেই।',
 ];

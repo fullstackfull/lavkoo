@@ -2162,7 +2162,7 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. Everything on ou
 
 **What an operator supplies, per market and provider.** The company's merchant account, activated; the provider's written confirmation in the capability register; its published limits in `gcc.payments.bnpl.amount_ranges`; the verified three-decimal list for KWD, BHD and OMR; and last `GCC_BNPL_MODE=prepared`. `payment:check` names the first one that is missing.
 
-**What stays open.** The provider, the markets and the merchant account (Q-09, Q-33), and with them one adapter. Whether money is captured on shipment or by hand, and whether a seller may decide a refund that leaves the platform's account. The refund desk and the cancellations do not call the provider yet (`BnplOrderDesk::refundWasDecided()` is ready for them), so the mode must stay off until they do.
+**What stays open.** The provider, the markets and the merchant account (Q-09, Q-33), and with them one adapter. Whether money is captured on shipment or by hand, and whether a seller may decide a refund that leaves the platform's account. The refund desk and the cancellations did not call the provider when this was written. Since 2026-12-23 they do, by the record of that date (`d:467`, `d:468`) at the end of this file.
 
 **Proof.** The classes of `tests/Feature/Payments/Bnpl`, on SQLite and MariaDB, against a double of a provider and never a real one; the races on MariaDB with two processes.
 
@@ -2762,3 +2762,30 @@ turning it on again and before rolling the migration back, because whoever signs
 
 **Proof.** `EachPersonOfAShopHasTheirOwnPhoneTest`, `TheShopHasOnePhoneUntilTheSettingIsOnTest`, `EachPersonsBrowserIsTheirOwnTest` and
 `OnlyOneReaderAnswersTheShopsPhonesTest`, on SQLite and on MariaDB 10.11.
+
+### An order paid later is refunded and cancelled through its provider, by the platform's refund desk, and never into a wallet (`d:467`, `d:468`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It finishes what the record of 2026-12-22 on paying later left open. The customer owes the
+provider and not the shop, so money put in their wallet is money they still owe.
+
+**What is decided.** (1) The platform's refund desk asks the provider before it writes anything. Done, it records the refund as paid digitally. Refused or
+unanswered, it shows the provider's words and records nothing, and the next press finds the same question instead of asking a second one. (2) No other way
+of paying is taken for such an order at that desk, and the return of an edited order is not put in the wallet: the difference goes back with the refund form
+of the order's page. (3) A shop decides on the return and does not call its money sent, from the panel or from either seller API. (4) Whoever cancels the
+order, its promise is given up as soon as the cancellation is stored, and no wallet is credited. A provider that cannot be reached holds up nobody's
+cancellation: the sweep asks again. (5) A refund on the order's page and on the page of waiting promises asks for the password again and, above the shop's
+amount, for a second person, counted together with what the refund desk gave back.
+
+**Refused, and why.** Letting the shop send the money back: it leaves the platform's account at the provider, and the shop's share is settled between the two
+afterwards. Recording first and asking the provider later: a refusal would leave a refund written down that nobody received. Undoing a cancellation the
+provider did not confirm: the parcel is not sent either way.
+
+**What changes.** With paying later switched off, as it ships, nothing: no promise is read and every door does what it did.
+
+**How to reverse it.** `GCC_BNPL_MODE=off`, once the sweep reports nothing in flight. There is no migration.
+
+**What stays open.** Paying later is switched off, and no provider was asked: the provider, the markets and the merchant account are the owner's to name
+(Q-09, Q-33). Whether a seller may ever decide such a refund is built as no, and is the owner's to change.
+
+**Proof.** `ARefundOfAnOrderPaidLaterGoesThroughItsProviderTest` and `ARefundOfAPromiseWaitsForASecondPersonTest`, over the real routes, on SQLite and on
+MariaDB 10.11, against a double of a provider.

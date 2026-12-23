@@ -258,7 +258,7 @@ final class CancellationRefund
     {
         return !WhenACancellationRefundsTheWallet::pays($order) ? null : $this->payout->onCancellation(
             order: $order,
-            onlyTheWallets: WhenACancellationRefundsTheWallet::givesBackOnlyWhatTheWalletPaid(),
+            onlyTheWallets: WhenACancellationRefundsTheWallet::givesBackOnlyWhatTheWalletPaid($order),
             storedToday: static fn (): float => WhenACancellationRefundsTheWallet::storedAmountFor($order),
         );
     }
