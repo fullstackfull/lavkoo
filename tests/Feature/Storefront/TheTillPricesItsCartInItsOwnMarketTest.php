@@ -19,6 +19,7 @@ use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\ActivatesStorefront;
 use Tests\Support\ApprovesStorefrontTax;
 use Tests\Support\BuildsPosSaleWorld;
+use Tests\Support\FindsNoMoneyOfAnotherMarket;
 use Tests\Support\KeepsTranslateOffLanguageFiles;
 
 /**
@@ -51,6 +52,7 @@ final class TheTillPricesItsCartInItsOwnMarketTest extends ApiAddressTestCase
     use ActivatesStorefront;
     use ApprovesStorefrontTax;
     use BuildsPosSaleWorld;
+    use FindsNoMoneyOfAnotherMarket;
     use KeepsTranslateOffLanguageFiles;
 
     private const SELLER_ID = 5;
@@ -236,7 +238,7 @@ final class TheTillPricesItsCartInItsOwnMarketTest extends ApiAddressTestCase
         $screen = $this->theCartScreenOf($controller);
 
         $this->assertStringContainsString(self::LINE_IN_RIYALS, $screen);
-        $this->assertStringNotContainsString('KD', $screen);
+        $this->assertPrintsNoMoneyIn('KD', $screen);
     }
 
     /**
@@ -317,7 +319,7 @@ final class TheTillPricesItsCartInItsOwnMarketTest extends ApiAddressTestCase
         $screen = $this->theCartScreenOf($controller);
 
         $this->assertStringContainsString(self::LINE_IN_RIYALS, $screen);
-        $this->assertStringNotContainsString('KD', $screen);
+        $this->assertPrintsNoMoneyIn('KD', $screen);
     }
 
     /**

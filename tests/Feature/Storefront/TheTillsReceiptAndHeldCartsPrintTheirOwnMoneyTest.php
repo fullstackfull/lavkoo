@@ -19,6 +19,7 @@ use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\ActivatesStorefront;
 use Tests\Support\ApprovesStorefrontTax;
 use Tests\Support\BuildsPosSaleWorld;
+use Tests\Support\FindsNoMoneyOfAnotherMarket;
 use Tests\Support\KeepsTranslateOffLanguageFiles;
 
 /**
@@ -53,6 +54,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
     use ActivatesStorefront;
     use ApprovesStorefrontTax;
     use BuildsPosSaleWorld;
+    use FindsNoMoneyOfAnotherMarket;
     use KeepsTranslateOffLanguageFiles;
 
     private const SELLER_ID = 5;
@@ -289,7 +291,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
         $printed = view($receipt, ['order' => $this->aCounterSaleOf($writer)])->render();
 
         $this->assertStringContainsString(self::SAUDI_CART, $printed);
-        $this->assertStringNotContainsString('KD', $printed);
+        $this->assertPrintsNoMoneyIn('KD', $printed);
     }
 
     /** The dormancy: with the switches off the order records no market of its own, so its receipt reads the platform's money -- every installation today. */
@@ -301,7 +303,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
         $printed = view($receipt, ['order' => $this->aCounterSaleOf($writer)])->render();
 
         $this->assertStringContainsString(self::SAUDI_CART, $printed);
-        $this->assertStringNotContainsString('KD', $printed);
+        $this->assertPrintsNoMoneyIn('KD', $printed);
     }
 
     /**
@@ -326,7 +328,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
         $this->assertStringContainsString(self::KUWAITI_CART, $kuwaitiRow, 'the Kuwaiti held cart is not priced in its own money');
         $this->assertStringNotContainsString('SAR', $kuwaitiRow, 'the Kuwaiti held cart is still shown in riyals');
         $this->assertStringContainsString(self::SECOND_CART_IN_RIYALS, $saudiRow, 'the default market held cart no longer reads as it did');
-        $this->assertStringNotContainsString('KD', $saudiRow, 'a default market cart was given the money of the cart above it');
+        $this->assertPrintsNoMoneyIn('KD', $saudiRow, 'a default market cart was given the money of the cart above it');
     }
 
     /** Both held carts on one market: the Kuwaiti figure for each, which pins that the second row is priced from its OWN cart and not from the first. */
@@ -353,7 +355,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
 
         $this->assertStringContainsString(self::KUWAITI_CART_IN_RIYALS, $this->rowFor($screen, $this->customer));
         $this->assertStringContainsString(self::SECOND_CART_IN_RIYALS, $this->rowFor($screen, $this->secondCustomer));
-        $this->assertStringNotContainsString('KD', $screen);
+        $this->assertPrintsNoMoneyIn('KD', $screen);
     }
 
     /**
@@ -432,7 +434,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
         foreach (self::QUICK_VIEW_IN_RIYALS as $price) {
             $this->assertStringContainsString($price, $block);
         }
-        $this->assertStringNotContainsString('KD', $block);
+        $this->assertPrintsNoMoneyIn('KD', $block);
     }
 
     /**
