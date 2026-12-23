@@ -119,6 +119,12 @@ class ReturnLogisticsService
                 return ['ok' => false, 'reason' => 'return_is_not_in_a_receivable_state'];
             }
 
+            // What earlier returns of the line put back is read further down without a lock, so the line is waited for before anything is. On MySQL 8 a
+            // question about the schema is a read as well: it fixes what this transaction sees, and two returns of one line spent the same units.
+            if ($rma->restock && $rma->order_details_id) {
+                DB::table('order_details')->where('id', $rma->order_details_id)->lockForUpdate()->value('id');
+            }
+
             $restocked = false;
             $balanceAfter = null;
 
