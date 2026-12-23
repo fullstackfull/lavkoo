@@ -2532,3 +2532,21 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. The Auction add-
 **What stays open.** With the add-on installed, an operator opens an auction in each market once and pays one commission in a sandbox: the tests stand in for the add-on's classes and pages. `auction_claim_payment_record` drops a second payment for a won auction without a word, and is not changed here.
 
 **Proof.** `AuctionsAreOfferedOnlyInTheirMarketsTest`, `TheCommissionOfAnAuctionIsTakenOnceTest`, `AuctionCommissionConcurrencyTest`.
+
+### A till counts what a sale costs as the checkout does, behind a setting (`e:257`, `e:395`, the counter half of D18)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. One cart that comes to 272.849 was charged 272.84 at the two panel tills, 272.849 at the seller app's and 272.85 by the checkout's wallet debit.
+
+**1. The tills follow the checkout.** Under `gcc.pos.how_a_till_counts_a_sale` at `as_the_checkout_does`, a sale is worked out once, in the stored unit, and rounded half up at the places the checkout's wallet debit keeps. That one figure is the order's amount, what a sale not paid in cash records as paid, what the balance is measured against and what the wallet is debited. The taxes are whole minor units that add up to the order's own.
+
+**2. Refused.** The checkout following the tills: the panels round down, which loses up to a cent of every sale and turns 10.01 into 10.008. Each till keeping a way of its own: one cart costs three figures, by counter. And changing it without a setting: it moves what a Saudi till charges by up to a halala.
+
+**3. What changes when it is turned on.** With no rate, a panel charges the same or up to a cent more, and the app up to half a cent either way. A tax the operator switched off is no longer charged by the panels, as the checkout never charged it. The receipt, the invoice and the order page of a counter sale print the order's own amount, for earlier counter sales too. The checkout, the printed decimals and every recorded figure stay.
+
+**4. How to reverse it.** `GCC_HOW_A_TILL_COUNTS_A_SALE=as_each_till_does_today`, which is how it ships, or no line at all. No migration, and nothing recorded is rewritten.
+
+**Corrected without a setting, because the figures were wrong.** The seller app's till believed the coupon, its amount and its bearer from the request, counted the tax of a line once more for each unit, stored the order's tax as it was posted, wrote no tax row, converted a sale twice at a rate, refused cash equal to the figure it had shown, and sold a digital product with no variation named at its base price. It works all of these out itself now. Sales already recorded are not corrected.
+
+**What stays open.** Turning the setting on is an operator's, in the shop that wants it. The panels' own tills still sell an unknown digital variation at the base price. Whose tax a counter sale is charged when the goods stand in another market is not answered here.
+
+**Proof.** `OneCartCostsOneFigureAtEveryTillTest`, `TheSellerAppsSaleIsConvertedOnceTest`, `TheSellerAppsTillTakesTheShopsOwnCouponTest`, `TheSellerAppsTillRefusesWhatItCannotSellTest`, `TheSellerAppsQuoteIsWhatItsSaleChargesTest`, `WalletDebitBoundaryCharacterizationTest`.

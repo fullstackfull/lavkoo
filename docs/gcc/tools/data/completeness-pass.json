@@ -216,7 +216,7 @@
   {
    "row": "e:257",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: tills. Being built: sellerbooks."
+   "outcome": "Built, waiting for a CI run: tills."
   },
   {
    "row": "e:305",
@@ -261,7 +261,7 @@
   {
    "row": "e:395",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: tills. Being built: sellerbooks."
+   "outcome": "Built, waiting for a CI run: tills."
   },
   {
    "row": "e:396",

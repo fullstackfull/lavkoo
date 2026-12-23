@@ -45,7 +45,7 @@ The owner delegated the question ([`DECISIONS.md`](DECISIONS.md), point 6 of the
 ## What left this register
 
 - **DR-6** (SEC-E11-17, the integration centre's country scope), closed on 2026-12-22 and recorded in [the closure map](audits/2026-11-25-p0-security-id-closure-map.md), its conditional table. It should not have been deferred: the entry was measured on `StaffGovernanceRoutes`, which holds the rules of the audit log, while the integration centre's rules are in `StaffIntegrationRoutes` and had been on `main` since PR 219 and PR 228. **Its condition stays a step of the rollout.** It becomes a P0 when a second country is activated before the scopes are applied, and the scopes ship off (`GCC_STAFF_COUNTRY_SCOPES`). Before a second country opens, a person assigns each employee's countries and switches the scopes on, in the order of [GCC-14C](GCC-14C-STAFF-COUNTRY-SCOPES.md), "Before the switch is turned on".
-- **The first half of DR-7** (SEC-E20-04, the figure a till charges), closed on 2026-12-21: the seller app's till charges what the shelf says and not what the client posts. The row above keeps the other half only, and the closure map's row holds both.
+- **The first half of DR-7** (SEC-E20-04, the figure a till charges), closed on 2026-12-21: the seller app's till charges what the shelf says and not what the client posts. The row above keeps the other half only, and the closure map's row holds both. That closure was incomplete, and is completed on 2026-12-23: the coupon, the tax and the price of a digital variation were still the client's word, and are the server's now.
 
 ## The two rows that need more than a cell
 

@@ -153,13 +153,14 @@ class PosWalletSaleTest extends ApiAddressTestCase
     }
 
     /**
-     * A 37.54 SAR sale is 10.010667 USD at 3.75 SAR to the dollar; the wallet is debited that once, not converted a second time to 2.67 USD.
+     * A shelf price of 37.54 is 37.54 of the unit the wallet is kept in, whatever currency the shop shows, so the wallet gives 37.54.
      *
-     * The SHELF is put at 37.54 rather than the world's 30, because the sale is charged the shelf's own figure and not the body's
-     * (`SellerApiCartPrice`, DR-7): the 37.54 here is the price of the goods, which is what makes the arithmetic this test is about --
-     * one conversion of the server's total, not two -- a figure with a third decimal in it.
+     * A price is converted when it is SAVED (`ProductService`, and `Convert::usd()` in the seller API's own product forms), so
+     * `products.unit_price` is never in the shop's display currency and neither is a total taken from it. The sale divided it by the rate a
+     * second time, and this test pinned the 10.01 that left the wallet as right, on the premise that the 37.54 was riyals. The order beside
+     * the debit said 37.54 all along. The paid amount in the body is not what the wallet is charged.
      */
-    public function test_a_seller_app_wallet_sale_in_a_store_currency_debits_the_usd_value_of_the_server_total_once(): void
+    public function test_a_seller_app_wallet_sale_in_a_store_currency_debits_the_stored_total_unconverted(): void
     {
         DB::table('products')->where('id', 1)->update(['unit_price' => 37.54]);
         DB::table('business_settings')->where('type', 'currency_model')->update(['value' => json_encode('multi_currency')]);
@@ -171,7 +172,12 @@ class PosWalletSaleTest extends ApiAddressTestCase
         $response = $this->sellerSale([$this->sellerLine(productId: 1, quantity: 1, price: 37.54)], paidAmount: 0.01);
 
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame([10.011, 89.99], [round((float) DB::table('wallet_transactions')->value('debit'), 3), round($this->walletBalance(), 2)]);
+        $this->assertSame([37.54, 62.46], [round((float) DB::table('wallet_transactions')->value('debit'), 3), round($this->walletBalance(), 2)]);
+        $this->assertSame(
+            [37.54, 37.54],
+            [(float) DB::table('orders')->value('order_amount'), (float) DB::table('orders')->value('paid_amount')],
+            'the order, what it says was paid and what the wallet gave are one figure in one unit',
+        );
     }
 
     /** The order is written after the debit; a failure there takes the debit, the order, its lines and the stock back with it. */

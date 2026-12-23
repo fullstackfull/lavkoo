@@ -202,8 +202,51 @@ final readonly class Money
             $allocated = $allocated->plus($floor);
         }
 
-        $leftover = $target->minus($allocated);
-        // Hand out the missing units, largest remainder first; ties go to the earliest key so the result is deterministic.
+        return self::withTheMissingUnits(parts: $parts, remainders: $remainders, leftover: $target->minus($allocated), unit: $unit);
+    }
+
+    /**
+     * This amount written as whole units of $scale decimals, over the exact parts it is the rounded sum of: each part is cut down to a whole
+     * number of units, and the units that are then missing go one by one to the parts the cut took the most from (largest remainder), ties to
+     * the earliest key. The parts add up to EXACTLY this amount and keys are preserved.
+     *
+     * {@see allocate()} shares an amount out by weights and keeps six decimals. Weights are not enough here: 10.01 shared between 10.00,
+     * 0.0026 and 0.0026 by their size moves the first one, which was a whole number of cents already.
+     *
+     * @param array<array-key, self|int|float|string> $exactParts
+     * @return array<array-key, self>
+     */
+    public function acrossParts(array $exactParts, int $scale): array
+    {
+        if ($exactParts === []) {
+            return [];
+        }
+
+        $parts = [];
+        $remainders = [];
+        foreach ($exactParts as $key => $exactPart) {
+            $exact = self::of($exactPart)->amount;
+            $parts[$key] = $exact->toScale($scale, RoundingMode::FLOOR);
+            $remainders[$key] = $exact->minus($parts[$key]);
+        }
+
+        return self::withTheMissingUnits(
+            parts: $parts,
+            remainders: $remainders,
+            leftover: $this->amount->toScale($scale, RoundingMode::HALF_UP)->minus(BigDecimal::sum(...array_values($parts))),
+            unit: BigDecimal::ofUnscaledValue(1, $scale),
+        );
+    }
+
+    /**
+     * Hands out the missing units, largest remainder first; ties go to the earliest key so the result is deterministic.
+     *
+     * @param array<array-key, BigDecimal> $parts
+     * @param array<array-key, BigDecimal> $remainders what each part lost when it was cut to whole units
+     * @return array<array-key, self>
+     */
+    private static function withTheMissingUnits(array $parts, array $remainders, BigDecimal $leftover, BigDecimal $unit): array
+    {
         $order = array_keys($remainders);
         usort($order, static fn ($a, $b): int => $remainders[$b]->compareTo($remainders[$a]) ?: array_search($a, array_keys($remainders), true) <=> array_search($b, array_keys($remainders), true));
         $step = $leftover->isNegative() ? $unit->negated() : $unit;

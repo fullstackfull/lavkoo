@@ -125,14 +125,12 @@ const ANSWERED_BY = [
     'e:28' => 'list-a-market',
     'e:48' => 'list-a-market',
     'e:49' => 'list-a-market',
-    'e:257' => 'stored-unit',
     'e:331' => 'cancellation-refund',
     'e:350' => 'e-01',
     'e:351' => 'points-below-zero',
     'e:352' => 'd18',
     'e:353' => 'd18',
     // `e:375` left on 2026-12-22: financial decision 11 answered it and the row is MET.
-    'e:395' => 'd18',
     'e:396' => 'arithmetic-defects',
     'e:397' => 'd18',
     // 'e:437' was mapped to 'arithmetic-defects' and is REMOVED, 2026-12-21: open financial decision 4 (E-V1) was taken under the

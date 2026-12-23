@@ -472,6 +472,7 @@
     "A payment names its currency, or it is not asked for and not settled (`d:811`)": "Defects corrected without a setting. The question of `d:811` is financial decision 9, which is recorded in OPEN-FINANCIAL-DECISIONS.md and is not reopened.",
     "A price, and every fixed amount taken off it, is in the money of the product's own market (`b:52`, `b:363`)": "It carries out the recorded rule that prices are kept for each store, and corrects defects. The unit of a fixed amount belongs to the family of D18, whose own questions are answered in their records.",
     "Rows written before the storefronts name their market, and the money of orders is reconciled (`m:881`, `m:882`, `m:883`)": "How rows are named and compared before a migration. Which balance is the authority (E-01) is an owner's question that has its own brief and stays there.",
-    "Auctions are offered in the markets the operator names, and the commission of an auction is taken once (`b:29`, `e:305`)": "Where auctions are offered is the first half of the B-01 line of tracker/owner-decisions.md, which has no number in these lists; the commission is a defect."
+    "Auctions are offered in the markets the operator names, and the commission of an auction is taken once (`b:29`, `e:305`)": "Where auctions are offered is the first half of the B-01 line of tracker/owner-decisions.md, which has no number in these lists; the commission is a defect.",
+    "A till counts what a sale costs as the checkout does, behind a setting (`e:257`, `e:395`, the counter half of D18)": "D18 is a line of tracker/owner-decisions.md (E-11, E-16, K-06, M2-05), which has no number in these lists."
   }
 }

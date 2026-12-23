@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Enums\SessionKey;
+use App\Services\Pos\HowATillCountsASale;
 use App\Services\Pos\PosSaleTotal;
+use App\Services\Pos\SaleCountedAsTheCheckout;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Utils\CartManager;
@@ -534,6 +536,41 @@ class CartService
         );
     }
 
+    /**
+     * A cart counted as the checkout counts it ({@see SaleCountedAsTheCheckout}): for the sale the lines it writes, and for the screen the lines it
+     * shows. A line whose product is no longer there is left out, as both leave it out.
+     *
+     * @param iterable<array-key, array<string, mixed>> $cartList the lines, each under the key its tax is asked for by
+     * @param Collection $products the products of those lines, already read
+     */
+    public function getSaleCountedAsTheCheckout(iterable $cartList, string $cartName, Collection $products): SaleCountedAsTheCheckout
+    {
+        $lines = [];
+        foreach ($cartList as $lineKey => $cartItem) {
+            $product = $products->firstWhere('id', $cartItem['id']);
+            if ($product) {
+                $lines[$lineKey] = [
+                    'quantity' => $cartItem['quantity'],
+                    'price' => $cartItem['price'],
+                    'discount' => getProductPriceByType(
+                        product: $product, type: 'discounted_amount', result: 'value', price: $cartItem['price'], from: 'panel',
+                    ),
+                    'product' => $product,
+                ];
+            }
+        }
+        $cart = session()->get($cartName);
+
+        return SaleCountedAsTheCheckout::of(
+            lines: $lines,
+            taxConfig: self::getTaxSystemType(),
+            couponDiscount: $cart['coupon_discount'] ?? 0,
+            extraDiscount: $cart['ext_discount'] ?? 0,
+            extraDiscountType: $cart['ext_discount_type'] ?? 'amount',
+            market: StorefrontCatalog::soleMarketOf(products: $products),
+        );
+    }
+
     public function customerOnHoldStatus($status): void
     {
         $cart = session(session(SessionKey::CURRENT_USER));
@@ -668,12 +705,19 @@ class CartService
         }
 
         $totalCalculation = $this->getTotalCalculation(subTotalCalculation: $subTotalCalculation, cartName: $cartName);
+        $countedSale = HowATillCountsASale::followsTheCheckout()
+            ? $this->getSaleCountedAsTheCheckout(cartList: $cartItemValue, cartName: $cartName, products: collect($cartProductsOnScreen))
+            : null;
 
         return [
             'countItem' => $subTotalCalculation['countItem'],
             'total' => $totalCalculation['total'],
             'subtotal' => $subTotalCalculation['subtotal'],
             'totalTax' => $subTotalCalculation['totalTax'],
+            // What the cashier is told to collect and the tax inside it: the total, the payment fields and the tax row are printed from these
+            // two, so that the figure a customer pays is the one the sale is counted at.
+            'saleTotal' => $countedSale?->amount ?? $totalCalculation['total'] + $subTotalCalculation['totalTax'] - $totalCalculation['couponDiscount'],
+            'saleTax' => $countedSale?->taxAmount ?? round($subTotalCalculation['totalTax'], 2),
             'discountOnProduct' => $subTotalCalculation['discountOnProduct'],
             'productSubtotal' => $subTotalCalculation['productSubtotal'],
             'cartItemValue' => $cartItemValue,

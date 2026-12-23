@@ -358,7 +358,7 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
      */
     public function test_a_till_sale_stores_every_amount_in_the_currency_the_order_records(): void
     {
-        $order = $this->sellAtTheTill(productId: self::KUWAITI_PRODUCT);
+        $order = $this->sellAtTheTill(productId: self::KUWAITI_PRODUCT, overrides: $this->withACouponOfTheTill(keptAs: 10));
 
         $this->assertSame(self::SOLD_IN, $order->currency_code);
         // 20, not 30: the cart carries a ten-dinar coupon and the sale now takes it off, because the total is the SERVER's
@@ -372,18 +372,18 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
     }
 
     /**
-     * DORMANCY of the same sale. A till of the default storefront records no order currency, so nothing about what it stores may move: its two
-     * typed amounts go on being converted exactly as they were.
+     * The same sale in the default storefront, which records no order currency and keeps its money in the platform's base unit: what was paid is
+     * typed at the counter and is converted into that unit once, and the coupon's figure is kept in it already and is not converted again.
      */
     public function test_a_till_sale_of_the_default_storefront_stores_what_it_always_stored(): void
     {
-        $order = $this->sellAtTheTill(productId: self::SAUDI_PRODUCT);
+        $order = $this->sellAtTheTill(productId: self::SAUDI_PRODUCT, overrides: $this->withACouponOfTheTill(keptAs: 10 / 3.75));
 
         $this->assertNull($order->currency_code, 'the default storefront of a converting platform records no currency');
         // To two decimals, which is as many as a money column of this schema holds: what is measured is that the
-        // two typed amounts are still divided by the platform's rate, not that a rounding is reproduced exactly.
-        $this->assertSame(round(10 / 3.75, 2), round((float) $order->discount_amount, 2), 'the coupon is converted to the platform base, as it always was');
-        $this->assertSame(round(30 / 3.75, 2), round((float) $order->paid_amount, 2), 'and so is what was paid');
+        // amounts are in the platform's base unit, not that a rounding is reproduced exactly.
+        $this->assertSame(round(10 / 3.75, 2), round((float) $order->discount_amount, 2), 'the coupon takes off what its own row says, in the unit that row is kept in');
+        $this->assertSame(round(30 / 3.75, 2), round((float) $order->paid_amount, 2), 'and what was paid is converted into that unit');
         $this->assertNotSame(10.0, (float) $order->discount_amount, 'a till of the default storefront stores no amount as it was typed');
     }
 

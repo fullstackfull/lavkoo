@@ -24,6 +24,10 @@ use InvalidArgumentException;
  * whose exact cost is 272.849 still costs 272.84. The only figures that move are the ones float addition had already
  * carried over a minor unit.
  *
+ * It is the two panel tills' own way of counting, and what they charge as `gcc.pos.how_a_till_counts_a_sale` ships. Where
+ * that setting has the tills follow the checkout the sale costs what SaleCountedAsTheCheckout says, 272.85, and this
+ * class is asked for two things alone: how many lines the sale has, and whether its figures can be added up at all.
+ *
  * MINOR UNITS ARE NOT ALWAYS CENTS. The currencies table holds a name, a symbol, a code and an exchange rate, and no
  * decimal places; the platform's one notion of a currency's exponent is the `decimal_point_settings` business
  * setting, which `defaultCurrencyDecimalPoints()` reads. Set to 3, a sale in a three-decimal Gulf currency (KWD, BHD,

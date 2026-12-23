@@ -83,6 +83,7 @@ use App\Services\Coupon\CouponGrant;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Payments\OneOrderPerPayment;
+use App\Services\Pos\HowATillCountsASale;
 use App\Services\Tax\IncludedTax;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -3532,6 +3533,13 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         }
 
         $totalAmount = ($total + $shipping - $extraDiscount - $couponDiscount - $referAndEarnDiscount + $order['total_tax_amount']);
+
+        // Counted as the checkout counts it, a counter sale costs one rounded figure while its discounts are kept unrounded. Adding its parts
+        // up again could print a cent beside what the customer paid, and minus one cent of change. Nothing edits a counter sale, so its own
+        // amount is its total.
+        if (HowATillCountsASale::followsTheCheckout() && $order['order_type'] === 'POS') {
+            $totalAmount = $order['order_amount'];
+        }
 
         if ($order['edit_due_amount'] > 0) {
             $editedTotalPaidAmount =  $totalAmount - $order['edit_due_amount'];

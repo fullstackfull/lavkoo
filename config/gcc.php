@@ -1328,9 +1328,10 @@ return [
         // never from `decimal_point_settings`: that is a display choice whose own admin field allows 0, and reading it as a money unit is
         // the defect `ATopUpCreditsWhatWasPaidTest` already measures on the top-up path.
         //
-        // What this does NOT reach: the point-of-sale tills, which debit unrounded (half of D18, the owner's); what a point is worth (LF-1,
-        // LF-2, `loyalty.point_value`); and how the order edits, the refund desk, the referral reward and the points reach the wallet, which
-        // is `how_a_stored_figure_reaches_the_wallet` below.
+        // What this does NOT reach: the point-of-sale tills as they ship, each of which debits a figure of its own until
+        // `pos.how_a_till_counts_a_sale` below brings them to this rule; what a point is worth (LF-1, LF-2, `loyalty.point_value`); and how
+        // the order edits, the refund desk, the referral reward and the points reach the wallet, which is
+        // `how_a_stored_figure_reaches_the_wallet` below.
         'debit_in_the_markets_minor_unit' => filter_var(env('GCC_WALLET_DEBIT_IN_THE_MARKETS_MINOR_UNIT', false), FILTER_VALIDATE_BOOLEAN),
 
         // The same question on the CREDIT side (E-16). There are FIVE writers of a wallet balance -- CustomerWalletWriter,
@@ -1348,7 +1349,8 @@ return [
         //
         // What it does NOT settle: WHAT a point is worth, which is still two formulas and is LF-1 and LF-2 of open financial decision 1 --
         // this rounds whatever they answer; the add-fund BONUS, which is added to the balance beside the credit and is not rounded here; and
-        // the DEBIT of any writer that does not come through WalletOrderDebit, the point-of-sale tills among them (half of D18).
+        // the DEBIT of any writer that does not come through WalletOrderDebit, which the point-of-sale tills do only under
+        // `pos.how_a_till_counts_a_sale` below.
         'credits_in_the_markets_minor_unit' => filter_var(env('GCC_WALLET_CREDITS_IN_THE_MARKETS_MINOR_UNIT', false), FILTER_VALIDATE_BOOLEAN),
 
         // How a figure the platform STORES reaches the wallet (e:396, e:397). The balance is kept in the platform's own money, and so are the
@@ -1373,6 +1375,34 @@ return [
         'how_a_stored_figure_reaches_the_wallet' => env(
             'GCC_HOW_A_STORED_FIGURE_REACHES_THE_WALLET',
             App\Services\Customer\HowAStoredFigureReachesTheWallet::ORDER_EDITS_AS_STORED,
+        ),
+    ],
+
+    'pos' => [
+        // How a till counts what a sale costs (e:257, e:395, half of D18). One cart that comes to 272.849 is charged 272.84 at the two panel
+        // tills, which floor, 272.849 at the seller app's, which does not round, and 272.85 by the checkout's wallet debit, which rounds half
+        // up once. Where the shop's currency has a rate, a stored 10.01 is charged 10.008 at a panel till and 10.01 at the checkout. The table
+        // and the reasoning are in `App\Services\Pos\HowATillCountsASale`.
+        //
+        //   'as_each_till_does_today'  the default: each till's own figure, unchanged to the digit, with the same queries
+        //   'as_the_checkout_does'     what the sale costs is worked out in the stored unit and rounded half up once, at the places the
+        //                              checkout's wallet debit uses. That one figure is the order's amount, what a sale that is not cash
+        //                              records as paid, what the balance is checked against and what the wallet is debited. The order's tax,
+        //                              each line's and each tax row's are whole minor units and add up, the remainder going to the line that
+        //                              lost the most. Cash at the figure the till shows is accepted and recorded as paid in full. A tax
+        //                              switched off by the admin is no longer charged at the panel tills, as the checkout never charged it.
+        //                              A counter sale's receipt and invoice print the order's own amount as the total, and no longer the sum
+        //                              of its unrounded parts.
+        //
+        // The places are two, and three for a dinar or an Omani rial only where that market sells in its own currency AND
+        // `wallet.debit_in_the_markets_minor_unit` above is on -- the checkout's rule, asked in the market of the goods on the counter.
+        //
+        // It ships on the default because the other reading moves what a Saudi till charges by up to a halala a sale. Sales already recorded
+        // are never rewritten by either; only the total printed on their papers follows the setting. To reverse:
+        // GCC_HOW_A_TILL_COUNTS_A_SALE=as_each_till_does_today. An unrecognised value is read as the default.
+        'how_a_till_counts_a_sale' => env(
+            'GCC_HOW_A_TILL_COUNTS_A_SALE',
+            App\Services\Pos\HowATillCountsASale::AS_EACH_TILL_DOES_TODAY,
         ),
     ],
 

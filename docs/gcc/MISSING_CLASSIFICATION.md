@@ -127,7 +127,7 @@ production data, or a legal review — not on effort here.
 | Delivery credits the points recorded per line and a refund debits the recorded points of that line | `axis-e-wallets-loyalty-and-financial-records.md`:328 | the card names an owner decision in its own words |
 | One reward is one amount on a multi-currency store | `axis-e-wallets-loyalty-and-financial-records.md`:350 | a financial decision with three costed options, not a coding task |
 | The reward is credited to the wallet of the market where the order was placed | `axis-e-wallets-loyalty-and-financial-records.md`:352 | the card names an owner decision in its own words |
-| Admin, vendor and seller-app POS debit the same cent amount as checkout | `axis-e-wallets-loyalty-and-financial-records.md`:370 | the card names an owner decision in its own words |
+| Admin, vendor and seller-app POS debit the same cent amount as checkout | `axis-e-wallets-loyalty-and-financial-records.md`:370 | the card names an owner decision in its own words **Built 2026-12-23.** |
 | The four wallet writers apply one conversion, with no double conversion | `axis-e-wallets-loyalty-and-financial-records.md`:371 | decided and built on 2026-12-22 (financial decision 12); what is left is behind its setting |
 | Points-to-wallet, refund and referral credits are computed with the same helper | `axis-e-wallets-loyalty-and-financial-records.md`:372 | the card names an owner decision in its own words; built on 2026-12-22 behind the setting of financial decision 12 |
 | A conversion credits what was paid | `axis-e-wallets-loyalty-and-financial-records.md`:412 | the mechanism is dormant and the policy is the owner's |

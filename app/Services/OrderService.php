@@ -14,6 +14,9 @@ class OrderService
     {
     }
 
+    /**
+     * @param bool $figuresAreStored whether `$amount` and `$paidAmount` are in the unit `orders` keeps already, and so are written as they stand
+     */
     public function getPOSOrderData(
         int|string $orderId,
         array $cart,
@@ -23,7 +26,8 @@ class OrderService
         string $paymentType,
         string $addedBy,
         int $userId,
-        string $fulfillment = 'instant'
+        string $fulfillment = 'instant',
+        bool $figuresAreStored = false
     ): array {
         $taxConfig = self::getTaxSystemType();
 
@@ -197,15 +201,15 @@ class OrderService
             /*
              * Amount
              */
-            'order_amount' => currencyConverter(
+            'order_amount' => $figuresAreStored ? $amount : currencyConverter(
                 amount: $amount
             ),
 
-            'init_order_amount' => currencyConverter(
+            'init_order_amount' => $figuresAreStored ? $amount : currencyConverter(
                 amount: $amount
             ),
 
-            'paid_amount' => currencyConverter(
+            'paid_amount' => $figuresAreStored ? $paidAmount : currencyConverter(
                 amount: $paidAmount
             ),
 

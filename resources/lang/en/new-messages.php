@@ -12087,4 +12087,5 @@ return [
 	'several_currencies_added_together' => 'several currencies added together',
 	'the_currency_this_terminal_takes' => 'The currency this terminal takes',
 	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'Not recorded: every currency of this gateway is accepted',
+	'need_Sufficient_Amount_Balance' => 'Need Sufficient Amount Balance',
 ];
