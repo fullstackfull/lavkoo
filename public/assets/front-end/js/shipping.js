@@ -334,6 +334,14 @@ function checkoutFromShipping() {
     let isCheckCreateAccount = $('#is_check_create_account');
     let customerPassword = $('#customer_password');
     let customerConfirmPassword = $('#customer_confirm_password');
+    let marketingAnswers = {};
+
+    // The account card stands outside both address forms, so what it asks is gathered here. An empty box posts the 0 beside it.
+    if (isCheckCreateAccount.prop("checked")) {
+        $('.is_check_create_account_password_group input[name^="marketing_consent_"]').serializeArray().forEach(function (answer) {
+            marketingAnswers[answer.name] = answer.value;
+        });
+    }
 
     $.ajaxSetup({
         headers: {
@@ -342,7 +350,7 @@ function checkoutFromShipping() {
     });
     $.post({
         url: $('#route-customer-choose-shipping-address-other').data('url'),
-        data: {
+        data: Object.assign({
             physical_product: physical_product,
             shipping: physical_product === 'yes' ? $('#address-form').serialize() : null,
             billing: $('#billing-address-form').serialize(),
@@ -350,7 +358,7 @@ function checkoutFromShipping() {
             is_check_create_account: isCheckCreateAccount && isCheckCreateAccount.prop("checked") ? 1 : 0,
             customer_password: customerPassword ? customerPassword.val() : null,
             customer_confirm_password: customerConfirmPassword ? customerConfirmPassword.val() : null,
-        },
+        }, marketingAnswers),
 
         beforeSend: function () {
             $('#loading').show();

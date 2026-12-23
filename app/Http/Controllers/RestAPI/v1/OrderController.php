@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v1;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Payments\CheckoutCurrency;
 use App\Enums\Address\AddressChannel;
 use App\Events\DigitalProductOtpVerificationEvent;
@@ -387,7 +388,7 @@ class OrderController extends Controller
 
     function addNewCustomer($request, $address): User
     {
-        return User::create([
+        $newCustomer = User::create([
             'name' => $address['contact_person_name'],
             'f_name' => $address['contact_person_name'],
             'l_name' => '',
@@ -397,6 +398,9 @@ class OrderController extends Controller
             'password' => bcrypt($request['password']),
             'referral_code' => Helpers::generate_referer_code(),
         ]);
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $newCustomer->id, input: $request->all());
+
+        return $newCustomer;
     }
 
     public function placeOrderByOfflinePayment(Request $request): JsonResponse

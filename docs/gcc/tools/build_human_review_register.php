@@ -69,31 +69,6 @@ const AWAITING = 'بانتظار مراجعة بشرية';
  *             gated -- which is itself the finding, because an unread Arabic line is live in sa and ae today.
  */
 const PROPOSALS = [
-    'Registration and the account page show and store the choices' => [
-        'reviewer' => 'a lawyer of each market, AND a native Arabic reader (two readings, one row)',
-        'packet' => 'R5 for the Arabic half; NONE for the legal half',
-        'proposal' => <<<'TEXT'
-            The mechanism is built and driven, so neither reviewer is being asked to design anything: `MarketingConsentRecorder`
-            writes once and records a withdrawal as its own row, the unsubscribe route is signed, `MarketingConsentAnswer.recordAll`
-            is the customer app's one writer for both the registration boxes and the account page, and `StorefrontTopicSubscriber`
-            takes a device OFF the topics it does not belong on rather than only adding. What is unread is the PURPOSE TEXT shown
-            beside the boxes: the five language files carry a first English-authored string, written by this track.
-            Ask the lawyer, per market: is that text a valid and informed basis for marketing consent under that market's law --
-            does it name the purposes, the controller and the way to withdraw, in the terms that market requires?
-            Ask the native Arabic reader: the sa and ae wording of the same text.
-            Both read, since 2026-12-22, three boxes and not one (e-mail, WhatsApp, notifications); that a box stands for every marketing
-            message of its channel at that shop and an empty one is a refusal; the link that stops offers, the page after it, and the
-            reason in the newsletter's footer.
-            The row names a third reason and it is NOT a reviewer's: the clause says "the app" and this is the customer app, the
-            seller app having no marketing screen. That reading is this track's and not the plan's, so it is the owner's to settle,
-            and it is in the owner register rather than here.
-            TEXT,
-        'disabled' => <<<'TEXT'
-            `GCC_MARKETING_CONSENT` ships OFF. While it is off the device subscribes the one global topic, which is what the app did
-            before the feature existed -- the dormant state, not a defect. No consent is collected under the new text in any market
-            until both readings land.
-            TEXT,
-    ],
     'Each row carries storefront, legal entity and currency (PR 1' => [
         'reviewer' => 'accounting or finance, for the books these columns are the books of',
         'packet' => 'R6 (legal and finance: the GCC money and the selling companies)',
@@ -148,7 +123,7 @@ const PROPOSALS = [
     ],
     'Each non-default country has a recorded independent legal re' => [
         'reviewer' => 'a lawyer or a firm OF THAT COUNTRY, one per non-default market',
-        'packet' => 'NONE (the mechanism is documented at docs/gcc/I2-07-LEGAL-REVIEW.md)',
+        'packet' => 'R6 opens with the audit of the legal pages and what was built since; the record of the reading is described in docs/gcc/I2-07-LEGAL-REVIEW.md',
         'proposal' => <<<'TEXT'
             The mechanism is built and fails closed, which is the unusual thing about this row: it is not a document about a gate, it
             IS the gate. `StorefrontLegalReview` keeps who reviewed a storefront's legal texts, where the opinion is written and the
@@ -164,20 +139,6 @@ const PROPOSALS = [
             A storefront other than the grandfathered Saudi one CANNOT SELL until its record exists: `StorefrontLegalReadiness`
             refuses. So every non-default market is closed until its own lawyer has read its texts. Country activation is the owner's
             and is forbidden to this track in any case.
-            TEXT,
-    ],
-    'It is where the people who need it can find it (**THE FIGURE' => [
-        'reviewer' => 'the same lawyers as i:590 -- this row asks only that they can find what they are to read',
-        'packet' => 'NONE',
-        'proposal' => <<<'TEXT'
-            The location half is ANSWERED and the row says so: `docs/gcc/audits` holds 66 files on origin/main (re-measured
-            2026-11-29 at ce536e2a; 68 on this tree), and the three files this requirement's sibling criteria cite are among them by
-            exact path. So the audit the legal review will be read against is on the default branch, not on one branch of one account.
-            Nothing is left to build. The row is CODED for exactly the reason i:590 is: the review has not happened. It closes when
-            i:590's reviews land and the reviewer confirms they read the audit where it is.
-            TEXT,
-        'disabled' => <<<'TEXT'
-            As i:590: every non-default market is refused by `StorefrontLegalReadiness` until that market's record exists.
             TEXT,
     ],
     'A native Arabic reader has approved the 11 scan strings, inc' => [
@@ -228,23 +189,6 @@ const PROPOSALS = [
         'disabled' => <<<'TEXT'
             Nothing is disabled. The guard blocks a pull request that ADDS an unlisted Arabic line; it does not block one whose listed
             lines are unread.
-            TEXT,
-    ],
-    'The mapping from SEC id to the thing that closed it exists (' => [
-        'reviewer' => 'NOT law, accounting or translation -- the authors of security stages 1-3, or whoever holds the restricted annex',
-        'packet' => 'NONE',
-        'proposal' => <<<'TEXT'
-            `docs/gcc/audits/2026-11-25-p0-security-id-closure-map.md` exists and carries one row per explicit P0: its dossier
-            citation, the subject reconstructed from the dossier's own prose, the file and line it names, the code and the test that
-            closes it, and a state. Re-audited 2026-12-21 under this delegation, two ids moved to CLOSED-WITH-TEST on evidence the map
-            did not know about.
-            Fourteen of the 23 are NOT-RECOVERABLE, and the reason is not a gap in this work: where the dossier states no technical
-            fact for an id, there is nothing to reconstruct from. What is asked for is one line per id -- either the technical fact
-            behind it, or "withdrawn" with the reason. This is a request for a document, not a review of a change.
-            TEXT,
-        'disabled' => <<<'TEXT'
-            Nothing ships disabled. Fourteen P0 ids stay NOT-RECOVERABLE and the map says so in those words, so no reader is told they
-            are closed.
             TEXT,
     ],
     'The restricted annex is read by someone (The public triage (' => [

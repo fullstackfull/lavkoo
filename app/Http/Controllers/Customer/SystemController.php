@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
 use App\Models\CartShipping;
 use App\Services\Address\StorefrontAddressService;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Traits\CommonTrait;
 use App\Utils\CartManager;
 use App\Utils\OrderManager;
@@ -346,6 +347,7 @@ class SystemController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'shipping_id' => session('address_id'),
             'billing_id' => session('billing_address_id'),
+            'marketing_consent' => app(MarketingConsentChoice::class)->answersToCarry(input: $request->all(), drewTheSentence: true),
         ];
     }
 

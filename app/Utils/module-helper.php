@@ -12,6 +12,7 @@ use App\Services\Address\OrderAddressService;
 use App\Services\Checkout\OrderRefused;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Notification\MessageLanguage;
 use App\Services\Payments\AuctionCommissionRegister;
 use App\Services\Payments\OneAccountPerRegistration;
@@ -80,6 +81,13 @@ if (!function_exists('digital_payment_place_orders')) {
                     'referral_code' => $newCustomerInfo['referral_code'],
                 ]),
             );
+            // An account that was there before this payment keeps what its holder chose: whoever paid has not proved to be them.
+            if ($newCustomer->wasRecentlyCreated) {
+                app(MarketingConsentChoice::class)->recordTheCarriedAnswers(
+                    customerId: (int) $newCustomer->id,
+                    answers: $newCustomerInfo['marketing_consent'] ?? null,
+                );
+            }
 
             // An account that was there before this payment receives the order and nothing else. A number typed at a checkout does not prove whose
             // it is, so the typed address does not join the account's address book, and what is written about the order goes to the e-mail address

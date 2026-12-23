@@ -2,6 +2,8 @@
 
 Status: coded and tested on SQLite and on MySQL 8.0.46 (branch `gcc/p1-legal-text-publisher`, stacked on the legal review of PR 105; no MariaDB run). It needs **no migration** (it writes the table `storefront_legal_documents`, whose migrations are already in the stack) and **no switch**: nothing reads a text of a storefront other than the Saudi one until storefronts are on, and the service is called by the command and by the admin screens (`docs/gcc/I2-STOREFRONT-ADMIN-SCREENS.md`). Nothing is MET until CI has run on a pushed head.
 
+The audit this writer answers: [E06, section 2.6 and finding E06-F01](audits/2026-11-12-0115-discovery-01/evidence/E06-communications-compliance-activation.md), [risk R-017](audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md), and [the owner's question Q-16](audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md). The pack a lawyer is handed is [R6](reviews/R6-legal-finance-gcc-money.md).
+
 ## What was missing
 
 The readiness of a storefront (`StorefrontLegalReadiness`) reads the newest effective published row of each required document type and locale, and counts it only when someone other than its author approved it, it is not revoked, not blank and not an unedited template. **Nothing wrote those rows**: the table was filled by hand, so no new country could ever have the texts its readiness asks for through the platform, and an approval, a publication or a revocation left no trace.

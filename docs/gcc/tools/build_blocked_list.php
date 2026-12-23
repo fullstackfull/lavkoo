@@ -304,10 +304,11 @@ const READ_RATHER_THAN_MATCHED = [
     'i:184' => ['a CI run reading a test already written', 'What is left is a CI run reading that test.'],
     'm:430' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'h:715' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
-    'i:659' => [
-        'a device, an app store or a signed build',
-        'Closing clause 1 behaviourally needs the splash pumped or a device run, and neither has happened.',
-    ],
+    'a:737' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:386' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:659' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'i:857' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'm:451' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'k:318' => [
         'production data, or a schema only the deployed install has',
         'That is a production read, which the charter reserves to the owner',

@@ -14,6 +14,7 @@ use App\Services\Address\OrderAddressService;
 use App\Services\Analytics\Analytics;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\RegisteredCustomer;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
@@ -386,6 +387,7 @@ class PaymentController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'shipping_id' => $shippingId,
             'billing_id' => $billingId,
+            'marketing_consent' => app(MarketingConsentChoice::class)->answersToCarry(input: $request->all()),
         ];
     }
 

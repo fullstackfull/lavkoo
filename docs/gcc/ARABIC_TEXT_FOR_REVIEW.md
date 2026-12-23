@@ -1161,6 +1161,60 @@ No reader has been given them. **When 237 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `another_merchants_so_it_gets_an_account_of_its_own_and_this_one_only_finishes_the_payments_it_took` | لتاجر آخر: يُنشأ له حساب خاص به للمدفوعات الجديدة، ويقتصر هذا الحساب على إتمام المدفوعات التي استلمها |
 | `resources/lang/sa/new-messages.php` | `merchant` | التاجر |
 
+## Held by pull request 238, a base this branch stands on
+
+These 45 lines are not on `main`. They are the lines of pull request 238, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 238 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `which_money_is_handed_over` | ما عملة النقد المُسلَّم؟ |
+| `resources/lang/ae/new-messages.php` | `this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over` | لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها. |
+| `resources/lang/ae/new-messages.php` | `your_earnings_are_in_another_currency_choose_which_one_to_withdraw` | أرباحك بعملة أخرى. اختر العملة التي تريد سحبها. |
+| `resources/lang/ae/new-messages.php` | `the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand` | لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا |
+| `resources/lang/ae/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه |
+| `resources/lang/ae/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `this_refund_is_more_than_the_gateway_can_send_back` | هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته |
+| `resources/lang/ae/new-messages.php` | `the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash` | دُفع الباقي من المحفظة، فاختر المحفظة أو النقد |
+| `resources/lang/ae/new-messages.php` | `the_gateway_has_sent_back_money_that_no_refund_was_recorded_for` | أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد |
+| `resources/lang/ae/new-messages.php` | `record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit` | سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب |
+| `resources/lang/ae/new-messages.php` | `discount_given_at_the_till` | خصم الكاشير عند البيع |
+| `resources/lang/ae/new-messages.php` | `this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid` | دُفع هذا الطلب بالدفع الآجل، ومبلغه يعود عن طريق المزوّد. اختر «المدفوعة رقميا» طريقةً للدفع. |
+| `resources/lang/ae/new-messages.php` | `this_order_was_paid_later_so_the_platform_sends_its_money_back` | دُفع هذا الطلب بالدفع الآجل، والمنصّة هي التي تعيد مبلغه عن طريق المزوّد. |
+| `resources/lang/ae/new-messages.php` | `this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually` | دُفع هذا الطلب بالدفع الآجل. يُعاد الفرق عن طريق المزوّد من نموذج الاسترداد في صفحة الطلب بلوحة الإدارة، ثم يُسجَّل هنا أنه أُعيد يدويًا. |
+| `resources/lang/ae/new-messages.php` | `nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back` | لم يُؤخذ شيء من هذا المبلغ الموعود بعد، فلا يوجد ما يُعاد. |
+| `resources/lang/ks/new-messages.php` | `which_money_is_handed_over` | ما عملة النقد المُسلَّم؟ |
+| `resources/lang/ks/new-messages.php` | `this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over` | لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها. |
+| `resources/lang/ks/new-messages.php` | `your_earnings_are_in_another_currency_choose_which_one_to_withdraw` | أرباحك بعملة أخرى. اختر العملة التي تريد سحبها. |
+| `resources/lang/ks/new-messages.php` | `the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand` | لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا |
+| `resources/lang/ks/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه |
+| `resources/lang/ks/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `this_refund_is_more_than_the_gateway_can_send_back` | هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته |
+| `resources/lang/ks/new-messages.php` | `the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash` | دُفع الباقي من المحفظة، فاختر المحفظة أو النقد |
+| `resources/lang/ks/new-messages.php` | `the_gateway_has_sent_back_money_that_no_refund_was_recorded_for` | أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد |
+| `resources/lang/ks/new-messages.php` | `record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit` | سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب |
+| `resources/lang/ks/new-messages.php` | `discount_given_at_the_till` | خصم الكاشير عند البيع |
+| `resources/lang/ks/new-messages.php` | `this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid` | دُفع هذا الطلب بالدفع الآجل، ومبلغه يعود عن طريق المزوّد. اختر «المدفوعة رقميا» طريقةً للدفع. |
+| `resources/lang/ks/new-messages.php` | `this_order_was_paid_later_so_the_platform_sends_its_money_back` | دُفع هذا الطلب بالدفع الآجل، والمنصّة هي التي تعيد مبلغه عن طريق المزوّد. |
+| `resources/lang/ks/new-messages.php` | `this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually` | دُفع هذا الطلب بالدفع الآجل. يُعاد الفرق عن طريق المزوّد من نموذج الاسترداد في صفحة الطلب بلوحة الإدارة، ثم يُسجَّل هنا أنه أُعيد يدويًا. |
+| `resources/lang/ks/new-messages.php` | `nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back` | لم يُؤخذ شيء من هذا المبلغ الموعود بعد، فلا يوجد ما يُعاد. |
+| `resources/lang/sa/new-messages.php` | `which_money_is_handed_over` | ما عملة النقد المُسلَّم؟ |
+| `resources/lang/sa/new-messages.php` | `this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over` | لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها. |
+| `resources/lang/sa/new-messages.php` | `your_earnings_are_in_another_currency_choose_which_one_to_withdraw` | أرباحك بعملة أخرى. اختر العملة التي تريد سحبها. |
+| `resources/lang/sa/new-messages.php` | `the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand` | لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا |
+| `resources/lang/sa/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه |
+| `resources/lang/sa/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `this_refund_is_more_than_the_gateway_can_send_back` | هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته |
+| `resources/lang/sa/new-messages.php` | `the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash` | دُفع الباقي من المحفظة، فاختر المحفظة أو النقد |
+| `resources/lang/sa/new-messages.php` | `the_gateway_has_sent_back_money_that_no_refund_was_recorded_for` | أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد |
+| `resources/lang/sa/new-messages.php` | `record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit` | سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب |
+| `resources/lang/sa/new-messages.php` | `discount_given_at_the_till` | خصم الكاشير عند البيع |
+| `resources/lang/sa/new-messages.php` | `this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid` | دُفع هذا الطلب بالدفع الآجل، ومبلغه يعود عن طريق المزوّد. اختر «المدفوعة رقميا» طريقةً للدفع. |
+| `resources/lang/sa/new-messages.php` | `this_order_was_paid_later_so_the_platform_sends_its_money_back` | دُفع هذا الطلب بالدفع الآجل، والمنصّة هي التي تعيد مبلغه عن طريق المزوّد. |
+| `resources/lang/sa/new-messages.php` | `this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually` | دُفع هذا الطلب بالدفع الآجل. يُعاد الفرق عن طريق المزوّد من نموذج الاسترداد في صفحة الطلب بلوحة الإدارة، ثم يُسجَّل هنا أنه أُعيد يدويًا. |
+| `resources/lang/sa/new-messages.php` | `nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back` | لم يُؤخذ شيء من هذا المبلغ الموعود بعد، فلا يوجد ما يُعاد. |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1176,12 +1230,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-116 lines in 2 pull requests.
+71 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 238 | 45 | stacked on 237: a courier's cash in each currency, money given back out of what was paid, a shop's books after an edit, and an alert for each person of a shop |
+| 239 | 0 | stacked on 238: the marketing choice is asked at every door that opens an account, and every page opens in its reader's direction |
 
 ## PR 220
 
@@ -1259,55 +1313,11 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 238
+## PR 239
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `which_money_is_handed_over` | ما عملة النقد المُسلَّم؟ |
-| `resources/lang/ae/new-messages.php` | `this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over` | لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها. |
-| `resources/lang/ae/new-messages.php` | `your_earnings_are_in_another_currency_choose_which_one_to_withdraw` | أرباحك بعملة أخرى. اختر العملة التي تريد سحبها. |
-| `resources/lang/ae/new-messages.php` | `the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand` | لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا |
-| `resources/lang/ae/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه |
-| `resources/lang/ae/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى |
-| `resources/lang/ae/new-messages.php` | `this_refund_is_more_than_the_gateway_can_send_back` | هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته |
-| `resources/lang/ae/new-messages.php` | `the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash` | دُفع الباقي من المحفظة، فاختر المحفظة أو النقد |
-| `resources/lang/ae/new-messages.php` | `the_gateway_has_sent_back_money_that_no_refund_was_recorded_for` | أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد |
-| `resources/lang/ae/new-messages.php` | `record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit` | سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب |
-| `resources/lang/ae/new-messages.php` | `discount_given_at_the_till` | خصم الكاشير عند البيع |
-| `resources/lang/ae/new-messages.php` | `this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid` | دُفع هذا الطلب بالدفع الآجل، ومبلغه يعود عن طريق المزوّد. اختر «المدفوعة رقميا» طريقةً للدفع. |
-| `resources/lang/ae/new-messages.php` | `this_order_was_paid_later_so_the_platform_sends_its_money_back` | دُفع هذا الطلب بالدفع الآجل، والمنصّة هي التي تعيد مبلغه عن طريق المزوّد. |
-| `resources/lang/ae/new-messages.php` | `this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually` | دُفع هذا الطلب بالدفع الآجل. يُعاد الفرق عن طريق المزوّد من نموذج الاسترداد في صفحة الطلب بلوحة الإدارة، ثم يُسجَّل هنا أنه أُعيد يدويًا. |
-| `resources/lang/ae/new-messages.php` | `nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back` | لم يُؤخذ شيء من هذا المبلغ الموعود بعد، فلا يوجد ما يُعاد. |
-| `resources/lang/ks/new-messages.php` | `which_money_is_handed_over` | ما عملة النقد المُسلَّم؟ |
-| `resources/lang/ks/new-messages.php` | `this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over` | لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها. |
-| `resources/lang/ks/new-messages.php` | `your_earnings_are_in_another_currency_choose_which_one_to_withdraw` | أرباحك بعملة أخرى. اختر العملة التي تريد سحبها. |
-| `resources/lang/ks/new-messages.php` | `the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand` | لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا |
-| `resources/lang/ks/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه |
-| `resources/lang/ks/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى |
-| `resources/lang/ks/new-messages.php` | `this_refund_is_more_than_the_gateway_can_send_back` | هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته |
-| `resources/lang/ks/new-messages.php` | `the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash` | دُفع الباقي من المحفظة، فاختر المحفظة أو النقد |
-| `resources/lang/ks/new-messages.php` | `the_gateway_has_sent_back_money_that_no_refund_was_recorded_for` | أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد |
-| `resources/lang/ks/new-messages.php` | `record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit` | سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب |
-| `resources/lang/ks/new-messages.php` | `discount_given_at_the_till` | خصم الكاشير عند البيع |
-| `resources/lang/ks/new-messages.php` | `this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid` | دُفع هذا الطلب بالدفع الآجل، ومبلغه يعود عن طريق المزوّد. اختر «المدفوعة رقميا» طريقةً للدفع. |
-| `resources/lang/ks/new-messages.php` | `this_order_was_paid_later_so_the_platform_sends_its_money_back` | دُفع هذا الطلب بالدفع الآجل، والمنصّة هي التي تعيد مبلغه عن طريق المزوّد. |
-| `resources/lang/ks/new-messages.php` | `this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually` | دُفع هذا الطلب بالدفع الآجل. يُعاد الفرق عن طريق المزوّد من نموذج الاسترداد في صفحة الطلب بلوحة الإدارة، ثم يُسجَّل هنا أنه أُعيد يدويًا. |
-| `resources/lang/ks/new-messages.php` | `nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back` | لم يُؤخذ شيء من هذا المبلغ الموعود بعد، فلا يوجد ما يُعاد. |
-| `resources/lang/sa/new-messages.php` | `which_money_is_handed_over` | ما عملة النقد المُسلَّم؟ |
-| `resources/lang/sa/new-messages.php` | `this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over` | لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها. |
-| `resources/lang/sa/new-messages.php` | `your_earnings_are_in_another_currency_choose_which_one_to_withdraw` | أرباحك بعملة أخرى. اختر العملة التي تريد سحبها. |
-| `resources/lang/sa/new-messages.php` | `the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand` | لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا |
-| `resources/lang/sa/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه |
-| `resources/lang/sa/new-messages.php` | `the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again` | أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى |
-| `resources/lang/sa/new-messages.php` | `this_refund_is_more_than_the_gateway_can_send_back` | هذا الاسترداد أكبر مما يمكن لبوابة الدفع إعادته |
-| `resources/lang/sa/new-messages.php` | `the_rest_was_paid_from_the_wallet_so_choose_the_wallet_or_cash` | دُفع الباقي من المحفظة، فاختر المحفظة أو النقد |
-| `resources/lang/sa/new-messages.php` | `the_gateway_has_sent_back_money_that_no_refund_was_recorded_for` | أعادت بوابة الدفع مبلغًا لم يُسجَّل له أي استرداد |
-| `resources/lang/sa/new-messages.php` | `record_what_it_was_sent_for_first_as_digitally_paid_or_as_manually_for_the_return_of_an_edit` | سجّل أولًا ما أُعيد المبلغ من أجله: «مدفوع رقميًا» للاسترداد، أو «يدويًا» لإرجاع مبلغ تعديل الطلب |
-| `resources/lang/sa/new-messages.php` | `discount_given_at_the_till` | خصم الكاشير عند البيع |
-| `resources/lang/sa/new-messages.php` | `this_order_was_paid_later_so_its_refund_goes_back_through_the_provider_choose_digitally_paid` | دُفع هذا الطلب بالدفع الآجل، ومبلغه يعود عن طريق المزوّد. اختر «المدفوعة رقميا» طريقةً للدفع. |
-| `resources/lang/sa/new-messages.php` | `this_order_was_paid_later_so_the_platform_sends_its_money_back` | دُفع هذا الطلب بالدفع الآجل، والمنصّة هي التي تعيد مبلغه عن طريق المزوّد. |
-| `resources/lang/sa/new-messages.php` | `this_order_was_paid_later_so_the_difference_goes_back_with_the_refund_form_of_its_page_and_is_then_recorded_as_returned_manually` | دُفع هذا الطلب بالدفع الآجل. يُعاد الفرق عن طريق المزوّد من نموذج الاسترداد في صفحة الطلب بلوحة الإدارة، ثم يُسجَّل هنا أنه أُعيد يدويًا. |
-| `resources/lang/sa/new-messages.php` | `nothing_was_taken_of_this_promise_yet_so_there_is_nothing_to_send_back` | لم يُؤخذ شيء من هذا المبلغ الموعود بعد، فلا يوجد ما يُعاد. |
+
 
 ## The Flutter apps
 

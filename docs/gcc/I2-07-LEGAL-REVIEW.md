@@ -2,6 +2,8 @@
 
 Master tracker requirements I2-02 (criterion 6) and I2-07 (criteria 3 and 4). **Draft, off by default: while `GCC_STOREFRONTS_ENABLED` is off nothing reads any of this, and the Saudi storefront (grandfathered) is never asked for a review.** This records what a person tells it; it reviews nothing and it approves nothing.
 
+The audit this record answers: [E06, section 2.6 and finding E06-F01](audits/2026-11-12-0115-discovery-01/evidence/E06-communications-compliance-activation.md), [risk R-017](audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md), and [the owner's question Q-16](audits/2026-11-12-1240-discovery-02-followup/04-owner-questions-q01-q50.md). The pack a lawyer is handed is [R6](reviews/R6-legal-finance-gcc-money.md).
+
 ## What was wrong
 
 1. **An empty list opened a market.** `StorefrontLegalReadiness::isReady` walked the required document types and locales and answered yes when none of them failed, so a configuration that required no document type, or no locale, made every storefront legally ready. A missing configuration is not a reason to open a market: it now answers no (the grandfathered storefront still answers yes).
