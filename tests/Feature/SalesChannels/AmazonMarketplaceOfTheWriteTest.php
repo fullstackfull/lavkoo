@@ -37,8 +37,8 @@ use Tests\TestCase;
  *  - a SHIPMENT CONFIRMATION names an order, and an Amazon order records the marketplace it was bought in, so the right answer is a READ
  *    of a fact the order already holds;
  *  - a LISTING write names one of OUR products, and the listing row is keyed `(account_id, listing_key)` -- one SKU sold in two
- *    marketplaces of one account is ONE row. There is no fact to read, so the write is REFUSED and not guessed. A listing row per
- *    marketplace, and the per-marketplace currency it would need, are the owner's decision.
+ *    marketplaces of one account is ONE row. There is no fact to read, so the write is REFUSED and not guessed. One seller of
+ *    several countries has an account for each instead: {@see AnAmazonSellerHasAnAccountInEachCountryTest}.
  *
  * Every response is a fixture; no test can reach Amazon.
  */
@@ -76,14 +76,21 @@ class AmazonMarketplaceOfTheWriteTest extends TestCase
         config(['gcc.sales_channels.amazon.marketplace_of_the_write' => true]);
     }
 
-    /** @param list<string> $marketplaceIds */
+    /**
+     * An account of two countries is one made before the switch: with it on, none is made any more (h:484).
+     *
+     * @param list<string> $marketplaceIds
+     */
     private function account(array $marketplaceIds): SalesChannelAccount
     {
+        $switch = config('gcc.sales_channels.amazon.marketplace_of_the_write');
+        config(['gcc.sales_channels.amazon.marketplace_of_the_write' => false]);
         $account = app(ChannelAccountService::class)->create(
             ['channel' => 'amazon', 'name' => 'Amazon Gulf', 'external_account_id' => 'A1SELLER', 'currency' => 'SAR', 'settings' => ['region' => 'eu', 'marketplace_ids' => $marketplaceIds]],
             ['lwa_client_id' => 'amzn1.application-oa2-client.test', 'lwa_client_secret' => 'client-secret-xyz', 'refresh_token' => 'Atzr|refresh-token-abc'],
             adminId: 1,
         );
+        config(['gcc.sales_channels.amazon.marketplace_of_the_write' => $switch]);
         $account->forceFill([
             'enabled' => true, 'write_enabled' => true, 'dry_run' => false,
             'capabilities' => ['connection_test', 'read_only_sync', 'product_sync', 'order_import', 'inventory_publishing', 'price_publishing', 'fulfillment_dispatch'],

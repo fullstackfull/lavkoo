@@ -191,6 +191,9 @@ class ChannelOrderSingleCompanyTest extends DispatchTestCase
      * **Raised by one on a real engine and by two on SQLite when a carrier's lists were kept per account**: one look at whether `provider_catalog_items` has its country column, which a
      * process takes once and not once an order.
      *
+     * **Lowered by one on both when an account came to stand for one country (m:758)**: a hold asks which market the account sells in, so the order's account is read
+     * with the hold and no longer a second time after it.
+     *
      * The figure is pinned rather than relaxed so that the NEXT change to this path has to be read by somebody. If it rises again, find
      * out which read was added before changing the number.
      */
@@ -200,7 +203,7 @@ class ChannelOrderSingleCompanyTest extends DispatchTestCase
 
         $queries = $this->queriesOf(fn () => $this->dispatcher()->dispatch($mapping));
 
-        $this->assertSame(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? 91 : 112, $queries);
+        $this->assertSame(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? 90 : 111, $queries);
         $this->assertSame(1, DB::table('orders')->count());
     }
 }

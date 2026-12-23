@@ -85,14 +85,19 @@ class ChannelAccountController extends Controller
         $payload = $this->form->payload($validator->validated(), $channel);
 
         try {
-            $account = $this->accounts->create($payload['data'] + ['channel' => $channel->value], $payload['secrets'], auth('admin')->id());
+            $accounts = $this->accounts->createForEachCountry($payload['data'] + ['channel' => $channel->value], $payload['secrets'], auth('admin')->id());
         } catch (InvalidArgumentException $exception) {
             return $this->rejected($request, $exception->getMessage(), route('admin.sales-channels.accounts.create', ['channel' => $channel->value]));
         }
 
         ToastMagic::success(translate('channel_account_created_disabled'));
+        if (count($accounts) > 1) {
+            SafeToast::success(translate('an_account_was_made_for_each_country'), implode(', ', array_map(static fn (SalesChannelAccount $account): string => $account->name, $accounts)));
 
-        return redirect()->route('admin.sales-channels.accounts.show', $account);
+            return redirect()->route('admin.sales-channels.index');
+        }
+
+        return redirect()->route('admin.sales-channels.accounts.show', $accounts[0]);
     }
 
     public function show(SalesChannelAccount $account): View|RedirectResponse

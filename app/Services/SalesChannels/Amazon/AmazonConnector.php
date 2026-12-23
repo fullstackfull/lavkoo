@@ -914,7 +914,7 @@ class AmazonConnector implements ChannelConnector, ReadsListings, ReadsOrders, R
         // switch is off, exactly as before (H2-07).
         $marketplace = $this->marketplaces->forOrderWrite($this->marketplaceIds($account), $confirmation->marketplaceId);
         if ($marketplace === null) {
-            throw new ChannelUnavailableException(ChannelUnavailableException::MARKETPLACE_AMBIGUOUS, AmazonMarketplaceChoice::CANNOT_BE_DECIDED);
+            throw new ChannelUnavailableException(ChannelUnavailableException::MARKETPLACE_AMBIGUOUS, $this->marketplaces->refusalOfOrderWrite($confirmation->marketplaceId));
         }
         $body = [
             'marketplaceId' => $marketplace,

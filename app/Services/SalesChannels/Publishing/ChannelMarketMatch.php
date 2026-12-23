@@ -58,7 +58,16 @@ final class ChannelMarketMatch
      */
     public function refusal(SalesChannelAccount $account, SalesChannelProductMapping $listing, ?InventoryLocation $location): ?string
     {
-        $product = $this->productRefusal($account, $listing->product_id);
+        return $this->unitsRefusal($account, $listing->product_id, $location);
+    }
+
+    /**
+     * The same of units named without a listing: an order line may name a product of ours that no listing of the account stands for, and its shelf by
+     * the routing alone (m:758).
+     */
+    public function unitsRefusal(SalesChannelAccount $account, int|string|null $productId, ?InventoryLocation $location): ?string
+    {
+        $product = $this->productRefusal($account, $productId);
         if ($product !== null) {
             return $product;
         }

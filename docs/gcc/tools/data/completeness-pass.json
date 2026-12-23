@@ -341,7 +341,7 @@
   {
    "row": "h:365",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: channels2."
+   "outcome": "Built, waiting for a CI run: channels2."
   },
   {
    "row": "h:483",
@@ -351,7 +351,7 @@
   {
    "row": "h:484",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: channels2."
+   "outcome": "Built, waiting for a CI run: channels2."
   },
   {
    "row": "h:715",
@@ -701,7 +701,7 @@
   {
    "row": "m:758",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: stop. Built and reviewed, under repair: markets. Written down as a task, not begun: channels2."
+   "outcome": "Built, waiting for a CI run: stop, markets, channels2."
   },
   {
    "row": "m:780",

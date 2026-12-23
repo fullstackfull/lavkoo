@@ -10,17 +10,23 @@ use App\Models\InventoryLocationBalance;
 use App\Models\InventoryReservation;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
+use App\Services\SalesChannels\Inventory\ChannelOrderReservations;
 use App\Services\SalesChannels\Inventory\InventoryLocationService;
 use App\Services\SalesChannels\Inventory\LocationStockReader;
 use App\Services\SalesChannels\Publishing\StockPricePublisher;
 use App\Services\SalesChannels\Shipments\ExternalShipmentLinker;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use App\Services\SalesChannels\Sync\ChannelOrderIngestor;
+use App\Services\Storefront\StorefrontCatalog;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Sleep;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsRemoteOrders;
 use Tests\Support\BuildsSalesChannelSchema;
 use Tests\Support\CreatesChannelAccounts;
@@ -198,6 +204,38 @@ class ChannelOrderReservationsTest extends TestCase
         $this->ingestor->relinkLines($mapping);
 
         $this->assertSame(18, $this->offered());
+    }
+
+    /**
+     * m:758: an order that says its market holds that market's units only. A Saudi product or a Saudi warehouse in an Emirati account's order cannot be
+     * sold by it, so holding the units would only take them off the Saudi shop; they are counted with the units no pool knows about instead.
+     */
+    #[DataProvider('unitsOfAnotherMarket')]
+    public function test_an_order_holds_no_units_of_another_market(string $productOf, ?string $warehouseOf, int $held): void
+    {
+        Schema::table('products', static fn (Blueprint $table) => $table->string(StorefrontCatalog::COLUMN, 2)->default('SA'));
+        StorefrontCatalog::flush();
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.AE.active' => true]);
+        DB::table('products')->insert(['id' => self::PRODUCT, 'name' => 'Vitamin C', 'slug' => 'vitamin-c', 'code' => 'SKU-1', 'added_by' => 'admin', 'product_type' => 'physical', StorefrontCatalog::COLUMN => $productOf]);
+        $this->own->forceFill(['storefront_country' => $warehouseOf])->save();
+        $this->account->forceFill(['settings' => ['storefront_code' => 'AE'] + (array) $this->account->settings])->save();
+        $this->listing();
+
+        $this->order();
+
+        $this->assertSame($held, (int) InventoryReservation::sum('quantity'));
+        $this->assertSame($held === 0 ? [$this->account->id => 2] : [], app(ChannelOrderReservations::class)->unattributedUnits());
+    }
+
+    /** @return array<string, array{string, ?string, int}> the product's market, the warehouse's, and the units held for an Emirati order */
+    public static function unitsOfAnotherMarket(): array
+    {
+        return [
+            'an Emirati product in an Emirati warehouse' => ['AE', 'AE', 2],
+            'a Saudi product' => ['SA', 'AE', 0],
+            'a Saudi warehouse' => ['AE', 'SA', 0],
+            'a warehouse that names no market, which is the default store\'s' => ['AE', null, 0],
+        ];
     }
 
     public function test_what_is_offered_to_the_channel_already_has_the_open_order_taken_off(): void

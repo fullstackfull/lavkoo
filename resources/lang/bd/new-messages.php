@@ -848,4 +848,5 @@ return [
 	'trendyol_storefront_QA' => 'কাতার',
 	'trendyol_storefront_BH' => 'বাহরাইন',
 	'trendyol_storefront_OM' => 'ওমান',
+	'an_account_was_made_for_each_country' => 'প্রতিটি দেশের জন্য একটি অ্যাকাউন্ট তৈরি হয়েছে',
 ];

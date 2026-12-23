@@ -6829,4 +6829,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'trendyol_storefront_QA' => 'قطر',
 	'trendyol_storefront_BH' => 'البحرين',
 	'trendyol_storefront_OM' => 'عُمان',
+	'an_account_was_made_for_each_country' => 'أُنشئ حساب لكل دولة',
 ];

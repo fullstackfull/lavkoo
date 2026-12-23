@@ -8,21 +8,25 @@ use App\Enums\SalesChannels\SalesChannel;
 use App\Models\ChannelListingDraft;
 use App\Models\SalesChannelAccount;
 use App\Models\ExternalOrderMapping;
+use App\Services\OperationalCosts\Support\Money;
 use App\Services\SalesChannels\Contracts\ChannelConnector;
 use App\Services\SalesChannels\Contracts\ConfirmsShipments;
 use App\Services\SalesChannels\Contracts\CreatesListings;
 use App\Services\SalesChannels\Contracts\DescribesListingRequirements;
+use App\Services\SalesChannels\Contracts\FindsListingsByCode;
 use App\Services\SalesChannels\Contracts\ListsProductTypes;
 use App\Services\SalesChannels\Contracts\PublishesStockAndPrices;
 use App\Services\SalesChannels\Contracts\ReadsOrders;
 use App\Services\SalesChannels\Contracts\ReadsRecipient;
 use App\Services\SalesChannels\Data\ChannelResponse;
 use App\Services\SalesChannels\Data\ConnectionTestResult;
+use App\Services\SalesChannels\Data\ListingLookup;
 use App\Services\SalesChannels\Data\ListingRequirements;
 use App\Services\SalesChannels\Data\ListingSubmission;
 use App\Services\SalesChannels\Data\Pages;
 use App\Services\SalesChannels\Data\PublishResult;
 use App\Services\SalesChannels\Data\PublishUpdate;
+use App\Services\SalesChannels\Data\RemoteListing;
 use App\Services\SalesChannels\Data\RemoteOrder;
 use App\Services\SalesChannels\Data\ShipmentConfirmation;
 use App\Services\SalesChannels\Shipments\ChannelShipmentSends;
@@ -66,8 +70,14 @@ use RuntimeException;
  *
  * FBN stock is noon's own, held in a noon fulfilment centre, fulfilled and returned by noon. It must never enter the shared pool, exactly as Amazon FBA does not.
  */
-class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListings, DescribesListingRequirements, ListsProductTypes, PublishesStockAndPrices, ReadsOrders, ReadsRecipient
+class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListings, DescribesListingRequirements, FindsListingsByCode, ListsProductTypes, PublishesStockAndPrices, ReadsOrders, ReadsRecipient
 {
+    /** What noon says of an item it holds nothing for: in one warehouse, or as a price in one country. */
+    private const ITEM_NOT_FOUND = 'NOT_FOUND';
+
+    /** @var array<int, list<string>> the warehouses of an account, by its id */
+    private array $warehouseCodes = [];
+
     public function __construct(
         private readonly NoonClient $client,
         private readonly NoonParentSku $parents,
@@ -656,6 +666,80 @@ class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListi
         }
 
         return $prices;
+    }
+
+    /**
+     * The items noon holds something about, among the codes it is asked (h:365). noon documents no operation that lists an account's items, and its content read takes
+     * its own parent code and not ours, so an item is known by what noon holds for it: a price in the account's country, or a quantity in ANY of the seller's warehouses.
+     * Asking only the chosen warehouse would report an item stocked elsewhere as unknown.
+     *
+     * A NOT_FOUND from every one of them says noon holds neither, not that the item is not listed. An item noon refused for another reason, or said nothing about, was not
+     * answered. A request noon does not answer at all throws, and nothing is recorded for these codes.
+     */
+    public function findListings(SalesChannelAccount $account, array $codes): ListingLookup
+    {
+        $codes = array_values(array_unique(array_filter(array_map('trim', $codes), static fn (string $code): bool => $code !== '')));
+        if ($codes === []) {
+            return new ListingLookup(found: [], holdsNothing: [], notAnswered: []);
+        }
+
+        $country = (string) $account->setting('country_code', '');
+        $chosenWarehouse = trim((string) $account->setting('warehouse_code', ''));
+        $prices = $this->pricesOf($account, $country, $codes);
+        $stock = [];
+        foreach ($this->warehouseCodesOf($account) as $warehouse) {
+            $stock[$warehouse] = $this->stockAt($account, $warehouse, $codes);
+        }
+
+        $found = $holdsNothing = $notAnswered = [];
+        foreach ($codes as $code) {
+            $answers = [$prices[$code] ?? null, ...array_map(static fn (array $held): ?array => $held[$code] ?? null, array_values($stock))];
+            if (in_array(true, array_column(array_filter($answers), 'ok'), true)) {
+                $found[] = $this->listingOf($account, $code, $prices[$code] ?? null, $stock[$chosenWarehouse][$code] ?? null);
+                continue;
+            }
+            $open = array_filter($answers, static fn (?array $answer): bool => $answer === null || !str_starts_with((string) $answer['reason'], self::ITEM_NOT_FOUND));
+            if ($open === []) {
+                $holdsNothing[] = $code;
+            } else {
+                $notAnswered[$code] = (string) (array_values(array_filter($open))[0]['reason'] ?? 'noon said nothing about it');
+            }
+        }
+
+        return new ListingLookup(found: $found, holdsNothing: $holdsNothing, notAnswered: $notAnswered);
+    }
+
+    /** @return list<string> asked for once and kept for a run: noon allows thirty of these requests a minute, and a run has a page for every few codes */
+    private function warehouseCodesOf(SalesChannelAccount $account): array
+    {
+        return $this->warehouseCodes[(int) $account->id] ??= array_column($this->warehouses($account), 'code');
+    }
+
+    /**
+     * @param array{price: float|null, active: bool|null, ok: bool}|null $price
+     * @param array{qty: int|null, updated_at: string|null, ok: bool}|null $stock what the account's own warehouse holds: the figure of another one is not the one published
+     */
+    private function listingOf(SalesChannelAccount $account, string $code, ?array $price, ?array $stock): RemoteListing
+    {
+        return new RemoteListing(
+            // Our partner SKU, as ListingPublisher keys the listing of a product it sent, so an item already published gets no second row.
+            listingKey: $code,
+            sku: $code,
+            externalId: null,
+            barcode: null,
+            parentId: null,
+            title: '',
+            fulfillmentMode: null,
+            status: match ($price['active'] ?? null) {
+                true => 'active',
+                false => 'inactive',
+                null => null,
+            },
+            price: isset($price['price']) ? Money::of((string) $price['price']) : null,
+            currency: ChannelMoney::currencyOf($account),
+            quantity: $stock['qty'] ?? null,
+            updatedAt: null,
+        );
     }
 
     /**

@@ -3224,3 +3224,44 @@ a field of that name no longer replaces it; a second check asks for the same thi
 an answer of another shape is reported as a list that could not be read. No list of a channel's markets is claimed to be verified (`h:483`).
 
 **Proof.** `AProductLeavesWithTheChannelsOwnCategoryAndBrandTest`, `AdminChannelTaxonomyScreenTest`, `AdminSalesChannelsAccountsTest`.
+
+### noon's items are found by the codes somebody names (`h:365`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** noon lists no items and answers only about codes it is given. "noon listings are read" therefore means the listings of the codes somebody names: a file
+from noon's seller portal, or our own products of the account's country. A code noon holds a price or a stock figure for becomes a row that waits for a person to link it.
+
+**Refused, and why.** Handing our codes to the contract that lists a channel's items: after such a run every row noon did not name would be marked as gone. Calling a code
+noon holds no price and no stock for "not listed": noon does not say that. Waiting for an operation noon does not document.
+
+**What changes.** Nothing until a person runs `channels:find-listings` with `--ask`. It links nothing and sends no price and no stock.
+
+**How to reverse it.** Stop running it, and ignore the rows.
+
+**What stays open.** Only the seller's own file can name every item: our codes find only what we also sell. A live run needs a noon account's key. The
+command is on no schedule.
+
+**Proof.** `NoonListingsAreFoundByTheirCodesTest`.
+
+### An Amazon seller has one account here for each country (`h:484`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** One Amazon seller id that sells in two countries is two accounts here. Each holds one country's marketplaces, one currency and one company. In the
+criterion, "account" is the seller's account at Amazon.
+
+**Refused, and why.** A listing row for each marketplace inside one account: two currencies and two companies would share one set of books. Writing to the first
+marketplace, as it ships: a Saudi price can go into the Emirati catalogue.
+
+**What changes.** With the setting on, the creation form makes one account for each country it names, all of them or none, and no other way makes an account of two. An order
+of a marketplace the account does not hold is refused, where it was confirmed in the one it did. An older account of two countries stays editable, and writes no price and no
+stock until it is left with one. `channels:amazon-countries` does that for one account at a time. It refuses until every other country has an account of its own that is
+proven and approved for as much, and while an order bought there is unfinished.
+
+**How to reverse it.** `GCC_AMAZON_MARKETPLACE_OF_THE_WRITE` off. Accounts already made stay one for each country.
+
+**What stays open.** It is switched off. Leaving an account with one country withdraws its connection result, its approvals and its permission to write, so nothing is
+published from it until a person gives them again. Whether any live account holds two countries is not known here.
+
+**Proof.** `AnAmazonSellerHasAnAccountInEachCountryTest`, `AmazonMarketplaceOfTheWriteTest`.
