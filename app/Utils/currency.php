@@ -736,6 +736,26 @@ if (!function_exists('cartAmount')) {
     }
 }
 
+if (!function_exists('asTheTillRoundsIt')) {
+    /**
+     * A figure of the counter before `cartMoney()` prints it.
+     *
+     * The platform's own money has always been rounded to two decimals here. A market that sells in its own money is left to the screen, which cuts
+     * a figure where the sale cuts it: rounded to two first, a tax of 3.837 dinars was shown as 3.840.
+     *
+     * @param object|array<string, mixed>|null $cart
+     */
+    function asTheTillRoundsIt(object|array|null $cart, float|int $amount): float|int
+    {
+        $isInTheMarketsOwnMoney = withinTheMarketOf(
+            market: data_get($cart, StorefrontCatalog::COLUMN),
+            callback: static fn (): bool => app(StorefrontCurrency::class)->currencyCodeInForce() !== null,
+        );
+
+        return $isInTheMarketsOwnMoney ? $amount : round($amount, 2);
+    }
+}
+
 if (!function_exists('cartCurrencySymbol')) {
     /**
      * The sign of the money a till's cart is priced in, and how many decimals that money is written with.

@@ -16,6 +16,8 @@ class OrderService
 
     /**
      * @param bool $figuresAreStored whether `$amount` and `$paidAmount` are in the unit `orders` keeps already, and so are written as they stand
+     * @param string|null $market the one market the goods belong to, whose money `$amount` and `$paidAmount` are in where they are not. It is put in
+     *        force for their conversion alone: the tax the order names is the one its lines were charged, and that is the caller's to have settled
      */
     public function getPOSOrderData(
         int|string $orderId,
@@ -27,9 +29,13 @@ class OrderService
         string $addedBy,
         int $userId,
         string $fulfillment = 'instant',
-        bool $figuresAreStored = false
+        bool $figuresAreStored = false,
+        ?string $market = null
     ): array {
         $taxConfig = self::getTaxSystemType();
+        $asStored = static fn (float $figure): float => $figuresAreStored
+            ? $figure
+            : (float) withinTheMarketOf(market: $market, callback: static fn (): float|int => currencyConverter(amount: $figure));
 
         // Delivery POS orders follow the normal delivery lifecycle.
         $isDelivery = $fulfillment === 'delivery';
@@ -201,17 +207,11 @@ class OrderService
             /*
              * Amount
              */
-            'order_amount' => $figuresAreStored ? $amount : currencyConverter(
-                amount: $amount
-            ),
+            'order_amount' => $asStored($amount),
 
-            'init_order_amount' => $figuresAreStored ? $amount : currencyConverter(
-                amount: $amount
-            ),
+            'init_order_amount' => $asStored($amount),
 
-            'paid_amount' => $figuresAreStored ? $paidAmount : currencyConverter(
-                amount: $paidAmount
-            ),
+            'paid_amount' => $asStored($paidAmount),
 
             'created_at' => now(),
             'updated_at' => now(),

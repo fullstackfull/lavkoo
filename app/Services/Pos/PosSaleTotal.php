@@ -35,6 +35,9 @@ use InvalidArgumentException;
  *
  * The figures handed in are the store's base-currency figures, as CartService produces them. The conversion to the
  * currency the sale is charged in happens once, at the end, with the rate `usdToDefaultCurrency` itself uses.
+ *
+ * WHICH CURRENCY THAT IS, is settled when the sale is opened: the exponent and the rate are read together then, so a
+ * sale opened in the money of its goods' market stays in it wherever its figures are asked for afterwards.
  */
 final readonly class PosSaleTotal
 {
@@ -50,6 +53,7 @@ final readonly class PosSaleTotal
 
     private function __construct(
         private int $exponent,
+        private float $rate,
         private int $guardedSubtotal,
         private int $guardedTax,
         private int $guardedDiscounts,
@@ -70,7 +74,7 @@ final readonly class PosSaleTotal
         // guarded integer runs out of 64-bit room sooner than the bound in toGuarded() admits.
         $exponent = max(0, min(MAX_CURRENCY_DECIMAL_POINTS, defaultCurrencyDecimalPoints()));
 
-        return new self(exponent: $exponent, guardedSubtotal: 0, guardedTax: 0, guardedDiscounts: 0, lineCount: 0);
+        return new self(exponent: $exponent, rate: defaultCurrencyRate(), guardedSubtotal: 0, guardedTax: 0, guardedDiscounts: 0, lineCount: 0);
     }
 
     /**
@@ -87,6 +91,7 @@ final readonly class PosSaleTotal
     {
         return new self(
             exponent: $this->exponent,
+            rate: $this->rate,
             guardedSubtotal: $this->addGuarded($this->guardedSubtotal, $this->toGuarded($lineSubtotal)),
             guardedTax: $this->addGuarded($this->guardedTax, $this->toGuarded($appliedTaxAmount)),
             guardedDiscounts: $this->guardedDiscounts,
@@ -102,6 +107,7 @@ final readonly class PosSaleTotal
     {
         return new self(
             exponent: $this->exponent,
+            rate: $this->rate,
             guardedSubtotal: $this->guardedSubtotal,
             guardedTax: $this->guardedTax,
             guardedDiscounts: $this->addGuarded(
@@ -168,13 +174,12 @@ final readonly class PosSaleTotal
      */
     private function toMinorUnits(int $guarded): int
     {
-        $rate = defaultCurrencyRate();
-        if ($rate !== 1.0) {
+        if ($this->rate !== 1.0) {
             // One multiplication, rounded straight back onto the guarded integer grid, so the floor below stays
             // integer arithmetic even when the store charges in a converted currency. A double holds an integer
             // exactly to 2^53, which at two decimal places is a sale of some ninety million: past that the
             // conversion, not the addition, is what loses precision.
-            $guarded = (int) round($guarded * $rate);
+            $guarded = (int) round($guarded * $this->rate);
         }
 
         $unit = 10 ** self::GUARD_DIGITS;

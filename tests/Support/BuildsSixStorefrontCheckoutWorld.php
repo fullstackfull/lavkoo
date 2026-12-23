@@ -90,12 +90,12 @@ trait BuildsSixStorefrontCheckoutWorld
     }
 
     /** Puts one unit of the storefront's product in the customer's cart, with a shipping method of 25, as the customer of that storefront does. */
-    protected function fillTheCartFrom(User $customer, string $country, int $productId): void
+    protected function fillTheCartFrom(User $customer, string $country, int $productId, float $shippingCost = 25): void
     {
         $this->asTheApp(customer: $customer, country: $country)->postJson('/api/v1/cart/add', ['id' => $productId, 'quantity' => 1])->assertOk()->assertJsonPath('status', 1);
 
         foreach (DB::table('carts')->pluck('cart_group_id') as $group) {
-            DB::table('cart_shippings')->insert(['cart_group_id' => $group, 'shipping_method_id' => 1, 'shipping_cost' => 25]);
+            DB::table('cart_shippings')->insert(['cart_group_id' => $group, 'shipping_method_id' => 1, 'shipping_cost' => $shippingCost]);
         }
     }
 }

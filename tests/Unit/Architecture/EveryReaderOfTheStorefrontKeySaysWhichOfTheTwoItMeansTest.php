@@ -280,6 +280,8 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/PlatformAdmin/PlatformSupportIssues.php' => 'an issue is about a shop',
         'app/Services/PlatformAdmin/PlatformWebhookFailures.php' => 'a courier\'s event is counted in the shop of the order it is about',
         'app/Services/Pos/SellerAppSale.php' => 'a counter sale is counted in the money of the shop whose goods are sold',
+        'app/Services/Pos/TillCart.php' => 'an amount taken off a counter is read in the money of the shop whose goods are on it',
+        'app/Services/Pos/TillSaleWriter.php' => 'a counter sale is converted in the money of the shop whose goods are sold',
         'app/Services/ProductService.php' => 'a product is saved in one shop',
         'app/Services/Retention/AbandonedCartService.php' => 'a cart is reminded of by the shop it was filled in',
         'app/Services/SalesChannels/ChannelAccountService.php' => 'an account is opened to sell one shop\'s catalogue',

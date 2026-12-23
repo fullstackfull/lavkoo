@@ -126,7 +126,7 @@
   {
    "row": "d:146",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: decimals. Built, reviewed and repaired, not yet on those branches: onemoney. Built and reviewed, under repair: statements."
+   "outcome": "Built, waiting for a CI run: onemoney."
   },
   {
    "row": "d:238",
@@ -191,7 +191,7 @@
   {
    "row": "d:812",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built, reviewed and repaired, not yet on those branches: onemoney."
+   "outcome": "Built, waiting for a CI run: onemoney."
   },
   {
    "row": "e:28",

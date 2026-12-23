@@ -79,6 +79,8 @@ class NothingReadsTheSharingKeyTest extends TestCase
         'app/Services/Wallet/CustomerMarketBalances.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'database/migrations/2026_12_05_120000_create_customer_market_balance_accounts.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         self::SHARING_KEY_MIGRATION => [PlatformWriteScanner::COLUMN_READ_OR_WRITTEN, self::SHARING_KEY],
+        // Follows one amount into the wallet and into a market's own account, reads that account's balance, and names no key.
+        'tests/Feature/Payments/OneAmountFollowsItsCurrencyThroughTheWholePaymentTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         // Reads the balance of the referrer's account in one market, and names no key: E-15's last criterion, the reward of an order
         // belongs to the market the order was sold in.
         'tests/Feature/Referral/ReferralRewardMarketTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],

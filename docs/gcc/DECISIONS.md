@@ -2550,3 +2550,21 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. One cart that co
 **What stays open.** Turning the setting on is an operator's, in the shop that wants it. The panels' own tills still sell an unknown digital variation at the base price. Whose tax a counter sale is charged when the goods stand in another market is not answered here.
 
 **Proof.** `OneCartCostsOneFigureAtEveryTillTest`, `TheSellerAppsSaleIsConvertedOnceTest`, `TheSellerAppsTillTakesTheShopsOwnCouponTest`, `TheSellerAppsTillRefusesWhatItCannotSellTest`, `TheSellerAppsQuoteIsWhatItsSaleChargesTest`, `WalletDebitBoundaryCharacterizationTest`.
+
+### One amount of money stays itself from the price of a product to the refund (`d:812`, `d:146`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Three places still changed an amount on its way. Each is a defect and ships without a setting: an order that states a figure the cashier did not read is not a choice.
+
+**1. A sale at a panel till is counted in the money of its goods.** Three units at 10.234 dinars were ordered at 30.701866667, and the 30.702 handed over in cash was recorded as 8.1872. The total, the amount paid, the measure of the balance, the wallet's debit and an amount the cashier takes off are now counted and converted in the money of the one market the goods belong to. Refused: running the whole sale in that market. The market in force also decides the tax, so the order would state a tax its screen, its lines and its tax rows do not have.
+
+**2. The till's screen cuts a figure where the sale cuts it.** The tax, the product discount and the list of held carts were rounded to two decimals and then printed at three: 3.837 dinars were shown as 3.840. A market that sells in its own money keeps its decimals there. The platform's own money is rounded as it always was, because rounding it otherwise could move a Saudi figure.
+
+**3. MyFatoorah's refund screen takes the decimals of the payment's currency**, from the rule the refund itself uses. As it ships every currency still has two places there.
+
+**What changes.** Sales of goods priced in a dinar or an Omani rial, once a market sells in its own currency, which ships off. A Saudi sale has the figures it always had. Sales already recorded are not corrected.
+
+**How to reverse it.** Revert the change. No data was migrated and there is no setting.
+
+**What stays open.** Whose tax a counter sale is charged when its goods stand in another market: all three tills still tax by the platform's own setup, and the three have to move together. Turning a market's own currency on is an operator's act, and a gateway has to be tried in each three-decimal currency before it.
+
+**Proof.** `OneAmountFollowsItsCurrencyThroughTheWholePaymentTest` follows one amount in each of the six markets, with the gateways' answers faked. `ThreeDecimalsThroughOrderCommissionAndWalletTest` and `ASaleOfThreeDecimalsAtTheTillTest` hold the third decimal through order, commission, wallet and all three tills, and `TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest` on the held carts.

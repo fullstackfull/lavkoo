@@ -107,7 +107,7 @@ $cartCurrency = cartCurrencySymbol(cart: $cartItems);
 
                     <div class="d-flex gap-2 justify-content-between px-3 py-2">
                         <dt class="text-dark text-capitalize fw-normal">{{ translate('product_Discount') }} :</dt>
-                        <dd>{{ cartMoney(cart: $cartItems, amount: round($cartItems['discountOnProduct'], 2)) }}</dd>
+                        <dd>{{ cartMoney(cart: $cartItems, amount: asTheTillRoundsIt(cart: $cartItems, amount: $cartItems['discountOnProduct'])) }}</dd>
                     </div>
 
                     <div class="d-flex gap-2 justify-content-between px-3 py-2">

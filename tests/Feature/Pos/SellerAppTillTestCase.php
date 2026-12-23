@@ -36,6 +36,13 @@ abstract class SellerAppTillTestCase extends PosTillTestCase
 
     protected const PRODUCT = 901;
 
+    /** The three storefronts whose own money has three decimals: its code, its name, its sign and what a dollar is worth in it. */
+    protected const MONEY_OF_THREE_DECIMALS = [
+        'KW' => ['code' => 'KWD', 'name' => 'Kuwaiti Dinar', 'symbol' => 'KD', 'exchange_rate' => 0.307],
+        'BH' => ['code' => 'BHD', 'name' => 'Bahraini Dinar', 'symbol' => 'BD', 'exchange_rate' => 0.376],
+        'OM' => ['code' => 'OMR', 'name' => 'Omani Rial', 'symbol' => 'OR', 'exchange_rate' => 0.385],
+    ];
+
     /** The code of the one coupon a test makes ({@see makeTheShopsCoupon()}). */
     protected const COUPON = 'SHOPSOWN';
 
@@ -227,6 +234,21 @@ abstract class SellerAppTillTestCase extends PosTillTestCase
         Cache::flush();
     }
 
+    /**
+     * Gives a storefront a tax of its own beside the platform's, approved, which is what its website charges. The rate is by order and is the one
+     * tax its setup names.
+     */
+    protected function giveTheStorefrontATaxOfItsOwn(string $country, float $rate): void
+    {
+        $taxId = DB::table('taxes')->insertGetId(['name' => "The tax of {$country}", 'tax_rate' => $rate, 'is_active' => 1, 'is_default' => 1]);
+        DB::table('system_tax_setups')->insert([
+            'tax_type' => 'order_wise', 'tax_payer' => 'vendor', 'tax_ids' => json_encode([$taxId]), 'country_code' => $country, 'is_default' => 1,
+            'is_active' => 1, 'is_included' => 0,
+        ]);
+        $this->approveTheTaxSetupOf($country);
+        Cache::flush();
+    }
+
     /** The multi-currency model: prices are kept in dollars and the shop shows riyals, 3.75 to the dollar. */
     protected function showTheShopInRiyalsAtARate(): void
     {
@@ -236,16 +258,19 @@ abstract class SellerAppTillTestCase extends PosTillTestCase
         $this->setTheShopsSetting(type: 'decimal_point_settings', value: 2);
     }
 
-    /**
-     * Kuwait served and selling in its own dinars, which have three decimals, and everything on the shelf belonging to it. The platform beside it
-     * keeps dollars and shows riyals, so a dinar figure that took the platform's rate would not go unseen.
-     */
     protected function sellTheShelfInKuwaitsOwnMoney(): void
     {
+        $this->sellTheShelfInTheOwnMoneyOf('KW');
+    }
+
+    /**
+     * One storefront served and selling in its own money, which has three decimals, and everything on the shelf belonging to it. The platform beside
+     * it keeps dollars and shows riyals, so a figure of that storefront that took the platform's rate would not go unseen.
+     */
+    protected function sellTheShelfInTheOwnMoneyOf(string $country): void
+    {
         $this->showTheShopInRiyalsAtARate();
-        DB::table('currencies')->insert([
-            'id' => 3, 'name' => 'Kuwaiti Dinar', 'code' => 'KWD', 'symbol' => 'KD', 'exchange_rate' => 0.307, 'status' => 1,
-        ]);
+        DB::table('currencies')->insert(['id' => 3, 'status' => 1] + self::MONEY_OF_THREE_DECIMALS[$country]);
         if (!Schema::hasColumn('products', StorefrontCatalog::COLUMN)) {
             Schema::table('products', static fn (Blueprint $table) => $table->string(StorefrontCatalog::COLUMN, 2)->nullable());
         }
@@ -257,12 +282,12 @@ abstract class SellerAppTillTestCase extends PosTillTestCase
         config([
             'gcc.storefronts.enabled' => true,
             'gcc.storefronts.currency.enabled' => true,
-            'gcc.storefronts.countries.KW.active' => true,
-            'gcc.storefronts.legal.grandfathered' => ['SA', 'KW'],
+            "gcc.storefronts.countries.{$country}.active" => true,
+            'gcc.storefronts.legal.grandfathered' => ['SA', $country],
         ]);
-        $this->approveNoTaxFor('KW');
-        $this->activateStorefrontFor('KW');
-        DB::table('products')->update([StorefrontCatalog::COLUMN => 'KW']);
+        $this->approveNoTaxFor($country);
+        $this->activateStorefrontFor($country);
+        DB::table('products')->update([StorefrontCatalog::COLUMN => $country]);
         StorefrontCatalog::flush();
         Cache::flush();
     }

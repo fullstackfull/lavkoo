@@ -39,6 +39,10 @@ trait FollowsASaleThroughTheSellersAccounts
 
     protected const KUWAITI_PRODUCT = 3;
 
+    protected const BAHRAINI_PRODUCT = 5;
+
+    protected const OMANI_PRODUCT = 6;
+
     private const SELLER_APP_TOKEN = 'the-token-of-the-seller-app-longer-than-thirty-characters';
 
     /** What the wallet of the shop holds before the sale: seedThePlatformWallets(). */
@@ -174,6 +178,25 @@ trait FollowsASaleThroughTheSellersAccounts
         foreach (DB::table('carts')->distinct()->pluck('cart_group_id') as $group) {
             DB::table('cart_shippings')->insert(['cart_group_id' => $group, 'shipping_method_id' => 1, 'shipping_cost' => 25]);
         }
+    }
+
+    /** One line of the storefront's own product, as far as the cart. */
+    protected function putTheLineInTheCartOf(
+        User $customer,
+        string $country,
+        int $productId,
+        float $price,
+        float $discount = 0,
+        ?int $tax = null,
+        int $quantity = 1,
+    ): void {
+        $this->putTheLinesInTheCartOf(
+            customer: $customer,
+            country: $country,
+            productId: $productId,
+            lines: [['price' => $price, 'discount' => $discount, 'quantity' => $quantity]],
+            tax: $tax,
+        );
     }
 
     /** @param array{price: float, discount?: float, discount_type?: string} $line */

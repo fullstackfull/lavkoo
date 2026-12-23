@@ -462,14 +462,14 @@ trait BuildsOrderMoneyRowCurrency
     }
 
     /** Approves a refund the way an administrator approves one, from the panel's own route. */
-    protected function approveTheRefund(object $refund): void
+    protected function approveTheRefund(object $refund, string $paymentMethod = 'manual'): void
     {
         $this->openTheAdminPanel();
 
         $this->postJson(route('admin.refund-section.refund.refund-status-update'), [
             'id' => $refund->id,
             'refund_status' => 'refunded',
-            'payment_method' => 'manual',
+            'payment_method' => $paymentMethod,
             'payment_info' => 'paid by hand',
             'approved_note' => 'Approved by the returns desk',
         ])->assertOk();
