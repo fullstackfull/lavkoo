@@ -3558,3 +3558,24 @@ and a sheet is ready for the person who will read them.
 **What stays open.** Whether each class is the right one is a reviewer's (`m:949`). The restricted annexes wait for a security reviewer the owner names.
 
 **Proof.** `AuditCitationsResolveTest`, `EveryRowOfTheFeatureListCarriesOneReuseClassTest`, `TheReadingSheetOfTheRestrictedAnnexesNamesEveryIdTest`.
+
+### The two apps are proved against a served world of the tests (`b:214`, `f:144`, `j:393`)
+
+Taken on 2026-12-24 under the owner's delegation of 2026-12-20.
+
+**What is decided.** A server that the apps can ask is made from what this repository has: the world a test builds in memory is copied into a file and served on 127.0.0.1, with a payment
+provider of the tests beside it. Each app signs in, chooses a market, sells or buys there through its own client and its own classes, and the answers are the server's. CI runs both on every
+change that is more than documentation, against the tip of the apps' work branch and against their `main` when that branch is gone; the commit it read is printed.
+
+**Refused, and why.** Waiting for the installation's database file: it is in no ref, and the rows ask whether the two halves agree, not what the live shop holds. Answers written by hand in
+the apps' tests: they agree with whoever wrote them. A staging host: nobody has one, and a test must not need one. A third party's action to install Flutter: the archive comes from its
+publisher and is checked against a sum in the workflow.
+
+**What changes.** Tests, two scripts and one CI job here. In the seller app, four product calls follow the address their client was given, which in a released build is the same address.
+
+**How to reverse it.** Remove the job and the two scripts; nothing the platform serves depends on them.
+
+**What stays open.** This is a computer and not a phone: the chooser's sheet, right-to-left, the browser inside the app and a restart are for a device run (`f:144`, `j:393`, `m:712`). A
+change of an app can turn this repository's job red; that is what it is for.
+
+**Proof.** `TheSellerAppsWorldIsServedTest`, `TheCustomerAppsWorldIsServedTest` and `test/served_world` of both apps.

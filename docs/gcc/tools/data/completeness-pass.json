@@ -81,7 +81,7 @@
   {
    "row": "b:214",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: pair."
+   "outcome": "Built, waiting for a CI run: pair."
   },
   {
    "row": "b:363",
@@ -291,7 +291,7 @@
   {
    "row": "f:144",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: pair."
+   "outcome": "Under way: pair. The half that needs no device is built."
   },
   {
    "row": "g:254",
@@ -476,7 +476,7 @@
   {
    "row": "j:393",
    "verdict": "Built, and a proof, a run or a migration is missing. The second reader found the first answer sound.",
-   "outcome": "Written down as a task, not begun: pair."
+   "outcome": "Under way: pair. The half that needs no device is built."
   },
   {
    "row": "j:426",

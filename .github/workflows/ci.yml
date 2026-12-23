@@ -569,6 +569,64 @@ jobs:
         if: always()
         run: php scripts/ci/language-files-unchanged.php
 
+  # The two apps talk to this server, with nothing written by hand between them: it serves a world of its own tests on this machine, and each app signs
+  # in, chooses a market and does its work there through its own client (`b:214`, and the half of `f:144` and `j:393` that needs no device).
+  #
+  # The apps are read at their work branch while it exists and at `main` after that, and the commit is printed. Flutter is the version the apps' own
+  # workflows pin, taken from its publisher and checked against the sum written here, so that this repository runs no action it did not run before.
+  the-apps-against-this-server:
+    name: The two apps against this server
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APPS_BRANCH: claude/adoring-davinci-xtmecg
+      FLUTTER_ARCHIVE: flutter_linux_3.47.0-stable.tar.xz
+      FLUTTER_SUM: 26cd99d3d94b1367e6b50535a18aeef0282c10a535bbe3ec493534dcdab75296
+    steps:
+      - uses: actions/checkout@v4
+      - name: The two app repositories beside this one
+        run: |
+          for repository in lavkooapp lavkooappseller; do
+            address="https://github.com/fullstackfull/$repository.git"
+            git clone --quiet --depth 1 --branch "$APPS_BRANCH" "$address" "../$repository" || git clone --quiet --depth 1 "$address" "../$repository"
+            echo "$repository: $(git -C "../$repository" log -1 --format='%H %s')"
+          done
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment (the example file carries a throwaway APP_KEY; no secret is used)
+        run: cp .env.example .env
+      - name: Flutter, as its publisher ships it
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$FLUTTER_ARCHIVE" \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$FLUTTER_ARCHIVE"
+          echo "$FLUTTER_SUM  $RUNNER_TEMP/$FLUTTER_ARCHIVE" | sha256sum --check
+          tar --extract --xz --file "$RUNNER_TEMP/$FLUTTER_ARCHIVE" --directory "$RUNNER_TEMP"
+          rm "$RUNNER_TEMP/$FLUTTER_ARCHIVE"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: The apps' packages
+        run: |
+          for repository in lavkooapp lavkooappseller; do
+            (cd "../$repository" && flutter pub get)
+          done
+      - name: Each app asks the server
+        run: bash scripts/ci/the-apps-against-this-server.sh ../lavkooapp ../lavkooappseller
+      - name: The run left the language files as they were
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
+
   # Refuses a pull request that leaves its own template's reuse-class question unanswered (M2-V1, axis-m:949). The template ASKED from
   # 2026-12-01 and nothing checked, so an empty one passed: this is the half that was missing. It reads the six classes out of the
   # template, requires exactly one, and requires the "where the class was recorded, and when" field to carry an answer -- "Decided here"
@@ -1631,6 +1689,7 @@ jobs:
       - leak-guard
       - arabic-review-guard
       - history-and-app-repositories
+      - the-apps-against-this-server
       - reuse-class-declared
       - review-gates-touched
       - release-stage-rehearsal
