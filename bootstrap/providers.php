@@ -16,6 +16,7 @@ return [
     App\Providers\SeoServiceProvider::class,
     App\Providers\SellerCenterServiceProvider::class,
     App\Providers\MonitoringServiceProvider::class,
+    App\Providers\MigrationServiceProvider::class,
     App\Providers\AnalyticsServiceProvider::class,
     App\Providers\FulfillmentServiceProvider::class,
     App\Providers\SalesChannelsServiceProvider::class,

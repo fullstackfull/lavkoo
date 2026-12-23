@@ -36,6 +36,7 @@
 19. [OWNER-DECISIONS-CLOSURE-REPORT.md](./OWNER-DECISIONS-CLOSURE-REPORT.md) — the report the owner's closure directive asks for, in Arabic: the 87 owner-decision rows sorted into the SIX classes the directive names, axis by axis, in the execution order it sets. All thirteen axes are classified, each row with the decision that governs it and the code it still lacks, followed by the one short list of questions only the owner can answer and, apart from it, what the launch needs from outside the repositories.
 20. [WHAT-EACH-MERGE-RESTS-ON.md](./WHAT-EACH-MERGE-RESTS-ON.md) — every dated approval of the owner, and every merge into `main` of the three repositories with what it rests on: an approval written down before it, words only, or nothing, which is a counter-example and is called one. The order is read from the commits by its tool and never from the date a line carries. Read it before saying that a merge was approved, and commit an approval before the merge it allows.
 21. [The legal documents, read part by part](./audits/2026-12-22-legal-documents/01-legal-documents.md) — the data, the workflow, where a text is shown, its link to the order, the gaps and the owner's questions, each with the file and the line.
+22. [STAGING-RUNBOOK.md](./STAGING-RUNBOOK.md) — the staging shop with invented data: what a person has to bring, how it is started, opened and thrown away, and what CI shows of it.
 
 ## Working agreement
 

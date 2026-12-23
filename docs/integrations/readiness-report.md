@@ -10,7 +10,7 @@ live write call to a provider. No live call of any kind was made.
 > `FULFILLMENT_INTEGRATIONS_ENABLED=true` and `FULFILLMENT_EXTERNAL_WRITES_ENABLED=false`. Nothing below was re-established live by
 > Hotfix 2: [hotfix-2.md](hotfix-2.md) says what it changes, and its two new blockers are B7 and B9 in the blocker table.
 >
-> **Update — pilot-server phase.** The existing production server is the pilot environment, and no staging server will be built.
+> **Update — pilot-server phase.** The existing production server is the pilot environment, and no staging server will be built. (Said of the pilot of November 2026. For the six countries a staging shop with invented data is built by one command: [STAGING-RUNBOOK.md](../gcc/STAGING-RUNBOOK.md).)
 > The deployment procedure, its approval gates, the rollback for every phase and the remaining blockers are in
 > [**pilot-deployment.md**](pilot-deployment.md); the plan for the first real orders is [controlled-test-orders.md](controlled-test-orders.md).
 > This report's decisions and blockers below are updated to that model. Still **not done, by instruction**: merge, deployment,

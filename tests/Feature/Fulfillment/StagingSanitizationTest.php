@@ -28,12 +28,15 @@ class StagingSanitizationTest extends FulfillmentTestCase
         'CANARY-SMTP-PASSWORD', 'canary-smtp-user@leak.test', 'CANARY-SENDGRID-PASSWORD', 'CANARY-FCM-PRIVATE-KEY', 'CANARY-FCM-WEB',
         'CANARY-SMS-LIVE', 'CANARY-SMS-TEST', 'CANARY-ZENDER-SECRET', 'CANARY-FIREBASE-WEB-KEY', 'CANARY-STRIPE-LIVE', 'CANARY-PAYPAL-LEGACY',
         'CANARY-SYRIA-SECRET', 'CANARY-SYRIA-WEBHOOK', 'CANARY-M5-CREDENTIALS', 'CANARY-CHATWOOT-TOKEN', 'CANARY-S3-SECRET', 'CANARY-AI-KEY',
-        'CANARY-RECAPTCHA-SECRET', 'CANARY-MAPS-KEY', 'CANARY-DEVICE-TOKEN-1', 'CANARY-DEVICE-TOKEN-2', 'CANARY-PIXEL',
+        'CANARY-RECAPTCHA-SECRET', 'CANARY-MAPS-KEY', 'CANARY-DEVICE-TOKEN-1', 'CANARY-DEVICE-TOKEN-2', 'CANARY-PIXEL', 'CANARY-MARKET-MAIL',
+        'CANARY-COMPANY-GATEWAY', 'CANARY-COMPANY-WEBHOOK', 'CANARY-TERMINAL-KEY', 'CANARY-MARKETPLACE-KEY', 'CANARY-SHOP-API-KEY',
     ];
 
     private const PERSONAL = [
         'CANARY-CUSTOMER-NAME', 'canary.customer@leak.test', '0599900111', 'CANARY-STREET-9', 'CANARY-NOTE-77', 'CANARY-VENDOR-NAME', 'CANARY-COURIER-ID',
     ];
+
+    private const NOT_ON_A_STAGING_HOST = ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'];
 
     protected function setUp(): void
     {
@@ -113,7 +116,7 @@ class StagingSanitizationTest extends FulfillmentTestCase
         [$exit, $report] = $this->audit();
 
         $this->assertSame(1, $exit);
-        foreach (['queue', 'sessions_and_tokens', 'mail', 'abandoned_cart_mail', 'monitoring_alerts', 'sms_gateways', 'zender', 'firebase_otp', 'push', 'payment_gateways', 'delivery_syria', 'fulfillment_providers', 'chatwoot', 'seller_webhooks', 'remote_storage', 'analytics', 'ai_provider', 'recaptcha', 'maps', 'social_login'] as $key) {
+        foreach (['queue', 'sessions_and_tokens', 'mail', 'abandoned_cart_mail', 'monitoring_alerts', 'sms_gateways', 'notification_profiles', 'zender', 'firebase_otp', 'push', 'payment_gateways', 'delivery_syria', 'fulfillment_providers', 'sales_channels', 'chatwoot', 'seller_webhooks', 'remote_storage', 'analytics', 'ai_provider', 'recaptcha', 'maps', 'social_login'] as $key) {
             $check = $this->channel($report, $key);
             $this->assertContains($check['status'], ['fail', 'warn'], "{$key} should be reported as armed: {$check['detail']}");
             $this->assertNotEmpty($check['facts']['armed'], $key);
@@ -268,7 +271,7 @@ class StagingSanitizationTest extends FulfillmentTestCase
     {
         $this->applyPlan($this->plan());
 
-        foreach (['business_settings' => ['value'], 'addon_settings' => ['live_values', 'test_values'], 'zender_settings' => ['secret'], 'integration_settings' => ['credentials'], 'ai_settings' => ['api_key'], 'users' => ['cm_firebase_token', 'cm_firebase_token_web'], 'sellers' => ['cm_firebase_token']] as $table => $columns) {
+        foreach (['business_settings' => ['value'], 'addon_settings' => ['live_values', 'test_values'], 'zender_settings' => ['secret'], 'payment_gateway_accounts' => ['credentials', 'webhook_secret', 'webhook_path_token'], 'mtn_cash_terminals' => ['private_key'], 'sales_channel_accounts' => ['credentials'], 'seller_api_keys' => ['token_hash'], 'notification_channel_profiles' => ['credentials'], 'integration_settings' => ['credentials'], 'ai_settings' => ['api_key'], 'users' => ['cm_firebase_token', 'cm_firebase_token_web'], 'sellers' => ['cm_firebase_token']] as $table => $columns) {
             foreach ($columns as $column) {
                 foreach (self::SECRETS as $canary) {
                     $this->assertSame(0, DB::table($table)->where($column, 'like', "%{$canary}%")->count(), "{$table}.{$column} still holds {$canary}");
@@ -329,10 +332,38 @@ class StagingSanitizationTest extends FulfillmentTestCase
         $this->assertSame('الرياض', $order['city']);
         $this->assertSame('', (string) DB::table('orders')->where('id', 100)->value('order_note'));
         foreach (self::PERSONAL as $canary) {
-            foreach (['users', 'sellers', 'delivery_men', 'shipping_addresses', 'orders'] as $table) {
+            foreach (['users', 'sellers', 'delivery_men', 'shipping_addresses', 'orders', 'seller_staff', 'withdraw_requests', 'audit_logs'] as $table) {
                 $this->assertSame(0, DB::table($table)->where(DB::raw('1'), 1)->get()->filter(static fn ($row): bool => str_contains(json_encode($row, JSON_UNESCAPED_UNICODE), $canary))->count(), "{$table} still holds {$canary}");
             }
         }
+    }
+
+    /** The employees of a shop sign in as its owner does, an account number is a person's, and what the shop is owed is not changed by any of it. */
+    public function test_a_shops_people_and_bank_details_are_emptied_and_no_amount_is(): void
+    {
+        $this->applyPlan($this->plan());
+
+        $this->assertSame(['employee1@staging.invalid', 'employee2@staging.invalid'], DB::table('seller_staff')->orderBy('id')->pluck('email')->all());
+        $this->assertSame(['', ''], DB::table('seller_staff')->pluck('password')->all(), 'nobody signs in to a shop with a production password');
+        $this->assertSame('{}', DB::table('withdraw_requests')->value('withdrawal_method_fields'));
+        $this->assertEquals(250, DB::table('withdraw_requests')->value('amount'));
+    }
+
+    /** The installer makes tables whose columns the repository does not know, so the plan asks the database itself and names what is left to a person. */
+    public function test_a_column_that_looks_like_a_persons_and_that_nobody_answered_for_is_named(): void
+    {
+        $this->assertStringNotContainsString('LOOK AT THESE', $this->plan());
+        Schema::create('a_table_of_the_installer', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('guardian_phone')->nullable();
+            $table->string('colour')->nullable();
+        });
+
+        $plan = $this->plan();
+
+        $this->assertStringContainsString("LOOK AT THESE", $plan);
+        $this->assertStringContainsString('-- * a_table_of_the_installer.guardian_phone', $plan);
+        $this->assertStringNotContainsString('a_table_of_the_installer.colour', $plan);
     }
 
     public function test_provider_switches_are_returned_to_dispatch_off_and_dry_run_on(): void
@@ -400,6 +431,106 @@ class StagingSanitizationTest extends FulfillmentTestCase
         yield 'the invoice round trip' => [['invoice_round_trip' => ['confirmed_at' => '2026-11-05 10:00:00', 'invoice_path' => 'invoiceNumber', 'company_id' => '714']]];
         yield 'the stock field with its path' => [['stock_field_confirmed_at' => '2026-11-05 10:00:00', 'stock_field_confirmed_path' => 'sellableQuantity']];
         yield 'a stock path alone' => [['stock_field_confirmed_path' => 'sellableQuantity']];
+    }
+
+    // ── the answer a staging host is asked for ───────────────────────────────────────────────────────────────
+
+    /**
+     * The command answers 0, which is what a staging host has to be shown to do before anybody signs in and before a worker starts (M1-14).
+     * Every channel of the registry has its tables here and was armed, so none of them is quiet for lack of a table.
+     */
+    public function test_a_staging_host_whose_plan_was_run_answers_zero(): void
+    {
+        $this->onAStagingHost(function (): void {
+            $this->assertSame(1, $this->audit()[0], 'the copy as it was restored');
+
+            $this->applyPlan($this->plan());
+            $this->theManualStep();
+            [$exit, $report] = $this->audit();
+
+            $this->assertSame([], array_column(array_filter($report['checks'], static fn (array $check): bool => $check['status'] === 'fail'), 'name'));
+            $this->assertSame(0, $exit);
+            foreach (StagingChannels::all() as $channel) {
+                $this->assertSame('pass', $this->channel($report, $channel->key)['status'], $channel->key);
+            }
+        });
+    }
+
+    /** One channel armed again, or one job, or one session, is seen and named; a channel that can reach somebody makes the answer 1. */
+    public function test_one_channel_armed_again_on_that_host_is_named_and_no_other_is(): void
+    {
+        $armedRows = $this->theRowsThatArmEachChannel();
+
+        $this->onAStagingHost(function () use ($armedRows): void {
+            $plan = $this->plan();
+
+            foreach (StagingChannels::all() as $channel) {
+                $this->applyPlan($plan);
+                $this->theManualStep();
+                $this->assertNotEmpty($armedRows[$channel->key], "{$channel->key} was never armed here, so nothing is shown about it");
+                foreach ($armedRows[$channel->key] as [$table, $row]) {
+                    DB::table($table)->updateOrInsert(['id' => $row['id']], $row);
+                }
+
+                [$exit, $report] = $this->audit();
+                $reachesSomebody = in_array($channel->risk, [OutboundChannel::CRITICAL, OutboundChannel::HIGH], true);
+                $noticed = array_filter($report['checks'], static fn (array $check): bool => ($check['facts']['armed'] ?? []) !== []);
+
+                $this->assertSame([$channel->key], array_values(array_map(static fn (array $check): string => $check['facts']['channel'], $noticed)));
+                $this->assertSame($reachesSomebody ? 'fail' : 'warn', $this->channel($report, $channel->key)['status'], $channel->key);
+                $this->assertSame($reachesSomebody ? 1 : 0, $exit, $channel->key);
+            }
+        });
+    }
+
+    /** @return array<string, list<array{string, array<string, mixed>}>> for each channel, its armed rows with their tables */
+    private function theRowsThatArmEachChannel(): array
+    {
+        $sql = SqlDialect::forDriver(DB::getDriverName());
+        $rows = [];
+
+        foreach (StagingChannels::all() as $channel) {
+            $rows[$channel->key] = [];
+            foreach ($channel->targets as $target) {
+                if ($target->unavailableReason(Schema::getColumnListing($target->table)) !== null) {
+                    continue;
+                }
+                foreach (DB::table($target->table)->whereRaw($target->armedCondition($sql))->get() as $row) {
+                    $rows[$channel->key][] = [$target->table, (array) $row];
+                }
+            }
+        }
+
+        return $rows;
+    }
+
+    /** What the plan leaves to a person, because no portable statement can edit a list element by element. */
+    private function theManualStep(): void
+    {
+        DB::table('business_settings')->where('type', 'social_login')->update(['value' => json_encode([['login_medium' => 'google', 'client_id' => '', 'client_secret' => '', 'status' => 0]])]);
+    }
+
+    /** The settings docs/gcc/STAGING_PLAN.md asks of the host itself. */
+    private function onAStagingHost(\Closure $callback): void
+    {
+        $was = $this->app['env'];
+        $this->app['env'] = 'staging';
+        config([
+            'app.debug' => false, 'app.url' => 'https://staging.example.test', 'app.key' => 'base64:' . base64_encode(random_bytes(32)),
+            'mail.driver' => 'log', 'queue.default' => 'database', 'broadcasting.default' => 'null', 'session.driver' => 'file', 'session.secure' => true,
+        ]);
+        // The machine the tests run on may hold credentials of its own, which a staging host must not and which say nothing about the platform.
+        $theMachines = array_filter(array_combine(self::NOT_ON_A_STAGING_HOST, array_map(getenv(...), self::NOT_ON_A_STAGING_HOST)), is_string(...));
+        array_map(fn (string $name) => $this->setEnvironment($name, null), array_keys($theMachines));
+        $this->setEnvironment('DEVELOPMENT_ENVIRONMENT', 'true');
+
+        try {
+            $callback();
+        } finally {
+            $this->setEnvironment('DEVELOPMENT_ENVIRONMENT', null);
+            array_map(fn (string $name, string $value) => $this->setEnvironment($name, $value), array_keys($theMachines), $theMachines);
+            $this->app['env'] = $was;
+        }
     }
 
     // ── the guard, the registry and the dialect ──────────────────────────────────────────────────────────────
@@ -594,6 +725,50 @@ class StagingSanitizationTest extends FulfillmentTestCase
             $table->string('zip')->nullable();
         });
         Schema::table('orders', static fn (Blueprint $table) => $table->text('billing_address_data')->nullable());
+        Schema::dropIfExists('notification_channel_profiles');
+        (require database_path('migrations/2026_12_27_100000_create_notification_channel_profiles_table.php'))->up();
+        foreach (['sales_channel_accounts', 'payment_gateway_accounts', 'mtn_cash_terminals', 'seller_api_keys', 'seller_staff', 'withdraw_requests', 'audit_logs'] as $name) {
+            Schema::dropIfExists($name);
+        }
+        (require database_path('migrations/2026_11_28_100000_create_payment_gateway_accounts_table.php'))->up();
+        Schema::create('sales_channel_accounts', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('channel', 24);
+            $table->boolean('enabled')->default(false);
+            $table->boolean('write_enabled')->default(false);
+            $table->boolean('dry_run')->default(true);
+            $table->text('credentials')->nullable();
+        });
+        Schema::create('mtn_cash_terminals', static function (Blueprint $table): void {
+            $table->id();
+            $table->text('private_key');
+            $table->boolean('is_activated')->default(false);
+        });
+        Schema::create('seller_api_keys', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('token_hash');
+        });
+        Schema::create('seller_staff', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->string('phone')->nullable();
+            $table->string('password');
+            $table->string('auth_token')->nullable();
+        });
+        Schema::create('withdraw_requests', static function (Blueprint $table): void {
+            $table->id();
+            $table->decimal('amount', 40, 20);
+            $table->json('withdrawal_method_fields')->nullable();
+            $table->text('transaction_note')->nullable();
+        });
+        Schema::create('audit_logs', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('actor_name')->nullable();
+            $table->json('before')->nullable();
+            $table->json('after')->nullable();
+            $table->string('ip_address')->nullable();
+        });
     }
 
     private function createTable(string $name, \Closure $definition): void
@@ -641,6 +816,20 @@ class StagingSanitizationTest extends FulfillmentTestCase
         DB::table('analytic_scripts')->insert(['is_active' => 1]);
         DB::table('ai_settings')->insert(['status' => 1, 'api_key' => 'CANARY-AI-KEY']);
         DB::table('monitoring_alert_rules')->insert(['notify_email' => 1]);
+        DB::table('notification_channel_profiles')->insert(['channel' => 'mail', 'country' => 'KW', 'active' => true, 'credentials' => 'CANARY-MARKET-MAIL']);
+        DB::table('payment_gateway_accounts')->insert(['storefront_country' => 'KW', 'gateway' => 'myfatoorah', 'environment' => 'live', 'status' => 1, 'credentials' => 'CANARY-COMPANY-GATEWAY', 'webhook_secret' => 'CANARY-COMPANY-WEBHOOK', 'webhook_path_token' => 'CANARY-COMPANY-WEBHOOK']);
+        DB::table('mtn_cash_terminals')->insert(['private_key' => 'CANARY-TERMINAL-KEY', 'is_activated' => 1]);
+        DB::table('sales_channel_accounts')->insert([
+            ['channel' => 'amazon', 'enabled' => 1, 'write_enabled' => 1, 'dry_run' => 0, 'credentials' => 'CANARY-MARKETPLACE-KEY'],
+            ['channel' => 'odoo', 'enabled' => 0, 'write_enabled' => 0, 'dry_run' => 1, 'credentials' => 'CANARY-MARKETPLACE-KEY'],
+        ]);
+        DB::table('seller_api_keys')->insert(['token_hash' => 'CANARY-SHOP-API-KEY']);
+        DB::table('seller_staff')->insert([
+            ['name' => 'CANARY-VENDOR-NAME', 'email' => 'canary.customer@leak.test', 'phone' => '0599900111', 'password' => '$2y$10$hash', 'auth_token' => 'token'],
+            ['name' => 'Another Employee', 'email' => 'another@leak.test', 'phone' => null, 'password' => '$2y$10$hash', 'auth_token' => null],
+        ]);
+        DB::table('withdraw_requests')->insert(['amount' => 250, 'withdrawal_method_fields' => json_encode(['account_holder' => 'CANARY-VENDOR-NAME']), 'transaction_note' => 'CANARY-NOTE-77']);
+        DB::table('audit_logs')->insert(['actor_name' => 'CANARY-VENDOR-NAME', 'before' => json_encode(['phone' => '0599900111']), 'after' => json_encode(['phone' => '1']), 'ip_address' => '192.0.2.7']);
         DB::table('jobs')->insert([['payload' => 'a'], ['payload' => 'b'], ['payload' => 'c']]);
         DB::table('failed_jobs')->insert(['payload' => 'x']);
         DB::table('sessions')->insert(['payload' => 's']);

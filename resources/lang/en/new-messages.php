@@ -12182,4 +12182,5 @@ return [
 	'no_visitor_can_reach_it_yet' => 'No visitor can reach it yet.',
 	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'Visitors can look at it, and it sells nothing until it is activated.',
 	'our_other_stores' => 'Our other stores',
+	'this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run' => 'This database change was not rehearsed on a copy, so it was not run:',
 ];

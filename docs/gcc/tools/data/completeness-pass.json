@@ -611,22 +611,22 @@
   {
    "row": "m:332",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: staging. Waits outside the repositories for a staging server and its address."
+   "outcome": "Built, waiting for a CI run: staging. Waits outside the repositories for a staging server and its address."
   },
   {
    "row": "m:333",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: staging."
+   "outcome": "Built, waiting for a CI run: staging."
   },
   {
    "row": "m:334",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: staging. Waits outside the repositories for a staging server."
+   "outcome": "Built, waiting for a CI run: staging. Waits outside the repositories for a staging server."
   },
   {
    "row": "m:335",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: staging. Waits outside the repositories for a staging server and the person who releases."
+   "outcome": "Built, waiting for a CI run: staging. Waits outside the repositories for a staging server and the person who releases."
   },
   {
    "row": "m:376",
@@ -666,7 +666,7 @@
   {
    "row": "m:491",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for a structure-only copy of the real database."
+   "outcome": "Built, waiting for a CI run: rehearsal. Waits outside the repositories for a structure-only copy of the real database."
   },
   {
    "row": "m:618",
@@ -711,7 +711,7 @@
   {
    "row": "m:860",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for a structure-only copy of the real database."
+   "outcome": "Built, waiting for a CI run: rehearsal. Waits outside the repositories for a structure-only copy of the real database."
   },
   {
    "row": "m:881",
@@ -731,7 +731,7 @@
   {
    "row": "m:927",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for the pilot server's structure."
+   "outcome": "Built, waiting for a CI run: rehearsal. Waits outside the repositories for the pilot server's structure."
   },
   {
    "row": "m:930",
@@ -746,12 +746,12 @@
   {
    "row": "m:997",
    "verdict": "Something no repository can supply is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for a run on the authorised copy."
+   "outcome": "Built, waiting for a CI run: rehearsal. Waits outside the repositories for a run on the authorised copy."
   },
   {
    "row": "m:998",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: rehearsal. Waits outside the repositories for one read-only query on the live server."
+   "outcome": "Built, waiting for a CI run: rehearsal. Waits outside the repositories for one read-only query on the live server."
   },
   {
    "row": "m:1014",

@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+# The audit compares the key with this file's; Apache serves no .env file to anybody.
+!.env.example
+node_modules
+graphify-out
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*.php
+docs
+tests

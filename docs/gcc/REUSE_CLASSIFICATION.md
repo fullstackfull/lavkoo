@@ -65,7 +65,7 @@ report: the report's own class is given, and the point is that it is provisional
 | 403 | Guards and safeguards (PR-G, #16, on `integration-cdef`) | `Dependent-On-PR` | The live state of #16 | **The owner**: read access to `pharmacyksa98` (Q-30) |
 | 404 | Customer app: CI, tests, tooling, docs and `ksaapp98@1a34a4d` | `Dependent-On-PR` | The origin of `lavkooapp@0df8b09` | **The author of `lavkooapp`**, by statement (E21 question 6) |
 | 406 | Seller app (`lavkooappseller`) | `Preserve (origin unknown)` | Three commits, no earlier repository available, mixed identity | **The owner**, by statement on the app's origin (E21 question 8) |
-| 499 | What production actually runs, and how far the migrations were applied | evidence row, `E21 §6 F06` | The running commit and the applied migrations | **The owner**: a read-only server preflight ([`SERVER_PREFLIGHT.md`](./SERVER_PREFLIGHT.md) H-0) |
+| 499 | What production actually runs, and how far the migrations were applied | evidence row, `E21 §6 F06` | The running commit and the applied migrations | **The owner**: a read-only server preflight ([`SECURITY_RELEASE_PLAN.md`](./SECURITY_RELEASE_PLAN.md) H-0) |
 
 And the eight items report 04's own limits section (its line 453 onward) states as UNKNOWN, none of which any class covers:
 

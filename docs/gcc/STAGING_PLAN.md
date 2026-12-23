@@ -1,6 +1,6 @@
 # Staging plan, the six-country scenarios and the manual device checks
 
-Requirements M1-14 (a staging environment with fake data) and M2-15 (a six-country journey matrix) of the master tracker. **Nothing here has been run.** No staging exists: `docs/integrations/pilot-deployment.md` says there is "no staging server and no second copy", and building one reverses that text, which is the owner's decision. What this file does is fix, before anyone builds it, what the environment must be, what its data is, in what order the switches are turned on, which scenarios prove the six countries, which of them a test already proves, and what a person with a phone has to check.
+Requirements M1-14 (a staging environment with fake data) and M2-15 (a six-country journey matrix) of the master tracker. **No staging host exists yet.** Since 2026-12-23 one command builds the shop on any machine with Docker ([STAGING-RUNBOOK.md](STAGING-RUNBOOK.md)); the server, its name and who may reach it are the owner's. The sentence "no staging server and no second copy" of `docs/integrations/pilot-deployment.md` speaks of the pilot of November. What this file does is fix, before anyone opens it, what the environment must be, what its data is, in what order the switches are turned on, which scenarios prove the six countries, which of them a test already proves, and what a person with a phone has to check.
 
 ## 1. What staging must be
 
@@ -9,8 +9,8 @@ Requirements M1-14 (a staging environment with fake data) and M2-15 (a six-count
 | Stack | the engines the released tree runs on: MariaDB 11.4.2 (the pilot server's) and a MySQL 8 rehearsal, PHP 8.2 and 8.3. Read `@@version` first |
 | Access | behind authentication; its own `APP_KEY`, its own database, `APP_ENV=staging` |
 | Data | **invented only** (charter section 4: no production copy until origin, isolation and sanitization are authorized). Every name, phone, e-mail and address is an obvious fixture (`Example`, a reserved e-mail domain, a phone range nobody owns) |
-| Outbound | every channel at a sink: mail, SMS and OTP, push, payment gateways (their sandboxes), couriers, Odoo, sales channels. Proven by `php artisan fulfillment:outbound-audit` exiting 0 on the staging database, not by looking |
-| Seeding | a seeder that **refuses to run unless `APP_ENV=staging`**. It is not written: a seeder cannot be validated without the real schema, which this repository does not ship (`installation/backup/database.sql` is not in it), so it is built on the staging host from the world builders of the tests and checked there |
+| Outbound | every channel at a sink: mail, SMS and OTP, push, payment gateways (their sandboxes), couriers, Odoo, sales channels. Proven by `php artisan fulfillment:outbound-audit` exiting 0 on the staging database, not by looking, and **before anybody signs in and before a worker starts**: one session or one queued job is something it counts |
+| Seeding | a seeder that **refuses to run unless `APP_ENV=staging`**. `Database\Seeders\GccStagingSeeder` writes, for each of the six markets, a seller with a shop, a customer, two products, a delivered order and both wallets; `start.sh` runs it. The rest of section 2 is still made by hand. It has run on the tests' tables and on a stand-in, never on the platform's installation database, which this repository does not hold |
 | Rollback | the same rehearsal as production: switch off, clear the config cache, restore the database snapshot taken before the rehearsal |
 
 ## 2. The invented data
@@ -84,6 +84,6 @@ All of: a host exists behind authentication with the engines above; the seeder r
 
 ## 8. Owner decisions open
 
-1. Whether to build a staging at all, where, and who may reach it.
-2. That only invented data is used.
+1. Where the staging host is, and who may reach it. (That there is one, and that it holds only invented data, is settled under the delegation, 2026-12-23: DECISIONS.md.)
+2. Who brings the platform's installation database and its Gateways add-on.
 3. Which gateway sandboxes are used, and who holds their credentials (never in the repository).

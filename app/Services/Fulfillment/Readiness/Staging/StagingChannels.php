@@ -33,6 +33,7 @@ final class StagingChannels
             self::paymentGateways(),
             self::deliverySyria(),
             self::fulfillmentProviders(),
+            self::salesChannels(),
             self::chatwoot(),
             self::notificationProfiles(),
             self::sellerWebhooks(),
@@ -63,7 +64,7 @@ final class StagingChannels
             label: 'Sessions, reset codes and API tokens restored from production',
             risk: OutboundChannel::HIGH,
             why: 'They let a person who held one in production act on the copy, and the application issues the same constant verification codes everywhere (config("app.mode") is never set), so the copy must hold none.',
-            targets: array_map(self::emptied(...), ['sessions', 'password_resets', 'password_reset_tokens', 'phone_or_email_verifications', 'oauth_access_tokens', 'oauth_refresh_tokens', 'oauth_auth_codes', 'personal_access_tokens']),
+            targets: array_map(self::emptied(...), ['sessions', 'password_resets', 'password_reset_tokens', 'phone_or_email_verifications', 'oauth_access_tokens', 'oauth_refresh_tokens', 'oauth_auth_codes', 'personal_access_tokens', 'digital_product_otp_verifications', 'seller_api_keys', 'platform_admin_tokens', 'platform_admin_mfa_challenges', 'platform_admin_mfa_factors']),
         );
     }
 
@@ -183,7 +184,23 @@ final class StagingChannels
             label: 'Payment gateways (credentials and legacy settings)',
             risk: OutboundChannel::CRITICAL,
             why: 'Gateway controllers choose live or test credentials by mode and never check is_active, so switching a gateway off is not enough: its credentials must go. For a rehearsal re-enter sandbox keys with mode "test" only.',
-            targets: [self::gatewayRows('payment_config'), self::blankedSettings('paypal', 'razor_pay', 'paystack', 'flutterwave', 'paytm')],
+            targets: [
+                self::gatewayRows('payment_config'),
+                self::blankedSettings('paypal', 'razor_pay', 'paystack', 'flutterwave', 'paytm'),
+                // Each company's own merchant account, which a payment of its market asks before the shared rows above.
+                new SinkTarget(
+                    table: 'payment_gateway_accounts',
+                    columns: ['status', 'credentials', 'webhook_secret', 'webhook_path_token'],
+                    armed: static fn (SqlDialect $sql): string => implode(' OR ', ['status = 1', $sql->nonBlank('credentials'), $sql->nonBlank('webhook_secret'), $sql->nonBlank('webhook_path_token')]),
+                    set: static fn (): string => 'status = 0, credentials = NULL, webhook_secret = NULL, webhook_path_token = NULL',
+                ),
+                new SinkTarget(
+                    table: 'mtn_cash_terminals',
+                    columns: ['private_key', 'is_activated'],
+                    armed: static fn (SqlDialect $sql): string => 'is_activated = 1 OR ' . $sql->nonBlank('private_key'),
+                    set: static fn (): string => "is_activated = 0, private_key = ''",
+                ),
+            ],
         );
     }
 
@@ -266,6 +283,23 @@ final class StagingChannels
                     scope: self::ofProviders('m5azn', 'torod_point'),
                 ),
             ],
+        );
+    }
+
+    /** The marketplaces' and the accounting system's accounts (Amazon, noon, Trendyol, Odoo): one row per account, with its own credentials and switches. */
+    private static function salesChannels(): OutboundChannel
+    {
+        return new OutboundChannel(
+            key: 'sales_channels',
+            label: 'Sales channels and accounting (Amazon, noon, Trendyol, Odoo): credentials and switches',
+            risk: OutboundChannel::CRITICAL,
+            why: 'An enabled account sends stock, prices, shipments and entries to the live marketplace or the live books, from the copy\'s figures.',
+            targets: [new SinkTarget(
+                table: 'sales_channel_accounts',
+                columns: ['enabled', 'write_enabled', 'dry_run', 'credentials'],
+                armed: static fn (SqlDialect $sql): string => 'enabled = 1 OR write_enabled = 1 OR dry_run = 0 OR ' . $sql->nonBlank('credentials'),
+                set: static fn (): string => 'enabled = 0, write_enabled = 0, dry_run = 1, credentials = NULL',
+            )],
         );
     }
 

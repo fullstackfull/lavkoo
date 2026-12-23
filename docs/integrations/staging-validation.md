@@ -1,7 +1,8 @@
 # Staging validation on a restored copy of the real database
 
 > **Superseded for this project.** The existing production server is the pilot environment, and no staging server will be
-> built. The procedure to follow is [**pilot-deployment.md**](pilot-deployment.md): full backup, read-only compatibility
+> built for the pilot. (For the six countries a staging shop with invented data is built by one command:
+> [STAGING-RUNBOOK.md](../gcc/STAGING-RUNBOOK.md).) The procedure to follow is [**pilot-deployment.md**](pilot-deployment.md): full backup, read-only compatibility
 > check against the live schema, a reversible overlay deployment with everything switched off, then reads, then controlled
 > test orders. This document is kept for anyone who prefers to rehearse on a restored copy first; its mechanical steps were
 > rehearsed (see the appendix) and the tools it names (`fulfillment:preflight`, `fulfillment:compatibility`,
@@ -65,9 +66,10 @@ Record the restore time and the row counts of `orders`, `order_details`, `produc
 The integration reads customer names, phones and addresses to build provider orders. A copy of real customers must never
 be able to reach a real provider, a payment gateway or a customer's phone.
 
-* Replace names, phones, e-mails and address text in the tables that hold them (`users`, `shipping_addresses`,
-  `orders.shipping_address_data`, `guest_users`, anything else the store keeps). **Review the column list against your
-  schema; this repository does not contain the production schema.** Keep the *shape* (Saudi `05xxxxxxxx` numbers,
+* Replace names, phones, e-mails and address text in the tables that hold them. `php artisan fulfillment:sanitization-plan
+  --expect-database=<copy>` prints the statements for the tables that copy has, and lists under "LOOK AT THESE" every
+  column whose name looks personal and that it does not know: **answer each of those by hand, because this repository does
+  not contain the production schema.** Keep the *shape* (Saudi `05xxxxxxxx` numbers,
   Arabic city names that exist in the Torod city list) so address validation behaves realistically.
 * Delete stored secrets that are not needed: payment gateway live keys, SMS provider credentials, Zender secret, mail
   credentials, push server keys. (`integration_settings` for the fulfillment providers is created *empty* by the

@@ -694,4 +694,5 @@ return [
 	'no_visitor_can_reach_it_yet' => 'अभी कोई विज़िटर इस तक नहीं पहुँच सकता।',
 	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'विज़िटर इसे देख सकते हैं, लेकिन सक्रिय होने तक यह कुछ नहीं बेचता।',
 	'our_other_stores' => 'हमारे अन्य स्टोर',
+	'this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run' => 'डेटाबेस के इस बदलाव का पूर्वाभ्यास प्रति पर नहीं हुआ, इसलिए इसे चलाया नहीं गया:',
 ];

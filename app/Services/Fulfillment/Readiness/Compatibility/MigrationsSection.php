@@ -3,6 +3,7 @@
 namespace App\Services\Fulfillment\Readiness\Compatibility;
 
 use App\Services\Fulfillment\Readiness\FulfillmentPreflight;
+use App\Services\Migrations\ReliedOnSection;
 use Illuminate\Database\Migrations\Migrator;
 
 /**
@@ -21,7 +22,7 @@ final class MigrationsSection implements CompatibilitySection
     /** Tables whose structure checkout, orders and the integration depend on. */
     private const CORE_TABLES = ['orders', 'order_details', 'products', 'carts', 'business_settings', 'currencies', 'stock_movements'];
 
-    public function __construct(private readonly Migrator $migrator)
+    public function __construct(private readonly Migrator $migrator, private readonly ReliedOnSection $reliedOn)
     {
     }
 
@@ -79,6 +80,7 @@ final class MigrationsSection implements CompatibilitySection
                 detail: ($missing = count(array_diff($ran, array_keys($files)))) . ' migration(s) are recorded as run but have no file in this codebase (normal when the database comes from a newer or customised build)',
                 facts: ['recorded_without_file' => $missing],
             ),
+            ...$this->reliedOn->checksReporting($probe, CompatibilityCheck::WARN),
         ];
     }
 

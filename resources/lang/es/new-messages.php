@@ -8120,4 +8120,5 @@ return [
 	'no_visitor_can_reach_it_yet' => 'Ningún visitante puede acceder todavía.',
 	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'Los visitantes pueden verla, pero no vende nada hasta que se active.',
 	'our_other_stores' => 'Nuestras otras tiendas',
+	'this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run' => 'Este cambio de la base de datos no se ensayó en una copia, por lo que no se ejecutó:',
 ];

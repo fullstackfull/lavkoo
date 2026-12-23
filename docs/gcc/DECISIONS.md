@@ -3363,3 +3363,46 @@ paid is filed under the account that is there. Changing an address asks the same
 `gcc:identity:duplicate-report`, `gcc:identity:backfill-canonical-phone --write` and `gcc:identity:claim-identities --write`, and settles the accounts they list.
 
 **Proof.** `OneIdentityIsHeldByOneAccountTest`, `ASecondAccountForOneNumberIsRefusedOnEveryPathTest`, `TwoAccountsForOneIdentityAtOnceTest`, `AccountDeletionKeepsLedgerTest`.
+
+### A staging shop is built from a checkout by one command, holds invented data only, and is thrown away (`m:332`, `m:334`, `m:335`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** There is a staging shop, and it is code: `scripts/staging` builds it on any machine with Docker. A password stands in front of every address. Only the door has
+a route out. Each start makes a key and passwords of its own. The door opens and the queue worker starts only when the outbound audit answers 0. The runbook of the release and its
+rollback are walked by a tool that writes the log.
+
+**Refused, and why.** A staging made by hand on a server: nobody could say later what it was. A copy of the real database on it: that copy has a machine of its own and is deleted
+after use. A published image: it would hold the platform's bought code. Leaving the shop a way out and trusting its settings: one credential typed into the panel would then act.
+
+**What changes.** Nothing in the shop and nothing on any server: the files are not in a release package. CI starts the door on every change of the code. The sentence of November that no
+staging server will be built spoke of the pilot and now says so.
+
+**How to reverse it.** `scripts/staging/stop.sh` deletes a staging with its data and its secrets. Deleting the directory and its CI job takes the rest away.
+
+**What stays open.** The server, its name and who may reach it are the owner's, and somebody has to bring the platform's installation database and its Gateways add-on, which this
+repository does not hold. Until then no whole staging shop has run.
+
+**Proof.** The CI job `staging-door` (`scripts/staging/check-the-door.sh`), `AStagingShopIsClosedByConstructionTest`, `ReleaseRunbookRehearsalFollowsThePlanTest`,
+`EveryPersonalColumnOfACopyIsAnsweredForTest`.
+
+### A migration is rehearsed on a copy by a command that compares first, and can be made to wait for that (`m:860`, `m:997`, `m:998`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** Each migration of this programme names the tables and columns it relies on, in a list that is made from the migrations. `gcc:migrations:rehearse` compares a copy with
+that list and stops when something is missing; then it applies each one, takes it back and applies it again. A rehearsal that passed is one line in a file of the repository. Every
+migration that runs through the application leaves an audit line.
+
+**Refused, and why.** Migrating the whole copy with one `migrate`: it says that everything ran, and not which one cannot go back. A rehearsal that production could start: a rehearsal is
+what comes before production. Writing the shop's figures into the record: the repository is public.
+
+**What changes.** Two commands are new. A release is applied only with a reading of the server taken in the last day, because the server's engine and mode were asked for in
+a document and never by the tool.
+
+**How to reverse it.** Leave the setting off, and the panel and the package ask nothing about a rehearsal. The commands change nothing unless `--write` is given.
+
+**What stays open.** That a migration has to be rehearsed before the panel or the package runs it ships switched off (`GCC_MIGRATIONS_ONLY_REHEARSED`), because no rehearsal has been
+reported yet. Taking a structure-only file from the live server is the owner's to approve.
+
+**Proof.** `TheMigrationsAreRehearsedOnACopyTest`, `AMigrationLeavesALineAndCanWaitForItsRehearsalTest`, `TheMigrationsFitThePilotServersShapeTest`, `OverlayDeploymentTest`.

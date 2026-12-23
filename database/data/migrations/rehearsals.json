@@ -1,0 +1,4 @@
+{
+    "about": "Each migration that was rehearsed on a disposable copy of the real database: which, at which commit, on which engine, when and with what result. No figure, no name and no row of that copy is ever written here: this repository is public. An entry is added after the operator's report of gcc:migrations:rehearse was read. It is empty because no rehearsal has been reported yet.",
+    "rehearsals": []
+}

@@ -128,6 +128,14 @@ final class ReadOnlyProbe
         return Schema::connection($this->connection->getName())->hasTable($table);
     }
 
+    /** @return list<string> the tables of this database, and not of another one on the same server */
+    public function tables(): array
+    {
+        $schema = $this->driver() === 'sqlite' ? null : $this->databaseName();
+
+        return array_column(Schema::connection($this->connection->getName())->getTables($schema), 'name');
+    }
+
     /** @return array<string, ColumnFacts> lower-case column name => facts, empty when the table does not exist */
     public function columns(string $table): array
     {

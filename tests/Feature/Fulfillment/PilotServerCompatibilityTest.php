@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsPilotServerSchema;
+use Tests\Support\Structure\RealStructure;
 
 /**
  * The compatibility command against the schema the owner found on the pilot server. Its first run there reported three failures and four
@@ -187,6 +188,7 @@ class PilotServerCompatibilityTest extends FulfillmentTestCase
 
     public function test_a_database_that_has_the_old_wrong_table_name_but_not_the_platforms_is_still_refused(): void
     {
+        RealStructure::leaveToTheTest('social_medias');
         Schema::drop('social_medias');
         Schema::create('social_media', static fn (Blueprint $blueprint) => $blueprint->id());
 
@@ -227,6 +229,7 @@ class PilotServerCompatibilityTest extends FulfillmentTestCase
 
     public function test_a_whole_number_rate_column_is_refused_and_the_old_decimal_one_is_still_accepted(): void
     {
+        RealStructure::leaveToTheTest('currencies');
         Schema::table('currencies', static fn (Blueprint $blueprint) => $blueprint->dropColumn('exchange_rate'));
         Schema::table('currencies', static fn (Blueprint $blueprint) => $blueprint->integer('exchange_rate')->default(1));
         [, $integer] = $this->compat();

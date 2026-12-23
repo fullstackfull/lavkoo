@@ -22,6 +22,7 @@ use RuntimeException;
 use Tests\Support\LanguageFiles;
 use Tests\Support\RefusesASilentColumnRead;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Structure\RealStructure;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -170,13 +171,20 @@ abstract class TestCase extends BaseTestCase
     {
         $connection = (string) config('database.default');
         if (config("database.connections.{$connection}.driver") === 'sqlite') {
+            if (RealStructure::isAsked()) {
+                RealStructure::refuseWithoutARealEngine();
+            }
+
             return;
         }
 
         $database = (string) config("database.connections.{$connection}.database");
         if (app()->environment('testing') && preg_match('/(^|_)test(s|ing)?($|_)/i', $database) === 1) {
             Schema::dropAllTables();
+            RealStructure::lay();
             Cache::flush();
+        } elseif (RealStructure::isAsked()) {
+            RealStructure::refuseWithoutARealEngine();
         }
         StorefrontVisibility::flush();
     }

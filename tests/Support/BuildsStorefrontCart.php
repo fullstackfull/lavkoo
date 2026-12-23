@@ -34,7 +34,15 @@ trait BuildsStorefrontCart
         if (!Schema::hasColumn('products', 'code')) {
             Schema::table('products', function (Blueprint $table) {
                 $table->string('code')->nullable();
+            });
+        }
+        if (!Schema::hasColumn('products', 'choice_options')) {
+            Schema::table('products', function (Blueprint $table) {
                 $table->text('choice_options')->nullable();
+            });
+        }
+        if (!Schema::hasColumn('products', 'free_shipping')) {
+            Schema::table('products', function (Blueprint $table) {
                 $table->integer('free_shipping')->default(0);
             });
         }

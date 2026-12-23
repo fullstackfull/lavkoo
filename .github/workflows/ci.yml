@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       rehearse_release_stages:
-        description: 'Also rehearse the six release stage packages (needs the gcc/release/* branches; a few minutes)'
+        description: 'Also rehearse the release: its six stage packages, and its runbook with a database (needs the gcc/release/* branches; a few minutes)'
         type: boolean
         default: false
       measure_alter_time:
@@ -641,6 +641,98 @@ jobs:
         run: git fetch --quiet origin 'refs/heads/gcc/release/*:refs/remotes/origin/gcc/release/*'
       - name: Rehearse the plan's By stage recipe and assert its own numbers
         run: bash docs/gcc/tools/rehearse_release_stages.sh "${{ runner.temp }}/rehearsal"
+      - name: Keep the log of the rehearsal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehearsal-of-the-stages
+          path: ${{ runner.temp }}/rehearsal/REHEARSAL.md
+          retention-days: 90
+
+  # The runbook of the same release, H-0 to H-8 and then its rollback, walked with a database on each engine in use (axis-m:335). Asked for
+  # with the stage packages above and for the same reason. What it leaves is the log a rehearsal has to have, kept with the run; the log
+  # holds the output of the runbook's commands about an invented shop, and no backup and no `.env` is kept with it.
+  release-runbook-rehearsal:
+    name: The release runbook and its rollback, rehearsed on ${{ matrix.engine }}
+    if: inputs.rehearse_release_stages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ['MySQL 8', 'MariaDB 11.4.2']
+        include:
+          - engine: MySQL 8
+            image: mysql:8.0
+            log: mysql-8
+            health: mysqladmin ping -h 127.0.0.1 -pci-root-password
+          - engine: MariaDB 11.4.2
+            image: mariadb:11.4.2
+            log: mariadb-11.4.2
+            health: mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password
+    services:
+      mysql:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: runbook_rehearsal
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: runbook_rehearsal
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: runbook_rehearsal
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      # Each engine's own client, as in the job that restores a backup.
+      - name: The client a backup of this engine is taken with
+        run: |
+          if [ "${{ matrix.engine }}" != 'MySQL 8' ]; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends mariadb-client
+          fi
+          mysql --version && mysqldump --version
+      - name: Fetch the release branches the package is built from
+        run: git fetch --quiet origin 'refs/heads/gcc/release/*:refs/remotes/origin/gcc/release/*'
+      - name: Walk the runbook and its rollback
+        env:
+          REHEARSED_BY: 'CI run ${{ github.run_id }}, ${{ matrix.engine }}'
+        run: bash docs/gcc/tools/rehearse_release_runbook.sh "${{ runner.temp }}/runbook"
+      - name: Keep the log of the rehearsal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehearsal-of-the-runbook-${{ matrix.log }}
+          path: ${{ runner.temp }}/runbook/log
+          retention-days: 90
+
+  # What a staging shop of scripts/staging is on any machine (axis-m:332): a password in front of every address, no route to the internet, a key of
+  # its own at each start. It has no shop in it, because the platform's installation database is bought and not in the repository.
+  staging-door:
+    name: A staging shop opens for nobody without its password and has no way out
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build it from this checkout, look at it from outside and from inside, throw it away, start another
+        run: bash scripts/staging/check-the-door.sh "${{ runner.temp }}/staging"
 
   # The figure M2-V4 asks for and the runbook has only half of: how long the ALTER that adds `products.storefront_country` takes on each
   # engine in use. The runbook carries a MySQL 8.0.46 reading taken by hand in a review and says in the same breath that MariaDB 11.4.2 --
@@ -1419,6 +1511,8 @@ jobs:
         run: |
           status=0
           timeout --signal=TERM --kill-after=60 900 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Migrations --display-skipped || status=$?
+          # The reading of a server that deploy.php asks for before it changes one, taken from this engine.
+          [ "$status" -ne 0 ] || timeout --signal=TERM --kill-after=60 60 vendor/bin/phpunit -c phpunit.mysql.xml tests/Unit/Deploy/BackupScriptsTest.php --filter test_a_real_engine_is_read --fail-on-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 900s in the strict-mode migration run: the run named no failures, so this is not a pass."
           fi
@@ -1531,6 +1625,8 @@ jobs:
       - reuse-class-declared
       - review-gates-touched
       - release-stage-rehearsal
+      - release-runbook-rehearsal
+      - staging-door
       - alter-time-measurement
       - hotfix-tip-whole-suite
     steps:

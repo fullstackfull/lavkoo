@@ -50,6 +50,7 @@ class BackupScriptsTest extends TestCase
                 # A table that comes while the dump is taken is there for the second reading and not for the first.
                 if [ -e "${STUB_ARRIVES:-}" ]; then printf 'table\tarrived\n'; elif [ -n "${STUB_ARRIVES:-}" ]; then : > "$STUB_ARRIVES"; fi ;;
               *"FROM migrations"*) printf 'migration\t2026_11_05_100000_create_provider_fulfillment_tables\t1\n' ;;
+              *"@@version_comment"*) [ -n "${STUB_DB_DOWN:-}" ] && exit 1; printf '%s\t%s\tSTRICT_TRANS_TABLES,NO_ZERO_DATE\n' "${STUB_VERSION:-8.0.36}" "${STUB_COMMENT:-MySQL Community Server - GPL}" ;;
               *"SELECT 1"*) [ -n "${STUB_DB_DOWN:-}" ] && exit 1; echo 1 ;;
               *"SUM(data_length"*) echo 100 ;;
               *"@@datadir"*) echo "${STUB_DATADIR:-/nonexistent}" ;;
@@ -534,6 +535,110 @@ class BackupScriptsTest extends TestCase
             $this->assertStringNotContainsString('set -', $help->getOutput(), $script);
             $this->assertStringContainsString('bash ', $help->getOutput(), "{$script} is run with bash from the package");
         }
+    }
+
+    // ── what the server runs, read before anything changes (m:29) ───────────────────────────────────────────
+
+    public function test_the_reading_says_what_the_server_runs_and_nothing_secret(): void
+    {
+        file_put_contents($this->app . '/.env', "APP_ENV=production\nAPP_MODE=\"live\"\nAPP_KEY=base64:" . self::PASSWORD . "\n", FILE_APPEND);
+        $log = $this->work . '/mysql.log';
+
+        $read = $this->reading(['--commit=698aa1e'], ['STUB_LOG' => $log]);
+
+        $this->assertSame(0, $read->getExitCode(), $read->getErrorOutput());
+        $written = (string) file_get_contents($this->work . '/reading.json');
+        $reading = json_decode($written, true);
+        $this->assertSame(
+            ['698aa1e', 'stated by the person who ran this script', 'MySQL', '8.0.36', 'STRICT_TRANS_TABLES,NO_ZERO_DATE', 'production', 'live', '.env', PHP_VERSION],
+            array_map(static fn (string $fact): string => $reading[$fact], ['commit', 'commit_from', 'engine', 'engine_version', 'sql_mode', 'app_env', 'app_mode', 'configuration_from', 'php']),
+        );
+        $this->assertSame('0600', substr(sprintf('%o', fileperms($this->work . '/reading.json')), -4));
+        foreach ([$written, $read->getOutput(), $read->getErrorOutput(), (string) file_get_contents($log)] as $seen) {
+            $this->assertStringNotContainsString(self::PASSWORD, $seen);
+        }
+        $this->assertStringNotContainsString('pharmacy', str_replace($this->work, '', $written), 'not even the name of the database');
+        preg_match('/--defaults-extra-file=(\S+)/', (string) file_get_contents($log), $defaults);
+        $this->assertFileDoesNotExist($defaults[1], 'the file that carried the password is gone');
+    }
+
+    public function test_the_reading_knows_mariadb_and_a_cached_configuration(): void
+    {
+        file_put_contents($this->app . '/.env', "APP_ENV=local\nAPP_MODE=dev\n", FILE_APPEND);
+        mkdir($this->app . '/bootstrap/cache', 0755, true);
+        file_put_contents($this->app . '/bootstrap/cache/config.php', "<?php return ['app' => ['env' => 'production', 'mode' => 'live', 'key' => 'k']];");
+
+        $this->assertSame(0, $this->reading(['--commit=698aa1e'], ['STUB_VERSION' => '11.4.2-MariaDB', 'STUB_COMMENT' => 'mariadb.org binary distribution'])->getExitCode());
+
+        $reading = json_decode((string) file_get_contents($this->work . '/reading.json'), true);
+        $this->assertSame(['MariaDB', 'production', 'live'], [$reading['engine'], $reading['app_env'], $reading['app_mode']], 'the cached configuration is what runs; .env is then not read');
+    }
+
+    public function test_the_commit_is_that_of_the_last_deployment_that_was_not_taken_back(): void
+    {
+        $this->aDeployment('20261101-100000', '2026-11-01T10:00:00+00:00', str_repeat('a', 40));
+        $this->aDeployment('20261103-100000', '2026-11-03T10:00:00+00:00', str_repeat('b', 40));
+        $this->aDeployment('20261105-100000', '2026-11-05T10:00:00+00:00', str_repeat('c', 40), ['rolled_back_at' => '2026-11-05T11:00:00+00:00']);
+        $this->aDeployment('20261106-100000', '2026-11-06T10:00:00+00:00', str_repeat('d', 40), ['app' => '/srv/another']);
+
+        $this->assertSame(1, $this->reading(['--commit=698aa1e'])->getExitCode(), 'a person who states another commit is not believed over the record');
+        $this->assertSame(0, $this->reading([])->getExitCode());
+
+        $this->assertSame(str_repeat('b', 40), json_decode((string) file_get_contents($this->work . '/reading.json'), true)['commit']);
+    }
+
+    public function test_no_reading_is_written_where_something_could_not_be_read(): void
+    {
+        $refusals = [
+            'nobody says which commit' => [[], [], 'which commit'],
+            'the database does not answer' => [['--commit=698aa1e'], ['STUB_DB_DOWN' => '1'], 'did not answer'],
+            'a commit that is not one' => [['--commit=main'], [], 'hexadecimal'],
+        ];
+        foreach ($refusals as $case => [$arguments, $environment, $reason]) {
+            $refused = $this->reading($arguments, $environment);
+
+            $this->assertNotSame(0, $refused->getExitCode(), $case);
+            $this->assertStringContainsString($reason, $refused->getErrorOutput(), $case);
+            $this->assertFileDoesNotExist($this->work . '/reading.json', $case);
+        }
+
+        $this->aDeployment('20261101-100000', '2026-11-01T10:00:00+00:00', str_repeat('a', 40), ['complete' => false]);
+        $this->assertStringContainsString('did not finish', $this->reading(['--commit=698aa1e'])->getErrorOutput());
+        $this->assertNotSame(0, $this->execute(['php', self::SCRIPTS . '/server-reading.php', '--app=' . $this->app, '--out=' . $this->app . '/reading.json', '--commit=698aa1e'])->getExitCode(), 'never inside the application');
+    }
+
+    /** The reading a real engine answers, where this suite has one: the two columns and the mode are its own. */
+    public function test_a_real_engine_is_read(): void
+    {
+        $settings = array_map(static fn (string $name): string => (string) getenv($name), ['DB_CONNECTION' => 'DB_CONNECTION', 'DB_HOST' => 'DB_HOST', 'DB_PORT' => 'DB_PORT', 'DB_SOCKET' => 'DB_SOCKET', 'DB_DATABASE' => 'DB_DATABASE', 'DB_USERNAME' => 'DB_USERNAME', 'DB_PASSWORD' => 'DB_PASSWORD']);
+        if (!in_array($settings['DB_CONNECTION'], ['mysql', 'mariadb'], true) || (new Process(['mysql', '--version']))->run() !== 0) {
+            $this->markTestSkipped('This run has no MySQL or MariaDB to read, or no client to ask it with.');
+        }
+        unlink($this->stubs . '/mysql');
+        file_put_contents($this->app . '/.env', implode("\n", array_map(static fn (string $name, string $value): string => "{$name}=\"{$value}\"", array_keys($settings), array_map(static fn (string $value): string => addcslashes($value, '"\\'), $settings))));
+
+        $read = $this->reading(['--commit=698aa1e']);
+
+        $this->assertSame(0, $read->getExitCode(), $read->getErrorOutput());
+        $reading = json_decode((string) file_get_contents($this->work . '/reading.json'), true);
+        $this->assertContains($reading['engine'], ['MySQL', 'MariaDB']);
+        $this->assertMatchesRegularExpression('/^\d+\.\d+/', $reading['engine_version']);
+        $this->assertSame(['production', 'live'], [$reading['app_env'], $reading['app_mode']], 'the defaults of config/app.php where .env says nothing');
+    }
+
+    /** @param list<string> $arguments @param array<string, string> $environment */
+    private function reading(array $arguments, array $environment = []): Process
+    {
+        return $this->execute(['php', self::SCRIPTS . '/server-reading.php', '--app=' . $this->app, '--out=' . $this->work . '/reading.json', '--deployments=' . $this->work . '/deployments', ...$arguments], environment: $environment);
+    }
+
+    /** @param array<string, mixed> $record what the record says otherwise */
+    private function aDeployment(string $name, string $appliedAt, string $head, array $record = []): void
+    {
+        $directory = $this->work . '/deployments/' . $name;
+        mkdir($directory, 0755, true);
+        file_put_contents($directory . '/applied.json', json_encode($record + ['app' => realpath($this->app), 'complete' => true, 'applied_at' => $appliedAt, 'files' => [], 'created_directories' => []]));
+        file_put_contents($directory . '/MANIFEST.json', json_encode(['format' => 1, 'head' => $head]));
     }
 
     private function aDatabaseBackup(): string

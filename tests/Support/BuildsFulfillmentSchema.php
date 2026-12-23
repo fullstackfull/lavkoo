@@ -5,6 +5,7 @@ namespace Tests\Support;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\Structure\RealStructure;
 
 /**
  * An INFERRED minimal schema for the core store tables this feature reads.
@@ -251,6 +252,7 @@ trait BuildsFulfillmentSchema
         }
 
         Schema::dropAllTables();
+        RealStructure::lay();
     }
 
     /** Run the feature's REAL migrations against the in-memory database. */

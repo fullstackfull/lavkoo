@@ -15,7 +15,7 @@ For the authorized administrator of the live server. It collects the facts about
 | # | Check | Command | Report |
 |---|---|---|---|
 | A1 | Whether the files the next release would replace are the ones the release was built against | `php scripts/deploy/deploy.php verify --app=/path/to/app --package=/path/to/the/stage/package --json` (it changes nothing and never prints file contents) | the list of files marked `DRIFTED`, `CONFLICT`, `MISSING`, `UNWRITABLE`, `UNPARSEABLE` or `UNREADABLE` (names only), and the count of `CLEAN` |
-| A2 | The commit the code was deployed from, if the server is a git checkout | `git -C /path/to/app rev-parse --short HEAD` | the short hash, or "not a git checkout" (the baseline of the release plan is `698aa1e`) |
+| A2 | The commit the code was deployed from, with the engine and the mode it runs in | `php server-reading.php --app=/path/to/app --out=/outside/the/web/root/reading.json` (`scripts/deploy/`, with `mysql-defaults.php` beside it; add `--deployments=` where the deployments' backups are kept elsewhere, and `--commit=` where none was ever made with `deploy.php`) | that the file was written, and its `commit`, `engine`, `engine_version`, `app_env` and `app_mode` (the baseline of the release plan is `698aa1e`; the server's own `git` HEAD proves nothing, an overlay does not move it) |
 | A3 | Who owns and may write what the application writes | `stat -c '%U:%G %a %n' storage bootstrap/cache public/storage .env` and `ps -o user= -C php-fpm \| sort -u` (or the web server's process) | owner, group and mode of each, and the user the web server runs as |
 | A4 | The files a release deploys by hand | `ls -la .htaccess public/assets/new/back-end/js/translate.js public/assets/front-end/js/custom.js Modules/AI/routes Modules/Blog/routes Modules/TaxModule/routes` (from the application root) | present or absent (these are the paths named in section 5 of `MERGE_ORDER.md`) |
 
@@ -27,7 +27,7 @@ For the authorized administrator of the live server. It collects the facts about
 | B2 | Database engine, version and modes | `SELECT VERSION(), @@sql_mode, @@innodb_lock_wait_timeout, @@transaction_isolation;` | the four values (CI runs MySQL 8.0 and MariaDB 11.4.2; several lock and migration choices depend on which one this is) |
 | B3 | Collation of the tables the plan touches | `SELECT TABLE_NAME, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('orders','products','users','wallet_transactions','business_settings','currencies');` | the six collations |
 | B4 | Type of the money columns | `SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND ((TABLE_NAME = 'orders' AND COLUMN_NAME IN ('order_amount','paid_amount','discount_amount')) OR (TABLE_NAME = 'users' AND COLUMN_NAME = 'wallet_balance') OR (TABLE_NAME = 'wallet_transactions' AND COLUMN_NAME IN ('credit','debit','balance')));` | the type of each (the code expects `decimal(40,20)`; the migration `2026_05_07_000001` makes it so) |
-| B5 | Where the migrations stand | `SELECT COUNT(*) FROM migrations;` then `SELECT migration, batch FROM migrations ORDER BY id DESC LIMIT 15;` then `SELECT migration FROM migrations WHERE migration >= '2026_11_20';` | the count, the last fifteen names, and any name from the third query (the open pull requests add 20 migrations, all dated from `2026_11_23`; none should exist on the server yet) |
+| B5 | Where the migrations stand | `SELECT COUNT(*) FROM migrations;` then `SELECT migration, batch FROM migrations ORDER BY id DESC LIMIT 15;` then `SELECT migration FROM migrations WHERE migration >= '2026_11_05';` | the count, the last fifteen names, and any name from the third query (this programme's migrations are dated from `2026_11_05`; four of them were approved for the pilot, so names may come back, and they are recorded) |
 
 ## C. Live settings that decide the plan
 
@@ -64,10 +64,11 @@ This is the comparison that `DEFERRED_RISKS.md` keeps in this list. It prints a 
 live=$(sed -n 's/^APP_KEY=//p' .env | head -1 | tr -d "\"'" | sha256sum | cut -d' ' -f1)
 example=$(sed -n 's/^APP_KEY=//p' .env.example | head -1 | tr -d "\"'" | sha256sum | cut -d' ' -f1)
 [ "$live" = "$example" ] && echo "the live key IS the example key" || echo "the live key is different from the example key"
-grep -E '^(APP_ENV|APP_DEBUG)=' .env
+grep -E '^(APP_ENV|APP_DEBUG|APP_MODE)=' .env
+php artisan tinker --execute="var_dump(config('app.env'), config('app.mode'));"     # what the application itself reads: NULL for the mode means its code does not know the setting yet
 ```
 
-Report the verdict line and the two values of the last line (`APP_ENV`, `APP_DEBUG`). Nothing in this repository changes the key, and the staged hotfix does not. The credentials of the sales-channel accounts are encrypted with the application key, so any later change of the key is a data migration of its own and needs the owner's separate authorization.
+Report the verdict line, the values of the `grep` line (`APP_ENV`, `APP_DEBUG`, `APP_MODE`; a name that is missing is an answer too) and the two of the last line. A mode that is not `live` gives fixed one-time codes, which is why it is read before any change. Nothing in this repository changes the key, and the staged hotfix does not. The credentials of the sales-channel accounts are encrypted with the application key, so any later change of the key is a data migration of its own and needs the owner's separate authorization.
 
 ## F. Integrations and automation
 

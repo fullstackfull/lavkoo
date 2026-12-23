@@ -12,6 +12,7 @@ final readonly class SanitizationPlan
      * @param list<array{title: string, why: string, risk: string, statement: string, verification: string}> $steps
      * @param list<string> $skipped targets that do not exist in this database, with the reason
      * @param list<string> $manual steps no statement can do
+     * @param list<string> $unanswered columns that look like a person's or a secret, which neither a statement above nor a recorded reason answers for
      */
     public function __construct(
         public string $database,
@@ -20,6 +21,7 @@ final readonly class SanitizationPlan
         public array $steps,
         public array $skipped,
         public array $manual,
+        public array $unanswered = [],
     ) {
     }
 
@@ -57,6 +59,13 @@ final readonly class SanitizationPlan
                 $lines[] = "-- * {$manual}";
             }
         }
+        if ($this->unanswered !== []) {
+            $lines[] = '';
+            $lines[] = '-- LOOK AT THESE before the copy is used. Their names look like a person\'s data or a secret, and nothing above touches them:';
+            foreach ($this->unanswered as $column) {
+                $lines[] = "-- * {$column}";
+            }
+        }
         if ($this->skipped !== []) {
             $lines[] = '';
             $lines[] = '-- Skipped, because this database does not have them (the table names come from the code, and several tables exist only in the production dump):';
@@ -71,6 +80,6 @@ final readonly class SanitizationPlan
     /** @return array<string, mixed> */
     public function toArray(): array
     {
-        return ['database' => $this->database, 'driver' => $this->driver, 'guard' => $this->guard, 'steps' => $this->steps, 'manual' => $this->manual, 'skipped' => $this->skipped];
+        return ['database' => $this->database, 'driver' => $this->driver, 'guard' => $this->guard, 'steps' => $this->steps, 'manual' => $this->manual, 'skipped' => $this->skipped, 'unanswered' => $this->unanswered];
     }
 }

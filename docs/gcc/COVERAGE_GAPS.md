@@ -21,7 +21,7 @@ ids or to named documents.
 | Party | What it means |
 |---|---|
 | **Owner** | A fact, a value or an access decision only the owner has. Nothing in a repository closes it. |
-| **Owner (production read)** | A read-only read of the live server or database, with the owner's permission. [`SERVER_PREFLIGHT.md`](./SERVER_PREFLIGHT.md) H-0 is the script; it has never been run. |
+| **Owner (production read)** | A read-only read of the live server or database, with the owner's permission. [`SECURITY_RELEASE_PLAN.md`](./SECURITY_RELEASE_PLAN.md) H-0 and [`SERVER_PREFLIGHT.md`](./SERVER_PREFLIGHT.md) say how; `scripts/deploy/server-reading.php` takes the reading; it has never been run on that server. |
 | **Owner (repository settings)** | GitHub settings the proxy will not serve to a session: secrets, variables, branch protection, required reviews. [`BRANCH_PROTECTION.md`](./BRANCH_PROTECTION.md) says exactly what to apply. |
 | **A named person** | A finance owner, a security reviewer or a native Arabic reader. [`REVIEW_GATES.md`](./REVIEW_GATES.md) records that this repository has one collaborator, its owner. |
 | **An outside party** | A provider, a carrier or a store: a merchant account, a contract, a published version. |
@@ -44,7 +44,7 @@ how this table first broke it. The gap's number is named in the prose of its row
 
 | # | Gap | Why it could not be inspected | Who can close it | Since | Detail |
 |---|---|---|---|---|---|
-| 1 | The commit, engine and `APP_MODE` the live server runs | No production access from any session; the overlay baseline `698aa1e` is 395 commits behind `main` by git and is itself unproven | **Owner (production read)** | 2026-11-12 | `SERVER_PREFLIGHT.md` H-0; M1-01, M3-14 |
+| 1 | The commit, engine and `APP_MODE` the live server runs | No production access from any session; the overlay baseline `698aa1e` is 395 commits behind `main` by git and is itself unproven | **Owner (production read)** | 2026-11-12 | `SECURITY_RELEASE_PLAN.md` H-0; M1-01, M3-14 |
 | 2 | The real Saudi schema: `installation/backup/database.sql` is **not tracked** (`git ls-files installation/` returns two route files and no dump) | The dump is created by the installer, so every table it makes and not a migration has an unverified shape | **Owner (production read)** | 2026-11-12 | `G1-E03-12` [OD]; M2-01, M2-16, M2-V4 |
 | 3 | Production setting values: `business_settings`, `addon_settings`, `currencies`, `provider_*`, `currency_model`, `system_default_currency`, `decimal_point_settings`, the tax set-up | Read-only queries nobody has been allowed to run | **Owner (production read)** | 2026-11-12 | 03a section 6 [OD] (61 gaps); `G1-E13-06` |
 | 4 | Whether legacy-shape channel-commission rows exist in `operational_cost_entries` | The check command exists and has never been run on real data | **Owner (production read)** | 2026-11-12 | `G1-E13-01`, `E21-F14`; report 04 line 187 |

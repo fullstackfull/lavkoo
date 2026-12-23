@@ -253,13 +253,16 @@ and it never prints the contents of a file.
    Saudi behaviour is unchanged.
 3. **Build the package with the flags that name what you read**, e.g.
    `php scripts/deploy/build-overlay.php --base=<baseline> --head=<release> --out=build/overlay --outside=Modules --outside=public --archive`.
+   A migration that `database/data/migrations/rehearsals.json` does not name stops the build: rehearse it on a copy and record it, or say why
+   not with `--unrehearsed="<why>"`, which the manifest keeps and the server is shown.
    Prefer naming individual files over a whole directory when the list is short enough to write out: `--outside=Modules` admits
    every `Modules/` change in the diff, including one added after you read the list.
 4. **Take and verify a backup before anything is installed.** `scripts/deploy/backup.sh` and `verify-backup.sh` ship inside the
    package under `tools/` precisely so they cannot be forgotten; they are never copied into the application.
 5. **`php deploy.php verify --app=…`.** Changes nothing. It reports drift: any file that differs from the baseline the release
    was built against. Resolve every drift by reading it, not by passing `--accept-drift` to make the report quiet.
-6. **`php deploy.php apply --app=… --yes`.** Every replaced file is first copied to a backup directory outside the application
+6. **`php tools/server-reading.php --app=… --out=<a file outside the application>`, then `php deploy.php apply --app=… --yes --reading=<that file>`.** The first
+   writes down what the server runs (commit, engine, environment, mode, PHP) and changes nothing; without its file, at most a day old, the second refuses. Every replaced file is first copied to a backup directory outside the application
    tree; `applied.json` is written before each file is touched, so a killed run is still recoverable; language files are merged,
    never overwritten, because this application rewrites them at request time. A second `apply` is refused until an unfinished
    one has been rolled back.

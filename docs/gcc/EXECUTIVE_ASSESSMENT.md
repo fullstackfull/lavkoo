@@ -85,7 +85,7 @@ names neither for **388**. **350** distinct test files are cited.
   moves when its residual is built, not when its evidence is re-read.
 
 - **UNKNOWN: nothing is known about production.** What commit the server runs, what engine, what `APP_MODE`, which migrations have been
-  applied: no session has read any of it, and [`SERVER_PREFLIGHT.md`](./SERVER_PREFLIGHT.md) H-0 has never been run. A merge is not a
+  applied: no session has read any of it, and [`SECURITY_RELEASE_PLAN.md`](./SECURITY_RELEASE_PLAN.md) H-0 has never been run. A merge is not a
   deployment, and no statement here is a statement about a live shop.
 - **VERIFIED: the gate has now run on the heads these rounds produce, and on `main`.** Round 16's own tree (`0ccd50c1`, PR 225) ran as
   [47856323397](https://github.com/fullstackfull/lavkoo/actions/runs/47856323397): **60 jobs success and 2 failures, both the deployment-overlay

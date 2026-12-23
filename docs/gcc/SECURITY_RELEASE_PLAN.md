@@ -468,9 +468,15 @@ OWNER=$(stat -c %U "$APP/artisan")                             # the user that o
 art() { (cd "$APP" && sudo -u "$OWNER" "$PHP" artisan "$@"); } # without sudo: runuser -u "$OWNER" -- "$PHP" artisan "$@"; already that user: "$PHP" artisan "$@"
 ```
 
-**H-0. Prove what the server runs before you change it (reads only).** The record of the last deployment does; the server's own `git` HEAD proves nothing, an overlay does not move it:
+**H-0. Prove what the server runs before you change it (reads only).** The record of the last deployment does; the server's own `git` HEAD proves nothing, an overlay does not move it.
+
+First take the reading. Copy `server-reading.php`, `mysql-defaults.php`, `backup.sh`, `verify-backup.sh`, `restore-backup.sh` and `database-contents.sh` of this repository's `scripts/deploy/` together to a directory
+outside the web root (`$READER`): H-4 takes its backup with them too. The reading only reads: the commit, the engine with its version and SQL mode, `APP_ENV`, `APP_MODE` and the PHP version go into one dated file that holds no secret. **Do not go on without that file.** For this release it is
+this runbook that asks for it and not the tool: the package was built before the script existed, so its own `deploy.php` does not know the question. Every later package carries the script under `tools/`,
+and its `apply --yes` refuses without the file.
 
 ```bash
+"$PHP" "$READER/server-reading.php" --app="$APP" --deployments="$BACKUPS/deploy" --out="$BACKUPS/server-reading-$(date -u +%Y%m%d-%H%M%S).json"
 ls -t "$BACKUPS/deploy" | head -5                                # Hotfix 1's directory (…-hotfix1) is among them. A …-hotfix2 means Hotfix 2 was applied: STOP, this package is built against Hotfix 1
 LAST="$BACKUPS/deploy/<the newest directory of that list>"
 php -r '$m = json_decode(file_get_contents($argv[1]), true); echo $m["head"], PHP_EOL;' "$LAST/MANIFEST.json"    # the commit that deployment was built at: 698aa1e… (or 506429a…, which has the identical tree)
@@ -563,9 +569,12 @@ cd "$APP" && sha256sum -c "$SECMAN/manual-baseline.sha256" 2>&1 | grep -v ': OK$
 **H-4. Back up, then put the files on the server (about two minutes; the database is not touched).** The backup first: it is the restore point of everything below, and the database part of it is the only way back for the data of H-5.
 
 ```bash
-bash "$SECFIX/tools/backup.sh" --app="$APP" --to="$BACKUPS/data"          # prints the directory it made
-bash "$SECFIX/tools/verify-backup.sh" --backup=<the directory backup.sh printed> --app="$APP"    # reads the backup only; copy it off the server (pilot deployment, phase 2)
+bash "$READER/backup.sh" --app="$APP" --to="$BACKUPS/data"          # prints the directory it made
+bash "$READER/verify-backup.sh" --backup=<the directory backup.sh printed> --app="$APP"    # reads the backup only; copy it off the server (pilot deployment, phase 2)
 ```
+
+**With the scripts of H-0 (`$READER`) and not with the package's own `tools/`**: this package was built before `restore-backup.sh` existed, so a backup made with its copy holds no list of what the database had
+and cannot be put back by a command.
 
 The way back is written in `RESTORE.txt` inside the backup: a line with `restore-backup.sh`, which stops and lists what was created since before it
 changes anything.
@@ -616,6 +625,15 @@ tail -n 50 "$APP/storage/logs/laravel.log"                                    # 
 
 **Send us**, in this order: the H-0 head line and the `config('app.mode')` line; the H-3 `Summary:` and `Result:` lines and the manual checksum result; the H-4 `[ok]` and `To undo:` lines; the H-5 migration output;
 the H-6 outputs; what the smoke tests showed (a screenshot is fine; no customer data).
+
+**This runbook is rehearsed, and the rehearsal is a tool.** `docs/gcc/tools/rehearse_release_runbook.sh` walks H-0 to H-8 and then section 5 on a copy of the baseline with an invented shop in an empty
+database, with these commands and in this order; it stops at the first answer that differs from the one written here, and it leaves the log a rehearsal must have. It ends by restoring the backup of H-4 and comparing
+every table and row with the start. On the staging host it is the same command. It does not do what needs a person: the panels, the apps and a phone of H-7, the web server's rules of H-8. In CI it runs on MySQL 8 and
+MariaDB 11.4.2 when a dispatch asks for `rehearse_release_stages`, and the log is kept with the run.
+
+```bash
+DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=runbook_rehearsal DB_USERNAME=<user> DB_PASSWORD=<password> bash docs/gcc/tools/rehearse_release_runbook.sh /path/to/a/new/work/directory
+```
 
 ### By stage
 
