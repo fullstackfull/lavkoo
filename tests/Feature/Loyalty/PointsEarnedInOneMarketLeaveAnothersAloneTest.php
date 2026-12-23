@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -36,15 +37,14 @@ use Tests\TestCase;
  * The one `users` column still takes every movement in both positions: it stays the authority for every market that has not been switched
  * over, which is what makes the change reversible (MarketShadowWriteTest::test_switching_a_market_back_to_the_one_balance_restores_it).
  *
- * **The criterion is NOT whole, and the last test is why.** It holds for a customer who HAS an account in the market they earned in. A
- * customer who has never traded there has none, and the mirror may not open one from inside the writer's transaction, so their first earn
- * in a switched-over market shows as nothing in that market. That is an opener run before switch-over, named in that test, and it is not a
- * decision to take from a test file.
+ * A customer who has never traded in a country has no account there. Once that country's accounts are proven their first earn opens one, and
+ * the last two tests show both sides of that.
  */
 class PointsEarnedInOneMarketLeaveAnothersAloneTest extends TestCase
 {
     use BuildsMarketAccountSchema;
     use RestoresLanguageFiles;
+    use ProvesMarketAccounts;
 
     private const CUSTOMER = 1;
 
@@ -165,16 +165,17 @@ class PointsEarnedInOneMarketLeaveAnothersAloneTest extends TestCase
         );
     }
 
-    /** One market at a time is the whole design: Kuwait reading its own account does not stop Riyadh reading the row. */
-    public function test_with_only_kuwait_switched_over_riyadh_still_reads_the_one_column(): void
+    /** One market at a time is the whole design: with Kuwait alone listed, Riyadh reads the row less Kuwait's points, and an earn there does not move it. */
+    public function test_with_only_kuwait_switched_over_a_kuwaiti_earn_does_not_move_what_riyadh_shows(): void
     {
         $this->kuwaitHasAnAccount();
         config(['gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+        $shownInRiyadhBefore = $this->pointsShownIn('SA');
 
         $this->earnOnAnOrderSoldIn('KW');
 
         $this->assertSame(self::POINTS_IN_THE_KUWAITI_ACCOUNT + self::EARNED, $this->pointsShownIn('KW'), 'Kuwait answers its own account');
-        $this->assertSame(self::POINTS_IN_THE_USERS_ROW + self::EARNED, $this->pointsShownIn('SA'), 'and Riyadh answers the row, which took the movement');
+        $this->assertSame($shownInRiyadhBefore, $this->pointsShownIn('SA'), 'and Riyadh shows what it showed before the Kuwaiti sale');
     }
 
     /** An order that records no market is attributed to nothing, so no account moves and both markets read the row that did. */
@@ -195,31 +196,28 @@ class PointsEarnedInOneMarketLeaveAnothersAloneTest extends TestCase
     }
 
     /**
-     * **THE FINDING, and the reason this criterion is not whole.** A customer who has never traded in Kuwait has no Kuwaiti account, and
-     * their first Kuwaiti earn is not mirrored into one: the shadow write moves an account that is already open and never opens one,
-     * because opening it from inside the writer's own transaction is the one thing `MarketAccountRepository::open` forbids -- both of
-     * InnoDB's orders deadlock ({@see \App\Services\Wallet\CustomerMarketBalances::moveOpenAccount}).
-     *
-     * So with Kuwait switched over, that first earn shows as NOTHING in Kuwait while the one column holds it, and the only trace of the
-     * mirror refusing is the `wallet.market_shadow_refused` line it writes. No money is lost -- the column is still the authority, and
-     * switching Kuwait back shows the whole balance again -- but the market's own answer is wrong until an account exists.
-     *
-     * Closing it is an OPENER run before a market is switched over, outside any writer's transaction: `wallet:backfill-market-accounts`
-     * opens an account only where there is a balance to carry, so a customer with nothing in Kuwait gets none. Opening one for every
-     * customer in every market is a write across the whole customer table and is not a decision to take from here.
+     * A customer who has never traded in Kuwait has no Kuwaiti account. Once Kuwait's accounts are proven their first earn there opens one, under
+     * the lock of the customer's row, and Kuwait shows it. Before that the mirror may not: an account opened at nothing would hide whatever the
+     * customer already held, so the row keeps the points and the market answers nothing until its accounts are filled and proven.
      */
-    public function test_a_market_whose_account_was_never_opened_shows_nothing_of_what_it_earned(): void
+    public function test_the_first_points_earned_in_a_proven_market_are_shown_there(): void
+    {
+        $this->bothMarketsAnswerFromTheirAccounts();
+        $this->theAccountsAreProvenFor('KW');
+
+        $this->earnOnAnOrderSoldIn('KW');
+
+        $this->assertSame([self::EARNED, self::POINTS_IN_THE_USERS_ROW], [$this->pointsShownIn('KW'), $this->pointsShownIn('SA')]);
+    }
+
+    public function test_a_market_that_is_not_proven_shows_nothing_of_a_first_earn_and_the_row_keeps_it(): void
     {
         $this->bothMarketsAnswerFromTheirAccounts();
 
         $this->earnOnAnOrderSoldIn('KW');
 
-        $this->assertFalse(
-            app(CustomerMarketBalances::class)->hasAccount(kind: MarketBalanceKind::Loyalty, customerId: self::CUSTOMER, market: 'KW'),
-            'the mirror did not open an account, which is what it is forbidden to do',
-        );
-        $this->assertSame(0.0, $this->pointsShownIn('KW'), 'so Kuwait shows nothing of what was earned in Kuwait');
-        $this->assertSame(self::POINTS_IN_THE_USERS_ROW, $this->pointsShownIn('SA'), 'and Riyadh is still right');
+        $this->assertFalse(app(CustomerMarketBalances::class)->hasAccount(kind: MarketBalanceKind::Loyalty, customerId: self::CUSTOMER, market: 'KW'));
+        $this->assertSame([0.0, self::POINTS_IN_THE_USERS_ROW], [$this->pointsShownIn('KW'), $this->pointsShownIn('SA')]);
         $this->assertSame(
             self::POINTS_IN_THE_USERS_ROW + self::EARNED,
             (float) DB::table('users')->where('id', self::CUSTOMER)->value('loyalty_point'),

@@ -156,4 +156,18 @@ class LoyaltyRateOnTheConfigAnswerTest extends ApiAddressTestCase
 
         $this->assertSame($this->platformFigures(), $this->loyaltyOf('KW'), 'off is the platform of today, whatever a market was given');
     }
+
+    /** The app divides by it to say what points are worth, and the wallet pays by it: a whole number of 162.5 would promise more than is paid. */
+    public function test_the_rate_is_published_as_it_is_divided_by_beside_the_whole_number_older_apps_read(): void
+    {
+        $this->giveKuwaitItsOwnProgramme(['loyalty_point_exchange_rate' => '162.5'] + self::KUWAIT);
+        $answer = fn (string $country): array => $this->getJson(self::CONFIG, ['X-Storefront' => $country])->assertOk()->json();
+
+        $this->assertSame([162, 162.5], [$answer('KW')['loyalty_point_exchange_rate'], $answer('KW')['loyalty_point_exact_exchange_rate']]);
+        $this->assertEquals(100, $answer('SA')['loyalty_point_exact_exchange_rate']);
+
+        DB::table('business_settings')->where('type', 'loyalty_point_exchange_rate')->update(['value' => '']);
+        clearWebConfigCacheKeys();
+        $this->assertNull($answer('SA')['loyalty_point_exact_exchange_rate'], 'a rate nobody typed is not a divisor');
+    }
 }

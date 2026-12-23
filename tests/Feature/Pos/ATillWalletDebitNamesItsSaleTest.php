@@ -258,6 +258,7 @@ class ATillWalletDebitNamesItsSaleTest extends PosTillTestCase
     {
         $this->switchOnTheMarketOfTheGoods();
         $this->walletCustomer(id: self::CUSTOMER, balance: 300.0);
+        $this->theCustomerHoldsInTheWalletOf(self::MARKET, customerId: self::CUSTOMER, amount: 300);
         $this->shelfProduct(id: self::PRODUCT, stock: 10, till: $till);
         DB::table('products')->where('id', self::PRODUCT)->update([StorefrontCatalog::COLUMN => self::MARKET]);
         $this->givenCartAtTill($till, [self::PRODUCT => 1], customerId: self::CUSTOMER);

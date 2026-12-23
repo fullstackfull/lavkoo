@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 /**
  * E-05: what LedgerAttribution adds to a ledger row. The market is copied from the order's own record (through the refund for a refund, from the payment for a gateway
- * top-up), else it is the storefront of the request while storefronts are on, else it stays empty. The actor is whoever is signed in under the staff guard. And while the
+ * top-up) and completed from that same market; an order with no record is of the country of its goods; else it is the market its maker names, else the storefront of the request while storefronts are on, else it stays empty. The actor is whoever is signed in under the staff guard. And while the
  * migration has not run it adds nothing and reads nothing.
  */
 class LedgerAttributionTest extends TestCase
@@ -164,12 +164,12 @@ class LedgerAttributionTest extends TestCase
         $this->assertSame(['source_type' => 'payment', 'source_id' => '5b1c1c9a-0000-4000-8000-000000000001'], $this->attribute(origin: LedgerOrigin::payment(id: '5b1c1c9a-0000-4000-8000-000000000001')));
     }
 
-    public function test_the_loyalty_ledger_is_attributed_the_same_way_without_a_currency(): void
+    public function test_the_loyalty_ledger_is_attributed_the_same_way(): void
     {
         $this->ledgerOrder(id: 5, country: 'KW', currency: 'KWD', entityId: 3);
 
         $this->assertSame(
-            ['source_type' => 'order', 'source_id' => '5', 'storefront_country' => 'KW', 'legal_entity_id' => 3],
+            ['source_type' => 'order', 'source_id' => '5', 'storefront_country' => 'KW', 'currency_code' => 'KWD', 'legal_entity_id' => 3],
             $this->attribute(origin: LedgerOrigin::order(id: 5), table: 'loyalty_point_transactions'),
         );
     }
@@ -226,13 +226,73 @@ class LedgerAttributionTest extends TestCase
 
     public function test_the_record_of_the_order_is_taken_as_it_is_and_never_mixed_with_the_request(): void
     {
-        $this->ledgerOrder(id: 5, country: 'AE');
+        $this->ledgerOrder(id: 5, country: 'AE', currency: 'USD', entityId: 9);
         $this->switchMarketsOn(currency: true, entities: true);
+        $this->registerEntity(country: 'AE');
         $this->registerEntity(country: 'KW');
 
         $columns = $this->servedFrom(country: 'KW', callback: fn () => $this->attribute(origin: LedgerOrigin::order(id: 5)));
 
-        $this->assertSame(['source_type' => 'order', 'source_id' => '5', 'storefront_country' => 'AE'], $columns);
+        $this->assertSame(['source_type' => 'order', 'source_id' => '5', 'storefront_country' => 'AE', 'currency_code' => 'USD', 'legal_entity_id' => 9], $columns);
+    }
+
+    /** What the record left out is what its own market sells in and by, never what the request that asks does. */
+    public function test_a_record_that_names_only_the_market_is_completed_from_that_market(): void
+    {
+        $this->ledgerOrder(id: 5, country: 'AE');
+        $this->switchMarketsOn(currency: true, entities: true);
+        $emirates = $this->registerEntity(country: 'AE');
+        $this->registerEntity(country: 'KW');
+
+        $columns = $this->servedFrom(country: 'KW', callback: fn () => $this->attribute(origin: LedgerOrigin::order(id: 5)));
+
+        $this->assertEquals(['source_type' => 'order', 'source_id' => '5', 'storefront_country' => 'AE', 'currency_code' => 'AED', 'legal_entity_id' => $emirates->id], $columns);
+    }
+
+    public function test_an_order_with_no_record_is_of_the_country_its_goods_belong_to_wherever_it_is_asked_from(): void
+    {
+        $this->ledgerOrder(id: 5);
+        $this->ledgerOrderLines(5, 'QA', 'QA');
+        $this->switchMarketsOn(currency: true, entities: true);
+        $company = $this->registerEntity(country: 'QA');
+        $expected = ['source_type' => 'order', 'source_id' => '5', 'storefront_country' => 'QA', 'currency_code' => 'QAR', 'legal_entity_id' => $company->id];
+
+        $this->assertEquals($expected, $this->attribute(origin: LedgerOrigin::order(id: 5)), 'from a panel');
+        $this->assertEquals($expected, $this->servedFrom(country: 'KW', callback: fn () => $this->attribute(origin: LedgerOrigin::order(id: 5))), 'from another storefront');
+    }
+
+    public function test_an_order_of_two_countries_with_no_record_is_nobodys_to_guess(): void
+    {
+        $this->ledgerOrder(id: 5);
+        $this->ledgerOrderLines(5, 'QA', 'SA');
+        $this->switchMarketsOn(currency: true, entities: true);
+
+        $this->assertSame(['source_type' => 'order', 'source_id' => '5'], $this->servedFrom(country: 'KW', callback: fn () => $this->attribute(origin: LedgerOrigin::order(id: 5))));
+    }
+
+    public function test_an_order_whose_goods_are_gone_is_the_default_storefronts_only_when_it_is_older_than_the_first_record(): void
+    {
+        $this->ledgerOrderLines(99, 'KW');
+        $this->ledgerOrder(id: 5);
+        $this->ledgerOrder(id: 6, country: 'SA');
+        $this->ledgerOrder(id: 7);
+        $this->switchMarketsOn();
+
+        $this->assertSame(['source_type' => 'order', 'source_id' => '5', 'storefront_country' => 'SA'], $this->attribute(origin: LedgerOrigin::order(id: 5)), 'there was no other market to buy in');
+        $this->assertSame(['source_type' => 'order', 'source_id' => '7'], $this->attribute(origin: LedgerOrigin::order(id: 7)), 'there was');
+    }
+
+    public function test_the_market_a_member_of_staff_names_is_recorded_with_its_currency_and_company(): void
+    {
+        $this->signInAdmin(id: 4);
+        $this->switchMarketsOn(currency: true, entities: true);
+        $company = $this->registerEntity(country: 'KW');
+
+        $this->assertEquals(
+            ['actor_type' => 'admin', 'actor_id' => 4, 'storefront_country' => 'KW', 'currency_code' => 'KWD', 'legal_entity_id' => $company->id],
+            $this->attribute(origin: LedgerOrigin::by(actor: LedgerActor::Admin, market: 'KW')),
+        );
+        $this->assertSame(['actor_type' => 'admin', 'actor_id' => 4], $this->attribute(origin: LedgerOrigin::by(actor: LedgerActor::Admin)), 'and none is put in its place when none is named');
     }
 
     public function test_an_order_with_no_record_takes_the_storefront_of_the_request_while_storefronts_are_on(): void

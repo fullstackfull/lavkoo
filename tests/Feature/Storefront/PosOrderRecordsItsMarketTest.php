@@ -127,7 +127,7 @@ class PosOrderRecordsItsMarketTest extends ApiAddressTestCase
     }
 
     /** @param class-string $controller */
-    private function sellThrough(string $controller): JsonResponse
+    private function sellThrough(string $controller, string $paidBy = 'wallet'): JsonResponse
     {
         $this->theCountersGoodsBelongToTheShopOf($controller);
         $cartId = 'saved-customer-' . $this->customer->id;
@@ -137,7 +137,7 @@ class PosOrderRecordsItsMarketTest extends ApiAddressTestCase
         ];
         session([SessionKey::CURRENT_USER => $cartId, SessionKey::CART_NAME => [$cartId], $cartId => [$line(1, 2, 30), $line(2, 1, 20)]]);
 
-        return app($controller)->placeOrder(Request::create('/pos/place-order', 'POST', ['amount' => 80, 'type' => 'wallet', 'fulfillment' => 'instant']));
+        return app($controller)->placeOrder(Request::create('/pos/place-order', 'POST', ['amount' => 80, 'type' => $paidBy, 'fulfillment' => 'instant']));
     }
 
     private function marketOfTheOrder(): ?string
@@ -151,10 +151,24 @@ class PosOrderRecordsItsMarketTest extends ApiAddressTestCase
         $this->sixMarketsAreServed();
         $this->theProductsBelongTo(self::KUWAIT);
 
-        $this->sellThrough($controller);
+        $this->sellThrough($controller, paidBy: 'card');
 
         $this->assertSame(1, DB::table('orders')->count(), 'the sale went through');
         $this->assertSame(self::KUWAIT, $this->marketOfTheOrder(), 'the market of the lines, which is what the order was sold in');
+    }
+
+    /** The one balance is in the platform's money, and goods priced in dinars are not paid for with it at a till any more than on the website. */
+    #[DataProvider('tills')]
+    public function test_goods_of_a_market_without_a_wallet_are_not_paid_from_the_platforms_balance(string $controller): void
+    {
+        $this->sixMarketsAreServed();
+        $this->theProductsBelongTo(self::KUWAIT);
+        $held = DB::table('users')->where('id', $this->customer->id)->value('wallet_balance');
+
+        $this->sellThrough($controller);
+
+        $this->assertSame(0, DB::table('orders')->count());
+        $this->assertEquals($held, DB::table('users')->where('id', $this->customer->id)->value('wallet_balance'));
     }
 
     /** The dormancy, which is what keeps a Saudi till exactly as it is: with the switches off nothing is recorded at all. */

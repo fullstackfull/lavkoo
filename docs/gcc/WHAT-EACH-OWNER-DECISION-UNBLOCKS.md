@@ -15,11 +15,11 @@ The criteria are read from [`WHAT-WAITS-ON-SOMEONE-ELSE.md`](WHAT-WAITS-ON-SOMEO
 The mapping is a READING, one criterion at a time, and the guard holds each question to a phrase of the register's own, so a
 question deleted there turns this page red rather than leaving its criteria pointing at nothing.
 
-**30 criteria hang off a decision: 24 filed under the owner class and 6 filed elsewhere while waiting on one first. They are answered by 19 questions, and every one of those is in the register today.**
+**24 criteria hang off a decision: 23 filed under the owner class and 1 filed elsewhere while waiting on one first. They are answered by 17 questions, and every one of those is in the register today.**
 
 | where | the question | criteria |
 |---|---|---:|
-| 0 | E-01: which balance is the authority, the customer row or the per-market account | 1 |
+| 0 | E-01: which balance is the authority, the customer row or the per-market account | 0 |
 | 0 | The restricted security annex, and an outcome per P0 | 2 |
 | 0 | Branch protection on `main` in all three repositories | 3 |
 | 0 | The seller app's live `seller_app_version_control` value | 1 |
@@ -33,7 +33,7 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 1 | Financial decision 5: what happens when a refund takes back more points than are held | 0 |
 | 1 | Financial decision 9: how a figure summed over SIX currencies is displayed | 0 |
 | 1 | The three measured arithmetic defects, which all sit behind financial decision 1 | 1 |
-| 1 | The reserved money rules of D18 and its family | 2 |
+| 1 | The reserved money rules of D18 and its family | 1 |
 | 1 | Item 11: what a return naming no order line means | 0 |
 | 1 | Item 19: which currencies this MyFatoorah account is contracted to settle | 1 |
 | 1 | Is an order edit's RETURN a share of the original payment | 0 |
@@ -67,9 +67,9 @@ question deleted there turns this page red rather than leaving its criteria poin
 | 4 | An operation noon does not publish | 0 |
 | 4 | Whether the audit branch's documents reach `main` at all | 1 |
 | 4 | The order in which the security set and the GCC chain are merged | 0 |
-| 6 | Listing a market, which stays forbidden whatever else is answered | 4 |
+| 6 | Listing a market, which stays forbidden whatever else is answered | 0 |
 | 5 | The switch that narrows a seller's customer lookups to the customers that shop has served or added | 0 |
-| | **total** | **30** |
+| | **total** | **24** |
 
 ## Criteria this page maps to no question — 0
 
@@ -95,12 +95,6 @@ Read these before reading the rest as "nothing to do until an answer comes". A c
 these rows something else has to move as well.
 
 - `k:318` — reading the live `seller_app_version_control`, and the store build numbers, are production reads
-
-## E-01: which balance is the authority, the customer row or the per-market account — 1
-
-Register section 0.
-
-- `j:426` — Points are earned in the storefront the order was placed in, at that storefront's rate
 
 ## The restricted security annex, and an outcome per P0 — 2
 
@@ -144,11 +138,10 @@ Register section 1.
 
 - `e:396` — The four wallet writers apply one conversion, with no double conversion
 
-## The reserved money rules of D18 and its family — 2
+## The reserved money rules of D18 and its family — 1
 
 Register section 1.
 
-- `j:427` — Point-to-wallet conversion credits the wallet of the same storefront, at that storefront's rate
 - `m:930` — Integrations
 
 ## Item 19: which currencies this MyFatoorah account is contracted to settle — 1
@@ -211,12 +204,3 @@ Register section 3.
 Register section 4.
 
 - `m:1389` — README, STATUS and CLAUDE.md no longer contradict the charter, and the audit branch says the same
-
-## Listing a market, which stays forbidden whatever else is answered — 4
-
-Register section 6.
-
-- `e:28` — A gateway top-up of legal entity X credits only entity X's wallet
-- `e:48` — Points earned on a KW order leave the SA points balance unchanged
-- `e:49` — Converting KW points credits only the KW wallet at the KW exchange rate
-- `e:438` — The credit goes to the wallet of the market where it was made

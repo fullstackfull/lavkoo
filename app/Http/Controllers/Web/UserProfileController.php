@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Web;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Enums\PagedList;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketing\MarketingConsentChoice;
 use App\Contracts\Repositories\OrderDetailsRewardsRepositoryInterface;
@@ -921,7 +923,7 @@ class UserProfileController extends Controller
         $loyaltyPointStatus = getWebConfig(name: 'loyalty_point_status');
         if ($loyaltyPointStatus == 1) {
             $loyaltyPoint = CustomerManager::countLoyaltyPointForAmount($id);
-            if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user['loyalty_point'], wanted: (float) $loyaltyPoint)) {
+            if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $orderDetails->order_id), wanted: (float) $loyaltyPoint)) {
                 Toastr::warning(translate('you_have_not_sufficient_loyalty_point_to_refund_this_order') . '!!');
                 return back();
             }
@@ -961,7 +963,7 @@ class UserProfileController extends Controller
         }
 
         $pointsOfTheLine = app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsReward);
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user->loyalty_point, wanted: $pointsOfTheLine)) {
+        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $orderDetails->order_id), wanted: $pointsOfTheLine)) {
             Toastr::warning(translate('you_have_not_sufficient_loyalty_point_to_refund_this_order') . '!!');
             return back();
         }

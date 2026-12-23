@@ -867,8 +867,8 @@ return [
             // not even to ask whether it is there. The four wallet writers and the two point writers stay the only authority on a balance, so nothing a
             // Saudi customer does is reached by this key while it is off. When it is on, and once the expand migration has run, a customer has one account
             // per market (`customer_market_wallet_accounts`, `customer_market_loyalty_accounts`): a balance is that market's own, a credit or a debit
-            // touches the account of the market it names and no other, and nothing is converted between two markets. Nothing in the application asks for a
-            // market balance yet, so turning it on moves no money on its own: the writers are wired market by market in a later slice (GCC-15, E-07).
+            // touches the account of the market it names and no other, and nothing is converted between two markets. On its own the key moves no money and
+            // changes no answer: the two lists below name the markets that read and write their own account, and both ship empty.
             // Read docs/gcc/GCC-15-MARKET-ACCOUNTS.md before turning it on.
             'enabled' => filter_var(env('GCC_MARKET_ACCOUNTS', false), FILTER_VALIDATE_BOOLEAN),
 
@@ -887,24 +887,27 @@ return [
             // wallet or their points, and a debit of that market is judged against it, so a customer with money in Riyadh and none in
             // Kuwait City cannot pay with a Kuwaiti wallet. Nothing is listed until the backfill has been rehearsed on a disposable copy
             // of the real database and the owner has approved it (charter section 4): a market whose account was never filled would read
-            // as a customer with nothing. The writes are unchanged -- every movement still goes to the `users` column and is mirrored
-            // into its market's account, and the two legitimately part company once a second market holds money, which is what the
-            // mirror's divergence line is for. Country codes, for example ['KW'].
+            // as a customer with nothing. Every market that is NOT listed answers the `users` column less what the listed ones hold, so
+            // the dinars of a listed Kuwait are never shown or spent in Riyadh. Country codes, for example ['KW'].
             'answers_for' => [],
 
             // The fourth stage (E-01's third criterion, GCC-15 slice 4), and the first one that moves money somewhere new: the markets
             // whose own account is the balance a movement is WRITTEN TO. Empty by default, which is the platform of today -- every
             // movement goes to the one `users` column and is mirrored into its market's account. A market listed here has its credits,
-            // debits, top-ups, refunds and rewards applied to ITS OWN ACCOUNT and the `users` column is left untouched for them, so a
-            // gateway top-up of one selling company credits only that company's wallet and no other market's balance moves by it.
+            // debits, top-ups, refunds and rewards applied to ITS OWN ACCOUNT, and the `users` column goes on recording every movement as
+            // the total of all markets, which is what makes the switch reversible. A top-up of one selling company credits only that
+            // company's wallet, and what another market shows or lets a customer spend does not move by it.
             //
-            // Three rules hold a market out of this list, and the code enforces all three rather than trusting the configuration:
+            // Four rules hold a market out of this list, and the code enforces them rather than trusting the configuration
+            // (App\Services\Wallet\MarketBalanceAuthority):
             //  1. a market must be reading its own account (`answers_for`) BEFORE it writes to it -- otherwise a customer would be shown
             //     a column that the money no longer goes to;
-            //  2. the account has to be open already, because opening one inside the writer's transaction is what deadlocks
-            //     (MarketAccountRepository::open). A movement in a market with no open account is REFUSED and nothing is written
-            //     anywhere, which is a configuration error and is logged as one -- run wallet:backfill-market-accounts first;
-            //  3. the mirror stands down for a market listed here: it would otherwise apply the same movement to the same account a
+            //  2. its accounts must be PROVEN: `wallet:prove-market-accounts <CC> --write` compares them with the market's ledgers and
+            //     records that nothing differs. A market listed without that goes on writing to the one column, and the log says so. The
+            //     proof ends by itself with the first movement of the market that does not reach its account, so a new market is proven
+            //     BEFORE its first sale, and Saudi Arabia after its backfill;
+            //  3. a credit opens the account of a customer who has none there; a debit never does and is refused;
+            //  4. the mirror stands down for a market listed here: it would otherwise apply the same movement to the same account a
             //     second time.
             //
             // Nothing is listed until the backfill has been rehearsed on a disposable copy of the real database, the reconciler reports

@@ -9,6 +9,7 @@ use App\Http\Requests\Request;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\NationalAddress;
 use App\Services\DigitalFileAddressService;
+use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Storefront\StorefrontCatalog;
@@ -219,6 +220,8 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             'wallet_status' => (int)getWebConfig(name: 'wallet_status'),
             'loyalty_point_status' => (int)getWebConfig(name: 'loyalty_point_status'),
             'loyalty_point_exchange_rate' => (int)getWebConfig(name: 'loyalty_point_exchange_rate'),
+            // The same rate as it is divided by. The key above is a whole number, which every installed app reads, and an operator may type 162.5.
+            'loyalty_point_exact_exchange_rate' => WhatAPointIsWorth::pointsPerUnit(),
             'loyalty_point_minimum_point' => (int)getWebConfig(name: 'loyalty_point_minimum_point'),
             // What an order earns, as a percentage of its value (E-02, J-V2). The apps were told the status, the exchange rate and the
             // minimum but never the earn rate, so neither could say what an order is about to earn -- the one loyalty number a customer

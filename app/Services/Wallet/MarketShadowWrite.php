@@ -5,6 +5,7 @@ namespace App\Services\Wallet;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Enums\Wallet\MarketBalanceRefusal;
 use App\Models\User;
+use App\Services\Storefront\StorefrontCountry;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\Log;
 
@@ -27,7 +28,7 @@ use Illuminate\Support\Facades\Log;
  * `users` column moves by, so a mirror that left it out would disagree with the balance by exactly the bonus on every top-up — and the
  * ledger row's own `balance` column does leave it out, which is a separate open point (E-05.4) and not something to copy here.
  *
- * Dormant unless `gcc.storefronts.market_accounts.shadow_writes` is on, which needs the market accounts themselves to be on. While it is
+ * Dormant unless `gcc.storefronts.market_accounts.shadow_writes` is on, which needs the market accounts themselves to be on. While those are
  * off nothing here asks the database anything.
  */
 #[Singleton]
@@ -36,8 +37,10 @@ final class MarketShadowWrite
     /** How far the mirrored account and the one balance may differ before it is written down, in the unit of the balance. */
     private const TOLERANCE = 0.000001;
 
-    public function __construct(private readonly CustomerMarketBalances $balances)
-    {
+    public function __construct(
+        private readonly CustomerMarketBalances $balances,
+        private readonly ProvenMarketAccounts $proofs,
+    ) {
     }
 
     public function isEnabled(): bool
@@ -46,13 +49,14 @@ final class MarketShadowWrite
     }
 
     /**
-     * Mirrors one ledger row into the account of the market it names.
+     * Mirrors one ledger row into the account of the market it names, and takes that market's proof away where the account did not follow:
+     * from that row on it holds less, or more, than its ledger moved ({@see ProvenMarketAccounts}).
      *
      * @param object $row the ledger row as it was saved: its market, its credit, its debit and, on a wallet row, its add-fund bonus
      */
     public function mirror(MarketBalanceKind $kind, object $row): void
     {
-        if (!$this->isEnabled()) {
+        if (!$this->balances->isEnabled()) {
             return;
         }
 
@@ -76,6 +80,12 @@ final class MarketShadowWrite
             return;
         }
 
+        if (!$this->isEnabled()) {
+            $this->endTheProofOf(market: $market, because: 'a movement of it was not written to its account: the mirror is off');
+
+            return;
+        }
+
         $change = $this->balances->moveOpenAccount(kind: $kind, customerId: $customerId, market: $market, delta: $delta);
 
         if (!$change->applied) {
@@ -84,11 +94,19 @@ final class MarketShadowWrite
                 'because' => $change->refusal?->because(),
                 'delta' => $delta,
             ]);
+            $this->endTheProofOf(market: $market, because: 'a movement of it was refused by its account');
 
             return;
         }
 
         $this->compare(kind: $kind, customerId: $customerId, market: $market, held: $change->amount);
+    }
+
+    private function endTheProofOf(string $market, string $because): void
+    {
+        if ($this->proofs->forget($market)) {
+            Log::warning('wallet.market_accounts_no_longer_proven', ['market' => StorefrontCountry::of($market), 'because' => $because]);
+        }
     }
 
     /**

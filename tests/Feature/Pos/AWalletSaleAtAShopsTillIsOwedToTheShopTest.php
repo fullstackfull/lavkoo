@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\FollowsASaleThroughTheSellersAccounts;
 use Tests\Support\ReadsEveryRowOfTheBooks;
+use Tests\Support\Wallet\HoldsMoneyInAMarketsWallet;
 
 /**
  * `gcc.pos.a_wallet_sale_is_owed_to_the_shop`: a sale at each till of a shop paid from its customer's wallet, over the counter and for delivery, in riyals and
@@ -33,6 +34,7 @@ use Tests\Support\ReadsEveryRowOfTheBooks;
 class AWalletSaleAtAShopsTillIsOwedToTheShopTest extends ApiAddressTestCase
 {
     use FollowsASaleThroughTheSellersAccounts;
+    use HoldsMoneyInAMarketsWallet;
     use ReadsEveryRowOfTheBooks;
 
     private const APP = 'soldInTheSellersApp';
@@ -51,7 +53,9 @@ class AWalletSaleAtAShopsTillIsOwedToTheShopTest extends ApiAddressTestCase
             AWalletSaleAtAShopsTill::SETTING => true,
             'gcc.refunds.when_a_cancellation_refunds_the_wallet' => WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,
         ]);
-        $this->customer = $this->makeCustomer(['wallet_balance' => 1000, 'email' => 'till-buyer@example.test', 'phone' => '+966500000001']);
+        // Dinars in Kuwait and riyals beside them, as much of each.
+        $this->customer = $this->makeCustomer(['wallet_balance' => 2000, 'email' => 'till-buyer@example.test', 'phone' => '+966500000001']);
+        $this->theCustomerHoldsInTheWalletOf('KW', customerId: $this->customer->id, amount: 1000);
     }
 
     protected function tearDown(): void
@@ -121,7 +125,7 @@ class AWalletSaleAtAShopsTillIsOwedToTheShopTest extends ApiAddressTestCase
         $this->assertTheRowSays($order, AWalletSaleAtAShopsTill::CLOSED, $paid);
         $this->assertSame([0.0, 0.0], [$this->earned(), $this->held()]);
         // How much is credited is the cancellation's own to say: it cuts the figure at the coin the panel shows.
-        $this->assertEqualsWithDelta(1000.0, (float) DB::table('users')->where('id', $this->customer->id)->value('wallet_balance'), 0.0051);
+        $this->assertEqualsWithDelta(2000.0, (float) DB::table('users')->where('id', $this->customer->id)->value('wallet_balance'), 0.0051);
     }
 
     public function test_a_sale_cancelled_after_it_was_delivered_is_taken_back_from_the_shop(): void
@@ -268,7 +272,10 @@ class AWalletSaleAtAShopsTillIsOwedToTheShopTest extends ApiAddressTestCase
         $this->assertNotSame($old->id, $recorded->id);
     }
 
-    /** As it ships: no row but the ones of before, for every till, step and money. */
+    /**
+     * As it ships: no row but the ones of before, for every till, step and money. The rows were recorded again when dinars came to be paid from the wallet
+     * of Kuwait, and nothing differed but the balance a movement states and the country it names.
+     */
     public function test_as_shipped_every_row_is_the_row_of_before(): void
     {
         config([AWalletSaleAtAShopsTill::SETTING => (require base_path('config/gcc.php'))['pos']['a_wallet_sale_is_owed_to_the_shop']]);

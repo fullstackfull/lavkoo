@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -32,7 +33,7 @@ use Tests\TestCase;
  *  - **a conversion is judged against the points of the market it is made in**, and refused when that market cannot pay it even though
  *    the one column could;
  *  - **a refund is judged against the same points**, through the one rule that says what a refund below zero does;
- *  - **a market with no open account is refused and NOTHING is written**;
+ *  - **the first points of a market open its account, and what an account refuses is written NOWHERE**;
  *  - **the one column stays the total of what the markets hold**, which is what makes the switch reversible.
  *
  * Both writers are driven, because both exist: `App\Utils\CustomerManager::create_loyalty_point_transaction` (the seller API's path) and
@@ -42,6 +43,7 @@ class MarketPointsStayInTheirMarketTest extends TestCase
 {
     use BuildsMarketAccountSchema;
     use RestoresLanguageFiles;
+    use ProvesMarketAccounts;
 
     private const CUSTOMER = 1;
 
@@ -225,13 +227,39 @@ class MarketPointsStayInTheirMarketTest extends TestCase
 
     // ---- the rules that keep a market off the write path --------------------------------------------------------------------
 
-    public function test_a_switched_over_market_with_no_open_account_writes_nothing_at_all(): void
+    public function test_the_first_points_of_a_market_open_its_account(): void
     {
+        $this->marketsWritingToTheirAccount('KW');
+
+        $this->earnOn($this->anOrderSoldIn(1, 'KW', self::CUSTOMER));
+
+        $this->assertSame([self::POINTS_EARNED, self::POINTS_EARNED], [$this->marketLoyaltyPoints(self::CUSTOMER, 'KW'), $this->theRowsBalance()]);
+        $this->assertSame(self::IN_THE_USERS_ROW + self::POINTS_EARNED, $this->theOneColumn());
+    }
+
+    /** Points earned and taken in Riyadh after that never count Kuwait's. */
+    public function test_an_unlisted_market_holds_the_column_less_the_listed_markets_points(): void
+    {
+        $this->marketsWritingToTheirAccount('KW');
+        $this->earnOn($this->anOrderSoldIn(1, 'KW', self::CUSTOMER));
+
+        $this->earnOn($this->anOrderSoldIn(2, 'SA', self::CUSTOMER));
+        $this->assertSame(self::IN_THE_USERS_ROW + self::POINTS_EARNED, $this->theRowsBalance(), "the Saudi points, without Kuwait's");
+
+        $saudi = LedgerOrigin::order(id: 2);
+        $this->assertFalse($this->convert(points: self::IN_THE_USERS_ROW + self::POINTS_EARNED + 1.0, origin: $saudi), 'the column could pay it with Kuwaiti points');
+        $this->assertTrue($this->convert(points: self::IN_THE_USERS_ROW + self::POINTS_EARNED, origin: $saudi));
+        $this->assertSame([self::POINTS_EARNED, self::POINTS_EARNED], [$this->theOneColumn(), $this->marketLoyaltyPoints(self::CUSTOMER, 'KW')]);
+    }
+
+    public function test_what_the_markets_account_refuses_is_written_nowhere(): void
+    {
+        $this->anAccountThatRefusesEveryMovement(MarketBalanceKind::Loyalty, self::CUSTOMER, 'KW');
         $this->marketsWritingToTheirAccount('KW');
 
         $this->assertTrue($this->earnOn($this->anOrderSoldIn(1, 'KW', self::CUSTOMER)) !== null);
 
-        $this->assertNull($this->marketLoyaltyPoints(self::CUSTOMER, 'KW'), 'no account was opened');
+        $this->assertSame(0.0, $this->marketLoyaltyPoints(self::CUSTOMER, 'KW'));
         $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn(), 'and the column was not written to instead');
         $this->assertSame(0, DB::table(MarketBalanceKind::Loyalty->ledgerTable())->count());
     }
@@ -240,6 +268,7 @@ class MarketPointsStayInTheirMarketTest extends TestCase
     {
         $this->theAccountOf('KW', points: self::IN_THE_KUWAITI_ACCOUNT);
         config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => []]);
+        $this->theAccountsAreProvenFor('KW');
 
         $this->earnOn($this->anOrderSoldIn(1, 'KW', self::CUSTOMER));
 
@@ -268,8 +297,9 @@ class MarketPointsStayInTheirMarketTest extends TestCase
         $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT + self::POINTS_EARNED, $this->theRowsBalance());
     }
 
-    public function test_the_admin_and_vendor_writer_refuses_a_market_with_no_open_account(): void
+    public function test_the_admin_and_vendor_writer_writes_nowhere_what_the_account_refuses(): void
     {
+        $this->anAccountThatRefusesEveryMovement(MarketBalanceKind::Loyalty, self::CUSTOMER, 'KW');
         $this->marketsWritingToTheirAccount('KW');
         $order = $this->anOrderSoldIn(1, 'KW', self::CUSTOMER);
 
@@ -399,6 +429,7 @@ class MarketPointsStayInTheirMarketTest extends TestCase
     {
         // Rule 1: a market reads its own account before it writes to it, so the two lists are set together.
         config(['gcc.storefronts.market_accounts.writes_for' => $markets, 'gcc.storefronts.market_accounts.answers_for' => $markets]);
+        $this->theAccountsAreProvenFor(...$markets);
     }
 
     /**

@@ -1,3 +1,5 @@
+@use('App\Services\Storefront\StorefrontChoice')
+
 <form action="{{ route('admin.customer.wallet.add-fund') }}" method="post"
     enctype="multipart/form-data" id="add-fund" class="" novalidate="novalidate">
     @csrf
@@ -28,14 +30,31 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="form-group mb-0">Choose_customer_to_add_fund
+                @if ($creditMarkets !== [])
+                    <div class="form-group mb-20">
+                        <label class="form-label mb-2" for="credit-market">
+                            {{ translate('country_of_the_wallet') }} <span class="text-danger">*</span>
+                        </label>
+                        <select name="market" id="credit-market" class="custom-select" required>
+                            @if (count($creditMarkets) > 1)
+                                <option value="" disabled selected>{{ translate('choose_the_country_whose_wallet_the_fund_goes_into') }}</option>
+                            @endif
+                            @foreach($creditMarkets as $country => $currencyCode)
+                                <option value="{{ $country }}" data-currency="{{ $currencyCode }}">{{ StorefrontChoice::nameOf($country) }} ({{ $currencyCode }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+                <div class="form-group mb-0">
                     <label class="form-label mb-2" for="amount">
                         {{ translate('Amount') }}
-                        ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                        @if ($creditMarkets === [])
+                            ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
+                        @endif
                         <span class="text-danger">*</span>
                     </label>
                     <input type="number" class="form-control" name="amount" id="amount"
-                        step="{{ smallestUnitOfTheDefaultCurrency() }}" placeholder="{{ translate('ex') . ':' . '500' }}" data-required-msg="{{ translate('amount_field_is_required')}}" required>
+                        step="{{ $creditMarkets === [] ? smallestUnitOfTheDefaultCurrency() : 'any' }}" placeholder="{{ translate('ex') . ':' . '500' }}" data-required-msg="{{ translate('amount_field_is_required')}}" required>
                     <small id="amount_error" class="text-danger d--none">
                         {{ translate('Amount_cannot_be_zero_or_negative') }}
                     </small>

@@ -110,7 +110,7 @@ final class TheLoyaltyPageSaysWhyPointsAreBelowZeroTest extends TestCase
 
     /**
      * The sentence is about the figure the page prints, which in a market that has been switched over is that market's own account, and an
-     * account cannot go below zero. The one balance behind every other market says nothing about it.
+     * account cannot go below zero. Every other market prints the one balance less those 9.
      */
     public function test_a_market_that_answers_from_its_own_account_is_judged_by_that_account(): void
     {
@@ -125,7 +125,7 @@ final class TheLoyaltyPageSaysWhyPointsAreBelowZeroTest extends TestCase
 
         $this->assertMatchesRegularExpression('/<h3[^>]*>\s*9\s*<\/h3>/', $inKuwait);
         $this->assertStringNotContainsString(self::NOTICE, $inKuwait);
-        $this->assertMatchesRegularExpression('/<h3[^>]*>\s*-20\s*<\/h3>/', $inSaudiArabia);
+        $this->assertMatchesRegularExpression('/<h3[^>]*>\s*-29\s*<\/h3>/', $inSaudiArabia);
         $this->assertStringContainsString(self::NOTICE, $inSaudiArabia);
     }
 

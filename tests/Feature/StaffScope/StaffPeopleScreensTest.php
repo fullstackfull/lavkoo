@@ -412,11 +412,12 @@ class StaffPeopleScreensTest extends TestCase
 
         $guard = preg_quote('@unless (app(\\App\\Services\\Staff\\StaffCountryScope::class)->restricts())', '/');
         $this->assertMatchesRegularExpression(
-            '/' . $guard . '(?:(?!@endunless).)*\$customer\[.wallet_balance.\](?:(?!@endunless).)*\$customer\[.loyalty_point.\](?:(?!@endunless).)*@endunless/s',
+            '/' . $guard . '(?:(?!@endunless).)*\$walletOfEachMarket\[..\](?:(?!@endunless).)*\$pointsOfEachMarket\[..\](?:(?!@endunless).)*@endunless/s',
             $customer,
         );
-        $this->assertSame(1, substr_count($customer, "\$customer['wallet_balance']"), 'the page prints the balance once, inside the guard');
-        $this->assertSame(1, substr_count($customer, "\$customer['loyalty_point']"), 'and the points once');
+        $this->assertSame(1, substr_count($customer, "\$walletOfEachMarket['']"), 'the page prints the shared balance once, inside the guard');
+        $this->assertSame(1, substr_count($customer, "\$pointsOfEachMarket['']"), 'and the shared points once');
+        $this->assertSame(0, preg_match("/\\\$customer\['(?:wallet_balance|loyalty_point)'\]/", $customer), 'and reads neither past the reader of the balances');
     }
 
     // ---- who is not narrowed ---------------------------------------------------------------------------------------------------------

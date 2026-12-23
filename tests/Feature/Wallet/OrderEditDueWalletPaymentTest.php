@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\KeepsTranslateOffLanguageFiles;
+use Tests\Support\Wallet\HoldsMoneyInAMarketsWallet;
 use Tests\Support\Wallet\OrderDuePayingHost;
 use Tests\Support\Wallet\OrderDueTables;
 use Tests\Support\Wallet\WalletTables;
@@ -20,6 +21,7 @@ use Tests\TestCase;
  */
 class OrderEditDueWalletPaymentTest extends TestCase
 {
+    use HoldsMoneyInAMarketsWallet;
     use KeepsTranslateOffLanguageFiles;
 
     private const CUSTOMER_ID = 1;
@@ -114,6 +116,50 @@ class OrderEditDueWalletPaymentTest extends TestCase
         $this->assertFalse($second['status'], 'the order read before the first payment still says 60 is due');
         $this->assertSame($this->paidState(), OrderDueTables::state(self::ORDER_ID));
         $this->assertSame(140.0, WalletTables::walletBalance(self::CUSTOMER_ID));
+    }
+
+    /** Ten thousand riyals do not pay what is owed in dinars, and neither do dinars that are short of it. */
+    public function test_what_an_order_of_kuwait_still_owes_is_paid_from_the_wallet_of_kuwait_alone(): void
+    {
+        $this->theOrderWasSoldInKuwaitForDinars();
+        WalletTables::seedCustomer(self::CUSTOMER_ID, 10000.0);
+
+        $this->assertFalse($this->pay()['status'], 'Kuwait keeps no wallet yet');
+        $this->theCustomerHoldsInTheWalletOf('KW', customerId: self::CUSTOMER_ID, amount: self::DUE - 0.001);
+        $this->assertFalse($this->pay()['status'], 'a fils short');
+        $this->assertSame($this->unpaidState(), OrderDueTables::state(self::ORDER_ID));
+
+        $this->theCustomerHoldsInTheWalletOf('KW', customerId: self::CUSTOMER_ID, amount: 5.001);
+
+        $this->assertTrue($this->pay()['status']);
+        $this->assertSame($this->paidState(), OrderDueTables::state(self::ORDER_ID));
+        $this->assertSame(5.0, round((float) DB::table('customer_market_wallet_accounts')->where('market', 'KW')->value('balance'), 9));
+        $this->assertSame('KW', WalletTables::ledgerRow()->storefront_country);
+    }
+
+    /** And the dinars of Kuwait do not pay what is owed in Saudi Arabia, though the one column has them in it. */
+    public function test_the_wallet_of_kuwait_does_not_pay_what_an_order_of_another_country_owes(): void
+    {
+        $this->theOrderWasSoldInKuwaitForDinars();
+        DB::table('orders')->update(['storefront_country' => 'SA', 'currency_code' => 'SAR']);
+        WalletTables::seedCustomer(self::CUSTOMER_ID, self::DUE + 30);
+        $this->theCustomerHoldsInTheWalletOf('KW', customerId: self::CUSTOMER_ID, amount: 31);
+
+        $this->assertFalse($this->pay()['status']);
+        $this->assertSame($this->unpaidState(), OrderDueTables::state(self::ORDER_ID));
+    }
+
+    private function theOrderWasSoldInKuwaitForDinars(): void
+    {
+        foreach (['2026_11_26_100000_add_storefront_snapshot_to_orders_table', '2026_12_05_120000_create_customer_market_balance_accounts'] as $migration) {
+            (require database_path("migrations/{$migration}.php"))->up();
+        }
+        $riyal = WalletTables::addCurrency('SAR', 1);
+        WalletTables::addCurrency('KWD', 1);
+        WalletTables::setSetting('system_default_currency', (string) $riyal);
+        WalletTables::setSetting('currency_model', 'single_currency');
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.currency.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
+        DB::table('orders')->where('id', self::ORDER_ID)->update(['storefront_country' => 'KW', 'currency_code' => 'KWD', 'currency_rate' => 1]);
     }
 
     public function test_another_customer_cannot_pay_the_due_from_their_own_wallet(): void

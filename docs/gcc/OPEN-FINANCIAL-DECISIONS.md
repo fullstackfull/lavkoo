@@ -100,7 +100,7 @@ behaviour, so a typo in an environment file cannot move money.
 >
 > Both writers now ask the one class, with the default rule reproducing each path's own formula to the digit — measured, not
 > asserted: `PointsToWalletFormulaCharacterizationTest` still reads the same two figures through the real controllers.
-> `TheLoyaltyDecisionReachesTheRealEndpointsTest` (9 tests) drives both endpoints and shows that option A makes both credit one
+> `TheLoyaltyDecisionReachesTheRealEndpointsTest` (12 tests) drives both endpoints and shows that option A makes both credit one
 > dollar's worth, option B makes both credit one unit in force, and the two agree under either answer — which is the criterion
 > this decision unblocks. So the answer IS now one setting, and the claim can be relied on.
 

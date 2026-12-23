@@ -6830,4 +6830,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'trendyol_storefront_BH' => 'البحرين',
 	'trendyol_storefront_OM' => 'عُمان',
 	'an_account_was_made_for_each_country' => 'أُنشئ حساب لكل دولة',
+	'country_of_the_wallet' => 'بلد المحفظة',
+	'choose_the_country_whose_wallet_the_fund_goes_into' => 'اختر البلد الذي يُضاف المبلغ إلى محفظته',
 ];

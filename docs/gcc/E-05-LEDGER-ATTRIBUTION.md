@@ -4,7 +4,7 @@ Master tracker requirement E-05, criteria 1 (a row names the order, payment or r
 
 ## What is recorded
 
-Seven nullable columns on `wallet_transactions` and six on `loyalty_point_transactions` (a point has no currency), migration `2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php`:
+Seven nullable columns on `wallet_transactions` and six on `loyalty_point_transactions`, migration `2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php`. Since `2027_03_19_100000_let_a_points_row_name_its_currency.php` a points row has the seventh too: the money its points were counted against:
 
 | Column | Meaning |
 |---|---|
@@ -47,7 +47,7 @@ The market is the order's own record (through the refund's order for a refund); 
 ## Open owner decisions
 
 1. Whether customer-made and system-made movements record an actor.
-2. The unit of the ledger amounts against `currency_code` (E04-F02), and whether points should carry a currency. `App\Services\Wallet\WalletRowMoney` is the interim rule for printing, and is what must change when this is settled.
+2. The unit of the ledger amounts against `currency_code` (E04-F02). A points row carries one since 2026-12-23. `App\Services\Wallet\WalletRowMoney` is the interim rule for printing, and is what must change when this is settled.
 3. Whether a point-of-sale debit should name its order (the debit would have to follow the order, or the row be completed after it).
 4. The idempotency key (E-05.3), and whether `source_type` plus `source_id` is it.
 5. Which reports and screens show the columns, and whether a customer may see who credited their wallet.

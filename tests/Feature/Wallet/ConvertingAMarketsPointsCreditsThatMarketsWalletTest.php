@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -35,6 +36,7 @@ class ConvertingAMarketsPointsCreditsThatMarketsWalletTest extends TestCase
 {
     use BuildsMarketAccountSchema;
     use RestoresLanguageFiles;
+    use ProvesMarketAccounts;
 
     private const CUSTOMER = 1;
 
@@ -180,6 +182,7 @@ class ConvertingAMarketsPointsCreditsThatMarketsWalletTest extends TestCase
     private function marketsWritingToTheirAccount(string ...$markets): void
     {
         config(['gcc.storefronts.market_accounts.writes_for' => $markets, 'gcc.storefronts.market_accounts.answers_for' => $markets]);
+        $this->theAccountsAreProvenFor(...$markets);
     }
 
     private function theWalletColumn(): float

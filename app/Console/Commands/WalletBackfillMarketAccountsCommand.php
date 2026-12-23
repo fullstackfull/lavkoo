@@ -39,9 +39,12 @@ use Illuminate\Support\Facades\Schema;
  *     what would have been. The whole run, the check and the filling alike, is on the database `--connection` names
  *     ({@see WorksOnTheDatabaseItNames}).
  *
- * It is safe to run again: a customer who already has an account in the market is left alone, whatever that account holds, so a second run
- * cannot double anybody's money. That is also why it credits rather than sets — the one writer of these accounts is
- * `CustomerMarketBalances`, which locks the account row it writes, and no direct SQL touches the balances here.
+ * It fills the DEFAULT storefront's accounts and no others. The balance a customer had before the countries is that country's, and pouring it
+ * into a second one would give them the same money twice; the others need no filling, because their first credit opens the account.
+ *
+ * What it carries is the balance less what the customer's accounts in the other countries hold, whatever its sign: a customer with nothing
+ * gets an account with nothing in it, and one who owes seven points still owes them. It is safe to run again: a customer who already has an
+ * account in the market is left alone, whatever that account holds, so a second run cannot double anybody's money.
  *
  * The report holds counts and sums only, never a name, an e-mail or a row, like every other inspection command.
  */
@@ -55,7 +58,7 @@ class WalletBackfillMarketAccountsCommand extends Command
 
     protected $signature = 'wallet:backfill-market-accounts
         {--ledger=both : wallet, loyalty or both}
-        {--market= : the market whose accounts are filled (default: the default storefront)}
+        {--market= : the market whose accounts are filled: the default storefront, and no other}
         {--write : open and fill the accounts (without it nothing is written)}
         {--chunk=500 : how many customers are read at a time}
         {--tolerance=0.000001 : passed to the reconciliation: the largest difference that is called float residue}
@@ -86,6 +89,12 @@ class WalletBackfillMarketAccountsCommand extends Command
         $market = $this->market();
         if ($market === null) {
             $this->error(StorefrontCountry::refusalToFileUnder((string) $this->option('market')) ?? '--market must name one of the configured storefronts, and without it the default storefront is used.');
+
+            return self::FAILURE;
+        }
+
+        if ($market !== StorefrontResolver::fromConfig()->defaultCountry()) {
+            $this->error("{$market} is not the default storefront. The balances customers already have belong to that one, and the accounts of any other country are opened by its own first credits.");
 
             return self::FAILURE;
         }
@@ -223,19 +232,14 @@ class WalletBackfillMarketAccountsCommand extends Command
     {
         $counts = ['customers' => 0, 'nothing_to_carry' => 0, 'already_open' => 0, 'filled' => 0, 'amount' => 0.0, 'refused' => 0, 'refusals' => []];
         $column = $kind->legacyColumn();
+        $otherCountries = array_values(array_diff(StorefrontResolver::fromConfig()->countriesServed(), [$market]));
 
         User::query()
             ->select(['id', $column])
             ->orderBy('id')
-            ->chunkById($chunk, function ($customers) use ($balances, $kind, $market, $write, $column, &$counts): void {
+            ->chunkById($chunk, function ($customers) use ($balances, $kind, $market, $write, $column, $otherCountries, &$counts): void {
                 foreach ($customers as $customer) {
                     $counts['customers']++;
-                    $amount = (float) $customer->{$column};
-
-                    if (!($amount > 0)) {
-                        $counts['nothing_to_carry']++;
-                        continue;
-                    }
 
                     // Whatever the account holds, it was opened by something that knows more than this command does: a run that credited it
                     // again would add this balance to one that may already carry it. An account emptied to zero is still an account, which
@@ -245,15 +249,10 @@ class WalletBackfillMarketAccountsCommand extends Command
                         continue;
                     }
 
-                    if (!$write) {
-                        $counts['filled']++;
-                        $counts['amount'] += $amount;
-                        continue;
-                    }
+                    $amount = (float) $customer->{$column} - $balances->heldIn(kind: $kind, customerId: $customer->id, markets: $otherCountries);
+                    $change = $write ? $balances->openWith(kind: $kind, customerId: $customer->id, market: $market, amount: $amount) : null;
 
-                    $change = $balances->credit(kind: $kind, customerId: $customer->id, market: $market, amount: $amount);
-
-                    if (!$change->applied) {
+                    if ($change?->applied === false) {
                         $counts['refused']++;
                         $reason = $change->refusal?->value ?? 'unknown';
                         $counts['refusals'][$reason] = ($counts['refusals'][$reason] ?? 0) + 1;
@@ -261,6 +260,7 @@ class WalletBackfillMarketAccountsCommand extends Command
                     }
 
                     $counts['filled']++;
+                    $counts['nothing_to_carry'] += abs($amount) > 0.0 ? 0 : 1;
                     $counts['amount'] += $amount;
                 }
             });
@@ -280,14 +280,14 @@ class WalletBackfillMarketAccountsCommand extends Command
         $this->newLine();
         $this->line($written ? "Filled the {$market} accounts:" : "Nothing was written. In {$market} this would have been:");
         $this->table(
-            ['ledger', 'customers', 'nothing to carry', 'already open', 'filled', 'amount', 'refused'],
+            ['ledger', 'customers', 'already open', 'filled', 'of them with nothing', 'amount', 'refused'],
             array_map(
                 static fn (string $ledger, array $row): array => [
                     $ledger,
                     $row['customers'],
-                    $row['nothing_to_carry'],
                     $row['already_open'],
                     $row['filled'],
+                    $row['nothing_to_carry'],
                     number_format($row['amount'], 2, '.', ''),
                     $row['refused'] === 0 ? '0' : $row['refused'] . ' (' . json_encode($row['refusals']) . ')',
                 ],

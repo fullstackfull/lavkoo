@@ -115,21 +115,17 @@ const ANSWERED_BY = [
     'd:467' => 'bnpl',
     'd:468' => 'bnpl',
     'd:811' => 'myfatoorah-currencies',
-    'e:28' => 'list-a-market',
-    'e:48' => 'list-a-market',
-    'e:49' => 'list-a-market',
     // `e:375` left on 2026-12-22: financial decision 11 answered it and the row is MET.
     'e:396' => 'arithmetic-defects',
     // 'e:437' was mapped to 'arithmetic-defects' and is REMOVED, 2026-12-21: open financial decision 4 (E-V1) was taken under the
     // owner's delegation, the correction is the shipped default, and the criterion was raised to MET on run 50713690716. A criterion
     // that is MET waits on nobody, so leaving it here would say somebody still owes an answer for a row that is not waiting.
-    'e:438' => 'list-a-market',
+    // `e:28`, `e:48`, `e:49`, `e:438`, `j:426` and `j:427` left on 2026-12-23: a switched-off behaviour is proved by its own test (the rule of
+    // 2026-11-22), and theirs are written and wait for a CI run. Listing a country stays the owner's; no criterion hangs off it.
     // `h:484` and `h:365` left on 2026-12-23: both were settled under the owner's delegation and wait for a CI run.
     'h:189' => 'tax-regime',
     'i:455' => 'legal-versions',
     'i:861' => 'retention',
-    'j:426' => 'e-01',
-    'j:427' => 'd18',
     'k:318' => 'seller-version',
     'k:413' => 'seller-theme-scope',
     'k:467' => 'offline-sale',

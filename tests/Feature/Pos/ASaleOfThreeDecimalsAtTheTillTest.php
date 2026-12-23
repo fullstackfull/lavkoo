@@ -61,6 +61,7 @@ class ASaleOfThreeDecimalsAtTheTillTest extends SellerAppTillTestCase
     {
         $this->putOnTheShelfOf($till, price: 10.234);
         $this->sellTheShelfInTheOwnMoneyOf($country);
+        $this->theCustomerHoldsInTheWalletOf($country, customerId: self::CUSTOMER, amount: 1000);
         config([self::NEEDS_THE_DECIMALS => true]);
 
         $this->assertRefusedAt($till, $this->sellAt($till, price: 10.234, shown: 30.702));
@@ -79,6 +80,53 @@ class ASaleOfThreeDecimalsAtTheTillTest extends SellerAppTillTestCase
         }
 
         $this->assertSame([30.702, 969.298], $this->whatLeftTheWalletAndWhatStayed(), 'of the 1000 the customer had');
+    }
+
+    /**
+     * The customer holds 1000 of which 40 are dinars in Kuwait. A sale of dinars is paid from those: the first leaves 9.298, which the next is short of,
+     * whatever they hold in riyals. And before Kuwait has a wallet of its own nothing is paid there from the platform's money.
+     */
+    #[DataProvider('tills')]
+    public function test_a_sale_of_dinars_is_paid_from_the_wallet_of_kuwait_and_no_other(string $till): void
+    {
+        $this->putOnTheShelfOf($till, price: 10.234);
+        $this->sellTheShelfInTheOwnMoneyOf('KW');
+        $this->setTheShopsSetting('decimal_point_settings', 3);
+        $heldInKuwait = static fn (): float => round((float) DB::table('customer_market_wallet_accounts')->where('market', 'KW')->value('balance'), 9);
+
+        $this->sellAt($till, price: 10.234, shown: 30.702, paidWith: 'wallet');
+        $this->assertSame([0, 0], [DB::table('orders')->count(), DB::table('wallet_transactions')->count()], 'the riyals bought dinars');
+
+        $this->theCustomerHoldsInTheWalletOf('KW', customerId: self::CUSTOMER, amount: 40);
+        $this->sellAt($till, price: 10.234, shown: 30.702, paidWith: 'wallet')->assertOk();
+        $this->assertSame([1, 9.298], [DB::table('orders')->count(), $heldInKuwait()]);
+
+        $this->sellAt($till, price: 10.234, shown: 30.702, paidWith: 'wallet');
+        $this->assertSame([1, 9.298], [DB::table('orders')->count(), $heldInKuwait()], 'the riyals made up the difference');
+    }
+
+    /** The screen stops a cashier before the sale does, so the figure it compares is the wallet of the country the goods are sold in. */
+    #[DataProvider('panels')]
+    public function test_the_screen_of_a_till_has_the_wallet_of_the_goods_country(string $till): void
+    {
+        $this->putOnTheShelfOf($till, price: 10.234);
+        $this->sellTheShelfInTheOwnMoneyOf('KW');
+        $this->setTheShopsSetting('decimal_point_settings', 3);
+
+        $this->assertSame([null, false], $this->theWalletOnTheScreenOf($till), 'Kuwait keeps no wallet, so the screen offers none');
+
+        $this->theCustomerHoldsInTheWalletOf('KW', customerId: self::CUSTOMER, amount: 40.125);
+        $this->assertSame([40.125, true], $this->theWalletOnTheScreenOf($till));
+    }
+
+    /** @return array{float|null, bool} what the script compares the sale with, and whether paying from the wallet is offered */
+    private function theWalletOnTheScreenOf(string $till): array
+    {
+        $this->givenCartAtTill($till, [self::PRODUCT => ['quantity' => 1, 'price' => 10.234]], customerId: self::CUSTOMER);
+        $screen = $this->actingAtTill($till)->post(($till === self::ADMIN_TILL ? '/admin' : '/vendor') . '/pos/change-customer', ['user_id' => self::CUSTOMER])->assertOk()->json('cart_view');
+        preg_match('/customer-wallet-balance"\s+value="([^"]*)"/', $screen, $held);
+
+        return [isset($held[1]) ? (float) $held[1] : null, str_contains($screen, 'value="wallet"')];
     }
 
     /** The cashier types it in the money on the screen, which is the storefront's. */
@@ -117,6 +165,7 @@ class ASaleOfThreeDecimalsAtTheTillTest extends SellerAppTillTestCase
     {
         $this->putOnTheShelfOf($till, price: 10.232);
         $this->sellTheShelfInTheOwnMoneyOf($country);
+        $this->theCustomerHoldsInTheWalletOf($country, customerId: self::CUSTOMER, amount: 1000);
         $this->setTheShopsSetting('decimal_point_settings', 3);
         $this->taxTheShelf(type: 'order_wise', rates: ['VAT' => 12.5]);
         if ($ownRate !== null) {

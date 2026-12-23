@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\CustomerApi;
 
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsApiConfigWorld;
@@ -39,6 +40,8 @@ class ConfigAnswerShapeTest extends ApiAddressTestCase
         $this->buildApiConfigWorld();
         $this->switchAGatewayOn();
         $this->theThreeWaysToPayTheAnswerReports();
+        DB::table('business_settings')->updateOrInsert(['type' => 'loyalty_point_exchange_rate'], ['value' => '100']);
+        clearWebConfigCacheKeys();
     }
 
     /** @return array<string, array{0: string, 1: string, 2: string, 3: bool}> */

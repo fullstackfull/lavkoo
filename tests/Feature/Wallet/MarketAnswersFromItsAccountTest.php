@@ -47,6 +47,9 @@ class MarketAnswersFromItsAccountTest extends TestCase
     /** What the one `users` row holds, which is the Saudi money of a platform that has never had a second market. */
     private const IN_THE_USERS_ROW = 250.5;
 
+    /** The row less the 12.345 dinars Kuwait holds in most of these tests. */
+    private const WITHOUT_KUWAITS = 238.155;
+
     private const POINTS_IN_THE_USERS_ROW = 80;
 
     private MarketBalanceReader $reader;
@@ -126,7 +129,11 @@ class MarketAnswersFromItsAccountTest extends TestCase
 
     // ---- one market at a time ------------------------------------------------------------------------------------------------
 
-    public function test_a_listed_market_answers_its_own_account_while_every_other_market_still_answers_the_row(): void
+    /**
+     * The row takes every movement, Kuwait's among them, so every other market is answered the row LESS what Kuwait holds: a customer is
+     * never shown, and can never spend, dinars in Riyadh.
+     */
+    public function test_a_listed_market_answers_its_own_account_and_every_other_market_the_rest_of_the_row(): void
     {
         $this->theAccountOf('KW', wallet: 12.345, points: 7);
         $this->marketsAnsweringFromTheirAccount('KW');
@@ -134,8 +141,19 @@ class MarketAnswersFromItsAccountTest extends TestCase
         $this->assertSame(12.345, (float) $this->servedBy('KW', fn (): float|int => $this->reader->wallet($this->customer())));
         $this->assertSame(7, $this->servedBy('KW', fn (): float|int => $this->reader->points($this->customer())), 'a switched-over market answers whole points');
 
-        $this->assertSame(self::IN_THE_USERS_ROW, (float) $this->servedBy('SA', fn (): float|int => $this->reader->wallet($this->customer())));
-        $this->assertSame((float) self::POINTS_IN_THE_USERS_ROW, (float) $this->servedBy('AE', fn (): float|int => $this->reader->points($this->customer())));
+        $this->assertSame(self::WITHOUT_KUWAITS, $this->servedBy('SA', fn (): float|int => $this->reader->wallet($this->customer())));
+        $this->assertSame(self::POINTS_IN_THE_USERS_ROW - 7, $this->servedBy('AE', fn (): float|int => $this->reader->points($this->customer())));
+    }
+
+    /** With both listed, the row less both is what is left for the others: nothing, where the two hold all of it. */
+    public function test_every_listed_market_is_taken_off_the_row(): void
+    {
+        $this->theAccountOf('KW', wallet: 12.345);
+        $this->theAccountOf('SA', wallet: self::WITHOUT_KUWAITS);
+        $this->marketsAnsweringFromTheirAccount('KW', 'SA');
+
+        $this->assertSame(0.0, (float) $this->servedBy('AE', fn (): float|int => $this->reader->wallet($this->customer())));
+        $this->assertSame(['' => 0.0, 'KW' => 12.345, 'SA' => self::WITHOUT_KUWAITS], $this->reader->ofEachMarket(MarketBalanceKind::Wallet, $this->customer()));
     }
 
     /** A market switched over before its accounts were filled reads as a customer with nothing, which is why the list waits for the backfill. */
@@ -180,14 +198,15 @@ class MarketAnswersFromItsAccountTest extends TestCase
 
     // ---- a reader serving no market ------------------------------------------------------------------------------------------
 
-    public function test_a_reader_that_is_serving_no_market_reads_the_one_balance(): void
+    public function test_a_reader_that_is_serving_no_market_reads_what_no_listed_market_holds(): void
     {
         $this->theAccountOf('KW', wallet: 12.345);
         $this->marketsAnsweringFromTheirAccount('KW');
 
         $this->assertFalse($this->reader->answersFromItsAccount(), 'nothing is being served in a console command, a queue or a panel');
-        $this->assertSame(self::IN_THE_USERS_ROW, (float) $this->reader->wallet($this->customer()));
-        $this->assertSame((float) self::POINTS_IN_THE_USERS_ROW, (float) $this->reader->points($this->customer()));
+        $this->assertSame(self::WITHOUT_KUWAITS, $this->reader->wallet($this->customer()));
+        $this->assertSame(self::POINTS_IN_THE_USERS_ROW, (int) $this->reader->points($this->customer()), 'Kuwait holds no points');
+        $this->assertSame(['' => self::WITHOUT_KUWAITS, 'KW' => 12.345], $this->reader->ofEachMarket(MarketBalanceKind::Wallet, $this->customer()), 'or it asks for each');
     }
 
     /**
@@ -206,7 +225,7 @@ class MarketAnswersFromItsAccountTest extends TestCase
         $inSaudiArabia = $this->servedBy('SA', fn (): array => PosCustomerResource::make($this->customer())->resolve());
 
         $this->assertSame(12.345, (float) $inKuwait['wallet_balance']);
-        $this->assertSame(self::IN_THE_USERS_ROW, (float) $inSaudiArabia['wallet_balance']);
+        $this->assertSame(self::WITHOUT_KUWAITS, (float) $inSaudiArabia['wallet_balance']);
         $this->assertSame(
             ['id', 'f_name', 'l_name', 'phone', 'image', 'email', 'wallet_balance'],
             array_keys($inKuwait),
@@ -241,9 +260,9 @@ class MarketAnswersFromItsAccountTest extends TestCase
         $this->assertSame(12.345, $this->servedBy('KW', fn (): float|int|null => $this->reader->wallet($asTheGuardHandsItOver)));
         $this->assertSame(9, $this->servedBy('KW', fn (): float|int|null => $this->reader->points($asTheGuardHandsItOver)));
         $this->assertSame(
-            self::IN_THE_USERS_ROW,
+            self::WITHOUT_KUWAITS,
             $this->servedBy('SA', fn (): float|int|null => $this->reader->wallet($asTheGuardHandsItOver)),
-            'and the one column for a market that has not been switched over, whichever model it was read from',
+            'and the rest of the one column for a market that has not been switched over, whichever model it was read from',
         );
     }
 
@@ -290,13 +309,13 @@ class MarketAnswersFromItsAccountTest extends TestCase
         $this->assertSame(['KW'], $this->statementUnder('KW'), 'a market reading its own account is shown its own movements');
     }
 
-    /** A market that has not been switched over is shown every movement, which is the statement every customer sees today. */
-    public function test_a_statement_under_a_market_that_reads_the_one_balance_shows_every_row(): void
+    /** A statement is read against the balance above it, so a market whose balance leaves Kuwait's money out leaves its movements out too. */
+    public function test_a_statement_under_a_market_that_is_not_listed_leaves_the_listed_markets_rows_out(): void
     {
         $this->threeKindsOfMovement();
         $this->marketsAnsweringFromTheirAccount('KW');
 
-        $this->assertSame(['KW', 'SA', ''], $this->statementUnder('SA'), 'including the rows written before any market existed');
+        $this->assertSame(['SA', ''], $this->statementUnder('SA'), 'and it keeps the rows written before any market existed');
     }
 
     public function test_with_no_market_listed_every_statement_shows_every_row(): void

@@ -6,3 +6,4 @@ use Tests\Support\Concurrency\MarketAccountOperations;
 use Tests\Support\Concurrency\Operations;
 
 Operations::register('market_accounts.credit', [MarketAccountOperations::class, 'credit']);
+Operations::register('market_accounts.write_of_an_order', [MarketAccountOperations::class, 'writeOfAnOrder']);

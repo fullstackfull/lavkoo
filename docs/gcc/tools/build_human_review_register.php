@@ -69,26 +69,8 @@ const AWAITING = 'بانتظار مراجعة بشرية';
  *             gated -- which is itself the finding, because an unread Arabic line is live in sa and ae today.
  */
 const PROPOSALS = [
-    'Each row carries storefront, legal entity and currency (PR 1' => [
-        'reviewer' => 'accounting or finance, for the books these columns are the books of',
-        'packet' => 'R6 (legal and finance: the GCC money and the selling companies)',
-        'proposal' => <<<'TEXT'
-            The columns are built and the writers fill them; the row's own words are that "the finance review of the ledger columns
-            still gates the merge". So the question is not whether it works but whether the column set is what the books need:
-            storefront_code, legal_entity, currency_code, reference_type, reference_id, actor_type, actor_id and a unique
-            idempotency_key, on both ledgers, filled from the order's own record, from the storefront the payment was started in for
-            a gateway top-up, or from the request.
-            Two specific questions, because they are the two places this track made a choice a reviewer may not make the same way:
-            (1) a LOYALTY row carries storefront and selling company and NO currency, on the reading that points are not money --
-            is that right for the books, or must a loyalty row carry the currency it was earned against?
-            (2) with every switch off, a Saudi row keeps the market columns EMPTY (the golden row) rather than being backfilled with
-            Saudi -- is an empty column the right record of "the only market there was", or does it read as a gap in an audit?
-            TEXT,
-        'disabled' => <<<'TEXT'
-            `GCC_LEDGER_ATTRIBUTION` ships OFF, so no row carries any of it in a live install. The criterion stays CODED and the
-            merge of the attribution work waits on this reading, by the row's own statement.
-            TEXT,
-    ],
+    // The ledger row that carries its storefront, company and currency left this class on 2026-12-23: it is built and tested, and waits for a CI run.
+    // The accountant's two questions about it are in packet R6.
     'The markets each channel serves are data verified against ve' => [
         'reviewer' => 'NOT law, accounting or translation -- a person with a browser, reading each vendor\'s own public page',
         'packet' => 'NONE',

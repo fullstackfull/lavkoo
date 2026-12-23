@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Services\Wallet\MarketsOfAHandMadeCredit;
 use App\Traits\ResponseHandler;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 
 /**
  * Class Bonus
@@ -39,10 +41,12 @@ class AddFundRequest extends FormRequest
 
     public function rules(): array
     {
+        $markets = app(MarketsOfAHandMadeCredit::class);
+
         return [
             'customer_id' => 'required|exists:users,id',
             'amount' => 'required|numeric|min:.01|max:10000000',
-        ];
+        ] + ($markets->mustBeNamed() ? ['market' => ['required', Rule::in(array_keys($markets->offeredTo(admin: auth('admin')->user())))]] : []);
     }
 
     public function messages(): array
@@ -52,6 +56,7 @@ class AddFundRequest extends FormRequest
             'amount.numeric' => translate('The_amount_must_be_a_numeric_value'),
             'amount.min' => translate('The_amount_must_be_at_least_0.01'),
             'amount.max' => translate('The_amount_cannot_exceed_10000000'),
+            'market.*' => translate('choose_the_country_whose_wallet_the_fund_goes_into'),
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Services\Storefront;
 
 use App\Models\Currency;
+use App\Services\Wallet\MarketBalanceAuthority;
 use Closure;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\Schema;
@@ -46,8 +47,9 @@ final class StorefrontCurrency
     public const TOP_UP_LIMITS = ['minimum_add_fund_amount', 'maximum_add_fund_amount'];
 
     /**
-     * The settings that open the wallet. A customer has one balance, kept in the platform's money, until the balances are per market (GCC-15), so nothing may be
-     * paid from it or put into it in the currency of a storefront that trades in its own: both answer closed there.
+     * The settings that open the wallet. While a country keeps no balance of its own (GCC-15), the one balance a customer has is in the platform's money, so nothing
+     * may be paid from it or put into it in the currency of a storefront that trades in its own: both answer closed there. Once it keeps its own
+     * ({@see \App\Services\Wallet\MarketBalanceAuthority}) they answer what the platform's own settings say.
      */
     public const CLOSED_SETTINGS = ['wallet_status', 'add_funds_to_wallet'];
 
@@ -152,8 +154,15 @@ final class StorefrontCurrency
             'minimum_order_amount', 'free_delivery_over_amount' => $this->amountOf(owner: $served['storefront'], setting: $setting, currencyCode: $currency->code),
             'minimum_add_fund_amount', 'maximum_add_fund_amount' => $this->amountOf(owner: $served['country'], setting: $setting, currencyCode: $currency->code),
             'loyalty_point_item_purchase_point', 'loyalty_point_exchange_rate', 'loyalty_point_minimum_point' => $this->loyaltySettingOf(country: $served['country'], setting: $setting, currencyCode: $currency->code),
+            'wallet_status', 'add_funds_to_wallet' => app(MarketBalanceAuthority::class)->appliesTo($served['country']) ? null : self::NEUTRAL_AMOUNT,
             default => self::NEUTRAL_AMOUNT,
         };
+    }
+
+    /** Whether the storefront being served has a wallet to pay from: every one without a currency of its own, and those whose country keeps its own balances. */
+    public function hasAWallet(): bool
+    {
+        return $this->override(setting: self::CLOSED_SETTINGS[0]) === null;
     }
 
     /**

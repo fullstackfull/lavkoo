@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Wallet;
 
+use App\Http\Controllers\RestAPI\v1\UserWalletController as ApiUserWalletController;
+use App\Http\Controllers\Web\UserWalletController;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\User;
 use App\Services\Customer\CustomerWalletWriter;
@@ -10,13 +12,16 @@ use App\Services\Storefront\PaymentStorefront;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Wallet\CustomerMarketBalances;
 use App\Services\Wallet\MarketBalanceAuthority;
+use App\Services\Wallet\ProvenMarketAccounts;
 use App\Utils\CustomerManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -37,8 +42,8 @@ use Tests\TestCase;
  *  - **the mirror stands down** for such a market, so the movement is applied exactly once and not twice;
  *  - **a market may not write to an account it does not read from** -- the ordering rule that stops a customer being shown a column the
  *    money no longer goes to;
- *  - **a market with no open account is refused and NOTHING is written**: not the account, not the column, not the ledger. An account is
- *    opened by the backfill, never from inside a writer's transaction, which is where this platform's one documented deadlock lives.
+ *  - **a market is listed only once its accounts are proven**: until then its movements stay on the one column and the log says why;
+ *  - **a first credit opens the account, and what an account refuses is written NOWHERE**: not the account, not the column, not the ledger.
  *
  * Both ways into the ledger are driven, because both still exist: `App\Services\Customer\CustomerWalletWriter`, which the gateway top-up
  * and most other callers use directly, and `App\Utils\CustomerManager::create_wallet_transaction`, which the checkout's debit and the
@@ -48,6 +53,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
 {
     use BuildsMarketAccountSchema;
     use RestoresLanguageFiles;
+    use ProvesMarketAccounts;
 
     private const CUSTOMER = 1;
 
@@ -143,21 +149,47 @@ class MarketWritesToItsOwnAccountTest extends TestCase
     /** The bonus the platform gives with a top-up is part of what the balance moves by, so it has to be part of what the account moves by. */
     public function test_the_add_fund_bonus_is_part_of_what_the_markets_account_takes(): void
     {
+        // Saudi Arabia sells in the platform's money, which is what a bonus is written in.
+        $this->theAccountOf('SA', wallet: self::IN_THE_USERS_ROW);
+        $this->aFlatTopUpBonusOf(self::A_BONUS);
+        $this->marketsWritingToTheirAccount('SA');
+
+        $this->paysIntoTheirWalletIn('SA');
+
+        $row = DB::table(MarketBalanceKind::Wallet->ledgerTable())->latest('id')->first();
+        $this->assertSame(self::A_BONUS, (float) $row->admin_bonus, 'the bonus was given');
+        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP + self::A_BONUS, $this->marketWalletBalance(self::CUSTOMER, 'SA'));
+        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP + self::A_BONUS, $this->theOneColumn(), 'the column records the bonus too, as it does today');
+    }
+
+    /** A bonus names no country and its amount is in the platform's money: two riyals are not two dinars, so none is given and none is promised. */
+    public function test_a_market_with_money_of_its_own_gives_no_bonus_and_promises_none(): void
+    {
         $this->theAccountOf('KW', wallet: self::IN_THE_KUWAITI_ACCOUNT);
         $this->aFlatTopUpBonusOf(self::A_BONUS);
         $this->marketsWritingToTheirAccount('KW');
 
-        $this->servedBy('KW', fn (): mixed => CustomerWalletWriter::record(
+        $this->paysIntoTheirWalletIn('KW');
+
+        $this->assertSame(0.0, (float) DB::table(MarketBalanceKind::Wallet->ledgerTable())->latest('id')->value('admin_bonus'));
+        $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
+
+        $promised = static fn (): array => [
+            count(app(ApiUserWalletController::class)->bonus_list(request())->getData(assoc: true)['bonus_list']),
+            count(app(UserWalletController::class)->getAddFundBonusList()),
+        ];
+        $this->assertSame([0, 0], $this->servedBy('KW', $promised));
+        $this->assertSame([1, 1], $this->servedBy('SA', $promised), 'the bonus is there for whoever sells in its money');
+    }
+
+    private function paysIntoTheirWalletIn(string $market): void
+    {
+        $this->servedBy($market, fn (): mixed => CustomerWalletWriter::record(
             customerId: self::CUSTOMER,
             amount: self::A_TOP_UP,
             transactionType: 'add_fund',
             reference: 'add_funds_to_wallet',
         ));
-
-        $row = DB::table(MarketBalanceKind::Wallet->ledgerTable())->latest('id')->first();
-        $this->assertSame(self::A_BONUS, (float) $row->admin_bonus, 'the bonus was given');
-        $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP + self::A_BONUS, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
-        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP + self::A_BONUS, $this->theOneColumn(), 'the column records the bonus too, as it does today');
     }
 
     /** The mirror follows the one column. Where that column is no longer the balance there is nothing to mirror, and mirroring would add the movement twice. */
@@ -339,6 +371,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
             'gcc.storefronts.market_accounts.writes_for' => ['KW'],
             'gcc.storefronts.market_accounts.answers_for' => [],
         ]);
+        $this->theAccountsAreProvenFor('KW');
 
         $this->topUpIn('KW', self::A_TOP_UP);
 
@@ -347,15 +380,89 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT, $this->marketWalletBalance(self::CUSTOMER, 'KW'), 'the mirror is off in this test, so nothing touched the account');
     }
 
-    /** An account is opened by the backfill. A writer may not open one -- that is the deadlock -- so there is nowhere to put the money. */
-    public function test_a_switched_over_market_with_no_open_account_writes_nothing_at_all(): void
+    /** A customer who first tops up in Kuwait after it was listed: their account is opened by that credit and holds it, no more and no less. */
+    public function test_the_first_credit_of_a_market_opens_its_account(): void
     {
+        $this->marketsWritingToTheirAccount('KW');
+
+        $row = $this->topUpIn('KW', self::A_TOP_UP);
+
+        $this->assertSame([self::A_TOP_UP, self::A_TOP_UP], [$this->marketWalletBalance(self::CUSTOMER, 'KW'), (float) $row->balance]);
+        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP, $this->theOneColumn());
+        $this->assertNull($this->marketWalletBalance(self::CUSTOMER, 'SA'), 'and no other market was given one');
+    }
+
+    public function test_a_debit_never_opens_an_account(): void
+    {
+        $this->marketsWritingToTheirAccount('KW');
+
+        $this->assertFalse($this->servedBy('KW', fn (): mixed => CustomerWalletWriter::record(customerId: self::CUSTOMER, amount: 5.0, transactionType: 'order_place')));
+        $this->assertNull($this->marketWalletBalance(self::CUSTOMER, 'KW'));
+        $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn());
+    }
+
+    /** Riyadh's money is what the column holds less Kuwait's, on the row as well as in the question a debit is judged by. */
+    public function test_a_movement_of_an_unlisted_market_never_counts_the_listed_markets_money(): void
+    {
+        $this->marketsWritingToTheirAccount('KW');
+        $this->topUpIn('KW', self::A_TOP_UP);
+
+        $spendAllAndMore = fn (): mixed => CustomerWalletWriter::record(customerId: self::CUSTOMER, amount: self::IN_THE_USERS_ROW + 1.0, transactionType: 'order_place');
+        $this->assertFalse($this->servedBy('SA', $spendAllAndMore), 'the column holds enough, and a part of it is dinars');
+
+        $row = $this->servedBy('SA', fn (): mixed => CustomerWalletWriter::record(customerId: self::CUSTOMER, amount: self::IN_THE_USERS_ROW, transactionType: 'order_place'));
+
+        $this->assertSame(0.0, (float) $row->balance, 'all the riyals there were');
+        $this->assertSame([self::A_TOP_UP, self::A_TOP_UP], [$this->theOneColumn(), $this->marketWalletBalance(self::CUSTOMER, 'KW')], 'and the dinars are where they were');
+    }
+
+    /** Listed by a mistake or a shortcut: the movement is written as before the listing, and the log names the command that is missing. */
+    public function test_a_market_listed_without_its_proof_writes_to_the_one_balance_and_says_so(): void
+    {
+        $this->theAccountOf('KW', wallet: self::IN_THE_KUWAITI_ACCOUNT);
+        $this->marketsWritingToTheirAccount('KW');
+        app(ProvenMarketAccounts::class)->forget('KW');
+        Log::spy();
+
+        $this->topUpIn('KW', self::A_TOP_UP);
+
+        $this->assertSame([], app(MarketBalanceAuthority::class)->marketsWritingToTheirAccount());
+        $this->assertSame([self::IN_THE_USERS_ROW + self::A_TOP_UP, self::IN_THE_KUWAITI_ACCOUNT], [$this->theOneColumn(), $this->marketWalletBalance(self::CUSTOMER, 'KW')]);
+        Log::shouldHaveReceived('error')->withArgs(static fn (string $line, array $facts): bool => $line === 'wallet.market_listed_without_proof' && $facts['market'] === 'KW')->once();
+    }
+
+    /** The account did not follow a movement of its market, so what was proven of it is no longer so. */
+    public function test_a_movement_that_does_not_reach_the_account_ends_the_proof(): void
+    {
+        $this->theAccountsAreProvenFor('KW', 'SA');
+
+        $this->topUpIn('KW', self::A_TOP_UP);
+
+        $proofs = app(ProvenMarketAccounts::class);
+        $this->assertSame([false, true], [$proofs->holds('KW'), $proofs->holds('SA')], 'only that market, and only because its own movement missed its account');
+    }
+
+    /** With the mirror on, a proven market's new customer is given an account by their first credit, so the proof goes on standing. */
+    public function test_a_mirrored_first_credit_of_a_proven_market_keeps_the_proof(): void
+    {
+        config(['gcc.storefronts.market_accounts.shadow_writes' => true]);
+        $this->theAccountsAreProvenFor('KW');
+
+        $this->topUpIn('KW', self::A_TOP_UP);
+
+        $this->assertSame(self::A_TOP_UP, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
+        $this->assertTrue(app(ProvenMarketAccounts::class)->holds('KW'));
+    }
+
+    public function test_what_the_markets_account_refuses_is_written_nowhere(): void
+    {
+        $this->anAccountThatRefusesEveryMovement(MarketBalanceKind::Wallet, self::CUSTOMER, 'KW');
         $this->marketsWritingToTheirAccount('KW');
 
         $answer = $this->topUpIn('KW', self::A_TOP_UP);
 
         $this->assertFalse($answer, 'the writer refuses it the way it refuses a wallet that is switched off');
-        $this->assertNull($this->marketWalletBalance(self::CUSTOMER, 'KW'), 'no account was opened');
+        $this->assertSame(0.0, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
         $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn(), 'and the column was not written to instead');
         $this->assertSame(0, DB::table(MarketBalanceKind::Wallet->ledgerTable())->count(), 'and no ledger row claims a movement that did not happen');
     }
@@ -379,8 +486,9 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP, $this->theOneColumn());
     }
 
-    public function test_the_older_entry_point_refuses_a_market_with_no_open_account(): void
+    public function test_the_older_entry_point_writes_nowhere_what_the_account_refuses(): void
     {
+        $this->anAccountThatRefusesEveryMovement(MarketBalanceKind::Wallet, self::CUSTOMER, 'KW');
         $this->marketsWritingToTheirAccount('KW');
 
         $answer = $this->servedBy('KW', fn (): mixed => CustomerManager::create_wallet_transaction(
@@ -473,6 +581,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
             // Rule 1: a market reads its own account before it writes to it, so the two lists are set together.
             'gcc.storefronts.market_accounts.answers_for' => $markets,
         ]);
+        $this->theAccountsAreProvenFor(...$markets);
     }
 
     /**

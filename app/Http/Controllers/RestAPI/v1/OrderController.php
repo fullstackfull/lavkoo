@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\RestAPI\v1;
 
 use App\Services\Identity\GuestIdentifier;
+use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
@@ -580,7 +582,7 @@ class OrderController extends Controller
         }
 
         $walletDebit = WalletOrderDebit::forOrderAmount($paymentAmount);
-        if (!$walletDebit->isCoveredBy($user->wallet_balance)) {
+        if (!$walletDebit->isCoveredBy(app(MarketBalanceReader::class)->wallet(customer: $user))) {
             return $this->insufficientWalletBalance();
         } else {
             $physical_product = false;
@@ -660,7 +662,7 @@ class OrderController extends Controller
         $loyaltyPointStatus = getWebConfig(name: 'loyalty_point_status');
         if ($loyaltyPointStatus == 1) {
             $loyaltyPoint = CustomerManager::countLoyaltyPointForAmount($request->order_details_id);
-            if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user->loyalty_point, wanted: (float) $loyaltyPoint)) {
+            if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $order_details->order_id), wanted: (float) $loyaltyPoint)) {
                 return response()->json(['message' => translate('you_have_not_sufficient_loyalty_point_to_refund_this_order')], 202);
             }
         }
@@ -718,7 +720,7 @@ class OrderController extends Controller
             ->first();
 
         $pointsOfTheLine = app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsReward);
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user->loyalty_point, wanted: $pointsOfTheLine)) {
+        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $orderDetails->order_id), wanted: $pointsOfTheLine)) {
             return response()->json(
                 translate('you have not sufficient loyalty point to refund this order!!'),
                 200

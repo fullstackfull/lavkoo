@@ -15,8 +15,8 @@ use Tests\TestCase;
 
 /**
  * E-05 on the loyalty ledger, through each of the two places that write it (CustomerManager and LoyaltyPointTransactionRepository): a row names the order or the refund
- * behind it, the staff member who made a manual reversal, and the storefront and selling company of its market. A point has no currency, so the ledger has no currency
- * column. The balance, the amounts and the `reference` (the order id, the wallet row of a conversion) are exactly what they were.
+ * behind it, the staff member who made a manual reversal, and the storefront, currency and selling company of its market. A point has no currency of its own: the
+ * one a row names is the money its points were earned on and are turned back into. The balance, the amounts and the `reference` (the order id, the wallet row of a conversion) are exactly what they were.
  */
 class LoyaltyLedgerAttributionTest extends TestCase
 {
@@ -69,7 +69,7 @@ class LoyaltyLedgerAttributionTest extends TestCase
 
         $this->writeLoyaltyRow(writer: $writer, customerId: 1, reference: '5', amount: 100.0, type: 'order_place', origin: LedgerOrigin::order(id: 5));
 
-        $this->assertRow(['source_type' => 'order', 'source_id' => '5', 'storefront_country' => 'KW', 'legal_entity_id' => 3, 'actor_type' => null, 'actor_id' => null] + $this->theSaudiEarning());
+        $this->assertRow(['source_type' => 'order', 'source_id' => '5', 'storefront_country' => 'KW', 'currency_code' => 'KWD', 'legal_entity_id' => 3, 'actor_type' => null, 'actor_id' => null] + $this->theSaudiEarning());
         $this->assertSame(1010.0, $this->pointsOf(customerId: 1));
     }
 
@@ -83,7 +83,7 @@ class LoyaltyLedgerAttributionTest extends TestCase
         $this->writeLoyaltyRow(writer: $writer, customerId: 1, reference: '5', amount: 10.0, type: 'refund_order', origin: LedgerOrigin::refund(id: 3, by: LedgerActor::Seller));
 
         $this->assertRow([
-            'source_type' => 'refund', 'source_id' => '3', 'actor_type' => 'seller', 'actor_id' => 9, 'storefront_country' => 'QA', 'legal_entity_id' => 4,
+            'source_type' => 'refund', 'source_id' => '3', 'actor_type' => 'seller', 'actor_id' => 9, 'storefront_country' => 'QA', 'currency_code' => 'QAR', 'legal_entity_id' => 4,
             'credit' => 0.0, 'debit' => 10.0, 'balance' => 990.0, 'transaction_type' => 'refund_order',
         ] + $this->theSaudiEarning());
     }
@@ -102,7 +102,7 @@ class LoyaltyLedgerAttributionTest extends TestCase
     }
 
     #[DataProvider('loyaltyWriterCases')]
-    public function test_points_turned_into_wallet_money_take_the_storefront_and_company_of_the_request(string $writer): void
+    public function test_points_turned_into_wallet_money_take_the_storefront_currency_and_company_of_the_request(string $writer): void
     {
         $entity = $this->registerEntity(country: 'KW');
         $this->switchMarketsOn(currency: true, entities: true);
@@ -111,10 +111,9 @@ class LoyaltyLedgerAttributionTest extends TestCase
         $this->servedFrom(country: 'KW', callback: fn () => $this->writeLoyaltyRow(writer: $writer, customerId: 1, reference: '8c1f0a52-0000-4000-8000-000000000001', amount: 100.0, type: 'point_to_wallet'));
 
         $row = $this->newestLedgerRow(table: 'loyalty_point_transactions');
-        $this->assertSame(['KW', $entity->id], [$row['storefront_country'], $row['legal_entity_id']]);
+        $this->assertSame(['KW', 'KWD', $entity->id], [$row['storefront_country'], $row['currency_code'], $row['legal_entity_id']]);
         $this->assertSame([null, null, null, null], [$row['source_type'], $row['source_id'], $row['actor_type'], $row['actor_id']]);
         $this->assertSame('8c1f0a52-0000-4000-8000-000000000001', $row['reference'], 'the reference of a conversion is still the wallet row it made');
-        $this->assertArrayNotHasKey('currency_code', $row, 'a point has no currency');
     }
 
     #[DataProvider('loyaltyWriterCases')]
@@ -122,7 +121,7 @@ class LoyaltyLedgerAttributionTest extends TestCase
     {
         $this->writeLoyaltyRow(writer: $writer, customerId: 1, reference: '5', amount: 100.0, type: 'order_place');
 
-        $this->assertRow($this->emptyAttribution(table: 'loyalty_point_transactions') + $this->theSaudiEarning());
+        $this->assertRow($this->emptyAttribution() + $this->theSaudiEarning());
         $this->assertSame(1010.0, $this->pointsOf(customerId: 1));
         $this->assertSame(1, DB::table('loyalty_point_transactions')->count());
     }

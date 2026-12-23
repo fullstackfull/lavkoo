@@ -4,8 +4,11 @@ namespace Tests\Feature\Address;
 
 use App\Models\User;
 use App\Services\Address\AddressSchema;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsMarketAccountSchema;
 use Tests\Support\RendersAPageWithoutItsAddedLines;
 
 /**
@@ -15,6 +18,8 @@ use Tests\Support\RendersAPageWithoutItsAddedLines;
  */
 class PanelCustomerViewTest extends PanelAddressTestCase
 {
+    // For runMarketAccountMigration() and withMarketAccountsOn() only: the customers are the panel's own.
+    use BuildsMarketAccountSchema;
     use RendersAPageWithoutItsAddedLines;
 
     private const VIEW = 'admin-views.customer.customer-view';
@@ -131,6 +136,40 @@ class PanelCustomerViewTest extends PanelAddressTestCase
     private function givePoints(float|int|null $points): void
     {
         DB::table('users')->where('id', $this->customerId)->update(['loyalty_point' => $points]);
+    }
+
+    /** The dinars and the points of Kuwait are named beside what the other countries share, and taken off it: 130 riyals and dinars are neither. */
+    public function test_a_country_that_keeps_its_own_balance_has_a_figure_of_its_own_on_the_page(): void
+    {
+        Schema::table('users', static fn (Blueprint $table) => $table->decimal('wallet_balance', 40, 20)->nullable()->default(0));
+        DB::table('users')->where('id', $this->customerId)->update(['wallet_balance' => 130.255, 'loyalty_point' => 0]);
+        $this->runMarketAccountMigration();
+        $this->withMarketAccountsOn();
+        DB::table('currencies')->updateOrInsert(['code' => 'KWD'], ['name' => 'KWD', 'symbol' => 'KD', 'exchange_rate' => 1, 'status' => 1]);
+        DB::table('customer_market_wallet_accounts')->insert(['customer_id' => $this->customerId, 'market' => 'KW', 'currency_code' => 'KWD', 'balance' => 30.255]);
+        DB::table('customer_market_loyalty_accounts')->insert(['customer_id' => $this->customerId, 'market' => 'KW', 'currency_code' => 'KWD', 'points' => -40]);
+
+        $before = $this->figuresOnThePage();
+        config(['gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+
+        $this->assertStringContainsString('130', $before['Wallet Balance']);
+        $this->assertStringNotContainsString('Kuwait', implode(' ', $before));
+        $after = $this->figuresOnThePage();
+        $this->assertMatchesRegularExpression('/^100\D+ Wallet Balance Kuwait: 30\.255\D+$/u', $after['Wallet Balance']);
+        $this->assertMatchesRegularExpression('/^40 Loyalty point Kuwait: -40 A refund took back more points/', $after['Loyalty point']);
+    }
+
+    /** @return array<string, string> the words of the two cards, by the name each one carries */
+    private function figuresOnThePage(): array
+    {
+        $page = $this->pageOfTheCustomer();
+        $cards = [];
+        foreach (['Wallet Balance' => 'bg-FFF9F0', 'Loyalty point' => 'bg-F0FFF3'] as $name => $class) {
+            $this->assertSame(1, preg_match('/<div class="' . $class . '.*?<\/div>/s', $page, $card), $name);
+            $cards[$name] = trim((string) preg_replace('/\s+/u', ' ', strip_tags($card[0])));
+        }
+
+        return $cards;
     }
 
     /** @return array<string, array{string, string}> */

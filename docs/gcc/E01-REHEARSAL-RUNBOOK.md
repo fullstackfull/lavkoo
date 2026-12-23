@@ -203,8 +203,8 @@ Report it as section 7 asks for the others, how long each of the two writes took
 ## 4. The write guard — already done, nothing to run
 
 `app/Services/Wallet/MarketBalanceAuthority` enforces, in code rather than in configuration, that a market reads its own
-account before it writes to it, that the account must already be open or the movement is REFUSED and logged, and that
-the mirror stands down for a listed market. Driven by `MarketWritesToItsOwnAccountTest`,
+account before it writes to it, that its accounts are proven (section 5b), that a credit opens the account of a customer who has
+none there and a debit never does, and that the mirror stands down for a listed market. Driven by `MarketWritesToItsOwnAccountTest`,
 `EveryWalletWriterWritesToTheMarketsAccountTest` and `MarketPointsStayInTheirMarketTest`. It ships off.
 
 ## 5. Switch READS for one market, on the copy
@@ -220,6 +220,17 @@ still written and is still the sum — so a difference here is a reading bug and
 **The way back:** take the market out of `answers_for`. Nothing was written, so nothing is lost. If the market also stands in
 `writes_for`, take it out of both together, unless `GCC_MARKET_WALLETS_SHADOW` is on: with the mirror on, `writes_for` may be emptied first.
 
+## 5b. Prove the accounts of that market, on the copy
+
+```bash
+php artisan wallet:prove-market-accounts SA --write --expect-database=<the copy's name>
+```
+
+Without `--write` it only compares. It records the proof only when no customer's account differs from what the market's ledger moved, and a
+difference somebody has explained is a difference still. Without it section 6 changes nothing: the market goes on writing to the one balance and the
+log names this command. **The proof ends by itself with the first movement of the market that does not reach its account.** So keep
+`GCC_MARKET_WALLETS_SHADOW` on between this command and section 6. A market that has sold nothing yet has nothing to fill: prove it BEFORE its first sale.
+
 ## 6. Switch WRITES for the same market, on the copy
 
 List the same market in `writes_for` as well. **Rule 1 means a market not in `answers_for` is ignored here**, so the
@@ -229,14 +240,14 @@ order cannot be got wrong by configuration alone.
 send. Then drive, for a customer of that market: a credit, a debit, a refund, a points conversion and a point-of-sale sale.
 
 **What must come back, per movement:** the account moved, AND the `users` column still equals the sum of the accounts,
-**inside one transaction**.
+**inside one transaction**. What the other markets show and let the customer spend has not moved.
 
 **Measure it on MySQL 8 and on MariaDB — not on SQLite**, where the row locks are no-ops and a test that passes proves
 nothing about concurrency.
 
 **The way back:** take the market out of `writes_for`. The one balance was kept as the sum all along, so what a customer sees and can spend does
 not change. With the mirror on, the market's account keeps following. With the mirror off, take it out of `answers_for` at the same time, and
-before the market is listed again its account has to be summed again from its ledger, which no command does today.
+before the market is listed again its accounts have to be filled and proven again (section 5b).
 
 ## 7. Report back
 

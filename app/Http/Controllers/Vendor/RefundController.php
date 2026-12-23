@@ -21,6 +21,8 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\RefundStatusRequest;
 use App\Repositories\VendorRepository;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
@@ -158,7 +160,7 @@ class RefundController extends BaseController
         $orderDetails = $this->orderDetailRepo->getFirstWhere(['id' => $refund['order_details_id']]);
         $orderDetailsRewards = $this->orderDetailsRewardsRepo->getFirstWhere(params: ['order_details_id' => $refund['order_details_id'], 'reward_type' => 'loyalty_point']);
         $loyaltyPoint = app(TheOrdersLoyaltyReward::class)->pointsOfTheLine($orderDetailsRewards);
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $customer['loyalty_point'], wanted: $loyaltyPoint) && ($request['refund_status'] == 'refunded' || $request['refund_status'] == 'approved')) {
+        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $customer, orderId: $refund['order_id']), wanted: $loyaltyPoint) && ($request['refund_status'] == 'refunded' || $request['refund_status'] == 'approved')) {
             return response()->json(['error' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order') . '.']);
         }
 

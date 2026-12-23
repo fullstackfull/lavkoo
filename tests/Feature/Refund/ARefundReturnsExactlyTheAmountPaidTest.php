@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\Refund\SendsMoneyBackThroughTheGateway;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 
 /**
  * d:241 and d:238 (D1-10): "A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid", and "the
@@ -32,6 +33,7 @@ use Tests\Support\Refund\SendsMoneyBackThroughTheGateway;
 class ARefundReturnsExactlyTheAmountPaidTest extends ApiAddressTestCase
 {
     use SendsMoneyBackThroughTheGateway;
+    use ProvesMarketAccounts;
 
     private const NOBODY_LOSES_LESS_THAN = 0.000001;
 
@@ -601,12 +603,13 @@ class ARefundReturnsExactlyTheAmountPaidTest extends ApiAddressTestCase
         $this->assertSame(['KW', 'KW'], DB::table('wallet_transactions')->orderBy('id')->pluck('storefront_country')->all());
     }
 
-    /** Kuwait's account is not open for this customer, so nothing can be credited: nothing is called given back either, and it stays theirs to ask for. */
+    /** This customer's Kuwaiti account is kept in another money, so nothing can be credited: nothing is called given back either, and it stays theirs to ask for. */
     public function test_money_the_market_account_cannot_take_is_not_called_given_back(): void
     {
         $this->theStoreSellsIn('SAR', 3.75, 3);
         $this->kuwaitKeepsItsOwnAccounts();
         [$customer, $orderId, $lines] = $this->payFrom('KW', $this->productsAt([10.005], country: 'KW'), 'TXN-KW', 'hyper_pay', 'KWD');
+        $this->anAccountThatRefusesEveryMovement(MarketBalanceKind::Wallet, $customer->id, 'KW');
         $this->askForRefund($customer, 'KW', $lines[0]);
 
         $answer = $this->refundItThroughTheAdminScreen($this->theRefundOf($lines[0]));
@@ -853,6 +856,7 @@ class ARefundReturnsExactlyTheAmountPaidTest extends ApiAddressTestCase
             'gcc.storefronts.market_accounts.answers_for' => ['KW'],
             'gcc.storefronts.market_accounts.writes_for' => ['KW'],
         ]);
+        $this->theAccountsAreProvenFor('KW');
         (require database_path('migrations/2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php'))->up();
         (require database_path('migrations/2026_12_05_120000_create_customer_market_balance_accounts.php'))->up();
         $this->forgetWhatWasRemembered();

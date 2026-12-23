@@ -196,22 +196,22 @@
   {
    "row": "e:28",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: marketaccounts."
+   "outcome": "Built, waiting for a CI run: marketaccounts."
   },
   {
    "row": "e:48",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: marketaccounts."
+   "outcome": "Built, waiting for a CI run: marketaccounts."
   },
   {
    "row": "e:49",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: marketaccounts."
+   "outcome": "Built, waiting for a CI run: marketaccounts."
   },
   {
    "row": "e:119",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: statements. Waits outside the repositories for an accountant who reads pack R6."
+   "outcome": "Built, waiting for a CI run: marketaccounts. The accountant's two questions about the columns are in pack R6."
   },
   {
    "row": "e:257",
@@ -256,7 +256,7 @@
   {
    "row": "e:377",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: marketaccounts."
+   "outcome": "Built, waiting for a CI run: marketaccounts."
   },
   {
    "row": "e:395",
@@ -281,7 +281,7 @@
   {
    "row": "e:438",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: marketaccounts."
+   "outcome": "Built, waiting for a CI run: marketaccounts."
   },
   {
    "row": "f:71",
@@ -481,12 +481,12 @@
   {
    "row": "j:426",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: marketaccounts."
+   "outcome": "Built, waiting for a CI run: marketaccounts."
   },
   {
    "row": "j:427",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: marketaccounts."
+   "outcome": "Built, waiting for a CI run: marketaccounts."
   },
   {
    "row": "k:206",

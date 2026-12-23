@@ -47,6 +47,7 @@ use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\Support\BuildsThemeWorld;
 use Tests\Support\BuildsWhatOrderAnswersRead;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 
 /**
  * "A Storefront has an identity distinct from its Country": a second shop is opened in Saudi Arabia, beside the Saudi one, and is sold from through the real
@@ -73,6 +74,7 @@ class AStorefrontIsNotItsCountryTest extends ApiAddressTestCase
     use BuildsTaxModuleWorld;
     use BuildsThemeWorld;
     use BuildsWhatOrderAnswersRead;
+    use ProvesMarketAccounts;
 
     private const PLACE_ORDER = '/api/v1/customer/order/place';
 
@@ -570,6 +572,7 @@ class AStorefrontIsNotItsCountryTest extends ApiAddressTestCase
             'gcc.storefronts.market_accounts.answers_for' => ['SA', 'KW'],
             'gcc.storefronts.market_accounts.writes_for' => ['SA', 'KW'],
         ]);
+        $this->theAccountsAreProvenFor('SA', 'KW');
         $this->setSetting('wallet_status', '1');
     }
 

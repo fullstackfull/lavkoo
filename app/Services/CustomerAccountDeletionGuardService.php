@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Services\Wallet\MarketBalanceReader;
+use App\Enums\Wallet\MarketBalanceKind;
 
 /**
  * Whether a customer's own account deletion has to be refused because the store still holds money for them, asked the same way by the two routes a customer
@@ -24,6 +26,13 @@ class CustomerAccountDeletionGuardService
      */
     private const SMALLEST_HOLDING = 0.01;
 
+    /** Of a country that keeps its own balance, in its own money: a fils is money there, and no currency served here has a smaller coin. */
+    private const SMALLEST_HOLDING_OF_A_COUNTRY = 0.001;
+
+    public function __construct(private readonly MarketBalanceReader $balances)
+    {
+    }
+
     public function blockingReason(User $customer): ?string
     {
         if (!config('gcc.account_deletion.refuse_while_balance_remains')) {
@@ -32,11 +41,11 @@ class CustomerAccountDeletionGuardService
 
         $holdings = $this->holdingsNow(customer: $customer);
 
-        if ($this->isHeld(amount: (float) $holdings->wallet_balance)) {
+        if ($this->isHeldInACountry(kind: MarketBalanceKind::Wallet, customer: $holdings)) {
             return 'you_can_not_delete_account_while_your_wallet_holds_money';
         }
 
-        if ($this->isHeld(amount: (float) $holdings->loyalty_point)) {
+        if ($this->isHeldInACountry(kind: MarketBalanceKind::Loyalty, customer: $holdings)) {
             return 'you_can_not_delete_account_while_you_still_have_loyalty_points';
         }
 
@@ -52,12 +61,24 @@ class CustomerAccountDeletionGuardService
      */
     private function holdingsNow(User $customer): User
     {
-        return User::whereKey($customer->getKey())->first(['wallet_balance', 'loyalty_point']) ?? $customer;
+        return User::whereKey($customer->getKey())->first(['id', 'wallet_balance', 'loyalty_point']) ?? $customer;
+    }
+
+    /** In any country by itself: what is owed in one is not paid by what is held in another. */
+    private function isHeldInACountry(MarketBalanceKind $kind, User $customer): bool
+    {
+        foreach ($this->balances->ofEachMarket(kind: $kind, customer: $customer) as $market => $amount) {
+            if ($this->isHeld(amount: (float) $amount, smallest: $market === '' ? self::SMALLEST_HOLDING : self::SMALLEST_HOLDING_OF_A_COUNTRY)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** A debt is held as surely as a credit, so what counts is the distance from zero. */
-    private function isHeld(float $amount): bool
+    private function isHeld(float $amount, float $smallest): bool
     {
-        return abs($amount) >= self::SMALLEST_HOLDING;
+        return round(abs($amount), 10) >= $smallest;
     }
 }

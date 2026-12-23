@@ -32,7 +32,7 @@ final class CustomersWhosePointsAreBelowZero
      * How many there are, how far below zero they are together, the furthest below by name, and how many that leaves unnamed. Null when
      * there is nobody to report, or nobody this employee may be told about.
      *
-     * @return array{customers: int, points: float, listed: list<array{id: int, name: string, points: float|int|null}>, unlisted: int}|null
+     * @return array{customers: int, points: float, listed: list<array{id: int, name: string, market: string, points: float|int|null}>, unlisted: int}|null
      */
     public function report(): ?array
     {
@@ -40,7 +40,10 @@ final class CustomersWhosePointsAreBelowZero
             return null;
         }
 
-        $customers = $this->customerRepo->getListWithPointsBelowZero(dataLimit: self::LISTED);
+        $listedMarkets = $this->balances->listedMarkets();
+        $customers = $listedMarkets === []
+            ? $this->customerRepo->getListWithPointsBelowZero(dataLimit: self::LISTED)
+            : $this->customerRepo->getListWithPointsBelowZeroInACountry(dataLimit: self::LISTED, listedMarkets: $listedMarkets);
 
         if ($customers->isEmpty()) {
             return null;
@@ -54,9 +57,10 @@ final class CustomersWhosePointsAreBelowZero
             'listed' => $customers->map(fn (User $customer): array => [
                 'id' => $customer->id,
                 'name' => trim($customer->f_name . ' ' . $customer->l_name),
-                'points' => $this->balances->points(customer: $customer),
+                'market' => (string) $customer->market,
+                'points' => $listedMarkets === [] ? $this->balances->points(customer: $customer) : (float) $customer->points,
             ])->all(),
-            'unlisted' => (int) $inAll->customers_below_zero - $customers->count(),
+            'unlisted' => (int) $inAll->customers_below_zero - $customers->unique('id')->count(),
         ];
     }
 }

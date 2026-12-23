@@ -67,13 +67,53 @@ final class MarketAccountReconciler
     }
 
     /**
+     * What has to pass before ONE country keeps its own balances: its accounts and its ledgers agree for every customer, on both balances. A
+     * database the comparison cannot be made on fails, because an answer of "not compared" proves nothing.
+     *
+     * The default country answers for the rows that name none as well. They were written before the countries and are its history, so while
+     * any are left its accounts cannot have been held against them.
+     *
+     * @return list<CompatibilityCheck>
+     */
+    public function checksBeforeListing(ReadOnlyProbe $probe, string $market, float $tolerance): array
+    {
+        $checks = [];
+
+        foreach (MarketBalanceKind::cases() as $kind) {
+            $section = $kind->value . ' accounts by market';
+            $missing = $this->missingStructure(probe: $probe, kind: $kind);
+
+            if ($missing !== null) {
+                $checks[] = new CompatibilityCheck($section, 'the accounts can be compared', CompatibilityCheck::FAIL, $missing);
+                continue;
+            }
+
+            array_push($checks, ...$this->checksOfOneMarket(
+                probe: $probe, kind: $kind, market: $market, tolerance: $tolerance, explainedUserIds: [], listLimit: 0,
+            ));
+
+            if ($market === StorefrontResolver::fromConfig()->defaultCountry()) {
+                $unnamed = $probe->count($kind->ledgerTable(), static fn (Builder $query) => $query->whereNull(MarketBalanceKind::MARKET_COLUMN));
+                $checks[] = new CompatibilityCheck(
+                    $section,
+                    'every ledger row names its country',
+                    $unnamed === 0 ? CompatibilityCheck::PASS : CompatibilityCheck::FAIL,
+                    $unnamed === 0 ? 'none is left unnamed' : sprintf('%d rows name no country: gcc:storefront:backfill-saudi names those of %s', $unnamed, $market),
+                    ['rows' => $unnamed],
+                );
+            }
+        }
+
+        return $checks;
+    }
+
+    /**
      * @param list<int> $explainedUserIds
      * @return list<CompatibilityCheck>
      */
     private function checksOf(ReadOnlyProbe $probe, MarketBalanceKind $kind, float $tolerance, array $explainedUserIds, int $listLimit): array
     {
         $section = $kind->value . ' accounts by market';
-        $accounts = $kind->accountsTable();
         $ledger = $kind->ledgerTable();
         $missing = $this->missingStructure(probe: $probe, kind: $kind);
 
@@ -85,29 +125,9 @@ final class MarketAccountReconciler
         $checks = [];
 
         foreach ($resolver->countriesServed() as $market) {
-            $currencyCode = $resolver->currencyOf($market);
-            $held = $probe->sum($accounts, $kind->amountColumn(), static fn (Builder $query) => $query->where('market', $market));
-            $moved = $this->netOfLedger(probe: $probe, kind: $kind, where: static fn (Builder $query) => StorefrontCountry::onlyRowsOf(country: $market, rows: $query, column: MarketBalanceKind::MARKET_COLUMN));
-            $difference = $held - $moved;
-            $equal = abs($difference) <= $tolerance;
-            $inAnotherCurrency = $this->accountsInAnotherCurrency(probe: $probe, accounts: $accounts, market: $market, currencyCode: $currencyCode);
-
-            $checks[] = new CompatibilityCheck(
-                $section,
-                "market {$market}: the accounts hold what their ledger moved",
-                $equal && $inAnotherCurrency === 0 ? CompatibilityCheck::PASS : CompatibilityCheck::FAIL,
-                $this->verdict(market: $market, currencyCode: $currencyCode, held: $held, moved: $moved, difference: $difference, equal: $equal, inAnotherCurrency: $inAnotherCurrency),
-                [
-                    'held' => $this->plain($held),
-                    'moved' => $this->plain($moved),
-                    'difference' => $this->plain($difference),
-                    'accounts_in_another_currency' => $inAnotherCurrency,
-                ],
-            );
-            $checks[] = $this->eachCustomerOf(
-                probe: $probe, kind: $kind, market: $market, currencyCode: strtoupper($currencyCode), tolerance: $tolerance,
-                explainedUserIds: $explainedUserIds, listLimit: $listLimit,
-            );
+            array_push($checks, ...$this->checksOfOneMarket(
+                probe: $probe, kind: $kind, market: $market, tolerance: $tolerance, explainedUserIds: $explainedUserIds, listLimit: $listLimit,
+            ));
         }
 
         $unattributed = $probe->count($ledger, static fn (Builder $query) => $query->whereNull(MarketBalanceKind::MARKET_COLUMN));
@@ -131,6 +151,40 @@ final class MarketAccountReconciler
         );
 
         return $checks;
+    }
+
+    /**
+     * @param list<int> $explainedUserIds
+     * @return list<CompatibilityCheck>
+     */
+    private function checksOfOneMarket(ReadOnlyProbe $probe, MarketBalanceKind $kind, string $market, float $tolerance, array $explainedUserIds, int $listLimit): array
+    {
+        $section = $kind->value . ' accounts by market';
+        $accounts = $kind->accountsTable();
+        $currencyCode = StorefrontResolver::fromConfig()->currencyOf($market);
+        $held = $probe->sum($accounts, $kind->amountColumn(), static fn (Builder $query) => $query->where('market', $market));
+        $moved = $this->netOfLedger(probe: $probe, kind: $kind, where: static fn (Builder $query) => StorefrontCountry::onlyRowsOf(country: $market, rows: $query, column: MarketBalanceKind::MARKET_COLUMN));
+        $difference = $held - $moved;
+        $equal = abs($difference) <= $tolerance;
+        $inAnotherCurrency = $this->accountsInAnotherCurrency(probe: $probe, accounts: $accounts, market: $market, currencyCode: $currencyCode);
+
+        $together = new CompatibilityCheck(
+            $section,
+            "market {$market}: the accounts hold what their ledger moved",
+            $equal && $inAnotherCurrency === 0 ? CompatibilityCheck::PASS : CompatibilityCheck::FAIL,
+            $this->verdict(market: $market, currencyCode: $currencyCode, held: $held, moved: $moved, difference: $difference, equal: $equal, inAnotherCurrency: $inAnotherCurrency),
+            [
+                'held' => $this->plain($held),
+                'moved' => $this->plain($moved),
+                'difference' => $this->plain($difference),
+                'accounts_in_another_currency' => $inAnotherCurrency,
+            ],
+        );
+
+        return [$together, $this->eachCustomerOf(
+            probe: $probe, kind: $kind, market: $market, currencyCode: strtoupper($currencyCode), tolerance: $tolerance,
+            explainedUserIds: $explainedUserIds, listLimit: $listLimit,
+        )];
     }
 
     /**

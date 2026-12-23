@@ -12,6 +12,8 @@ use App\Models\RefundRequest;
 use App\Models\RefundStatus;
 use App\Models\User;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
+use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Wallet\MarketBalanceReader;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
@@ -188,7 +190,7 @@ class RefundController extends Controller
 
         // The panels refuse on `refunded` as well as `approved`: a refund that cannot take its points back is the same problem
         // whichever of the two words carries it, and `refunded` is the word that actually moves them.
-        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) $user?->loyalty_point, wanted: $loyalty_point)
+        if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund->order_id), wanted: $loyalty_point)
             && in_array($request->refund_status, ['approved', 'refunded'], true)) {
             return response()->json(['message' => 'Customer has not sufficient loyalty point to take refund for this order'], 403);
         }

@@ -129,16 +129,16 @@ class AdminTopUpActorTest extends TestCase
         $this->assertSame(75.0, (float) DB::table('users')->where('id', 1)->value('wallet_balance'));
     }
 
-    public function test_a_top_up_belongs_to_no_storefront_even_with_every_market_switch_on(): void
+    public function test_while_there_is_one_balance_a_top_up_is_the_default_storefronts_and_nothing_the_request_carries_changes_that(): void
     {
-        $this->registerEntity(country: 'SA');
+        $company = $this->registerEntity(country: 'SA');
         $this->switchMarketsOn(currency: true, entities: true);
         $this->signInAdmin(id: 4);
 
-        $this->topUp();
+        $this->topUp(input: ['market' => 'KW']);
 
         $row = $this->newestLedgerRow();
-        $this->assertSame([null, null, null, null, null], [$row['source_type'], $row['source_id'], $row['storefront_country'], $row['currency_code'], $row['legal_entity_id']]);
+        $this->assertSame([null, null, 'SA', 'SAR', $company->id], [$row['source_type'], $row['source_id'], $row['storefront_country'], $row['currency_code'], $row['legal_entity_id']]);
     }
 
     public function test_before_the_migration_the_top_up_is_made_exactly_as_it_always_was(): void

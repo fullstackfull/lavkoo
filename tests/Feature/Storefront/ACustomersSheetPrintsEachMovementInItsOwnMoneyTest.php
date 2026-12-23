@@ -35,6 +35,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsLedgerWorld;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\TeachesSqliteTheStringFunctionsOfMysql;
+use Tests\Support\Wallet\ProvesMarketAccounts;
 use Tests\TestCase;
 
 /**
@@ -52,6 +53,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
     use BuildsLedgerWorld;
     use RestoresLanguageFiles;
     use TeachesSqliteTheStringFunctionsOfMysql;
+    use ProvesMarketAccounts;
 
     private const WALLET_SHEET = 'admin.customer.wallet.export';
 
@@ -450,6 +452,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
             'gcc.storefronts.market_accounts.answers_for' => ['KW'],
             'gcc.storefronts.market_accounts.writes_for' => ['KW'],
         ]);
+        $this->theAccountsAreProvenFor('KW');
         app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::KUWAITI_CUSTOMER, market: 'KW', amount: $opening);
     }
 

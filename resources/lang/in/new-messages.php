@@ -688,4 +688,6 @@ return [
 	'trendyol_storefront_BH' => 'बहरीन',
 	'trendyol_storefront_OM' => 'ओमान',
 	'an_account_was_made_for_each_country' => 'हर देश के लिए एक खाता बनाया गया',
+	'country_of_the_wallet' => 'वॉलेट का देश',
+	'choose_the_country_whose_wallet_the_fund_goes_into' => 'वह देश चुनें जिसके वॉलेट में राशि जोड़ी जाएगी',
 ];

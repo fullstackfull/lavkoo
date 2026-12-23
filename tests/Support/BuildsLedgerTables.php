@@ -81,11 +81,9 @@ trait BuildsLedgerTables
     }
 
     /** @return array<string, null> what the attribution columns hold when nothing was recorded */
-    protected function emptyAttribution(string $table = 'wallet_transactions'): array
+    protected function emptyAttribution(): array
     {
-        $columns = $table === 'wallet_transactions' ? self::LEDGER_COLUMNS : array_values(array_diff(self::LEDGER_COLUMNS, ['currency_code']));
-
-        return array_fill_keys($columns, null);
+        return array_fill_keys(self::LEDGER_COLUMNS, null);
     }
 
     /** @return array<string, array{string}> */

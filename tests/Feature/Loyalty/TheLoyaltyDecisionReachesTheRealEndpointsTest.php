@@ -2,18 +2,22 @@
 
 namespace Tests\Feature\Loyalty;
 
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Http\Controllers\RestAPI\v1\UserLoyaltyController as ApiUserLoyaltyController;
 use App\Http\Controllers\Web\UserLoyaltyController as WebUserLoyaltyController;
 use App\Http\Requests\Web\LoyaltyExchangeCurrencyRequest;
 use App\Models\User;
 use App\Services\Loyalty\PointsToWalletConversion;
 use App\Services\Loyalty\WhatAPointIsWorth;
+use App\Services\Wallet\CustomerMarketBalances;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Loyalty\LoyaltyTables;
 use Tests\Support\Refund\RefundTables;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\HoldsMoneyInAMarketsWallet;
 use Tests\Support\Wallet\WalletTables;
 use Tests\TestCase;
 
@@ -39,6 +43,7 @@ use Tests\TestCase;
  */
 class TheLoyaltyDecisionReachesTheRealEndpointsTest extends TestCase
 {
+    use HoldsMoneyInAMarketsWallet;
     use RestoresLanguageFiles;
 
     private const CUSTOMER_ID = 1;
@@ -167,8 +172,7 @@ class TheLoyaltyDecisionReachesTheRealEndpointsTest extends TestCase
      * currency has its WALLET CLOSED (GCC-05 slice 5b): `getWebConfig('wallet_status')` answers 0 there -- which
      * this test measured at 0 for Kuwait -- so both loyalty controllers refuse with 422 before any rate is read.
      * The same switch that makes a market answer its own loyalty settings is the switch that closes its wallet,
-     * so the per-market exchange rate cannot be observed end to end on any market today. Recorded in
-     * coverage-gaps. The writer is the thing this change moved, and the writer is what is measured.
+     * until the market keeps accounts of its own; from then on the endpoints are reached, and are measured below.
      */
     public function test_the_rest_writer_reads_the_exchange_rate_of_the_market_being_served(): void
     {
@@ -197,6 +201,46 @@ class TheLoyaltyDecisionReachesTheRealEndpointsTest extends TestCase
         $this->aMarketWithItsOwnExchangeRate('KW', rate: '50');
 
         $this->assertEqualsWithDelta(self::ONE_DOLLAR, $this->creditedThroughTheRestWriter(), self::DELTA);
+    }
+
+    /**
+     * Kuwait asks 50 points for a dinar, and the dinar is 0.307 of the platform's unit. 100 points are two dinars where they are quoted, where the rate is
+     * explained, on the website and in the app, whichever rule the platform has for its own money. The website had paid 6.515 for them.
+     */
+    #[DataProvider('rules')]
+    public function test_in_a_country_with_its_own_money_points_are_worth_one_figure_everywhere(string $rule): void
+    {
+        $this->theRuleIs($rule);
+        $this->aMarketWithItsOwnExchangeRate('KW', rate: '50');
+        $this->theCustomerHoldsInTheWalletOf('KW', customerId: self::CUSTOMER_ID, amount: 5);
+        app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Loyalty, customerId: self::CUSTOMER_ID, market: 'KW', amount: 500);
+
+        $this->servedBy('KW', function (): void {
+            loadCurrency();
+            $twoDinars = (string) webCurrencyConverter(2);
+            $this->assertStringContainsString('2', $twoDinars);
+
+            $this->assertSame([$twoDinars, $twoDinars], [
+                app(WebUserLoyaltyController::class)->getLoyaltyCurrencyAmount(new Request(['amount' => self::POINTS]))->getData(),
+                WhatAPointIsWorth::legendInTheCurrencyInForce(points: self::POINTS),
+            ]);
+            $this->assertSame([2.0, 2.0], [$this->creditedThroughTheWeb(), $this->creditedThroughTheApi()]);
+        });
+
+        $this->assertSame([9.0, 300.0], [
+            (float) DB::table('customer_market_wallet_accounts')->where('market', 'KW')->value('balance'),
+            (float) DB::table('customer_market_loyalty_accounts')->where('market', 'KW')->value('points'),
+        ]);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function rules(): array
+    {
+        return [
+            'as it ships' => [WhatAPointIsWorth::AS_EACH_PATH_DOES_TODAY],
+            'a dollar for the rate' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE],
+            'a unit in force for the rate' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE],
+        ];
     }
 
     // ---------------------------------------------------------------- driving the real endpoints

@@ -51,7 +51,10 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Services/Storefront/OrderLegalEntitySnapshot.php' => ['$entity->id' => '$this->registry->forCountry($country)'],
         'app/Services/Storefront/CompanyNumberSeries.php' => ['$this->entityIdOf($order)' => "data_get(\$order, 'legal_entity_id')"],
         // The wallet and the points: the market of the payment, or the storefront the request is served from.
-        'app/Services/Storefront/LedgerAttribution.php' => ['$this->legalEntities->forCountry($country)?->id' => '$this->legalEntities->forCountry($country)'],
+        'app/Services/Storefront/LedgerAttribution.php' => [
+            '$this->legalEntities->forCountry($country)?->id' => '$this->legalEntities->forCountry($country)',
+            '$this->legalEntities->forCountry($storefront)?->id' => '$this->legalEntities->forCountry($storefront)',
+        ],
         'app/Services/Storefront/StorefrontLegalAcceptanceRecorder.php' => ['(int) $entity->id' => '$this->companies->forCountry($storefrontCountry)'],
         // A refund: the company the payment was taken with, which is the one its account stands for.
         'app/Services/Storefront/RefundOrderMoney.php' => ['$wantsEntity ? $stamp->companyId : null' => '$this->paymentAccount->of(order: $order)'],

@@ -3,6 +3,7 @@
 namespace App\Services\Loyalty;
 
 use App\Services\Customer\WalletPosting;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Utils\Convert;
 
 /**
@@ -34,6 +35,10 @@ use App\Utils\Convert;
  * promised and what they get. {@see quoteInTheCurrencyInForce} is now the one place that answers it, and under the default rule it
  * answers exactly what that screen has always shown: no figure a customer reads moves until the owner names a rule. The legend printed
  * beside the box has a figure of its own under that default, and {@see legendInTheCurrencyInForce} is the one place that answers it.
+ *
+ * **None of that is a question in a country that sells in money of its own.** Its rate is points for ONE UNIT OF THAT MONEY, its wallet is kept in
+ * it, and there is no dollar between the two: 100 points at 50 to a dinar are two dinars on the website, in the app and in the wallet, under any
+ * rule named here ({@see inTheMarketsOwnMoney}; e:49, j:427). The website had divided once more by the dinar's rate and paid 6.51.
  *
  * Every formula here divides by `loyalty_point_exchange_rate`, and the admin field that writes it is `nullable`, so an admin who clears
  * it used to make the quote, the website conversion and the API conversion all raise `TypeError: Unsupported operand types: float /
@@ -77,6 +82,18 @@ final class WhatAPointIsWorth
         return is_numeric($rate) && (float) $rate > 0 ? (float) $rate : null;
     }
 
+    /** What these points are worth where the country being served has money of its own, in that money; null everywhere else, where a rule above decides. */
+    public static function inTheMarketsOwnMoney(float $points): ?float
+    {
+        return app(StorefrontCurrency::class)->currencyCodeInForce() === null ? null : self::pointsOverTheRate($points);
+    }
+
+    /** Whether the page's promise is worked out by a formula of its own, which is only while no rule is named and the money is the platform's. */
+    private static function promisesByAFormulaOfItsOwn(): bool
+    {
+        return self::rule() === self::AS_EACH_PATH_DOES_TODAY && app(StorefrontCurrency::class)->currencyCodeInForce() === null;
+    }
+
     /**
      * What the website's loyalty screen quotes for these points, with its currency symbol, in the currency in force.
      *
@@ -95,7 +112,7 @@ final class WhatAPointIsWorth
             return (string) setCurrencySymbol(amount: 0, currencyCode: session('currency_code'), type: 'web');
         }
 
-        if (self::rule() === self::AS_EACH_PATH_DOES_TODAY) {
+        if (self::promisesByAFormulaOfItsOwn()) {
             return (string) setCurrencySymbol(
                 amount: ((float) session('currency_exchange_rate') / $rate) * $points,
                 currencyCode: session('currency_code'),
@@ -115,7 +132,7 @@ final class WhatAPointIsWorth
      */
     public static function legendInTheCurrencyInForce(float $points): string
     {
-        return self::rule() === self::AS_EACH_PATH_DOES_TODAY
+        return self::promisesByAFormulaOfItsOwn()
             ? loyaltyPointToLocalCurrency(amount: $points, type: 'web')
             : self::quoteInTheCurrencyInForce(points: $points);
     }

@@ -60,7 +60,7 @@
                 </button>
             </div>
             @php
-                $walletBalance = Auth::guard('customer')->check() ? (float) Auth::guard('customer')->user()->wallet_balance : 0;
+                $walletBalance = Auth::guard('customer')->check() ? (float) app(\App\Services\Wallet\MarketBalanceReader::class)->wallet(customer: Auth::guard('customer')->user()) : 0;
                 $walletRemainingBalance = max(0, $walletBalance - $entryFeeAmount);
                 $walletCoversAll = $walletBalance >= $entryFeeAmount;
                 $amountPaidByWallet = min($walletBalance, $entryFeeAmount);

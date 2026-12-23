@@ -3265,3 +3265,61 @@ proven and approved for as much, and while an order bought there is unfinished.
 published from it until a person gives them again. Whether any live account holds two countries is not known here.
 
 **Proof.** `AnAmazonSellerHasAnAccountInEachCountryTest`, `AmazonMarketplaceOfTheWriteTest`.
+
+### The accounts of a country are switched over once they are proven (`e:28`, `e:48`, `e:377`, `e:438`, `j:426`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. It completes option 2 of E-01.
+
+**What is decided.** A country writes to its own accounts when three things hold: it is listed to read them, it is listed to write them, and
+`wallet:prove-market-accounts` has found that they hold what its ledgers moved. A credit opens the account of a customer who has none there; a debit never does. The one
+column goes on recording everything, and every country that is not listed reads it less what the listed ones hold. A credit made by hand names the country of its wallet. A
+till and a payment that is due use the wallet of the country of the goods, and refuse the wallet where that country has none.
+
+**Refused, and why.** Trusting the list alone: a country listed before its accounts are filled shows its customers nothing. Refusing the first credit of a new customer: a
+paid top-up or a referral reward would be lost. Letting the unlisted countries read the whole column: a dinar would be spent as a riyal. Guessing Saudi Arabia for a row
+nothing names: a guess in a money row is never corrected.
+
+**What changes.** Nothing while no country is listed: the same figures and the same queries.
+
+**How to reverse it.** Take the country out of both lists. The column kept the total, so nobody loses anything.
+
+**What stays open.** Both lists ship empty, so all of it is switched off. Which country goes first is the owner's, after the rehearsal. Saudi Arabia goes last or never. A new
+country is proven before its first sale.
+
+**Proof.** `TheWalletOfOneCountryIsNoOthersTest`, `ProvingTheAccountsOfACountryTest`, `ReferralRewardMarketTest`, `AHandMadeCreditNamesTheCountryOfItsWalletTest`,
+`MarketAccountConcurrencyTest`, `ABalanceIsReadThroughItsReaderTest`.
+
+### Points are worth what the country's own rate says, in its own money (`e:49`, `e:119`, `j:427`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** Where a country sells in money of its own, its rate counts points for one unit of that money. The website, the app and the wallet give one figure. A
+points row names the money its points were counted against.
+
+**Refused, and why.** Passing through the dollar, as financial decision 1 has it for the platform's money: a wallet kept in dinars has no dollar in it, and the website paid 6.51
+dinars for points worth 2.
+
+**What changes.** Nothing in Saudi Arabia: financial decision 1 stands there and is not executed. The answer of `/api/v1/config` gains one key, the exact rate, beside the
+rounded one that older apps read.
+
+**How to reverse it.** Close the country's programme (`gcc:storefront:money <CC> loyalty_point_status 0`). The column of the points rows stays.
+
+**What stays open.** Each country's figures are the owner's. The platform's rate beside a country's own money is switched off with the storefront currency.
+
+**Proof.** `TheLoyaltyDecisionReachesTheRealEndpointsTest`, `TheWalletOfOneCountryIsNoOthersTest`, `LoyaltyLedgerAttributionTest`.
+
+### A country with money of its own gives no top-up bonus of the platform's
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** The bonus rules of the panel are written in the platform's money. A top-up in a country that sells in money of its own gets none of them.
+
+**Refused, and why.** Applying them as they stand: a bonus of ten riyals would be ten dinars. Converting them: a rounded promise nobody made.
+
+**What changes.** Nothing where the platform's money is used.
+
+**How to reverse it.** Give the rules a country and a currency, which is code to write.
+
+**What stays open.** Whether such a country has a bonus of its own is the owner's. It is switched off with the storefront currency.
+
+**Proof.** `MarketWritesToItsOwnAccountTest`.

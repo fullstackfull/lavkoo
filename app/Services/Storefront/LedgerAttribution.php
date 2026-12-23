@@ -12,10 +12,11 @@ use Illuminate\Support\Facades\Schema;
  * company of the market it was made in. Every writer of the wallet ledger and of the loyalty ledger asks it for the columns to add to the row it is about to save, so the six of
  * them record the same thing the same way.
  *
- * The market is copied from the order's own record (the sale wrote it: GCC-05 and GCC-13), through the refund for a refund. A gateway top-up has no order, and the gateway reports
- * back in a request that names no storefront, so it reads the storefront the payment was started in (PaymentStorefront), never the request. A movement with no record behind it
- * takes the storefront of the request while storefronts are on, and nothing for a panel, a queue or a console command; with storefronts off the market stays empty. The actor
- * is whoever is signed in under the staff guard the caller names, never a value the request sent.
+ * The market is copied from the order's own record (the sale wrote it: GCC-05 and GCC-13), through the refund for a refund, and an order that has no record is asked what it sold
+ * ({@see OrderStorefrontSnapshot::countryOfAnOrderWithNoRecord()}). A gateway top-up has no order, and the gateway reports back in a request that names no storefront, so it reads
+ * the storefront the payment was started in (PaymentStorefront), never the request. A movement with neither takes the market its maker names, and then the storefront of the
+ * request while storefronts are on; a panel, a queue or a console command that names none records none, and nothing here ever puts the default storefront in its place. With
+ * storefronts off the market stays empty. The actor is whoever is signed in under the staff guard the caller names, never a value the request sent.
  *
  * It does nothing before the ledger migration has run: the table is asked first, remembered, and nothing else is read, so a writer saves the row exactly as it always did. A
  * "yes" lasts for the process, a "no" is asked again after half a minute so a worker started before the migration notices it without a restart.
@@ -38,6 +39,7 @@ final class LedgerAttribution
     public function __construct(
         private readonly StorefrontCurrency $storefrontCurrency,
         private readonly LegalEntityRegistry $legalEntities,
+        private readonly OrderStorefrontSnapshot $orderSnapshot,
     ) {
     }
 
@@ -118,6 +120,14 @@ final class LedgerAttribution
         $this->listings = [];
     }
 
+    /** The storefront a movement of this order's money or points belongs to, or null when nothing says: the one its row would be written with. */
+    public function storefrontOfTheOrder(int|string $orderId): ?string
+    {
+        $origin = LedgerOrigin::order(id: $orderId);
+
+        return $this->marketOf(origin: $origin, order: $this->orderOf(origin: $origin))[self::MARKET_COLUMN] ?? null;
+    }
+
     /** The order whose record the movement copies: the order itself, the first order of a checkout, or the order a refund is for. */
     private function orderOf(?LedgerOrigin $origin): ?object
     {
@@ -131,7 +141,7 @@ final class LedgerAttribution
             return null;
         }
 
-        $columns = $this->columnsOf(table: 'orders', wanted: ['order_group_id', ...self::MARKET_COLUMNS]);
+        $columns = $this->columnsOf(table: 'orders', wanted: ['id', 'order_group_id', ...self::MARKET_COLUMNS]);
 
         return $columns === [] ? null : DB::table('orders')->where('id', $orderId)->first($columns);
     }
@@ -161,9 +171,18 @@ final class LedgerAttribution
             return $this->marketOfPayment(paymentId: $origin->subject);
         }
 
-        $recorded = Arr::only((array) $order, self::MARKET_COLUMNS);
+        $recorded = array_filter(Arr::only((array) $order, self::MARKET_COLUMNS), static fn (mixed $value): bool => $value !== null);
 
-        return array_filter($recorded, static fn (mixed $value): bool => $value !== null) === [] ? $this->marketOfRequest() : $recorded;
+        // What the order recorded stands. What it left out is what it is sold in and by, wherever it is being asked from.
+        if ($recorded !== []) {
+            return [...$this->marketNamed(storefront: $recorded[self::MARKET_COLUMN] ?? null), ...$recorded];
+        }
+
+        if ($order !== null && StorefrontCatalog::tracksProductCountry()) {
+            return $this->marketNamed(storefront: $this->orderSnapshot->countryOfAnOrderWithNoRecord(orderId: $order->id));
+        }
+
+        return $this->marketNamed(storefront: $origin?->market ?? StorefrontCatalog::storefront());
     }
 
     /** The storefront the payment was started in and the currency it was taken in; nothing when it was started with storefronts off. */
@@ -181,19 +200,17 @@ final class LedgerAttribution
         return ['storefront_country' => $country, 'currency_code' => $payment->currency_code, 'legal_entity_id' => $this->legalEntities->forCountry($country)?->id];
     }
 
-    /** The storefront the request is served from, with the currency and the company the sale there would carry. */
-    private function marketOfRequest(): array
+    /** This storefront, with the currency and the company a sale there would carry; nothing while storefronts are off. */
+    private function marketNamed(?string $storefront): array
     {
-        $country = StorefrontCatalog::storefront();
-
-        if ($country === null) {
+        if ($storefront === null || !StorefrontResolver::fromConfig()->isEnabled()) {
             return [];
         }
 
         return [
-            'storefront_country' => $country,
-            'currency_code' => $this->storefrontCurrency->isEnabled() ? $this->storefrontCurrency->currencyOfSales($country)?->code : null,
-            'legal_entity_id' => $this->legalEntities->forCountry($country)?->id,
+            'storefront_country' => $storefront,
+            'currency_code' => $this->storefrontCurrency->isEnabled() ? $this->storefrontCurrency->currencyOfSales($storefront)?->code : null,
+            'legal_entity_id' => $this->legalEntities->forCountry($storefront)?->id,
         ];
     }
 

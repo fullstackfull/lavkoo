@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Wallet;
 
+use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Wallet\CustomerMarketBalances;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsMarketAccountSchema;
@@ -161,7 +163,8 @@ class MarketAccountBackfillTest extends TestCase
         $this->assertSame(0.0, $this->marketWalletBalance(self::CUSTOMER, 'SA'), 'the spent account was left as it was');
     }
 
-    public function test_a_customer_with_nothing_to_carry_gets_no_account(): void
+    /** Whoever has an account is known to have been counted: a customer left without one could be a customer nobody looked at. */
+    public function test_a_customer_with_nothing_gets_an_account_with_nothing_in_it(): void
     {
         $this->withMarketAccountsOn();
         $this->runMarketAccountMigration();
@@ -169,7 +172,49 @@ class MarketAccountBackfillTest extends TestCase
 
         $this->backfill(['--write' => true]);
 
-        $this->assertSame(['wallet' => null, 'loyalty' => null], $this->accounts(self::CUSTOMER), 'an empty balance opens no account');
+        $this->assertSame(['wallet' => 0.0, 'loyalty' => 0.0], $this->accounts(self::CUSTOMER));
+    }
+
+    /** A refund may take points below nothing on this platform, and what a customer owes is carried like what they hold. */
+    public function test_points_below_zero_are_carried_as_they_are(): void
+    {
+        $this->withMarketAccountsOn();
+        $this->runMarketAccountMigration();
+        $this->seedCustomer(self::CUSTOMER, loyaltyPoints: -7);
+        $this->recordMovement('loyalty_point_transactions', self::CUSTOMER, 'SA', debit: 7);
+
+        $this->assertSame(0, $this->backfill(['--write' => true]));
+
+        $this->assertSame(['wallet' => 0.0, 'loyalty' => -7.0], $this->accounts(self::CUSTOMER));
+    }
+
+    /** Kuwait keeps its own already, and its dinars are in the one balance too: Saudi Arabia is given the rest and not the whole. */
+    public function test_what_another_country_holds_is_not_carried_a_second_time(): void
+    {
+        $this->withMarketAccountsOn();
+        $this->runMarketAccountMigration();
+        $this->seedCustomer(self::CUSTOMER, walletBalance: 130);
+        $this->recordMovement('wallet_transactions', self::CUSTOMER, 'SA', credit: 100);
+        $this->recordMovement('wallet_transactions', self::CUSTOMER, 'KW', credit: 30);
+        app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'KW', amount: 30);
+
+        $this->assertSame(0, $this->backfill(['--write' => true]));
+
+        $this->assertSame([100.0, 30.0], [$this->marketWalletBalance(self::CUSTOMER, 'SA'), $this->marketWalletBalance(self::CUSTOMER, 'KW')]);
+    }
+
+    /** The balances of before the countries are Saudi Arabia's. Poured into Kuwait as well, the same money would be there twice. */
+    public function test_it_fills_no_country_but_the_default_one(): void
+    {
+        $this->withMarketAccountsOn();
+        $this->runMarketAccountMigration();
+        $this->aReconcilingCustomer(self::CUSTOMER, wallet: 150.5, points: 300);
+
+        $this->artisan('wallet:backfill-market-accounts', ['--market' => 'KW', '--write' => true, '--expect-database' => DB::connection()->getDatabaseName()])
+            ->expectsOutputToContain('KW is not the default storefront')
+            ->assertExitCode(1);
+
+        $this->assertSame(0, DB::table('customer_market_wallet_accounts')->count());
     }
 
     public function test_without_write_it_reports_and_changes_nothing(): void

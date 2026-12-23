@@ -143,6 +143,7 @@
                 "name": "string"
             }
         },
+        "loyalty_point_exact_exchange_rate": "int",
         "loyalty_point_exchange_rate": "int",
         "loyalty_point_item_purchase_point": "int",
         "loyalty_point_minimum_point": "int",

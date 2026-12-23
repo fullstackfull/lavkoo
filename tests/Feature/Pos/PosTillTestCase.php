@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsPosSchema;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\HoldsMoneyInAMarketsWallet;
 use Tests\TestCase;
 
 /**
@@ -49,6 +50,7 @@ use Tests\TestCase;
 abstract class PosTillTestCase extends TestCase
 {
     use BuildsPosSchema;
+    use HoldsMoneyInAMarketsWallet;
     use RestoresLanguageFiles;
 
     protected const ADMIN_TILL = 'admin';

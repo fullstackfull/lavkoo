@@ -12176,4 +12176,6 @@ return [
 	'trendyol_storefront_BH' => 'Bahrain',
 	'trendyol_storefront_OM' => 'Oman',
 	'an_account_was_made_for_each_country' => 'An account was made for each country',
+	'country_of_the_wallet' => 'Country of the wallet',
+	'choose_the_country_whose_wallet_the_fund_goes_into' => 'Choose the country whose wallet the fund goes into',
 ];

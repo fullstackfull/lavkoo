@@ -227,16 +227,44 @@ final class OrderStorefrontSnapshot
         return $this->countryOfLines(orderId: $orderId);
     }
 
+    /**
+     * The country of an order that carries no record: the one its lines belong to. An order whose products are gone says nothing by its lines, and
+     * is the default storefront's only when it is older than the first order that has a record: there was no other to buy in. An order of two
+     * countries, or a later one nothing speaks for, is nobody's to guess and answers null.
+     */
+    public function countryOfAnOrderWithNoRecord(int|string $orderId): ?string
+    {
+        $countries = $this->countriesOfLines(orderId: $orderId);
+
+        if ($countries !== []) {
+            return count($countries) === 1 ? $countries[0] : null;
+        }
+
+        $isOlderThanTheRecord = !$this->columnReady()
+            || !DB::table('orders')->where('id', '<=', $orderId)->whereNotNull(self::COLUMN)->exists();
+
+        return $isOlderThanTheRecord ? StorefrontResolver::fromConfig()->defaultCountry() : null;
+    }
+
     /** The one country the products of the order's lines belong to, or null when there is none or more than one. */
     private function countryOfLines(int|string $orderId): ?string
     {
-        $countries = DB::table('order_details')
+        $countries = $this->countriesOfLines(orderId: $orderId);
+
+        return count($countries) === 1 ? $countries[0] : null;
+    }
+
+    /** @return list<string> */
+    private function countriesOfLines(int|string $orderId): array
+    {
+        return DB::table('order_details')
             ->join('products', 'products.id', '=', 'order_details.product_id')
             ->where('order_details.order_id', $orderId)
             ->distinct()
-            ->pluck('products.' . StorefrontCatalog::COLUMN);
-
-        return $countries->count() === 1 ? strtoupper((string) $countries->first()) : null;
+            ->pluck('products.' . StorefrontCatalog::COLUMN)
+            ->map(static fn (mixed $country): string => strtoupper((string) $country))
+            ->values()
+            ->all();
     }
 
     /** Whether the orders migration has run, that is whether an order can hold a record at all. The question the rest of the application asks. */

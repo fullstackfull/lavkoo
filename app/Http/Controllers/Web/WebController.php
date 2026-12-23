@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Enums\PagedList;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
 use App\Services\Payments\Bnpl\BnplOffer;
@@ -1038,7 +1039,7 @@ class WebController extends Controller
         }
 
         $walletDebit = WalletOrderDebit::forOrderAmount($paymentAmount);
-        if (!$walletDebit->isCoveredBy($user->wallet_balance)) {
+        if (!$walletDebit->isCoveredBy(app(MarketBalanceReader::class)->wallet(customer: $user))) {
             Toastr::warning(translate('Inefficient_balance_in_your_wallet_to_pay_for_this_order') . '!!');
             return back();
         } else {

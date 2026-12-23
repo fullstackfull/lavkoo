@@ -30,7 +30,6 @@ cannot read for them, which is the class the list is really drawing, so the rows
 
 | criterion | what it asks | who must read it | packet | state |
 |---|---|---|---|---|
-| [`e:119`](#e119) | Each row carries storefront, legal entity and currency | accounting or finance, for the books these columns are the books of | R6 (legal and finance: the GCC money and the selling companies) | بانتظار مراجعة بشرية |
 | [`h:483`](#h483) | The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them | NOT law, accounting or translation -- a person with a browser, reading each vendor's own public page | NONE | بانتظار مراجعة بشرية |
 | [`i:412`](#i412) | The Arabic wording of the GCC strings is approved by a native reader | a native Arabic reader | R5 (native Arabic reader) | بانتظار مراجعة بشرية |
 | [`i:590`](#i590) | Each non-default country has a recorded independent legal review | a lawyer or a firm OF THAT COUNTRY, one per non-default market | R6 opens with the audit of the legal pages and what was built since; the record of the reading is described in docs/gcc/I2-07-LEGAL-REVIEW.md | بانتظار مراجعة بشرية |
@@ -41,23 +40,7 @@ cannot read for them, which is the class the list is really drawing, so the rows
 | [`m:1015`](#m1015) | All of it is audited for SIX markets, not one | a lawyer, per market, on where that market's data and backups may sit | NONE | بانتظار مراجعة بشرية |
 | [`m:1090`](#m1090) | Each finding names a file, a line and VERIFIED or INFERRED | the author of the Discovery reports -- another Claude account, whose reports this track does not overwrite | NONE | بانتظار مراجعة بشرية |
 
-**10 criteria. Every one is «بانتظار مراجعة بشرية»: not one has been read.**
-
-<a id="e119"></a>
-## `e:119` — Each row carries storefront, legal entity and currency
-
-- **Criterion:** `docs/gcc/tracker/axis-e-wallets-loyalty-and-financial-records.md:119`
-- **Who must read it:** accounting or finance, for the books these columns are the books of
-- **Reviewer packet:** R6 (legal and finance: the GCC money and the selling companies)
-- **State:** «بانتظار مراجعة بشرية»
-
-### The proposal
-
-The columns are built and the writers fill them; the row's own words are that "the finance review of the ledger columns still gates the merge". So the question is not whether it works but whether the column set is what the books need: storefront_code, legal_entity, currency_code, reference_type, reference_id, actor_type, actor_id and a unique idempotency_key, on both ledgers, filled from the order's own record, from the storefront the payment was started in for a gateway top-up, or from the request. Two specific questions, because they are the two places this track made a choice a reviewer may not make the same way: (1) a LOYALTY row carries storefront and selling company and NO currency, on the reading that points are not money -- is that right for the books, or must a loyalty row carry the currency it was earned against? (2) with every switch off, a Saudi row keeps the market columns EMPTY (the golden row) rather than being backfilled with Saudi -- is an empty column the right record of "the only market there was", or does it read as a gap in an audit?
-
-### What stays disabled until the review arrives
-
-`GCC_LEDGER_ATTRIBUTION` ships OFF, so no row carries any of it in a live install. The criterion stays CODED and the merge of the attribution work waits on this reading, by the row's own statement.
+**9 criteria. Every one is «بانتظار مراجعة بشرية»: not one has been read.**
 
 <a id="h483"></a>
 ## `h:483` — The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them

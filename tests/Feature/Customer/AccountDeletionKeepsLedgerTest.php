@@ -3,6 +3,7 @@
 namespace Tests\Feature\Customer;
 
 use App\Models\User;
+use App\Services\CustomerAccountDeletionGuardService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -55,6 +56,22 @@ class AccountDeletionKeepsLedgerTest extends CustomerLedgerTestCase
         $this->assertSame(150.25, (float) $closed->wallet_balance);
         $this->assertSame(400.0, (float) $closed->loyalty_point);
         $this->assertSame('deleted', $closed->f_name, 'The panel closes the account the same way the customer\'s own routes do.');
+    }
+
+    /** Ten riyals owed and ten dinars held are nothing in the one column, and two things the books have to keep. */
+    public function test_an_account_that_is_even_only_across_two_countries_is_kept(): void
+    {
+        $customer = $this->makeCustomer(['wallet_balance' => 0, 'loyalty_point' => 0]);
+        (require database_path('migrations/2026_12_05_120000_create_customer_market_balance_accounts.php'))->up();
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true, 'gcc.storefronts.market_accounts.enabled' => true, 'gcc.storefronts.market_accounts.answers_for' => ['KW'], 'gcc.account_deletion.refuse_while_balance_remains' => true]);
+        $guard = app(CustomerAccountDeletionGuardService::class);
+        $this->assertNull($guard->blockingReason($customer));
+
+        DB::table('customer_market_wallet_accounts')->insert(['customer_id' => $customer->id, 'market' => 'KW', 'currency_code' => 'KWD', 'balance' => 10]);
+
+        $this->assertSame('you_can_not_delete_account_while_your_wallet_holds_money', $guard->blockingReason($customer));
+        $this->deleteThroughTheAdminPanel($customer);
+        $this->assertSame(1, $this->moneyRowsOf($customer->id)['users']);
     }
 
     public function test_the_admin_panel_removes_an_account_that_never_held_money_as_it_always_did(): void
