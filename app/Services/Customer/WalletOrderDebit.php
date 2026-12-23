@@ -2,6 +2,11 @@
 
 namespace App\Services\Customer;
 
+use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Storefront\StorefrontResolver;
+use ArrayAccess;
+
 /**
  * What a wallet order debits: its stored amount rounded half up, once, at the unit a wallet debit is counted in. The balance check and the
  * debit both use that unit, so the wallet is never checked against, or debited by, a different amount than the order's (E-16).
@@ -61,6 +66,22 @@ final class WalletOrderDebit
     }
 
     /**
+     * The same rounding for an order that has already been placed, at the places ITS checkout counted in (e:331).
+     *
+     * Whoever gives the money back has to work out what was debited, and that is a panel: it serves no storefront, so asked for the places
+     * of its own request it answers two, and a dinar order debited at three would be given back a different figure than it paid. The order
+     * is asked instead.
+     *
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     */
+    public static function asTheCheckoutOf(array|ArrayAccess $order, float|int|string $orderAmountInUsd): self
+    {
+        $places = self::placesOfTheCheckoutOf($order);
+
+        return new self(usdAmount: round((float) $orderAmountInUsd, $places), places: $places);
+    }
+
+    /**
      * The places a wallet debit is rounded at for the request being served.
      *
      * Two unless the switch is on AND the storefront being served sells in a currency of its own: a request that serves no storefront -- a
@@ -81,5 +102,25 @@ final class WalletOrderDebit
     public function isCoveredBy(float|int|string|null $walletBalanceInUsd): bool
     {
         return round((float) $walletBalanceInUsd, $this->places) >= $this->usdAmount;
+    }
+
+    /**
+     * Two, as {@see places()} answers, unless the switch is on and the order recorded that a storefront sold it in a currency of its own.
+     * The default storefront sells in the platform's money and is counted at two whatever that money is, so its orders are too.
+     *
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     */
+    private static function placesOfTheCheckoutOf(array|ArrayAccess $order): int
+    {
+        if (!filter_var(config(self::MARKET_MINOR_UNIT_SWITCH, false), FILTER_VALIDATE_BOOLEAN)) {
+            return self::TWO_PLACES;
+        }
+
+        $market = (string) ($order[OrderStorefrontSnapshot::COLUMN] ?? '');
+        $currency = (string) ($order['currency_code'] ?? '');
+
+        return $market === '' || $currency === '' || $market === StorefrontResolver::fromConfig()->defaultCountry()
+            ? self::TWO_PLACES
+            : app(StorefrontCurrency::class)->decimalsOf($currency);
     }
 }

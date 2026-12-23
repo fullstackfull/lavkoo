@@ -606,4 +606,7 @@ return [
 	'which_money_is_handed_over' => 'कौन-सी मुद्रा सौंपी जा रही है?',
 	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'इस डिलीवरी मैन के पास केवल दूसरी मुद्रा का नकद है। सौंपी जा रही मुद्रा चुनें।',
 	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'आपकी कमाई दूसरी मुद्रा में है। जिस मुद्रा को निकालना चाहते हैं उसे चुनें।',
+	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'पैसा ग्राहक को वापस नहीं किया गया और इसे मैन्युअल रूप से लौटाना होगा',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'इस ऑर्डर का भुगतान रद्द किए जाने पर ग्राहक को लौटा दिया गया था, इसलिए इसे दोबारा नहीं खोला जा सकता',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'इस ऑर्डर का भुगतान रद्द किए जाने पर ग्राहक को लौटा दिया गया था, इसलिए इसे दोबारा वापस नहीं किया जा सकता',
 ];

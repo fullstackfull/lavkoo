@@ -8036,4 +8036,7 @@ return [
 	'which_money_is_handed_over' => '¿Qué moneda se entrega?',
 	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'Este repartidor solo tiene efectivo en otra moneda. Elija la moneda que se entrega.',
 	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'Sus ganancias están en otra moneda. Elija la moneda que desea retirar.',
+	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'El dinero no se devolvió al cliente y debe devolverse manualmente',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'El pago de este pedido se devolvió al cliente cuando se canceló, por lo que no se puede reabrir',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'El pago de este pedido se devolvió al cliente cuando se canceló, por lo que no se puede reembolsar de nuevo',
 ];

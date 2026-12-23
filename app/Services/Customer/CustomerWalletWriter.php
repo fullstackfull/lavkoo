@@ -132,7 +132,11 @@ final class CustomerWalletWriter
             //
             // A posting whose amounts are already in the stored unit settles both balances to the cent, which is what the checkout's
             // wallet payment has always done with the figures it holds; every other posting is left at the precision it arrives in.
-            $settle = static fn (float $balance): float => $posting->settlesBalancesToTwoPlaces ? round($balance, 2) : $balance;
+            // The places are the ones that payment itself was rounded at, two as it ships: a debit of 10.015 dinars taken from 150 and
+            // settled at two would leave 139.99 where 139.985 is left, and no refund could bring the balance back to where it was (e:331).
+            $settle = static fn (float $balance): float => $posting->settlesBalancesToTwoPlaces
+                ? round($balance, WalletOrderDebit::places())
+                : $balance;
 
             $balanceBefore = $authority->balanceToJudge(
                 kind: MarketBalanceKind::Wallet,

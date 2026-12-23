@@ -269,6 +269,7 @@ const READ_RATHER_THAN_MATCHED = [
     'd:812' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:257' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:305' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:331' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'e:395' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:666' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:214' => [

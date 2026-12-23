@@ -13,7 +13,7 @@ use App\Services\Fulfillment\FulfillmentRouter;
 use App\Services\Fulfillment\FulfillmentSchema;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
-use App\Services\Refund\RefundClaims;
+use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\Storefront\RefundPayout;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
@@ -26,6 +26,7 @@ use Illuminate\Support\Str;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\FakeTorodAdapter;
 use Tests\Support\KeepsOrderDebugLogClean;
+use Tests\Support\Wallet\WalletTables;
 
 /**
  * D2-18: ONE payment carries through to fulfilment submission and a refund, without a second order and without a second charge.
@@ -166,6 +167,11 @@ class PaymentReachesFulfilmentAndRefundTest extends ApiAddressTestCase
                 $table->timestamps();
             });
         }
+
+        // The desk asks the wallet's ledger whether cancelling the order has paid the customer back already.
+        if (!Schema::hasTable('wallet_transactions')) {
+            WalletTables::createLedger();
+        }
     }
 
     /** The fulfilment feature's REAL migrations, which is how every fulfilment test gets its tables. */
@@ -303,7 +309,7 @@ class PaymentReachesFulfilmentAndRefundTest extends ApiAddressTestCase
             $request,
             app(RefundStatusService::class),
             app(RefundTransactionService::class),
-            app(RefundClaims::class),
+            app(MarkingARefundRequestPaid::class),
         )->getData(true);
 
         return ['id' => $refundId, 'answer' => $answer];

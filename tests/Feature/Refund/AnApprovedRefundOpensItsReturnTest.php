@@ -13,7 +13,7 @@ use App\Http\Requests\Vendor\RefundStatusRequest as VendorRefundStatusRequest;
 use App\Models\Admin;
 use App\Models\ReturnShipment;
 use App\Models\Seller;
-use App\Services\Refund\RefundClaims;
+use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
 use Illuminate\Http\Request;
@@ -272,7 +272,7 @@ class AnApprovedRefundOpensItsReturnTest extends TestCase
             $request,
             app(RefundStatusService::class),
             app(RefundTransactionService::class),
-            app(RefundClaims::class),
+            app(MarkingARefundRequestPaid::class),
         );
     }
 

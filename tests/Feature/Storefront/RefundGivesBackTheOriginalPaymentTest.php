@@ -211,10 +211,20 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         return preg_match('/sqlite_master|pragma_|information_schema|^\s*show (columns|tables|full columns)/i', $sql) === 1;
     }
 
-    /** The one statement added since the base was captured: whether the orders carrying the payment's reference are one cart. */
+    /** One of the statements added since the base was captured: whether the orders carrying the payment's reference are one cart. */
     private static function isTheCartQuestion(string $sql): bool
     {
         return preg_match('/^\s*select sum\(order_amount\).*\bfrom orders\b.*\btransaction_ref\b/i', self::plain($sql)) === 1;
+    }
+
+    /**
+     * The other two, and only in the payout (e:331): the desk takes the order's row and asks the ledger whether cancelling that order has paid the
+     * customer back already. It asks under every setting, because no order is paid back twice whatever the switches say.
+     */
+    private static function isTheDesksQuestion(string $sql): bool
+    {
+        return preg_match('/^\s*select id, customer_id, is_guest from orders where id = \?/i', self::plain($sql)) === 1
+            || preg_match('/^\s*select credit from wallet_transactions where user_id = \?.*\breference in \(/i', self::plain($sql)) === 1;
     }
 
     /** @param list<string> $statements @return list<string> what a route does to the data, with the schema questions left out */
@@ -223,7 +233,7 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         return array_values(array_map(self::plain(...), array_filter($statements, static fn (string $sql): bool => !self::isASchemaQuestion($sql))));
     }
 
-    /** @return array{work: list<string>, digest: string, carts: int} */
+    /** @return array{work: list<string>, digest: string, carts: int, desk: int} */
     private function whatTheRouteDid(callable $route): array
     {
         $statements = [];
@@ -233,9 +243,14 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
 
         $route();
         $all = $this->workAmong($statements);
-        $work = array_values(array_filter($all, static fn (string $sql): bool => !self::isTheCartQuestion($sql)));
+        $work = array_values(array_filter($all, static fn (string $sql): bool => !self::isTheCartQuestion($sql) && !self::isTheDesksQuestion($sql)));
 
-        return ['work' => $work, 'digest' => hash('sha256', implode("\n", $work)), 'carts' => count($all) - count($work)];
+        return [
+            'work' => $work,
+            'digest' => hash('sha256', implode("\n", $work)),
+            'carts' => count(array_filter($all, self::isTheCartQuestion(...))),
+            'desk' => count(array_filter($all, self::isTheDesksQuestion(...))),
+        ];
     }
 
     /** @return array{ask: int, ask_digest: string, pay: int, pay_digest: string} what the base did on the engine this run is against */
@@ -267,6 +282,7 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->assertSame($base['pay'], count($paid['work']), 'paying the refund out does the work the base did, and no more');
         $this->assertSame($base['pay_digest'], $paid['digest'], 'every statement of the payout that touches the data, in order, is the one the base issued');
         $this->assertSame([1, 1], [$asked['carts'], $paid['carts']], 'and each route asks once, and only once, whether the orders under the payment\'s reference are one cart');
+        $this->assertSame([0, 2], [$asked['desk'], $paid['desk']], 'and only the payout asks, once, whether a cancellation has paid the order back');
     }
 
     /** While the switch is off the refund flow never asks the payments table what was paid. */

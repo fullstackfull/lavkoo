@@ -17,6 +17,7 @@ use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsStorefrontCouponWorld;
 use Tests\Support\BuildsTheSettlementTables;
 use Tests\Support\FollowsASaleThroughTheSellersAccounts;
+use Tests\Support\Wallet\WalletTables;
 
 /**
  * The unit of an amount is on the row that holds it, and it is the unit the order was sold in (d:144).
@@ -57,6 +58,8 @@ class EveryRowOfAnOrdersMoneyNamesTheCurrencyItWasSoldInTest extends ApiAddressT
         CouponCountry::flush();
         $this->createTheSettlementTables();
         $this->keepTheEditsOfAnOrderAsAShopDoes();
+        // A refund that is paid asks the wallet's ledger first whether cancelling its order has paid the customer back.
+        WalletTables::createLedger();
         $this->runTheMigration();
 
         foreach (self::COUPONS as $country => [$code, $discount]) {

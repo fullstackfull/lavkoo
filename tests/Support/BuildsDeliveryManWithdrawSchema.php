@@ -24,7 +24,12 @@ trait BuildsDeliveryManWithdrawSchema
     {
         $this->dropDeliveryManWithdrawTables();
         $this->buildSellerWithdrawSchema();
+        $this->createDeliveryManTables();
+    }
 
+    /** The courier, the wallet and the ledger alone, for a world that has its own sellers and orders already. */
+    protected function createDeliveryManTables(): void
+    {
         Schema::create('delivery_men', static function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('seller_id')->default(0);

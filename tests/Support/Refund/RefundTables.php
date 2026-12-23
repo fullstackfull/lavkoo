@@ -16,7 +16,7 @@ final class RefundTables
     private const TABLES = [
         'orders', 'order_details', 'order_details_rewards', 'refund_requests', 'refund_statuses', 'refund_transactions',
         'admin_wallets', 'seller_wallets', 'order_edit_histories', 'order_status_histories', 'order_transactions',
-        'referral_customers', 'products', 'reviews', 'currencies', 'storages',
+        'referral_customers', 'products', 'reviews', 'currencies', 'storages', 'sellers',
     ];
 
     public static function create(): void
@@ -31,9 +31,12 @@ final class RefundTables
             $table->string('order_status')->default('pending');
             $table->string('payment_status')->default('unpaid');
             $table->string('payment_method')->nullable();
+            // The checkout an order shares with others, which the wallet was debited for once (e:331). The default names no group.
+            $table->string('order_group_id')->default('def-order-group');
             $table->decimal('order_amount', 40, 20)->default(0);
-            // What the customer has actually handed over, which is the cap on what cancelling the order can pay back (E04-F10).
+            // What a TILL was handed. No website or app checkout writes it, so it does not say what an order was paid (e:331).
             $table->decimal('paid_amount', 40, 20)->default(0);
+            $table->decimal('refer_and_earn_discount', 40, 20)->default(0);
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->decimal('edit_due_amount', 40, 20)->default(0);
             $table->decimal('edit_return_amount', 40, 20)->default(0);
@@ -45,6 +48,8 @@ final class RefundTables
             $table->decimal('deliveryman_charge', 40, 20)->default(0);
             $table->timestamps();
         });
+        // The market an order was sold in and its currency, as production adds them.
+        (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();
         Schema::create('order_details', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('order_id');
@@ -128,6 +133,14 @@ final class RefundTables
             $table->unsignedBigInteger('seller_id');
             $table->decimal('total_earning', 40, 20)->default(0);
             $table->timestamps();
+        });
+        // Every order names its shop, an in-house one the shop of id 1, and the panels read that seller with the order. Nobody is in it here.
+        Schema::create('sellers', function (Blueprint $table): void {
+            $table->id();
+            $table->string('f_name')->nullable();
+            $table->string('status')->default('pending');
+            $table->timestamps();
+            $table->softDeletes();
         });
         Schema::create('order_edit_histories', function (Blueprint $table): void {
             $table->id();

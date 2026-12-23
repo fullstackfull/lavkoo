@@ -808,6 +808,20 @@ things the register already names as part of adopting any option: the audit line
 beside the POS one, and a ruling on orders already cancelled and never refunded — that last being a money movement over production
 rows, so his point 4 again: recorded, not done.
 
+**Added on 2026-12-23, when the rule was built for real orders.** The rule above looked for the payment method `wallet`, which only a till
+writes, and capped the refund at `orders.paid_amount`, which only a till fills, so option C would have refunded no website and no app order.
+It now knows both words and works out what the wallet was debited from what the order recorded: its share of the one debit of its checkout,
+with the dues paid and the returns given since, and less what the refund desk gave back. Six places cancel a paid order (both panels, both
+seller APIs, the combined edit of the newer one, the courier's app) and all ask one service, which writes the credit and its audit line in
+the transaction that moves the order. Under the shipped setting the last four still give nothing back, as they never have.
+
+Four things hold under every setting, because they are defects and not choices: an order is paid back ONCE, so one whose money went back
+cannot be reopened and no refund request on it is marked refunded; what the desk gave back first comes off; a guest's order pays no wallet,
+because its number may be another customer's; and a credit the wallet refuses is told to whoever cancelled the order and kept in the audit
+trail as money owed. The second person of a refund (G-14) is asked by the same figure the cancellation pays.
+
+The race test is `RefundConcurrencyTest`. Orders cancelled earlier and never refunded stay a movement of production money: not done.
+
 **How to reverse it.** Set the value back to `manual_as_today`; an unrecognised value reads as today's behaviour. To take A instead,
 `every_paid_cancellation`.
 

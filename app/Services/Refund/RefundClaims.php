@@ -2,6 +2,8 @@
 
 namespace App\Services\Refund;
 
+use App\Services\Fulfillment\OrderEligibility;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -56,12 +58,20 @@ final class RefundClaims
      *
      * @param array<string, mixed> $andSet columns the move writes along with the status, in the same statement, because a column written
      *                                     after the claim is a column the loser of the claim writes too
+     * @param string|null $readAs the status the caller read before it asked whether the order may move. Given one, a move to a live status is
+     *                            false as well when the order was closed after that reading, because the answer the caller got was about an
+     *                            order that no longer stands there: a cancellation may have paid it back in between
      */
-    public function claimOrderStatus(int|string $orderId, string $status, array $andSet = []): bool
+    public function claimOrderStatus(int|string $orderId, string $status, array $andSet = [], ?string $readAs = null): bool
     {
+        $wouldRevive = $readAs !== null && !in_array($status, OrderEligibility::CLOSED_STATUSES, true);
+
         return DB::table('orders')
             ->where('id', $orderId)
             ->where('order_status', '!=', $status)
+            ->when($wouldRevive, static fn (Builder $orders): Builder => $orders->where(static fn (Builder $unmoved): Builder => $unmoved
+                ->where('order_status', $readAs)
+                ->orWhereNotIn('order_status', OrderEligibility::CLOSED_STATUSES)))
             ->update($andSet + ['order_status' => $status, 'updated_at' => now()]) === 1;
     }
 

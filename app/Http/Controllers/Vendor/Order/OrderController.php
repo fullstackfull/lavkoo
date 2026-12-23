@@ -68,7 +68,7 @@ use App\Services\Marketplace\SellerOrderTimelineService;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\HowAStoredFigureReachesTheWallet;
-use App\Services\Refund\WhenACancellationRefundsTheWallet;
+use App\Services\Refund\CancellationRefund;
 use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
@@ -103,6 +103,7 @@ class OrderController extends BaseController
         private readonly OrderEditHistoryRepositoryInterface        $orderEditHistoryRepo,
         private readonly DigitalProductFileService                  $digitalFiles,
         private readonly ReferralRewardService                      $referralRewards,
+        private readonly CancellationRefund                         $cancellationRefund,
     )
     {
     }
@@ -717,33 +718,29 @@ class OrderController extends BaseController
 
         $this->orderRepo->updateStockOnOrderStatusChange($request['id'], $request['order_status']);
 
-        // RF-04, the vendor panel's half: the move to the status IS the claim on the refund that move owes. The duplicate check was a READ
-        // of the ledger, which two cancels arriving together both pass before either writes. The refund is in the transaction that
-        // claimed, so a refund that fails gives the cancellation back rather than leaving it cancelled and unrefunded.
-        // Which cancellations pay the wallet back is one rule in one place, WhenACancellationRefundsTheWallet, because both panels asked
-        // it separately and identically and the owner's answer to E04-F10 has to land in both at once.
-        $refundsThisCancel = WhenACancellationRefundsTheWallet::refunds($order, (string) $request['order_status']);
+        // RF-04: the move to the status IS the claim on whatever that move pays for, and what a cancellation gives back to the customer's
+        // wallet is paid in the transaction that made the move. Whether this one pays, how much, once per order and with its line in the
+        // audit trail is one service for every writer of a status, because both panels carried a copy of it and the owner's answer to
+        // E04-F10 has to land in all of them at once.
+        $move = $this->cancellationRefund->claimAndPay(
+            order: $order,
+            status: $request['order_status'],
+            channel: WhenADeliveryNeedsItsMoneyFirst::VENDOR_PANEL,
+            by: LedgerActor::Seller,
+        );
+        // Cancelled and paid back in the moment between the question above and this move, so the answer to it is another one now. What the
+        // move had already taken off the shelf goes back, since the order stays closed.
+        if (!$move->claimed && $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(
+            orderId: (int) $order['id'],
+            newStatus: (string) $request['order_status'],
+        )) {
+            $this->orderRepo->updateStockOnOrderStatusChange($request['id'], $order->fresh()['order_status']);
 
-        $claimedTheStatus = false;
-
-        DB::transaction(function () use ($request, $order, $claims, $refundsThisCancel, &$claimedTheStatus): void {
-            $claimedTheStatus = $claims->claimOrderStatus(orderId: $request['id'], status: $request['order_status']);
-
-            if (!$claimedTheStatus || !$refundsThisCancel) {
-                return;
-            }
-
-            CustomerWalletWriter::record(
-                customerId: $order['customer_id'],
-                amount: WhenACancellationRefundsTheWallet::amountFor($order),
-                transactionType: 'order_refund',
-                reference: WhenACancellationRefundsTheWallet::referenceFor($order),
-                origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller),
-            );
-        });
+            return response()->json(['status' => 0, 'message' => $blockedReason]);
+        }
         // The claim was already made here and its answer thrown away, so the loser of it carried on and paid the delivery again: the
         // courier credited twice, two `deliveryman_charge` rows against one delivery, the shop settled twice (E-12, RF-04).
-        if ($request['order_status'] == 'delivered' && !$claimedTheStatus) {
+        if ($request['order_status'] == 'delivered' && !$move->claimed) {
             return response()->json(['status' => 0, 'message' => translate('order_is_already_delivered')]);
         }
 
@@ -851,10 +848,7 @@ class OrderController extends BaseController
         OrderManager::removeOldStatusHistory(orderId: $request['id'], orderStatus: $request['order_status']);
         $transaction = $this->orderTransactionRepo->getFirstWhere(params: ['order_id' => $order['id']]);
         if (isset($transaction) && $transaction['status'] == 'disburse') {
-            return response()->json([
-                'status' => 1,
-                'message' => translate('status_change_successfully'),
-            ]);
+            return response()->json($move->answer(message: translate('status_change_successfully')));
         }
 
         if ($request['order_status'] == 'delivered' && $order['seller_id'] != null) {
@@ -867,10 +861,7 @@ class OrderController extends BaseController
                 ReferralCustomer::where('user_id', $order?->customer?->id)->update(['delivered_notify' => 1]);
             }
         }
-        return response()->json([
-            'status' => 1,
-            'message' => translate('status_change_successfully'),
-        ]);
+        return response()->json($move->answer(message: translate('status_change_successfully')));
     }
 
     public function updateAddress(Request $request, OrderAddressUpdateService $addressUpdateService): RedirectResponse

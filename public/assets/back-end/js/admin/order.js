@@ -197,6 +197,15 @@ $("#order_status").on('change', function (e) {
                     ...PanelConfirmation.valuesOf(asked)
                 },
                 success: function (response) {
+                    // Money somebody still has to give back by hand stays on the screen until it is read: a toast leaves with the page.
+                    if (response?.refund_is_owed) {
+                        Swal.fire({
+                            icon: 'warning',
+                            text: response.message,
+                        }).then(() => location.reload());
+                        return;
+                    }
+
                     if (response?.status) {
                         toastMagic.success(response?.message);
                     } else {

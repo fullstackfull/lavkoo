@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Events\RefundEvent;
+use App\Exceptions\OrderPaidBackByItsCancellationException;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
 use App\Models\Order;
@@ -16,6 +17,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
@@ -24,6 +26,7 @@ use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Refund\MarkingARefundRequestPaid;
 
 /**
  * A customer's refund request, from the seller's side.
@@ -35,7 +38,7 @@ use App\Services\Marketplace\SellerMarketScope;
  */
 class RefundController extends Controller
 {
-    public function __construct(private readonly SellerMarketScope $markets)
+    public function __construct(private readonly SellerMarketScope $markets, private readonly MarkingARefundRequestPaid $markingPaid)
     {
     }
 
@@ -193,53 +196,74 @@ class RefundController extends Controller
         }
         if ($refund->status != 'refunded') {
             $orderDetails = OrderDetail::find($refund->order_details_id);
-            $refund_status = new RefundStatus;
-            $refund_status->refund_request_id = $refund->id;
-            $refund_status->change_by = 'seller';
-            $refund_status->change_by_id = $seller['id'];
-            $refund_status->status = $request->refund_status;
 
-            if ($request->refund_status == 'pending') {
-                $orderDetails->refund_request = 1;
-            } elseif ($request->refund_status == 'approved') {
-                $orderDetails->refund_request = 2;
-                $refund->approved_note = $request->note;
-
-                $refund_status->message = $request->note;
-            } elseif ($request->refund_status == 'rejected') {
-                $orderDetails->refund_request = 3;
-                $refund->rejected_note = $request->note;
-
-                $refund_status->message = $request->note;
-            } elseif ($request->refund_status == 'refunded') {
-                // The fourth word of `RefundRequest::STATUSES` had no branch here at all, so the one word that settles a refund left
-                // `order_details.refund_request` at whatever it already was -- and the line went on reading as pending or approved on
-                // every screen and report that asks that column, while the refund request itself said refunded. Both panels have
-                // mapped it to 4 since the first commit (`Vendor/RefundController`'s $statusMapping, and the admin panel's
-                // `RefundStatusService::getRefundStatusProcessData`).
-                $orderDetails->refund_request = 4;
-
-                // And the points the refund takes back were never taken. The panels post the debit here, from the recorded grant,
-                // through the one writer that holds the customer's row lock; `refund_order` is in CustomerPointsWriter::DEBITS and
-                // `WhenARefundWouldTakePointsBelowZero` already keeps the balance off the floor, so this adds no new money decision --
-                // it is the decision the vendor panel already takes for the same actor, on the surface that was missing it.
-                if ($loyalty_point > 0 && $loyalty_point_status == 1) {
-                    app(LoyaltyPointTransactionRepositoryInterface::class)->addLoyaltyPointTransaction(
-                        userId: $refund->customer_id,
-                        reference: $refund->order_id,
-                        amount: $loyalty_point,
-                        transactionType: 'refund_order',
-                        origin: LedgerOrigin::refund(id: $refund->id, by: LedgerActor::Seller),
-                    );
+            // The request, the points, the line and its history are one decision, and `refunded` is claimed before any of them: once, and on
+            // no order whose cancellation has already paid the customer back (e:331).
+            $decide = function () use ($request, $refund, $orderDetails, $loyalty_point, $loyalty_point_status, $seller): bool {
+                if ($request->refund_status == 'refunded' && !$this->markingPaid->claim(refundId: $refund->id, orderId: $refund->order_id)) {
+                    return false;
                 }
+
+                $refund_status = new RefundStatus;
+                $refund_status->refund_request_id = $refund->id;
+                $refund_status->change_by = 'seller';
+                $refund_status->change_by_id = $seller['id'];
+                $refund_status->status = $request->refund_status;
+
+                if ($request->refund_status == 'pending') {
+                    $orderDetails->refund_request = 1;
+                } elseif ($request->refund_status == 'approved') {
+                    $orderDetails->refund_request = 2;
+                    $refund->approved_note = $request->note;
+
+                    $refund_status->message = $request->note;
+                } elseif ($request->refund_status == 'rejected') {
+                    $orderDetails->refund_request = 3;
+                    $refund->rejected_note = $request->note;
+
+                    $refund_status->message = $request->note;
+                } elseif ($request->refund_status == 'refunded') {
+                    // The fourth word of `RefundRequest::STATUSES` had no branch here at all, so the one word that settles a refund left
+                    // `order_details.refund_request` at whatever it already was -- and the line went on reading as pending or approved on
+                    // every screen and report that asks that column, while the refund request itself said refunded. Both panels have
+                    // mapped it to 4 since the first commit (`Vendor/RefundController`'s $statusMapping, and the admin panel's
+                    // `RefundStatusService::getRefundStatusProcessData`).
+                    $orderDetails->refund_request = 4;
+
+                    // And the points the refund takes back were never taken. The panels post the debit here, from the recorded grant,
+                    // through the one writer that holds the customer's row lock; `refund_order` is in CustomerPointsWriter::DEBITS and
+                    // `WhenARefundWouldTakePointsBelowZero` already keeps the balance off the floor, so this adds no new money decision --
+                    // it is the decision the vendor panel already takes for the same actor, on the surface that was missing it.
+                    if ($loyalty_point > 0 && $loyalty_point_status == 1) {
+                        app(LoyaltyPointTransactionRepositoryInterface::class)->addLoyaltyPointTransaction(
+                            userId: $refund->customer_id,
+                            reference: $refund->order_id,
+                            amount: $loyalty_point,
+                            transactionType: 'refund_order',
+                            origin: LedgerOrigin::refund(id: $refund->id, by: LedgerActor::Seller),
+                        );
+                    }
+                }
+
+                $orderDetails->save();
+
+                $refund->status = $request->refund_status;
+                $refund->change_by = 'seller';
+                $refund->save();
+                $refund_status->save();
+
+                return true;
+            };
+
+            try {
+                $decided = DB::transaction($decide);
+            } catch (OrderPaidBackByItsCancellationException) {
+                return response()->json(['message' => translate('the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again')], 403);
             }
 
-            $orderDetails->save();
-
-            $refund->status = $request->refund_status;
-            $refund->change_by = 'seller';
-            $refund->save();
-            $refund_status->save();
+            if (!$decided) {
+                return response()->json(['message' => 'refunded status can not be changed!!'], 403);
+            }
 
             $order = Order::find($refund->order_id);
 

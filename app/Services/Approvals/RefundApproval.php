@@ -8,7 +8,7 @@ use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Models\RefundRequest;
 use App\Services\AuditLogger;
-use App\Services\Refund\WhenACancellationRefundsTheWallet;
+use App\Services\Refund\CancellationRefund;
 use App\Services\Staff\AdminStepUp;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCountry;
@@ -53,6 +53,7 @@ final class RefundApproval
         private readonly StorefrontCurrency $currency,
         private readonly StorefrontMarketRows $markets,
         private readonly AuditLogger $audit,
+        private readonly CancellationRefund $cancellations,
     ) {
     }
 
@@ -105,7 +106,7 @@ final class RefundApproval
 
         $money = $this->currency->withinOrderCurrency(
             order: $order,
-            callback: static fn (): array => ['amount' => WhenACancellationRefundsTheWallet::amountFor($order), 'currency' => getCurrencyCode()],
+            callback: fn (): array => ['amount' => $this->cancellations->worthInTheMoneyInForce($order), 'currency' => getCurrencyCode()],
         );
         $reason = $this->reasonIn(request: $request);
         $subject = ['type' => Order::class, 'id' => (int) $order['id']];
@@ -138,7 +139,7 @@ final class RefundApproval
     {
         return $this->aCancellationMayAskWhy()
             && $order['order_status'] !== self::CANCELLED
-            && WhenACancellationRefundsTheWallet::refunds($order, self::CANCELLED);
+            && $this->cancellations->wouldPayBack($order);
     }
 
     /** Whether one of the orders on a list may ask for a reason when it is cancelled: the question of a page that cancels many at once. */

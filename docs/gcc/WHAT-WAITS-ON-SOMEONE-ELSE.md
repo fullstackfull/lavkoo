@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-59 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+60 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,10 +18,10 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 45 |
+| a CI run reading a test already written | 46 |
 | the source of an add-on this repository does not hold | 3 |
 | production data, or a schema only the deployed install has | 22 |
-| a decision that is the owner's | 50 |
+| a decision that is the owner's | 49 |
 | a human reviewer (legal, accounting, translation) | 13 |
 | a device, an app store or a signed build | 6 |
 | a staging or pilot environment | 5 |
@@ -62,7 +62,7 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:383` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 45
+## a CI run reading a test already written — 46
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
@@ -81,6 +81,7 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:812` — Amounts and fixed decimals follow the storefront's currency through the whole payment
 - `axis-e-wallets-loyalty-and-financial-records.md:257` — The admin and vendor POS charge the server-computed sale total in whole cents
 - `axis-e-wallets-loyalty-and-financial-records.md:305` — A repeated auction commission callback credits the platform once
+- `axis-e-wallets-loyalty-and-financial-records.md:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refunds and a non-POS cancel does not, and ...
 - `axis-e-wallets-loyalty-and-financial-records.md:395` — Admin, vendor and seller-app POS debit the same cent amount as checkout
 - `axis-f-themes-and-brand.md:71` — Web and app can be published separately for one storefront
 - `axis-g-admin-panel-and-staff-permissions.md:254` — The same employee holds module permissions per country
@@ -141,7 +142,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1152` — No migration has run on a real database
 
-## a decision that is the owner's — 50
+## a decision that is the owner's — 49
 
 - `axis-a-six-country-base-and-customer-identity.md:576` — A second account for the same canonical number is refused in every creation path -- **the five self-service paths are built and proven and every other ...
 - `axis-a-six-country-base-and-customer-identity.md:734` — Abandoned-cart reminders, newsletters and cart-marketing sends skip a customer without consent for that storefront and carry an unsubscribe link
@@ -152,7 +153,6 @@ its date.
 - `axis-d-orders-checkout-and-payments.md:467` — A BNPL order is created only after the provider reports an authorised payment whose amount and currency match the stored payment
 - `axis-d-orders-checkout-and-payments.md:468` — Capture, cancel and partial refund are recorded per attempt and are idempotent
 - `axis-d-orders-checkout-and-payments.md:811` — No payment path falls back to USD or to the first active currency
-- `axis-e-wallets-loyalty-and-financial-records.md:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refunds and a non-POS cancel does not, and ...
 - `axis-e-wallets-loyalty-and-financial-records.md:350` — REST and web conversions credit the same wallet amount for the same points under multi_currency
 - `axis-e-wallets-loyalty-and-financial-records.md:351` — A refund cannot take points below zero (refuse, clamp or allow and report: owner choice)
 - `axis-e-wallets-loyalty-and-financial-records.md:352` — Admin, vendor, seller API and delivery-man deliveries earn points under one rule

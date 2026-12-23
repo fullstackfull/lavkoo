@@ -767,4 +767,7 @@ return [
 	'which_money_is_handed_over' => 'কোন মুদ্রা হস্তান্তর করা হচ্ছে?',
 	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'এই ডেলিভারি ম্যানের কাছে শুধু অন্য মুদ্রার নগদ আছে। কোন মুদ্রা হস্তান্তর করা হচ্ছে তা বেছে নিন।',
 	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'আপনার আয় অন্য মুদ্রায় আছে। কোন মুদ্রা তুলতে চান তা বেছে নিন।',
+	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'টাকা গ্রাহককে ফেরত দেওয়া হয়নি এবং তা ম্যানুয়ালি ফেরত দিতে হবে',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'এই অর্ডারটি বাতিল করার সময় এর টাকা গ্রাহককে ফেরত দেওয়া হয়েছে, তাই এটি আবার চালু করা যাবে না',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'এই অর্ডারটি বাতিল করার সময় এর টাকা গ্রাহককে ফেরত দেওয়া হয়েছে, তাই তা আবার ফেরত দেওয়া যাবে না',
 ];

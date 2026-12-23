@@ -37,6 +37,7 @@ use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\FakesPushNotifications;
+use Tests\Support\Wallet\WalletTables;
 
 /**
  * I1-07.1: what a customer, a vendor and a delivery man are told about an order of a storefront that may not sell. No listener, push helper or controller that sends these notifications reads the state of a
@@ -300,6 +301,8 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             $table->unsignedBigInteger('refund_id')->nullable();
             $table->timestamps();
         });
+        // A refund that is paid asks the wallet's ledger first whether cancelling its order has paid the customer back.
+        WalletTables::createLedger();
         Schema::create('delivery_men', function (Blueprint $table) {
             $table->id();
             $table->string('f_name')->nullable();

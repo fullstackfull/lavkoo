@@ -123,7 +123,6 @@ const ANSWERED_BY = [
     'e:28' => 'list-a-market',
     'e:48' => 'list-a-market',
     'e:49' => 'list-a-market',
-    'e:331' => 'cancellation-refund',
     'e:350' => 'e-01',
     'e:351' => 'points-below-zero',
     'e:352' => 'd18',

@@ -306,10 +306,10 @@ final class BalanceReconciler
     /**
      * One thing refunded is refunded once. Two refund rows with the same reference mean the customer was paid twice for it.
      *
-     * It covers a cancelled point-of-sale order, referenced `pos_order_cancel_<order>`, and a refund request, referenced
-     * `refund_request_<refund>` since RF-02. Before RF-02 every refund credit carried the same literal, so a repeat was
-     * indistinguishable from the next refund and this check could not see it; those older rows share one reference and are left out
-     * rather than reported as thousands of duplicates of it.
+     * It covers a cancelled order, referenced `pos_order_cancel_<order>` when a till sold it and `order_cancel_<order>` when a checkout
+     * did, and a refund request, referenced `refund_request_<refund>` since RF-02. Before RF-02 every refund credit carried the same
+     * literal, so a repeat was indistinguishable from the next refund and this check could not see it; those older rows share one
+     * reference and are left out rather than reported as thousands of duplicates of it.
      */
     private function duplicatePosRefunds(ReadOnlyProbe $probe, LedgerSpec $ledger, int $snapshotId): CompatibilityCheck
     {
@@ -322,7 +322,7 @@ final class BalanceReconciler
             "SELECT COUNT(*) AS references_repeated, COALESCE(SUM(c - 1), 0) AS extra_rows FROM (
                 SELECT reference, COUNT(*) AS c FROM {$ledger->table}
                 WHERE transaction_type = 'order_refund'
-                  AND (reference LIKE 'pos_order_cancel_%' OR reference LIKE 'refund_request_%')
+                  AND (reference LIKE 'pos_order_cancel_%' OR reference LIKE 'order_cancel_%' OR reference LIKE 'refund_request_%')
                   AND id <= ? GROUP BY reference HAVING COUNT(*) > 1) x",
             [$snapshotId],
         )[0];

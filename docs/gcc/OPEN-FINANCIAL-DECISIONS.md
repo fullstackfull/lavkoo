@@ -257,8 +257,11 @@ order an option newly covers is credited **what was actually paid**, capped at w
 order is and never on the rule, so changing the rule cannot make one cancellation look like two. And paying once per cancellation is
 the status claim's doing (RF-04), not the setting's, which the test proves under an option as well as under today's rule.
 
-**Not done, and part of adopting an option:** the audit line naming the operator who cancelled, a race test alongside the POS one,
-and deciding what happens to orders already cancelled and never refunded.
+**Built on 2026-12-23:** the audit line naming who cancelled, the race test beside the POS one, and the rule for the orders a website or an
+app takes, which the prepared version did not recognise. `App\Services\Refund\CancellationRefund` carries the answer out for the six places
+that cancel, and `WhatAnOrderStillHolds` works the amount out, because no column holds it.
+
+**Not done:** what happens to orders already cancelled and never refunded, which moves production money.
 
 ---
 

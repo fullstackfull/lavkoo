@@ -16,6 +16,7 @@ use App\Enums\ExportFileNames\Admin\RefundRequest as RefundRequestExportFile;
 use App\Enums\LedgerActor;
 use App\Enums\PagedList;
 use App\Events\RefundEvent;
+use App\Exceptions\OrderPaidBackByItsCancellationException;
 use App\Exports\RefundRequestExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\RefundStatusRequest;
@@ -24,7 +25,7 @@ use App\Services\Approvals\RefundApproval;
 use App\Services\AuditLogger;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\ReturnLogisticsService;
-use App\Services\Refund\RefundClaims;
+use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
 use App\Services\Staff\SensitiveAdminAction;
@@ -123,7 +124,7 @@ class RefundController extends BaseController
         );
     }
 
-    public function updateRefundStatus(RefundStatusRequest $request, RefundStatusService $refundStatusService, RefundTransactionService $refundTransactionService, RefundClaims $claims): JsonResponse
+    public function updateRefundStatus(RefundStatusRequest $request, RefundStatusService $refundStatusService, RefundTransactionService $refundTransactionService, MarkingARefundRequestPaid $markingPaid): JsonResponse
     {
         $refund = $this->refundRequestRepo->getFirstWhere(params: ['id' => $request['id']]);
         if ($refund['status'] == 'refunded') {
@@ -154,7 +155,8 @@ class RefundController extends BaseController
 
         // RF-01 and RF-11: one transaction, and the claim inside it decides who pays. The read of the status above is not a claim -- two
         // requests that arrive together both pass it and both pay -- so the move to `refunded` is made here, conditionally, and everything
-        // the refund does happens only if that update took the row. A payment that then fails gives the claim back with it.
+        // the refund does happens only if that update took the row. A payment that then fails gives the claim back with it. The claim also
+        // holds the order and asks whether cancelling it has paid the customer already, which no other request on it may do again (e:331).
         $orderDetails = $this->orderDetailRepo->getFirstWhere(params: ['id' => $refund['order_details_id']]);
 
         // G-14: the decision records itself. `RefundRequest` is not in the trail's subject map and this screen called nothing, so an
@@ -162,8 +164,8 @@ class RefundController extends BaseController
         // nothing at all rather than saying it unreliably. The line is written INSIDE the transaction that moves the money, so a refund that
         // is rolled back takes its line with it and a reader never sees a line for a refund that did not happen. Whether a line that cannot
         // be written may STOP the refund is the operator's choice and nothing else about this changes with it: `performMoneyAction()`.
-        $paid = $this->sensitive->performMoneyAction(fn (): bool => DB::transaction(function () use ($request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $claims): bool {
-            if ($request['refund_status'] == 'refunded' && !$claims->claimRefunded($refund['id'])) {
+        $decide = fn (): bool => DB::transaction(function () use ($request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $markingPaid): bool {
+            if ($request['refund_status'] == 'refunded' && !$markingPaid->claim(refundId: $refund['id'], orderId: $refund['order_id'])) {
                 return false;
             }
 
@@ -185,7 +187,13 @@ class RefundController extends BaseController
             }
 
             return $settled;
-        }));
+        });
+
+        try {
+            $paid = $this->sensitive->performMoneyAction($decide);
+        } catch (OrderPaidBackByItsCancellationException) {
+            return response()->json(['error' => translate('the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again')]);
+        }
 
         if (!$paid) {
             return response()->json(['error' => translate('refunded_status_can_not_be_changed') . '.']);

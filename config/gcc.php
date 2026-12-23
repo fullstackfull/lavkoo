@@ -1431,17 +1431,24 @@ return [
             App\Services\Marketplace\WhatAReturnWithNoLineRestocks::AS_TODAY,
         ),
 
-        // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10). Today a POS sale paid with the wallet refunds
-        // itself and any other wallet-paid order does not: the customer keeps waiting until somebody refunds it by hand. Each answer has a
-        // cost -- automatic means an operator's click moves money, manual means a forgotten refund stays with the platform -- so it is the
-        // owner's decision: docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 3.
+        // Whether cancelling an order pays the customer's wallet back (E-13, finding E04-F10; e:331). Today a POS sale paid with the wallet
+        // refunds itself and any other wallet-paid order does not: the customer keeps waiting until somebody refunds it by hand. Each answer
+        // has a cost -- automatic means an operator's click moves money, manual means a forgotten refund stays with the platform -- so it is
+        // the owner's decision: docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 3.
         //
         //   'manual_as_today'          the default: only a POS wallet sale refunds itself, exactly as the platform runs now
-        //   'every_paid_cancellation'  option A: any cancelled order with money on it pays the wallet back, whatever it was paid with
-        //   'wallet_payments_only'     option C: automatic for a wallet payment, by hand where the money must return the way it came in
+        //   'every_paid_cancellation'  option A: any cancelled order that was paid gives the wallet all it still holds, whatever paid for it
+        //   'wallet_payments_only'     option C: what came out of the wallet goes back into it by itself, and what came in any other way is
+        //                              given back by hand, the way it came in
         //
-        // Paying once per cancellation holds under every value: the status claim decides it (RF-04), not the setting. An unrecognised value
-        // is read as the default.
+        // Under either option it is one rule for the six places that can cancel an order: both panels, both seller APIs (the newer one on two
+        // screens) and the delivery-man app. Under the default the seller APIs and the delivery-man app give nothing back, a counter sale
+        // included, as they never have.
+        //
+        // Four things hold under every value, because none of them is a choice: an order is paid back ONCE, so one whose payment has gone
+        // back is not reopened and no refund request on it is marked refunded; what the refund desk gave back before the cancellation comes
+        // off first; a guest's order never pays a wallet; and a credit the wallet refuses is told to whoever cancelled the order and written
+        // in the audit trail. An unrecognised value is read as the default.
         'when_a_cancellation_refunds_the_wallet' => env(
             'GCC_CANCELLATION_REFUNDS_THE_WALLET',
             App\Services\Refund\WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY,

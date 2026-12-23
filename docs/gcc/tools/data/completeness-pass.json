@@ -226,7 +226,7 @@
   {
    "row": "e:331",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and reviewed, under repair: payback. Being built: e331."
+   "outcome": "Built, waiting for a CI run: e331."
   },
   {
    "row": "e:350",
@@ -266,7 +266,7 @@
   {
    "row": "e:396",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: e396. Being built: e331."
+   "outcome": "Built, waiting for a CI run: e396, e331."
   },
   {
    "row": "e:397",

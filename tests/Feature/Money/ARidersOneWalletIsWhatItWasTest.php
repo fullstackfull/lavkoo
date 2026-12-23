@@ -16,6 +16,9 @@ use Tests\TestCase;
  *
  * The record it is compared with, `tests/Fixtures/a-riders-one-wallet.json`, was written by this same day of work on the commit before a rider's money could be
  * kept apart. It is a record and not a wish: it holds the one wallet's sum of two currencies, which is what the setting exists to end.
+ *
+ * One statement of it was written again since: an order its cancellation has paid back is not reopened (e:331), so moving an order asks first whether
+ * it is such a one, and says so in the update as well. Every row, answer, screen, file and push of the day is still the one recorded then.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

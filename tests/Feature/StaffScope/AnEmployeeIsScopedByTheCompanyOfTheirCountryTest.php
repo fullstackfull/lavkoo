@@ -30,6 +30,7 @@ use Tests\Support\BuildsLegalEntityWorld;
 use Tests\Support\BuildsStaffReportWorld;
 use Tests\Support\RendersNoViews;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\Wallet\WalletTables;
 use Tests\TestCase;
 
 /**
@@ -82,6 +83,8 @@ class AnEmployeeIsScopedByTheCompanyOfTheirCountryTest extends TestCase
         ]);
         $this->buildStaffReportTables();
         $this->addWhatTheHeaderSearchReads();
+        // A refund that is paid asks the wallet's ledger first whether cancelling its order has paid the customer back.
+        WalletTables::createLedger();
         $this->primeTaxSystemCache();
         $this->answerNoCustomers();
         $this->teachSqliteTheDateFunctionsOfMysql();

@@ -18810,4 +18810,7 @@ return [
 	'which_money_is_handed_over' => 'ما عملة النقد المُسلَّم؟',
 	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'لا يحمل مندوب التوصيل هذا نقدًا إلا بعملة أخرى. اختر العملة التي يسلّمها.',
 	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'أرباحك بعملة أخرى. اختر العملة التي تريد سحبها.',
+	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'لم يُعَد المبلغ إلى العميل ويجب ردّه يدويًا',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن إعادة فتحه',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'أُعيد مبلغ هذا الطلب إلى العميل عند إلغائه، لذلك لا يمكن ردّه مرة أخرى',
 ];

@@ -15,6 +15,7 @@ use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\BuildsTheCommissionLedger;
+use Tests\Support\Wallet\WalletTables;
 
 /**
  * What the money rows of an order are counted in (D1-06): every order line, every payment transaction of the order and both refund rows record
@@ -59,6 +60,8 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
 
         $this->buildOrderCurrencySurfaceWorld();
         $this->createRefundWorld();
+        // A refund that is paid asks the wallet's ledger first whether cancelling its order has paid the customer back.
+        WalletTables::createLedger();
         $this->runOrderMoneyRowCurrencyMigration();
     }
 

@@ -9,6 +9,7 @@ use App\Services\CustomerWalletService;
 use App\Services\DeliveryManWalletService;
 use App\Services\OrderEditReturnAmountService;
 use App\Services\OrderStatusHistoryService;
+use App\Services\Refund\MarkingARefundRequestPaid;
 use App\Services\Refund\RefundClaims;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
@@ -135,7 +136,7 @@ final class RefundFlows
         ]);
 
         return app(RefundController::class)
-            ->updateRefundStatus($request, app(RefundStatusService::class), app(RefundTransactionService::class), app(RefundClaims::class))
+            ->updateRefundStatus($request, app(RefundStatusService::class), app(RefundTransactionService::class), app(MarkingARefundRequestPaid::class))
             ->getData(true);
     }
 
@@ -164,6 +165,15 @@ final class RefundFlows
     }
 
     /** The posted amount as the admin form sends it: the stored value, as the driver returns it. */
+    /**
+     * An order an operator had made live again after its cancellation paid it back. The guard refuses that move now, so it is not driven: what
+     * is seeded is an order that was reopened before the refusal, and such orders may be there.
+     */
+    public static function reopenedBeforeItWasRefused(int $orderId = self::ORDER_ID): void
+    {
+        DB::table('orders')->where('id', $orderId)->update(['order_status' => 'confirmed']);
+    }
+
     public static function storedReturnAmount(): string
     {
         return (string) DB::table('orders')->where('id', self::ORDER_ID)->value('edit_return_amount');

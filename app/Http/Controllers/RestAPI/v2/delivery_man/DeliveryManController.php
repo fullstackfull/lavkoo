@@ -9,7 +9,7 @@ use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Notification\WhichCourierStatusesTellTheBuyer;
 use App\Services\Referral\ReferralRewardService;
 use App\Services\Referral\WhatAReferralRewardPays;
-use App\Services\Refund\RefundClaims;
+use App\Services\Refund\CancellationRefund;
 use App\Events\OrderStatusEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v2\DeliveryMan\DeliveryManOrderDeliveryVerificationRequest;
@@ -53,6 +53,7 @@ class DeliveryManController extends Controller
         private Order $order,
         private readonly ReferralRewardService $referralRewards,
         private readonly WhichCourierStatusesTellTheBuyer $statusesThatTellTheBuyer,
+        private readonly CancellationRefund $cancellationRefund,
     )
     {
 
@@ -202,13 +203,22 @@ class DeliveryManController extends Controller
         }
 
         // The move to delivered IS the claim on what that move pays the courier (E-12, RF-04): the check above is a READ, and a courier
-        // whose first tap was slow to answer taps again, so both passed it and both credited the wallet. Every other status is written as
-        // it always was, because repeating one of those pays nothing.
-        if ($request['status'] == 'delivered') {
-            if (!app(RefundClaims::class)->claimOrderStatus(orderId: $order->id, status: 'delivered', andSet: ['cause' => $cause])) {
-                return response()->json(['success' => 0, 'message' => 'order is already delivered.'], 200);
-            }
-        } else {
+        // whose first tap was slow to answer taps again, so both passed it and both credited the wallet. A cancellation is claimed as well
+        // where the owner has chosen that it pays its customer back (e:331). Every other status is written as it always was, because
+        // repeating one of those pays nothing, and so is a cancellation that nothing was claimed for.
+        $move = $this->cancellationRefund->claimAMoveThatPays(
+            order: $order,
+            status: (string) $request['status'],
+            channel: WhenADeliveryNeedsItsMoneyFirst::DELIVERY_MAN_APP,
+            andSet: ['cause' => $cause],
+            courierId: (int) $deliveryMan['id'],
+        );
+        if ($request['status'] == 'delivered' && !$move->claimed) {
+            $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: 'delivered');
+
+            return response()->json(['success' => 0, 'message' => $blockedReason ?? 'order is already delivered.'], 200);
+        }
+        if (!$move->claimed) {
             Order::where(['id' => $request['order_id'], 'delivery_man_id' => $deliveryMan['id']])->update([
                 'order_status' => $request['status'],
                 'cause' => $cause
@@ -304,7 +314,7 @@ class DeliveryManController extends Controller
             }
         }
         self::add_order_status_history($order->id, $deliveryMan['id'], $request['status'], 'delivery_man', $request['cause']);
-        return response()->json(['message' => 'Order status updated successfully!'], 200);
+        return response()->json(['message' => $move->told('Order status updated successfully!')], 200);
     }
 
     public function update_expected_delivery(Request $request)

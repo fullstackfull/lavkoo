@@ -12101,4 +12101,7 @@ return [
 	'which_money_is_handed_over' => 'Which currency is being handed over?',
 	'this_delivery_man_holds_cash_of_another_currency_choose_which_one_is_handed_over' => 'This delivery man holds cash in another currency only. Choose the currency being handed over.',
 	'your_earnings_are_in_another_currency_choose_which_one_to_withdraw' => 'Your earnings are in another currency. Choose the currency you want to withdraw.',
+	'the_money_was_not_paid_back_to_the_customer_and_must_be_given_back_by_hand' => 'The money was not paid back to the customer and must be given back by hand',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_reopened' => 'The payment of this order went back to the customer when it was cancelled, so it cannot be reopened',
+	'the_payment_of_this_order_went_back_to_the_customer_when_it_was_cancelled_so_it_cannot_be_refunded_again' => 'The payment of this order went back to the customer when it was cancelled, so it cannot be refunded again',
 ];
