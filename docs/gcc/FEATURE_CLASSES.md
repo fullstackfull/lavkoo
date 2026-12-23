@@ -31,3 +31,4 @@ word, and is not relabelled here.
 | F-015 | A coupon's limit and the first order are counted in each store, at the tills as well | Extend Existing | `i:332` | The ledger of redemptions and the one count exist, off; the tills never wrote to it and it begins empty |
 | F-016 | A central campaign names each market's own coupons | Extend Existing | `i:357` | Campaigns, their markets and the coupons exist; one table links them, and the money stays the coupon's |
 | F-017 | A shop's list and buttons hold only its own coupons | Extend Existing | `i:261` | Both surfaces already refuse most changes to the platform's coupons; one rule replaces their copies, off |
+| F-018 | A seller, a staff member or a key works only in the markets given to them, whichever door they use | Extend Existing | `k:206`, `k:207`, `k:208` | The grants, the gate and the per-market role exist, off; writes found by the shop alone, keys, rules, the old API and the giving of a market were outside them |
