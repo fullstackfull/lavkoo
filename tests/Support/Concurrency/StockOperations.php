@@ -5,6 +5,7 @@ namespace Tests\Support\Concurrency;
 use App\Models\ChannelStockEvent;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\StorefrontStockRefresher;
+use App\Services\Marketplace\WarehouseService;
 use App\Services\SalesChannels\Inventory\Allocation\DirtyPools;
 use App\Services\SalesChannels\Inventory\Allocation\MemberShare;
 use App\Services\SalesChannels\Inventory\Allocation\PoolAllocation;
@@ -28,6 +29,21 @@ use Tests\Support\BuildsRemoteOrders;
  */
 final class StockOperations
 {
+    /**
+     * Places units in a warehouse and commits late, so another process is waiting for the product by then.
+     *
+     * @param array{warehouse: int, product: int, quantity: int} $args
+     */
+    public static function placeInAWarehouse(array $args): bool
+    {
+        return DB::transaction(static function () use ($args): bool {
+            $placed = app(WarehouseService::class)->place(warehouseId: $args['warehouse'], productId: $args['product'], qty: $args['quantity']);
+            usleep(700_000);
+
+            return $placed['ok'];
+        });
+    }
+
     /**
      * Claims a batch of the stock outbox and says which event ids this process got. Two processes must never name the same id: that is what makes the outbox safe to work from
      * several workers, which is the whole point of having workers.
