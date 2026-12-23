@@ -119,7 +119,9 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
     // the tills and of the marketplaces, and the run itself, whose own conclusion is `failure` and is cited as such.
     // 2026-12-23, later: 402 -> 427. Twenty rows were raised to MET on run 51243994489: twenty-four of its jobs, each recorded `success`,
     // and the run itself, whose own conclusion is `failure` for the deployment job that is red by design.
-    private const IDS_COLLECTED = 427;
+    // 2026-12-23, last: 427 -> 464. Eighteen rows were raised to MET on runs 51243993905 and 51243992393: thirty-five of their jobs, each
+    // recorded `success`, and the two runs, cited as `failure` and `cancelled`. No line leans on a job that failed.
+    private const IDS_COLLECTED = 464;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

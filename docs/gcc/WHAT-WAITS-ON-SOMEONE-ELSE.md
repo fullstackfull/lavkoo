@@ -7,18 +7,18 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-74 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+56 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
 6 more are filed under a class that IS right and wait first on a decision of the owner's all the same -- `e:28`, `e:48`, `e:49`, `e:438`, `j:426`, `k:318`. Each says so in
 its own words, carries that sentence in the tool, and belongs in the one consolidated owner-decision report as well as here.
 
-**137 criteria are not MET.**
+**119 criteria are not MET.**
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 62 |
+| a CI run reading a test already written | 44 |
 | the source of an add-on this repository does not hold | 1 |
 | production data, or a schema only the deployed install has | 21 |
 | a decision that is the owner's | 28 |
@@ -29,7 +29,7 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 | one of the two app repositories | 0 |
 | a switch that ships off, or a migration not run | 6 |
 | nothing of the kinds above | 0 |
-| **total** | **137** |
+| **total** | **119** |
 
 ## Of those, closable by code — 0
 
@@ -39,7 +39,7 @@ owner's, so each is filed under that class and none is offered here as code.
 
 ## The owner's register, measured against the tracker
 
-`OWNER_DECISION_REGISTER.md` cites **130** criterion ids. **84** name a criterion that is still open, **35** name one that is now
+`OWNER_DECISION_REGISTER.md` cites **130** criterion ids. **72** name a criterion that is still open, **47** name one that is now
 MET, and **11** name no criterion line at all.
 
 This measurement used to read 130 ids, 56 open, 37 MET and 37 naming no criterion, and the note beside it said the last two groups
@@ -59,27 +59,19 @@ while the DECISION is not -- what a large refund is, whether deleting an account
 The 155 references in the dated records under `audits/` and the one handoff are left exactly as written: each says what was true on
 its date.
 
-- names a criterion now MET: `a:234` `a:576` `a:734` `a:779` `a:780` `c:353` `d:360` `d:383` `d:424` `e:375` `e:397` `e:437` `f:47` `g:299` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
+- names a criterion now MET: `a:211` `a:234` `a:576` `a:734` `a:779` `a:780` `b:29` `b:363` `b:404` `b:52` `c:353` `d:144` `d:360` `d:383` `d:424` `d:614` `e:375` `e:397` `e:437` `f:47` `g:254` `g:255` `g:299` `g:341` `g:342` `h:105` `i:113` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1172` `m:1193` `m:1259` `m:1303` `m:1412` `m:24` `m:308` `m:427` `m:541` `m:618` `m:780` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 62
+## a CI run reading a test already written — 44
 
-- `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:737` — Registration and the account page show and store the choices in the website and the app
-- `axis-b-catalogue-and-products.md:29` — Auction module products belong to one country or are hidden outside the default storefront
-- `axis-b-catalogue-and-products.md:52` — Every price writer
-- `axis-b-catalogue-and-products.md:363` — A fixed-amount deal or clearance discount states its unit per country
-- `axis-b-catalogue-and-products.md:404` — Old Saudi URLs resolve to the chosen canonical form
-- `axis-d-orders-checkout-and-payments.md:144` — The unit of the stored amounts is explicit and equals the order currency
 - `axis-d-orders-checkout-and-payments.md:145` — Invoice, e-mail, export and courier-cash figures use the order's own currency, not the session or default
 - `axis-d-orders-checkout-and-payments.md:146` — KWD, BHD and OMR amounts keep three decimals through order, wallet and commission -- the **commission** half is now done and the **order** and ...
 - `axis-d-orders-checkout-and-payments.md:238` — The refund flow uses it, so that a refund is not re-converted at the refund-time rate
 - `axis-d-orders-checkout-and-payments.md:241` — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
 - `axis-d-orders-checkout-and-payments.md:553` — An attempt keeps its account after the account is edited or disabled; verification, settlement and refund use that account
-- `axis-d-orders-checkout-and-payments.md:614` — Amounts are stored and compared in each currency's minor unit
 - `axis-d-orders-checkout-and-payments.md:812` — Amounts and fixed decimals follow the storefront's currency through the whole payment
 - `axis-e-wallets-loyalty-and-financial-records.md:257` — The admin and vendor POS charge the server-computed sale total in whole cents
-- `axis-e-wallets-loyalty-and-financial-records.md:305` — A repeated auction commission callback credits the platform once
 - `axis-e-wallets-loyalty-and-financial-records.md:331` — An admin-cancelled non-POS wallet-paid order returns its debit exactly once -- deliberately: a POS cancel refunds and a non-POS cancel does not, and ...
 - `axis-e-wallets-loyalty-and-financial-records.md:350` — REST and web conversions credit the same wallet amount for the same points under multi_currency
 - `axis-e-wallets-loyalty-and-financial-records.md:351` — A refund cannot take points below zero
@@ -87,14 +79,7 @@ its date.
 - `axis-e-wallets-loyalty-and-financial-records.md:353` — Delivery credits the points recorded per line and a refund debits the recorded points of that line
 - `axis-e-wallets-loyalty-and-financial-records.md:395` — Admin, vendor and seller-app POS debit the same cent amount as checkout
 - `axis-e-wallets-loyalty-and-financial-records.md:415` — A ledger chain and a settlement are keyed by seller, legal entity and currency
-- `axis-f-themes-and-brand.md:71` — Web and app can be published separately for one storefront
-- `axis-g-admin-panel-and-staff-permissions.md:254` — The same employee holds module permissions per country
-- `axis-g-admin-panel-and-staff-permissions.md:255` — An employee is scoped by legal entity as well as by country and a request outside the entity is refused
-- `axis-g-admin-panel-and-staff-permissions.md:297` — A critical admin action
 - `axis-g-admin-panel-and-staff-permissions.md:298` — Withdrawal and payout approvals, wallet adjustments and coupon changes are checked against the employee's country or entity
-- `axis-g-admin-panel-and-staff-permissions.md:341` — Legacy gateway and SMS credentials are masked in the admin form and encrypted at rest
-- `axis-g-admin-panel-and-staff-permissions.md:342` — A restricted employee reaches only the gateway, channel, provider and Odoo settings of their countries or companies
-- `axis-h-shipping-and-integrations.md:105` — An address in each of the other five countries is checked against that country's regions, cities, postal code and phone format
 - `axis-h-shipping-and-integrations.md:715` — The map separates code in main, legacy pull-request state and production state (same table: columns (a) code in main, (b) legacy PR, (c) production ...
 - `axis-i-marketing-policies-and-operations.md:140` — Amounts shown in a push
 - `axis-i-marketing-policies-and-operations.md:261` — A seller or vendor edits, switches and views only their own coupons; a platform coupon is not theirs
@@ -117,12 +102,9 @@ its date.
 - `axis-k-flutter-seller-app.md:451` — Those actions are scoped by MARKET as well as by owner
 - `axis-l-gcc-20-super-admin.md:231` — Alerts for payment, webhook, integration, oversell and approval events, and a deep link to the entity
 - `axis-l-gcc-20-super-admin.md:252` — The selected market propagates to exports, mutations and notifications
-- `axis-l-gcc-20-super-admin.md:329` — A grant of level 2 or 3 can be made only by console with owner confirmation
-- `axis-l-gcc-20-super-admin.md:330` — Level 2 actions
 - `axis-l-gcc-20-super-admin.md:333` — Payment account, settlement destination, legal policy publication, stock release, permission change, large refund and integration toggle each need ...
 - `axis-m-security-tests-and-deployment.md:430` — Production changes use no direct SQL: only by-path data migrations and read-only SQL
 - `axis-m-security-tests-and-deployment.md:451` — The mapping from SEC id to the thing that closed it exists
-- `axis-m-security-tests-and-deployment.md:666` — No path restocks more than was sold
 - `axis-m-security-tests-and-deployment.md:883` — Each step can be rolled back and recovered, and the ALTER does not lock a large products table on MariaDB 11.4.2
 - `axis-m-security-tests-and-deployment.md:949` — A feature is classified BEFORE it is designed
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back

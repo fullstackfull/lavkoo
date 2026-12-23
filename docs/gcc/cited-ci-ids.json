@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-23 09:54 UTC",
-    "asked_of_github": 25,
-    "ids_cited": 427,
+    "measured": "2026-12-23 11:30 UTC",
+    "asked_of_github": 37,
+    "ids_cited": 464,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2378,6 +2378,53 @@
                 }
             ]
         },
+        "51243992393": {
+            "conclusion": "cancelled",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "158287411491",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "158318153874",
+                    "name": "Staff scope tests, MySQL 8",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "158524821651",
+                    "name": "Every test and gate passed or was skipped",
+                    "conclusion": "failure"
+                }
+            ]
+        },
+        "51243993905": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "158287222943",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "158287223146",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "158287514963",
+                    "name": "Staff scope tests, MySQL 8",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "158452456181",
+                    "name": "Every test and gate passed or was skipped",
+                    "conclusion": "failure"
+                }
+            ]
+        },
         "51243994489": {
             "conclusion": "failure",
             "kind": "run",
@@ -4247,6 +4294,36 @@
             "cited_in": [
                 "axis-d-orders-checkout-and-payments.md",
                 "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "51243992393": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "cancelled",
+            "head_sha": "9c828406",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md",
+                "axis-e-wallets-loyalty-and-financial-records.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "51243993905": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "60c6f4ae",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-b-catalogue-and-products.md",
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-f-themes-and-brand.md",
+                "axis-g-admin-panel-and-staff-permissions.md",
+                "axis-h-shipping-and-integrations.md",
+                "axis-l-gcc-20-super-admin.md"
             ]
         },
         "51243994489": {
@@ -7089,6 +7166,36 @@
                 "axis-m-security-tests-and-deployment.md"
             ]
         },
+        "158287223001": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-f-themes-and-brand.md",
+                "axis-g-admin-panel-and-staff-permissions.md",
+                "axis-h-shipping-and-integrations.md",
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "158287223037": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-b-catalogue-and-products.md",
+                "axis-f-themes-and-brand.md",
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
         "158287303938": {
             "kind": "job",
             "repository": "fullstackfull/lavkoo",
@@ -7339,6 +7446,387 @@
             "cited_in": [
                 "axis-a-six-country-base-and-customer-identity.md",
                 "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "158287411406": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md"
+            ]
+        },
+        "158287412050": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md",
+                "axis-e-wallets-loyalty-and-financial-records.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "158287513920": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MySQL 8.0 (costs)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
+        "158287513975": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MariaDB 11.4.2 (costs)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
+        "158287513995": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
+        "158287514036": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MySQL 8.0 (myfatoorah)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
+        "158287514557": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests (St), MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md"
+            ]
+        },
+        "158287514704": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests (St), MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md"
+            ]
+        },
+        "158287514823": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Address tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-h-shipping-and-integrations.md"
+            ]
+        },
+        "158287514825": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Address tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-h-shipping-and-integrations.md"
+            ]
+        },
+        "158287514855": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-b-catalogue-and-products.md",
+                "axis-f-themes-and-brand.md",
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "158287514905": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Catalog tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-f-themes-and-brand.md"
+            ]
+        },
+        "158287514918": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Catalog tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-f-themes-and-brand.md"
+            ]
+        },
+        "158287514925": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-g-admin-panel-and-staff-permissions.md",
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "158287514932": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment, security and customer tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
+        "158287514934": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md"
+            ]
+        },
+        "158287514958": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
+        "158287514960": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Marketplace and ledger tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-b-catalogue-and-products.md",
+                "axis-f-themes-and-brand.md"
+            ]
+        },
+        "158287514966": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "158287515035": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-a-six-country-base-and-customer-identity.md",
+                "axis-d-orders-checkout-and-payments.md",
+                "axis-g-admin-panel-and-staff-permissions.md",
+                "axis-l-gcc-20-super-admin.md"
+            ]
+        },
+        "158287515057": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Staff scope tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243993905",
+            "cited_in": [
+                "axis-g-admin-panel-and-staff-permissions.md"
+            ]
+        },
+        "158318153081": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MySQL 8.0 (concurrency)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "158318153138": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MySQL 8.0 (myfatoorah)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
+            ]
+        },
+        "158318153169": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MariaDB 11.4.2 (concurrency)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md",
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "158318153190": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-e-wallets-loyalty-and-financial-records.md"
+            ]
+        },
+        "158318153812": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "158318153825": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Catalog tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md"
+            ]
+        },
+        "158318153832": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "158318153930": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md"
+            ]
+        },
+        "158318153972": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Storefront tests, MySQL 8",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md"
+            ]
+        },
+        "158318154036": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Fulfillment + security tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "158318154182": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Checkout, payment and permission tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "158318154205": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Catalog tests, MariaDB 11.4.2",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "51243992393",
+            "cited_in": [
+                "axis-b-catalogue-and-products.md"
             ]
         }
     }
