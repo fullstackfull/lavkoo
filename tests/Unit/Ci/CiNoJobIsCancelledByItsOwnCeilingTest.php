@@ -207,6 +207,21 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
         'Tests, SQLite (PHP 8.2, storefront-security-channels)' => ['job' => 'tests-sqlite', 'minutes' => 45.5],
         'Tests, SQLite (PHP 8.3, the-rest)' => ['job' => 'tests-sqlite', 'minutes' => 40.4],
     ];
+
+    /**
+     * `Storefront tests` is cut in two by one pattern: run 51167876264 stopped it at its bound with a tenth of its tests still to run. The
+     * halves cover the directory whatever is added to it, because one selects and the other excludes the SAME pattern.
+     */
+    public function test_the_two_halves_of_the_storefront_group_are_complements(): void
+    {
+        $lines = implode("\n", $this->jobBlocks()['tests-mysql']);
+
+        $this->assertSame(1, preg_match('#paths: tests/Unit/Storefront tests/Feature/Storefront [^\n]*--exclude-filter (\S+)$#m', $lines, $excluded));
+        $this->assertSame(1, preg_match('#paths: tests/Feature/Storefront --filter (\S+)$#m', $lines, $selected));
+        $this->assertSame($excluded[1], $selected[1], 'the two halves cut by two patterns, so a class may fall in both or in neither');
+        $this->assertStringContainsString("'Storefront tests', 'Storefront tests (St)'", $lines, 'a half that no matrix entry names is a half that does not run');
+    }
+
     public function test_every_job_declares_a_ceiling(): void
     {
         $missing = [];
