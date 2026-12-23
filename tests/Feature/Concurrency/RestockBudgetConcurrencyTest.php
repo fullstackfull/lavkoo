@@ -151,6 +151,22 @@ class RestockBudgetConcurrencyTest extends TestCase
         $this->assertLanguageFilesUnchanged();
     }
 
+    public function test_two_receipts_of_one_line_at_one_instant_put_back_no_more_than_the_line_held(): void
+    {
+        $first = $this->returnOf(lineQty: 3, returnQty: 2, stock: 10);
+        $second = $first->replicate();
+        $second->reference = $first->reference . '-2';
+        $second->save();
+
+        $reports = ConcurrentRunner::run('returns.receive', [
+            ['rma' => $first->id, 'hold_microseconds' => 300000],
+            ['rma' => $second->id, 'hold_microseconds' => 300000],
+        ]);
+
+        $this->assertEveryWorkerSucceeded($reports);
+        $this->assertSame(13, $this->stock($first->product_id), 'two and then the one unit that was left');
+    }
+
     public function test_the_panel_copy_of_the_status_writer_restocks_the_line_once_when_raced_too(): void
     {
         // OrderRepository::updateStockOnOrderStatusChange is a second, near-identical copy of the same sixty

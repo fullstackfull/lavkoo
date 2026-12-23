@@ -563,12 +563,12 @@ class VendorLedger
      * Makes whoever else would pay this seller at the same moment wait until this transaction ends.
      *
      * What may be paid out is read and then written against, and the two channels that pay a seller, a payout and a settlement, read the same money.
-     * It is the FIRST thing such a transaction does: a balance read before the wait is the balance of before the other one was paid.
+     * It is the FIRST thing such a transaction does: a balance read before the wait is the balance of before the other one was paid. That covers a question
+     * about the schema too. MySQL 8 keeps its catalogue in InnoDB, so `Schema::hasTable()` is a read, and the balance is then read as of that moment.
      */
     public function holdWhileThisSellerIsPaid(int|string $sellerId, string $sellerIs = 'seller'): void
     {
-        if ($sellerIs === 'seller' && Schema::hasTable('sellers')
-            && DB::table('sellers')->where('id', $sellerId)->lockForUpdate()->value('id') !== null) {
+        if ($sellerIs === 'seller' && DB::table('sellers')->where('id', $sellerId)->lockForUpdate()->value('id') !== null) {
             return;
         }
 
