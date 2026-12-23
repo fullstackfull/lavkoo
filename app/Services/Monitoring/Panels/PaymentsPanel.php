@@ -8,6 +8,7 @@ use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\Redactor;
 use App\Services\Monitoring\Support\SeriesReader;
+use App\Services\Payments\AuctionCommissionRegister;
 use App\Services\Storefront\SmallestUnit;
 use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\Schema;
  * Payments: what the shop recorded taking, and everywhere the record contradicts itself.
  *
  * Two halves that must never be read as one. The top half is VOLUME — the payment events analytics
- * writes, folded by gateway. The bottom half is INTEGRITY — nine reconciliations between the
+ * writes, folded by gateway. The bottom half is INTEGRITY — ten reconciliations between the
  * gateway ledger, the orders table and the settlement ledger, each of which is a defect when it
  * returns a row. They are separated because they answer different questions and, more importantly,
  * because only one of them has a trustworthy denominator.
@@ -50,7 +51,7 @@ class PaymentsPanel implements Panel
      * The orders this page reconciles, newest first.
      *
      * The sample is the page. Every finding below is a statement about these orders and no others,
-     * which is stated once at the top rather than qualified nine times — and it is what keeps the
+     * which is stated once at the top rather than qualified ten times — and it is what keeps the
      * unindexed lookups bounded, since each of them is keyed on this set.
      */
     private const MAX_ORDERS = 500;
@@ -148,7 +149,7 @@ class PaymentsPanel implements Panel
     /** What a finding row points at. Panel-authored, so the view may translate it. */
     private const FINDING_KINDS = ['order', 'payment_request', 'settlement', 'refund'];
 
-    /** The nine reconciliations, in the order the page draws them. */
+    /** The ten reconciliations, in the order the page draws them. */
     private const FINDINGS = [
         'captured_without_order',
         'paid_without_gateway_record',
@@ -159,6 +160,7 @@ class PaymentsPanel implements Panel
         'delivered_cod_not_disbursed',
         'commission_does_not_reconcile',
         'refund_without_payment',
+        'auction_commission_paid_again',
     ];
 
     private const ORDERS_SOURCE = 'MySQL orders';
@@ -265,7 +267,7 @@ class PaymentsPanel implements Panel
                     ...(Schema::hasColumn('orders', SellerRevenueCurrency::CURRENCY_COLUMN) ? [SellerRevenueCurrency::CURRENCY_COLUMN] : []),
                 ]);
         } catch (\Throwable $exception) {
-            // Caught here rather than left to PanelRegistry: losing the sample costs the nine
+            // Caught here rather than left to PanelRegistry: losing the sample costs the ten
             // reconciliations, while letting it escape would blank the recorded volume above them,
             // which is read from a different table on a different connection and is perfectly fine.
             return [
@@ -1277,7 +1279,7 @@ class PaymentsPanel implements Panel
     }
 
     // -------------------------------------------------------------------------------------------
-    // The nine reconciliations
+    // The ten reconciliations
 
     /**
      * @param  array{scope: array<string, mixed>, rows: array<int, array<string, mixed>>}  $sample
@@ -1296,6 +1298,7 @@ class PaymentsPanel implements Panel
             'delivered_cod_not_disbursed' => $this->codNotDisbursed($sample, $ledger),
             'commission_does_not_reconcile' => $this->commissionMismatch($sample, $ledger),
             'refund_without_payment' => $this->refundWithoutPayment($sample, $ledger),
+            'auction_commission_paid_again' => $this->auctionCommissionPaidAgain($range),
         ];
     }
 
@@ -1883,6 +1886,47 @@ class PaymentsPanel implements Panel
             count: count($rows),
             exact: !$refunds['truncated'],
         );
+    }
+
+    /**
+     * F10. An auction owner paid a commission that was settled already.
+     *
+     * @return array<string, mixed>
+     */
+    private function auctionCommissionPaidAgain(string $range): array
+    {
+        $source = 'MySQL ' . AuctionCommissionRegister::TABLE;
+        $means = 'The commission of an auction product was settled by one payment and another payment took it again. The second one credited nothing, so the shop holds money it is not owed.';
+        $action = 'Pay each of these back to the way it was paid, from the dashboard of the gateway that took it. The reference is the gateway\'s own.';
+
+        if (!Schema::hasTable(AuctionCommissionRegister::TABLE)) {
+            return $this->finding('not_supported', $source, $means, $action, note: 'This table does not exist on this deployment, so the check that reads it cannot be run here.');
+        }
+
+        try {
+            // Rides the index on `state`; the rows it holds are exceptions, so there are few.
+            $again = $this->shop()->table(AuctionCommissionRegister::TABLE)
+                ->where('state', AuctionCommissionRegister::PAID_AGAIN)
+                ->where('created_at', '>=', $this->shopSince($range))
+                ->orderByDesc('id')
+                ->limit(self::MAX_CAPTURES + 1)
+                ->get();
+        } catch (\Throwable $exception) {
+            return $this->finding('failed', $source, $means, $action, note: $this->failureNote($exception));
+        }
+
+        $rows = $again->take(self::MAX_CAPTURES)->map(fn (object $payment): array => [
+            'reference' => $this->shortText($payment->transaction_ref, 64) ?? (string) $payment->payment_request_id,
+            'kind' => 'payment_request',
+            'gateway' => $payment->payment_method,
+            'amount' => (float) $payment->amount,
+            'currency' => $payment->currency_code,
+            'expected' => null,
+            'occurred_at' => $this->shopDisplay($payment->created_at),
+            'detail' => 'Paid again for auction product ' . $payment->auction_product_id . ', whose commission was settled already.',
+        ])->all();
+
+        return $this->finding('ok', $source, $means, $action, rows: $rows, count: count($rows), exact: $again->count() <= self::MAX_CAPTURES);
     }
 
     // -------------------------------------------------------------------------------------------

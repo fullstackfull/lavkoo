@@ -261,8 +261,10 @@ const READ_RATHER_THAN_MATCHED = [
     'b:404' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:234' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'a:302' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'b:29' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:52' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:363' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'e:305' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:666' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'b:214' => [
         'production data, or a schema only the deployed install has',

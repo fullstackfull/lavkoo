@@ -2512,3 +2512,23 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Nothing was run 
 **What stays open.** The run on the authorised copy, and its result. `wallet:backfill-market-accounts` has no way back of its own yet.
 
 **Proof.** `SaudiBackfillTest`, `TheMarketBackfillOverEveryLedgerTest`, `OrdersReconcileCommandTest`, `ARealSaleReconcilesTest`, `ACustomerOfTwoMarketsIsComparedInEachTest`, `MarketAccountReconcilerTest`.
+
+### Auctions are offered in the markets the operator names, and the commission of an auction is taken once (`b:29`, `e:305`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. The Auction add-on is in no commit of this repository, and its products name no country.
+
+**1. Auctions are offered by market, not by product.** `gcc.storefronts.auctions.countries` (`GCC_AUCTION_COUNTRIES`) names the countries. Empty, as it ships, it means the default storefront's country alone. Elsewhere the header, the home page, the profile and the app's configuration are what they are without the add-on, and an auction address answers 404. It is asked only while storefronts are on, so nothing changes for Saudi Arabia. Refused: giving each auction product a country. That column belongs to the add-on, whose code is not here, and an auction's commission is counted in one currency.
+
+**2. A payment that was started is finished.** The two pages a payer comes back to, and the hooks behind them, are never narrowed. The two panels are not narrowed either: they serve no storefront.
+
+**3. The commission of an auction product is credited by one payment.** The hook holds the product's row, and the claim is the first write of its transaction, under a unique key on the product (`auction_commission_receipts`). The same payment reported again moves nothing. Refused: a claim on the add-on's own mark `admin_commission_given`, which cannot tell a repeated report from a second payment.
+
+**4. A second payment is kept to be paid back.** It settles nothing and changes neither record. It is stored with its amount, currency, gateway and reference, and the payments panel lists it for an administrator. Refused: paying it back automatically, which would move real money by a rule nobody has tried on a real gateway; and a line in the log, which is no record of somebody's money.
+
+**5. A try that failed no longer calls a paid commission denied.** The two share one row of the add-on's, and the later word won.
+
+**How to reverse it.** Name all six countries in the setting for the first two. For the commission, roll the migration back; it refuses while it holds a payment, and without the table the add-on's mark alone keeps a repeat out.
+
+**What stays open.** With the add-on installed, an operator opens an auction in each market once and pays one commission in a sandbox: the tests stand in for the add-on's classes and pages. `auction_claim_payment_record` drops a second payment for a won auction without a word, and is not changed here.
+
+**Proof.** `AuctionsAreOfferedOnlyInTheirMarketsTest`, `TheCommissionOfAnAuctionIsTakenOnceTest`, `AuctionCommissionConcurrencyTest`.

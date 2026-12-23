@@ -414,6 +414,11 @@
             "by": "market, and a null market is the answer every market gets",
             "why": "An option value an operator recorded for one attribute (B-18), and a size chart is not the same in every market -- a Kuwaiti size is not a Saudi one. `market` is NOT NULL and the EMPTY STRING means offered in all of them, for the reason `products.storefront_country` is not nullable: in MySQL and MariaDB a NULL never equals another NULL, so a unique key over a nullable market would not stop two identical rows."
         },
+        "auction_commission_receipts": {
+            "scope": "derived",
+            "by": "payment_request_id -> payment_requests.storefront_country",
+            "why": "The payments received for the commission of an auction product: the one that settled it, and any that paid it again (e:305). The auction product names no country; the payment names the storefront it was started in."
+        },
         "audit_logs": {
             "scope": "storefront",
             "by": "storefront_country, with legal_entity_id beside it",

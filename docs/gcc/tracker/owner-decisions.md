@@ -76,7 +76,7 @@ None of these blocks other work; each is isolated and the project continues arou
 
 ## Axis B: Catalogue and products
 
-- **B-01:** Whether auctions are sold per country or only in the default storefront; whether to add the (storefront_country, id) index after reading plans on real data (runbook).
+- **B-01:** Whether auctions are sold per country or only in the default storefront; whether to add the (storefront_country, id) index after reading plans on real data (runbook). The first half is **decided under the delegation, and not by the owner** (2026-12-23, `DECISIONS.md`): in the markets a setting names, and by default only in the default storefront.
 - **B-03:** Rounding rule and decimals per currency, and whether Saudi display keeps zero decimals (Q-07); the currency policy for new storefronts (Q-08); production currency_model is unknown.
 - **B-04:** Accept the open sites (D1 partial, G9 deferred) before the switch; approve the composite index and the duplicate clean-up; review the Arabic strings the_scanned_code_matches_more_than_one_product and the_country_must_be_one_of_the_configured_storefront_countries.
 - **B-05:** Which open sites are acceptable (D1 partial, G9); a country for provider connections; Amazon accounts of other marketplaces; whether a promotion has a country; who changes the seller app; native read of the seller app's 11 new Arabic keys and the two backend strings.

@@ -7,7 +7,7 @@ Every criterion of `docs/gcc/tracker/axis-*.md` that is not MET, classified by w
 classes are tried in order and the first match wins, so a criterion naming two blockers is filed under the one that has to
 move first. These are CRITERIA, not requirements: one requirement can hold several.
 
-46 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
+48 of them are classified by a READING of the criterion rather than by a pattern, because the first phrase matching anywhere in a
 twelve-thousand-character line is often a phrase from a test description and not from the sentence that says why the row is not
 MET. Each carries that sentence as its evidence in the tool, and a guard holds it to it.
 
@@ -18,8 +18,8 @@ its own words, carries that sentence in the tool, and belongs in the one consoli
 
 | what it waits on | criteria |
 |---|---|
-| a CI run reading a test already written | 30 |
-| the source of an add-on this repository does not hold | 6 |
+| a CI run reading a test already written | 32 |
+| the source of an add-on this repository does not hold | 4 |
 | production data, or a schema only the deployed install has | 26 |
 | a decision that is the owner's | 55 |
 | a human reviewer (legal, accounting, translation) | 14 |
@@ -62,11 +62,12 @@ its date.
 - names a criterion now MET: `a:779` `d:360` `d:383` `d:424` `e:375` `e:437` `f:47` `g:299` `i:137` `i:285` `i:589` `i:660` `i:683` `l:332` `m:1412` `m:24` `m:308` `m:541` `m:946` `m:963` `m:996`
 - names no criterion line: `h:716` `m:1171` `m:1298` `m:1407` `m:1408` `m:374` `m:47` `m:48` `m:49` `m:50` `m:52`
 
-## a CI run reading a test already written — 30
+## a CI run reading a test already written — 32
 
 - `axis-a-six-country-base-and-customer-identity.md:211` — A Storefront has an identity distinct from its Country
 - `axis-a-six-country-base-and-customer-identity.md:234` — Ledgers, coupons, banners, shipping methods, flash deals and theme versions carry an owner scope
 - `axis-a-six-country-base-and-customer-identity.md:302` — Fulfillment and Delivery Syria webhooks, the POS and the marketplace order materializer resolve their storefront from their account or order
+- `axis-b-catalogue-and-products.md:29` — Auction module products belong to one country or are hidden outside the default storefront
 - `axis-b-catalogue-and-products.md:52` — Every price writer
 - `axis-b-catalogue-and-products.md:363` — A fixed-amount deal or clearance discount states its unit per country
 - `axis-b-catalogue-and-products.md:404` — Old Saudi URLs resolve to the chosen canonical form
@@ -74,6 +75,7 @@ its date.
 - `axis-c-inventory-and-fulfillment.md:353` — The Saudi account keeps today's values as explicit per-account defaults and its provider output stays byte for byte the same -- half of it is done ...
 - `axis-d-orders-checkout-and-payments.md:144` — The unit of the stored amounts is explicit and equals the order currency
 - `axis-d-orders-checkout-and-payments.md:614` — Amounts are stored and compared in each currency's minor unit
+- `axis-e-wallets-loyalty-and-financial-records.md:305` — A repeated auction commission callback credits the platform once
 - `axis-f-themes-and-brand.md:71` — Web and app can be published separately for one storefront
 - `axis-g-admin-panel-and-staff-permissions.md:254` — The same employee holds module permissions per country
 - `axis-g-admin-panel-and-staff-permissions.md:255` — An employee is scoped by legal entity as well as by country and a request outside the entity is refused
@@ -95,12 +97,10 @@ its date.
 - `axis-m-security-tests-and-deployment.md:1259` — One register shows today's open questions with status and answer, and which entries the drafts close
 - `axis-m-security-tests-and-deployment.md:1303` — The lost verifiers finished and the checker is in the repository
 
-## the source of an add-on this repository does not hold — 6
+## the source of an add-on this repository does not hold — 4
 
-- `axis-b-catalogue-and-products.md:29` — Auction module products belong to one country or are hidden outside the default storefront
 - `axis-d-orders-checkout-and-payments.md:55` — Checked rows spanning two countries or companies are refused at order time, with the switch off or an unbound request
 - `axis-d-orders-checkout-and-payments.md:812` — Amounts and fixed decimals follow the storefront's currency through the whole payment
-- `axis-e-wallets-loyalty-and-financial-records.md:305` — A repeated auction commission callback credits the platform once
 - `axis-i-marketing-policies-and-operations.md:386` — Arabic shows right-to-left and English left-to-right on the website and in the customer app
 - `axis-m-security-tests-and-deployment.md:333` — A seeder creates six storefronts with invented sellers, customers, products, orders and wallets and no real personal data
 

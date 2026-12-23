@@ -49,6 +49,7 @@ use Modules\Auction\app\Models\AuctionParticipant;
 use Modules\Auction\app\Models\AuctionProduct;
 use Modules\Auction\app\Models\AuctionSavedProduct;
 use Modules\Auction\app\Services\AuctionAccountDeletionGuardService;
+use App\Services\Storefront\AuctionMarkets;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Wallet\MarketBalanceReader;
 
@@ -88,7 +89,7 @@ class CustomerController extends Controller
         // Mirrors shouldShowAuctionMenu() in Modules/Auction/app/Utils/auction-menu-helper.php
         // using the API-resolved user instead of the customer guard.
         $auctionAddonPublished = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction');
-        if (!$auctionAddonPublished) {
+        if (!$auctionAddonPublished || !app(AuctionMarkets::class)->areOfferedHere()) {
             $user->show_auction_menu_for_customer = 0;
         } elseif (getWebConfig(name: 'auction_feature_status')) {
             $user->show_auction_menu_for_customer = 1;

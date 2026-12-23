@@ -218,7 +218,7 @@
 
          <div class="border-bottom mt-3 mb-4"></div>
 
-        @if(function_exists('shouldShowAuctionMenu') && shouldShowAuctionMenu())
+        @if(function_exists('shouldShowAuctionMenu') && shouldShowAuctionMenu() && app(\App\Services\Storefront\AuctionMarkets::class)->areOfferedHere())
         <div class="light-box rounded p-10px">
             <h6 class="fs-14 mb-10px title-semidark fw-normal">{{ translate('Auction') }}</h6>
             <div class="d-flex flex-column gap-10px">

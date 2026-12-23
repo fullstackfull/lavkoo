@@ -82,6 +82,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // nothing while storefronts are off or while no market is paused in that mode.
             \App\Http\Middleware\RedirectStoppedStorefront::class,
             \App\Http\Middleware\ApplySeoRedirects::class,
+            // The auction pages come from an add-on whose routes carry none of the storefront's own middleware, so the market is asked here (B-02).
+            \App\Http\Middleware\EnsureAuctionsAreOffered::class,
             // A previewed draft is a real storefront response with an unpublished page in it. This
             // keeps that page out of search results and shared caches for as long as the token
             // that summoned it is alive.
@@ -106,6 +108,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // changed and what deliberately did not.
             'throttle:api-requests',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\EnsureAuctionsAreOffered::class,
             \App\Http\Middleware\RecordHttpTelemetry::class,
             \App\Http\Middleware\MonitorRequest::class,
             \App\Http\Middleware\RecordAnalytics::class,

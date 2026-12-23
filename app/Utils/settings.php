@@ -7,6 +7,7 @@ use App\Models\Shop;
 use App\Models\User;
 use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Notification\BrowserPushTopics;
+use App\Services\Storefront\AuctionMarkets;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLegalPages;
@@ -23,6 +24,11 @@ if (!function_exists('getWebConfig')) {
         if ($name === 'auction_feature_status'
             && function_exists('getCheckAddonPublishedStatus')
             && !getCheckAddonPublishedStatus(moduleName: 'Auction')) {
+            return null;
+        }
+
+        // Off for the shopper of a storefront that is not offered auctions, exactly as it is where the add-on is missing. A panel serves no storefront.
+        if ($name === 'auction_feature_status' && !app(AuctionMarkets::class)->areOfferedHere()) {
             return null;
         }
 
