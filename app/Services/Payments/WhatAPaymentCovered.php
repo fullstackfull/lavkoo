@@ -5,6 +5,7 @@ namespace App\Services\Payments;
 use App\Services\Money\DecimalAmount;
 use App\Services\OperationalCosts\Support\Money;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -123,18 +124,27 @@ final class WhatAPaymentCovered
     }
 
     /**
-     * The gateway payments of an order, read by taking its rows, so that asking does not fix what the transaction can see.
+     * The gateway payments of an order, read by taking its rows, so that asking does not fix what the transaction can see. Whether the record is
+     * there is asked only when it did not answer: on MySQL 8 that question is a read like any other.
      *
      * @return list<string>
      */
     public function gatewayPaymentsHeldFor(int|string $orderId): array
     {
-        return !$this->isRecorded() ? [] : DB::table(self::TABLE)
-            ->where('order_id', $orderId)
-            ->where('payment_type', self::GATEWAY)
-            ->lockForUpdate()
-            ->pluck('payment_id')
-            ->all();
+        try {
+            return DB::table(self::TABLE)
+                ->where('order_id', $orderId)
+                ->where('payment_type', self::GATEWAY)
+                ->lockForUpdate()
+                ->pluck('payment_id')
+                ->all();
+        } catch (QueryException $failure) {
+            if ($this->isRecorded()) {
+                throw $failure;
+            }
+
+            return [];
+        }
     }
 
     /**
