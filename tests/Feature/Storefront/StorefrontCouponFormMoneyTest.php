@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStorefrontCouponWorld;
 use Tests\Support\BuildsStorefrontMoneyWorld;
+use Tests\Support\FindsNoMoneyOfAnotherMarket;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -41,6 +42,7 @@ class StorefrontCouponFormMoneyTest extends TestCase
 {
     use BuildsStorefrontCouponWorld;
     use BuildsStorefrontMoneyWorld;
+    use FindsNoMoneyOfAnotherMarket;
     use RestoresLanguageFiles;
 
     private const VENDOR_ID = 5;
@@ -513,7 +515,7 @@ class StorefrontCouponFormMoneyTest extends TestCase
 
         $this->assertSame(9, substr_count($head, '<th'), 'the columns the Saudi panel has today');
         $this->assertStringNotContainsString('10.505', $rows);
-        $this->assertStringNotContainsString('KD', $rows);
+        $this->assertPrintsNoMoneyIn('KD', $rows);
         $this->assertStringNotContainsString('SAR', $rows, 'the list prints no amount at all, as before');
     }
 

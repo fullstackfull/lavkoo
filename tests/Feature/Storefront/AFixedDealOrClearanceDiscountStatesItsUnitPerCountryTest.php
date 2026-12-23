@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\FindsNoMoneyOfAnotherMarket;
 use Tests\Support\SellsOneProductInTwoMarkets;
 use Tests\TestCase;
 
@@ -22,6 +23,7 @@ use Tests\TestCase;
  */
 class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 {
+    use FindsNoMoneyOfAnotherMarket;
     use SellsOneProductInTwoMarkets;
 
     /** One product in each of the six markets, and the unit its amounts have to be in. */
@@ -284,7 +286,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->assertSame([75.0, 3.75, 71.25], $this->figuresIn($ofSaudiArabia, 'SAR'));
         $this->assertStringContainsString('KD7.500', $ofKuwait, 'dinars are not written to the fils');
         $this->assertStringNotContainsString('SAR', $ofKuwait);
-        $this->assertStringNotContainsString('KD', $ofSaudiArabia);
+        $this->assertPrintsNoMoneyIn('KD', $ofSaudiArabia);
         $this->assertStringNotContainsString('(SAR)', $page, 'one unit was named for a column that has two');
         $this->assertStringNotContainsString('(KD)', $page, 'one unit was named for a column that has two');
     }
