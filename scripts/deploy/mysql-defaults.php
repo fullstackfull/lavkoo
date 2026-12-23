@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /**
- * Lets backup.sh and verify-backup.sh talk to MySQL without a password ever appearing on a command line, in the shell's
+ * Lets backup.sh, verify-backup.sh and restore-backup.sh talk to MySQL without a password ever appearing on a command line, in the shell's
  * variables or in the output. It reads the application's .env, writes a mysql client option file readable by its owner only,
  * and prints the NON-secret facts the scripts need (database name, host, port) as KEY=VALUE lines.
  *

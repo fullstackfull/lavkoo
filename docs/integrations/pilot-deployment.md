@@ -169,7 +169,7 @@ dependency change, no file under `public/` or `storage/`, and no deletion. It al
 | `deploy.php` | `verify`, `apply` and `rollback` (needs only PHP) |
 | `files/` | the release's version of every added or modified file: **this is what is installed** |
 | `base/` | the baseline version of every file the release *modifies*: what the release was built against, so you can see exactly what someone changed on the server |
-| `tools/` | `backup.sh`, `verify-backup.sh`, `mysql-defaults.php`: the backup scripts (they must run **before** anything is installed, and are never copied into the application) |
+| `tools/` | `backup.sh`, `verify-backup.sh`, `restore-backup.sh`, `database-contents.sh`, `mysql-defaults.php`: the backup scripts (they must run **before** anything is installed, and are never copied into the application) |
 | `MANIFEST.json`, `SHA256SUMS` | the file list (with `base` and `head`: the two commits it was built between) and the checksum of everything in the package |
 
 * **Where it comes from:** the `Deployment overlay` job of the CI run on the pull request uploads `pilot-overlay-<commit>`
@@ -217,9 +217,9 @@ dependency change, no file under `public/` or `storage/`, and no deletion. It al
 
 ## 2. Full backup, proven restorable
 
-A backup you have not restored is a hope. This produces one directory holding the database dump, the application files, row
-counts and checksums, and then proves the dump loads. The scripts live in the package (`tools/`); keep the three files side by side
-and run them with `bash`.
+A backup you have not restored is a hope. This produces one directory holding the database dump, the list of what the database held,
+the application files, row counts and checksums, and then proves that it restores. The scripts live in the package (`tools/`); keep the
+five files side by side and run them with `bash`. Every database backup carries a copy of them in its own `tools/`.
 
 ```bash
 bash "$PKG/tools/backup.sh" --app="$APP" --to="$BACKUPS/data"          # prints the directory it made: <UTC stamp> inside it
@@ -233,6 +233,8 @@ What it guarantees, and what it refuses:
   dump ends with mysqldump's completion line, and row counts of ten key tables (`orders`, `order_details`, `products`, `users`,
   `business_settings`, `migrations`, `jobs`, `failed_jobs`, `admins`, `integration_settings`) written to `row-counts.txt`.
   The counts are taken just after the dump, on a live site: `jobs` and `orders` may legitimately differ by a few rows.
+  `database-contents.txt` names every table, view, routine, trigger and migration the database held; it is read before and after the
+  dump, and a backup during which a table or a migration came or went is refused.
 * **Files:** the whole application directory (including `.env` and `storage/app`) except `.git`, logs, caches and compiled views,
   and the archive is read back.
 * **Safety:** the database password is never on a command line or in the output (a mode-600 option file in a temporary directory);
@@ -243,14 +245,22 @@ What it guarantees, and what it refuses:
   `--db-only` and `--files-only` each work alone and are mutually exclusive. The temporary option file that holds the database
   password is removed on every exit but a `SIGKILL` (the out-of-memory killer): after one, delete `$TMPDIR/tmp.*/client.cnf`.
 * `verify-backup.sh` without options **only reads** the backup: the checksums, that the archive and the dump are intact and that
-  the dump ends with mysqldump's completion line. That is **not** proof that it loads. The proof is `--restore-test`: it loads the
-  dump into a scratch database it creates and drops **on the same MySQL server as the live database** and compares the row counts.
+  the dump ends with mysqldump's completion line. That is **not** proof that it loads. The proof is `--restore-test`: it restores the
+  backup, the way `restore-backup.sh` would, into a scratch database it creates and drops **on the same MySQL server as the live
+  database**, and passes when that database ends with the tables and the migrations of the backup, nothing else, and its row counts. The
+  scratch database first gets an empty copy of every table the live database was given since the backup, because those are what a restore meets.
   That doubles the database's footprint while it runs and loads the live site, so: run it **off-peak**, it refuses unless about twice
   the dump's uncompressed size is free in MySQL's data directory (checked only when the database runs on this machine, and it refuses if
   the free space cannot be read; `--force-low-disk` skips the check), and it refuses when the live database has scheduled events (they would run in the scratch copy; `--allow-events`).
   If the MySQL account may not create databases (common on shared hosting) or the disk is tight, import `db.sql.gz` into a new empty
-  database on **another** server (or with phpMyAdmin) and compare `row-counts.txt` by hand. **That comparison is the proof; do not
-  skip it.**
+  database on **another** server (or with phpMyAdmin) and compare `database-contents.txt` and `row-counts.txt` by hand. **That
+  comparison is the proof; do not skip it.**
+* `restore-backup.sh` puts the database back to what the backup holds, **and to nothing else**. A dump says nothing about a table it does
+  not hold, so one created since the backup would stay behind without its orders and without its line in `migrations`. The script lists what
+  was created since, with its row counts, and stops with nothing changed; run again with `--drop-created-since` it drops that list, loads
+  the dump and compares the result with the backup. The database it replaces is named on the command line, and has to be the one in `.env`
+  unless `--other-database` says that another is meant. A backup made before this script existed has no `database-contents.txt` and is
+  refused: empty the database by hand and import its `db.sql.gz`.
 * Copy the directory **off the server** to storage you control (it contains `.env` and customer data: never GitHub, never a
   third-party service). `RESTORE.txt` inside the backup explains the restore; [section 10](#10-rollback-for-every-phase) says what
   else a database restore needs.
@@ -929,7 +939,7 @@ swept out by the switch; release the ones you want sent.
 | The new code misbehaves (phase 4a–5) | **If the migration has run, undo it first (the row *The migration must be undone*, below), while its files are still on the server.** Then `php "$PKG/deploy.php" rollback --backup-dir=$BACKUPS/deploy/<the directory apply printed>` (**newest package first**: with Hotfix 1 applied, its own directory and its own `deploy.php`, then the first package's) restores every replaced file **first**, then deletes every added one, removes cut-off temporary files, and takes back **only** the language keys the release added (the site's own keys stay). Running it twice says it was already rolled back. It refuses if a deployed file changed afterwards, unless `--force`; and it refuses, whatever the flags, when a saved original in the backup directory is missing or no longer matches its recorded checksum (it never writes an empty or different file over a live one), or when the record `applied.json` is damaged or names a path a release may not touch. In those cases it changes nothing and says what to restore by hand. Run it under `php artisan down`. Then `php artisan optimize:clear`, reset OPcache, `php artisan queue:restart` | a minute |
 | The application does not start after the files landed (for example *Class not found*) | `php artisan up` cannot run either. Run the `deploy.php rollback` above, then `rm storage/framework/down` to leave maintenance mode | a minute |
 | The migration must be undone | with the integration off, and after `backup.sh --db-only` (the provider tables hold the only local record of provider references: keep that dump). `php artisan migrate:status` shows the **Batch** of our migrations; if the two integration migrations are the last batch: `php artisan migrate:rollback --force --path=database/migrations/2026_11_05_100100_add_fulfillment_provider_to_products_table.php --path=database/migrations/2026_11_05_100000_create_provider_fulfillment_tables.php`; if any other migration ran after them, add `--batch=<their batch>` (otherwise it rolls back nothing). The two widening migrations have no rollback on purpose (narrowing a column could cut off what has been stored in it since): leave the columns wide, the previous release does not mind. It drops our 11 tables and the one nullable column; **it leaves `integration_settings`** (which holds the saved, encrypted credentials) and every store table. Shipments already at a provider are not recalled. Then `php artisan optimize:clear` and `php artisan queue:restart` (workers remember that the migration has run). The column is the only marker that a product belongs to a provider: products assigned to or imported from one become ordinary in-house products, so unpublish or review them first | a minute |
-| The database itself was damaged | last resort, and it **discards everything ordered since the backup**. 1. `php artisan down`. 2. `backup.sh --db-only` of the damaged state, so even this is reversible. 3. Undo our migrations first (the row *The migration must be undone*), or drop our 11 tables by name (`provider_fulfillments`, `provider_fulfillment_items`, `provider_fulfillment_events`, `provider_api_logs`, `provider_sync_states`, `provider_product_mappings`, `provider_catalog_items`, `provider_price_changes`, `provider_cities`, `provider_city_aliases`, `product_provider_changes`): a restore does **not** remove tables the dump does not contain, and rows left in them would point at orders that no longer exist. 4. Restore `db.sql.gz` as `RESTORE.txt` describes. 5. `php artisan optimize:clear`, `queue:restart`, then run `fulfillment:preflight` before `php artisan up` | the length of the restore |
+| The database itself was damaged | last resort, and it **discards everything ordered since the backup**. 1. `php artisan down`. 2. `backup.sh --db-only` of the damaged state, so even this is reversible. 3. `restore-backup.sh` from the backup's own `tools/`, with the line `RESTORE.txt` prints. It first lists every table created since the backup, with its row count, and stops: rows left in those tables would point at orders that no longer exist. 4. Read the list, then run the same line with `--drop-created-since`: it drops them, loads the dump and compares the database with the backup. No migration has to be undone first. 5. `php artisan optimize:clear`, `queue:restart`, then run `fulfillment:preflight` before `php artisan up` | the length of the restore |
 | The application directory was damaged | `tar -xzf files.tar.gz -C "$APP"` from the same backup (it also restores `.env` and `storage/`) | minutes |
 
 The previous release ignores the new tables, the nullable column and the wider `order_details` columns, so putting the old code back while they exist is safe.
@@ -980,7 +990,7 @@ The previous release ignores the new tables, the nullable column and the wider `
 
 | Verified by automated tests (SQLite, and the fulfillment suites on MySQL 8) | Checked once by hand, not by a test or CI | Not verified — needs the live server or the providers |
 |---|---|---|
-| the write guard, the approval gate, the go-live checklist and its audited override; no duplicate order under retries and ambiguous outcomes, and under races that the tests **simulate by interleaving in one process** (not with parallel workers); money, VAT and COD rules; the overlay build, check, apply, kill-and-undo, full-disk and rollback paths including drift and language-file merge; the backup scripts' paths and failure behaviour (with stand-ins for `mysql`/`mysqldump`); the read-only schema check against a synthetic production-shaped schema | the backup and restore with a **real** MySQL 8 and a production-shaped schema; the two migrations (`--pretend`, run, rollback by path; 423 ms and 28 ms on empty tables) | the schema, data and drift of **your** database and files; how long the migration takes on real tables; **both providers' real response shapes**; the order-creation response; webhook delivery from LogesTechs; real latency and rate limits; your queue/cron/OPcache/ownership setup |
+| the write guard, the approval gate, the go-live checklist and its audited override; no duplicate order under retries and ambiguous outcomes, and under races that the tests **simulate by interleaving in one process** (not with parallel workers); money, VAT and COD rules; the overlay build, check, apply, kill-and-undo, full-disk and rollback paths including drift and language-file merge; the backup scripts' paths and failure behaviour (with stand-ins for `mysql`/`mysqldump`), and a backup taken, the database changed, and the backup put back with the real client (CI, on MySQL 8 and MariaDB); the read-only schema check against a synthetic production-shaped schema | the backup and restore of a production-shaped schema; the two migrations (`--pretend`, run, rollback by path; 423 ms and 28 ms on empty tables) | the schema, data and drift of **your** database and files; how long the migration takes on real tables; **both providers' real response shapes**; the order-creation response; webhook delivery from LogesTechs; real latency and rate limits; your queue/cron/OPcache/ownership setup |
 
 *Nothing in the right-hand column is claimed to work. It is what phases 4b, 6, 7 and 8 exist to establish.*
 

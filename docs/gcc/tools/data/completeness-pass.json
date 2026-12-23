@@ -726,7 +726,7 @@
   {
    "row": "m:883",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Being built: backfill. Written down as a task, not begun: rollback."
+   "outcome": "Built, waiting for a CI run: rollback."
   },
   {
    "row": "m:927",
@@ -756,7 +756,7 @@
   {
    "row": "m:1014",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: rollback."
+   "outcome": "Built, waiting for a CI run: rollback."
   },
   {
    "row": "m:1015",

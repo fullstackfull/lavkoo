@@ -19,11 +19,12 @@ trait BuildsReturnDumpTables
 {
     protected const RETURN_DUMP_TABLES = ['return_shipments', 'stock_movements'];
 
-    protected function createReturnDumpTables(): void
+    /** @param bool $namesTheMarket false for the table of a shop where the migration that adds the market and its money has not run yet */
+    protected function createReturnDumpTables(bool $namesTheMarket = true): void
     {
         $this->dropReturnDumpTables();
 
-        Schema::create('return_shipments', function (Blueprint $table): void {
+        Schema::create('return_shipments', function (Blueprint $table) use ($namesTheMarket): void {
             $table->id();
             $table->string('reference')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
@@ -41,9 +42,11 @@ trait BuildsReturnDumpTables
             $table->text('note')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->string('created_by_type', 24)->nullable();
-            $table->char(CrossBorderReturn::SOURCE_COLUMN, 2)->nullable();
-            $table->string(CrossBorderReturn::CURRENCY_COLUMN, 8)->nullable();
-            $table->unsignedBigInteger(CrossBorderReturn::ACCOUNT_COLUMN)->nullable();
+            if ($namesTheMarket) {
+                $table->char(CrossBorderReturn::SOURCE_COLUMN, 2)->nullable();
+                $table->string(CrossBorderReturn::CURRENCY_COLUMN, 8)->nullable();
+                $table->unsignedBigInteger(CrossBorderReturn::ACCOUNT_COLUMN)->nullable();
+            }
             $table->timestamps();
         });
 

@@ -217,7 +217,8 @@ Then read the wallet, the loyalty, the checkout and the point-of-sale surfaces f
 **What must come back: the same figures as before the switch**, for that market. Nothing has moved — the column is
 still written and is still the sum — so a difference here is a reading bug and not a migration.
 
-**The way back:** take the market out of `answers_for`. Nothing was written, so nothing is lost.
+**The way back:** take the market out of `answers_for`. Nothing was written, so nothing is lost. If the market also stands in
+`writes_for`, take it out of both together, unless `GCC_MARKET_WALLETS_SHADOW` is on: with the mirror on, `writes_for` may be emptied first.
 
 ## 6. Switch WRITES for the same market, on the copy
 
@@ -233,7 +234,9 @@ send. Then drive, for a customer of that market: a credit, a debit, a refund, a 
 **Measure it on MySQL 8 and on MariaDB — not on SQLite**, where the row locks are no-ops and a test that passes proves
 nothing about concurrency.
 
-**The way back:** take the market out of `writes_for` and re-sum its account from its ledger. Nothing real moved.
+**The way back:** take the market out of `writes_for`. The one balance was kept as the sum all along, so what a customer sees and can spend does
+not change. With the mirror on, the market's account keeps following. With the mirror off, take it out of `answers_for` at the same time, and
+before the market is listed again its account has to be summed again from its ledger, which no command does today.
 
 ## 7. Report back
 

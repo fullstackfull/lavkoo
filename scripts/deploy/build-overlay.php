@@ -57,7 +57,7 @@ const OUTSIDE_TOP_LEVEL = ['Modules', 'public'];
  */
 const DEV_ONLY = ['tests/', 'docs/', '.github/', 'scripts/', '.claude/', 'graphify-out/', 'CLAUDE.md', '.gitignore', '.graphifyignore', '.env.example', 'phpunit.xml', 'phpunit.mysql.xml', 'README.md'];
 const LANGUAGE_FILE = '#^resources/lang/[a-z_]+/new-messages\.php$#';
-const TOOLS = ['backup.sh', 'verify-backup.sh', 'mysql-defaults.php'];
+const TOOLS = ['backup.sh', 'verify-backup.sh', 'restore-backup.sh', 'database-contents.sh', 'mysql-defaults.php'];
 /** Data files whose licence is not settled: no package carries them, whoever builds it. The store reads its own copy from the source (`php artisan address:fetch-spl`). */
 const NEVER_PACKAGED = ['database/data/address/cities.json', 'database/data/address/regions.json'];
 

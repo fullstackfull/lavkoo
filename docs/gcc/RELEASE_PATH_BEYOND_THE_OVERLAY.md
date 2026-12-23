@@ -285,7 +285,7 @@ and it never prints the contents of a file.
 | Migrations | their own `down()`, where one exists and is safe | **no**, and some are refused by design |
 
 The categories the tool does not cover are exactly the ones that need the backup of step 4 to exist and to have been verified.
-That is the whole reason `verify-backup.sh` travels inside the package.
+That is the whole reason `verify-backup.sh` and `restore-backup.sh` travel inside the package.
 
 ## 5. One choice this leaves to the owner
 

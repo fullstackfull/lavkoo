@@ -25,6 +25,14 @@ trait BuildsSeoRedirectRules
 
     protected function buildTheRedirectTable(): void
     {
+        $this->createTheRedirectTableOfTheSeoScreens();
+
+        (require database_path('migrations/' . $this->redirectMarketMigration()))->up();
+    }
+
+    /** The table as the SEO subsystem has it, before the migration above. */
+    protected function createTheRedirectTableOfTheSeoScreens(): void
+    {
         Schema::dropIfExists('redirects');
         Schema::create('redirects', function (Blueprint $table): void {
             $table->id();
@@ -40,8 +48,6 @@ trait BuildsSeoRedirectRules
             $table->unsignedBigInteger('created_by_id')->nullable();
             $table->timestamps();
         });
-
-        (require database_path('migrations/' . $this->redirectMarketMigration()))->up();
     }
 
     /**

@@ -324,7 +324,9 @@ const READ_RATHER_THAN_MATCHED = [
         'What is left is a CI run reading that test.',
     ],
     'm:757' => ['production data, or a schema only the deployed install has', 'no second market has a shelf in any real installation'],
+    'm:883' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:949' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'm:1014' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:1015' => ['a human reviewer (legal, accounting, translation)', 'a legal reading nobody has given'],
     'm:1090' => [
         'a human reviewer (legal, accounting, translation)',

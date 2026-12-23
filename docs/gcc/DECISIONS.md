@@ -2583,3 +2583,19 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20, an engineering r
 **What stays open.** Whether a class is the right one is a reviewer's reading, and is not what the criterion asks. The step first judges a pull request opened after this one is merged into its base.
 
 **Proof.** `AFeatureIsClassifiedBeforeItsCodeTest` drives the step on real histories: a class first, a class in the same commit as the code, a class after it, code of a side branch that never saw it, a typed date, silence, and a shallow clone, which never passes.
+
+### A backup is put back to the state it was taken in, and every migration has a tested way back (`m:883`, `m:1014`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20, an engineering decision about deployment and tests.
+
+**What is decided.** `scripts/deploy/restore-backup.sh` puts a database back. It names every table, view and routine created since the backup, with the rows of each table, and stops with nothing changed. With `--drop-created-since` it drops exactly that list, loads the dump and compares the result with what the backup wrote down. The database it replaces is typed on the command line and has to be the one of `.env`. A migration of the programme is taken back in a test with rows in its tables, or stands in a short list with its reason.
+
+**Refused, and why.** Restoring into a new empty database and swapping the two: it needs rights and twice the disk, which many hosting plans do not give. Working out the names from the text of the dump: that depends on the client's version. Taking the database's name silently from `.env`: the act destroys data. A list of migrations kept by hand: a forgotten line would read as a pass.
+
+**What changes.** The `RESTORE.txt` of a backup names this command, where a plain import left the tables of the release standing beside the old data. A backup during which a table or a migration came or went is refused. A backup made by the older script is refused by the new command, with the steps to do it by hand. Nothing in the shop changes.
+
+**How to reverse it.** Revert the scripts. Every backup still holds an ordinary `db.sql.gz` that any client imports.
+
+**What stays open.** A backup does not say which database it was taken from. The character set a database gives its new tables is not compared.
+
+**Proof.** `ABackupPutsTheDatabaseBackTest`, `BackupScriptsTest`, `EveryColumnAddedToTheInstallationsTablesRollsBackTest` and `AMarketGoesBackToTheOneBalanceTest`.

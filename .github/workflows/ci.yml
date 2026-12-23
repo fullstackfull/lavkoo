@@ -1332,15 +1332,20 @@ jobs:
   #
   # A JOB OF ITS OWN, deliberately, and not a path added to one of the groups above: the class DROPS EVERY TABLE of the database it is
   # pointed at, before and after itself, so on a shared runner it would empty the schema under whatever class ran next and the failure
-  # would look like a flake. It is five tests and about ten seconds; the runner is the price of not doing that. Its own guard refuses to
-  # empty a database whose name does not say it is a test database.
+  # would look like a flake. The runner is the price of not doing that. Its own guard refuses to empty a database whose name does not say
+  # it is a test database.
+  #
+  # The other half of "the database can be rolled back" runs here for the same reason: ABackupPutsTheDatabaseBackTest takes a real backup
+  # with the deployment's own scripts, does to the database what a release does, and puts it back by the backup's own RESTORE.txt, in a
+  # database of its own beside this one. It needs a client of the engine it backs up, and it fails rather than skips without one.
   tests-strict-mode-migrations:
     name: Strict-mode migration apply and rollback, ${{ matrix.engine }}
     needs: decide
     if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
-    # 30 = the 10 minutes the tests are allowed (`timeout 600` below) + head-room, the convention this workflow's own guard enforces.
-    # The run measures about ten seconds locally on MariaDB 10.11.14; the bound is there to report a hang, not to pace the tests.
+    # 30 = the 15 minutes the tests are allowed (`timeout 900` below) + head-room, the convention this workflow's own guard enforces.
+    # The bound is there to report a hang, not to pace the tests: the backup rehearsal is the long one, and it is some hundred tables made
+    # and dropped a few times over, which a disk shared with other runs stretches to minutes.
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -1398,12 +1403,24 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
       - name: Environment
         run: cp .env.example .env
-      - name: Every new table applies and rolls back, with the connection in strict mode
+      # The runner carries MySQL 8's own client; MariaDB's dump is taken with MariaDB's, because each engine's client asks its own server
+      # for tables the other has not got. The versions are printed so that a log says which pair was rehearsed.
+      - name: The client a backup of this engine is taken with
+        run: |
+          if [ "${{ matrix.engine }}" != 'MySQL 8' ]; then
+            sudo apt-get update -q && sudo apt-get install -y --no-install-recommends mariadb-client
+          fi
+          mysql --version && mysqldump --version
+          # The two fsyncs the engine matrix above turns off too, for the reason written there: this job makes and drops tables all day.
+          mysql -h 127.0.0.1 -P 3306 -uroot -pci-root-password -e "
+            SET GLOBAL innodb_flush_log_at_trx_commit = 0;
+            SET GLOBAL sync_binlog = 0;"
+      - name: Every new table and column applies and rolls back, and a backup restores, with the connection in strict mode
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Migrations --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 900 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Migrations --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
-            echo "::error::TIMEOUT after 600s in the strict-mode migration run: the run named no failures, so this is not a pass."
+            echo "::error::TIMEOUT after 900s in the strict-mode migration run: the run named no failures, so this is not a pass."
           fi
           exit "$status"
       - name: The run left the language files as they were
