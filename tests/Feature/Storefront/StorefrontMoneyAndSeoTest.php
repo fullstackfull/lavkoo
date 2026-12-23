@@ -76,7 +76,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
      * added to one of these files fails this test until somebody has looked at whether it is guarded.
      */
     private const PICK_READERS_ON_MONEY_PATHS = [
-        'app/Http/Controllers/Customer/PaymentController.php' => 2,
+        'app/Http/Controllers/Customer/PaymentController.php' => 3,
         'app/Traits/OrderEditManager.php' => 0,
         'app/Services/Payments/GatewayCurrencySupport.php' => 1,
     ];
@@ -106,7 +106,8 @@ class StorefrontMoneyAndSeoTest extends TestCase
      */
     private const PICK_READS_ANSWERED_BY_THE_FUNCTION_THEY_FEED = [
         'app/Http/Controllers/Customer/PaymentController.php' => [
-            'CheckoutCurrency::forOrder(' => 1,
+            // The change a cash customer asks for, and the currency a wallet top-up's figure was typed in.
+            'CheckoutCurrency::forOrder(' => 2,
             // BnplOffer::refusesToTake() reads this argument once, to hand it to CheckoutCurrency::forOrder(), and charges nothing by it: it compares.
             'shoppingIn: $request[' => 1,
         ],

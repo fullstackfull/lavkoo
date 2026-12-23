@@ -654,8 +654,9 @@ class PaymentController extends Controller
             return back();
         }
 
-        $shoppingIn = $request['current_currency_code'] ?? session('currency_code');
-        $typedIn = CheckoutCurrency::forOrder(shoppingIn: is_string($shoppingIn) ? $shoppingIn : null);
+        $typedIn = CheckoutCurrency::forOrder(
+            shoppingIn: is_string($request['current_currency_code']) ? $request['current_currency_code'] : session('currency_code')
+        );
 
         $validator = Validator::make($request->all(), [
             // `numeric`, because the figure is never checked again as text: Convert::usdPaymentModule -> WhatAPaymentIsWorth::storedUnitsFor
