@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\HookOfASettledPayment;
+use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\SettlesAConfirmedPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\JsonResponse;
@@ -14,9 +18,20 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
+/**
+ * Paymera is told a terminal and a figure, and never a currency: the terminal takes the figure in the currency it was set up for. So a payment in any other
+ * currency has to be stopped here, because nothing after this place could tell. Which one the terminal takes is known to the operator alone, who records
+ * it with the gateway's other settings; until then a payment goes on in any currency the platform offers Paymera for.
+ *
+ * Paymera's answer about a payment is known here to carry a status and a reference of its own (docs/integrations/paymera.md). It states no amount and no
+ * currency that anybody has shown this code, so it is asked about one payment by the id Paymera gave that payment, and a payment it says it accepted is
+ * settled at the figure it was created with.
+ */
 class PaymeraController extends Controller
 {
     use Processor;
+
+    private const GATEWAY = 'paymera';
 
     private const TEST_BASE_URL = 'https://egate-t.paymera.cc';
     private const LIVE_BASE_URL = 'https://egate.paymera.cc';
@@ -88,6 +103,10 @@ class PaymeraController extends Controller
 
         if (!$this->isConfigured()) {
             return $this->paymentFailed($data);
+        }
+
+        if (!$this->takesTheCurrencyOf(payment: $data)) {
+            return $this->paymentFailed(data: $data, fireHook: false);
         }
 
         $callbackUrl = route(
@@ -247,41 +266,9 @@ class PaymeraController extends Controller
          */
         if ($status === 'A') {
 
-            $rrn =
-                $json['Data']['rrn'] ?? null;
-
-            /*
-             * Only one callback can change 0 -> 1.
-             * This prevents duplicate success_hook calls.
-             */
-            $affected = $this->payment::where([
-                    'id' => $data->id,
-                ])
-                ->where('is_paid', 0)
-                ->update([
-                    'payment_method' => 'paymera',
-                    'is_paid' => 1,
-                    'transaction_id' => $rrn,
-                ]);
-
-            $paid = $this->payment::where([
-                'id' => $data->id,
-            ])->first();
-
-            if (
-                $affected === 1
-                && $paid
-                && function_exists(
-                    $paid->success_hook
-                )
-            ) {
-
-                $this->runSuccessHook($paid);
-            }
-
-            return $this->payment_response(
-                $paid,
-                'success'
+            return $this->concludeAnAcceptedPayment(
+                payment: $data,
+                reference: (string) (($json['Data']['rrn'] ?? '') ?: $paymeraId),
             );
         }
 
@@ -312,16 +299,54 @@ class PaymeraController extends Controller
     }
 
     /**
+     * A payment Paymera says it accepted.
+     *
+     * It is settled in the one place that writes a payment as paid: once for a payment, and once for a reference of Paymera's. A payment whose currency
+     * this terminal does not take was taken in another, at the same figure, so it is not settled as if it had been paid: it stays open, and the line says
+     * that Paymera has the money.
+     */
+    private function concludeAnAcceptedPayment(PaymentRequest $payment, string $reference): Redirector|RedirectResponse|Application
+    {
+        if (!$this->takesTheCurrencyOf(payment: $payment)) {
+            Log::critical('gateway.outcome_not_known', [
+                'gateway' => self::GATEWAY,
+                'payment' => $payment->id,
+                'reference' => $reference,
+                'said' => 'accepted, in a currency this terminal does not take',
+                'says_taken' => true,
+            ]);
+
+            return $this->paymentFailed(data: $payment, fireHook: false);
+        }
+
+        $settled = app(SettlesAConfirmedPayment::class)->settle(
+            gateway: self::GATEWAY,
+            paymentId: (string) $payment->id,
+            reference: $reference,
+            minorUnits: CurrencyMinorUnit::of(amount: $payment->payment_amount, currencyCode: $payment->currency_code),
+            currency: (string) $payment->currency_code,
+        );
+        if ($settled !== null) {
+            $this->runSuccessHook($settled);
+        }
+
+        return $this->payment_response($payment->refresh(), $payment->is_paid ? 'success' : 'fail');
+    }
+
+    /** Whether this terminal takes the currency of the payment: one the platform offers Paymera for, and the recorded one where one is. */
+    private function takesTheCurrencyOf(PaymentRequest $payment): bool
+    {
+        return app(PaymentGatewayCatalog::class)->declaresCurrency(gateway: self::GATEWAY, currencyCode: (string) $payment->currency_code);
+    }
+
+    /**
      * A failing hook must not undo a payment Paymera has accepted, so it is logged and the response still succeeds.
      * The log carries the payment id, the exception class and where it was thrown, never the message or the payload.
      */
     private function runSuccessHook(PaymentRequest $paymentRequest): void
     {
         try {
-            call_user_func(
-                $paymentRequest->success_hook,
-                $paymentRequest
-            );
+            app(HookOfASettledPayment::class)->run(payment: $paymentRequest);
         } catch (\Throwable $error) {
             Log::error('Paymera success hook failed', [
                 'payment_id' => $paymentRequest->id,

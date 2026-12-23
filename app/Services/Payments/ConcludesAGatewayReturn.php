@@ -21,8 +21,8 @@ use Illuminate\Support\Str;
  *     what is known of the payment itself, which another delivery of the same news may have settled while this one was asking. One that is
  *     still open is written down, because many a gateway tells this shop nothing more and a person has to be able to find it.
  *
- * The success hook runs exactly once, for the return that settled the payment. The same customer opening the same return again is told what is
- * still true of it, and nothing runs a second time.
+ * The success hook runs exactly once, for the return that settled the payment ({@see HookOfASettledPayment}). The same customer opening the
+ * same return again is told what is still true of it, and nothing runs a second time.
  */
 #[Singleton]
 final class ConcludesAGatewayReturn
@@ -33,8 +33,10 @@ final class ConcludesAGatewayReturn
     /** The page of every other outcome, unknown ones included: the shop says "not confirmed" and never "paid" on a guess. */
     public const FAIL = 'fail';
 
-    public function __construct(private readonly SettlesAConfirmedPayment $settlement)
-    {
+    public function __construct(
+        private readonly SettlesAConfirmedPayment $settlement,
+        private readonly HookOfASettledPayment $successHook,
+    ) {
     }
 
     /**
@@ -115,7 +117,7 @@ final class ConcludesAGatewayReturn
         $payment->refresh();
 
         if ($settled !== null) {
-            $this->run(hook: $payment->success_hook, payment: $payment);
+            $this->successHook->run(payment: $payment);
 
             return true;
         }
@@ -164,14 +166,8 @@ final class ConcludesAGatewayReturn
     /** A refusal says nothing about a payment that another transaction has settled already. */
     private function runTheFailureHook(PaymentRequest $payment): void
     {
-        if (!$payment->refresh()->is_paid) {
-            $this->run(hook: $payment->failure_hook, payment: $payment);
-        }
-    }
-
-    private function run(?string $hook, PaymentRequest $payment): void
-    {
-        if (function_exists((string) $hook)) {
+        $hook = (string) $payment->failure_hook;
+        if (!$payment->refresh()->is_paid && function_exists($hook)) {
             call_user_func($hook, $payment);
         }
     }

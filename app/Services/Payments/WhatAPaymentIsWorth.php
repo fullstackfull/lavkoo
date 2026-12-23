@@ -46,7 +46,8 @@ use Illuminate\Support\Facades\Log;
  * {@see storedUnitsWhereMoneyMoves()}, which refuses instead of answering, loudly and with both readings in the log. So
  * there is no value of this setting under which a disagreed figure moves money -- one names the figure, the other refuses
  * it. Reading the catalogue is not a money path and keeps the plain {@see storedUnitsFor()}: a price-range bound that
- * misreads shows the wrong products and moves nothing. Proven in
+ * misreads shows the wrong products and moves nothing. And a credit whose conversion finds no rate is refused under
+ * every value of the setting ({@see assertTheCurrencyPaidHasARate()}), because neither reading has a figure for it. Proven in
  * {@see \Tests\Feature\Payments\NoMoneyMovesAtAnUndecidedFigureTest}.
  */
 final class WhatAPaymentIsWorth
@@ -122,6 +123,62 @@ final class WhatAPaymentIsWorth
     }
 
     /**
+     * Refuses a figure that is about to be CREDITED when there is no rate to read it by (axis-d:811).
+     *
+     * The conversion reads two rates, the one of the currency paid and the one of the dollar, and a figure made without either of them is a guess: a
+     * missing rate is read as 1, and one of nothing makes the credit nothing. No figure can be given for such a payment, so none is, and the payment
+     * stays creditable until the rate is back ({@see HookOfASettledPayment}). A payment in dollars is kept as it was paid and reads neither. Only a
+     * credit asks this. A start is judged by what it was judged by before, and a store that keeps one currency converts nothing and has no rate to miss.
+     *
+     * @throws PaymentConversionNotSettledException
+     */
+    public static function assertTheCurrencyPaidHasARate(float|int|string|null $amount, ?string $currency, string $path): void
+    {
+        $currency = strtoupper(trim((string) $currency));
+        $withoutARate = getWebConfig(name: 'currency_model') == 'multi_currency' ? self::currencyWithoutARate(paidIn: $currency) : null;
+        if ($withoutARate === null) {
+            return;
+        }
+
+        Log::critical('payments.currency_paid_has_no_rate', [
+            'path' => $path, 'amount' => (float) $amount, 'currency' => $currency, 'without_a_rate' => $withoutARate,
+        ]);
+
+        throw PaymentConversionNotSettledException::forTheRateIsMissing(
+            path: $path,
+            amount: (float) $amount,
+            currencyCode: $currency,
+            currencyWithoutARate: $withoutARate,
+        );
+    }
+
+    /**
+     * Whether a payment that was refused a figure once may be asked for one again.
+     *
+     * A store that converts is asked for its rates by the credit itself. A store that keeps one currency takes every figure as its own, which is right of
+     * a payment in that currency and of no other: a store that changes its currency model does not make a sum of another currency a sum of its own.
+     */
+    public static function mayBeAskedAgainFor(?string $currency): bool
+    {
+        $currency = strtoupper(trim((string) $currency));
+
+        return getWebConfig(name: 'currency_model') == 'multi_currency'
+            || ($currency !== '' && $currency === strtoupper(trim(CheckoutCurrency::platformDefault())));
+    }
+
+    /** The first currency the conversion of such a payment reads a rate of and finds none, or null where it has every rate it needs. */
+    private static function currencyWithoutARate(string $paidIn): ?string
+    {
+        foreach ($paidIn === 'USD' ? [] : [$paidIn, 'USD'] as $code) {
+            if (floatval(Currency::where(['code' => $code])->first()?->exchange_rate) <= 0) {
+                return $code;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Whether two readings of one payment are the same figure.
      *
      * Relative, because the readings are reached by different divisions and a large amount carries its float noise in
@@ -156,8 +213,9 @@ final class WhatAPaymentIsWorth
      * The correction. One expression, and it is the inverse of `usdToAnotherCurrencyConverter()`, which is the function
      * that turned the stored figure into the amount the gateway was asked for in the first place.
      *
-     * A code the currency table does not carry keeps the module's own fallback of a rate of 1, so an unknown currency
-     * cannot divide by zero and cannot silently become free.
+     * A code the currency table does not carry is read at the module's own fallback of a rate of 1, which is the dollar's and no figure for what such a
+     * payment is worth. It keeps a price filter and a start from dividing by zero; a credit never reaches it, because it asks
+     * {@see assertTheCurrencyPaidHasARate()} first.
      */
     private static function atTheRateOfTheCurrencyPaid(float|int|string|null $amount, string $currency): float|int
     {

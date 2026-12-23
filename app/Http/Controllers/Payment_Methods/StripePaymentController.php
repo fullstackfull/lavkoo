@@ -3,20 +3,30 @@
 namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
+use App\Services\Payments\ConcludesAGatewayReturn;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\GatewayTransactionState;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Stripe\Checkout\Session;
+use Stripe\Exception\ExceptionInterface;
 use Stripe\Stripe;
 
 class StripePaymentController extends Controller
 {
     use Processor;
+
+    /** The key the shop stores Stripe's settings and its payments under. */
+    private const GATEWAY = 'stripe';
 
     private $config_values = null;
     private PaymentRequest $payment;
@@ -59,7 +69,6 @@ class StripePaymentController extends Controller
         if (blank($data?->currency_code)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
-        $payment_amount = $data['payment_amount'];
 
         Stripe::setApiKey($this->config_values->api_key);
         header('Content-Type: application/json');
@@ -78,7 +87,7 @@ class StripePaymentController extends Controller
             'line_items' => [[
                 'price_data' => [
                     'currency' => $data->currency_code,
-                    'unit_amount' => round($payment_amount, 2) * 100,
+                    'unit_amount' => (int) CurrencyMinorUnit::of(amount: $data->payment_amount, currencyCode: $data->currency_code),
                     'product_data' => [
                         'name' => $business_name,
                         'images' => [$business_logo],
@@ -87,8 +96,7 @@ class StripePaymentController extends Controller
                 'quantity' => 1,
             ]],
             'mode' => 'payment',
-            // Bind the Stripe session to THIS payment record. success() verifies this back, so a
-            // session cannot be used to settle a different (or another customer's) payment.
+            // The session says which payment it was made for, and success() hands that on, so it settles that payment and no other.
             'metadata' => [
                 'payment_id' => (string) $data->id,
             ],
@@ -99,75 +107,69 @@ class StripePaymentController extends Controller
         return response()->json(['id' => $checkout_session->id]);
     }
 
-    public function success(Request $request)
+    /**
+     * Where Stripe sends the customer back. The address names the session and the payment, and settles nothing by naming them: Stripe is asked for the
+     * session, and what follows from its answer is decided where every asked gateway's return is decided.
+     */
+    public function success(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
-        Stripe::setApiKey($this->config_values->api_key);
-        $session = Session::retrieve($request->get('payment_session_id'));
-
         $payment = $this->payment::where(['id' => $request['payment_id']])->first();
-
-        // Idempotency: a re-opened success URL (or a retry) must not run the success hook twice,
-        // which would duplicate order/stock/wallet side effects.
-        if (isset($payment) && $payment->is_paid) {
-            return $this->payment_response($payment, 'success');
+        if ($payment === null) {
+            return redirect()->route('payment-fail');
+        }
+        if ($payment->is_paid) {
+            return $this->payment_response($payment, ConcludesAGatewayReturn::SUCCESS);
         }
 
-        if (isset($payment) && $session->payment_status == 'paid' && $session->status == 'complete'
-            && $this->sessionBelongsToPayment($session, $payment)) {
+        $state = $this->stateOf(session: $this->sessionNamed(id: $request['payment_session_id']));
+        $page = app(ConcludesAGatewayReturn::class)->pageFor(gateway: self::GATEWAY, payment: $payment, state: $state);
 
-            $this->payment::where(['id' => $request['payment_id']])->update([
-                'payment_method' => 'stripe',
-                'is_paid' => 1,
-                'transaction_id' => $session->payment_intent,
-            ]);
+        return $this->payment_response($payment, $page);
+    }
 
-            $data = $this->payment::where(['id' => $request['payment_id']])->first();
-
-            if (isset($data) && function_exists($data->success_hook)) {
-                call_user_func($data->success_hook, $data);
-            }
-
-            return $this->payment_response($data,'success');
+    /** The session as Stripe has it, or null when Stripe did not answer about one. */
+    private function sessionNamed(mixed $id): ?Session
+    {
+        if (!is_string($id) || $id === '') {
+            return null;
         }
-        $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
-        if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
-            call_user_func($payment_data->failure_hook, $payment_data);
+
+        Stripe::setApiKey($this->config_values->api_key);
+        try {
+            return Session::retrieve($id);
+        } catch (ExceptionInterface) {
+            return null;
         }
-        return $this->payment_response($payment_data,'fail');
     }
 
     /**
-     * Verify the completed Stripe session actually belongs to the payment record being settled.
+     * What the session says became of the money.
      *
-     * Without this, both `payment_session_id` and `payment_id` are attacker-supplied query
-     * parameters: one genuinely-paid session could be replayed to mark ANY other (cheaper or
-     * unrelated) payment as paid, and reused indefinitely. Two independent checks:
-     *
-     *  1. metadata.payment_id — set when the session is created, so a session is bound to exactly
-     *     one payment record. (Absent on sessions created before this fix; the amount check below
-     *     still protects those, so in-flight checkouts are not broken.)
-     *  2. amount_total — the captured amount must match what this payment expects, in the same
-     *     currency. This alone defeats settling an expensive order with a cheap session.
+     * The amount, the currency and the payment it was made for are handed on as Stripe states them, and one that Stripe does not state is handed on as
+     * nothing, which is no payment's. A session made before its payment was written into it names none, and is held by its amount, its currency and by
+     * one transaction settling one payment.
      */
-    private function sessionBelongsToPayment(object $session, object $payment): bool
+    private function stateOf(?Session $session): GatewayTransactionState
     {
-        $metadataPaymentId = $session->metadata->payment_id ?? null;
-        if ($metadataPaymentId !== null && (string) $metadataPaymentId !== (string) $payment->id) {
-            return false;
+        if ($session === null) {
+            return GatewayTransactionState::unknown();
         }
 
-        $expectedMinor = (int) round(((float) $payment->payment_amount) * 100);
-        $paidMinor = (int) ($session->amount_total ?? 0);
-        if ($paidMinor !== $expectedMinor) {
-            return false;
+        // The field is this shop's own and holds a payment's id or is not there. What holds anything else is no payment's, and nothing is settled by it.
+        $madeFor = $session->metadata->payment_id ?? null;
+        if ($madeFor !== null && !Str::isUuid($madeFor)) {
+            return GatewayTransactionState::unknown(reference: $session->payment_intent ?? null, said: (string) ($session->payment_status ?? ''));
         }
 
-        $sessionCurrency = strtolower((string) ($session->currency ?? ''));
-        $paymentCurrency = strtolower((string) ($payment->currency_code ?? ''));
-        if ($sessionCurrency !== '' && $paymentCurrency !== '' && $sessionCurrency !== $paymentCurrency) {
-            return false;
+        if (($session->payment_status ?? '') !== 'paid' || ($session->status ?? '') !== 'complete') {
+            return GatewayTransactionState::refused(reference: $session->payment_intent ?? null, merchantReference: $madeFor);
         }
 
-        return true;
+        return GatewayTransactionState::paid(
+            reference: (string) ($session->payment_intent ?? ''),
+            minorUnits: $session->amount_total ?? null,
+            currency: (string) ($session->currency ?? ''),
+            merchantReference: $madeFor,
+        );
     }
 }

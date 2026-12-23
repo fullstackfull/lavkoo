@@ -1070,7 +1070,7 @@ route exactly one declares nothing, and **no gateway in the shipped default list
 loses some takings until a catalogue entry is fixed, which is visible and recoverable; if 9B is wrong a customer is charged an amount in a
 currency they never agreed to, which is a chargeback and a regulator's question.
 
-**What changes in behaviour: nothing, as this ships.** `gcc.payments.gateway_currency_refusal` stays `0`, and with the switch off 192
+**What changes in behaviour: nothing, as this ships.** the `business_settings` row `gateway_currency_refusal` stays `0`, and with the switch off 192
 measured cells (7 entry points × 4 gateways × 3 money models × 3 ways of naming the currency) reproduce the figures above exactly.
 **Turning it on stops takings a Saudi shop is collecting today**, which is the one thing rule 3 reserves, so the setting stays off and
 D2-V1's criterion (tracker row D803) stays MISSING: that criterion is about the platform as shipped.
@@ -2450,3 +2450,23 @@ Decided under the delegation on 2026-12-23, and not by the owner. It settles whe
 **What stays open.** Publishing apart is switched off until an operator turns it on, after its two migrations have run.
 
 **Proof.** `WhatIsPreparedForOneSurfaceReachesThatSurfaceAloneTest`: the panel's routes, the scheduled command and the addresses of the apps, in both directions, with the setting off, and for a second market.
+
+### A payment names its currency, or it is not asked for and not settled (`d:811`)
+
+### A payment names its currency, or it is not asked for and not settled (axis-d:811)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. These were plain defects and were corrected without a setting. Financial decision 9 is not reopened.
+
+**1. A payment is not started without a currency.** Taken: the currency is trimmed, written in capitals and checked once in `App\Traits\Payment::generate_link()`, before a row is written, and `EnsureGatewayTakesThisPayment` refuses an unpaid payment without one at the addresses that start a payment. Refused: a check in every gateway, which the next gateway would forget; and refusing returns, which may be about money already taken. Changes: a shop whose currency row is gone or has no code is told so in words and nothing is written. To reverse: remove the check in `generate_link()` and the call of `refusalOfAStartWithoutACurrency()`.
+
+**2. Paymera takes only the currency of its terminal.** Paymera is told a figure and no currency. Taken: a currency the platform does not offer Paymera for is refused before Paymera is asked. The operator may record the terminal's currency; not recorded means both SYP and USD. The recorded one narrows the list of Paymera's currencies where that list is read (`TerminalCurrency`, `PaymentGatewayTrait::getPaymentGatewaySupportedCurrencies()`), so the checkout's choice, the refusal before a payment, the readiness of a storefront and Paymera's own start and return give one answer. A payment Paymera accepted in another currency stays open with a critical line. One reference of Paymera's settles one payment. Refused: a compulsory field, which would stop a shop that works today; a second check beside the checkout's choice; comparing fields of Paymera's answer that nobody has documented. Changes: where the terminal is recorded, a shop with several currencies stores the payment in that currency; saving the settings is judged by the currency being saved. To reverse: clear the field, which restores the choice between both.
+
+**3. Stripe's return is judged where every asked gateway's is.** Taken: amount, currency and payment must agree, and a currency missing on either side agrees with nothing. Coins are counted by `CurrencyMinorUnit` when asking and when comparing. A disagreement leaves the payment open and fails nothing. Refused: a comparison of Stripe's own beside the shared one. To reverse: restore the previous `StripePaymentController`.
+
+**4. A wallet top-up is credited at a known rate, or not yet.** In a shop with several currencies the credit reads two rates, the paid currency's and the dollar's. Taken: while either is missing or not above zero, nothing is credited, the payment stays paid, is marked as held, and `payments.taken_and_not_credited` names the currency without a rate. `payments:credit-held-top-ups` credits each held payment once when the rate is back; `--dry-run` lists them. A payment in dollars reads no rate. If the shop has meanwhile moved to one currency, a held payment is credited only when it was paid in that currency; any other stays held and the command answers a failure. Refused: reading a missing rate as 1 or as the default currency's; showing the customer a failed page for money that was taken; a check in the wallet hook itself for a shop of one currency, because a storefront with its own currency is credited there at the figure paid. A shop of one currency is never asked for a rate. To reverse: remove the call of `assertTheCurrencyPaidHasARate()` from the wallet hook, after the held payments are credited.
+
+**5. A guard for the next gateway.** No gateway's code may put a currency where a payment's own is missing: not written out, not from a constant, the configuration, the session or a table, and not as the default of a call that reads a field. The one recorded exception is the checkout's resolver in `PaymentGatewayTrait`, which financial decision 9 governs through the `business_settings` row `gateway_currency_refusal`, shipped `0`.
+
+**What stays open.** With the `business_settings` row `gateway_currency_refusal` at `0`, as it ships, a payment of a shop with several currencies is still converted into a currency the gateway declares. The criterion describes the platform as shipped, so it is not met until that default changes. Paymera's own description of its answer was not found, so its amount and currency are not compared.
+
+**Proof.** `AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest`, `APaymentIsStoredInTheCurrencyItWasJudgedInTest`, `PaymeraTakesOnlyTheCurrencyOfItsTerminalTest`, `TheCheckoutChoosesTheCurrencyThePaymeraTerminalTakesTest`, `StripeSettlesItsOwnPaymentTest`, `ATopUpInACurrencyWithNoRateIsCreditedOnceTheRateIsBackTest`, `NoGatewayGuessesACurrencyTest`.

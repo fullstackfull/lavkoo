@@ -322,7 +322,8 @@
                                     'gateway',
                                     'mode',
                                     'status',
-                                    'supported_country'
+                                    'supported_country',
+                                    'terminal_currency'
                                 ]
                             )
 
@@ -452,6 +453,43 @@
                                         {{$supportedCountry == 'peru' ? 'selected' : ''}}>
                                         {{ translate('Perú') }}
                                     </option>
+
+                                </select>
+                            </div>
+
+                        @endif
+
+
+                        @if($gateway->key_name === 'paymera')
+
+                            <label
+                                for="gateway-key-paymera-terminal_currency"
+                                class="form-label">
+
+                                {{ translate('the_currency_this_terminal_takes') }}
+
+                            </label>
+
+                            <div class="mb-4">
+
+                                <select
+                                    class="js-select form-select w-100"
+                                    id="gateway-key-paymera-terminal_currency"
+                                    name="terminal_currency">
+
+                                    <option value="">
+                                        {{ translate('not_recorded_every_currency_of_this_gateway_is_accepted') }}
+                                    </option>
+
+                                    @foreach(app(\App\Services\Payments\PaymentGatewayCatalog::class)->declaredCurrencies()['paymera'] as $terminalCurrency => $terminalCurrencyName)
+
+                                        <option
+                                            value="{{ $terminalCurrency }}"
+                                            {{ ($gateway->live_values['terminal_currency'] ?? '') === $terminalCurrency ? 'selected' : '' }}>
+                                            {{ $terminalCurrency }}
+                                        </option>
+
+                                    @endforeach
 
                                 </select>
                             </div>

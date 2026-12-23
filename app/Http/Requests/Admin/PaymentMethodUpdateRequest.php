@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\GlobalConstant;
 use App\Models\Setting;
+use App\Services\Payments\PaymentGatewayCatalog;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -323,6 +324,11 @@ elseif ($this['gateway'] == 'paymera') {
                 'terminal_id' => 'required',
                 'username' => 'required',
                 'token' => 'required',
+                // The one setting of this gateway that may be left out: not recorded is an answer of its own, so nothing is stored for it.
+                'terminal_currency' => [
+                    Rule::excludeIf(blank($this['terminal_currency'])),
+                    Rule::in(array_keys(app(PaymentGatewayCatalog::class)->declaredCurrencies()['paymera'])),
+                ],
             ];
         }
 

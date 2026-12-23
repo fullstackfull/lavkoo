@@ -24,6 +24,7 @@
             "d:614": "Amounts are stored and compared in each currency's minor uni",
             "d:637": "Paymob: a return is accepted only after the provider confirm",
             "d:77": "The invoice is numbered per entity, with Saudi order numbers",
+            "d:811": "No payment path falls back to USD or to the first active cur",
             "e:28": "A gateway top-up of legal entity X credits only entity X's w",
             "e:375": "One reward is one amount on a multi-currency store (10.0 aga",
             "e:377": "The reward is credited to the wallet of the market where the",

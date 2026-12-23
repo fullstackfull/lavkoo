@@ -8012,4 +8012,6 @@ return [
 	'company' => 'Empresa',
 	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => 'Un importe en :currency tiene como máximo :decimals decimales.',
 	'several_currencies_added_together' => 'varias monedas sumadas',
+	'the_currency_this_terminal_takes' => 'La moneda que acepta este terminal',
+	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'Sin registrar: se aceptan todas las monedas de esta pasarela',
 ];

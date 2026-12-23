@@ -3095,4 +3095,6 @@ return [
 	'company' => 'الشركة',
 	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => 'عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals.',
 	'several_currencies_added_together' => 'مجموع أكثر من عملة',
+	'the_currency_this_terminal_takes' => 'العملة التي تقبلها نقطة الدفع هذه',
+	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه',
 ];

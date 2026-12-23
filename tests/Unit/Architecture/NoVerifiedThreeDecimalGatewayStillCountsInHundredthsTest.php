@@ -33,14 +33,14 @@ use PHPUnit\Framework\TestCase;
  * surface found two more sites that the controller directory does not hold: a SECOND Paystack controller in `app/Packages`, and the
  * acceptance comparison of MyFatoorah -- a different failure from an undercharge, which is why it is named rather than counted. Both have
  * since left this list by different doors: MyFatoorah's arithmetic moved behind its own switch, and the duplicate controller was deleted.
- * The first Paystack controller, Bkash and RazorPay left it when their confirmations were moved onto
+ * The first Paystack controller, Bkash, RazorPay and Stripe left it when their confirmations were moved onto
  * {@see \App\Services\Payments\ConcludesAGatewayReturn}.
- * **Two sites in one gateway remain**, and the surface is still scanned whole, because what made the narrow census wrong was its
+ * **None remains**, and the surface is still scanned whole, because what made the narrow census wrong was its
  * scope and not its arithmetic.
  *
  * **Stripe is the measured reason the list is a list and not a rule.** Its three-decimal currencies must be sent in the smallest unit
- * ROUNDED TO A MULTIPLE OF TEN, so even multiplying by a thousand would be wrong there. RazorPay asks for the same, so it holds no hundred
- * any more and is still not a gateway this test lets into the list. Bkash takes taka alone, which has two places. None of those is a fact a
+ * ROUNDED TO A MULTIPLE OF TEN, so even multiplying by a thousand would be wrong there. RazorPay asks for the same. Neither holds a hundred
+ * any more, and neither is a gateway this test lets into the list. Bkash takes taka alone, which has two places. None of those is a fact a
  * repository may infer, which is why nothing here CHANGES an arithmetic: it refuses to let the list be opened for a gateway whose
  * arithmetic nobody has moved.
  */
@@ -63,8 +63,8 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
      * holds the money and the order is never placed, which is worse than the undercharge. {@see \App\Services\Payments\CurrencyMinorUnit}
      * records that as the reason the confirmation reader moved in the same commit as the charge.
      *
-     * RazorPay reads it too and is NOT here: its documentation asks for the last digit of a three-decimal amount to be a zero, and nothing
-     * rounds one to that yet, so a basket of 10.234 KWD would be asked for in a figure RazorPay does not take.
+     * RazorPay and Stripe read it too and are NOT here: their documentation asks for the last digit of a three-decimal amount to be a zero, and
+     * nothing rounds one to that yet, so a basket of 10.234 KWD would be asked for in a figure neither of them takes.
      *
      * @var array<string, string> gateway key => the controller file that must read it
      */
@@ -94,7 +94,7 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
     ];
 
     /**
-     * The hardcoded hundreds that are still there, measured file by file and line by line on 2026-12-04.
+     * The hardcoded hundreds that are still there, measured file by file and line by line on 2026-12-04. None is, since Stripe's two left.
      *
      * A line number is recorded so a move is noticed rather than tolerated, and the whole set is asserted so a gateway that grows one is
      * named instead of slipping in behind the others.
@@ -105,7 +105,8 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
         // `paystack` WAS HERE with two controllers. The routed one reads the shared arithmetic now. The other, in `app/Packages/PaystackGateway`,
         // was a defective copy of it and was DELETED on 2026-12-04 rather than recorded:
         // `test_the_deleted_second_paystack_controller_has_not_come_back` says why and is the tripwire.
-        'stripe' => ['app/Http/Controllers/Payment_Methods/StripePaymentController.php' => [81, 159]],
+        // `stripe` WAS HERE too. Its session and its return both count in the shared arithmetic now, and the last digit it asks to be a zero is why it
+        // is still refused by the list below.
         // `fatoorah` WAS HERE until 2026-12-04, at `app/Services/MyFatoorah/Money.php:49`, and it was never an outbound amount: MyFatoorah is
         // handed a DECIMAL amount, so no undercharge of a tenth was ever possible on that path. What counted in hundredths was the INVOICE
         // AMOUNT and the ACCEPTANCE COMPARISON -- a basket of 10.234 KWD invoiced as 10.230, and both sides of the check converted to whole

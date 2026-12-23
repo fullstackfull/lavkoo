@@ -582,4 +582,6 @@ return [
 	'company' => 'कंपनी',
 	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => ':currency की किसी राशि में दशमलव के बाद अधिकतम :decimals अंक होते हैं।',
 	'several_currencies_added_together' => 'कई मुद्राओं का जोड़',
+	'the_currency_this_terminal_takes' => 'यह टर्मिनल जो मुद्रा स्वीकार करता है',
+	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'दर्ज नहीं: इस गेटवे की हर मुद्रा स्वीकार की जाती है',
 ];

@@ -15,8 +15,8 @@ use Illuminate\Support\Facades\Schema;
  * carries it, and a notification is delivered more than once. Two questions are asked of every one of them here.
  *
  * IS IT THIS PAYMENT'S? The gateway signs the amount and the currency it took. A confirmation whose amount or currency is not
- * the payment's belongs to another payment, whatever the request says, and settles nothing. This needs no table and holds from
- * the moment the code is deployed.
+ * the payment's belongs to another payment, whatever the request says, and settles nothing. A currency that either side does not
+ * name is nobody's: two blanks are not the same currency. This needs no table and holds from the moment the code is deployed.
  *
  * HAS IT BEEN USED? One transaction of a gateway settles one payment. The reference the gateway gives its own transaction is
  * written in a register under a unique key over the gateway and that reference, inside the same transaction as the settlement.
@@ -31,7 +31,6 @@ use Illuminate\Support\Facades\Schema;
 class GatewayConfirmations
 {
     public const TABLE = 'gateway_confirmations';
-
 
     public function __construct(private readonly PaymentRequest $payments)
     {
@@ -85,7 +84,8 @@ class GatewayConfirmations
     /** @param numeric-string|int|float $minorUnits */
     private function isTheAmountOf(PaymentRequest $payment, mixed $minorUnits, string $currency): bool
     {
-        if (!is_numeric($minorUnits) || strcasecmp($currency, (string) $payment->currency_code) !== 0) {
+        $taken = trim($currency);
+        if (!is_numeric($minorUnits) || $taken === '' || strcasecmp($taken, trim((string) $payment->currency_code)) !== 0) {
             return false;
         }
 

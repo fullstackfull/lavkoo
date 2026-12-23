@@ -561,7 +561,7 @@ class PaymentController extends Controller
             $paymentAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: $paymentAmount);
         } else {
             $default = getWebConfig(name: 'system_default_currency');
-            $currency_code = Currency::find($default)->code;
+            $currency_code = (string) Currency::find($default)?->code;
         }
 
         /*
@@ -713,7 +713,7 @@ class PaymentController extends Controller
             );
         } else {
             $default = getWebConfig(name: 'system_default_currency');
-            $currency_code = Currency::find($default)->code;
+            $currency_code = (string) Currency::find($default)?->code;
             $currentCurrency = $currency_code;
         }
 

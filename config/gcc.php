@@ -546,7 +546,8 @@ return [
             // DECIMAL amount and shares none of that arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of
             // those, in one place.
             //
-            // And the gateway's OWN code must have been moved off its hardcoded hundred. Two sites still hold one, both in Stripe.
+            // And the gateway's OWN code must have been moved off its hardcoded hundred. None holds one now, and Stripe and
+            // RazorPay still may not be named: both want the last digit of a three-decimal amount to be a zero, and nothing here rounds to one.
             // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],

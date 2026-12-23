@@ -743,4 +743,6 @@ return [
 	'company' => 'কোম্পানি',
 	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => ':currency মুদ্রার কোনো অঙ্কে দশমিকের পরে সর্বোচ্চ :decimalsটি ঘর থাকে।',
 	'several_currencies_added_together' => 'একাধিক মুদ্রা একসঙ্গে যোগ করা',
+	'the_currency_this_terminal_takes' => 'এই টার্মিনাল যে মুদ্রা গ্রহণ করে',
+	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'নথিভুক্ত নয়: এই গেটওয়ের সব মুদ্রা গ্রহণ করা হয়',
 ];

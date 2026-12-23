@@ -6731,4 +6731,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'this_country_already_has_an_account_for_this_gateway_and_mode' => 'لهذه الدولة حساب بالفعل لدى بوابة الدفع هذه وبهذا الوضع. عدّل ذلك الحساب',
 	'an_amount_in_this_currency_has_no_more_decimals_than_its_smallest_coin' => 'عدد الخانات العشرية في مبلغ بعملة :currency لا يزيد على :decimals.',
 	'several_currencies_added_together' => 'مجموع أكثر من عملة',
+	'the_currency_this_terminal_takes' => 'العملة التي تقبلها نقطة الدفع هذه',
+	'not_recorded_every_currency_of_this_gateway_is_accepted' => 'غير مسجّلة: تُقبل كل عملات بوابة الدفع هذه',
 ];

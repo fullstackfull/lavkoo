@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Exceptions\PaymentNamesNoCurrencyException;
 use App\Services\Payments\ConfirmedGatewayPolicy;
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Storefront\GatewayCurrencyPolicy;
@@ -25,9 +26,16 @@ trait Payment
             throw new InvalidArgumentException(translate('Additional data should be in a valid array'));
         }
 
+        // Written the one way every reader of it expects, once and before anything judges it, so that what is judged is what is stored and what the
+        // gateway is told. An amount in no currency is refused here, where no payment has been written yet (axis-d:811).
+        $currencyCode = strtoupper(trim((string) $payment_info->getCurrencyCode()));
+        if ($currencyCode === '') {
+            throw new PaymentNamesNoCurrencyException();
+        }
+
         app(StorefrontPaymentMethods::class)->assertNotSwitchedOff(method: StorefrontPaymentMethods::DIGITAL_PAYMENT);
-        app(GatewayCurrencyPolicy::class)->assertAcceptable(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: (string) $payment_info->getCurrencyCode());
-        app(ConfirmedGatewayPolicy::class)->assertConfirmed(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: (string) $payment_info->getCurrencyCode());
+        app(GatewayCurrencyPolicy::class)->assertAcceptable(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
+        app(ConfirmedGatewayPolicy::class)->assertConfirmed(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: $currencyCode);
 
         $payment = new PaymentRequest();
         $payment->payment_amount = $payment_info->getPaymentAmount();
@@ -35,12 +43,12 @@ trait Payment
         $payment->failure_hook = $payment_info->getFailureHook();
         $payment->payer_id = $payment_info->getPayerId();
         $payment->receiver_id = $payment_info->getReceiverId();
-        $payment->currency_code = strtoupper($payment_info->getCurrencyCode());
+        $payment->currency_code = $currencyCode;
         $payment->payment_method = $payment_info->getPaymentMethod();
         $payment->additional_data = json_encode(app(PaymentAccountBinding::class)->record(
             additionalData: PaymentStorefront::record(additionalData: $payment_info->getAdditionalData()),
             gateway: (string) $payment_info->getPaymentMethod(),
-            currencyCode: (string) $payment_info->getCurrencyCode(),
+            currencyCode: $currencyCode,
         ));
         $payment->payer_information = json_encode($payer->information());
         $payment->receiver_information = json_encode($receiver->information());

@@ -330,6 +330,14 @@ if (!function_exists('add_fund_to_wallet_credit')) {
             // `multi_currency` that conversion reads a payment made in the store's own currency as though it were already dollars
             // (E-V1), and a credit must not be written at a figure nobody has decided. The guard answers today's figure wherever the
             // two readings agree -- every configuration this platform runs in -- and refuses instead of crediting where they do not.
+            //
+            // A payment whose conversion finds no rate has no figure at all, so that is asked before a figure is asked for. The payment has been taken by now: it
+            // stays paid and is credited once the rate is back (HookOfASettledPayment).
+            WhatAPaymentIsWorth::assertTheCurrencyPaidHasARate(
+                amount: floatval($payment_data['payment_amount']),
+                currency: $payment_data['currency_code'],
+                path: 'wallet_top_up_credit',
+            );
             $worthOfThePayment = WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves(
                 amount: floatval($payment_data['payment_amount']),
                 currency: $payment_data['currency_code'],
