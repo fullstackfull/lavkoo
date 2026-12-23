@@ -741,7 +741,7 @@
   {
    "row": "m:949",
    "verdict": "An engineering choice inside the delegation, then code or a test. The second reader corrected the first answer.",
-   "outcome": "Built and on the branches under review: registers. Written down as a task, not begun: reuseorder."
+   "outcome": "Built, waiting for a CI run: registers, reuseorder."
   },
   {
    "row": "m:997",

@@ -20,6 +20,10 @@ Which of the six does this change work on? One box.
 <!-- The report-04 line, the tracker row or the document that carries it, with its date. "Decided here" is an
      answer too, and it means this change is designing against a class nobody had settled -- say so plainly. -->
 
+**Features of this change:**
+<!-- The ids of docs/gcc/FEATURE_CLASSES.md it builds, such as F-004, each written there in a commit older than its code. Or:
+     No feature in this change. -->
+
 ## What this changes
 
 <!-- What is different afterwards, in the words a person using the shop would use. -->

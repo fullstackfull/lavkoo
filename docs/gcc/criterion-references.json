@@ -104,6 +104,24 @@
         "docs/gcc/F-03-THEME-CHANNELS.md": {
             "f:71": "Web and app can be published separately for one storefront ("
         },
+        "docs/gcc/FEATURE_CLASSES.md": {
+            "a:430": "An operator can switch each market on and off separately (PR",
+            "a:431": "The apps learn their markets FROM the backend, not from a li",
+            "a:466": "A duplicate e-mail or phone cannot be stored: a unique key e",
+            "a:62": "An operator opens or closes one market without editing code ",
+            "d:466": "A BNPL method is offered only where the storefront's account",
+            "d:467": "A BNPL order is created only after the provider reports an a",
+            "d:468": "Capture, cancel and partial refund are recorded per attempt ",
+            "e:350": "REST and web conversions credit the same wallet amount for t",
+            "e:352": "Admin, vendor, seller API and delivery-man deliveries earn p",
+            "e:353": "Delivery credits the points recorded per line and a refund d",
+            "h:189": "A cross-border order shows which tax applies and the duty, o",
+            "k:451": "Those actions are scoped by MARKET as well as by owner (**EV",
+            "m:686": "Regions, cities and a provider city mapping exist for the fi",
+            "m:688": "A cross-border order keeps source storefront inventory and s",
+            "m:757": "Stock pools, publications and the own-warehouse authority ar",
+            "m:949": "A feature is classified BEFORE it is designed (The order hel"
+        },
         "docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md": {
             "g:255": "An employee is scoped by legal entity as well as by country "
         },

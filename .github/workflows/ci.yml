@@ -572,6 +572,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The second step reads which commit came first, and a shallow clone has no first.
+          fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -580,6 +583,12 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: php scripts/ci/pull-request-declares-its-reuse-class.php
+      - name: Read out of the history whether each feature had its class before its code
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: php scripts/ci/a-feature-is-classified-before-its-code.php --base="$BASE" --head="$HEAD"
 
   # Names the reviews of docs/gcc/REVIEW_GATES.md that a change touches, and says whether a person has written an outcome about its head
   # (M1-13). The work of all six reviews reached `main` with every gate open and no line said so: this is the line. It REPORTS while the

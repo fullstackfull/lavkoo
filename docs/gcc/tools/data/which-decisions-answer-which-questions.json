@@ -474,6 +474,7 @@
     "Rows written before the storefronts name their market, and the money of orders is reconciled (`m:881`, `m:882`, `m:883`)": "How rows are named and compared before a migration. Which balance is the authority (E-01) is an owner's question that has its own brief and stays there.",
     "Auctions are offered in the markets the operator names, and the commission of an auction is taken once (`b:29`, `e:305`)": "Where auctions are offered is the first half of the B-01 line of tracker/owner-decisions.md, which has no number in these lists; the commission is a defect.",
     "A till counts what a sale costs as the checkout does, behind a setting (`e:257`, `e:395`, the counter half of D18)": "D18 is a line of tracker/owner-decisions.md (E-11, E-16, K-06, M2-05), which has no number in these lists.",
-    "One amount of money stays itself from the price of a product to the refund (`d:812`, `d:146`)": "Three defects of the criteria axis-d:812 and axis-d:146. Q-07 asks how many decimals each currency SHOWS, which this leaves as it is."
+    "One amount of money stays itself from the price of a product to the refund (`d:812`, `d:146`)": "Three defects of the criteria axis-d:812 and axis-d:146. Q-07 asks how many decimals each currency SHOWS, which this leaves as it is.",
+    "A feature's class comes before its code, and git says so (`m:949`)": "A rule about pull requests, of the criterion axis-m:949. No question of these lists asks in which order a class is written."
   }
 }

@@ -2567,3 +2567,19 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Three places sti
 **What stays open.** Whose tax a counter sale is charged when its goods stand in another market: all three tills still tax by the platform's own setup, and the three have to move together. Turning a market's own currency on is an operator's act, and a gateway has to be tried in each three-decimal currency before it.
 
 **Proof.** `OneAmountFollowsItsCurrencyThroughTheWholePaymentTest` follows one amount in each of the six markets, with the gateways' answers faked. `ThreeDecimalsThroughOrderCommissionAndWalletTest` and `ASaleOfThreeDecimalsAtTheTillTest` hold the third decimal through order, commission, wallet and all three tills, and `TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest` on the held carts.
+
+### A feature's class comes before its code, and git says so (`m:949`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20, an engineering rule about pull requests.
+
+**What is decided.** A feature has a row, with its class, in `docs/gcc/FEATURE_CLASSES.md`. A pull request that builds it names the row, and a CI step reads the git history: the row stands on the base branch, or in a commit of the branch that every commit touching code descends from. The sixth class, Unknown / Requires Verification, is not a class to build on. "No feature in this change" is an answer, and it is refused where the change creates a table.
+
+**Refused, and why.** A typed date, or a reviewer's word that the class came first: neither can be checked, and "Decided here" passed for it. Judging the work already done: its classes were not written before its code row by row, and writing them now would invent an order.
+
+**What changes.** A pull request whose base branch already carries the page fails when its feature was classified with its code or after it. Nothing a customer or a seller sees changes.
+
+**How to reverse it.** Remove the step from the job `reuse-class-declared`. The page is a list and nothing else reads it.
+
+**What stays open.** Whether a class is the right one is a reviewer's reading, and is not what the criterion asks. The step first judges a pull request opened after this one is merged into its base.
+
+**Proof.** `AFeatureIsClassifiedBeforeItsCodeTest` drives the step on real histories: a class first, a class in the same commit as the code, a class after it, code of a side branch that never saw it, a typed date, silence, and a shallow clone, which never passes.
