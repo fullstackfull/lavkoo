@@ -90,7 +90,7 @@ class StorefrontThemeRenderer
             // too: Cache::remember treats a bare null as a miss, and this runs several
             // times per storefront render (once per page area, plus the banner
             // hand-off), each miss costing a version lookup.
-            $cached = Cache::remember(StorefrontContext::current()->scopedCacheKey($this->cacheKeyOf(page: $page, channel: $channel)), self::CACHE_TTL, function () use ($page, $channel) {
+            $cached = Cache::remember(StorefrontContext::current()->scopedCacheKey(self::CACHE_KEY_PREFIX . $this->copyOf(page: $page, channel: $channel)), self::CACHE_TTL, function () use ($page, $channel) {
                 $themes = app(StorefrontThemeResolver::class);
                 $version = $channel === ThemeVersion::CHANNEL_APP ? $themes->versionServedToTheApps() : $themes->versionServedToTheWeb();
 
@@ -387,8 +387,8 @@ class StorefrontThemeRenderer
 
         $surfaces = $channel === null ? ThemeVersion::CHANNELS : [$channel];
         foreach ($pages as $page) {
-            foreach (array_unique(array_map(fn (string $surface): string => $this->cacheKeyOf(page: $page, channel: $surface), $surfaces)) as $pageKey) {
-                foreach ($keysOf($pageKey) as $key) {
+            foreach (array_unique(array_map(fn (string $surface): string => $this->copyOf(page: $page, channel: $surface), $surfaces)) as $copy) {
+                foreach ($keysOf(self::CACHE_KEY_PREFIX . $copy) as $key) {
                     Cache::forget($key);
                 }
             }
@@ -401,12 +401,12 @@ class StorefrontThemeRenderer
         }
     }
 
-    /** The apps' copy of a page has a key of its own only while the two surfaces may be published apart. */
-    private function cacheKeyOf(string $page, string $channel): string
+    /** What names a page's copy behind the prefix. The apps' copy has a key of its own only while the two surfaces may be published apart. */
+    private function copyOf(string $page, string $channel): string
     {
         $appsAlone = $channel === ThemeVersion::CHANNEL_APP && app(StorefrontThemeResolver::class)->publishesEachSurfaceApart();
 
-        return self::CACHE_KEY_PREFIX . ($appsAlone ? self::APPS_KEY_PART : '') . $page;
+        return ($appsAlone ? self::APPS_KEY_PART : '') . $page;
     }
 
     /** Shared section builder used by both the published path and draft preview. */
