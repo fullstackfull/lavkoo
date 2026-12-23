@@ -29,8 +29,9 @@ declare(strict_types=1);
  *    `tests/Unit/Ci/CiTheSqliteSuiteSplitRunsEveryTestTest` holds. So for ANY test class, the shard its fully-qualified name falls in was
  *    given it, on both PHP versions;
  *  - every other call names the DIRECTORIES or the files it was given, on one line or on several that a backslash joins. A call that also
- *    carries a `--filter` of its own is recorded as covering nothing, because what it ran depends on a pattern this does not read, and so is
- *    one in which no path can be read: silence is not the whole suite.
+ *    picks its classes by the beginning of their name, `'/^Tests...'`, is held to both. One with any other `--filter` of its own is recorded
+ *    as covering nothing, because what it ran depends on a pattern this does not read, and so is one in which no path can be read:
+ *    silence is not the whole suite.
  *
  * ## A job that skipped a case proves nothing about it
  *
@@ -129,10 +130,22 @@ function isAShard(string $given): bool
     return str_contains($given, 'filter "$SHARD_PATTERN"');
 }
 
+/**
+ * The pattern by which a call picks classes from the beginning of their name, and whether it leaves those classes out; null when it has none.
+ *
+ * @return array{pattern: string, leavesOut: bool}|null
+ */
+function classesPickedBy(string $given): ?array
+{
+    return preg_match("#--(exclude-)?filter '(/\^Tests[^']+/)'#", $given, $picked) === 1
+        ? ['pattern' => $picked[2], 'leavesOut' => $picked[1] !== '']
+        : null;
+}
+
 /** Whether a call of PHPUnit picks its cases with a pattern of its own, which this does not read. */
 function hasAFilterOfItsOwn(string $given): bool
 {
-    return str_contains($given, 'filter ') && !isAShard($given);
+    return str_contains($given, 'filter ') && !isAShard($given) && classesPickedBy($given) === null;
 }
 
 /** @return list<string> the directories and the files a call of PHPUnit names */
@@ -158,6 +171,11 @@ function wasGiven(array $call, string $file, string $fqcn): bool
 
     if (isAShard($call['given'])) {
         return (preg_match($call['shardPattern'], $fqcn) === 1) !== str_contains($call['given'], '--exclude-filter ');
+    }
+
+    $picked = classesPickedBy($call['given']);
+    if ($picked !== null && (preg_match($picked['pattern'], $fqcn) === 1) === $picked['leavesOut']) {
+        return false;
     }
 
     foreach (pathsNamedIn($call['given']) as $path) {

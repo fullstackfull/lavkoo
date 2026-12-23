@@ -93,6 +93,20 @@ class ATestIsNotCreditedWithAJobThatSkippedItTest extends TestCase
         );
     }
 
+    /** One directory in two jobs, the classes of one name in the first and every other class in the second. */
+    public function test_a_job_that_picks_classes_by_the_beginning_of_their_name_answers_for_those_and_no_other(): void
+    {
+        $pattern = "'/^Tests.Feature.Security.At/'";
+        $map = $this->mapOf([
+            'One half' => $this->log([self::ENGINE . ' tests/Unit/Deploy tests/Feature/Security --filter ' . $pattern . ' --display-skipped' => []]),
+            'The other half' => $this->log([self::ENGINE . ' tests/Unit/Deploy tests/Feature/Security --exclude-filter ' . $pattern . ' --display-skipped' => []]),
+        ]);
+
+        $jobsOf = static fn (string $class): array => array_column($map['classes'][$class]['jobs'] ?? [], 'name');
+        $this->assertSame([['One half'], ['The other half']], [$jobsOf('AtomicFileTest'), $jobsOf('OverlayDeploymentTest')]);
+        $this->assertSame([], $map['jobs_that_credit_nothing_because_a_filter_of_their_own_decided_what_they_ran']);
+    }
+
     public function test_a_command_the_workflow_writes_over_several_lines_credits_the_files_it_lists_and_no_other(): void
     {
         $command = $this->commandOfTheJobWithTheHistory();

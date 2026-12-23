@@ -238,12 +238,17 @@ jobs:
     # directories (tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders), and
     # tests/Feature/Storefront alone is the bulk of it, so the cut that costs nothing is that directory in one group and the other three
     # in another. Both halves keep running on both engines, which is what this matrix is for.
+    #
+    # IT WENT OVER, AND IT IS SPLIT. Run 51167876264 on e4549630 stopped this group at 6600 seconds on MySQL 8 with 7,259 of 8,309 tests
+    # run and none failed. Its own dots say where the time went: the 3,033 tests of the classes of tests/Feature/Storefront that begin with
+    # `St` took 54 minutes, tests/Feature/PlatformAdmin 1.4. So the cut the line above names would have moved almost nothing, and the cut is
+    # by class name instead: one `--filter` and one `--exclude-filter` of one pattern, which are complements whatever classes are added.
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         engine: ['MySQL 8', 'MariaDB 11.4.2']
-        group: ['Customer API answer shapes', 'Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
+        group: ['Customer API answer shapes', 'Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
         include:
           - engine: MySQL 8
             image: mysql:8.0
@@ -280,13 +285,16 @@ jobs:
           - group: Address tests
             paths: tests/Feature/Address
           - group: Storefront tests
-            # The largest group in this matrix: 7,390 tests on a real engine. See the ceiling comment above for its bound.
+            # With the group below, the largest in this matrix: 8,309 tests on a real engine. See the ceiling comment above for its bound.
             # Also the platform admin API tests: the SQL they run for orders, products and refund requests has to meet a real engine, MariaDB included.
             # And tests/Feature/Seeders, which builds six storefronts with their own sellers, customers, products, orders and wallets: it
             # writes a currency row per market and a stamped order, so the columns it fills -- and the NOT NULL ones the proprietary dump
             # has -- only answer on a real engine. It is here rather than in the checkout group because it is storefront-shaped and that
             # group is already the largest; a job at its own ceiling is a recorded failure of this workflow (M1-V4).
-            paths: tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders
+            paths: tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders --exclude-filter '/^Tests.Feature.Storefront.St/'
+          - group: Storefront tests (St)
+            # The other half of tests/Feature/Storefront: see the ceiling comment above. The pattern is the one the group above excludes.
+            paths: tests/Feature/Storefront --filter '/^Tests.Feature.Storefront.St/'
           - group: Catalog tests
             # tests/Feature/Theme is the theme builder's permission and route-tree guards (F-352, F-330), added in round 10. It drives
             # admin routes and reads route middleware, so what it asserts is the panel's own behaviour on the engine the panel runs on;
