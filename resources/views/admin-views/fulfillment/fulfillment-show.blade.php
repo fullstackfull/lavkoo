@@ -155,8 +155,9 @@
                     @endif
 
                     @if (in_array($status, [FulfillmentStatus::Held, FulfillmentStatus::DryRun, FulfillmentStatus::Failed], true))
-                        <form method="POST" action="{{ $action('release') }}" class="mb-2" @if ($sendsForReal) onsubmit="return confirm(@js(translate('send_order_confirmation')))" @endif>@csrf
+                        <form method="POST" action="{{ route('admin.fulfillment-providers.fulfillments.action', ['id' => $fulfillment->id, 'action' => 'release']) }}" class="mb-2" @if ($sendsForReal) onsubmit="return confirm(@js(translate('send_order_confirmation')))" @endif>@csrf
                             <input type="hidden" name="mode" value="{{ $sendsForReal ? \App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController::MODE_SEND : \App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController::MODE_REHEARSE }}">
+                            <x-k.step-up id="shipment-release" action="stock_release" />
                             <button class="btn btn-primary btn-sm w-100" type="submit">{{ translate(match (true) {
                                 !$sendsForReal => 'record_dry_run_again',
                                 $fulfillment->hold_reason === \App\Enums\Fulfillment\HoldReason::AWAITING_APPROVAL => 'approve_and_send',
@@ -170,16 +171,18 @@
                     @endif
 
                     @if ($status === FulfillmentStatus::Cancelled)
-                        <form method="POST" action="{{ $action('redispatch') }}" class="mb-2" onsubmit="return confirm(@js(translate('redispatch_confirmation')))">@csrf
+                        <form method="POST" action="{{ route('admin.fulfillment-providers.fulfillments.action', ['id' => $fulfillment->id, 'action' => 'redispatch']) }}" class="mb-2" onsubmit="return confirm(@js(translate('redispatch_confirmation')))">@csrf
                             <input class="form-control form-control-sm mb-1" name="reason" required maxlength="255" placeholder="{{ translate('confirm_original_cancelled_at_provider') }}">
+                            <x-k.step-up id="shipment-redispatch" action="stock_release" :words="false" />
                             <button class="btn btn-outline-primary btn-sm w-100" type="submit">{{ translate('redispatch_as_new_shipment') }}</button></form>
                     @endif
 
                     @if ($status === FulfillmentStatus::ReconcilePending)
                         <div class="alert alert-warning fs-12">{{ translate('outcome_unknown_explainer') }}</div>
-                        <form method="POST" action="{{ $action('confirm-not-created') }}" class="mb-2" onsubmit="return confirm(@js(translate('resend_order_confirmation')))">@csrf
+                        <form method="POST" action="{{ route('admin.fulfillment-providers.fulfillments.action', ['id' => $fulfillment->id, 'action' => 'confirm-not-created']) }}" class="mb-2" onsubmit="return confirm(@js(translate('resend_order_confirmation')))">@csrf
                             <label class="form-label fs-12" for="not-created-reason">{{ translate('confirm_not_created_reason') }}</label>
                             <input class="form-control form-control-sm mb-1" id="not-created-reason" name="reason" required maxlength="255" placeholder="{{ translate('what_did_you_check') }}">
+                            <x-k.step-up id="shipment-not-created" action="stock_release" :words="false" />
                             <button class="btn btn-outline-warning btn-sm w-100" type="submit">{{ translate('confirm_provider_has_no_such_order') }}</button></form>
                     @endif
 

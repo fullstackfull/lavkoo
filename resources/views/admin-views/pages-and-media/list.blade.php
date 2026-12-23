@@ -93,6 +93,7 @@
                                               method="post" id="language-id-{{ $businessPage['id'] }}-form" class="no-reload-form reload-true">
                                             @csrf
                                             <input type="hidden" name="id" value="{{ $businessPage['id'] }}" required>
+                                            <x-k.step-up :id="'page-switch-' . $businessPage['id']" action="legal_page" dialog />
                                             <label class="switcher mx-auto" for="language-id-{{$businessPage['id']}}">
                                                 <input
                                                     class="switcher_input custom-modal-plugin"
@@ -181,6 +182,7 @@
                                 {{ translate('it_will_be_permanently_deleted_from_your_database') }}
                             </div>
                         </div>
+                        <x-k.step-up :id="'page-delete-' . $businessPage['id']" action="legal_page" />
                         <div class="d-flex justify-content-center gap-3">
                             <button type="button" class="btn btn-secondary max-w-120 flex-grow-1"
                                     data-bs-dismiss="modal">

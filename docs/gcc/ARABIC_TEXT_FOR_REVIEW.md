@@ -1326,6 +1326,30 @@ No reader has been given them. **When 243 is merged, delete this part and extend
 | `resources/lang/sa/new-messages.php` | `add_your_tin_upload_the_certificate_and_set_its_expiry_date` | أضف رقمك الضريبي وارفع الشهادة وحدد تاريخ انتهائها |
 | `resources/lang/sa/new-messages.php` | `you_can_apply_vat_or_taxes_by_order_by_product_or_by_category` | يمكنك تطبيق ضريبة القيمة المضافة أو الضرائب حسب الطلب أو المنتج أو الفئة. |
 
+## Held by pull request 244, a base this branch stands on
+
+These 15 lines are not on `main`. They are the lines of pull request 244, which is open, and this branch is stacked on it. They stand above the
+open-pull-requests heading because the gate of a stacked pull request asks where the lines its BASE holds are filed.
+No reader has been given them. **When 244 is merged, delete this part and extend the merged part's range over it.**
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `credit_note` | إشعار دائن |
+| `resources/lang/ae/new-messages.php` | `credit_note_number` | رقم إشعار الدائن |
+| `resources/lang/ae/new-messages.php` | `credit_note_date` | تاريخ إشعار الدائن |
+| `resources/lang/ae/new-messages.php` | `of_the_invoice` | عن الفاتورة |
+| `resources/lang/ae/new-messages.php` | `amount_given_back` | المبلغ المردود |
+| `resources/lang/ks/new-messages.php` | `credit_note` | إشعار دائن |
+| `resources/lang/ks/new-messages.php` | `credit_note_number` | رقم إشعار الدائن |
+| `resources/lang/ks/new-messages.php` | `credit_note_date` | تاريخ إشعار الدائن |
+| `resources/lang/ks/new-messages.php` | `of_the_invoice` | عن الفاتورة |
+| `resources/lang/ks/new-messages.php` | `amount_given_back` | المبلغ المردود |
+| `resources/lang/sa/new-messages.php` | `credit_note` | إشعار دائن |
+| `resources/lang/sa/new-messages.php` | `credit_note_number` | رقم إشعار الدائن |
+| `resources/lang/sa/new-messages.php` | `credit_note_date` | تاريخ إشعار الدائن |
+| `resources/lang/sa/new-messages.php` | `of_the_invoice` | عن الفاتورة |
+| `resources/lang/sa/new-messages.php` | `amount_given_back` | المبلغ المردود |
+
 ## Open pull requests
 
 Generated on 2026-12-14 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo>` against `main` at `1a47e320`, from the pull request refs of `lavkoo`
@@ -1341,12 +1365,12 @@ head `gcc/r15-bnpl-platform-core`), and GitHub reports no open pull request on t
 those 71 lines are not on `main`, no reader has been given them, and a branch reopened or cherry-picked would bring them in with
 nothing having asked. Read the heading as "text that unmerged pull request branches add", open or not.
 
-86 lines in 2 pull requests.
+130 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 71 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 244 | 15 | stacked on 243: a refund of an invoiced order is given a credit note of the company that sold it |
+| 245 | 59 | stacked on 244: the seven acts the plan names can each wait for a second person in the panel, switched off |
 
 ## PR 220
 
@@ -1424,25 +1448,69 @@ nothing having asked. Read the heading as "text that unmerged pull request branc
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 244
+## PR 245
 
 | File | Key | Text |
 |---|---|---|
-| `resources/lang/ae/new-messages.php` | `credit_note` | إشعار دائن |
-| `resources/lang/ae/new-messages.php` | `credit_note_number` | رقم إشعار الدائن |
-| `resources/lang/ae/new-messages.php` | `credit_note_date` | تاريخ إشعار الدائن |
-| `resources/lang/ae/new-messages.php` | `of_the_invoice` | عن الفاتورة |
-| `resources/lang/ae/new-messages.php` | `amount_given_back` | المبلغ المردود |
-| `resources/lang/ks/new-messages.php` | `credit_note` | إشعار دائن |
-| `resources/lang/ks/new-messages.php` | `credit_note_number` | رقم إشعار الدائن |
-| `resources/lang/ks/new-messages.php` | `credit_note_date` | تاريخ إشعار الدائن |
-| `resources/lang/ks/new-messages.php` | `of_the_invoice` | عن الفاتورة |
-| `resources/lang/ks/new-messages.php` | `amount_given_back` | المبلغ المردود |
-| `resources/lang/sa/new-messages.php` | `credit_note` | إشعار دائن |
-| `resources/lang/sa/new-messages.php` | `credit_note_number` | رقم إشعار الدائن |
-| `resources/lang/sa/new-messages.php` | `credit_note_date` | تاريخ إشعار الدائن |
-| `resources/lang/sa/new-messages.php` | `of_the_invoice` | عن الفاتورة |
-| `resources/lang/sa/new-messages.php` | `amount_given_back` | المبلغ المردود |
+| `resources/lang/ae/new-messages.php` | `an_account_customers_transfer_money_to_is_changed` | تغيير حساب يحوّل إليه العملاء أموالهم |
+| `resources/lang/ae/new-messages.php` | `the_offline_payment_methods_a_company_account_with_a_gateway_is_changed_with_its_keys` | طرق الدفع دون اتصال. أما حساب الشركة لدى بوابة الدفع فيتغير مع مفاتيحه |
+| `resources/lang/ae/new-messages.php` | `goods_that_were_held_back_are_released` | إطلاق بضاعة كانت محجوزة |
+| `resources/lang/ae/new-messages.php` | `a_shipment_sent_by_hand_and_a_marketplace_order_let_through_after_its_market_stopped` | شحنة تُرسل يدويًا، وطلب من منصة بيع يُسمح به بعد توقف سوقه |
+| `resources/lang/ae/new-messages.php` | `an_integration_is_switched_on_or_off` | تشغيل تكامل أو إيقافه |
+| `resources/lang/ae/new-messages.php` | `payment_gateways_messages_file_storage_and_marketplace_accounts_a_carrier_is_switched_together_with_its_keys` | بوابات الدفع والرسائل وتخزين الملفات وحسابات منصات البيع. أما شركة الشحن فتُشغَّل وتُوقَف مع مفاتيحها |
+| `resources/lang/ae/new-messages.php` | `panel_settlement_destination` | حساب يحوّل إليه العملاء |
+| `resources/lang/ae/new-messages.php` | `panel_stock_release` | إطلاق بضاعة |
+| `resources/lang/ae/new-messages.php` | `panel_integration_switch` | تشغيل تكامل أو إيقافه |
+| `resources/lang/ae/new-messages.php` | `input_name` | اسم الحقل |
+| `resources/lang/ae/new-messages.php` | `customer_input` | ما يملؤه العميل |
+| `resources/lang/ae/new-messages.php` | `customer_placeholder` | التلميح الظاهر للعميل |
+| `resources/lang/ae/new-messages.php` | `key_name` | بوابة الدفع |
+| `resources/lang/ae/new-messages.php` | `dry_run` | تجربة فقط |
+| `resources/lang/ae/new-messages.php` | `files_are_stored_in` | مكان حفظ الملفات |
+| `resources/lang/ae/new-messages.php` | `a_page_of_terms_or_policies_customers_read_is_changed` | تغيير صفحة شروط أو سياسات يقرؤها العملاء |
+| `resources/lang/ae/new-messages.php` | `the_pages_every_store_shares_a_legal_text_of_one_country_always_needs_somebody_who_did_not_write_it` | الصفحات المشتركة بين المتاجر كلها. أما النص القانوني الخاص بمتجر دولة واحدة فيحتاج دائمًا إلى شخص غير كاتبه |
+| `resources/lang/ae/new-messages.php` | `panel_legal_page` | صفحة شروط أو سياسات |
+| `resources/lang/ae/new-messages.php` | `customers_can_read_the_page` | يستطيع العملاء قراءة الصفحة |
+| `resources/lang/ks/new-messages.php` | `an_account_customers_transfer_money_to_is_changed` | تغيير حساب يحوّل إليه العملاء أموالهم |
+| `resources/lang/ks/new-messages.php` | `the_offline_payment_methods_a_company_account_with_a_gateway_is_changed_with_its_keys` | طرق الدفع دون اتصال. أما حساب الشركة لدى بوابة الدفع فيتغير مع مفاتيحه |
+| `resources/lang/ks/new-messages.php` | `goods_that_were_held_back_are_released` | إطلاق بضاعة كانت محجوزة |
+| `resources/lang/ks/new-messages.php` | `a_shipment_sent_by_hand_and_a_marketplace_order_let_through_after_its_market_stopped` | شحنة تُرسل يدويًا، وطلب من منصة بيع يُسمح به بعد توقف سوقه |
+| `resources/lang/ks/new-messages.php` | `an_integration_is_switched_on_or_off` | تشغيل تكامل أو إيقافه |
+| `resources/lang/ks/new-messages.php` | `payment_gateways_messages_file_storage_and_marketplace_accounts_a_carrier_is_switched_together_with_its_keys` | بوابات الدفع والرسائل وتخزين الملفات وحسابات منصات البيع. أما شركة الشحن فتُشغَّل وتُوقَف مع مفاتيحها |
+| `resources/lang/ks/new-messages.php` | `panel_settlement_destination` | حساب يحوّل إليه العملاء |
+| `resources/lang/ks/new-messages.php` | `panel_stock_release` | إطلاق بضاعة |
+| `resources/lang/ks/new-messages.php` | `panel_integration_switch` | تشغيل تكامل أو إيقافه |
+| `resources/lang/ks/new-messages.php` | `input_name` | اسم الحقل |
+| `resources/lang/ks/new-messages.php` | `customer_input` | ما يملؤه العميل |
+| `resources/lang/ks/new-messages.php` | `customer_placeholder` | التلميح الظاهر للعميل |
+| `resources/lang/ks/new-messages.php` | `key_name` | بوابة الدفع |
+| `resources/lang/ks/new-messages.php` | `dry_run` | تجربة فقط |
+| `resources/lang/ks/new-messages.php` | `files_are_stored_in` | مكان حفظ الملفات |
+| `resources/lang/ks/new-messages.php` | `writes_on_this_account` | الكتابة عبر هذا الحساب |
+| `resources/lang/ks/new-messages.php` | `dry_run_mode` | تشغيل تجريبي |
+| `resources/lang/ks/new-messages.php` | `a_page_of_terms_or_policies_customers_read_is_changed` | تغيير صفحة شروط أو سياسات يقرؤها العملاء |
+| `resources/lang/ks/new-messages.php` | `the_pages_every_store_shares_a_legal_text_of_one_country_always_needs_somebody_who_did_not_write_it` | الصفحات المشتركة بين المتاجر كلها. أما النص القانوني الخاص بمتجر دولة واحدة فيحتاج دائمًا إلى شخص غير كاتبه |
+| `resources/lang/ks/new-messages.php` | `panel_legal_page` | صفحة شروط أو سياسات |
+| `resources/lang/ks/new-messages.php` | `customers_can_read_the_page` | يستطيع العملاء قراءة الصفحة |
+| `resources/lang/sa/new-messages.php` | `an_account_customers_transfer_money_to_is_changed` | تغيير حساب يحوّل إليه العملاء أموالهم |
+| `resources/lang/sa/new-messages.php` | `the_offline_payment_methods_a_company_account_with_a_gateway_is_changed_with_its_keys` | طرق الدفع دون اتصال. أما حساب الشركة لدى بوابة الدفع فيتغير مع مفاتيحه |
+| `resources/lang/sa/new-messages.php` | `goods_that_were_held_back_are_released` | إطلاق بضاعة كانت محجوزة |
+| `resources/lang/sa/new-messages.php` | `a_shipment_sent_by_hand_and_a_marketplace_order_let_through_after_its_market_stopped` | شحنة تُرسل يدويًا، وطلب من منصة بيع يُسمح به بعد توقف سوقه |
+| `resources/lang/sa/new-messages.php` | `an_integration_is_switched_on_or_off` | تشغيل تكامل أو إيقافه |
+| `resources/lang/sa/new-messages.php` | `payment_gateways_messages_file_storage_and_marketplace_accounts_a_carrier_is_switched_together_with_its_keys` | بوابات الدفع والرسائل وتخزين الملفات وحسابات منصات البيع. أما شركة الشحن فتُشغَّل وتُوقَف مع مفاتيحها |
+| `resources/lang/sa/new-messages.php` | `panel_settlement_destination` | حساب يحوّل إليه العملاء |
+| `resources/lang/sa/new-messages.php` | `panel_stock_release` | إطلاق بضاعة |
+| `resources/lang/sa/new-messages.php` | `panel_integration_switch` | تشغيل تكامل أو إيقافه |
+| `resources/lang/sa/new-messages.php` | `input_name` | اسم الحقل |
+| `resources/lang/sa/new-messages.php` | `customer_input` | ما يملؤه العميل |
+| `resources/lang/sa/new-messages.php` | `customer_placeholder` | التلميح الظاهر للعميل |
+| `resources/lang/sa/new-messages.php` | `key_name` | بوابة الدفع |
+| `resources/lang/sa/new-messages.php` | `dry_run` | تجربة فقط |
+| `resources/lang/sa/new-messages.php` | `files_are_stored_in` | مكان حفظ الملفات |
+| `resources/lang/sa/new-messages.php` | `a_page_of_terms_or_policies_customers_read_is_changed` | تغيير صفحة شروط أو سياسات يقرؤها العملاء |
+| `resources/lang/sa/new-messages.php` | `the_pages_every_store_shares_a_legal_text_of_one_country_always_needs_somebody_who_did_not_write_it` | الصفحات المشتركة بين المتاجر كلها. أما النص القانوني الخاص بمتجر دولة واحدة فيحتاج دائمًا إلى شخص غير كاتبه |
+| `resources/lang/sa/new-messages.php` | `panel_legal_page` | صفحة شروط أو سياسات |
+| `resources/lang/sa/new-messages.php` | `customers_can_read_the_page` | يستطيع العملاء قراءة الصفحة |
 
 ## The Flutter apps
 

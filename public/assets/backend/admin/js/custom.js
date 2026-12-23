@@ -2,9 +2,12 @@
 
 $(".delete-data").on("click", function () {
     let getText = $("#get-confirm-and-cancel-button-text-for-delete-country-name");
+    const form = document.getElementById($(this).data("id"));
+    const asked = PanelConfirmation.fieldsOf(form);
     Swal.fire({
         title: getText.data("sure"),
         text: getText.data("text"),
+        html: asked ? PanelConfirmation.under(getText.data("text"), asked) : undefined,
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#1455AC",
@@ -14,7 +17,10 @@ $(".delete-data").on("click", function () {
         reverseButtons: true,
     }).then((result) => {
         if (result.value) {
-            $("#" + $(this).data("id")).submit();
+            if (asked) {
+                form.append(asked);
+            }
+            $(form).submit();
         }
     });
 });

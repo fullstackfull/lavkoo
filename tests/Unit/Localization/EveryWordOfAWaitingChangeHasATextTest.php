@@ -126,7 +126,7 @@ class EveryWordOfAWaitingChangeHasATextTest extends TestCase
         $changes = new ReflectionClass(PanelChange::class);
         $fields = [
             ...array_merge(...array_values($changes->getConstant('READABLE'))), ...array_values($changes->getConstant('SWITCHES')),
-            ...array_values($changes->getConstant('WHAT_A_SWITCH_DOES')), 'role',
+            ...array_values($changes->getConstant('WHAT_A_SWITCH_DOES')), ...array_values($changes->getConstant('STORAGE_OF_FILES')), 'role',
         ];
 
         return array_values(array_diff($fields, ['role_id']));

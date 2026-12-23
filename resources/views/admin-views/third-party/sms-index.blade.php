@@ -136,6 +136,7 @@
                 <div class="d-flex gap-2">
                     <form action="{{ route('admin.zender.settings.toggle') }}" method="post" id="sms-configuration-lynomia-form">
                         @csrf
+                        <x-k.step-up id="sms-lynomia" action="integration_switch" dialog />
                         <!-- استخدام Checkbox بدلاً من Radio لضمان حفظ الحالة -->
                         <label class="switcher mx-auto" for="lynomia_otp_switch">
                             <input

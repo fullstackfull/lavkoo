@@ -581,7 +581,7 @@
   {
    "row": "l:333",
    "verdict": "The decision stands and code or a test is missing. The second reader corrected the first answer.",
-   "outcome": "Written down as a task, not begun: twopeople."
+   "outcome": "Built, waiting for a CI run: twopeople."
   },
   {
    "row": "m:29",

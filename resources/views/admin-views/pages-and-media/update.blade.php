@@ -62,6 +62,7 @@
                                                 data-bs-title="{{ translate('this_status_button_is_not_updatable_because_this_page_was_created_by_default.') }}">
                                                 <input type="checkbox" class="switcher_input" name="status" value="1"
                                                     id="page-status" checked disabled>
+                                                <input type="hidden" name="status" value="1">
                                                 <span class="switcher_control"></span>
                                             </label>
                                         @else
@@ -155,6 +156,7 @@
 
             </div>
 
+            <x-k.step-up id="page-text" action="legal_page" class="mt-3" />
             <div class="d-flex justify-content-end trans3 mt-4 action-btn-wrapper-container">
                 <div
                     class="d-flex justify-content-sm-end justify-content-center gap-3 flex-grow-1 flex-grow-sm-0 bg-white action-btn-wrapper trans3">

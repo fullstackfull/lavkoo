@@ -56,6 +56,7 @@
                                                     data-from="storage-connection-type">
                                                     @csrf
                                                     <input type="hidden" name="type" value="public">
+                                                    <x-k.step-up id="files-in-public" action="integration_switch" dialog />
                                                     <input
                                                         class="form-check-input radio--input radio--input_lg custom-modal-plugin"
                                                         type="radio"
@@ -100,6 +101,7 @@
                                                     data-from="storage-connection-type">
                                                     @csrf
                                                     <input type="hidden" name="type" value="s3">
+                                                    <x-k.step-up id="files-in-s3" action="integration_switch" dialog />
                                                     <input
                                                         class="form-check-input radio--input radio--input_lg custom-modal-plugin"
                                                         type="radio"

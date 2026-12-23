@@ -357,7 +357,7 @@ it was counted. A reader counting the bolts on this door is entitled to the righ
 (`NOT_GIVEN_BY_DEFAULT`, already holding ten of fifteen keys, so only `overview, markets, alerts, audit, sessions` come
 by default), the market scope (`countryList()`, where a damaged value grants NO market), the fresh second factor
 (`platform_admin_step_up`, in use today on `GET exports/orders` alone) and the audit line (`AuditLogger`) all exist and
-would be reused. **Dual approval exists nowhere** (as measured then; since 2026-12-22 it exists in the panel, `g:297`, and still not in this API) — searched across `app/`, `database/` and `tests/`, the only hits
+would be reused. **Dual approval exists nowhere** (as measured then; since 2026-12-22 it exists in the panel, `g:297` and `l:333`, and still not in this API) — searched across `app/`, `database/` and `tests/`, the only hits
 being the sales-channel returns policy, a different thing. **Five of the seven level-3 rows name it as a safety they
 need, so those five carry a second piece of work that is not written in their row: building it.** It was not built
 speculatively here, because a mechanism with no caller is dead code and this programme does not ship that.
@@ -2232,7 +2232,7 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20. It is the second
 
 **How to reverse it.** Each setting off, or the command above. The two migrations roll back while no request is kept, and refuse otherwise.
 
-**What stays open.** Which of the five to switch on and the six amounts are the owner's. A refund of a pay-later payment does not ask a second person yet; that mode ships closed.
+**What stays open.** Which of the five to switch on and the six amounts are the owner's; four more came on 2026-12-23 (`l:333`). A refund of a pay-later payment asks a second person by the same amounts now.
 
 **Proof.** `ARoleOrModuleChangeWaitsForASecondPersonTest`, `AStaffCountryGrantWaitsForASecondPersonTest`, `ACredentialChangeWaitsForASecondPersonTest`, `EveryCredentialWriteOfThePanelAsksAgainTest`, `AStoreSwitchWaitsForASecondPersonTest`, `AStorefrontStepWaitsForASecondPersonTest`, `ARefundOfTheDeskWaitsForASecondPersonTest`, `AGatewayRefundWaitsForASecondPersonTest`, `ACancellationThatRefundsWaitsForASecondPersonTest`, `TheMoneyOfAnEditedOrderWaitsForASecondPersonTest`, `ASettingThatAsksForASecondPersonGuardsItselfTest`, `AnApprovalIsAnsweredByItsOwnModuleAndCountryTest`, and on MariaDB `AnApprovalCountsOnceConcurrencyTest`.
 
@@ -3140,3 +3140,28 @@ is a tax adviser's to say for each country (Q-11). A gateway refund of a payment
 built for any country, because no adviser has recorded a rule for one.
 
 **Proof.** `ARefundOfAnInvoicedOrderIsGivenACreditNoteTest`, `InvoiceSeriesNumberOnTheScreenTest`, `InvoiceNumberConcurrencyTest`, `ElectronicInvoicingWaitsForARecordedRuleTest`.
+
+### The seven acts the plan names each have a second person in the panel, switched off (`l:333`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** Four policies join the ones of `g:297`, each off as shipped: the accounts customers transfer money to, the pages of terms and policies every store
+shares, a held order or shipment an operator sends on by hand, and the switches of the integrations (a payment method, the WhatsApp gateway, where files are kept, and
+a sales channel with its permissions, its writes and its rehearsal). With a policy on, the first attempt changes nothing and the change waits for another administrator
+of the same module and country. This is the web panel. Level 3 of the Super Admin application stays shut and none of this opens it.
+
+**Refused, and why.** Building the seven acts in the Super Admin application: the owner authorised level 2 only. One policy for all seven: a shop that wants two people for
+its bank accounts would then need two for every parcel. Letting a long page of terms through with its end cut off: the second person would approve words they were not
+shown, so a text over 60,000 bytes is refused while the policy is on. Asking a second person for an act that only holds goods back: a hold is the safe side.
+
+**What changes.** With every policy off, the forms of these acts ask for the password again where `GCC_ADMIN_STEP_UP` is on, and nothing else is different. The switch of an
+offline payment method now stores the position that was sent and no longer turns over whatever is stored: the same form sent twice leaves it where the person put it.
+
+**How to reverse it.** Each policy off. Nothing here needs a migration.
+
+**What stays open.** They are switched off, and which of them to switch on is the owner's. The legal text of one country's store has no policy to switch, because it always
+needed somebody who did not write it. The links to analytics and to social chat are not among the integrations that wait.
+
+**Proof.** `TheSevenActsThatNeedTwoPeopleTest`, `ATransferAccountChangeWaitsForASecondPersonTest`, `APageOfPoliciesWaitsForASecondPersonTest`,
+`AnOrderLetThroughWaitsForASecondPersonTest`, `AShipmentSentByHandWaitsForASecondPersonTest`, `AnIntegrationSwitchWaitsForASecondPersonTest`,
+`EveryFormOfAGuardedAddressCarriesItsFieldsTest`.

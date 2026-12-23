@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\SalesChannels\Support\SyncResources;
 use App\Http\Controllers\Admin\SalesChannels\Support\WriteState;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
+use App\Http\Requests\Admin\ChannelApprovalRequest;
+use App\Http\Requests\Admin\ChannelRehearsalRequest;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
 use App\Services\Accounting\Odoo\OdooBooksOfTheRequest;
@@ -20,14 +22,12 @@ use App\Services\SalesChannels\ChannelConnectorRegistry;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
 use App\Services\SalesChannels\Support\ChannelAccountEntity;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
-use App\Services\SalesChannels\Support\ChannelOperations;
 use App\Services\SalesChannels\Trendyol\TrendyolWebhookManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
@@ -166,13 +166,13 @@ class ChannelAccountController extends Controller
         return $this->toAccount($account);
     }
 
-    public function capability(Request $request, SalesChannelAccount $account, string $capability, string $action): RedirectResponse
+    public function capability(ChannelApprovalRequest $request, SalesChannelAccount $account, string $capability, string $action): RedirectResponse
     {
         $capability = IntegrationCapability::from($capability);
         $adminId = auth('admin')->id();
 
         if ($action === 'enable') {
-            $reason = $capability->needsApproval() ? $this->approvalReason($request, 'capability_' . $capability->value) : null;
+            $reason = $request->reason();
             $this->attempt(function () use ($account, $capability, $adminId, $reason): void {
                 $this->accounts->enableCapability($account, $capability, $adminId, $reason);
                 ToastMagic::success(translate('capability_switched_on'));
@@ -188,7 +188,7 @@ class ChannelAccountController extends Controller
         return $this->toAccount($account);
     }
 
-    public function approval(Request $request, SalesChannelAccount $account, string $scope, string $action): RedirectResponse
+    public function approval(ChannelApprovalRequest $request, SalesChannelAccount $account, string $scope, string $action): RedirectResponse
     {
         $adminId = auth('admin')->id();
 
@@ -199,10 +199,7 @@ class ChannelAccountController extends Controller
             return $this->toAccount($account);
         }
 
-        $reason = $this->approvalReason($request, 'approval_' . $scope);
-        if ($scope === ChannelOperations::SCOPE_BUYER_DATA_TRANSFER && (int) auth('admin')->user()?->admin_role_id !== 1) {
-            throw ValidationException::withMessages(['approval_reason' => translate('buyer_data_approval_master_admin_only')])->errorBag('approval_' . $scope);
-        }
+        $reason = $request->reason();
         $this->attempt(function () use ($account, $scope, $adminId, $reason): void {
             $capability = IntegrationCapability::tryFrom($scope);
             $capability === null
@@ -226,22 +223,13 @@ class ChannelAccountController extends Controller
     }
 
     /** Dry run is "rehearsal only: nothing is sent". Turning it OFF is the last step before real writes, so it has to be confirmed. */
-    public function dryRun(Request $request, SalesChannelAccount $account): RedirectResponse
+    public function dryRun(ChannelRehearsalRequest $request, SalesChannelAccount $account): RedirectResponse
     {
         $dryRun = $request->boolean('dry_run');
-        if (!$dryRun) {
-            $request->validateWithBag('dry_run', ['confirm_live' => ['accepted']], ['confirm_live.accepted' => translate('confirm_that_writes_may_leave_this_host')]);
-        }
         $this->accounts->setDryRun($account, $dryRun, auth('admin')->id());
         ToastMagic::success(translate($dryRun ? 'dry_run_switched_on' : 'dry_run_switched_off'));
 
         return $this->toAccount($account);
-    }
-
-    /** A person approves a write with a reason that is kept in the audit trail; the reason is not optional. */
-    private function approvalReason(Request $request, string $bag): string
-    {
-        return $request->validateWithBag($bag, ['approval_reason' => ['required', 'string', 'min:5', 'max:500']])['approval_reason'];
     }
 
     /** Runs a step the service may refuse, and shows the refusal as the service worded it. */

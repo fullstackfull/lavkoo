@@ -23,6 +23,7 @@
             <form method="POST" action="{{ route('admin.sales-channels.accounts.toggle', ['account' => $account, 'action' => $account->enabled ? 'disable' : 'enable']) }}" class="d-flex gap-2 align-items-center">@csrf
                 <x-k.badge :tone="$account->enabled ? 'success' : 'neutral'">{{ $account->enabled ? translate('enabled') : translate('Disabled') }}</x-k.badge>
                 <button class="btn btn-outline-primary btn-sm" type="submit">{{ $account->enabled ? translate('disable_account') : translate('enable_account') }}</button>
+                <x-k.step-up id="account-switch" action="integration_switch" />
             </form>
         </li>
         <li class="d-flex flex-wrap gap-2 justify-content-between align-items-start">
@@ -32,6 +33,7 @@
                 <input type="hidden" name="allowed" value="{{ $account->write_enabled ? 0 : 1 }}">
                 <x-k.badge :tone="$account->write_enabled ? 'warning' : 'neutral'">{{ $account->write_enabled ? translate('writes_allowed') : translate('writes_not_allowed') }}</x-k.badge>
                 <button class="btn btn-outline-primary btn-sm" type="submit">{{ $account->write_enabled ? translate('forbid_writes') : translate('allow_writes') }}</button>
+                <x-k.step-up id="account-writes" action="integration_switch" />
             </form>
         </li>
         <li class="d-flex flex-wrap gap-2 justify-content-between align-items-start">
@@ -50,6 +52,7 @@
                     </label>
                     @if ($errors->getBag('dry_run')->has('confirm_live'))<div class="text-danger fs-12" role="alert">{{ $errors->getBag('dry_run')->first('confirm_live') }}</div>@endif
                 @endif
+                <x-k.step-up id="account-dry-run" action="integration_switch" />
             </form>
         </li>
     </ul>

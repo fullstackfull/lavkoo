@@ -123,6 +123,7 @@
                     </div>
                 </div>
             </div>
+            <x-k.step-up id="transfer-account" action="settlement_destination" class="mt-3" />
             <div class="d-flex justify-content-end gap-3 mt-3">
                 <button type="reset" class="btn btn-secondary">{{ translate('reset') }}</button>
                 <button type="submit" class="btn btn-primary"><i class="fi fi-sr-disk"></i> {{ translate('update_Information') }}</button>

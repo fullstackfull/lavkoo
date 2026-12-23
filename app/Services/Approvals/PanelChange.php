@@ -2,10 +2,14 @@
 
 namespace App\Services\Approvals;
 
+use App\Http\Requests\Admin\StorageTypeRequest;
 use App\Models\Admin;
 use App\Models\AdminRole;
+use App\Models\BusinessPage;
+use App\Models\OfflinePaymentMethod;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\AccountOfThePage;
+use App\Services\Identity\PlainRowId;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Staff\AdminStepUp;
@@ -25,8 +29,8 @@ final class PanelChange
     /** What travels with a change and is no part of it: the proof of who sends it and the reason, which may be typed in other words. */
     private const NOT_THE_CHANGE = ['_token', '_method', '_step', AdminStepUp::PASSWORD_FIELD, SecondApprover::REASON_FIELD];
 
-    /** The field the storefront steps have always asked their reason in. */
-    private const REASON_OF_A_STOREFRONT_STEP = 'reason';
+    /** @var array<string, list<string>> the fields in which a screen has always asked for a reason of its own, by action: they are the reason, and no part of the change */
+    private const REASONS_OF_THEIR_OWN = ['store_switch' => ['reason'], 'stock_release' => ['reason', 'note']];
 
     /** @var array<string, list<string>> the fields whose VALUE the person who decides may read, by action */
     private const READABLE = [
@@ -37,6 +41,10 @@ final class PanelChange
             'start_date', 'end_date', 'maintenance_message', 'status', 'vacation_duration_type', 'vacation_start_date', 'vacation_end_date',
             'vacation_note', 'mode', 'message', 'until', 'reference',
         ],
+        'settlement_destination' => ['method_name', 'input_name', 'input_data', 'customer_input', 'customer_placeholder', 'status'],
+        'stock_release' => ['mode'],
+        'legal_page' => ['title', 'description', 'status'],
+        'integration_switch' => ['key_name', 'type', 'status', 'enabled', 'allowed', 'dry_run'],
     ];
 
     /** The screens that are one switch, and the field it is: a switch that is off sends nothing, and "off" is what the approver has to read. */
@@ -47,13 +55,35 @@ final class PanelChange
         'admin.business-settings.maintenance-mode' => 'maintenance_mode',
         'admin.business-settings.inhouse-shop-temporary-close' => 'status',
         'admin.business-settings.inhouse-shop-vacation-update' => 'status',
+        'admin.third-party.offline-payment-method.update-status' => 'status',
+        'admin.third-party.payment-method.payment-status' => 'status',
+        self::BOTH_FORMS_OF_A_PAGE => 'status',
+        'admin.pages-and-media.update-status' => 'status',
+        'admin.zender.settings.toggle' => 'enabled',
+        'admin.sales-channels.accounts.writes' => 'allowed',
+        'admin.sales-channels.accounts.dry-run' => 'dry_run',
     ];
+
+    /** Saving a new page and saving one that exists have no name of their own, so both answer to the name of their group. */
+    private const BOTH_FORMS_OF_A_PAGE = 'admin.pages-and-media.';
+
+    private const PAGE_IS_SHOWN = 'customers_can_read_the_page';
 
     /** What a switch does, where its field is only called a status: beside an address that says "close", "off" would read as the closing being off. */
     private const WHAT_A_SWITCH_DOES = [
         'admin.business-settings.inhouse-shop-temporary-close' => 'the_in_house_shop_is_open',
         'admin.business-settings.inhouse-shop-vacation-update' => 'vacation_mode',
+        self::BOTH_FORMS_OF_A_PAGE => self::PAGE_IS_SHOWN,
+        'admin.pages-and-media.update-status' => self::PAGE_IS_SHOWN,
+        'admin.sales-channels.accounts.writes' => 'writes_on_this_account',
+        'admin.sales-channels.accounts.dry-run' => 'dry_run_mode',
     ];
+
+    /** The screen that names one of two places and switches it on or off. The person who decides reads the place the files go to. */
+    private const STORAGE_OF_FILES = ['admin.third-party.storage-connection-settings.update-storage-type' => 'files_are_stored_in'];
+
+    /** A form that sends its lines as two lists, the names and what stands beside them: they are read line by line, or an account number would stand beside the wrong name. */
+    private const NAMES_BESIDE = ['input_data' => 'input_name', 'customer_placeholder' => 'customer_input'];
 
     /** How a switch says that it is on or off. A field that is not sent, or is sent empty, is off. */
     private const ON_OR_OFF = [null, '', '0', '1', 0, 1, false, true];
@@ -85,9 +115,13 @@ final class PanelChange
     /** The most of a change, in bytes as the request keeps it, that a person is asked to read. A role that holds every module there is takes a twentieth. */
     private const MOST_SHOWN = 20000;
 
+    /** @var array<string, int> the same where the change IS a text: a page of policies is read whole or not agreed to, and this is what the column of the request holds */
+    private const MOST_SHOWN_OF_A_TEXT = ['legal_page' => 60000];
+
     public function __construct(
         private readonly ChannelAccountCountry $channelCountries,
         private readonly GatewayAccountRegistry $gatewayAccounts,
+        private readonly GoodsWaitingToLeave $goods,
     ) {
     }
 
@@ -102,21 +136,22 @@ final class PanelChange
             content: ['address' => $this->address(request: $request), 'sent' => $sent],
             facts: array_filter([
                 'screen' => $request->path(),
-                'about' => $subject === null ? null : $subject['type']::query()->whereKey($subject['id'])->value('name'),
+                'about' => $this->about(request: $request, action: $action, subject: $subject),
                 'shown' => $this->shown(request: $request, sent: $sent, action: $action),
                 'fields' => $this->fieldsNamedOnly(sent: $sent, action: $action),
             ]),
             permissions: ApprovalAccess::modulesOf(route: $request->route()),
-            country: $this->countryOf(request: $request),
+            country: $action === GuardedAction::StockRelease ? $this->goods->behind(request: $request)['country'] : $this->countryOf(request: $request),
             subject: $subject,
         );
     }
 
-    /** The reason typed for a second person, or the one a storefront step has always asked for. */
-    public function reasonOf(Request $request): string
+    /** The reason typed for a second person, or the one the screen has always asked for. */
+    public function reasonOf(Request $request, GuardedAction $action): string
     {
-        return SecondApprover::reasonIn($request->input(SecondApprover::REASON_FIELD))
-            ?: SecondApprover::reasonIn($request->input(self::REASON_OF_A_STOREFRONT_STEP));
+        return collect([SecondApprover::REASON_FIELD, ...$this->reasonsOfItsOwn(action: $action)])
+            ->map(static fn (string $field): string => SecondApprover::reasonIn($request->input($field)))
+            ->first(static fn (string $typed): bool => $typed !== '', '');
     }
 
     /**
@@ -152,9 +187,9 @@ final class PanelChange
      */
     public function cannotBeShownWhole(Request $request, GuardedAction $action, GuardedChange $change): bool
     {
-        $shown = json_encode($change->facts);
+        $shown = json_encode($change->facts, JSON_UNESCAPED_UNICODE);
 
-        return $shown === false || strlen($shown) > self::MOST_SHOWN
+        return $shown === false || strlen($shown) > (self::MOST_SHOWN_OF_A_TEXT[$action->value] ?? self::MOST_SHOWN)
             || array_filter($this->readable(sent: $this->sent(request: $request, action: $action), action: $action), $this->isMoreThanAListOfWords(...)) !== [];
     }
 
@@ -176,7 +211,13 @@ final class PanelChange
     /** @return list<string> */
     private function notTheChange(GuardedAction $action): array
     {
-        return $action === GuardedAction::StoreSwitch ? [...self::NOT_THE_CHANGE, self::REASON_OF_A_STOREFRONT_STEP] : self::NOT_THE_CHANGE;
+        return [...self::NOT_THE_CHANGE, ...$this->reasonsOfItsOwn(action: $action)];
+    }
+
+    /** @return list<string> */
+    private function reasonsOfItsOwn(GuardedAction $action): array
+    {
+        return self::REASONS_OF_THEIR_OWN[$action->value] ?? [];
     }
 
     private function isTheSame(mixed $one, mixed $other): bool
@@ -238,11 +279,37 @@ final class PanelChange
      */
     private function shown(Request $request, array $sent, GuardedAction $action): array
     {
+        $storage = self::STORAGE_OF_FILES[(string) $request->route()->getName()] ?? null;
+
+        if ($storage !== null) {
+            return [$storage => StorageTypeRequest::placeChosenIn(request: $request)];
+        }
+
         $switch = $this->switchOf(request: $request);
-        $values = array_map($this->inWords(...), array_diff_key($this->readable(sent: $sent, action: $action), [(string) $switch => true]));
+        $values = array_map($this->inWords(...), array_diff_key($this->lineByLine(sent: $this->readable(sent: $sent, action: $action)), [(string) $switch => true]));
 
         return ($switch === null ? [] : [self::WHAT_A_SWITCH_DOES[(string) $request->route()->getName()] ?? $switch => $request->boolean($switch)])
             + $this->withTheRoleByName(shown: $values);
+    }
+
+    /**
+     * @param array<string, mixed> $sent
+     * @return array<string, mixed>
+     */
+    private function lineByLine(array $sent): array
+    {
+        foreach (self::NAMES_BESIDE as $values => $names) {
+            if (is_array($sent[$names] ?? null) && is_array($sent[$values] ?? null)) {
+                $sent[$values] = array_map(
+                    static fn (mixed $value, int|string $line): string => ($sent[$names][$line] ?? '') . ': ' . $value,
+                    $sent[$values],
+                    array_keys($sent[$values]),
+                );
+                unset($sent[$names]);
+            }
+        }
+
+        return $sent;
     }
 
     /**
@@ -311,6 +378,33 @@ final class PanelChange
             $request->routeIs(self::GATEWAY_ACCOUNTS) => $this->gatewayAccounts->ofRecord(id: (int) $account)?->storefront_country
                 ?? (strtoupper(trim((string) $request->input('country'))) ?: null),
             $request->routeIs(self::CARRIER_ACCOUNTS) => AccountOfThePage::in($request)?->country ?: null,
+            default => null,
+        };
+    }
+
+    /**
+     * What the change is of, by the name a person knows it by.
+     *
+     * @param array{type: class-string<Model>, id: int}|null $subject
+     */
+    private function about(Request $request, GuardedAction $action, ?array $subject): ?string
+    {
+        return match (true) {
+            $subject !== null => $subject['type']::query()->whereKey($subject['id'])->value('name'),
+            $action === GuardedAction::SettlementDestination => OfflinePaymentMethod::find(PlainRowId::in($request->route('id') ?? $request->input('id')))?->method_name,
+            $action === GuardedAction::StockRelease => $this->goods->behind(request: $request)['order'],
+            $action === GuardedAction::LegalPage => $this->pageNamedIn(request: $request)?->title,
+            $action === GuardedAction::IntegrationSwitch => $request->route('account')?->name,
+            default => null,
+        };
+    }
+
+    /** The page as it is called today: a change may give it another title. A new page is named by the title it is given. */
+    private function pageNamedIn(Request $request): ?BusinessPage
+    {
+        return match (true) {
+            $request->filled('id') => BusinessPage::query()->find($request->input('id')),
+            $request->filled('slug') => BusinessPage::query()->firstWhere('slug', $request->input('slug')),
             default => null,
         };
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\Approvals\GuardedAction;
+use App\Services\Approvals\OneStepOfTheAddress;
 use App\Services\Approvals\PanelChange;
 use App\Services\Approvals\SecondApprover;
 use Closure;
@@ -23,6 +24,9 @@ use Illuminate\Support\Reflector;
  * A change its own form would refuse is refused by that form first: a second person is not asked to approve what cannot be done. A request
  * that gives one field two values, or a switch that is neither on nor off, is not a change anybody could be asked about, and goes no further.
  * Nor is one that could not be shown whole to the person who decides.
+ *
+ * An address that ends in the step a person takes may name, after the action, the steps it guards: `second_approver:stock_release,release`. Its
+ * other steps go through as they always did.
  */
 class EnsureSecondApprover
 {
@@ -30,11 +34,11 @@ class EnsureSecondApprover
     {
     }
 
-    public function handle(Request $request, Closure $next, string $action): mixed
+    public function handle(Request $request, Closure $next, string $action, string ...$steps): mixed
     {
         $guarded = GuardedAction::from($action);
 
-        if (!$this->approver->isOn(action: $guarded)) {
+        if (!OneStepOfTheAddress::isAmong(request: $request, steps: $steps) || !$this->approver->isOn(action: $guarded)) {
             return $next($request);
         }
 
@@ -55,7 +59,7 @@ class EnsureSecondApprover
             return $this->notMade(request: $request, why: translate('this_change_holds_more_than_a_second_person_can_be_shown_so_nothing_has_changed'));
         }
 
-        $waits = $this->approver->whyItWaits(change: $change, asker: auth('admin')->user(), reason: $this->changes->reasonOf(request: $request));
+        $waits = $this->approver->whyItWaits(change: $change, asker: auth('admin')->user(), reason: $this->changes->reasonOf(request: $request, action: $guarded));
 
         return $waits === null ? $next($request) : $this->notMade(request: $request, why: $waits);
     }

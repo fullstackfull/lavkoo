@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
 use App\Http\Controllers\Admin\SalesChannels\Support\CapabilityLadder;
 use App\Http\Controllers\Admin\SalesChannels\Support\SyncResources;
 use App\Http\Middleware\EnsureSalesChannelsMigrated;
+use App\Services\SalesChannels\Attention\AttentionSource;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,7 +37,8 @@ Route::group([
     // or takes the hold off an order placed after its market stopped, and refuses everything else.
     Route::get('attention', [ChannelAttentionController::class, 'index'])->name('attention');
     Route::post('attention/{source}/{id}/{action}', [ChannelAttentionController::class, 'act'])
-        ->whereNumber('id')->whereIn('action', ChannelAttentionController::ACTIONS)->name('attention.act');
+        ->whereNumber('id')->whereIn('action', ChannelAttentionController::ACTIONS)
+        ->middleware(['admin_step_up:' . AttentionSource::RELEASE, 'second_approver:stock_release,' . AttentionSource::RELEASE])->name('attention.act');
 
     // ---- accounts -------------------------------------------------------------------------------------------------
     Route::get('accounts/create', [ChannelAccountController::class, 'create'])->name('accounts.create');
@@ -45,13 +47,18 @@ Route::group([
     Route::get('accounts/{account}', [ChannelAccountController::class, 'show'])->whereNumber('account')->name('accounts.show');
     Route::post('accounts/{account}', [ChannelAccountController::class, 'update'])->whereNumber('account')
         ->middleware(['admin_step_up', 'second_approver:credential_change'])->name('accounts.update');
-    Route::post('accounts/{account}/toggle/{action}', [ChannelAccountController::class, 'toggle'])->whereNumber('account')->whereIn('action', ChannelAccountController::SWITCH_ACTIONS)->name('accounts.toggle');
+    // What an account may do is five switches, and each of them is the integration's: who is asking, and by policy a second person.
+    $switchOfAnIntegration = ['admin_step_up', 'second_approver:integration_switch'];
+    Route::post('accounts/{account}/toggle/{action}', [ChannelAccountController::class, 'toggle'])->whereNumber('account')->whereIn('action', ChannelAccountController::SWITCH_ACTIONS)
+        ->middleware($switchOfAnIntegration)->name('accounts.toggle');
     Route::post('accounts/{account}/capabilities/{capability}/{action}', [ChannelAccountController::class, 'capability'])->whereNumber('account')
-        ->whereIn('capability', IntegrationCapability::values())->whereIn('action', ChannelAccountController::SWITCH_ACTIONS)->name('accounts.capability');
+        ->whereIn('capability', IntegrationCapability::values())->whereIn('action', ChannelAccountController::SWITCH_ACTIONS)
+        ->middleware($switchOfAnIntegration)->name('accounts.capability');
     Route::post('accounts/{account}/approvals/{scope}/{action}', [ChannelAccountController::class, 'approval'])->whereNumber('account')
-        ->whereIn('scope', CapabilityLadder::approvalScopes())->whereIn('action', ChannelAccountController::APPROVAL_ACTIONS)->name('accounts.approval');
-    Route::post('accounts/{account}/writes', [ChannelAccountController::class, 'writes'])->whereNumber('account')->name('accounts.writes');
-    Route::post('accounts/{account}/dry-run', [ChannelAccountController::class, 'dryRun'])->whereNumber('account')->name('accounts.dry-run');
+        ->whereIn('scope', CapabilityLadder::approvalScopes())->whereIn('action', ChannelAccountController::APPROVAL_ACTIONS)
+        ->middleware($switchOfAnIntegration)->name('accounts.approval');
+    Route::post('accounts/{account}/writes', [ChannelAccountController::class, 'writes'])->whereNumber('account')->middleware($switchOfAnIntegration)->name('accounts.writes');
+    Route::post('accounts/{account}/dry-run', [ChannelAccountController::class, 'dryRun'])->whereNumber('account')->middleware($switchOfAnIntegration)->name('accounts.dry-run');
 
     // Everything below calls the channel: a POST (a link on another site cannot trigger it), and rate limited.
     Route::post('accounts/{account}/test', [ChannelAccountOperationsController::class, 'test'])->whereNumber('account')->middleware('throttle:10,1')->name('accounts.test');
