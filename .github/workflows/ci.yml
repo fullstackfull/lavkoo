@@ -102,10 +102,11 @@ jobs:
     # **25,016 of 25,263 tests, 99%**, with no failure anywhere in either log: the step's own ::error:: line reported it, which is
     # what that bound is for, but the head still got no answer from SQLite. The suite had simply outgrown one runner.
     #
-    # The suite now runs in two shards, and they are COMPLEMENTARY BY CONSTRUCTION: one `--filter` of `SHARD_PATTERN` and one
-    # `--exclude-filter` of the SAME pattern, so every test is in exactly one shard and a test file added tomorrow is in the second
-    # without anybody listing it. A split by two independent lists is the mistake this avoids -- a class matching neither would run
-    # nowhere and nothing would say so. `tests/Unit/Ci/CiTheSqliteSuiteSplitRunsEveryTestTest` holds that proof.
+    # THREE SHARDS SINCE 2026-12-23. The second of two shards read 61 to 90 minutes on nine heads and reached
+    # the bound at 99% on the tenth (job 158548940819), with no failure in its log. The feature tests from N to Z are now a shard of
+    # their own beside the three heaviest directories. A letter and not a list, so a directory added tomorrow is in exactly one shard
+    # without anybody writing it down: `the-rest` leaves out what begins with N to Z, and the other two divide exactly that.
+    # `tests/Unit/Ci/CiTheSqliteSuiteSplitRunsEveryTestTest` puts every test class of the repository through the three.
     #
     # The cut is where the weight is. `--list-tests` on this head, bucketed by namespace: Feature\Storefront 5,792, Feature\Security
     # 4,690 and Feature\SalesChannels 2,177 are the three heaviest, so the pattern names exactly those three. Then the two shards were
@@ -122,18 +123,23 @@ jobs:
     # ::error:: line that says it timed out. tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest holds the arithmetic.
     timeout-minutes: 130
     env:
-      # One pattern, read by both shards. Dots rather than backslashes, as the sales-channel split's own regexes use, so it survives YAML.
-      SHARD_PATTERN: '/^Tests.Feature.(Storefront|Security|SalesChannels)/'
+      # Dots rather than backslashes, as the sales-channel split's own regexes use, so it survives YAML.
+      SHARD_PATTERN: ${{ matrix.pattern }}
     strategy:
       fail-fast: false
       matrix:
         php: ['8.2', '8.3']
-        shard: ['storefront-security-channels', 'the-rest']
+        shard: ['storefront-security-channels', 'features-n-to-z', 'the-rest']
         include:
           - shard: 'storefront-security-channels'
             select: '--filter'
+            pattern: '/^Tests.Feature.(Storefront|Security|SalesChannels)/'
+          - shard: 'features-n-to-z'
+            select: '--filter'
+            pattern: '/^Tests.Feature.(?!Storefront|Security|SalesChannels)[N-Z]/'
           - shard: 'the-rest'
             select: '--exclude-filter'
+            pattern: '/^Tests.Feature.[N-Z]/'
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
