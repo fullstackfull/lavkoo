@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsPaymentRequestsTable;
+use Tests\Support\BuildsTheCommissionLedger;
 use Tests\TestCase;
 
 /**
@@ -34,6 +35,7 @@ use Tests\TestCase;
 class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
 {
     use BuildsPaymentRequestsTable;
+    use BuildsTheCommissionLedger;
 
     /** Older than PaymentsPanel::CAPTURE_GRACE_MINUTES, so a capture is lost money rather than a request still in flight. */
     private const SETTLED_LONG_AGO = 60;
@@ -96,6 +98,39 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
         $this->assertSame(['11'], array_column($finding['rows'], 'reference'), 'the row points at the ORDER, which is what an operator opens');
         $this->assertSame(275.00, $finding['rows'][0]['amount'], 'what the gateway took');
         $this->assertSame(375.00, $finding['rows'][0]['expected'], 'what the order says it is worth');
+    }
+
+    public function test_a_gateway_amount_is_judged_to_the_smallest_coin_of_the_currency_it_was_taken_in(): void
+    {
+        foreach ([12 => ['ORD-FILS', 'KWD'], 13 => ['ORD-HALALA', 'SAR']] as $id => [$reference, $currency]) {
+            $this->anOrder(id: $id, reference: $reference, amount: 3.750, paymentStatus: 'paid');
+            $this->aCapture(reference: $reference, amount: 3.745, currency: $currency);
+        }
+
+        $finding = $this->finding('gateway_amount_mismatch');
+
+        $this->assertSame('ok', $finding['state']);
+        $this->assertSame(['12'], array_column($finding['rows'], 'reference'), 'five fils are money, and half a halala is what splitting a riyal leaves');
+    }
+
+    public function test_a_commission_is_judged_to_the_smallest_coin_of_its_orders_currency(): void
+    {
+        (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();
+        $this->createTheCommissionLedgerTable(fresh: true);
+
+        foreach ([14 => 'KWD', 15 => 'SAR'] as $id => $currency) {
+            $this->anOrder(id: $id, reference: "ORD-{$id}", amount: 10.00, paymentStatus: 'paid');
+            DB::table('orders')->where('id', $id)->update(['currency_code' => $currency, 'admin_commission' => 1.005]);
+            DB::table('order_item_commissions')->insert([
+                'order_id' => $id, 'order_details_id' => $id, 'seller_id' => 1, 'seller_is' => 'seller', 'commissionable_amount' => 10, 'commission_amount' => 1,
+                'seller_net_amount' => 9, 'currency' => $currency, 'created_at' => now()->subMinutes(self::SETTLED_LONG_AGO),
+            ]);
+        }
+
+        $finding = $this->finding('commission_does_not_reconcile');
+
+        $this->assertSame('ok', $finding['state']);
+        $this->assertSame(['14'], array_column($finding['rows'], 'reference'));
     }
 
     public function test_two_paid_rows_carrying_one_order_reference_are_listed_and_a_single_row_is_not(): void
@@ -359,12 +394,12 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
         ]);
     }
 
-    private function aCapture(string $reference, float $amount, bool $paid = true, ?int $minutesAgo = null): void
+    private function aCapture(string $reference, float $amount, bool $paid = true, ?int $minutesAgo = null, string $currency = 'SAR'): void
     {
         DB::table('payment_requests')->insert([
             'id' => (string) Str::uuid(),
             'payment_amount' => $amount,
-            'currency_code' => 'SAR',
+            'currency_code' => $currency,
             'payment_method' => 'paytabs',
             'attribute' => 'order',
             'payment_platform' => 'web',

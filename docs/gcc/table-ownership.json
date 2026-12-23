@@ -154,6 +154,16 @@
                 }
             ]
         },
+        "payment_requests": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2027_03_09_110000_add_storefront_country_to_payment_requests_table.php",
+                    "why": "Stamped once when the payment is made, by `App\\Models\\PaymentRequest`, with the market the payment already records inside `additional_data`, and never rewritten. Nullable: a payment made in no storefront names none, and one made before the column names none until `gcc:storefront:backfill-saudi` fills it. The company of a payment stays in its recorded identity."
+                }
+            ]
+        },
         "products": {
             "owners": [
                 {
@@ -1364,7 +1374,7 @@
             "payment_requests": {
                 "class": "Legal Entity (gateway account)",
                 "class_from": "inventory_matrix",
-                "scope_today": "nothing_yet"
+                "scope_today": "given_an_owner_column"
             },
             "products": {
                 "class": "Storefront",

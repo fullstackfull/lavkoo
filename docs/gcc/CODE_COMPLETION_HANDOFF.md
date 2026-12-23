@@ -40,7 +40,7 @@ an operator turns one on.
 | A2-13 (part) | the registration form and the account page ask for the marketing choice and file it: registration grants and never refuses, the account page also withdraws, a no-op save writes nothing | `marketing.consent.ask_on_the_forms`, and the consent gate itself | `tests/Feature/Marketing/TheFormsAskForTheMarketingChoiceTest` (7) |
 | M2-13 | a channel order is stamped with the market of the account it came through, and an account that names none has its dispatch refused rather than stamped with the default storefront | `gcc.sales_channels.dispatch.stamp_market` | `tests/Feature/SalesChannels/ChannelOrderLandsInItsMarketTest` (3) |
 | d:383 | a marketplace order whose buyer ordered after our market stopped waits for a person, who lets it through with a reason; one placed before the stop is dispatched | `gcc.sales_channels.dispatch.an_order_placed_after_the_stop` | `tests/Feature/SalesChannels/AnOrderPlacedAfterTheStopWaitsForAPersonTest.php` |
-| M3-02 (part) | `SaudiBackfill` + `gcc:storefront:backfill-saudi`: orders, wallet and loyalty rows marked with the default storefront in journalled batches, repeatable, `--verify` recomputing every fingerprint | dry by default; production refused without `--allow-production` | `tests/Feature/Storefront/SaudiBackfillTest` (8) |
+| M3-02 (part) | `SaudiBackfill` + `gcc:storefront:backfill-saudi`: orders, wallet and loyalty rows marked with the default storefront in journalled batches, repeatable, `--verify` recomputing every fingerprint | dry by default; production refused without `--allow-production` | `tests/Feature/Storefront/SaudiBackfillTest` (8). **2026-12-23:** payments too, each run checked row by row and taken back with `--undo`, and `--expect-database` needed to write |
 | M2-09 | `OPEN_QUESTIONS.md`, generated from the five source lists: 60 ids, 59 OPEN, 1 answered, plus all 29 P0 gap entries and the pull requests naming each | generated; `--check` in CI | `tests/Unit/Ci/OpenQuestionsRegisterIsCurrentTest` (4) |
 | M1-04, M3-13 | `CI_PER_HEAD.md` and the two app tables, generated: a row per head and a row per job that is not success, each carrying the time it was read | read-only; dispatches nothing | `--check` fails on a moved head |
 | M2-07 | a market may have an own-warehouse location of its own (`ensureOwnWarehouseFor()`, `channels:inventory:ensure-market-locations`) and read its shelf its own way (`own_warehouse_source_by_market`), with the default storefront's row never touched | `sales_channels.inventory.own_warehouse_per_market`; the per-market list ships empty | `tests/Feature/SalesChannels/OwnWarehousePerMarketTest` (5) |
@@ -66,7 +66,7 @@ Recorded once each, in the criterion's own row:
 - **Credentials encrypted at rest** (G-16). Changing `Setting`'s cast rewrites stored live credentials: a migration over production secrets.
 - **Who owns a promotion's market** (A1-13). `banners` and `flash_deals` have no market column and no derivation; giving either one is
   GCC-17's decision.
-- **Payments have no storefront column**, so the backfill cannot fill one: a schema change that belongs with the D2 payment work.
+- **Payments have no storefront column**, so the backfill cannot fill one: a schema change that belongs with the D2 payment work. **2026-12-23:** built (`payment_requests.storefront_country`), and the backfill fills it.
 - **A listing row per marketplace** (H2-17). One Amazon SKU in two marketplaces of one account is one row today; writing to the listing's
   marketplace needs that key changed. The platform refuses the ambiguous write, which is the safe half.
 - **Tabby and Tamara adapters** (Q-09, Q-33). Listed unconfirmed; no adapter until the owner names the provider and the merchant account.
@@ -100,7 +100,7 @@ Deferred, and in this order:
 3. Prove the dormant switches one at a time on a copy, in this order: `address.other_markets_places`, `gcc.catalog.option_values.enabled`,
    `marketing.consent.ask_on_the_forms`, `gcc.sales_channels.dispatch.stamp_market`. Each is built so that off is today's behaviour, and that
    is the first thing to check for each.
-4. Rehearse `gcc:storefront:backfill-saudi` on the authorised copy (P0-C) — dry run, then `--apply --batches=1`, then `--verify` — and read
+4. (The steps are in `docs/gcc/E01-REHEARSAL-RUNBOOK.md`, section 3b.) Rehearse `gcc:storefront:backfill-saudi` on the authorised copy (P0-C) — dry run, then `--apply --batches=1`, then `--verify` — and read
    the journal. It must never be run against production without the owner's separate approval.
 5. Take the owner's answers to the ten decisions of section 3. `OPEN_QUESTIONS.md` lists all 60 ids with their status; 59 read as open that
    day, and since 2026-12-22 the register reads the records that answer them, so take the figure from it and not from here.

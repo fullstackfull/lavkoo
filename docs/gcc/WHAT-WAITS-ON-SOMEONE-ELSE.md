@@ -127,7 +127,7 @@ its date.
 - `axis-m-security-tests-and-deployment.md:757` — Stock pools, publications and the own-warehouse authority are per country; two countries' accounts publishing one SKU never exceed each stock
 - `axis-m-security-tests-and-deployment.md:881` — A backfill marks historical orders, payments, wallet and loyalty rows with the Saudi storefront in batches, journalled, repeatable, verified by ...
 - `axis-m-security-tests-and-deployment.md:882` — Wallet, loyalty, order and payment totals reconcile to the ledger with zero unexplained difference
-- `axis-m-security-tests-and-deployment.md:883` — Each step can be rolled back and recovered, and the ALTER does not lock a large products table on MariaDB 11.4.2 (down() and runbook; measured on ...
+- `axis-m-security-tests-and-deployment.md:883` — Each step can be rolled back and recovered, and the ALTER does not lock a large products table on MariaDB 11.4.2
 - `axis-m-security-tests-and-deployment.md:997` — Each step is rehearsed on a disposable copy before it touches live data
 - `axis-m-security-tests-and-deployment.md:998` — No migration is created and run on live data
 - `axis-m-security-tests-and-deployment.md:1014` — The database can be rolled back

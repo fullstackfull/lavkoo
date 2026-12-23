@@ -21,8 +21,10 @@ use Illuminate\Database\Query\Builder;
  * that branch's `LedgerSpec` does — a wallet credit and the bonus of an add-fund both add to the balance, a point has no bonus — so the two
  * halves of one report cannot disagree about the same rows. Nothing here is duplicated from it.
  *
- * While `gcc.storefronts.market_accounts.enabled` is off it returns nothing, so the report says exactly what it says today. It only reads,
- * through the probe, and only counts and sums: no name, no contact detail, no row.
+ * A market is judged twice: what all its accounts hold together, and each customer by themselves, because one customer's surplus can be another's shortage
+ * and the two together look right. While `gcc.storefronts.market_accounts.enabled` is off there is one balance and nothing to compare by market, and the
+ * report says that it was not compared. It only reads, through the probe, and only counts and sums: no name, no contact detail, no row; the ids of the
+ * customers that differ are listed only when the operator asked for them.
  */
 final class MarketAccountReconciler
 {
@@ -40,25 +42,35 @@ final class MarketAccountReconciler
 
     /**
      * @param float $tolerance the difference a sum of decimals may show from float representation alone
+     * @param list<int> $explainedUserIds customers whose difference an operator has explained with evidence
+     * @param int $listLimit how many ids of customers that differ are listed for each market
      * @return list<CompatibilityCheck>
      */
-    public function checks(ReadOnlyProbe $probe, float $tolerance): array
+    public function checks(ReadOnlyProbe $probe, float $tolerance, array $explainedUserIds = [], int $listLimit = 0): array
     {
         if (!$this->balances->isEnabled()) {
-            return [];
+            return [new CompatibilityCheck(
+                'accounts by market',
+                'the accounts can be compared',
+                CompatibilityCheck::INFO,
+                'not compared: the market accounts are off, so a customer has one balance whatever market a row names',
+            )];
         }
 
         $checks = [];
 
         foreach (MarketBalanceKind::cases() as $kind) {
-            array_push($checks, ...$this->checksOf(probe: $probe, kind: $kind, tolerance: $tolerance));
+            array_push($checks, ...$this->checksOf(probe: $probe, kind: $kind, tolerance: $tolerance, explainedUserIds: $explainedUserIds, listLimit: $listLimit));
         }
 
         return $checks;
     }
 
-    /** @return list<CompatibilityCheck> */
-    private function checksOf(ReadOnlyProbe $probe, MarketBalanceKind $kind, float $tolerance): array
+    /**
+     * @param list<int> $explainedUserIds
+     * @return list<CompatibilityCheck>
+     */
+    private function checksOf(ReadOnlyProbe $probe, MarketBalanceKind $kind, float $tolerance, array $explainedUserIds, int $listLimit): array
     {
         $section = $kind->value . ' accounts by market';
         $accounts = $kind->accountsTable();
@@ -92,6 +104,10 @@ final class MarketAccountReconciler
                     'accounts_in_another_currency' => $inAnotherCurrency,
                 ],
             );
+            $checks[] = $this->eachCustomerOf(
+                probe: $probe, kind: $kind, market: $market, currencyCode: strtoupper($currencyCode), tolerance: $tolerance,
+                explainedUserIds: $explainedUserIds, listLimit: $listLimit,
+            );
         }
 
         $unattributed = $probe->count($ledger, static fn (Builder $query) => $query->whereNull(MarketBalanceKind::MARKET_COLUMN));
@@ -115,6 +131,41 @@ final class MarketAccountReconciler
         );
 
         return $checks;
+    }
+
+    /**
+     * Each customer of a market by themselves: what their account in the market's own currency holds against what their own rows of every shop there moved. An
+     * account that is not there holds nothing, and so does one kept in another currency, whose amount is not an amount of this one.
+     *
+     * @param list<int> $explainedUserIds
+     */
+    private function eachCustomerOf(ReadOnlyProbe $probe, MarketBalanceKind $kind, string $market, string $currencyCode, float $tolerance, array $explainedUserIds, int $listLimit): CompatibilityCheck
+    {
+        $net = implode(' + ', $kind->ledgerCreditColumns()) . ' - debit';
+        $shops = StorefrontCountry::storefrontsIn($market);
+        $anyShop = implode(', ', array_fill(0, count($shops), '?'));
+        $differing = "SELECT customer_id, ABS(SUM(held) - SUM(moved)) AS gap FROM (
+                SELECT customer_id, {$kind->amountColumn()} AS held, 0 AS moved FROM {$kind->accountsTable()} WHERE market = ? AND UPPER(currency_code) = ?
+                UNION ALL
+                SELECT user_id AS customer_id, 0 AS held, ({$net}) AS moved FROM {$kind->ledgerTable()} WHERE " . MarketBalanceKind::MARKET_COLUMN . " IN ({$anyShop}) AND user_id IS NOT NULL
+            ) rows_of_the_market GROUP BY customer_id HAVING ABS(SUM(held) - SUM(moved)) > CAST(? AS DECIMAL(40, 20))";
+        // Read whole and set apart here, because an evidence file may name thousands and a market is not expected to have many that differ.
+        $ids = array_map(static fn (array $row): int => (int) $row['customer_id'], $probe->select(
+            "{$differing} ORDER BY gap DESC, customer_id",
+            [$market, $currencyCode, ...$shops, number_format($tolerance, self::DECIMALS, '.', '')],
+        ));
+        $unexplained = array_values(array_diff($ids, $explainedUserIds));
+
+        return new CompatibilityCheck(
+            $kind->value . ' accounts by market',
+            "market {$market} in {$currencyCode}: every customer holds what their own rows moved",
+            $unexplained === [] ? CompatibilityCheck::PASS : CompatibilityCheck::FAIL,
+            $unexplained === []
+                ? sprintf('none differs, %d explained with evidence', count($ids))
+                : sprintf('%d customers hold more or less than their own rows of this market moved, %d more are explained with evidence', count($unexplained), count($ids) - count($unexplained)),
+            ['customers' => count($unexplained), 'explained' => count($ids) - count($unexplained)]
+                + ($listLimit > 0 && $unexplained !== [] ? ['listed_user_ids' => array_slice($unexplained, 0, $listLimit), 'listed_limit' => $listLimit] : []),
+        );
     }
 
     /**

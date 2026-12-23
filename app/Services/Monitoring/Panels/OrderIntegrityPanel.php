@@ -2,15 +2,18 @@
 
 namespace App\Services\Monitoring\Panels;
 
+use App\Services\Marketplace\SellerRevenueCurrency;
 use App\Services\Monitoring\Metric;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\MonitoringSettings;
 use App\Services\Monitoring\Support\Redactor;
 use App\Services\Monitoring\Support\SeriesReader;
+use App\Services\Storefront\SmallestUnit;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Order integrity: orders that contradict themselves, read from the shop's own tables.
@@ -118,9 +121,6 @@ class OrderIntegrityPanel implements Panel
     /** Two orders for the same customer and the same amount inside this gap look like a double submit. */
     private const DUPLICATE_GAP_SECONDS = 120;
 
-    /** Money is compared to the cent. Below this the two numbers are the same number. */
-    private const AMOUNT_TOLERANCE = 0.01;
-
     private const ORDERS_SOURCE = 'MySQL orders';
 
     private const LINES_SOURCE = 'MySQL order_details';
@@ -132,6 +132,8 @@ class OrderIntegrityPanel implements Panel
         private readonly MonitoringSettings $settings,
         private readonly Redactor $redactor,
         private readonly DatabaseManager $database,
+        private readonly SmallestUnit $units,
+        private readonly SellerRevenueCurrency $currencies,
     ) {
     }
 
@@ -387,6 +389,7 @@ class OrderIntegrityPanel implements Panel
                     'id', 'customer_id', 'is_guest', 'order_status', 'payment_status', 'order_amount',
                     'shipping_cost', 'discount_amount', 'extra_discount', 'refer_and_earn_discount',
                     'total_tax_amount', 'created_at', 'updated_at',
+                    ...(Schema::hasColumn('orders', SellerRevenueCurrency::CURRENCY_COLUMN) ? [SellerRevenueCurrency::CURRENCY_COLUMN] : []),
                 ]);
         } catch (\Throwable $exception) {
             return array_merge($base, [
@@ -396,6 +399,7 @@ class OrderIntegrityPanel implements Panel
             ]);
         }
 
+        $storesOwn = $this->currencies->codeOf(null);
         $orders = [];
         foreach ($rows->take(self::MAX_SAMPLE_ORDERS) as $row) {
             $orders[] = [
@@ -406,6 +410,7 @@ class OrderIntegrityPanel implements Panel
                 'order_status' => $this->vocabulary($row->order_status),
                 'payment_status' => $this->vocabulary($row->payment_status),
                 'amount' => $this->floatOrNull($row->order_amount),
+                'currency' => trim((string) ($row->{SellerRevenueCurrency::CURRENCY_COLUMN} ?? '')) ?: $storesOwn,
                 'shipping_cost' => $this->floatOrNull($row->shipping_cost),
                 'discount_amount' => $this->floatOrNull($row->discount_amount),
                 'extra_discount' => $this->floatOrNull($row->extra_discount),
@@ -683,13 +688,14 @@ class OrderIntegrityPanel implements Panel
                 }
             }
 
-            if ($difference === null || abs($difference) <= self::AMOUNT_TOLERANCE) {
+            if ($difference === null || $this->units->areTheSame(amount: $difference, against: 0.0, currencyCode: $order['currency'])) {
                 continue;
             }
 
             $rows[] = $this->row($order, 'Its ' . $line['lines'] . ' ' . ($line['lines'] === 1 ? 'line adds' : 'lines add')
-                . ' to ' . $this->money($nearest) . ' at the nearest reading of its own columns; the order says '
-                . $this->money($order['amount']) . ', a difference of ' . $this->money($difference) . '.');
+                . ' to ' . $this->units->written(amount: $nearest, currencyCode: $order['currency']) . ' at the nearest reading of its own columns; the order says '
+                . $this->units->written(amount: $order['amount'], currencyCode: $order['currency'])
+                . ', a difference of ' . $this->units->written(amount: $difference, currencyCode: $order['currency']) . '.');
         }
 
         return $this->finding(
@@ -701,7 +707,7 @@ class OrderIntegrityPanel implements Panel
             source: self::ORDERS_SOURCE . ' against ' . self::LINES_SOURCE,
             index: $sample['index'] . ' then ' . $lines['index'],
             sample: $sample,
-            emptyNote: 'Every order examined in this period reconciles with its own lines to within ' . $this->money(self::AMOUNT_TOLERANCE) . '.',
+            emptyNote: 'Every order examined in this period reconciles with its own lines, to the smallest coin of its currency.',
             caveat: 'Compared as lines + shipping − coupon − free-delivery − referral, tried against the order with no tax, with the tax the header recorded and with the tax the lines recorded. An order is listed only when none of the three reconciles.',
         );
     }
@@ -1571,12 +1577,6 @@ class OrderIntegrityPanel implements Panel
         }
 
         return $rows !== [];
-    }
-
-    /** Money as a sentence fragment, for the panel-authored prose that is echoed untranslated. */
-    private function money(float $value): string
-    {
-        return number_format($value, 2, '.', ',');
     }
 
     /** A threshold or a duration, without a trailing ".0" on a whole number. */

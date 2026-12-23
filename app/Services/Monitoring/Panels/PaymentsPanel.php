@@ -2,15 +2,18 @@
 
 namespace App\Services\Monitoring\Panels;
 
+use App\Services\Marketplace\SellerRevenueCurrency;
 use App\Services\Monitoring\Metric;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\Redactor;
 use App\Services\Monitoring\Support\SeriesReader;
+use App\Services\Storefront\SmallestUnit;
 use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Payments: what the shop recorded taking, and everywhere the record contradicts itself.
@@ -91,9 +94,6 @@ class PaymentsPanel implements Panel
      * seconds old with no order is a request in flight rather than lost money.
      */
     private const CAPTURE_GRACE_MINUTES = 15;
-
-    /** Money is compared to the cent. Below this two decimal(40,20) columns are the same amount. */
-    private const MONEY_TOLERANCE = 0.01;
 
     /**
      * orders.transaction_ref and payment_requests.transaction_id are both varchar(100).
@@ -195,6 +195,8 @@ class PaymentsPanel implements Panel
     public function __construct(
         private readonly SeriesReader $reader,
         private readonly Redactor $redactor,
+        private readonly SmallestUnit $units,
+        private readonly SellerRevenueCurrency $currencies,
     ) {
     }
 
@@ -260,6 +262,7 @@ class PaymentsPanel implements Panel
                 ->get([
                     'id', 'payment_status', 'order_status', 'payment_method', 'transaction_ref',
                     'order_amount', 'paid_amount', 'admin_commission', 'created_at', 'updated_at',
+                    ...(Schema::hasColumn('orders', SellerRevenueCurrency::CURRENCY_COLUMN) ? [SellerRevenueCurrency::CURRENCY_COLUMN] : []),
                 ]);
         } catch (\Throwable $exception) {
             // Caught here rather than left to PanelRegistry: losing the sample costs the nine
@@ -282,6 +285,7 @@ class PaymentsPanel implements Panel
             ];
         }
 
+        $storesOwn = $this->currencies->codeOf(null);
         $truncated = $rows->count() > self::MAX_ORDERS;
         $orders = [];
         foreach ($rows->take(self::MAX_ORDERS) as $row) {
@@ -297,6 +301,7 @@ class PaymentsPanel implements Panel
                 'order_amount' => (float) $row->order_amount,
                 'paid_amount' => (float) $row->paid_amount,
                 'admin_commission' => (float) $row->admin_commission,
+                'currency' => trim((string) ($row->{SellerRevenueCurrency::CURRENCY_COLUMN} ?? '')) ?: $storesOwn,
                 'created_at' => $this->shopDisplay($row->created_at),
                 'updated_at' => $this->shopDisplay($row->updated_at),
             ];
@@ -1470,7 +1475,7 @@ class PaymentsPanel implements Panel
             }
 
             $request = $paid[$order['reference']];
-            if (abs($order['order_amount'] - $request['amount']) <= self::MONEY_TOLERANCE) {
+            if ($this->units->areTheSame(amount: $order['order_amount'], against: $request['amount'], currencyCode: $request['currency'] ?? $order['currency'])) {
                 continue;
             }
 
@@ -1482,7 +1487,7 @@ class PaymentsPanel implements Panel
                 'currency' => $request['currency'],
                 'expected' => $order['order_amount'],
                 'occurred_at' => $order['created_at'],
-                'detail' => 'The gateway captured a different amount from the order total. The order table has no currency column, so only the amounts are compared — a difference here can also be a currency the gateway recorded and the order did not.',
+                'detail' => 'The gateway captured a different amount from the order total. Only the amounts are compared, to the smallest coin of the currency the gateway recorded — a difference here can also be an order kept in another currency than it was charged in.',
             ];
         }
 
@@ -1778,7 +1783,7 @@ class PaymentsPanel implements Panel
             }
 
             $frozen = $lines['commission_total'] - $lines['reversed_total'];
-            if (abs($order['admin_commission'] - $frozen) <= self::MONEY_TOLERANCE) {
+            if ($this->units->areTheSame(amount: $order['admin_commission'], against: $frozen, currencyCode: $order['currency'])) {
                 continue;
             }
 

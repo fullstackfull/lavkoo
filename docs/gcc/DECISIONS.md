@@ -2490,3 +2490,27 @@ Taken on 2026-12-23 under the owner's delegation of 2026-12-20. The principle is
 **What stays open.** Turning a storefront's currency on for sellers waits for a released build of the seller app that names the currency. Lowering a file's price does not yet end a clearance discount that is now larger than it.
 
 **Proof.** `EveryPriceWriterChangesOnlyTheRowItNamesTest`, `ASellersPriceIsInItsProductsOwnMoneyTest`, `AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest`, `OnePriceWriteTouchesOneRowTest`, `RestockThroughTheRealRoutesTest`.
+
+### Rows written before the storefronts name their market, and the money of orders is reconciled (`m:881`, `m:882`, `m:883`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20. Nothing was run on real data: the run on the authorised copy stays an operator's.
+
+**1. A payment names its market in a column.** `payment_requests.storefront_country`, nullable and indexed, is written when the payment is made. Refused: reading it out of the text field `additional_data`, which no report can group by. Nothing is refused because the column is empty.
+
+**2. The backfill fills orders, payments, the wallet ledger and the points ledger.** A payment takes the market it recorded, or its order's; a marketplace order takes its account's; every other row takes the default. Refused: giving the default to a marketplace order whose account names no market. It is left alone and counted for a person. A row that already names a market is never written.
+
+**3. A run is checked and taken back row by row.** Each batch and its journal line are one transaction, and the line holds the ids it wrote. `--undo` empties only the rows that still hold what the run gave them. Refused: judging a batch by its range, which cannot tell two runs in one range apart.
+
+**4. The command works on the database that was named.** Every mode refuses a database other than the one in `--expect-database`, and in production a write needs `--allow-production` as well.
+
+**5. `orders:reconcile` is the proof for orders, payments, settlements and refunds.** It writes nothing, judges by market and by currency, and exits 1 while a difference is unexplained. A difference is one smallest unit of the order's own currency (`App\Services\Storefront\SmallestUnit`), and so it is on the order integrity panel and the payments panel. What the platform's own rounding leaves is counted by itself and called neither a failure nor explained.
+
+**6. A customer of several markets is compared in each, and their one balance is still checked.** The rows of every shop in a country belong to that country's account. No amount is printed over two currencies. Refused: leaving those customers out with only a note.
+
+**What changes in behaviour.** New payments carry their market. The two panels list differences of a few fils that a fixed 0.01 used to pass. No amount is moved by any of the three commands.
+
+**How to reverse it.** `--undo` the runs, then roll the two migrations back; the rollback refuses while a payment names a market. The reports are reversed by not running them.
+
+**What stays open.** The run on the authorised copy, and its result. `wallet:backfill-market-accounts` has no way back of its own yet.
+
+**Proof.** `SaudiBackfillTest`, `TheMarketBackfillOverEveryLedgerTest`, `OrdersReconcileCommandTest`, `ARealSaleReconcilesTest`, `ACustomerOfTwoMarketsIsComparedInEachTest`, `MarketAccountReconcilerTest`.

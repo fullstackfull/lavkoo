@@ -13,8 +13,8 @@ use Tests\TestCase;
 
 /**
  * The per-market half of the balance reconciliation (E-06, E-07): per market, what its accounts hold against the net of the ledger rows
- * that name it, and how much of each ledger still names no market. While the market accounts key is off it reports nothing at all, so the
- * reconcile report says exactly what it says today.
+ * that name it -- all the market's accounts together, and each customer by themselves -- and how much of each ledger still names no market.
+ * While the market accounts key is off nothing is compared by market, and the report says so rather than leaving it to be guessed.
  */
 class MarketAccountReconcilerTest extends TestCase
 {
@@ -33,10 +33,14 @@ class MarketAccountReconcilerTest extends TestCase
         $this->probe = new ReadOnlyProbe(DB::connection());
     }
 
-    /** @return list<CompatibilityCheck> */
-    private function checks(): array
+    /**
+     * @param list<int> $explained
+     * @return list<CompatibilityCheck>
+     */
+    private function checks(array $explained = [], int $listLimit = 0): array
     {
-        return $this->probe->run(fn (ReadOnlyProbe $probe): array => app(MarketAccountReconciler::class)->checks(probe: $probe, tolerance: self::TOLERANCE));
+        return $this->probe->run(fn (ReadOnlyProbe $probe): array => app(MarketAccountReconciler::class)
+            ->checks(probe: $probe, tolerance: self::TOLERANCE, explainedUserIds: $explained, listLimit: $listLimit));
     }
 
     /** @param list<CompatibilityCheck> $checks */
@@ -65,12 +69,17 @@ class MarketAccountReconcilerTest extends TestCase
 
     // ---- while the key is off ------------------------------------------------------------------------------------------------
 
-    public function test_it_reports_nothing_at_all_while_the_key_is_off(): void
+    public function test_while_the_key_is_off_it_compares_nothing_and_says_so(): void
     {
         $this->runMarketAccountMigration();
         $this->openAccount(MarketBalanceKind::Wallet, market: 'KW', currencyCode: 'KWD', amount: 100);
 
-        $this->assertSame([], $this->checks());
+        $checks = $this->checks();
+
+        $this->assertCount(1, $checks);
+        $this->assertSame(CompatibilityCheck::INFO, $checks[0]->status);
+        $this->assertSame('accounts by market/the accounts can be compared', "{$checks[0]->section}/{$checks[0]->name}");
+        $this->assertStringContainsString('not compared', $checks[0]->detail);
     }
 
     // ---- while the key is on -------------------------------------------------------------------------------------------------
@@ -131,6 +140,46 @@ class MarketAccountReconcilerTest extends TestCase
 
         $this->assertSame(['held' => '60', 'moved' => '60', 'difference' => '0', 'accounts_in_another_currency' => 0], $this->named($checks, 'wallet accounts by market', 'market KW: the accounts hold what their ledger moved')->facts);
         $this->assertSame([], array_filter($checks, static fn (CompatibilityCheck $check): bool => str_contains($check->name, 'XB') || $check->failed()), 'the shop has no accounts to ask about, and its movements belong to a market the platform knows');
+    }
+
+    public function test_one_customers_surplus_does_not_cover_for_anothers_shortage(): void
+    {
+        $this->runMarketAccountMigration();
+        $this->withMarketAccountsOn();
+
+        foreach ([1 => 105, 2 => 45, 3 => 10] as $customerId => $held) {
+            $this->openAccount(MarketBalanceKind::Wallet, market: 'KW', currencyCode: 'KWD', amount: $held, customerId: $customerId);
+        }
+        foreach ([1 => 100, 2 => 50, 3 => 10] as $customerId => $moved) {
+            $this->recordMovement('wallet_transactions', customerId: $customerId, market: 'KW', credit: $moved);
+        }
+
+        $together = 'market KW: the accounts hold what their ledger moved';
+        $each = 'market KW in KWD: every customer holds what their own rows moved';
+        $checks = $this->checks(listLimit: 10);
+
+        $this->assertSame(CompatibilityCheck::PASS, $this->named($checks, 'wallet accounts by market', $together)->status);
+        $this->assertSame(CompatibilityCheck::FAIL, $this->named($checks, 'wallet accounts by market', $each)->status);
+        $this->assertSame(
+            ['customers' => 2, 'explained' => 0, 'listed_user_ids' => [1, 2], 'listed_limit' => 10],
+            $this->named($checks, 'wallet accounts by market', $each)->facts,
+        );
+
+        $oneExplained = $this->named($this->checks(explained: [1]), 'wallet accounts by market', $each);
+        $this->assertSame([CompatibilityCheck::FAIL, ['customers' => 1, 'explained' => 1]], [$oneExplained->status, $oneExplained->facts]);
+        $this->assertSame(CompatibilityCheck::PASS, $this->named($this->checks(explained: [1, 2]), 'wallet accounts by market', $each)->status);
+    }
+
+    public function test_an_account_kept_in_another_currency_holds_nothing_of_this_one(): void
+    {
+        $this->runMarketAccountMigration();
+        $this->withMarketAccountsOn();
+        $this->openAccount(MarketBalanceKind::Wallet, market: 'KW', currencyCode: 'SAR', amount: 100);
+        $this->recordMovement('wallet_transactions', customerId: 1, market: 'KW', credit: 100);
+
+        $check = $this->named($this->checks(), 'wallet accounts by market', 'market KW in KWD: every customer holds what their own rows moved');
+
+        $this->assertSame([CompatibilityCheck::FAIL, 1], [$check->status, $check->facts['customers']]);
     }
 
     public function test_a_market_with_nothing_recorded_passes(): void

@@ -7,6 +7,7 @@ use App\Console\Commands\Concerns\ReadsExplainedUserIds;
 use App\Services\Fulfillment\Readiness\Compatibility\CompatibilityOptions;
 use App\Services\Fulfillment\Readiness\Compatibility\ReadOnlyProbe;
 use App\Services\Fulfillment\Readiness\Compatibility\ReadOnlyRunner;
+use App\Services\Wallet\CustomerMarketBalances;
 use App\Services\Wallet\Reconciliation\BalanceReconciler;
 use App\Services\Wallet\Reconciliation\LedgerSpec;
 use App\Services\Wallet\Reconciliation\MarketAccountReconciler;
@@ -41,9 +42,13 @@ class WalletReconcileCommand extends Command
 
     protected $description = 'Read-only proof that wallet balances and loyalty points equal their ledgers, with every difference classed (A to F)';
 
-    public function handle(ReadOnlyRunner $runner, BalanceReconciler $reconciler, MarketAccountReconciler $marketAccounts): int
-    {
-        $options = $this->reconciliationOptions();
+    public function handle(
+        ReadOnlyRunner $runner,
+        BalanceReconciler $reconciler,
+        MarketAccountReconciler $marketAccounts,
+        CustomerMarketBalances $balances,
+    ): int {
+        $options = $this->reconciliationOptions(byMarket: $balances->isEnabled());
         if (is_string($options)) {
             $this->error($options);
 
@@ -60,9 +65,9 @@ class WalletReconcileCommand extends Command
             static fn (ReadOnlyProbe $probe): array => [
                 ...$reconciler->checks(probe: $probe, options: $options),
                 // The per-market half of the same report (E-06, E-07): what each market's accounts hold against the ledger rows that name
-                // that market, and how much of each ledger names no market at all. It answers nothing while the market accounts are off,
-                // so the report says exactly what it said before them.
-                ...$marketAccounts->checks(probe: $probe, tolerance: (float) $options->tolerance),
+                // that market, customer by customer, and how much of each ledger names no market at all. While the market accounts are off it
+                // says that nothing was compared by market.
+                ...$marketAccounts->checks(probe: $probe, tolerance: (float) $options->tolerance, explainedUserIds: $options->explainedUserIds, listLimit: $options->listLimit()),
             ],
         );
 
@@ -74,7 +79,7 @@ class WalletReconcileCommand extends Command
     }
 
     /** @return ReconciliationOptions|string the options, or what is wrong with the ones the operator gave */
-    private function reconciliationOptions(): ReconciliationOptions|string
+    private function reconciliationOptions(bool $byMarket): ReconciliationOptions|string
     {
         $ledger = (string) $this->option('ledger');
         if (!in_array($ledger, self::LEDGERS, true)) {
@@ -109,6 +114,7 @@ class WalletReconcileCommand extends Command
             matchOrders: !$this->option('skip-order-match'),
             amountTolerance: (string) $this->option('match-tolerance'),
             windowSeconds: (int) $this->option('match-window'),
+            byMarket: $byMarket,
         );
     }
 }
