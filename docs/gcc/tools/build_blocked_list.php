@@ -339,6 +339,8 @@ const READ_RATHER_THAN_MATCHED = [
         "Setting protection is a repository-admin action and the owner's",
     ],
     'm:757' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'h:189' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
+    'm:688' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:883' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:949' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],
     'm:1014' => ['a CI run reading a test already written', 'What is left is a CI run reading those tests.'],

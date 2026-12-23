@@ -14,18 +14,22 @@ use Illuminate\Support\Facades\Schema;
  * order recomputed a year later would show a figure nobody ever charged. What the customer was told at checkout is what the order must
  * carry, so this records the quote as it was given and leaves it alone afterwards.
  *
- * Silent while duty is off, and silent before its column exists, so the platform as it runs today writes nothing at all.
+ * The tax the customer was shown (h:189) is kept in the same record, under a key of its own and by the same rule: written once, never recomputed.
+ *
+ * Silent while duty is off and the tax is not named, and silent before its column exists, so the platform as it runs today writes nothing at all.
  */
 final class OrderCustomsQuote
 {
     private const COLUMN = 'customs_quote';
+
+    private const TAX = 'tax';
 
     /** @var bool|null whether the column exists; not re-read for every order of a batch */
     private static ?bool $columnReady = null;
 
     public static function record(int|string|null $orderId): ?CustomsDutyQuote
     {
-        if ($orderId === null || !CustomsDuty::isOn() || !self::columnReady()) {
+        if ($orderId === null || !(CustomsDuty::isOn() || CrossBorderTax::isOn()) || !self::columnReady()) {
             return null;
         }
 
@@ -36,15 +40,15 @@ final class OrderCustomsQuote
             return null;
         }
 
-        $quote = CustomsDuty::quoteFor(
-            source: self::sellingMarketOf($orderId),
-            destination: self::deliveredToOf($orderId),
-            value: self::goodsValueOf($orderId),
-        );
+        $source = self::sellingMarketOf($orderId);
+        $destination = self::deliveredToOf($orderId);
+        $quote = CustomsDuty::isOn() ? CustomsDuty::quoteFor(source: $source, destination: $destination, value: self::goodsValueOf($orderId)) : null;
+        $tax = CrossBorderTax::isOn() ? app(CrossBorderTax::class)->quoteFor(source: $source, destination: $destination, productIds: self::productsOf($orderId)) : null;
+        $kept = ($quote?->toArray() ?? []) + ($tax === null ? [] : [self::TAX => $tax->toArray()]);
 
-        DB::table('orders')->where('id', $orderId)->update([
-            self::COLUMN => json_encode($quote->toArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        ]);
+        if ($kept !== []) {
+            DB::table('orders')->where('id', $orderId)->update([self::COLUMN => json_encode($kept, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+        }
 
         return $quote;
     }
@@ -52,14 +56,9 @@ final class OrderCustomsQuote
     /** What was quoted for an order, or null when it carries no quote -- which is every order taken before this existed. */
     public static function of(int|string|null $orderId): ?CustomsDutyQuote
     {
-        if ($orderId === null || !self::columnReady()) {
-            return null;
-        }
+        $quote = self::keptOn($orderId);
 
-        $stored = DB::table('orders')->where('id', $orderId)->value(self::COLUMN);
-        $quote = is_string($stored) ? json_decode($stored, associative: true) : null;
-
-        if (!is_array($quote) || !isset($quote['kind'])) {
+        if (!isset($quote['kind'])) {
             return null;
         }
 
@@ -70,6 +69,33 @@ final class OrderCustomsQuote
             basis: (float) ($quote['basis'] ?? 0),
             route: isset($quote['route']) ? (string) $quote['route'] ?: null : null,
         );
+    }
+
+    /** The tax the customer of an order was shown, or null when it carries none: every order inside one country, and every one taken while the naming was off. */
+    public static function taxOf(int|string|null $orderId): ?OrderTaxQuote
+    {
+        $tax = self::keptOn($orderId)[self::TAX] ?? null;
+
+        return OrderTaxQuote::fromArray(is_array($tax) ? $tax : null);
+    }
+
+    /** @return array<string, mixed> */
+    private static function keptOn(int|string|null $orderId): array
+    {
+        if ($orderId === null || !self::columnReady()) {
+            return [];
+        }
+
+        $stored = DB::table('orders')->where('id', $orderId)->value(self::COLUMN);
+        $kept = is_string($stored) ? json_decode($stored, associative: true) : null;
+
+        return is_array($kept) ? $kept : [];
+    }
+
+    /** @return list<int|string> */
+    private static function productsOf(int|string $orderId): array
+    {
+        return Schema::hasTable('order_details') ? DB::table('order_details')->where('order_id', $orderId)->distinct()->orderBy('product_id')->pluck('product_id')->all() : [];
     }
 
     /** Tests build and drop the column inside one process, so what was read once is not remembered. */

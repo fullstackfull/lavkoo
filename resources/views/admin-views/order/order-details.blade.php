@@ -434,6 +434,7 @@
                                                 <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalTaxAmount']) }}</span>
                                             </td>
                                         </tr>
+                                        @include('partials.order._kept-tax-row', ['order' => $order])
 
                                         <tr>
                                             <td class="text-start text-dark text-capitalize">

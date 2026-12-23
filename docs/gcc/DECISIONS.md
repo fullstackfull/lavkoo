@@ -3429,3 +3429,26 @@ retired like any other.
 signed, so no real list exists. A courier without a screen of its own has its matches decided from the console. The market's own warehouse ships switched off.
 
 **Proof.** `OwnWarehousePerMarketTest`, `SaleDocumentReaderLocationTest`, `PurchaseOrderLayersTest`, `ACouriersCityListIsLoadedForOneCountryTest`.
+
+### An order that crosses a border names the tax it is really charged, and needs a carrier (`h:189`, `m:688`)
+
+Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+
+**What is decided.** Before payment, an order that crosses a border names the tax that is in its total: the name, the rate, the country and the company that charge it, and whether the prices
+already hold it. The order keeps those words. A route may carry the reading of a named reviewer with its date; the reading confirms the rate that is charged or it counts as none. Three
+modes, as for the duty: `off`; `declare`, which says when nobody has confirmed the tax; `strict`, which refuses such an order before payment. Goods that no carrier is named for do not leave
+their country.
+
+**Refused, and why.** Choosing the tax of the destination, or no tax on an export: that is a reading of the law (Q-11) and engineering has none to give. Showing what an entry says while the
+total holds something else: a customer would be told a tax that nobody charged. An amount that names no country: that is what the page said until now.
+
+**What changes.** Nothing while the switches are off. With cross-border selling on, goods without a carrier are refused at the checkout; and the notice of the duty is no longer drawn on a
+basket that stays at home, which is a defect corrected without a switch.
+
+**How to reverse it.** `GCC_CROSS_BORDER_TAX_MODE=off`. Orders that kept a name go on printing it. Naming a carrier on the product is what lets goods leave.
+
+**What stays open.** The tax each route ought to carry, and the calculation that would charge another one, wait for a tax adviser. The naming ships switched off, with no route confirmed. When an
+order is edited its tax is counted again under today's setup and the name it kept is not. The duty is one rate for a route: `products.hs_code` and `products.origin_country` are read by
+nothing.
+
+**Proof.** `AnOrderAcrossABorderNamesItsTaxTest`, `TheTaxOfACrossBorderOrderIsOnItsDocumentsTest`, `ShippingEligibilityTest`, `CheckoutCustomsQuoteTest`.

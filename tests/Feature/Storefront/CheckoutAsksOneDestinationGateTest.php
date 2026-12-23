@@ -17,6 +17,7 @@ use ReflectionClass;
 use ReflectionMethod;
 use Tests\Support\BuildsAddressSchema;
 use Tests\Support\BuildsApiAddressSchema;
+use Tests\Support\NamesACarrierAcrossTheBorder;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\PlatformWriteScanner;
 use Tests\TestCase;
@@ -42,6 +43,7 @@ class CheckoutAsksOneDestinationGateTest extends TestCase
 {
     use BuildsAddressSchema;
     use BuildsApiAddressSchema;
+    use NamesACarrierAcrossTheBorder;
     use RestoresLanguageFiles;
 
     /** The one call that asks the gate, per controller. Each is a private helper of that controller which calls ShippingEligibility. */
@@ -270,9 +272,9 @@ class CheckoutAsksOneDestinationGateTest extends TestCase
             'a gate of this checkout reads an address the request names, which is not the address the order it places will carry',
         );
         $this->assertSame(
-            3,
+            4,
             substr_count($source, '$this->destinationOfThisCheckout()'),
-            'the cross-border engine, the payment-route refusal and the duty notice ask the one reader',
+            'the cross-border engine, the payment-route refusal, the duty notice and the name of the tax ask the one reader',
         );
     }
 
@@ -307,6 +309,7 @@ class CheckoutAsksOneDestinationGateTest extends TestCase
     {
         $this->switchTheCrossBorderEngineOn(openTo: ['KW']);
         $customer = $this->shopperWithCart(walletBalance: 100);
+        $this->aCarrierTakesTheGoodsTo('KW');
         DB::table('product_destination_permissions')->insert([
             'product_id' => 1, 'destination_country' => 'KW', 'may_ship' => 1, 'may_export' => 1, 'may_import' => 1,
             'recorded_at' => now(), 'created_at' => now(), 'updated_at' => now(),

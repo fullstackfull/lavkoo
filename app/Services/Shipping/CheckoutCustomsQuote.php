@@ -3,7 +3,6 @@
 namespace App\Services\Shipping;
 
 use App\Services\Storefront\StorefrontCatalog;
-use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -19,11 +18,35 @@ use Illuminate\Support\Facades\Schema;
  * charged on the thing crossing the border, not on what it cost to get it there or on another country's VAT, and
  * {@see OrderCustomsQuote} records the same figure off the order's own lines so that what was shown is what is kept.
  *
+ * The tax that is in the total is named beside it (h:189), by {@see CrossBorderTax}, which has a switch of its own.
+ *
  * Silent while duty is off, which is how the platform ships: `null` means there is nothing to say, and a surface that reads null draws no
  * line at all rather than a line saying nothing is owed.
  */
 final class CheckoutCustomsQuote
 {
+    public function __construct(private readonly CrossBorderTax $tax)
+    {
+    }
+
+    /**
+     * The tax this basket is charged, by its name, when it crosses a border; null for every other basket and while the naming is off.
+     *
+     * @param list<int|string> $cartGroupIds the cart groups being checked out
+     */
+    public function taxOfTheCart(array $cartGroupIds, ?string $destination): ?OrderTaxQuote
+    {
+        if (!CrossBorderTax::isOn()) {
+            return null;
+        }
+
+        return $this->tax->quoteFor(
+            source: $this->sellingMarket($cartGroupIds),
+            destination: $destination,
+            productIds: $this->checkedLines($cartGroupIds, ['carts.product_id'])->pluck('product_id')->unique()->values()->all(),
+        );
+    }
+
     /**
      * @param list<int|string> $cartGroupIds the cart groups being checked out
      */
@@ -93,15 +116,16 @@ final class CheckoutCustomsQuote
     }
 
     /**
-     * Both ends are read as countries: the selling market is a storefront, and it may be a second shop in the country it delivers to.
+     * Both ends are read as countries: the selling market is a storefront, and it may be a second shop in the country it delivers to; an address keeps the
+     * country's name, and a market is a code. An address whose country nobody can read crosses no border that could be named.
      *
      * @param list<int|string> $cartGroupIds
      */
     private function crossesABorder(array $cartGroupIds, ?string $destination): bool
     {
-        $to = StorefrontCountry::of((string) $destination);
+        $to = DestinationCountryCode::of($destination);
 
-        return $to !== '' && StorefrontCountry::of((string) $this->sellingMarket($cartGroupIds)) !== $to;
+        return $to !== null && DestinationCountryCode::of($this->sellingMarket($cartGroupIds)) !== $to;
     }
 
     /**

@@ -857,6 +857,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                                 class="text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['taxTotal']), currencyCode: getCurrencyCode()) }}</span>
                                         </td>
                                     </tr>
+                                    @include('partials.order._kept-tax-row', ['order' => $order])
                                     {{-- Customs duty, as it was quoted on the day the order was taken (H1-09). Printed only where the order
                                          carries a quote, which is never on an order that crossed no border, and never while duty is off.
                                          A route nobody had a rule for prints the sentence saying so rather than a figure of zero: the

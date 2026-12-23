@@ -12183,4 +12183,11 @@ return [
 	'visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated' => 'Visitors can look at it, and it sells nothing until it is activated.',
 	'our_other_stores' => 'Our other stores',
 	'this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run' => 'This database change was not rehearsed on a copy, so it was not run:',
+	'sold_from' => 'Sold from',
+	'no_tax_is_charged_on_this_order' => 'No tax is charged on this order.',
+	'this_tax_is_included_in_the_prices' => 'This tax is included in the prices.',
+	'this_tax_is_added_to_the_prices' => 'This tax is added to the prices and is in the total.',
+	'the_tax_of_a_delivery_to_this_country_has_not_been_confirmed' => 'It has not been confirmed which tax a delivery to this country carries.',
+	'shipping_tax_of_this_route_is_not_confirmed' => 'This order cannot be sent to this country yet, because its tax has not been confirmed.',
+	'shipping_no_carrier_is_chosen_for_these_goods' => 'These goods have no carrier that takes them to another country.',
 ];

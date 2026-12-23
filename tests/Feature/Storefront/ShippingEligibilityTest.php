@@ -98,6 +98,13 @@ class ShippingEligibilityTest extends TestCase
         DB::table('carts')->insert(['cart_group_id' => self::GROUP, 'product_id' => $productId, 'is_checked' => 1]);
     }
 
+    private function aCarrierToEverywhere(): string
+    {
+        config(['fulfillment.providers.torod_point.routes' => ['*:*']]);
+
+        return 'torod_point';
+    }
+
     private function crossBorderIsOpen(): void
     {
         // H1-01: the engine being on is not permission to sell abroad -- the owner's pair list is, and it ships empty. This file is about
@@ -157,7 +164,7 @@ class ShippingEligibilityTest extends TestCase
     public function test_the_same_basket_is_allowed_once_the_owner_opens_that_pair(): void
     {
         config(['gcc.shipping.cross_border.enabled' => true, 'gcc.shipping.cross_border.pairs' => [self::HOME => [self::ABROAD]]]);
-        $this->aLineOf(market: self::HOME);
+        $this->aLineOf(market: self::HOME, provider: $this->aCarrierToEverywhere());
         $this->permit(self::ABROAD);
 
         $decision = $this->decide(self::ABROAD);
@@ -214,16 +221,24 @@ class ShippingEligibilityTest extends TestCase
         $this->assertContains('shipping_product_not_permitted_abroad', $decision->reasons);
     }
 
-    public function test_a_permitted_product_with_no_carrier_named_crosses_the_border(): void
+    /**
+     * m:688, "provider chosen by eligibility": goods that nobody is named to carry are not judged fit for a route, so they do not leave. Until 2026-12-23 this
+     * test asserted the opposite. A file that is downloaded needs no carrier.
+     */
+    public function test_a_permitted_product_with_no_carrier_named_does_not_cross_the_border(): void
     {
         $this->crossBorderIsOpen();
+        Schema::table('products', static fn (Blueprint $table) => $table->string('product_type')->default('physical'));
         $this->aLineOf(market: self::HOME);
         $this->permit(self::ABROAD);
 
         $decision = $this->decide(self::ABROAD);
+        $this->assertSame(['shipping_no_carrier_is_chosen_for_these_goods'], $decision->reasons);
+        $this->assertTrue($decision->isCrossBorder());
+        $this->assertTrue($this->decide(self::HOME)->allowed, 'the shop carries its own goods inside its country');
 
-        $this->assertTrue($decision->allowed, 'nothing refuses it: the permission is granted and no carrier is named on the line');
-        $this->assertTrue($decision->isCrossBorder(), 'and it is still a border crossing, which is what the order has to record');
+        DB::table('products')->update(['product_type' => 'digital']);
+        $this->assertTrue($this->decide(self::ABROAD)->allowed);
     }
 
     /** H1-02 at checkout: a line whose carrier does not serve the route is refused before payment, not held after it. */
@@ -295,7 +310,7 @@ class ShippingEligibilityTest extends TestCase
     public function test_the_decision_can_be_stored_as_it_was_made(): void
     {
         $this->crossBorderIsOpen();
-        $this->aLineOf(market: self::HOME);
+        $this->aLineOf(market: self::HOME, provider: $this->aCarrierToEverywhere());
 
         $this->assertSame(
             ['kind' => 'cross_border', 'allowed' => false, 'reasons' => ['shipping_product_not_permitted_abroad']],

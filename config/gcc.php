@@ -1383,6 +1383,22 @@ return [
             // invent a rate. `payer` is `buyer_on_delivery` or `seller`.
             'routes' => [],
         ],
+
+        // h:189: the tax of a cross-border order is NAMED before payment: the selling company's country, the name and the rate that are in the total. Which tax a
+        // route ought to carry is a legal reading (Q-11) and is not worked out anywhere.
+        //
+        //   'off'      the default: the checkout shows an amount of tax, as it always has
+        //   'declare'  the tax is named, and a route nobody has confirmed says so; nothing is refused
+        //   'strict'   an order on a route nobody has confirmed is refused before payment
+        'tax' => [
+            'mode' => env('GCC_CROSS_BORDER_TAX_MODE', App\Services\Shipping\CrossBorderTax::MODE_OFF),
+
+            // What a qualified reviewer confirmed, one entry for each `SOURCE:DESTINATION`, with no wildcards. It can only CONFIRM the rates that are charged: an entry
+            // with other rates, such as none on an export, or without its reviewer and date, counts as no entry until the tax calculation itself charges that.
+            //
+            //   'SA:KW' => ['rates' => [15], 'reviewed_by' => '...', 'reviewed_on' => '2027-01-31'],
+            'routes' => [],
+        ],
     ],
 
     'wallet' => [

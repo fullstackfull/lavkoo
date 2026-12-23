@@ -717,6 +717,7 @@
                                                     </div>
                                                 </td>
                                             </tr>
+                                            @include('partials.order._kept-tax-row', ['order' => $order])
 
 
                                             @if($order->order_type == 'default_type' && $order?->is_shipping_free == 0)

@@ -1197,6 +1197,21 @@ class CartManager
         if (!isset($taxConfig['is_included']) || $taxConfig['is_included'] || !self::hasATaxSetup($taxConfig)) {
             return [];
         }
+
+        return self::taxesOfALine(product: $product, taxConfig: $taxConfig);
+    }
+
+    /**
+     * The taxes the setup in force puts on one line, whether they are added to its price or already inside it.
+     *
+     * @param array<string, mixed> $taxConfig
+     * @return array<array-key, array<string, mixed>|null>
+     */
+    public static function taxesOfALine($product, array $taxConfig): array
+    {
+        if (!self::hasATaxSetup($taxConfig)) {
+            return [];
+        }
         $taxType = $taxConfig['SystemTaxVatType'] ?? 'order_wise';
 
         if ($taxType == 'product_wise') {
@@ -1212,6 +1227,22 @@ class CartManager
         }
 
         return $taxIds ?? [];
+    }
+
+    /**
+     * The taxes the setup in force puts on the shipping charge.
+     *
+     * @param array<string, mixed> $taxConfig
+     * @return array<int, array<string, mixed>>
+     */
+    public static function taxesOfTheShipping(array $taxConfig): array
+    {
+        if (!self::hasATaxSetup($taxConfig)) {
+            return [];
+        }
+        $taxIds = collect($taxConfig['SystemTaxVat']['additionalData'])->pluck('tax_ids')->flatten()->all();
+
+        return collect($taxConfig['taxVats'])->whereIn('id', $taxIds)->values()->toArray();
     }
 
     public static function getAppliedShippingTaxIds($taxConfig = []): array
